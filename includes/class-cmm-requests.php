@@ -1,0 +1,102 @@
+<?php
+/**
+ * Checkout drafts: the order between "Gå videre til bestilling" and the
+ * WPForms submission. Only used so the server can re-check the order when
+ * the form is sent (prices and rules can't be faked in the browser) and so
+ * the same order can't be sent twice. The order itself reaches the shop by
+ * the WPForms e-mail and is kept in WPForms → Entries.
+ *
+ * @package CateringMenuManager
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class CMM_Requests {
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'cmm_cron_daily', array( __CLASS__, 'cleanup' ) );
+	}
+
+	/**
+	 * Store a checkout draft and return its token.
+	 *
+	 * @param array $menu  Menu.
+	 * @param array $quote Quote.
+	 */
+	public static function create_draft( $menu, $quote ) {
+		global $wpdb;
+		$token = wp_generate_password( 32, false, false );
+		$wpdb->insert(
+			CMM_DB::t( 'requests' ),
+			array(
+				'token'      => $token,
+				'menu_id'    => $menu['id'],
+				'status'     => 'draft',
+				'cart'       => wp_json_encode( $quote['cart'] ),
+				'quote'      => wp_json_encode( $quote ),
+				'event_date' => $quote['date'] ? $quote['date'] : null,
+				'event_time' => $quote['time'],
+				'fulfilment' => $quote['fulfilment'],
+				'total'      => $quote['total'],
+				'created_at' => CMM_DB::now(),
+				'updated_at' => CMM_DB::now(),
+			)
+		);
+		return $token;
+	}
+
+	/**
+	 * Draft by token.
+	 *
+	 * @param string $token Token.
+	 */
+	public static function by_token( $token ) {
+		global $wpdb;
+		$token = preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
+		if ( strlen( $token ) < 20 ) {
+			return null;
+		}
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . CMM_DB::t( 'requests' ) . ' WHERE token = %s', $token ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		if ( ! $row ) {
+			return null;
+		}
+		$cart        = json_decode( (string) $row['cart'], true );
+		$row['cart'] = is_array( $cart ) ? $cart : array();
+		$row['id']      = (int) $row['id'];
+		$row['menu_id'] = (int) $row['menu_id'];
+		return $row;
+	}
+
+	/**
+	 * Mark a draft as sent (it can't be sent again).
+	 *
+	 * @param int   $id       Draft id.
+	 * @param array $quote    Final quote.
+	 * @param int   $entry_id WPForms entry id.
+	 */
+	public static function mark_sent( $id, $quote, $entry_id ) {
+		global $wpdb;
+		$wpdb->update(
+			CMM_DB::t( 'requests' ),
+			array(
+				'status'     => 'sent',
+				'quote'      => wp_json_encode( $quote ),
+				'total'      => $quote['total'],
+				'entry_id'   => (int) $entry_id,
+				'updated_at' => CMM_DB::now(),
+			),
+			array( 'id' => $id )
+		);
+	}
+
+	/**
+	 * Remove old drafts and sent markers (the order lives on in WPForms).
+	 */
+	public static function cleanup() {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . CMM_DB::t( 'requests' ) . ' WHERE created_at < %s', gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - 7 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	}
+}

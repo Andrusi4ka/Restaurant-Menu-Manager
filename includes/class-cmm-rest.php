@@ -1,0 +1,303 @@
+<?php
+/**
+ * REST API (admin editing + public quote).
+ *
+ * @package CateringMenuManager
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class CMM_REST {
+
+	const NS = 'cmm/v1';
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+	}
+
+	/**
+	 * Permission callback for admin routes.
+	 */
+	public static function can_manage() {
+		return cmm_can_manage();
+	}
+
+	/**
+	 * Register routes.
+	 */
+	public static function routes() {
+		$admin = array( __CLASS__, 'can_manage' );
+		$id    = '(?P<id>\d+)';
+
+		$routes = array(
+			array( '/admin/data', 'GET', 'admin_data' ),
+			array( '/categories', 'POST', 'category_create' ),
+			array( '/categories/order', 'POST', 'category_order' ),
+			array( "/categories/$id", 'POST', 'category_update' ),
+			array( "/categories/$id/delete", 'POST', 'category_delete' ),
+			array( '/dishes', 'POST', 'dish_create' ),
+			array( '/dishes/order', 'POST', 'dish_order' ),
+			array( '/dishes/bulk', 'POST', 'dish_bulk' ),
+			array( "/dishes/$id", 'POST', 'dish_update' ),
+			array( "/dishes/$id/delete", 'POST', 'dish_delete' ),
+			array( "/dishes/$id/copy", 'POST', 'dish_copy' ),
+			array( "/dishes/$id/history", 'GET', 'dish_history' ),
+			array( "/dishes/$id/schedule", 'POST', 'dish_schedule' ),
+		);
+		foreach ( $routes as $r ) {
+			register_rest_route(
+				self::NS,
+				$r[0],
+				array(
+					'methods'             => $r[1],
+					'callback'            => array( __CLASS__, $r[2] ),
+					'permission_callback' => $admin,
+				)
+			);
+		}
+
+		register_rest_route(
+			self::NS,
+			'/quote',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'quote' ),
+				'permission_callback' => '__return_true',
+			)
+		);
+	}
+
+	/**
+	 * Dish as sent to the admin app.
+	 *
+	 * @param array      $d     Dish.
+	 * @param array|null $menus dish_id => menu ids map.
+	 */
+	public static function admin_dish( $d, $menus = null ) {
+		$d['image_url'] = $d['image_id'] ? wp_get_attachment_image_url( $d['image_id'], 'thumbnail' ) : '';
+		$d['menu_ids']  = null === $menus ? CMM_DB::dish_menu_ids( $d['id'] ) : ( isset( $menus[ $d['id'] ] ) ? $menus[ $d['id'] ] : array() );
+		return $d;
+	}
+
+	/**
+	 * Everything the admin app needs.
+	 */
+	public static function admin_data() {
+		$menus = CMM_DB::all_dish_menus();
+		$out   = array(
+			'categories'   => CMM_DB::category_tree(),
+			'dishes'       => array(),
+			'price_groups' => array_values( CMM_DB::price_groups() ),
+			'menus'        => array_map(
+				static function ( $m ) {
+					return array(
+						'id'     => $m['id'],
+						'name'   => $m['name'],
+						'status' => $m['status'],
+					);
+				},
+				CMM_DB::menus()
+			),
+		);
+		foreach ( CMM_DB::dishes() as $d ) {
+			$out['dishes'][] = self::admin_dish( $d, $menus );
+		}
+		return rest_ensure_response( $out );
+	}
+
+	/**
+	 * Request params as array.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 */
+	protected static function params( $req ) {
+		$p = $req->get_json_params();
+		return is_array( $p ) ? $p : $req->get_body_params();
+	}
+
+	/* Categories ------------------------------------------------------- */
+
+	public static function category_create( WP_REST_Request $req ) {
+		$id = CMM_DB::save_category( self::params( $req ) );
+		return rest_ensure_response( array( 'category' => CMM_DB::category( $id ), 'categories' => CMM_DB::category_tree() ) );
+	}
+
+	public static function category_update( WP_REST_Request $req ) {
+		$id = (int) $req['id'];
+		if ( ! CMM_DB::category( $id ) ) {
+			return new WP_Error( 'cmm_not_found', __( 'Fant ikke kategorien.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+		}
+		CMM_DB::save_category( self::params( $req ), $id );
+		return rest_ensure_response( array( 'category' => CMM_DB::category( $id ), 'categories' => CMM_DB::category_tree() ) );
+	}
+
+	public static function category_delete( WP_REST_Request $req ) {
+		CMM_DB::delete_category( (int) $req['id'] );
+		return self::admin_data();
+	}
+
+	public static function category_order( WP_REST_Request $req ) {
+		$p = self::params( $req );
+		CMM_DB::reorder_categories( isset( $p['items'] ) ? $p['items'] : array() );
+		return rest_ensure_response( array( 'categories' => CMM_DB::category_tree() ) );
+	}
+
+	/* Dishes ----------------------------------------------------------- */
+
+	public static function dish_create( WP_REST_Request $req ) {
+		$p  = self::params( $req );
+		$id = CMM_DB::create_dish( $p );
+		if ( isset( $p['menu_ids'] ) ) {
+			CMM_DB::set_dish_menus( $id, $p['menu_ids'] );
+		}
+		return rest_ensure_response( array( 'dish' => self::admin_dish( CMM_DB::dish( $id ) ) ) );
+	}
+
+	public static function dish_update( WP_REST_Request $req ) {
+		$id = (int) $req['id'];
+		if ( ! CMM_DB::dish( $id ) ) {
+			return new WP_Error( 'cmm_not_found', __( 'Fant ikke retten.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+		}
+		$p = self::params( $req );
+		CMM_DB::update_dish( $id, $p );
+		if ( isset( $p['menu_ids'] ) ) {
+			CMM_DB::set_dish_menus( $id, $p['menu_ids'] );
+		}
+		return rest_ensure_response( array( 'dish' => self::admin_dish( CMM_DB::dish( $id ) ) ) );
+	}
+
+	/**
+	 * Update several dishes at once (paste from Excel).
+	 *
+	 * @param WP_REST_Request $req Request.
+	 */
+	public static function dish_bulk( WP_REST_Request $req ) {
+		$p   = self::params( $req );
+		$out = array();
+		foreach ( array_slice( (array) ( isset( $p['rows'] ) ? $p['rows'] : array() ), 0, 500 ) as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$id = absint( isset( $row['id'] ) ? $row['id'] : 0 );
+			unset( $row['id'] );
+			if ( $id && CMM_DB::dish( $id ) ) {
+				CMM_DB::update_dish( $id, $row );
+			} else {
+				$id = CMM_DB::create_dish( $row );
+			}
+			$out[] = self::admin_dish( CMM_DB::dish( $id ) );
+		}
+		return rest_ensure_response( array( 'dishes' => $out ) );
+	}
+
+	public static function dish_delete( WP_REST_Request $req ) {
+		CMM_DB::delete_dish( (int) $req['id'] );
+		return rest_ensure_response( array( 'deleted' => true ) );
+	}
+
+	public static function dish_copy( WP_REST_Request $req ) {
+		$new = CMM_DB::copy_dish( (int) $req['id'] );
+		if ( ! $new ) {
+			return new WP_Error( 'cmm_not_found', __( 'Fant ikke retten.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+		}
+		$menus = CMM_DB::all_dish_menus();
+		$all   = array();
+		foreach ( CMM_DB::dishes() as $d ) {
+			$all[] = self::admin_dish( $d, $menus );
+		}
+		return rest_ensure_response( array( 'dish' => self::admin_dish( CMM_DB::dish( $new ) ), 'dishes' => $all ) );
+	}
+
+	public static function dish_order( WP_REST_Request $req ) {
+		$p = self::params( $req );
+		CMM_DB::reorder_dishes( isset( $p['ids'] ) ? $p['ids'] : array() );
+		return rest_ensure_response( array( 'ok' => true ) );
+	}
+
+	public static function dish_history( WP_REST_Request $req ) {
+		$id   = (int) $req['id'];
+		$rows = array();
+		foreach ( CMM_DB::price_history( $id, 50 ) as $h ) {
+			$rows[] = array(
+				'date'   => mysql2date( 'd.m.Y H:i', $h['created_at'] ),
+				'field'  => 'price_child' === $h['field'] ? __( 'Barnepris', 'catering-menu-manager' ) : __( 'Pris', 'catering-menu-manager' ),
+				'old'    => null === $h['old_value'] ? '–' : cmm_money( $h['old_value'] ),
+				'new'    => null === $h['new_value'] ? '–' : cmm_money( $h['new_value'] ),
+				'user'   => $h['user_name'],
+				'source' => CMM_DB::source_label( $h['source'] ),
+			);
+		}
+		$pending = array();
+		foreach ( CMM_Prices::scheduled( 'pending', 200 ) as $s ) {
+			$scope = json_decode( $s['scope'], true );
+			if ( in_array( $id, CMM_Prices::scope_dish_ids( is_array( $scope ) ? $scope : array() ), true ) ) {
+				$pending[] = array(
+					'id'     => (int) $s['id'],
+					'date'   => get_date_from_gmt( $s['run_at'], 'd.m.Y H:i' ),
+					'change' => CMM_Prices::describe( $s ),
+					'scope'  => CMM_Prices::scope_label( is_array( $scope ) ? $scope : array() ),
+				);
+			}
+		}
+		return rest_ensure_response( array( 'history' => $rows, 'pending' => $pending ) );
+	}
+
+	/**
+	 * Schedule a new price for one dish.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 */
+	public static function dish_schedule( WP_REST_Request $req ) {
+		$id    = (int) $req['id'];
+		$p     = self::params( $req );
+		$price = cmm_parse_decimal( isset( $p['price'] ) ? $p['price'] : null );
+		$date  = cmm_parse_date( isset( $p['date'] ) ? $p['date'] : '' );
+		$time  = cmm_parse_time( isset( $p['time'] ) ? $p['time'] : '' );
+		if ( ! CMM_DB::dish( $id ) || null === $price || ! $date ) {
+			return new WP_Error( 'cmm_invalid', __( 'Fyll inn ny pris og dato.', 'catering-menu-manager' ), array( 'status' => 400 ) );
+		}
+		$time = $time ? $time : '00:00';
+		if ( strtotime( $date . ' ' . $time ) <= current_time( 'timestamp' ) ) {
+			return new WP_Error( 'cmm_invalid', __( 'Tidspunktet må være fram i tid.', 'catering-menu-manager' ), array( 'status' => 400 ) );
+		}
+		CMM_Prices::schedule( array( 'type' => 'dishes', 'ids' => array( $id ) ), 'set', $price, 'none', false, $date . ' ' . $time, isset( $p['note'] ) ? $p['note'] : '' );
+		return self::dish_history( $req );
+	}
+
+	/* Public ----------------------------------------------------------- */
+
+	/**
+	 * Calculate a quote; with checkout=true a draft request is stored and a token returned.
+	 *
+	 * @param WP_REST_Request $req Request.
+	 */
+	public static function quote( WP_REST_Request $req ) {
+		$p    = self::params( $req );
+		$menu = CMM_DB::menu( absint( isset( $p['menu'] ) ? $p['menu'] : 0 ) );
+		if ( ! $menu ) {
+			return new WP_Error( 'cmm_not_found', __( 'Fant ikke menyen.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+		}
+		$quote = CMM_Quote::quote( $menu, isset( $p['cart'] ) ? $p['cart'] : array() );
+		$out   = array(
+			'ok'      => $quote['ok'],
+			'errors'  => $quote['errors'],
+			'total'   => $quote['total'],
+			'summary' => CMM_Quote::summary_html( $quote ),
+			'text'    => CMM_Quote::summary_text( $quote ),
+			'fields'  => array(
+				'date'       => CMM_Quote::format_date( $quote['date'] ),
+				'time'       => $quote['time'],
+				'fulfilment' => $quote['fulfilment_label'],
+				'guests'     => (string) $quote['persons'],
+				'total'      => cmm_money( $quote['total'] ),
+			),
+		);
+		if ( $quote['ok'] && ! empty( $p['checkout'] ) ) {
+			$out['token'] = CMM_Requests::create_draft( $menu, $quote );
+		}
+		return rest_ensure_response( $out );
+	}
+}
