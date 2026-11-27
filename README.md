@@ -14,6 +14,22 @@ Show a menu with the shortcode `[catering_menu id="1"]`.
 
 Sites with the plugin get new versions from this repository's releases through the normal WordPress update screen ([Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-checker), in `vendor/`). A copy that is a git working copy (has a `.git` folder) is never offered updates.
 
+## Designs
+
+The look of the menu on the website is chosen under **Settings → Appearance**. A design is a stylesheet in `assets/designs/{key}.css` for the same HTML; the menu's wrapper gets the class `cmm-design-{key}`. The colours, fonts and layouts (list, cards, compact) from the settings apply to every design. To add one, create the stylesheet and add it to `cmm_designs()` in `includes/helpers.php` (or from elsewhere with the `cmm_designs` filter).
+
+## Languages
+
+The texts in the code are English. Translations are in `languages/`: Ukrainian (`uk`) and Norwegian Bokmål (`nb_NO`). Under **Settings → Language** the admin and the website each get "As in the system" (the user's profile language in the admin, the site language on the website) or a fixed language.
+
+After changing or adding texts in the code, update the translation files:
+
+```
+php tools/make-languages.php <path to a WordPress install>
+```
+
+It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated ones), and compiles the `.mo` files. For a new language, copy the `.pot` to `catering-menu-manager-{locale}.po`, set the `Language` and `Plural-Forms` headers, translate and run the script: the language then appears in the settings.
+
 ## Releasing
 
 1. Raise the version in `catering-menu-manager.php` (`Version:` and `CMM_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry.

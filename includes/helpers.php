@@ -16,7 +16,10 @@ function cmm_default_settings() {
 		'currency'          => 'kr',
 		'currency_position' => 'after', // after | before | dash.
 		'decimals'          => 0,
-		// Design.
+		// Business type (see cmm_business_types()).
+		'business'          => 'food',
+		// Design (see cmm_designs()).
+		'design'            => 'classic',
 		'accent_color'      => '#b5651d',
 		'text_color'        => '#222222',
 		'muted_color'       => '#6b6b6b',
@@ -30,7 +33,83 @@ function cmm_default_settings() {
 		'show_images'       => 1,
 		// Ordering.
 		'holidays'          => '',
+		// Language ('' = as in the system; see CMM_I18n).
+		'lang_admin'        => '',
+		'lang_site'         => '',
 	);
+}
+
+/**
+ * Business types (Settings → General). The plugin is made for food and
+ * drink first; other types (shops, services …) are added here later and
+ * will decide the words and fields the plugin uses (e.g. "dish" or
+ * "product", allergens or not). For now the choice is only stored.
+ *
+ * @return array key => [ name, description ].
+ */
+function cmm_business_types() {
+	$types = array(
+		'food' => array(
+			'name'        => __( 'Food and drink', 'catering-menu-manager' ),
+			'description' => __( 'Cafés, restaurants and catering: dishes and drinks, allergens, prices per person, piece or portion.', 'catering-menu-manager' ),
+		),
+	);
+	/**
+	 * Filters the business types.
+	 *
+	 * @param array $types key => [ name, description ].
+	 */
+	return apply_filters( 'cmm_business_types', $types );
+}
+
+/**
+ * Key of the chosen business type (falls back to "food").
+ *
+ * @return string
+ */
+function cmm_business_type() {
+	$types = cmm_business_types();
+	$key   = (string) cmm_setting( 'business' );
+	return isset( $types[ $key ] ) ? $key : 'food';
+}
+
+/**
+ * Designs of the menu on the website (Settings → Appearance).
+ *
+ * A design is a stylesheet in assets/designs/{key}.css for the same HTML
+ * (the wrapper gets the class "cmm-design-{key}"). Colours, fonts and the
+ * layouts (list, cards, compact) apply to every design.
+ *
+ * @return array key => [ name, description, file (relative to assets/) ].
+ */
+function cmm_designs() {
+	$designs = array(
+		'classic' => array(
+			'name'        => __( 'Classic', 'catering-menu-manager' ),
+			'description' => __( 'Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top.', 'catering-menu-manager' ),
+			'file'        => 'designs/classic.css',
+		),
+	);
+	/**
+	 * Filters the designs of the menu on the website.
+	 *
+	 * A design from another plugin or the theme may give 'url' (full URL of
+	 * its stylesheet) instead of 'file'.
+	 *
+	 * @param array $designs key => [ name, description, file|url ].
+	 */
+	return apply_filters( 'cmm_designs', $designs );
+}
+
+/**
+ * Key of the chosen design (falls back to "classic").
+ *
+ * @return string
+ */
+function cmm_design() {
+	$designs = cmm_designs();
+	$key     = (string) cmm_setting( 'design' );
+	return isset( $designs[ $key ] ) ? $key : 'classic';
 }
 
 /**
@@ -57,19 +136,19 @@ function cmm_setting( $key ) {
 function cmm_allergens() {
 	return array(
 		'gluten'     => __( 'Gluten', 'catering-menu-manager' ),
-		'skalldyr'   => __( 'Skalldyr', 'catering-menu-manager' ),
-		'egg'        => __( 'Egg', 'catering-menu-manager' ),
-		'fisk'       => __( 'Fisk', 'catering-menu-manager' ),
-		'peanotter'  => __( 'Peanøtter', 'catering-menu-manager' ),
-		'soya'       => __( 'Soya', 'catering-menu-manager' ),
-		'melk'       => __( 'Melk', 'catering-menu-manager' ),
-		'notter'     => __( 'Nøtter', 'catering-menu-manager' ),
-		'selleri'    => __( 'Selleri', 'catering-menu-manager' ),
-		'sennep'     => __( 'Sennep', 'catering-menu-manager' ),
-		'sesam'      => __( 'Sesamfrø', 'catering-menu-manager' ),
-		'sulfitt'    => __( 'Svoveldioksid og sulfitt', 'catering-menu-manager' ),
+		'skalldyr'   => __( 'Crustaceans', 'catering-menu-manager' ),
+		'egg'        => __( 'Eggs', 'catering-menu-manager' ),
+		'fisk'       => __( 'Fish', 'catering-menu-manager' ),
+		'peanotter'  => __( 'Peanuts', 'catering-menu-manager' ),
+		'soya'       => __( 'Soy', 'catering-menu-manager' ),
+		'melk'       => __( 'Milk', 'catering-menu-manager' ),
+		'notter'     => __( 'Nuts', 'catering-menu-manager' ),
+		'selleri'    => __( 'Celery', 'catering-menu-manager' ),
+		'sennep'     => __( 'Mustard', 'catering-menu-manager' ),
+		'sesam'      => __( 'Sesame seeds', 'catering-menu-manager' ),
+		'sulfitt'    => __( 'Sulphur dioxide and sulphites', 'catering-menu-manager' ),
 		'lupin'      => __( 'Lupin', 'catering-menu-manager' ),
-		'blotdyr'    => __( 'Bløtdyr', 'catering-menu-manager' ),
+		'blotdyr'    => __( 'Molluscs', 'catering-menu-manager' ),
 	);
 }
 
@@ -78,10 +157,10 @@ function cmm_allergens() {
  */
 function cmm_diets() {
 	return array(
-		'vegetarian'  => __( 'Vegetarisk', 'catering-menu-manager' ),
-		'vegan'       => __( 'Vegansk', 'catering-menu-manager' ),
-		'glutenfree'  => __( 'Glutenfri', 'catering-menu-manager' ),
-		'lactosefree' => __( 'Laktosefri', 'catering-menu-manager' ),
+		'vegetarian'  => __( 'Vegetarian', 'catering-menu-manager' ),
+		'vegan'       => __( 'Vegan', 'catering-menu-manager' ),
+		'glutenfree'  => __( 'Gluten-free', 'catering-menu-manager' ),
+		'lactosefree' => __( 'Lactose-free', 'catering-menu-manager' ),
 	);
 }
 
@@ -90,9 +169,9 @@ function cmm_diets() {
  */
 function cmm_badges() {
 	return array(
-		'popular'     => __( 'Populær', 'catering-menu-manager' ),
-		'recommended' => __( 'Vi anbefaler', 'catering-menu-manager' ),
-		'new'         => __( 'Nyhet', 'catering-menu-manager' ),
+		'popular'     => __( 'Popular', 'catering-menu-manager' ),
+		'recommended' => __( 'We recommend', 'catering-menu-manager' ),
+		'new'         => __( 'New', 'catering-menu-manager' ),
 	);
 }
 
@@ -102,19 +181,19 @@ function cmm_badges() {
 function cmm_units() {
 	return array(
 		'person'  => array(
-			'label'  => __( 'Per person / kuvert', 'catering-menu-manager' ),
+			'label'  => __( 'Per person / cover', 'catering-menu-manager' ),
 			'suffix' => __( 'per person', 'catering-menu-manager' ),
-			'qty'    => __( 'personer', 'catering-menu-manager' ),
+			'qty'    => __( 'persons', 'catering-menu-manager' ),
 		),
 		'piece'   => array(
-			'label'  => __( 'Per stykk', 'catering-menu-manager' ),
-			'suffix' => __( 'per stk', 'catering-menu-manager' ),
-			'qty'    => __( 'stk', 'catering-menu-manager' ),
+			'label'  => __( 'Per piece', 'catering-menu-manager' ),
+			'suffix' => __( 'per piece', 'catering-menu-manager' ),
+			'qty'    => __( 'pcs', 'catering-menu-manager' ),
 		),
 		'portion' => array(
-			'label'  => __( 'Per porsjon', 'catering-menu-manager' ),
-			'suffix' => __( 'per porsjon', 'catering-menu-manager' ),
-			'qty'    => __( 'porsjoner', 'catering-menu-manager' ),
+			'label'  => __( 'Per portion', 'catering-menu-manager' ),
+			'suffix' => __( 'per portion', 'catering-menu-manager' ),
+			'qty'    => __( 'portions', 'catering-menu-manager' ),
 		),
 		'kg'      => array(
 			'label'  => __( 'Per kilo', 'catering-menu-manager' ),
@@ -122,14 +201,14 @@ function cmm_units() {
 			'qty'    => __( 'kg', 'catering-menu-manager' ),
 		),
 		'order'   => array(
-			'label'  => __( 'Fast pris (per bestilling)', 'catering-menu-manager' ),
+			'label'  => __( 'Fixed price (per order)', 'catering-menu-manager' ),
 			'suffix' => '',
-			'qty'    => __( 'stk', 'catering-menu-manager' ),
+			'qty'    => __( 'pcs', 'catering-menu-manager' ),
 		),
 		'request' => array(
-			'label'  => __( 'Pris på forespørsel', 'catering-menu-manager' ),
+			'label'  => __( 'Price on request', 'catering-menu-manager' ),
 			'suffix' => '',
-			'qty'    => __( 'stk', 'catering-menu-manager' ),
+			'qty'    => __( 'pcs', 'catering-menu-manager' ),
 		),
 	);
 }
@@ -176,13 +255,13 @@ function cmm_money( $amount ) {
  */
 function cmm_price_label( $price, $unit, $from = false ) {
 	if ( 'request' === $unit || null === $price || '' === $price ) {
-		return __( 'Pris på forespørsel', 'catering-menu-manager' );
+		return __( 'Price on request', 'catering-menu-manager' );
 	}
 	$units = cmm_units();
 	$label = cmm_money( $price );
 	if ( $from ) {
 		/* translators: %s: price */
-		$label = sprintf( __( 'fra %s', 'catering-menu-manager' ), $label );
+		$label = sprintf( __( 'from %s', 'catering-menu-manager' ), $label );
 	}
 	$suffix = isset( $units[ $unit ] ) ? $units[ $unit ]['suffix'] : '';
 	return trim( $label . ( $suffix ? ' ' . $suffix : '' ) );
@@ -366,6 +445,13 @@ function cmm_can_manage() {
 }
 
 /**
+ * Current user can change the plugin settings (and import / export).
+ */
+function cmm_can_manage_settings() {
+	return current_user_can( 'cmm_manage_settings' ) || current_user_can( 'manage_options' );
+}
+
+/**
  * Translate a dynamic string through WPML String Translation (if active).
  *
  * @param string $value Original value.
@@ -424,11 +510,11 @@ function cmm_palette() {
 	if ( 'thefox' === get_template() ) {
 		$rd    = get_option( 'rd_data' );
 		$names = array(
-			'rd_content_hl_color'      => __( 'Temaets fremhevingsfarge', 'catering-menu-manager' ),
-			'rd_content_text_color'    => __( 'Temaets tekstfarge', 'catering-menu-manager' ),
-			'rd_title_color'           => __( 'Temaets overskriftsfarge', 'catering-menu-manager' ),
-			'rd_content_grey_color'    => __( 'Temaets lyse bakgrunn', 'catering-menu-manager' ),
-			'rd_content_border_color'  => __( 'Temaets kantlinje', 'catering-menu-manager' ),
+			'rd_content_hl_color'      => __( 'Theme accent colour', 'catering-menu-manager' ),
+			'rd_content_text_color'    => __( 'Theme text colour', 'catering-menu-manager' ),
+			'rd_title_color'           => __( 'Theme heading colour', 'catering-menu-manager' ),
+			'rd_content_grey_color'    => __( 'Theme light background', 'catering-menu-manager' ),
+			'rd_content_border_color'  => __( 'Theme border', 'catering-menu-manager' ),
 		);
 		foreach ( $names as $key => $name ) {
 			$colors[] = array(
@@ -454,11 +540,11 @@ function cmm_palette() {
 	$colors = array_merge(
 		$colors,
 		array(
-			array( 'color' => '#000000', 'name' => __( 'Svart', 'catering-menu-manager' ) ),
-			array( 'color' => '#444444', 'name' => __( 'Mørk grå', 'catering-menu-manager' ) ),
-			array( 'color' => '#888888', 'name' => __( 'Grå', 'catering-menu-manager' ) ),
-			array( 'color' => '#cccccc', 'name' => __( 'Lys grå', 'catering-menu-manager' ) ),
-			array( 'color' => '#ffffff', 'name' => __( 'Hvit', 'catering-menu-manager' ) ),
+			array( 'color' => '#000000', 'name' => __( 'Black', 'catering-menu-manager' ) ),
+			array( 'color' => '#444444', 'name' => __( 'Dark grey', 'catering-menu-manager' ) ),
+			array( 'color' => '#888888', 'name' => __( 'Grey', 'catering-menu-manager' ) ),
+			array( 'color' => '#cccccc', 'name' => __( 'Light grey', 'catering-menu-manager' ) ),
+			array( 'color' => '#ffffff', 'name' => __( 'White', 'catering-menu-manager' ) ),
 		)
 	);
 
@@ -504,11 +590,16 @@ function cmm_editor_tinymce( $for_php_editor = false ) {
 		$map[] = $c['name'];
 	}
 	return array(
-		'toolbar1'         => 'formatselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor,removeformat',
-		'toolbar2'         => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,blockquote,hr,link,unlink,charmap,undo,redo,fullscreen',
-		'toolbar3'         => '',
+		// Three rows that each fit a half-width window column (~520 px), so no button
+		// wraps onto a line of its own: text style | paragraph, links, image | tools.
+		'toolbar1'         => 'formatselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor',
+		'toolbar2'         => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,blockquote,hr,link,unlink,cmmmedia',
+		// "Insert image" in the toolbar (assets/tinymce-media.js) instead of the "Add Media" button above.
+		'external_plugins' => $for_php_editor ? wp_json_encode( array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ) ) : array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ),
+		'cmm_media_title'  => __( 'Insert image', 'catering-menu-manager' ),
+		'toolbar3'         => 'removeformat,charmap,undo,redo,fullscreen',
 		'toolbar4'         => '',
-		'block_formats'    => __( 'Avsnitt', 'catering-menu-manager' ) . '=p;' . __( 'Overskrift 3', 'catering-menu-manager' ) . '=h3;' . __( 'Overskrift 4', 'catering-menu-manager' ) . '=h4;' . __( 'Overskrift 5', 'catering-menu-manager' ) . '=h5',
+		'block_formats'    => __( 'Paragraph', 'catering-menu-manager' ) . '=p;' . __( 'Heading 3', 'catering-menu-manager' ) . '=h3;' . __( 'Heading 4', 'catering-menu-manager' ) . '=h4;' . __( 'Heading 5', 'catering-menu-manager' ) . '=h5',
 		'fontsize_formats' => '12px 13px 14px 15px 16px 18px 20px 22px 24px 28px 32px',
 		// wp_editor() takes it as a JSON string; wp.editor.initialize() as an array.
 		'textcolor_map'    => $for_php_editor ? wp_json_encode( $map ) : $map,

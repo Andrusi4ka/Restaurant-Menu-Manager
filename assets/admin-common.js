@@ -55,6 +55,54 @@
 		});
 	});
 
+	// Settings: the sections menu on the left shows one panel at a time.
+	// The open section is in the address (#cmm-tab-…) and is sent with the
+	// form, so saving comes back to it. Without JS all panels are shown.
+	var settings = document.querySelector('.cmm-settings');
+	if (settings) {
+		var links = settings.querySelectorAll('.cmm-settings__link');
+		var panels = settings.querySelectorAll('.cmm-panel');
+		var bar = settings.querySelector('.cmm-savebar');
+		var tabField = settings.querySelector('input[name="tab"]');
+		var showTab = function (key, focus) {
+			var active = null;
+			panels.forEach(function (p) {
+				var on = p.getAttribute('data-panel') === key;
+				p.hidden = !on;
+				if (on) { active = p; }
+			});
+			if (!active) {
+				if (panels.length && key !== panels[0].getAttribute('data-panel')) { showTab(panels[0].getAttribute('data-panel'), focus); }
+				return;
+			}
+			links.forEach(function (l) {
+				var on = l.getAttribute('data-tab') === key;
+				l.classList.toggle('is-active', on);
+				if (on) { l.setAttribute('aria-current', 'true'); } else { l.removeAttribute('aria-current'); }
+			});
+			if (bar) { bar.hidden = active.hasAttribute('data-nosave'); }
+			if (tabField) { tabField.value = key; }
+			if (focus) { active.querySelector('.cmm-panel__title').focus(); }
+		};
+		var fromHash = function () {
+			var m = /^#cmm-tab-([a-z]+)$/.exec(window.location.hash);
+			return m ? m[1] : '';
+		};
+		settings.classList.add('is-tabs');
+		links.forEach(function (l) {
+			l.addEventListener('click', function (e) {
+				e.preventDefault();
+				var key = l.getAttribute('data-tab');
+				showTab(key, true);
+				if (window.history.replaceState) { window.history.replaceState(null, '', '#cmm-tab-' + key); }
+			});
+		});
+		window.addEventListener('hashchange', function () { if (fromHash()) { showTab(fromHash(), false); } });
+		showTab(fromHash() || 'general', false);
+		// The browser jumps to the #anchor on load; the page should start at the top.
+		if (fromHash()) { window.scrollTo(0, 0); }
+	}
+
 	// Mark checked groups' "select all" boxes.
 	document.querySelectorAll('.cmm-pick__group').forEach(function (group) {
 		var all = group.querySelector('.cmm-pick-all');

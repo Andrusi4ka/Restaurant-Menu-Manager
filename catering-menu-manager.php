@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Catering Menu Manager
  * Plugin URI:        https://github.com/Andrusi4ka/Catering-Menu-Manager
- * Description:       Enkel administrasjon av cateringmenyer: retter, kategorier, priser, allergener, sesongmenyer, bestillingsregler og bestilling via WPForms. Krever ikke WooCommerce.
- * Version:           1.0.0
+ * Description:       Catering and café menus: dishes, categories, prices, allergens, seasonal menus, order rules and ordering through WPForms. No WooCommerce needed.
+ * Version:           1.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Relevant AS
@@ -23,13 +23,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CMM_VERSION', '1.0.0' );
+define( 'CMM_VERSION', '1.1.0' );
 define( 'CMM_FILE', __FILE__ );
 define( 'CMM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CMM_URL', plugin_dir_url( __FILE__ ) );
 define( 'CMM_REPOSITORY', 'https://github.com/Andrusi4ka/Catering-Menu-Manager/' );
 
 require_once CMM_DIR . 'includes/helpers.php';
+require_once CMM_DIR . 'includes/class-cmm-i18n.php';
+require_once CMM_DIR . 'includes/class-cmm-images.php';
 require_once CMM_DIR . 'includes/class-cmm-install.php';
 require_once CMM_DIR . 'includes/class-cmm-db.php';
 require_once CMM_DIR . 'includes/class-cmm-quote.php';
@@ -47,7 +49,7 @@ add_filter(
 	static function ( $schedules ) {
 		$schedules['cmm_five_minutes'] = array(
 			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => 'Catering Menu Manager – hvert 5. minutt',
+			'display'  => 'Catering Menu Manager – every 5 minutes',
 		);
 		return $schedules;
 	}
@@ -90,12 +92,14 @@ function cmm_updates() {
 }
 add_action( 'plugins_loaded', 'cmm_updates' );
 
+// Plugin language (Settings → Language): before any of our texts are shown.
+add_action( 'init', array( 'CMM_I18n', 'init' ), 0 );
+
 add_action(
 	'plugins_loaded',
 	static function () {
-		load_plugin_textdomain( 'catering-menu-manager', false, dirname( plugin_basename( CMM_FILE ) ) . '/languages' );
-
 		CMM_Install::maybe_upgrade();
+		CMM_Images::init();
 		CMM_Prices::init();
 		CMM_Requests::init();
 		CMM_REST::init();

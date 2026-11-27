@@ -23,22 +23,22 @@ class CMM_Import_Export {
 	public static function columns() {
 		return array(
 			'id'             => 'ID',
-			'category'       => __( 'Kategori', 'catering-menu-manager' ),
-			'subcategory'    => __( 'Underkategori', 'catering-menu-manager' ),
-			'name'           => __( 'Navn', 'catering-menu-manager' ),
-			'description'    => __( 'Beskrivelse', 'catering-menu-manager' ),
-			'ingredients'    => __( 'Ingredienser', 'catering-menu-manager' ),
-			'price'          => __( 'Pris', 'catering-menu-manager' ),
-			'price_child'    => __( 'Barnepris', 'catering-menu-manager' ),
-			'price_unit'     => __( 'Prisenhet', 'catering-menu-manager' ),
-			'price_from'     => __( 'Fra-pris', 'catering-menu-manager' ),
+			'category'       => __( 'Category', 'catering-menu-manager' ),
+			'subcategory'    => __( 'Subcategory', 'catering-menu-manager' ),
+			'name'           => __( 'Name', 'catering-menu-manager' ),
+			'description'    => __( 'Description', 'catering-menu-manager' ),
+			'ingredients'    => __( 'Ingredients', 'catering-menu-manager' ),
+			'price'          => __( 'Price', 'catering-menu-manager' ),
+			'price_child'    => __( 'Child price', 'catering-menu-manager' ),
+			'price_unit'     => __( 'Price unit', 'catering-menu-manager' ),
+			'price_from'     => __( 'From price', 'catering-menu-manager' ),
 			'min_qty'        => __( 'Minimum', 'catering-menu-manager' ),
-			'allergens'      => __( 'Allergener', 'catering-menu-manager' ),
-			'tags'           => __( 'Merking', 'catering-menu-manager' ),
-			'is_hidden'      => __( 'Skjult', 'catering-menu-manager' ),
-			'available_from' => __( 'Sesong fra', 'catering-menu-manager' ),
-			'available_to'   => __( 'Sesong til', 'catering-menu-manager' ),
-			'menus'          => __( 'Menyer', 'catering-menu-manager' ),
+			'allergens'      => __( 'Allergens', 'catering-menu-manager' ),
+			'tags'           => __( 'Labels', 'catering-menu-manager' ),
+			'is_hidden'      => __( 'Hidden', 'catering-menu-manager' ),
+			'available_from' => __( 'Season from', 'catering-menu-manager' ),
+			'available_to'   => __( 'Season to', 'catering-menu-manager' ),
+			'menus'          => __( 'Menus', 'catering-menu-manager' ),
 		);
 	}
 
@@ -46,8 +46,8 @@ class CMM_Import_Export {
 	 * Download all dishes as CSV.
 	 */
 	public static function export() {
-		if ( ! cmm_can_manage() ) {
-			wp_die( esc_html__( 'Du har ikke tilgang.', 'catering-menu-manager' ) );
+		if ( ! cmm_can_manage_settings() ) {
+			wp_die( esc_html__( 'You do not have access.', 'catering-menu-manager' ) );
 		}
 		check_admin_referer( 'cmm_export' );
 
@@ -65,7 +65,7 @@ class CMM_Import_Export {
 
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="meny-' . gmdate( 'Y-m-d' ) . '.csv"' );
+		header( 'Content-Disposition: attachment; filename="menu-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM for Excel.
 		fputcsv( $out, array_values( self::columns() ), ';' );
@@ -96,11 +96,11 @@ class CMM_Import_Export {
 					null === $d['price'] ? '' : str_replace( '.', ',', (string) $d['price'] ),
 					null === $d['price_child'] ? '' : str_replace( '.', ',', (string) $d['price_child'] ),
 					$d['price_unit'],
-					$d['price_from'] ? 'ja' : 'nei',
+					$d['price_from'] ? self::yes_word() : self::no_word(),
 					null === $d['min_qty'] ? '' : str_replace( '.', ',', (string) $d['min_qty'] ),
 					implode( ', ', array_intersect_key( $allergens, array_flip( $d['allergens'] ) ) ),
 					implode( ', ', array_intersect_key( $tags, array_flip( array_merge( $d['diets'], $d['badges'] ) ) ) ),
-					$d['is_hidden'] ? 'ja' : 'nei',
+					$d['is_hidden'] ? self::yes_word() : self::no_word(),
 					$d['available_from'] ? CMM_Quote::format_date( $d['available_from'] ) : '',
 					$d['available_to'] ? CMM_Quote::format_date( $d['available_to'] ) : '',
 					implode( ' | ', $menu_names ),
@@ -113,10 +113,47 @@ class CMM_Import_Export {
 	}
 
 	/**
+	 * "yes" in a CSV cell (in the current language).
+	 */
+	public static function yes_word() {
+		return __( 'yes', 'catering-menu-manager' );
+	}
+
+	/**
+	 * "no" in a CSV cell (in the current language).
+	 */
+	public static function no_word() {
+		return __( 'no', 'catering-menu-manager' );
+	}
+
+	/**
+	 * Labels in every language of the plugin, as search keys:
+	 * key => [label, label, …]. A file exported in one language can then be
+	 * imported with another language setting.
+	 *
+	 * @param callable $source Returns key => label (or key => [labels]).
+	 * @return array
+	 */
+	protected static function labels( $source ) {
+		$out = array();
+		foreach ( CMM_I18n::in_each_language( $source ) as $set ) {
+			foreach ( (array) $set as $key => $labels ) {
+				foreach ( (array) $labels as $label ) {
+					$label = cmm_search_key( $label );
+					if ( '' !== $label ) {
+						$out[ $key ][] = $label;
+					}
+				}
+			}
+		}
+		return array_map( 'array_unique', $out );
+	}
+
+	/**
 	 * Map labels or keys to keys.
 	 *
 	 * @param string $text    Comma separated labels.
-	 * @param array  $allowed key => label.
+	 * @param array  $allowed key => labels (search keys), see labels().
 	 */
 	protected static function keys_from_labels( $text, $allowed ) {
 		$out = array();
@@ -125,8 +162,8 @@ class CMM_Import_Export {
 			if ( '' === $part ) {
 				continue;
 			}
-			foreach ( $allowed as $k => $label ) {
-				if ( $part === $k || $part === cmm_search_key( $label ) ) {
+			foreach ( $allowed as $k => $labels ) {
+				if ( $part === $k || in_array( $part, $labels, true ) ) {
 					$out[] = $k;
 				}
 			}
@@ -140,21 +177,28 @@ class CMM_Import_Export {
 	 * @param string $v Value.
 	 */
 	protected static function yes( $v ) {
-		return in_array( cmm_search_key( $v ), array( 'ja', 'yes', '1', 'x', 'true', 'sann' ), true );
+		static $yes = null;
+		if ( null === $yes ) {
+			$yes = array( 'ja', 'yes', 'так', '1', 'x', 'true', 'sann' );
+			foreach ( CMM_I18n::in_each_language( array( __CLASS__, 'yes_word' ) ) as $word ) {
+				$yes[] = cmm_search_key( $word );
+			}
+		}
+		return in_array( cmm_search_key( $v ), $yes, true );
 	}
 
 	/**
 	 * Import a CSV file.
 	 */
 	public static function import() {
-		if ( ! cmm_can_manage() ) {
-			wp_die( esc_html__( 'Du har ikke tilgang.', 'catering-menu-manager' ) );
+		if ( ! cmm_can_manage_settings() ) {
+			wp_die( esc_html__( 'You do not have access.', 'catering-menu-manager' ) );
 		}
 		check_admin_referer( 'cmm_import' );
-		$back = admin_url( 'admin.php?page=cmm-import' );
+		$back = admin_url( 'admin.php?page=cmm-settings' ) . '#cmm-tab-import';
 
 		if ( empty( $_FILES['cmm_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['cmm_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			set_transient( 'cmm_import_result_' . get_current_user_id(), array( 'error' => __( 'Velg en CSV-fil først.', 'catering-menu-manager' ) ), 300 );
+			set_transient( 'cmm_import_result_' . get_current_user_id(), array( 'error' => __( 'Choose a CSV file first.', 'catering-menu-manager' ) ), 300 );
 			wp_safe_redirect( $back );
 			exit;
 		}
@@ -174,7 +218,7 @@ class CMM_Import_Export {
 	public static function import_file( $path, $mode = 'update' ) {
 		$raw = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		if ( false === $raw || '' === $raw ) {
-			return array( 'error' => __( 'Filen er tom.', 'catering-menu-manager' ) );
+			return array( 'error' => __( 'The file is empty.', 'catering-menu-manager' ) );
 		}
 		$raw = preg_replace( '/^\xEF\xBB\xBF/', '', $raw );
 		if ( ! preg_match( '//u', $raw ) ) {
@@ -195,19 +239,21 @@ class CMM_Import_Export {
 
 		$header = fgetcsv( $fh, 0, $delim );
 		if ( ! $header ) {
-			return array( 'error' => __( 'Fant ingen kolonneoverskrifter i filen.', 'catering-menu-manager' ) );
+			return array( 'error' => __( 'No column headings were found in the file.', 'catering-menu-manager' ) );
 		}
 		$map = array();
-		foreach ( self::columns() as $key => $label ) {
+		// The headings may be in any of the plugin's languages (a file exported
+		// with another language setting) or the column keys.
+		foreach ( self::labels( array( __CLASS__, 'columns' ) ) as $key => $labels ) {
 			foreach ( $header as $i => $h ) {
 				$h = cmm_search_key( $h );
-				if ( $h === cmm_search_key( $label ) || $h === $key ) {
+				if ( $h === $key || in_array( $h, $labels, true ) ) {
 					$map[ $key ] = $i;
 				}
 			}
 		}
 		if ( ! isset( $map['name'] ) ) {
-			return array( 'error' => __( 'Filen må ha en kolonne som heter «Navn».', 'catering-menu-manager' ) );
+			return array( 'error' => __( 'The file must have a column called “Name”.', 'catering-menu-manager' ) );
 		}
 
 		$cats = CMM_DB::categories();
@@ -238,7 +284,22 @@ class CMM_Import_Export {
 		$created = 0;
 		$updated = 0;
 		$skipped = 0;
-		$tags    = array_merge( cmm_diets(), cmm_badges() );
+		$tags      = self::labels(
+			static function () {
+				return array_merge( cmm_diets(), cmm_badges() );
+			}
+		);
+		$allergens = self::labels( 'cmm_allergens' );
+		$units     = self::labels(
+			static function () {
+				return array_map(
+					static function ( $info ) {
+						return array( $info['label'], $info['suffix'] );
+					},
+					cmm_units()
+				);
+			}
+		);
 		$get     = static function ( $row, $key ) use ( $map ) {
 			return isset( $map[ $key ], $row[ $map[ $key ] ] ) ? trim( (string) $row[ $map[ $key ] ] ) : null;
 		};
@@ -260,8 +321,8 @@ class CMM_Import_Export {
 			}
 			if ( isset( $map['price_unit'] ) ) {
 				$u = cmm_search_key( $get( $row, 'price_unit' ) );
-				foreach ( cmm_units() as $key => $info ) {
-					if ( $u === $key || $u === cmm_search_key( $info['label'] ) || $u === cmm_search_key( $info['suffix'] ) ) {
+				foreach ( $units as $key => $labels ) {
+					if ( $u === $key || in_array( $u, $labels, true ) ) {
 						$data['price_unit'] = $key;
 					}
 				}
@@ -273,7 +334,7 @@ class CMM_Import_Export {
 				$data['is_hidden'] = self::yes( $get( $row, 'is_hidden' ) );
 			}
 			if ( isset( $map['allergens'] ) ) {
-				$data['allergens'] = self::keys_from_labels( $get( $row, 'allergens' ), cmm_allergens() );
+				$data['allergens'] = self::keys_from_labels( $get( $row, 'allergens' ), $allergens );
 			}
 			if ( isset( $map['tags'] ) ) {
 				$keys           = self::keys_from_labels( $get( $row, 'tags' ), $tags );

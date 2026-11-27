@@ -94,6 +94,8 @@ class CMM_DB {
 			'name'          => (string) $row['name'],
 			'slug'          => (string) $row['slug'],
 			'description'   => (string) $row['description'],
+			'image_id'      => isset( $row['image_id'] ) ? (int) $row['image_id'] : 0,
+			'image_url'     => ! empty( $row['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $row['image_id'], 'thumbnail' ) : '',
 			'recommend_ids' => cmm_parse_ids( $row['recommend_ids'] ),
 			'is_hidden'     => (int) $row['is_hidden'],
 			'sort_order'    => (int) $row['sort_order'],
@@ -128,6 +130,9 @@ class CMM_DB {
 		if ( array_key_exists( 'is_hidden', $data ) ) {
 			$row['is_hidden'] = empty( $data['is_hidden'] ) ? 0 : 1;
 		}
+		if ( array_key_exists( 'image_id', $data ) ) {
+			$row['image_id'] = cmm_image_id( $data['image_id'] );
+		}
 		if ( array_key_exists( 'recommend_ids', $data ) ) {
 			$row['recommend_ids'] = implode( ',', cmm_parse_ids( $data['recommend_ids'] ) );
 		}
@@ -141,7 +146,7 @@ class CMM_DB {
 			}
 		} else {
 			if ( empty( $row['name'] ) ) {
-				$row['name'] = __( 'Ny kategori', 'catering-menu-manager' );
+				$row['name'] = __( 'New category', 'catering-menu-manager' );
 				$row['slug'] = sanitize_title( $row['name'] );
 			}
 			if ( ! isset( $row['sort_order'] ) ) {
@@ -327,7 +332,7 @@ class CMM_DB {
 			'badges'         => static function ( $v ) {
 				return implode( ',', cmm_parse_keys( $v, cmm_badges() ) );
 			},
-			'image_id'       => 'absint',
+			'image_id'       => 'cmm_image_id',
 			'is_hidden'      => static function ( $v ) {
 				return empty( $v ) ? 0 : 1;
 			},
@@ -368,7 +373,7 @@ class CMM_DB {
 		global $wpdb;
 		$row = self::sanitize_dish( $data );
 		if ( empty( $row['name'] ) ) {
-			$row['name'] = __( 'Ny rett', 'catering-menu-manager' );
+			$row['name'] = __( 'New dish', 'catering-menu-manager' );
 			$row['slug'] = sanitize_title( $row['name'] );
 		}
 		if ( ! isset( $row['sort_order'] ) ) {
@@ -468,7 +473,7 @@ class CMM_DB {
 		$data = $d;
 		unset( $data['id'], $data['slug'], $data['updated_at'] );
 		/* translators: %s: dish name */
-		$data['name']       = sprintf( __( '%s (kopi)', 'catering-menu-manager' ), $d['name'] );
+		$data['name']       = sprintf( __( '%s (copy)', 'catering-menu-manager' ), $d['name'] );
 		$data['sort_order'] = $d['sort_order'];
 		$new                = self::create_dish( $data );
 		// Place right after the original.
@@ -585,7 +590,7 @@ class CMM_DB {
 			'description' => sanitize_textarea_field( isset( $data['description'] ) ? $data['description'] : '' ),
 		);
 		if ( '' === $row['name'] ) {
-			$row['name'] = __( 'Prisgruppe', 'catering-menu-manager' );
+			$row['name'] = __( 'Price group', 'catering-menu-manager' );
 		}
 		if ( $id ) {
 			$wpdb->update( self::t( 'price_groups' ), $row, array( 'id' => $id ) );
@@ -763,7 +768,7 @@ class CMM_DB {
 			'updated_at'        => self::now(),
 		);
 		if ( '' === $row['name'] ) {
-			$row['name'] = __( 'Ny meny', 'catering-menu-manager' );
+			$row['name'] = __( 'New menu', 'catering-menu-manager' );
 		}
 		$row['slug'] = self::unique_menu_slug( sanitize_title( $row['name'] ), $id );
 
@@ -819,7 +824,7 @@ class CMM_DB {
 		}
 		$data           = $m;
 		/* translators: %s: menu name */
-		$data['name']   = sprintf( __( '%s (kopi)', 'catering-menu-manager' ), $m['name'] );
+		$data['name']   = sprintf( __( '%s (copy)', 'catering-menu-manager' ), $m['name'] );
 		$data['status'] = 'draft';
 		$new            = self::save_menu( $data );
 		self::set_menu_items( $new, self::menu_items( $id ) );
@@ -926,9 +931,9 @@ class CMM_DB {
 	 */
 	public static function source_label( $source ) {
 		$labels = array(
-			'manual'   => __( 'Manuell endring', 'catering-menu-manager' ),
-			'bulk'     => __( 'Masseendring', 'catering-menu-manager' ),
-			'schedule' => __( 'Planlagt endring', 'catering-menu-manager' ),
+			'manual'   => __( 'Manual change', 'catering-menu-manager' ),
+			'bulk'     => __( 'Bulk change', 'catering-menu-manager' ),
+			'schedule' => __( 'Scheduled change', 'catering-menu-manager' ),
 			'import'   => __( 'Import', 'catering-menu-manager' ),
 		);
 		return isset( $labels[ $source ] ) ? $labels[ $source ] : $source;

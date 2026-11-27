@@ -2,6 +2,7 @@
 * text=auto eol=lf
 *.png binary
 *.jpg binary
+*.mo binary
 
 # Not part of the installable plugin (left out of catering-menu-manager.zip by git archive).
 /.github        export-ignore
@@ -9,3 +10,5 @@
 /.gitattributes export-ignore
 /.gitignore     export-ignore
 /README.md      export-ignore
+/tools          export-ignore
+/tools/**       export-ignore

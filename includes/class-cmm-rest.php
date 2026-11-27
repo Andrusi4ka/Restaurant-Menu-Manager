@@ -128,7 +128,7 @@ class CMM_REST {
 	public static function category_update( WP_REST_Request $req ) {
 		$id = (int) $req['id'];
 		if ( ! CMM_DB::category( $id ) ) {
-			return new WP_Error( 'cmm_not_found', __( 'Fant ikke kategorien.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'cmm_not_found', __( 'Category not found.', 'catering-menu-manager' ), array( 'status' => 404 ) );
 		}
 		CMM_DB::save_category( self::params( $req ), $id );
 		return rest_ensure_response( array( 'category' => CMM_DB::category( $id ), 'categories' => CMM_DB::category_tree() ) );
@@ -159,7 +159,7 @@ class CMM_REST {
 	public static function dish_update( WP_REST_Request $req ) {
 		$id = (int) $req['id'];
 		if ( ! CMM_DB::dish( $id ) ) {
-			return new WP_Error( 'cmm_not_found', __( 'Fant ikke retten.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'catering-menu-manager' ), array( 'status' => 404 ) );
 		}
 		$p = self::params( $req );
 		CMM_DB::update_dish( $id, $p );
@@ -201,7 +201,7 @@ class CMM_REST {
 	public static function dish_copy( WP_REST_Request $req ) {
 		$new = CMM_DB::copy_dish( (int) $req['id'] );
 		if ( ! $new ) {
-			return new WP_Error( 'cmm_not_found', __( 'Fant ikke retten.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'catering-menu-manager' ), array( 'status' => 404 ) );
 		}
 		$menus = CMM_DB::all_dish_menus();
 		$all   = array();
@@ -223,7 +223,7 @@ class CMM_REST {
 		foreach ( CMM_DB::price_history( $id, 50 ) as $h ) {
 			$rows[] = array(
 				'date'   => mysql2date( 'd.m.Y H:i', $h['created_at'] ),
-				'field'  => 'price_child' === $h['field'] ? __( 'Barnepris', 'catering-menu-manager' ) : __( 'Pris', 'catering-menu-manager' ),
+				'field'  => 'price_child' === $h['field'] ? __( 'Child price', 'catering-menu-manager' ) : __( 'Price', 'catering-menu-manager' ),
 				'old'    => null === $h['old_value'] ? '–' : cmm_money( $h['old_value'] ),
 				'new'    => null === $h['new_value'] ? '–' : cmm_money( $h['new_value'] ),
 				'user'   => $h['user_name'],
@@ -257,11 +257,11 @@ class CMM_REST {
 		$date  = cmm_parse_date( isset( $p['date'] ) ? $p['date'] : '' );
 		$time  = cmm_parse_time( isset( $p['time'] ) ? $p['time'] : '' );
 		if ( ! CMM_DB::dish( $id ) || null === $price || ! $date ) {
-			return new WP_Error( 'cmm_invalid', __( 'Fyll inn ny pris og dato.', 'catering-menu-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cmm_invalid', __( 'Enter the new price and date.', 'catering-menu-manager' ), array( 'status' => 400 ) );
 		}
 		$time = $time ? $time : '00:00';
 		if ( strtotime( $date . ' ' . $time ) <= current_time( 'timestamp' ) ) {
-			return new WP_Error( 'cmm_invalid', __( 'Tidspunktet må være fram i tid.', 'catering-menu-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cmm_invalid', __( 'The time must be in the future.', 'catering-menu-manager' ), array( 'status' => 400 ) );
 		}
 		CMM_Prices::schedule( array( 'type' => 'dishes', 'ids' => array( $id ) ), 'set', $price, 'none', false, $date . ' ' . $time, isset( $p['note'] ) ? $p['note'] : '' );
 		return self::dish_history( $req );
@@ -278,7 +278,7 @@ class CMM_REST {
 		$p    = self::params( $req );
 		$menu = CMM_DB::menu( absint( isset( $p['menu'] ) ? $p['menu'] : 0 ) );
 		if ( ! $menu ) {
-			return new WP_Error( 'cmm_not_found', __( 'Fant ikke menyen.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'catering-menu-manager' ), array( 'status' => 404 ) );
 		}
 		$quote = CMM_Quote::quote( $menu, isset( $p['cart'] ) ? $p['cart'] : array() );
 		$out   = array(

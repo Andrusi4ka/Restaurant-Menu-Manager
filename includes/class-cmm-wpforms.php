@@ -180,7 +180,7 @@ class CMM_WPForms {
 		$quote   = null;
 
 		if ( ! $request || $request['menu_id'] !== (int) $menu['id'] || 'draft' !== $request['status'] ) {
-			$errors[] = __( 'Vi fant ikke bestillingen din. Gå tilbake til menyen og trykk «Gå videre til bestilling» på nytt.', 'catering-menu-manager' );
+			$errors[] = __( 'We could not find your order. Go back to the menu and click “Continue to order” again.', 'catering-menu-manager' );
 		} else {
 			$quote = CMM_Quote::quote( $menu, $request['cart'] );
 			if ( ! $quote['ok'] ) {
@@ -246,7 +246,7 @@ class CMM_WPForms {
 	 * @param array $tags Tags.
 	 */
 	public static function smart_tags( $tags ) {
-		$tags['cmm_order_summary'] = __( 'Catering: bestillingssammendrag', 'catering-menu-manager' );
+		$tags['cmm_order_summary'] = __( 'Menu: order summary', 'catering-menu-manager' );
 		return $tags;
 	}
 
@@ -267,19 +267,19 @@ class CMM_WPForms {
 	 */
 	public static function notification_message() {
 		$rows = array(
-			1 => __( 'Navn', 'catering-menu-manager' ),
-			2 => __( 'E-post', 'catering-menu-manager' ),
-			3 => __( 'Telefon', 'catering-menu-manager' ),
-			4 => __( 'Type arrangement', 'catering-menu-manager' ),
-			5 => __( 'Leveringsadresse', 'catering-menu-manager' ),
-			6 => __( 'Allergier og spesielle ønsker', 'catering-menu-manager' ),
-			7 => __( 'Kommentarer', 'catering-menu-manager' ),
+			1 => __( 'Name', 'catering-menu-manager' ),
+			2 => __( 'E-mail', 'catering-menu-manager' ),
+			3 => __( 'Phone', 'catering-menu-manager' ),
+			4 => __( 'Type of event', 'catering-menu-manager' ),
+			5 => __( 'Delivery address', 'catering-menu-manager' ),
+			6 => __( 'Allergies and special requests', 'catering-menu-manager' ),
+			7 => __( 'Comments', 'catering-menu-manager' ),
 		);
-		$out = '<h3>' . __( 'Kunde', 'catering-menu-manager' ) . "</h3>\n";
+		$out = '<h3>' . __( 'Customer', 'catering-menu-manager' ) . "</h3>\n";
 		foreach ( $rows as $id => $label ) {
 			$out .= '<strong>' . $label . ':</strong> {field_id="' . $id . '"}<br>' . "\n";
 		}
-		$out .= "\n<h3>" . __( 'Bestilling', 'catering-menu-manager' ) . "</h3>\n{cmm_order_summary}";
+		$out .= "\n<h3>" . __( 'Order', 'catering-menu-manager' ) . "</h3>\n{cmm_order_summary}";
 		return $out;
 	}
 
@@ -290,33 +290,33 @@ class CMM_WPForms {
 	 */
 	public static function create_recommended_form() {
 		if ( ! self::available() ) {
-			return new WP_Error( 'cmm_no_wpforms', __( 'WPForms er ikke aktivert.', 'catering-menu-manager' ) );
+			return new WP_Error( 'cmm_no_wpforms', __( 'WPForms is not active.', 'catering-menu-manager' ) );
 		}
 		$handler = method_exists( wpforms(), 'obj' ) ? wpforms()->obj( 'form' ) : wpforms()->form;
-		$title   = __( 'Catering – bestilling', 'catering-menu-manager' );
+		$title   = __( 'Menu – order', 'catering-menu-manager' );
 		$id      = $handler->add( $title, array(), array( 'template' => 'blank' ) );
 		if ( ! $id ) {
-			return new WP_Error( 'cmm_form_failed', __( 'Kunne ikke opprette skjemaet.', 'catering-menu-manager' ) );
+			return new WP_Error( 'cmm_form_failed', __( 'Could not create the form.', 'catering-menu-manager' ) );
 		}
 
 		$f      = array();
-		$f[1]   = array( 'id' => '1', 'type' => 'name', 'label' => __( 'Navn', 'catering-menu-manager' ), 'format' => 'simple', 'required' => '1', 'size' => 'large' );
-		$f[2]   = array( 'id' => '2', 'type' => 'email', 'label' => __( 'E-post', 'catering-menu-manager' ), 'required' => '1', 'size' => 'large' );
-		$f[3]   = array( 'id' => '3', 'type' => 'phone', 'label' => __( 'Telefon', 'catering-menu-manager' ), 'format' => 'international', 'required' => '1', 'size' => 'large' );
-		$events = array( __( 'Bryllup', 'catering-menu-manager' ), __( 'Konfirmasjon', 'catering-menu-manager' ), __( 'Bursdag', 'catering-menu-manager' ), __( 'Firmaarrangement', 'catering-menu-manager' ), __( 'Minnestund', 'catering-menu-manager' ), __( 'Annet', 'catering-menu-manager' ) );
+		$f[1]   = array( 'id' => '1', 'type' => 'name', 'label' => __( 'Name', 'catering-menu-manager' ), 'format' => 'simple', 'required' => '1', 'size' => 'large' );
+		$f[2]   = array( 'id' => '2', 'type' => 'email', 'label' => __( 'E-mail', 'catering-menu-manager' ), 'required' => '1', 'size' => 'large' );
+		$f[3]   = array( 'id' => '3', 'type' => 'phone', 'label' => __( 'Phone', 'catering-menu-manager' ), 'format' => 'international', 'required' => '1', 'size' => 'large' );
+		$events = array( __( 'Wedding', 'catering-menu-manager' ), __( 'Confirmation', 'catering-menu-manager' ), __( 'Birthday', 'catering-menu-manager' ), __( 'Company event', 'catering-menu-manager' ), __( 'Memorial gathering', 'catering-menu-manager' ), __( 'Other', 'catering-menu-manager' ) );
 		$choices = array();
 		foreach ( $events as $i => $label ) {
 			$choices[ $i + 1 ] = array( 'label' => $label, 'value' => '', 'image' => '' );
 		}
-		$f[4]  = array( 'id' => '4', 'type' => 'select', 'label' => __( 'Type arrangement', 'catering-menu-manager' ), 'choices' => $choices, 'required' => '1', 'size' => 'large' );
-		$f[5]  = array( 'id' => '5', 'type' => 'text', 'label' => __( 'Leveringsadresse (ved levering)', 'catering-menu-manager' ), 'size' => 'large' );
-		$f[6]  = array( 'id' => '6', 'type' => 'textarea', 'label' => __( 'Allergier og spesielle ønsker', 'catering-menu-manager' ), 'size' => 'medium' );
-		$f[7]  = array( 'id' => '7', 'type' => 'textarea', 'label' => __( 'Kommentarer', 'catering-menu-manager' ), 'size' => 'medium' );
-		$f[8]  = array( 'id' => '8', 'type' => 'hidden', 'label' => __( 'Bestilling', 'catering-menu-manager' ), 'css' => 'cmm-order-summary' );
-		$f[9]  = array( 'id' => '9', 'type' => 'hidden', 'label' => __( 'Levering/henting', 'catering-menu-manager' ), 'css' => 'cmm-fulfilment' );
-		$f[10] = array( 'id' => '10', 'type' => 'hidden', 'label' => __( 'Ønsket dato', 'catering-menu-manager' ), 'css' => 'cmm-event-date' );
-		$f[11] = array( 'id' => '11', 'type' => 'hidden', 'label' => __( 'Ønsket klokkeslett', 'catering-menu-manager' ), 'css' => 'cmm-event-time' );
-		$f[12] = array( 'id' => '12', 'type' => 'hidden', 'label' => __( 'Estimert totalpris', 'catering-menu-manager' ), 'css' => 'cmm-total' );
+		$f[4]  = array( 'id' => '4', 'type' => 'select', 'label' => __( 'Type of event', 'catering-menu-manager' ), 'choices' => $choices, 'required' => '1', 'size' => 'large' );
+		$f[5]  = array( 'id' => '5', 'type' => 'text', 'label' => __( 'Delivery address (for delivery)', 'catering-menu-manager' ), 'size' => 'large' );
+		$f[6]  = array( 'id' => '6', 'type' => 'textarea', 'label' => __( 'Allergies and special requests', 'catering-menu-manager' ), 'size' => 'medium' );
+		$f[7]  = array( 'id' => '7', 'type' => 'textarea', 'label' => __( 'Comments', 'catering-menu-manager' ), 'size' => 'medium' );
+		$f[8]  = array( 'id' => '8', 'type' => 'hidden', 'label' => __( 'Order', 'catering-menu-manager' ), 'css' => 'cmm-order-summary' );
+		$f[9]  = array( 'id' => '9', 'type' => 'hidden', 'label' => __( 'Delivery/pickup', 'catering-menu-manager' ), 'css' => 'cmm-fulfilment' );
+		$f[10] = array( 'id' => '10', 'type' => 'hidden', 'label' => __( 'Preferred date', 'catering-menu-manager' ), 'css' => 'cmm-event-date' );
+		$f[11] = array( 'id' => '11', 'type' => 'hidden', 'label' => __( 'Preferred time', 'catering-menu-manager' ), 'css' => 'cmm-event-time' );
+		$f[12] = array( 'id' => '12', 'type' => 'hidden', 'label' => __( 'Estimated total', 'catering-menu-manager' ), 'css' => 'cmm-total' );
 
 		$data = array(
 			'id'       => $id,
@@ -324,17 +324,17 @@ class CMM_WPForms {
 			'fields'   => $f,
 			'settings' => array(
 				'form_title'          => $title,
-				'submit_text'         => __( 'Send bestilling', 'catering-menu-manager' ),
-				'submit_text_processing' => __( 'Sender…', 'catering-menu-manager' ),
+				'submit_text'         => __( 'Send order', 'catering-menu-manager' ),
+				'submit_text_processing' => __( 'Sending…', 'catering-menu-manager' ),
 				'ajax_submit'         => '1',
 				'antispam_v3'         => '1',
 				// The shop gets one e-mail: the customer's details + the order as a table.
 				'notification_enable' => '1',
 				'notifications'       => array(
 					1 => array(
-						'notification_name' => __( 'Til butikken', 'catering-menu-manager' ),
+						'notification_name' => __( 'To the shop', 'catering-menu-manager' ),
 						'email'             => '{admin_email}',
-						'subject'           => __( 'Ny bestilling fra {field_id="1"}', 'catering-menu-manager' ),
+						'subject'           => __( 'New order from {field_id="1"}', 'catering-menu-manager' ),
 						'sender_name'       => get_bloginfo( 'name' ),
 						'sender_address'    => '{admin_email}',
 						'replyto'           => '{field_id="2"}',
@@ -343,9 +343,9 @@ class CMM_WPForms {
 				),
 				'confirmations'       => array(
 					1 => array(
-						'name'           => __( 'Standard', 'catering-menu-manager' ),
+						'name'           => __( 'Default', 'catering-menu-manager' ),
 						'type'           => 'message',
-						'message'        => '<p>' . __( 'Takk for bestillingen! Vi har mottatt den og tar kontakt med deg så snart som mulig.', 'catering-menu-manager' ) . '</p>',
+						'message'        => '<p>' . __( 'Thank you for your order! We have received it and will contact you as soon as possible.', 'catering-menu-manager' ) . '</p>',
 						'message_scroll' => '1',
 					),
 				),

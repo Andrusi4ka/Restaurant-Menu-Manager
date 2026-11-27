@@ -1,4 +1,4 @@
-/* Catering Menu Manager – front end. Colours/typography come from CSS variables set per menu. */
+/* Catering Menu Manager – front end, design "Classic". Colours/typography come from CSS variables (Settings → Colours and fonts). */
 
 .cmm {
 	--cmm-accent: #b5651d;
@@ -227,3 +227,8 @@
 .cmm-dish__desc blockquote, .cmm-cat__desc blockquote { margin: .5em 0; padding-left: 12px; border-left: 3px solid var(--cmm-accent); }
 .cmm-dish__desc a, .cmm-cat__desc a, .cmm-intro a { color: var(--cmm-accent); }
 .cmm-dish__desc hr, .cmm-cat__desc hr { border: 0; border-top: 1px solid var(--cmm-line); margin: .6em 0; }
+
+/* Category image (above the heading) */
+.cmm-cat__img { margin: 0 0 .8em; }
+.cmm-cat__img img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; border-radius: var(--cmm-radius); }
+.cmm-subcat .cmm-cat__img img { max-height: 180px; }

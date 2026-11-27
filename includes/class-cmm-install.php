@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CMM_Install {
 
-	const DB_VERSION = '1.0.0';
+	const DB_VERSION = '1.0.1'; // 1.0.1: categories.image_id
 
 	/**
 	 * Activation.
@@ -60,7 +60,7 @@ class CMM_Install {
 	public static function add_roles() {
 		add_role(
 			'cmm_menu_manager',
-			__( 'Menyansvarlig', 'catering-menu-manager' ),
+			__( 'Menu manager', 'catering-menu-manager' ),
 			array(
 				'read'            => true,
 				'upload_files'    => true,
@@ -92,6 +92,7 @@ class CMM_Install {
   name varchar(255) NOT NULL DEFAULT '',
   slug varchar(200) NOT NULL DEFAULT '',
   description text NULL,
+  image_id bigint(20) unsigned NOT NULL DEFAULT 0,
   recommend_ids text NULL,
   is_hidden tinyint(1) NOT NULL DEFAULT 0,
   sort_order int(11) NOT NULL DEFAULT 0,

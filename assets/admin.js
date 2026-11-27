@@ -58,6 +58,28 @@
 			});
 	}
 
+	/**
+	 * Saving a form: spinner and “Saving…” on its submit button, the form locked
+	 * (no second submit, also not with Enter) until the server answers. Returns
+	 * the promise; on an error the button comes back so the user can try again.
+	 */
+	function busy($form, promise) {
+		var $btn = $form.find('button[type="submit"]').first();
+		if (!$btn.length && $form.attr('id')) { $btn = $('button[type="submit"][form="' + $form.attr('id') + '"]').first(); }
+		var label = $btn.html();
+		$form.data('cmmBusy', true).addClass('is-busy');
+		$btn.prop('disabled', true).attr('aria-busy', 'true').html('<span class="cmm-spinner" aria-hidden="true"></span>' + esc(T.saving));
+		var done = function () {
+			$form.removeData('cmmBusy').removeClass('is-busy');
+			$btn.prop('disabled', false).removeAttr('aria-busy').html(label);
+		};
+		promise.then(done, done);
+		return promise;
+	}
+	function isBusy($form) {
+		return !!$form.data('cmmBusy');
+	}
+
 	function dishById(id) {
 		id = Number(id);
 		for (var i = 0; i < state.dishes.length; i++) {
@@ -132,6 +154,7 @@
 				'<span class="cmm-tree__name">' + esc(T.noCategory) + '</span><span class="cmm-tree__count">' + orphans + '</span></div></li></ul>';
 		}
 		$tree.html(html);
+		applyStart();
 
 		$tree.find('.cmm-tree--top').sortable({
 			items: '> li', handle: '> .cmm-tree__row .cmm-handle', axis: 'y', update: saveCatOrder
@@ -195,13 +218,7 @@
 	});
 
 	$('#cmm-add-cat').on('click', function () {
-		req('/categories', { name: T.newCategory, parent_id: 0 }).then(function (r) {
-			state.cats = r.categories;
-			state.current = r.category.id;
-			renderTree();
-			renderGrid();
-			openCategory(r.category.id);
-		});
+		openCategory(0, 0);
 	});
 
 	$('#cmm-edit-cat').on('click', function () {
@@ -235,7 +252,24 @@
 		return !state.query && typeof state.current === 'number';
 	}
 
+	// Nothing yet (no categories, no dishes): instead of the editor only the
+	// start block with “Create a menu category” – a dish needs a category first.
+	function isStart() {
+		return !state.cats.length && !state.dishes.length;
+	}
+
+	function applyStart() {
+		var start = isStart();
+		$('#cmm-start').prop('hidden', !start);
+		$('#cmm-app, #cmm-lead').prop('hidden', start);
+	}
+
+	$('#cmm-start-cat').on('click', function () {
+		$('#cmm-add-cat').trigger('click');
+	});
+
 	function renderGrid() {
+		applyStart();
 		var list = visibleDishes();
 		var title;
 		if (state.query) { title = sprintf(T.searchResults, state.query); }
@@ -244,11 +278,11 @@
 		else { title = catPath(state.current); }
 		$('#cmm-grid-title').text(title);
 		$('#cmm-edit-cat').prop('hidden', !(typeof state.current === 'number' && state.current > 0) || !!state.query);
-		$('#cmm-grid-hint').text(canSort() ? T.dragHint + ' ' + T.pasteHint : T.pasteHint);
 
 		var head = '<tr>' +
-			'<th class="cmm-col-drag"><span class="screen-reader-text">' + esc(T.colDrag) + '</span></th>' +
-			'<th class="cmm-col-img">' + esc(T.colImage) + '</th>' +
+			// The drag column only where the order can be changed (one category, no search).
+			(canSort() ? '<th class="cmm-col-drag"><span class="cmm-tip" tabindex="0" role="note" aria-label="' + esc(T.dragHint) + '" data-tip="' + esc(T.dragHint) + '"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></th>' : '') +
+			'<th class="cmm-col-img"><span class="screen-reader-text">' + esc(T.colImage) + '</span></th>' +
 			'<th class="cmm-col-name">' + esc(T.colName) + '</th>' +
 			'<th class="cmm-col-desc">' + esc(T.colDesc) + '</th>' +
 			'<th class="cmm-col-price">' + esc(T.colPrice) + '</th>' +
@@ -265,7 +299,7 @@
 		list.forEach(function (d) {
 			if (state.current === 'all' && !state.query && d.category_id !== lastCat) {
 				lastCat = d.category_id;
-				body += '<tr class="cmm-group-row"><th colspan="10">' + esc(catPath(d.category_id)) + '</th></tr>';
+				body += '<tr class="cmm-group-row"><th colspan="' + (canSort() ? 10 : 9) + '">' + esc(catPath(d.category_id)) + '</th></tr>';
 			}
 			body += rowHtml(d, showCat && !!state.query);
 		});
@@ -303,7 +337,7 @@
 	}
 
 	function summary(keys, labels) {
-		if (!keys || !keys.length) { return '<span class="cmm-muted">' + esc(T.choose) + '</span>'; }
+		if (!keys || !keys.length) { return '<span class="cmm-muted">—</span>'; }
 		return keys.map(function (k) { return '<span class="cmm-tag">' + esc(labels[k] || k) + '</span>'; }).join(' ');
 	}
 
@@ -311,33 +345,44 @@
 		return $.extend({}, C.diets, C.badges);
 	}
 
+	/** Price as text, with the currency on the side chosen in the settings. */
+	function moneyText(v) {
+		if (v === null || v === undefined || v === '') { return '—'; }
+		return C.currencyBefore ? C.currency + ' ' + fmt(v) : fmt(v) + ' ' + C.currency;
+	}
+
+	// The table only shows values; they are changed in the dish window
+	// (a click anywhere on the row's cells opens it), so a price can't be
+	// changed by accident.
 	function rowHtml(d, showCat) {
 		var g = d.price_group_id ? groupById(d.price_group_id) : null;
-		var unitOpts = '';
-		Object.keys(C.units).forEach(function (k) {
-			unitOpts += '<option value="' + k + '"' + (k === d.price_unit ? ' selected' : '') + '>' + esc(C.units[k]) + '</option>';
-		});
 		var img = d.image_url
 			? '<img src="' + esc(d.image_url) + '" alt="">'
 			: '<span class="cmm-img__plus">+</span>';
-		var priceCell = g
-			? '<span class="cmm-group-price" title="' + esc(T.groupHelp) + '">' + esc(sprintf(T.usesGroup, g.name)) + (g.price !== null ? '<br><strong>' + esc(fmt(g.price)) + ' ' + esc(C.currency) + '</strong>' : '') + '</span>'
-			: '<input type="text" inputmode="decimal" class="cmm-cell cmm-cell--price" data-field="price" value="' + esc(fmt(d.price)) + '" aria-label="' + esc(T.colPrice) + '"' + (d.price_unit === 'request' ? ' disabled' : '') + '>';
+		var priceCell;
+		if (g) {
+			priceCell = '<span class="cmm-group-price" title="' + esc(T.groupHelp) + '">' + esc(sprintf(T.usesGroup, g.name)) + (g.price !== null ? '<br><strong>' + esc(moneyText(g.price)) + '</strong>' : '') + '</span>';
+		} else if (d.price_unit === 'request') {
+			priceCell = '<span class="cmm-muted">' + esc(C.units.request || '') + '</span>';
+		} else {
+			priceCell = '<strong class="cmm-price-text">' + esc(moneyText(d.price)) + '</strong>';
+		}
+		var unit = d.price_unit === 'request' ? '' : esc(C.units[d.price_unit] || '');
 
 		return '<tr class="cmm-grid-row' + (d.is_hidden ? ' is-hidden' : '') + '" data-id="' + d.id + '">' +
-			'<td class="cmm-col-drag">' + (canSort() ? '<span class="cmm-handle" title="' + esc(T.colDrag) + '">⠿</span>' : '') + '</td>' +
-			'<td class="cmm-col-img"><button type="button" class="cmm-img" data-act="image" aria-label="' + esc(T.chooseImage) + '">' + img + '</button></td>' +
-			'<td class="cmm-col-name"><input type="text" class="cmm-cell cmm-cell--name" data-field="name" value="' + esc(d.name) + '" aria-label="' + esc(T.colName) + '">' +
+			(canSort() ? '<td class="cmm-col-drag"><span class="cmm-handle" title="' + esc(T.dragHint) + '">⠿</span></td>' : '') +
+			'<td class="cmm-col-img cmm-open-cell"><span class="cmm-img">' + img + '</span></td>' +
+			// The name is the keyboard way in (Tab → Enter); the other cells open the window on a click.
+			'<td class="cmm-col-name cmm-open-cell"><button type="button" class="cmm-name-link" data-act="open" aria-label="' + esc(T.editDish + ': ' + d.name) + '">' + esc(d.name) + '</button>' +
 			(showCat ? '<small class="cmm-muted">' + esc(catPath(d.category_id)) + '</small>' : '') + '</td>' +
-			'<td class="cmm-col-desc"><button type="button" class="cmm-desc-btn" data-act="desc" aria-label="' + esc(T.colDesc) + '">' +
-			(plain(d.description) ? esc(plain(d.description)) : '<span class="cmm-muted">' + esc(T.writeDesc) + '</span>') + '</button></td>' +
-			'<td class="cmm-col-price">' + priceCell + '</td>' +
-			'<td class="cmm-col-unit"><select class="cmm-cell" data-field="price_unit" aria-label="' + esc(T.colUnit) + '"' + (g ? ' disabled' : '') + '>' + unitOpts + '</select></td>' +
-			'<td class="cmm-col-all"><button type="button" class="cmm-pick-btn" data-pick="allergens">' + summary(d.allergens, C.allergens) + '</button></td>' +
-			'<td class="cmm-col-tags"><button type="button" class="cmm-pick-btn" data-pick="tags">' + summary(d.diets.concat(d.badges), tagLabels()) + '</button></td>' +
-			'<td class="cmm-col-vis"><button type="button" class="cmm-toggle' + (d.is_hidden ? '' : ' is-on') + '" data-act="visible" aria-pressed="' + (d.is_hidden ? 'false' : 'true') + '">' + esc(d.is_hidden ? T.hidden : T.visible) + '</button></td>' +
+			'<td class="cmm-col-desc cmm-open-cell"><span class="cmm-desc-text">' +
+			(plain(d.description) ? esc(plain(d.description)) : '<span class="cmm-muted">—</span>') + '</span></td>' +
+			'<td class="cmm-col-price cmm-open-cell">' + priceCell + '</td>' +
+			'<td class="cmm-col-unit cmm-open-cell">' + unit + '</td>' +
+			'<td class="cmm-col-all cmm-open-cell">' + summary(d.allergens, C.allergens) + '</td>' +
+			'<td class="cmm-col-tags cmm-open-cell">' + summary(d.diets.concat(d.badges), tagLabels()) + '</td>' +
+			'<td class="cmm-col-vis cmm-open-cell"><span class="cmm-pill' + (d.is_hidden ? '' : ' cmm-pill--published') + '">' + esc(d.is_hidden ? T.hidden : T.visible) + '</span></td>' +
 			'<td class="cmm-col-act"><div class="cmm-row-actions">' +
-			'<button type="button" class="cmm-btn cmm-btn--small" data-act="more">' + esc(T.more) + '</button>' +
 			'<button type="button" class="cmm-btn cmm-btn--small" data-act="copy">' + esc(T.copy) + '</button>' +
 			'<button type="button" class="cmm-btn cmm-btn--small cmm-btn--danger" data-act="delete">' + esc(T.delete) + '</button>' +
 			'</div></td></tr>';
@@ -374,74 +419,10 @@
 		});
 	}
 
-	// Cell edits.
-	$grid.on('change', '.cmm-cell', function () {
-		var $c = $(this);
-		var id = Number($c.closest('tr').attr('data-id'));
-		var field = $c.attr('data-field');
-		var value = $c.val();
-		var data = {};
-		data[field] = value;
-		var refresh = field === 'price_unit';
-		saveDish(id, data, { refresh: refresh }).then(function (d) {
-			if (field === 'price') { $c.val(fmt(d.price)); }
-			if (field === 'name' && !$c.val()) { $c.val(d.name); }
-			flash(refresh ? $grid.find('tr[data-id="' + id + '"] [data-field="' + field + '"]') : $c);
-		});
-	});
-
-	// Keyboard navigation: Enter / arrows move between rows like a spreadsheet.
-	$grid.on('keydown', '.cmm-cell', function (e) {
-		var $c = $(this);
-		var isArea = this.tagName === 'TEXTAREA';
-		var isSelect = this.tagName === 'SELECT';
-		var dir = 0;
-		if (e.key === 'Enter' && !isArea && !isSelect) { dir = e.shiftKey ? -1 : 1; }
-		if (e.key === 'Enter' && isArea && (e.ctrlKey || e.metaKey)) { dir = 1; }
-		if (!isArea && !isSelect && e.key === 'ArrowDown') { dir = 1; }
-		if (!isArea && !isSelect && e.key === 'ArrowUp') { dir = -1; }
-		if (!dir) { return; }
-		e.preventDefault();
-		var field = $c.attr('data-field');
-		var $rows = $grid.find('tr.cmm-grid-row');
-		var idx = $rows.index($c.closest('tr'));
-		var $target = $rows.eq(idx + dir).find('[data-field="' + field + '"]');
-		$c.trigger('change');
-		if (idx + dir >= 0 && $target.length) {
-			$target.trigger('focus');
-			if ($target[0].select) { $target[0].select(); }
-		}
-	});
-
-	// Paste several rows from Excel: columns name, description, price (starting at the pasted column).
-	$grid.on('paste', '.cmm-cell--name, .cmm-cell--price', function (e) {
-		var text = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
-		if (!text || (text.indexOf('\t') === -1 && text.indexOf('\n') === -1)) { return; }
-		var lines = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n');
-		if (lines.length < 2 && text.indexOf('\t') === -1) { return; }
-		e.preventDefault();
-		var order = ['name', 'description', 'price'];
-		var start = order.indexOf($(this).attr('data-field'));
-		var $rows = $grid.find('tr.cmm-grid-row');
-		var idx = $rows.index($(this).closest('tr'));
-		var catId = typeof state.current === 'number' ? state.current : 0;
-		var rows = lines.map(function (line, i) {
-			var cols = line.split('\t');
-			var row = {};
-			var $tr = $rows.eq(idx + i);
-			if ($tr.length) { row.id = Number($tr.attr('data-id')); } else { row.category_id = catId; }
-			cols.forEach(function (val, j) {
-				var f = order[start + j];
-				if (f) { row[f] = val.trim(); }
-			});
-			return row;
-		});
-		req('/dishes/bulk', { rows: rows }).then(function (r) {
-			r.dishes.forEach(replaceDish);
-			renderTree();
-			renderGrid();
-			setStatus('info', sprintf(T.pasted, r.dishes.length));
-		});
+	// A click on a cell of a row (not on the drag handle or the action buttons) opens the dish window.
+	$grid.on('click', 'td.cmm-open-cell', function (e) {
+		if ($(e.target).closest('[data-act]').length) { return; }
+		openDishWindow(Number($(this).closest('tr').attr('data-id')));
 	});
 
 	// Row buttons.
@@ -451,16 +432,14 @@
 		var d = dishById(id);
 		var act = $b.attr('data-act');
 		if (!d) { return; }
-		if (act === 'visible') {
-			saveDish(id, { is_hidden: d.is_hidden ? 0 : 1 });
-		} else if (act === 'copy') {
+		if (act === 'copy') {
 			req('/dishes/' + id + '/copy', {}).then(function (r) {
 				state.dishes = r.dishes;
 				renderTree();
 				renderGrid();
-				var $n = $grid.find('tr[data-id="' + r.dish.id + '"] .cmm-cell--name');
-				$n.trigger('focus');
-				if ($n[0]) { $n[0].select(); }
+				var $row = $grid.find('tr[data-id="' + r.dish.id + '"]').addClass('is-new');
+				if ($row[0]) { $row[0].scrollIntoView({ block: 'center' }); }
+				setTimeout(function () { $row.removeClass('is-new'); }, 2000);
 			});
 		} else if (act === 'delete') {
 			if (!window.confirm(sprintf(T.confirmDelete, d.name))) { return; }
@@ -469,10 +448,8 @@
 				renderTree();
 				renderGrid();
 			});
-		} else if (act === 'desc') {
-			openDescription(id);
-		} else if (act === 'more') {
-			openDish(id);
+		} else if (act === 'open') {
+			openDishWindow(id);
 		} else if (act === 'image') {
 			chooseImage(function (att) {
 				saveDish(id, { image_id: att.id });
@@ -480,48 +457,6 @@
 		}
 	});
 
-	// Allergen / tag picker popover.
-	$grid.on('click', '.cmm-pick-btn', function (e) {
-		e.stopPropagation();
-		var $b = $(this);
-		var id = Number($b.closest('tr').attr('data-id'));
-		var d = dishById(id);
-		var kind = $b.attr('data-pick');
-		var labels = kind === 'allergens' ? C.allergens : tagLabels();
-		var selected = kind === 'allergens' ? d.allergens : d.diets.concat(d.badges);
-		var html = '<div class="cmm-popover__list">';
-		Object.keys(labels).forEach(function (k) {
-			html += '<label class="cmm-check"><input type="checkbox" value="' + k + '"' + (selected.indexOf(k) !== -1 ? ' checked' : '') + '> ' + esc(labels[k]) + '</label>';
-		});
-		html += '</div><button type="button" class="cmm-btn cmm-btn--primary cmm-btn--block" data-pop-close>' + esc(T.done) + '</button>';
-		$pop.html(html).prop('hidden', false).data({ id: id, kind: kind });
-		var off = $b.offset();
-		var left = Math.min(off.left, $(window).width() - $pop.outerWidth() - 10);
-		$pop.css({ top: off.top + $b.outerHeight() + 4, left: Math.max(10, left) });
-		$pop.find('input').first().trigger('focus');
-	});
-
-	$pop.on('change', 'input', function () {
-		var id = $pop.data('id');
-		var kind = $pop.data('kind');
-		var vals = $pop.find('input:checked').map(function () { return this.value; }).get();
-		var data = {};
-		if (kind === 'allergens') {
-			data.allergens = vals;
-		} else {
-			data.diets = vals.filter(function (v) { return C.diets[v]; });
-			data.badges = vals.filter(function (v) { return C.badges[v]; });
-		}
-		saveDish(id, data, { refresh: false }).then(function (d) {
-			var $btn = $grid.find('tr[data-id="' + id + '"] [data-pick="' + kind + '"]');
-			$btn.html(kind === 'allergens' ? summary(d.allergens, C.allergens) : summary(d.diets.concat(d.badges), tagLabels()));
-			if (kind !== 'allergens') {
-				// Vegan implies vegetarian (server side) – reflect it.
-				$pop.find('input').each(function () { this.checked = d.diets.concat(d.badges).indexOf(this.value) !== -1; });
-			}
-		});
-	});
-	$pop.on('click', '[data-pop-close]', function () { $pop.prop('hidden', true); });
 	$(document).on('click', function (e) {
 		if (!$pop.prop('hidden') && !$(e.target).closest('#cmm-popover').length) { $pop.prop('hidden', true); }
 	});
@@ -542,27 +477,273 @@
 			renderGrid();
 		}, 150);
 	});
-
-	// New dish.
-	$('#cmm-add-dish').on('click', function () {
-		var catId = typeof state.current === 'number' ? state.current : 0;
-		if (state.query) {
-			state.query = '';
-			$('#cmm-search').val('');
-		}
-		req('/dishes', { name: T.newDish, category_id: catId, price_unit: 'person' }).then(function (r) {
-			replaceDish(r.dish);
-			if (state.current === 'all' && catId === 0) { state.current = 'all'; }
-			renderTree();
-			renderGrid();
-			var $n = $grid.find('tr[data-id="' + r.dish.id + '"] .cmm-cell--name');
-			if ($n.length) {
-				$n[0].scrollIntoView({ block: 'center' });
-				$n.trigger('focus');
-				$n[0].select();
-			}
-		});
+	// “Search” button / Enter: search right away.
+	$('#cmm-search-form').on('submit', function (e) {
+		e.preventDefault();
+		clearTimeout(searchTimer);
+		state.query = $('#cmm-search').val();
+		renderGrid();
 	});
+
+	// New dish: a window in the middle; nothing is saved until “Create”.
+	$('#cmm-add-dish').on('click', function () {
+		openNewDish(typeof state.current === 'number' ? state.current : 0);
+	});
+
+	function openNewDish(catId) {
+		openDishWindow(0, catId);
+	}
+
+	/**
+	 * The dish window, for a new dish and for editing one. id 0: a new dish in
+	 * category catId – nothing is saved until “Create”. Otherwise the dish's
+	 * values are filled in, the title says which dish, and “Save” saves them.
+	 */
+	function openDishWindow(id, catId) {
+		var isNew = !id;
+		var d = isNew ? null : dishById(id);
+		if (!isNew && !d) { return; }
+		if (d) { catId = d.category_id; }
+		var unit;
+		if (d) {
+			unit = d.price_unit;
+		} else {
+			// Price unit: as the last dish of the category, else “per piece”.
+			var inCat = sortDishes(state.dishes.filter(function (x) { return x.category_id === catId; }));
+			unit = inCat.length ? inCat[inCat.length - 1].price_unit : 'piece';
+		}
+		if (!C.units[unit]) { unit = Object.keys(C.units)[0]; }
+		var has = function (list, k) { return !!(list && list.indexOf(k) !== -1); };
+		var hasRecs = !!(d && d.recommend_ids && d.recommend_ids.length);
+		// “Advanced” opens by itself when something in it is in use.
+		var advanced = !!(d && (d.is_hidden || hasRecs || d.badges.length || d.price_from || d.price_child !== null ||
+			d.min_qty !== null || d.price_group_id || d.available_from || d.available_to || (d.addons && d.addons.length)));
+		var canRecommend = hasRecs || state.dishes.some(function (x) { return x.id !== id; });
+		var formId = 'cmm-dish-form-' + (++editorSeq);
+
+		var options = function (list, selected) {
+			var out = '';
+			Object.keys(list).forEach(function (k) {
+				out += '<option value="' + esc(k) + '"' + (k === selected ? ' selected' : '') + '>' + esc(list[k]) + '</option>';
+			});
+			return out;
+		};
+		var checks = function (name, list, selected, cls) {
+			var out = '<div class="cmm-checks' + (cls ? ' ' + cls : '') + '">';
+			Object.keys(list).forEach(function (k) {
+				out += '<label class="cmm-check"><input type="checkbox" name="' + name + '" value="' + esc(k) + '"' + (has(selected, k) ? ' checked' : '') + '> ' + esc(list[k]) + '</label>';
+			});
+			return out + '</div>';
+		};
+		var groupOpts = '<option value="0">' + esc(T.groupNone) + '</option>';
+		state.groups.forEach(function (g) {
+			groupOpts += '<option value="' + g.id + '"' + (d && g.id === d.price_group_id ? ' selected' : '') + '>' + esc(g.name) + (g.price !== null ? ' (' + esc(moneyText(g.price)) + ')' : '') + '</option>';
+		});
+		var menuList = {};
+		state.menus.forEach(function (m) { menuList[m.id] = m.name; });
+		var menuIds = d && d.menu_ids ? d.menu_ids.map(String) : [];
+		var ed = editorField(d ? d.description : '', 150);
+
+		// Large window, two columns: name/price and description on the left;
+		// photo, ingredients and diet/allergens on the right. Narrow screens: one
+		// column in the order name, photo, ingredients, allergens, description (admin.css).
+		var html = '<form class="cmm-dish-new" id="' + formId + '"><div class="cmm-dish-new__grid">' +
+			'<div class="cmm-dish-new__col">' +
+			'<div class="cmm-box cmm-area-name">' +
+				'<div class="cmm-row cmm-row--name">' +
+					field(T.colName, '<input type="text" name="name" class="cmm-input-big" value="' + esc(d ? d.name : '') + '" placeholder="' + esc(T.dishExample) + '" required>') +
+					(state.cats.length ? field(T.category, '<select name="category_id">' + catOptions(catId, true) + '</select>') : '') +
+				'</div>' +
+				'<div class="cmm-row cmm-row--name">' +
+					field(T.price, moneyInput('price', d ? fmt(d.price) : '', T.price)) +
+					field(T.unit, '<select name="price_unit">' + options(C.units, unit) + '</select>') +
+				'</div>' +
+			'</div>' +
+			'<div class="cmm-box cmm-area-desc">' +
+				field(T.description, ed.html) +
+			'</div>' +
+			'</div><div class="cmm-dish-new__col">' +
+			'<div class="cmm-box cmm-area-photo">' +
+				field(T.image, imageFieldHtml(d ? d.image_id : 0, d ? d.image_url : '')) +
+			'</div>' +
+			'<div class="cmm-box cmm-area-ingr">' +
+				field(T.ingredients, '<textarea name="ingredients" rows="2" placeholder="' + esc(T.ingredientsExample) + '">' + esc(d ? d.ingredients : '') + '</textarea>') +
+			'</div>' +
+			'<div class="cmm-box cmm-box--allergens cmm-area-allergens">' +
+				// Diets belong to the dish; badges like “Popular” are under “Advanced”.
+				field(T.diet, checks('diets', C.diets, d && d.diets, 'cmm-checks--diets')) +
+				field(T.colAllergens, checks('allergens', C.allergens, d && d.allergens) + allergenHintHtml()) +
+			'</div>' +
+			'</div></div>' +
+
+			// Across the whole width, closed unless in use: everything else about the dish.
+			switchHtml('advanced', T.advanced, advanced) +
+			'<div class="cmm-advanced"' + (advanced ? '' : ' hidden') + '>' +
+				'<div class="cmm-adv-grid">' +
+					'<div class="cmm-box">' +
+						'<label class="cmm-check"><input type="checkbox" name="price_from" value="1"' + (d && d.price_from ? ' checked' : '') + '> ' + esc(T.priceFrom) + '</label>' +
+						'<div class="cmm-row">' +
+							field(T.priceChild, moneyInput('price_child', d ? fmt(d.price_child) : '', T.priceChild)) +
+							field(T.minQty, '<input type="text" inputmode="decimal" name="min_qty" value="' + esc(d ? fmt(d.min_qty) : '') + '">') +
+						'</div>' +
+						field(T.priceGroup, '<select name="price_group_id">' + groupOpts + '</select>', T.groupHelp) +
+					'</div>' +
+					'<div class="cmm-box">' +
+						field(T.colTags, checks('badges', C.badges, d && d.badges)) +
+						'<fieldset class="cmm-field"><legend>' + esc(T.season) + '</legend><div class="cmm-row">' +
+							field(T.from, '<input type="date" name="available_from" value="' + esc(d ? d.available_from || '' : '') + '">') +
+							field(T.to, '<input type="date" name="available_to" value="' + esc(d ? d.available_to || '' : '') + '">') +
+						'</div></fieldset>' +
+						'<label class="cmm-check cmm-check--big"><input type="checkbox" name="is_hidden" value="1"' + (d && d.is_hidden ? ' checked' : '') + '> ' + esc(T.hideDish) + '</label>' +
+					'</div>' +
+				'</div>' +
+				'<div class="cmm-box">' +
+					'<fieldset class="cmm-field"><legend>' + esc(T.addons) + '</legend><p class="cmm-hint">' + esc(T.addonsHelp) + '</p>' +
+					'<div class="cmm-addons">' + ((d && d.addons) || []).map(addonRow).join('') + '</div>' +
+					'<button type="button" class="cmm-btn" data-addon="add"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' + esc(T.addAddon) + '</button></fieldset>' +
+				'</div>' +
+				'<div class="cmm-adv-grid">' +
+					(canRecommend ? '<div class="cmm-box">' + field(T.recommend, dishPicker('recommend', d ? d.recommend_ids : [], id), T.recommendHelp) + '</div>' : '') +
+					'<div class="cmm-box">' + field(T.inMenus, state.menus.length ? checks('menus', menuList, menuIds) : '<p class="cmm-hint">' + esc(T.noMenus) + '</p>') + '</div>' +
+				'</div>' +
+			'</div>' +
+			'</form>' +
+
+			// Editing only, outside the dish form (a form can't hold another form).
+			(isNew ? '' :
+				'<div class="cmm-advanced cmm-adv-grid"' + (advanced ? '' : ' hidden') + '>' +
+					'<div class="cmm-box"><h3>' + esc(T.schedule) + '</h3><p class="cmm-hint">' + esc(T.scheduleHelp) + '</p>' +
+					'<form class="cmm-schedule-form cmm-row">' +
+						field(T.newPrice, moneyInput('price', '', T.newPrice).replace('<input ', '<input required ')) +
+						field(T.date, '<input type="date" name="date" required>') +
+						field(T.time, '<input type="time" name="time" value="00:00">') +
+						'<div class="cmm-field cmm-field--button"><button type="submit" class="cmm-btn">' + esc(T.schedule) + '</button></div>' +
+					'</form><div class="cmm-pending"></div></div>' +
+					'<div class="cmm-box"><h3>' + esc(T.history) + '</h3><div class="cmm-history">' + esc(T.loading) + '</div></div>' +
+				'</div>') +
+
+			(isNew ? '<p class="cmm-hint">' + esc(T.newDishHint) + '</p>' : '') +
+			// The buttons belong to the dish form (form="…"), wherever they stand.
+			'<div class="cmm-drawer__save"><button type="submit" form="' + formId + '" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(isNew ? T.create : T.save) + '</button> ' +
+			'<button type="button" class="cmm-btn cmm-btn--big" data-close>' + esc(T.cancel) + '</button></div>';
+
+		var $body = $(html);
+		var $form = $body.filter('form.cmm-dish-new');
+		openDrawer(isNew ? T.newDish : T.editDish + ': ' + d.name, $body, 'wide');
+		bindImageField($form);
+		$form.on('change', '[data-switch="advanced"]', function () {
+			$body.filter('.cmm-advanced').add($form.find('.cmm-advanced')).prop('hidden', !this.checked);
+		});
+		$form.on('click', '[data-addon="add"]', function () {
+			$form.find('.cmm-addons').append(addonRow());
+		});
+		$form.on('click', '.cmm-addon__del', function () {
+			$(this).closest('.cmm-addon').remove();
+		});
+		if (!isNew) { loadHistory(id, $body); }
+
+		// The description editor grows so the left column ends where the right
+		// one does (two columns only; never below 150 px).
+		var fitEditor = function () {
+			var mce = window.tinymce && window.tinymce.get(ed.id);
+			var $ifr = $('#' + ed.id + '_ifr');
+			if (!mce || !$ifr.length) { return; }
+			var $cols = $form.find('.cmm-dish-new__col');
+			var target = 150;
+			if ($cols.length === 2 && !window.matchMedia('(max-width: 960px)').matches) {
+				var diff = $cols[1].getBoundingClientRect().height - $cols[0].getBoundingClientRect().height;
+				target = Math.max(150, Math.round($ifr.height() + diff));
+			}
+			if (Math.abs($ifr.height() - target) < 2) { return; }
+			if (mce.theme && mce.theme.resizeTo) { mce.theme.resizeTo(null, target); } else { $ifr.css('height', target); }
+			$('#' + ed.id).css('height', target); // the “Code” tab
+		};
+		var fitTimer;
+		$(document).on('tinymce-editor-init.cmmfit', function (e, editor) {
+			if (editor && editor.id === ed.id) { fitEditor(); }
+		});
+		$(window).on('resize.cmmfit', function () {
+			clearTimeout(fitTimer);
+			fitTimer = setTimeout(fitEditor, 120);
+		});
+
+		var checked = function (name) {
+			return $form.find('input[name="' + name + '"]:checked').map(function () { return this.value; }).get();
+		};
+		$form.on('submit', function (e) {
+			e.preventDefault();
+			if (isBusy($form)) { return; }
+			var $cat = $form.find('[name="category_id"]');
+			var data = {
+				name: $form.find('[name="name"]').val(),
+				category_id: $cat.length ? Number($cat.val()) : catId,
+				price: $form.find('[name="price"]').val(),
+				price_unit: $form.find('[name="price_unit"]').val(),
+				image_id: Number($form.find('[name="image_id"]').val()) || 0,
+				description: editorValue(ed.id),
+				ingredients: $form.find('[name="ingredients"]').val(),
+				diets: checked('diets'),
+				allergens: checked('allergens'),
+				badges: checked('badges'),
+				price_from: $form.find('[name="price_from"]').is(':checked') ? 1 : 0,
+				price_child: $form.find('[name="price_child"]').val(),
+				min_qty: $form.find('[name="min_qty"]').val(),
+				price_group_id: Number($form.find('[name="price_group_id"]').val()) || 0,
+				available_from: $form.find('[name="available_from"]').val(),
+				available_to: $form.find('[name="available_to"]').val(),
+				is_hidden: $form.find('[name="is_hidden"]').is(':checked') ? 1 : 0,
+				addons: $form.find('.cmm-addon').map(function () {
+					return { name: $(this).find('.cmm-addon__name').val(), price: $(this).find('.cmm-addon__price').val(), per: $(this).find('.cmm-addon__per').val() };
+				}).get(),
+				menu_ids: checked('menus').map(Number)
+			};
+			// Only when the list is shown (a hidden list must not clear saved ones).
+			if ($form.find('.cmm-picker[data-name="recommend"]').length) { data.recommend_ids = pickerValue($form, 'recommend'); }
+			if (!isNew) {
+				busy($form, saveDish(id, data, { refresh: false })).then(function () {
+					closeDrawer();
+					renderTree();
+					renderGrid();
+					var $row = $grid.find('tr[data-id="' + id + '"]');
+					$row.addClass('is-new');
+					setTimeout(function () { $row.removeClass('is-new'); }, 2000);
+				});
+				return;
+			}
+			busy($form, req('/dishes', data)).then(function (r) {
+				replaceDish(r.dish);
+				closeDrawer();
+				// Show the category the dish went to, with the new row highlighted.
+				state.query = '';
+				$('#cmm-search').val('');
+				if (state.current !== 'all') { state.current = r.dish.category_id; }
+				renderTree();
+				renderGrid();
+				var $row = $grid.find('tr[data-id="' + r.dish.id + '"]');
+				if ($row.length) {
+					$row[0].scrollIntoView({ block: 'center' });
+					$row.addClass('is-new');
+					setTimeout(function () { $row.removeClass('is-new'); }, 2000);
+				}
+			});
+		});
+
+		// Schedule a new price (editing only).
+		$body.find('form.cmm-schedule-form').on('submit', function (e) {
+			e.preventDefault();
+			var $f = $(this);
+			if (isBusy($f)) { return; }
+			busy($f, req('/dishes/' + id + '/schedule', {
+				price: $f.find('[name="price"]').val(),
+				date: $f.find('[name="date"]').val(),
+				time: $f.find('[name="time"]').val()
+			})).then(function (r) {
+				$f[0].reset();
+				renderHistory(r, $body);
+				setStatus('info', T.scheduled);
+			});
+		});
+	}
 
 	/* ------------------------------------------------------------------ media */
 
@@ -574,21 +755,82 @@
 		frame.open();
 	}
 
+	/**
+	 * Image tile (category window): an empty square with a camera and “+”;
+	 * with a photo the photo fills it (“Change” on hover) and × removes it.
+	 * The whole square is one button that opens the media library.
+	 */
+	function imageFieldHtml(imageId, url) {
+		return '<div class="cmm-image-field cmm-tile' + (url ? ' has-image' : '') + '">' +
+			'<button type="button" class="cmm-tile__btn" data-img="choose" aria-label="' + esc(url ? T.changeImage : T.addPhoto) + '">' +
+				'<span class="cmm-image-preview">' + (url ? '<img src="' + esc(url) + '" alt="">' : '') + '</span>' +
+				'<span class="cmm-tile__empty" aria-hidden="true">' +
+					'<span class="cmm-tile__icon"><span class="dashicons dashicons-camera"></span><span class="cmm-tile__plus">+</span></span>' +
+					'<span class="cmm-tile__label">' + esc(T.addPhoto) + '</span>' +
+				'</span>' +
+				'<span class="cmm-tile__change" aria-hidden="true">' + esc(T.changeImage) + '</span>' +
+			'</button>' +
+			'<button type="button" class="cmm-tile__remove" data-img="remove" aria-label="' + esc(T.removeImage) + '" title="' + esc(T.removeImage) + '"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>' +
+			'<input type="hidden" name="image_id" value="' + (Number(imageId) || 0) + '">' +
+			'</div>';
+	}
+	/** Price field with the currency from the settings inside it (before or after, as in Settings → Prices). */
+	function moneyInput(name, value, label) {
+		var unit = '<span class="cmm-money__unit" aria-hidden="true">' + esc(C.currency) + '</span>';
+		return '<span class="cmm-money' + (C.currencyBefore ? ' cmm-money--before' : '') + '">' + (C.currencyBefore ? unit : '') +
+			'<input type="text" inputmode="decimal" name="' + esc(name) + '" value="' + esc(value || '') + '" aria-label="' + esc(label + ', ' + C.currency) + '">' +
+			(C.currencyBefore ? '' : unit) + '</span>';
+	}
+
+	/** Note under the allergens: which regulation, with a link to it (new tab). */
+	function allergenHintHtml() {
+		return '<p class="cmm-hint">' + esc(T.allergenHint) + ' <a href="' + esc(T.allergenUrl) + '" target="_blank" rel="noopener noreferrer">' +
+			esc(T.allergenLink) + '<span class="screen-reader-text"> ' + esc(T.newTab) + '</span><span class="dashicons dashicons-external" aria-hidden="true"></span></a></p>';
+	}
+
+	/** On/off switch (a checkbox with role="switch"), e.g. “Advanced”. */
+	function switchHtml(key, label, on) {
+		return '<label class="cmm-switch"><input type="checkbox" role="switch" data-switch="' + esc(key) + '"' + (on ? ' checked' : '') + '>' +
+			'<span class="cmm-switch__track" aria-hidden="true"></span><span class="cmm-switch__label">' + esc(label) + '</span></label>';
+	}
+	function bindImageField($body) {
+		$body.on('click', '[data-img]', function () {
+			var $f = $(this).closest('.cmm-image-field');
+			var set = function (id, url) {
+				$f.find('input').val(id);
+				$f.find('.cmm-image-preview').html(url ? '<img src="' + esc(url) + '" alt="">' : '');
+				$f.toggleClass('has-image', !!url);
+				$f.find('.cmm-tile__btn').attr('aria-label', url ? T.changeImage : T.addPhoto);
+			};
+			if ($(this).attr('data-img') === 'remove') {
+				set(0, '');
+				$f.find('.cmm-tile__btn').trigger('focus');
+				return;
+			}
+			chooseImage(function (att) {
+				var sizes = att.sizes || {};
+				var url = sizes.medium ? sizes.medium.url : (sizes.thumbnail ? sizes.thumbnail.url : att.url);
+				set(att.id, url);
+			});
+		});
+	}
+
 	/* ------------------------------------------------------------------ drawer */
 
 	/* --- rich text editor (WordPress TinyMCE) for descriptions --- */
 	var editorSeq = 0;
 
-	function editorField(value) {
+	// height: of the editing area in px (default 220).
+	function editorField(value, height) {
 		var id = 'cmmeditor' + (++editorSeq);
-		return { id: id, html: '<textarea id="' + id + '" class="cmm-editor" rows="8">' + esc(value) + '</textarea>' };
+		return { id: id, html: '<textarea id="' + id + '" class="cmm-editor" rows="8" data-height="' + (Number(height) || 220) + '">' + esc(value) + '</textarea>' };
 	}
 	function startEditors() {
 		$drawer.find('textarea.cmm-editor').each(function () {
 			window.wp.editor.initialize(this.id, {
-				tinymce: $.extend({}, C.editor, { height: 220 }),
+				tinymce: $.extend({}, C.editor, { height: Number(this.getAttribute('data-height')) || 220 }),
 				quicktags: true,
-				mediaButtons: true
+				mediaButtons: false // "Insert image" is in the toolbar (tinymce-media.js).
 			});
 		});
 	}
@@ -607,16 +849,46 @@
 		return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
 	}
 
-	function openDrawer(title, $body) {
+	// modal: a window in the middle of the screen instead of the panel on the right.
+	function openDrawer(title, $body, modal) {
 		removeEditors();
+		$(document).off('tinymce-editor-init.cmmfit');
+		$(window).off('resize.cmmfit');
+		$drawer.toggleClass('cmm-drawer--modal', !!modal).toggleClass('cmm-drawer--wide', modal === 'wide');
 		$drawer.find('#cmm-drawer-title').text(title);
 		$drawer.find('.cmm-drawer__body').empty().append($body);
 		$drawer.prop('hidden', false);
 		$('body').addClass('cmm-drawer-open');
+		// The text editor grows the window a moment after it opens (slowest the
+		// first time after a page load). A window in the middle would jump, so it
+		// stays invisible until the editors are ready (or 0.8 s at most).
+		var pending = modal ? $body.find('textarea.cmm-editor').length : 0;
+		clearTimeout(revealTimer);
+		$(document).off('tinymce-editor-init.cmmreveal');
+		if (pending) {
+			$drawer.addClass('is-loading');
+			$(document).on('tinymce-editor-init.cmmreveal', function () {
+				if (--pending <= 0) { reveal(); }
+			});
+			revealTimer = setTimeout(reveal, 800);
+		} else {
+			$drawer.removeClass('is-loading');
+		}
 		startEditors();
 		setTimeout(function () { $drawer.find('input:not([type=hidden]), select').first().trigger('focus'); }, 50);
 	}
+	var revealTimer;
+	function reveal() {
+		clearTimeout(revealTimer);
+		$(document).off('tinymce-editor-init.cmmreveal');
+		// Next frame: the editor has its final height before the window shows.
+		window.requestAnimationFrame(function () { $drawer.removeClass('is-loading'); });
+	}
 	function closeDrawer() {
+		clearTimeout(revealTimer);
+		$(document).off('tinymce-editor-init.cmmreveal tinymce-editor-init.cmmfit');
+		$(window).off('resize.cmmfit');
+		$drawer.removeClass('is-loading');
 		removeEditors();
 		$drawer.prop('hidden', true);
 		$('body').removeClass('cmm-drawer-open');
@@ -663,165 +935,6 @@
 			'<button type="button" class="cmm-btn cmm-btn--small cmm-btn--danger cmm-addon__del" aria-label="' + esc(T.delete) + '">×</button></div>';
 	}
 
-	/** Only the description, from the table's description cell. */
-	function openDescription(id) {
-		var d = dishById(id);
-		if (!d) { return; }
-		var ed = editorField(d.description);
-		var $body = $('<form class="cmm-desc-form">' + ed.html +
-			'<div class="cmm-drawer__save"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(T.save) + '</button> ' +
-			'<button type="button" class="cmm-btn cmm-btn--big" data-close>' + esc(T.cancel) + '</button> <span class="cmm-drawer__msg" aria-live="polite"></span></div></form>');
-		openDrawer(T.editDesc + ': ' + d.name, $body);
-		$body.on('submit', function (e) {
-			e.preventDefault();
-			saveDish(id, { description: editorValue(ed.id) }).then(function () {
-				closeDrawer();
-				setStatus('info', T.savedDesc);
-			});
-		});
-	}
-
-	function openDish(id) {
-		var d = dishById(id);
-		if (!d) { return; }
-		var descEd = editorField(d.description);
-		var unitOpts = '';
-		Object.keys(C.units).forEach(function (k) {
-			unitOpts += '<option value="' + k + '"' + (k === d.price_unit ? ' selected' : '') + '>' + esc(C.units[k]) + '</option>';
-		});
-		var groupOpts = '<option value="0">' + esc(T.groupNone) + '</option>';
-		state.groups.forEach(function (g) {
-			groupOpts += '<option value="' + g.id + '"' + (g.id === d.price_group_id ? ' selected' : '') + '>' + esc(g.name) + (g.price !== null ? ' (' + esc(fmt(g.price)) + ' ' + esc(C.currency) + ')' : '') + '</option>';
-		});
-		var allergenHtml = '<div class="cmm-checks">';
-		Object.keys(C.allergens).forEach(function (k) {
-			allergenHtml += '<label class="cmm-check"><input type="checkbox" name="allergens" value="' + k + '"' + (d.allergens.indexOf(k) !== -1 ? ' checked' : '') + '> ' + esc(C.allergens[k]) + '</label>';
-		});
-		allergenHtml += '</div>';
-		var tagsHtml = '<div class="cmm-checks">';
-		var labels = tagLabels();
-		var sel = d.diets.concat(d.badges);
-		Object.keys(labels).forEach(function (k) {
-			tagsHtml += '<label class="cmm-check"><input type="checkbox" name="tags" value="' + k + '"' + (sel.indexOf(k) !== -1 ? ' checked' : '') + '> ' + esc(labels[k]) + '</label>';
-		});
-		tagsHtml += '</div>';
-		var menusHtml = state.menus.length ? '<div class="cmm-checks">' : '<p class="cmm-hint">' + esc(T.noMenus) + '</p>';
-		state.menus.forEach(function (m) {
-			menusHtml += '<label class="cmm-check"><input type="checkbox" name="menus" value="' + m.id + '"' + (d.menu_ids.indexOf(m.id) !== -1 ? ' checked' : '') + '> ' + esc(m.name) + '</label>';
-		});
-		if (state.menus.length) { menusHtml += '</div>'; }
-
-		var html = '<form class="cmm-dish-form">' +
-			field(T.name, '<input type="text" name="name" class="cmm-input-big" value="' + esc(d.name) + '" required>') +
-			field(T.category, '<select name="category_id">' + catOptions(d.category_id, true) + '</select>') +
-			field(T.description, descEd.html) +
-			field(T.ingredients, '<textarea name="ingredients" rows="2">' + esc(d.ingredients) + '</textarea>') +
-			'<div class="cmm-row">' +
-			field(T.price, '<input type="text" inputmode="decimal" name="price" value="' + esc(fmt(d.price)) + '">') +
-			field(T.priceChild, '<input type="text" inputmode="decimal" name="price_child" value="' + esc(fmt(d.price_child)) + '">') +
-			'</div>' +
-			field(T.unit, '<select name="price_unit">' + unitOpts + '</select>') +
-			'<label class="cmm-check"><input type="checkbox" name="price_from" value="1"' + (d.price_from ? ' checked' : '') + '> ' + esc(T.priceFrom) + '</label>' +
-			field(T.priceGroup, '<select name="price_group_id">' + groupOpts + '</select>', T.groupHelp) +
-			field(T.minQty, '<input type="text" inputmode="decimal" name="min_qty" class="small-text" value="' + esc(fmt(d.min_qty)) + '">') +
-			field(T.image, '<div class="cmm-image-field"><span class="cmm-image-preview">' + (d.image_url ? '<img src="' + esc(d.image_url) + '" alt="">' : '') + '</span><input type="hidden" name="image_id" value="' + d.image_id + '"><button type="button" class="cmm-btn" data-image="choose">' + esc(T.chooseImage) + '</button> <button type="button" class="cmm-btn" data-image="remove">' + esc(T.removeImage) + '</button></div>') +
-			field(T.colAllergens, allergenHtml) +
-			field(T.colTags, tagsHtml) +
-			'<fieldset class="cmm-field"><legend>' + esc(T.season) + '</legend><div class="cmm-row">' +
-			field(T.from, '<input type="date" name="available_from" value="' + esc(d.available_from) + '">') +
-			field(T.to, '<input type="date" name="available_to" value="' + esc(d.available_to) + '">') +
-			'</div></fieldset>' +
-			'<label class="cmm-check cmm-check--big"><input type="checkbox" name="is_hidden" value="1"' + (d.is_hidden ? ' checked' : '') + '> ' + esc(T.hideDish) + '</label>' +
-			'<fieldset class="cmm-field"><legend>' + esc(T.addons) + '</legend><p class="cmm-hint">' + esc(T.addonsHelp) + '</p><div class="cmm-addons">' +
-			(d.addons || []).map(addonRow).join('') + '</div><button type="button" class="cmm-btn" data-addon="add">' + esc(T.addAddon) + '</button></fieldset>' +
-			field(T.recommend, dishPicker('recommend', d.recommend_ids, d.id), T.recommendHelp) +
-			field(T.inMenus, menusHtml) +
-			'<div class="cmm-drawer__save"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(T.save) + '</button> <span class="cmm-drawer__msg" aria-live="polite"></span></div>' +
-			'</form>' +
-			'<div class="cmm-drawer__section"><h3>' + esc(T.schedule) + '</h3><p class="cmm-hint">' + esc(T.scheduleHelp) + '</p>' +
-			'<form class="cmm-schedule-form cmm-row">' +
-			field(T.newPrice, '<input type="text" inputmode="decimal" name="price" class="small-text" required>') +
-			field(T.date, '<input type="date" name="date" required>') +
-			field(T.time, '<input type="time" name="time" value="00:00">') +
-			'<div class="cmm-field cmm-field--button"><button type="submit" class="cmm-btn">' + esc(T.schedule) + '</button></div>' +
-			'</form><div class="cmm-pending"></div></div>' +
-			'<div class="cmm-drawer__section"><h3>' + esc(T.history) + '</h3><div class="cmm-history">' + esc(T.loading) + '</div></div>';
-
-		var $body = $(html);
-		openDrawer(T.editDish + ': ' + d.name, $body);
-		loadHistory(id, $body);
-
-		$body.on('click', '[data-addon="add"]', function () {
-			$body.find('.cmm-addons').append(addonRow());
-		});
-		$body.on('click', '.cmm-addon__del', function () {
-			$(this).closest('.cmm-addon').remove();
-		});
-		$body.on('click', '[data-image]', function () {
-			var $f = $body.find('.cmm-image-field');
-			if ($(this).attr('data-image') === 'remove') {
-				$f.find('input').val(0);
-				$f.find('.cmm-image-preview').empty();
-				return;
-			}
-			chooseImage(function (att) {
-				$f.find('input').val(att.id);
-				var url = att.sizes && att.sizes.thumbnail ? att.sizes.thumbnail.url : att.url;
-				$f.find('.cmm-image-preview').html('<img src="' + esc(url) + '" alt="">');
-			});
-		});
-
-		$body.filter('form.cmm-dish-form').on('submit', function (e) {
-			e.preventDefault();
-			var $f = $(this);
-			var tags = $f.find('input[name="tags"]:checked').map(function () { return this.value; }).get();
-			var data = {
-				name: $f.find('[name="name"]').val(),
-				category_id: Number($f.find('[name="category_id"]').val()),
-				description: editorValue(descEd.id),
-				ingredients: $f.find('[name="ingredients"]').val(),
-				price: $f.find('[name="price"]').val(),
-				price_child: $f.find('[name="price_child"]').val(),
-				price_unit: $f.find('[name="price_unit"]').val(),
-				price_from: $f.find('[name="price_from"]').is(':checked') ? 1 : 0,
-				price_group_id: Number($f.find('[name="price_group_id"]').val()),
-				min_qty: $f.find('[name="min_qty"]').val(),
-				image_id: Number($f.find('[name="image_id"]').val()),
-				allergens: $f.find('input[name="allergens"]:checked').map(function () { return this.value; }).get(),
-				diets: tags.filter(function (v) { return C.diets[v]; }),
-				badges: tags.filter(function (v) { return C.badges[v]; }),
-				available_from: $f.find('[name="available_from"]').val(),
-				available_to: $f.find('[name="available_to"]').val(),
-				is_hidden: $f.find('[name="is_hidden"]').is(':checked') ? 1 : 0,
-				addons: $f.find('.cmm-addon').map(function () {
-					return { name: $(this).find('.cmm-addon__name').val(), price: $(this).find('.cmm-addon__price').val(), per: $(this).find('.cmm-addon__per').val() };
-				}).get(),
-				recommend_ids: pickerValue($f, 'recommend'),
-				menu_ids: $f.find('input[name="menus"]:checked').map(function () { return Number(this.value); }).get()
-			};
-			saveDish(id, data, { refresh: false }).then(function () {
-				renderTree();
-				renderGrid();
-				$f.find('.cmm-drawer__msg').text('✓ ' + T.savedDish);
-				loadHistory(id, $body);
-			});
-		});
-
-		$body.filter('.cmm-drawer__section').find('form.cmm-schedule-form').on('submit', function (e) {
-			e.preventDefault();
-			var $f = $(this);
-			req('/dishes/' + id + '/schedule', {
-				price: $f.find('[name="price"]').val(),
-				date: $f.find('[name="date"]').val(),
-				time: $f.find('[name="time"]').val()
-			}).then(function (r) {
-				$f[0].reset();
-				renderHistory(r, $body);
-				setStatus('info', T.scheduled);
-			});
-		});
-	}
-
 	function loadHistory(id, $body) {
 		api({ path: '/cmm/v1/dishes/' + id + '/history' }).then(function (r) { renderHistory(r, $body); });
 	}
@@ -847,41 +960,76 @@
 		}
 	}
 
-	function openCategory(id) {
-		var c = catById(id);
+	// Category window. id 0: a new category (under parentId) – nothing is
+	// created until “Create” is clicked, closing the window creates nothing.
+	function openCategory(id, parentId) {
+		var isNew = !id;
+		var c = isNew ? { id: 0, name: '', parent_id: parentId || 0, depth: parentId ? 1 : 0, description: '', image_id: 0, image_url: '', is_hidden: 0, recommend_ids: [] } : catById(id);
 		if (!c) { return; }
-		var hasKids = state.cats.some(function (k) { return k.parent_id === c.id; });
+		var hasKids = !isNew && state.cats.some(function (k) { return k.parent_id === c.id; });
 		var catEd = editorField(c.description);
 		var parentOpts = '<option value="0">' + esc(T.topLevel) + '</option>';
+		var parents = 0;
 		state.cats.forEach(function (p) {
 			if (p.depth === 0 && p.id !== c.id) {
+				parents++;
 				parentOpts += '<option value="' + p.id + '"' + (p.id === c.parent_id ? ' selected' : '') + '>' + esc(p.name) + '</option>';
 			}
 		});
+		var hasRecs = !!(c.recommend_ids && c.recommend_ids.length);
+		// Recommendations are dishes from other categories: no such dish, nothing to choose.
+		var canRecommend = hasRecs || state.dishes.some(function (d) { return isNew || d.category_id !== c.id; });
+		var advanced = !!c.is_hidden || hasRecs;
 		var html = '<form class="cmm-cat-form">' +
-			field(T.name, '<input type="text" name="name" class="cmm-input-big" value="' + esc(c.name) + '" required>') +
-			field(T.parent, '<select name="parent_id"' + (hasKids ? ' disabled' : '') + '>' + parentOpts + '</select>') +
+			field(T.name, '<input type="text" name="name" class="cmm-input-big" value="' + esc(c.name) + '" placeholder="' + esc(T.catExample) + '" required>') +
+			// Only when there is another main category to put it in.
+			(parents ? field(T.parent, '<select name="parent_id"' + (hasKids ? ' disabled' : '') + '>' + parentOpts + '</select>', hasKids ? T.parentHasKids : '') : '') +
+			field(T.image, imageFieldHtml(c.image_id, c.image_url)) +
 			field(T.description, catEd.html) +
-			'<label class="cmm-check cmm-check--big"><input type="checkbox" name="is_hidden" value="1"' + (c.is_hidden ? ' checked' : '') + '> ' + esc(T.hideCat) + '</label>' +
-			field(T.recommendCat, dishPicker('recommend', c.recommend_ids, 0), T.recommendHelp) +
-			'<div class="cmm-drawer__save"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(T.save) + '</button> ' +
-			(c.depth === 0 ? '<button type="button" class="cmm-btn cmm-btn--big" data-cat="sub">' + esc(T.newSubcategory) + '</button> ' : '') +
-			'<button type="button" class="cmm-btn cmm-btn--danger" data-cat="delete">' + esc(T.delete) + '</button> <span class="cmm-drawer__msg" aria-live="polite"></span></div>' +
+			// Rarely needed: behind the “Advanced” switch – open when something in it is in use.
+			switchHtml('advanced', T.advanced, advanced) +
+			'<div class="cmm-advanced"' + (advanced ? '' : ' hidden') + '>' +
+				'<label class="cmm-check cmm-check--big"><input type="checkbox" name="is_hidden" value="1"' + (c.is_hidden ? ' checked' : '') + '> ' + esc(T.hideCat) + '</label>' +
+				(canRecommend ? field(T.recommendCat, dishPicker('recommend', c.recommend_ids, 0), T.recommendHelp) : '') +
+			'</div>' +
+			'<div class="cmm-drawer__save"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(isNew ? T.create : T.save) + '</button> ' +
+			(isNew ? '<button type="button" class="cmm-btn cmm-btn--big" data-close>' + esc(T.cancel) + '</button>' :
+				(c.depth === 0 ? '<button type="button" class="cmm-btn cmm-btn--big" data-cat="sub">' + '<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' + esc(T.newSubcategory) + '</button> ' : '') +
+				'<button type="button" class="cmm-btn cmm-btn--danger" data-cat="delete">' + esc(T.delete) + '</button> <span class="cmm-drawer__msg" aria-live="polite"></span>') +
+			'</div>' +
 			'</form>';
 		var $body = $(html);
-		openDrawer(T.editCat + ': ' + c.name, $body);
+		openDrawer(isNew ? (parentId ? T.newSubcategoryTitle : T.newCategory) : T.editCat + ': ' + c.name, $body, true);
+		bindImageField($body);
+		$body.on('change', '[data-switch="advanced"]', function () {
+			$body.find('.cmm-advanced').prop('hidden', !this.checked);
+		});
 		$body.find('[name="name"]').trigger('select');
 
 		$body.on('submit', function (e) {
 			e.preventDefault();
+			if (isBusy($body)) { return; }
 			var data = {
 				name: $body.find('[name="name"]').val(),
 				description: editorValue(catEd.id),
-				is_hidden: $body.find('[name="is_hidden"]').is(':checked') ? 1 : 0,
-				recommend_ids: pickerValue($body, 'recommend')
+				image_id: Number($body.find('[name="image_id"]').val()) || 0,
+				is_hidden: $body.find('[name="is_hidden"]').is(':checked') ? 1 : 0
 			};
-			if (!hasKids) { data.parent_id = Number($body.find('[name="parent_id"]').val()); }
-			req('/categories/' + id, data).then(function (r) {
+			// Only when the field is shown (a hidden field must not clear saved ones).
+			if ($body.find('.cmm-picker[data-name="recommend"]').length) { data.recommend_ids = pickerValue($body, 'recommend'); }
+			var $parent = $body.find('[name="parent_id"]');
+			if (!hasKids) { data.parent_id = $parent.length ? Number($parent.val()) : c.parent_id; }
+			if (isNew) {
+				busy($body, req('/categories', data)).then(function (r) {
+					state.cats = r.categories;
+					state.current = r.category.id;
+					closeDrawer();
+					renderTree();
+					renderGrid();
+				});
+				return;
+			}
+			busy($body, req('/categories/' + id, data)).then(function (r) {
 				state.cats = r.categories;
 				renderTree();
 				renderGrid();
@@ -889,13 +1037,7 @@
 			});
 		});
 		$body.on('click', '[data-cat="sub"]', function () {
-			req('/categories', { name: T.newCategory, parent_id: id }).then(function (r) {
-				state.cats = r.categories;
-				state.current = r.category.id;
-				renderTree();
-				renderGrid();
-				openCategory(r.category.id);
-			});
+			openCategory(0, id);
 		});
 		$body.on('click', '[data-cat="delete"]', function () {
 			if (!window.confirm(sprintf(T.confirmDelCat, c.name))) { return; }

@@ -165,10 +165,10 @@ class CMM_Quote {
 	public static function fulfilment_options( $menu ) {
 		$opts = array();
 		if ( ! empty( $menu['settings']['delivery_enabled'] ) ) {
-			$opts['delivery'] = __( 'Levering', 'catering-menu-manager' );
+			$opts['delivery'] = __( 'Delivery', 'catering-menu-manager' );
 		}
 		if ( ! empty( $menu['settings']['pickup_enabled'] ) ) {
-			$opts['pickup'] = __( 'Henting', 'catering-menu-manager' );
+			$opts['pickup'] = __( 'Pickup', 'catering-menu-manager' );
 		}
 		return $opts;
 	}
@@ -244,10 +244,10 @@ class CMM_Quote {
 		$date     = $cart['date'];
 
 		if ( ! $menu['ordering'] ) {
-			$errors[] = __( 'Bestilling er ikke aktivert for denne menyen.', 'catering-menu-manager' );
+			$errors[] = __( 'Ordering is not enabled for this menu.', 'catering-menu-manager' );
 		}
 		if ( 'published' !== $menu['status'] && ! cmm_can_manage() ) {
-			$errors[] = __( 'Menyen er ikke publisert.', 'catering-menu-manager' );
+			$errors[] = __( 'The menu is not published.', 'catering-menu-manager' );
 		}
 
 		$guests  = $cart['guests'];
@@ -255,35 +255,35 @@ class CMM_Quote {
 		$persons = $guests + $kids;
 
 		if ( $persons < 1 ) {
-			$errors[] = __( 'Oppgi antall personer.', 'catering-menu-manager' );
+			$errors[] = __( 'Enter the number of persons.', 'catering-menu-manager' );
 		} elseif ( $menu['min_persons'] && $persons < $menu['min_persons'] ) {
 			/* translators: %d: number of persons */
-			$errors[] = sprintf( __( 'Minimum antall personer for denne menyen er %d.', 'catering-menu-manager' ), $menu['min_persons'] );
+			$errors[] = sprintf( __( 'The minimum number of persons for this menu is %d.', 'catering-menu-manager' ), $menu['min_persons'] );
 		}
 
 		// Date & time rules.
 		if ( ! $date ) {
-			$errors[] = __( 'Velg ønsket dato.', 'catering-menu-manager' );
+			$errors[] = __( 'Choose a preferred date.', 'catering-menu-manager' );
 		} else {
 			$weekday = (int) gmdate( 'N', strtotime( $date . ' 12:00:00 UTC' ) );
 			$moment  = DateTimeImmutable::createFromFormat( 'Y-m-d H:i', $date . ' ' . ( $cart['time'] ? $cart['time'] : '23:59' ), wp_timezone() );
 			if ( $date < $today ) {
-				$errors[] = __( 'Den valgte datoen har passert.', 'catering-menu-manager' );
+				$errors[] = __( 'The chosen date has passed.', 'catering-menu-manager' );
 			} elseif ( $s['lead_hours'] && $moment && $moment < self::earliest( $menu ) ) {
 				$errors[] = sprintf(
 					/* translators: 1: hours, 2: date and time */
-					__( 'Bestillingen må sendes minst %1$d timer før levering/henting. Tidligste tidspunkt er %2$s.', 'catering-menu-manager' ),
+					__( 'The order must be sent at least %1$d hours before delivery/pickup. The earliest time is %2$s.', 'catering-menu-manager' ),
 					$s['lead_hours'],
 					wp_date( 'd.m.Y H:i', self::earliest( $menu )->getTimestamp() )
 				);
 			}
 			if ( in_array( $weekday, $s['blocked_weekdays'], true ) ) {
 				/* translators: %s: weekday name */
-				$errors[] = sprintf( __( 'Vi tar dessverre ikke imot bestillinger på %s.', 'catering-menu-manager' ), self::weekday_name( $weekday ) );
+				$errors[] = sprintf( __( 'Sorry, we do not take orders on %s.', 'catering-menu-manager' ), self::weekday_name( $weekday ) );
 			}
 			if ( in_array( $date, self::blocked_dates( $menu ), true ) ) {
 				/* translators: %s: date */
-				$errors[] = sprintf( __( 'Vi har dessverre stengt %s. Velg en annen dato.', 'catering-menu-manager' ), self::format_date( $date ) );
+				$errors[] = sprintf( __( 'Sorry, we are closed on %s. Choose another date.', 'catering-menu-manager' ), self::format_date( $date ) );
 			}
 			if ( ! self::menu_in_season( $menu, $date ) ) {
 				$errors[] = self::season_text( $menu );
@@ -296,18 +296,18 @@ class CMM_Quote {
 		if ( 1 === count( $options ) ) {
 			$fulfilment = key( $options );
 		} elseif ( count( $options ) > 1 && ! isset( $options[ $fulfilment ] ) ) {
-			$errors[]   = __( 'Velg levering eller henting.', 'catering-menu-manager' );
+			$errors[]   = __( 'Choose delivery or pickup.', 'catering-menu-manager' );
 			$fulfilment = '';
 		} elseif ( ! $options ) {
 			$fulfilment = '';
 		}
 
 		if ( ! $cart['time'] ) {
-			$errors[] = __( 'Velg ønsket klokkeslett.', 'catering-menu-manager' );
+			$errors[] = __( 'Choose a preferred time.', 'catering-menu-manager' );
 		} elseif ( $fulfilment ) {
 			$slots = 'delivery' === $fulfilment ? $s['delivery_slots'] : $s['pickup_slots'];
 			if ( $slots && ! in_array( $cart['time'], $slots, true ) ) {
-				$errors[] = __( 'Velg et av de tilgjengelige tidspunktene.', 'catering-menu-manager' );
+				$errors[] = __( 'Choose one of the available times.', 'catering-menu-manager' );
 			}
 		}
 
@@ -338,7 +338,7 @@ class CMM_Quote {
 		foreach ( $cart['lines'] as $line ) {
 			$id = $line['dish'];
 			if ( ! isset( $catalogue[ $id ] ) ) {
-				$errors[] = __( 'En av rettene du har valgt er ikke lenger tilgjengelig. Fjern den og prøv igjen.', 'catering-menu-manager' );
+				$errors[] = __( 'One of the dishes you chose is no longer available. Remove it and try again.', 'catering-menu-manager' );
 				continue;
 			}
 			$d    = $catalogue[ $id ];
@@ -348,7 +348,7 @@ class CMM_Quote {
 			}
 			if ( ! $d['season_ok'] ) {
 				/* translators: %s: dish name */
-				$errors[] = sprintf( __( '«%s» er ikke tilgjengelig på valgt dato.', 'catering-menu-manager' ), $name );
+				$errors[] = sprintf( __( '“%s” is not available on the chosen date.', 'catering-menu-manager' ), $name );
 				continue;
 			}
 			$unit  = $d['eff_unit'];
@@ -368,7 +368,7 @@ class CMM_Quote {
 			if ( $d['min_qty'] && $total_qty < $d['min_qty'] ) {
 				$errors[] = sprintf(
 					/* translators: 1: dish name, 2: minimum quantity, 3: unit */
-					__( 'Minste antall for «%1$s» er %2$s %3$s.', 'catering-menu-manager' ),
+					__( 'The minimum quantity for “%1$s” is %2$s %3$s.', 'catering-menu-manager' ),
 					$name,
 					self::num( $d['min_qty'] ),
 					$units[ $unit ]['qty']
@@ -411,7 +411,7 @@ class CMM_Quote {
 		}
 
 		if ( ! $fixed && ! $lines ) {
-			$errors[] = __( 'Du har ikke valgt noen retter ennå.', 'catering-menu-manager' );
+			$errors[] = __( 'You have not chosen any dishes yet.', 'catering-menu-manager' );
 		}
 
 		$subtotal = round( $subtotal, 2 );
@@ -428,7 +428,7 @@ class CMM_Quote {
 		if ( $s['min_order_amount'] && $subtotal < $s['min_order_amount'] ) {
 			$errors[] = sprintf(
 				/* translators: 1: minimum amount, 2: current amount */
-				__( 'Minste bestillingsbeløp er %1$s. Du har valgt for %2$s.', 'catering-menu-manager' ),
+				__( 'The minimum order amount is %1$s. You have chosen %2$s.', 'catering-menu-manager' ),
 				cmm_money( $s['min_order_amount'] ),
 				cmm_money( $subtotal )
 			);
@@ -503,13 +503,13 @@ class CMM_Quote {
 	 */
 	public static function weekday_names() {
 		return array(
-			1 => __( 'mandag', 'catering-menu-manager' ),
-			2 => __( 'tirsdag', 'catering-menu-manager' ),
-			3 => __( 'onsdag', 'catering-menu-manager' ),
-			4 => __( 'torsdag', 'catering-menu-manager' ),
-			5 => __( 'fredag', 'catering-menu-manager' ),
-			6 => __( 'lørdag', 'catering-menu-manager' ),
-			7 => __( 'søndag', 'catering-menu-manager' ),
+			1 => __( 'Monday', 'catering-menu-manager' ),
+			2 => __( 'Tuesday', 'catering-menu-manager' ),
+			3 => __( 'Wednesday', 'catering-menu-manager' ),
+			4 => __( 'Thursday', 'catering-menu-manager' ),
+			5 => __( 'Friday', 'catering-menu-manager' ),
+			6 => __( 'Saturday', 'catering-menu-manager' ),
+			7 => __( 'Sunday', 'catering-menu-manager' ),
 		);
 	}
 
@@ -521,14 +521,14 @@ class CMM_Quote {
 	public static function season_text( $menu ) {
 		if ( $menu['active_from'] && $menu['active_to'] ) {
 			/* translators: 1: from date, 2: to date */
-			return sprintf( __( 'Menyen er tilgjengelig fra %1$s til %2$s.', 'catering-menu-manager' ), self::format_date( $menu['active_from'] ), self::format_date( $menu['active_to'] ) );
+			return sprintf( __( 'The menu is available from %1$s to %2$s.', 'catering-menu-manager' ), self::format_date( $menu['active_from'] ), self::format_date( $menu['active_to'] ) );
 		}
 		if ( $menu['active_from'] ) {
 			/* translators: %s: date */
-			return sprintf( __( 'Menyen er tilgjengelig fra %s.', 'catering-menu-manager' ), self::format_date( $menu['active_from'] ) );
+			return sprintf( __( 'The menu is available from %s.', 'catering-menu-manager' ), self::format_date( $menu['active_from'] ) );
 		}
 		/* translators: %s: date */
-		return sprintf( __( 'Menyen er tilgjengelig til og med %s.', 'catering-menu-manager' ), self::format_date( $menu['active_to'] ) );
+		return sprintf( __( 'The menu is available until and including %s.', 'catering-menu-manager' ), self::format_date( $menu['active_to'] ) );
 	}
 
 	/**
@@ -538,17 +538,17 @@ class CMM_Quote {
 	 */
 	public static function summary_text( $q ) {
 		$out   = array();
-		$out[] = sprintf( '%s: %s', __( 'Meny', 'catering-menu-manager' ), $q['menu_name'] );
-		$out[] = sprintf( '%s: %s', __( 'Dato', 'catering-menu-manager' ), trim( self::format_date( $q['date'] ) . ' ' . $q['time'] ) );
+		$out[] = sprintf( '%s: %s', __( 'Menu', 'catering-menu-manager' ), $q['menu_name'] );
+		$out[] = sprintf( '%s: %s', __( 'Date', 'catering-menu-manager' ), trim( self::format_date( $q['date'] ) . ' ' . $q['time'] ) );
 		if ( $q['fulfilment_label'] ) {
-			$out[] = sprintf( '%s: %s', __( 'Levering/henting', 'catering-menu-manager' ), $q['fulfilment_label'] );
+			$out[] = sprintf( '%s: %s', __( 'Delivery/pickup', 'catering-menu-manager' ), $q['fulfilment_label'] );
 		}
 		$persons = (string) $q['guests'];
 		if ( $q['children'] ) {
 			/* translators: 1: adults, 2: children */
-			$persons = sprintf( __( '%1$d voksne, %2$d barn', 'catering-menu-manager' ), $q['guests'], $q['children'] );
+			$persons = sprintf( __( '%1$d adults, %2$d children', 'catering-menu-manager' ), $q['guests'], $q['children'] );
 		}
-		$out[] = sprintf( '%s: %s', __( 'Antall personer', 'catering-menu-manager' ), $persons );
+		$out[] = sprintf( '%s: %s', __( 'Number of persons', 'catering-menu-manager' ), $persons );
 		$out[] = '';
 
 		foreach ( self::rows( $q ) as $r ) {
@@ -562,7 +562,7 @@ class CMM_Quote {
 			$out[] = $r[0] . ': ' . $r[1];
 		}
 		if ( $q['has_request_items'] ) {
-			$out[] = __( 'Noen valg har pris på forespørsel og er ikke med i totalen.', 'catering-menu-manager' );
+			$out[] = __( 'Some choices have price on request and are not included in the total.', 'catering-menu-manager' );
 		}
 		return implode( "\n", $out );
 	}
@@ -576,13 +576,13 @@ class CMM_Quote {
 		$rows = array();
 		if ( $q['base'] ) {
 			$b    = $q['base'];
-			$desc = $b['qty'] . ' × ' . ( null === $b['price'] ? __( 'pris på forespørsel', 'catering-menu-manager' ) : cmm_money( $b['price'] ) . ' ' . __( 'per person', 'catering-menu-manager' ) );
+			$desc = $b['qty'] . ' × ' . ( null === $b['price'] ? __( 'price on request', 'catering-menu-manager' ) : cmm_money( $b['price'] ) . ' ' . __( 'per person', 'catering-menu-manager' ) );
 			if ( $b['child'] ) {
-				$desc .= ', ' . $b['child'] . ' ' . __( 'barn', 'catering-menu-manager' ) . ' × ' . cmm_money( (float) $b['price_child'] );
+				$desc .= ', ' . $b['child'] . ' ' . __( 'children', 'catering-menu-manager' ) . ' × ' . cmm_money( (float) $b['price_child'] );
 			}
 			$rows[] = array(
 				'label'  => $b['name'] . ' (' . $desc . ')',
-				'amount' => $b['on_request'] ? __( 'På forespørsel', 'catering-menu-manager' ) : cmm_money( $b['total'] ),
+				'amount' => $b['on_request'] ? __( 'On request', 'catering-menu-manager' ) : cmm_money( $b['total'] ),
 				'sub'    => array(),
 			);
 		}
@@ -592,7 +592,7 @@ class CMM_Quote {
 				$qty .= ' × ' . cmm_money( $l['price'] );
 			}
 			if ( $l['child'] ) {
-				$qty .= ', ' . self::num( $l['child'] ) . ' ' . __( 'barn', 'catering-menu-manager' ) . ' × ' . cmm_money( (float) $l['price_child'] );
+				$qty .= ', ' . self::num( $l['child'] ) . ' ' . __( 'children', 'catering-menu-manager' ) . ' × ' . cmm_money( (float) $l['price_child'] );
 			}
 			$sub = array();
 			foreach ( $l['addons'] as $a ) {
@@ -600,7 +600,7 @@ class CMM_Quote {
 			}
 			$rows[] = array(
 				'label'  => $l['name'] . ' (' . $qty . ')',
-				'amount' => $l['on_request'] ? __( 'På forespørsel', 'catering-menu-manager' ) : cmm_money( $l['total'] ),
+				'amount' => $l['on_request'] ? __( 'On request', 'catering-menu-manager' ) : cmm_money( $l['total'] ),
 				'sub'    => $sub,
 			);
 		}
@@ -613,15 +613,15 @@ class CMM_Quote {
 	 * @param array $q Quote.
 	 */
 	public static function total_rows( $q ) {
-		$rows = array( array( __( 'Sum', 'catering-menu-manager' ), cmm_money( $q['subtotal'] ) ) );
+		$rows = array( array( __( 'Subtotal', 'catering-menu-manager' ), cmm_money( $q['subtotal'] ) ) );
 		if ( $q['discount'] > 0 ) {
 			/* translators: %s: percent */
-			$rows[] = array( sprintf( __( 'Rabatt (%s %%)', 'catering-menu-manager' ), self::num( $q['discount_percent'] ) ), '−' . cmm_money( $q['discount'] ) );
+			$rows[] = array( sprintf( __( 'Discount (%s %%)', 'catering-menu-manager' ), self::num( $q['discount_percent'] ) ), '−' . cmm_money( $q['discount'] ) );
 		}
 		if ( 'delivery' === $q['fulfilment'] ) {
-			$rows[] = array( __( 'Levering', 'catering-menu-manager' ), $q['delivery_fee'] > 0 ? cmm_money( $q['delivery_fee'] ) : __( 'Gratis', 'catering-menu-manager' ) );
+			$rows[] = array( __( 'Delivery', 'catering-menu-manager' ), $q['delivery_fee'] > 0 ? cmm_money( $q['delivery_fee'] ) : __( 'Free', 'catering-menu-manager' ) );
 		}
-		$rows[] = array( __( 'Estimert totalpris', 'catering-menu-manager' ), cmm_money( $q['total'] ) );
+		$rows[] = array( __( 'Estimated total', 'catering-menu-manager' ), cmm_money( $q['total'] ) );
 		return $rows;
 	}
 
@@ -637,13 +637,13 @@ class CMM_Quote {
 		$persons = (string) $q['guests'];
 		if ( $q['children'] ) {
 			/* translators: 1: adults, 2: children */
-			$persons = sprintf( __( '%1$d voksne, %2$d barn', 'catering-menu-manager' ), $q['guests'], $q['children'] );
+			$persons = sprintf( __( '%1$d adults, %2$d children', 'catering-menu-manager' ), $q['guests'], $q['children'] );
 		}
 		$meta = array(
-			__( 'Meny', 'catering-menu-manager' )            => $q['menu_name'],
-			__( 'Dato', 'catering-menu-manager' )            => trim( self::format_date( $q['date'] ) . ' ' . $q['time'] ),
-			__( 'Levering/henting', 'catering-menu-manager' ) => $q['fulfilment_label'],
-			__( 'Antall personer', 'catering-menu-manager' ) => $persons,
+			__( 'Menu', 'catering-menu-manager' )            => $q['menu_name'],
+			__( 'Date', 'catering-menu-manager' )            => trim( self::format_date( $q['date'] ) . ' ' . $q['time'] ),
+			__( 'Delivery/pickup', 'catering-menu-manager' ) => $q['fulfilment_label'],
+			__( 'Number of persons', 'catering-menu-manager' ) => $persons,
 		);
 
 		$h = '<table class="cmm-summary-table" style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px;">';
@@ -671,7 +671,7 @@ class CMM_Quote {
 		}
 		$h .= '</table>';
 		if ( $q['has_request_items'] ) {
-			$h .= '<p style="font-size:13px;color:#666;">' . esc_html__( 'Noen valg har pris på forespørsel og er ikke med i totalen.', 'catering-menu-manager' ) . '</p>';
+			$h .= '<p style="font-size:13px;color:#666;">' . esc_html__( 'Some choices have price on request and are not included in the total.', 'catering-menu-manager' ) . '</p>';
 		}
 		return $h;
 	}
