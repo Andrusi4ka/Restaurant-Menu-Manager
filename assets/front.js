@@ -1,5 +1,5 @@
 /**
- * Catering Menu Manager – front end (no dependencies).
+ * WP Catalog Commerce – front end (no dependencies).
  * Search/filter/navigation for every menu, plus the optional order panel.
  * Prices shown here are estimates; the server recalculates everything.
  */
@@ -163,29 +163,21 @@
 		var mobilebar = $('.cmm-mobilebar', root);
 		var guestsIn = $('.cmm-guests', root);
 		var childIn = $('.cmm-children', root);
-		var dateIn = $('.cmm-date', root);
-		var timeSel = $('.cmm-time-select', root);
-		var timeFree = $('.cmm-time-free', root);
-		var checkout = $('.cmm-checkout', root);
-		var fixedFul = $('.cmm-fulfilment-fixed', root);
 		var emptyEl = $('.cmm-cart__empty', root);
 		var emptyText = emptyEl ? emptyEl.textContent : '';
 
+		// The cart holds only dishes and persons; date, delivery and contact
+		// details are asked for in the order form on its own page.
 		var saved = storageGet(key);
 		var state = {
 			guests: Number(guestsIn ? guestsIn.value : 0) || 0,
 			children: 0,
-			date: '',
-			time: '',
-			fulfilment: fixedFul ? fixedFul.getAttribute('data-value') : '',
 			lines: []
 		};
 		if (saved && typeof saved === 'object') {
-			['guests', 'children', 'date', 'time', 'fulfilment'].forEach(function (k) { if (saved[k] !== undefined) { state[k] = saved[k]; } });
+			['guests', 'children'].forEach(function (k) { if (saved[k] !== undefined) { state[k] = saved[k]; } });
 			state.lines = (saved.lines || []).filter(function (l) { return D[l.dish]; });
-			if (fixedFul) { state.fulfilment = fixedFul.getAttribute('data-value'); }
 		}
-		if (state.date && R.minDate && state.date < R.minDate) { state.date = ''; }
 
 		function money(n) {
 			var m = data.money;
@@ -236,11 +228,7 @@
 			var pct = 0;
 			(R.discounts || []).forEach(function (t) { if (persons() >= t.min_persons) { pct = Math.max(pct, t.percent); } });
 			var discount = Math.round(sub * pct) / 100;
-			var fee = 0;
-			if (state.fulfilment === 'delivery' && R.deliveryFee > 0) {
-				fee = (R.freeFrom > 0 && sub - discount >= R.freeFrom) ? 0 : R.deliveryFee;
-			}
-			return { lines: out, sub: sub, pct: pct, discount: discount, fee: fee, total: sub - discount + fee, onReq: onReq };
+			return { lines: out, sub: sub, pct: pct, discount: discount, total: sub - discount, onReq: onReq };
 		}
 
 		/* --- rendering --- */
@@ -296,12 +284,6 @@
 			if (c.discount > 0) {
 				t += '<div class="cmm-total-row cmm-total-row--discount"><span>' + esc(I.discount) + ' (' + numTxt(c.pct) + ' %)</span><span>−' + money(c.discount) + '</span></div>';
 			}
-			if (state.fulfilment === 'delivery') {
-				t += '<div class="cmm-total-row"><span>' + esc(I.delivery) + '</span><span>' + (c.fee > 0 ? money(c.fee) : esc(I.free)) + '</span></div>';
-				if (c.fee > 0 && R.freeFrom > 0) {
-					t += '<p class="cmm-hint">' + esc(I.freeFrom.replace('%s', money(R.freeFrom))) + '</p>';
-				}
-			}
 			t += '<div class="cmm-total-row cmm-total-row--grand"><span>' + esc(I.total) + '</span><span>' + money(c.total) + '</span></div>';
 			if (c.onReq) { t += '<p class="cmm-hint">' + esc(I.reqNote) + '</p>'; }
 			if (R.minOrder > 0 && c.sub < R.minOrder) { t += '<p class="cmm-line__warn">' + esc(I.minOrder.replace('%s', money(R.minOrder))) + '</p>'; }
@@ -352,38 +334,6 @@
 					'<div class="cmm-upsell__text"><strong>' + esc(d.name) + '</strong><span>' + esc(d.label) + '</span></div>' +
 					'<button type="button" class="cmm-btn cmm-btn--small cmm-upsell-add" data-id="' + id + '">+ ' + esc(I.add) + '</button></div>';
 			}).join('');
-		}
-
-		/* --- date/time --- */
-		function slots() {
-			if (state.fulfilment === 'delivery') { return R.deliverySlots || []; }
-			if (state.fulfilment === 'pickup') { return R.pickupSlots || []; }
-			return (R.deliverySlots || []).length ? R.deliverySlots : (R.pickupSlots || []);
-		}
-		function renderTimes() {
-			var list = slots();
-			if (list.length) {
-				var earliest = R.earliest ? R.earliest.split(' ') : null;
-				timeSel.hidden = false;
-				timeFree.hidden = true;
-				timeSel.innerHTML = '<option value="">' + esc(I.chooseTime) + '</option>' + list.map(function (t) {
-					var disabled = earliest && state.date === earliest[0] && t < earliest[1];
-					return '<option value="' + t + '"' + (disabled ? ' disabled' : '') + (state.time === t ? ' selected' : '') + '>' + t + '</option>';
-				}).join('');
-				if (list.indexOf(state.time) === -1) { state.time = ''; }
-			} else {
-				timeSel.hidden = true;
-				timeFree.hidden = false;
-				timeFree.value = state.time || '';
-			}
-		}
-		function checkDate(v) {
-			if (!v) { return true; }
-			var parts = v.split('-').map(Number);
-			var wd = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
-			wd = wd === 0 ? 7 : wd;
-			return (R.blockedDays || []).indexOf(wd) === -1 && (R.blockedDates || []).indexOf(v) === -1 &&
-				(!R.minDate || v >= R.minDate) && (!R.maxDate || v <= R.maxDate);
 		}
 
 		/* --- actions --- */
@@ -468,33 +418,12 @@
 			if (t.closest('.cmm-mobilebar__open')) { root.classList.add('cmm--cart-open'); }
 			if (t.closest('.cmm-cart__close')) { root.classList.remove('cmm--cart-open'); }
 			if (t.closest('.cmm-checkout-btn')) { goCheckout(); }
-			if (t.closest('.cmm-back')) {
-				root.classList.remove('cmm--checkout');
-				checkout.hidden = true;
-				root.scrollIntoView({ behavior: 'smooth' });
-			}
 		});
 
 		root.addEventListener('change', function (e) {
 			var t = e.target;
-			if (t.closest('.cmm-checkout')) { return; } // WPForms fields are not part of the cart.
 			if (t === guestsIn) { setGuests(t.value, false); return; }
 			if (t === childIn) { setGuests(t.value, true); return; }
-			if (t === dateIn) {
-				if (!checkDate(t.value)) {
-					errorsEl.innerHTML = '<p>' + esc(I.closedDay) + '</p>';
-					t.value = '';
-					state.date = '';
-				} else {
-					errorsEl.innerHTML = '';
-					state.date = t.value;
-				}
-				renderTimes();
-				save();
-				return;
-			}
-			if (t === timeSel || t === timeFree) { state.time = t.value; save(); return; }
-			if (t.name && t.closest('.cmm-ful-choice')) { state.fulfilment = t.value; renderTimes(); render(); return; }
 			var line = t.closest('.cmm-line');
 			if (line) {
 				var l = lineFor(Number(line.getAttribute('data-dish')));
@@ -516,9 +445,6 @@
 				cart: {
 					guests: state.guests,
 					children: state.children,
-					date: state.date,
-					time: state.time,
-					fulfilment: state.fulfilment,
 					lines: state.lines.map(function (l) { return { dish: l.dish, qty: l.qty, child: l.child || 0, addons: l.addons || [] }; })
 				}
 			};
@@ -531,51 +457,24 @@
 				.then(function (r) { return r.json(); });
 		}
 
-		function fillForm(r) {
-			var form = $('.cmm-checkout__form', root);
-			var token = $('.cmm-token', form);
-			if (token && r.token) { token.value = r.token; }
-			var map = {
-				'cmm-order-summary': r.text,
-				'cmm-event-date': r.fields.date,
-				'cmm-event-time': r.fields.time,
-				'cmm-fulfilment': r.fields.fulfilment,
-				'cmm-guests': r.fields.guests,
-				'cmm-total': r.fields.total
-			};
-			Object.keys(map).forEach(function (cls) {
-				$$('.' + cls + ' input, .' + cls + ' textarea, input.' + cls + ', textarea.' + cls, form).forEach(function (inp) {
-					inp.value = map[cls];
-					inp.dispatchEvent(new Event('input', { bubbles: true }));
-					inp.dispatchEvent(new Event('change', { bubbles: true }));
-				});
-				$$('.' + cls + ' textarea', form).forEach(function (ta) { ta.readOnly = true; });
-			});
-		}
-
+		// The server checks the cart and answers with the address of the page
+		// with the order form; the list of dishes is filled in there.
 		function goCheckout() {
 			var btn = $('.cmm-checkout-btn', root);
-			if (!timeSel.hidden) { state.time = timeSel.value; } else { state.time = timeFree.value; }
-			state.date = dateIn.value;
 			btn.disabled = true;
 			var label = btn.textContent;
 			btn.textContent = I.checking;
 			errorsEl.innerHTML = '';
 			post(true).then(function (r) {
-				btn.disabled = false;
-				btn.textContent = label;
-				if (!r || !r.ok) {
-					var errs = (r && r.errors) || [(r && r.message) || I.error];
-					errorsEl.innerHTML = '<ul>' + errs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-					errorsEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+				if (r && r.ok && r.redirect) {
+					window.location.href = r.redirect;
 					return;
 				}
-				$('.cmm-checkout__summary', root).innerHTML = r.summary;
-				fillForm(r);
-				root.classList.remove('cmm--cart-open');
-				root.classList.add('cmm--checkout');
-				checkout.hidden = false;
-				checkout.scrollIntoView({ behavior: 'smooth', block: 'start' });
+				btn.disabled = false;
+				btn.textContent = label;
+				var errs = (r && r.errors && r.errors.length) ? r.errors : [(r && r.message) || I.error];
+				errorsEl.innerHTML = '<ul>' + errs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+				errorsEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
 			}).catch(function () {
 				btn.disabled = false;
 				btn.textContent = label;
@@ -583,38 +482,9 @@
 			});
 		}
 
-		function sent() {
-			state.lines = [];
-			storageSet(key, null);
-			$('.cmm-checkout__summary', root).innerHTML = '';
-			render();
-		}
-
-		// WPForms AJAX success.
-		if (window.jQuery) {
-			window.jQuery(document).on('wpformsAjaxSubmitSuccess', function (e) {
-				if (root.contains(e.target)) { sent(); }
-			});
-		}
-		// Non-AJAX submit (page reload): show confirmation or errors in the checkout.
-		if ($('.wpforms-confirmation-container, .wpforms-confirmation-container-full', checkout)) {
-			checkout.hidden = false;
-			root.classList.add('cmm--checkout');
-			sent();
-			checkout.scrollIntoView();
-		} else if ($('.wpforms-error-container, label.wpforms-error', checkout) && $('.cmm-token', checkout) && $('.cmm-token', checkout).value) {
-			checkout.hidden = false;
-			root.classList.add('cmm--checkout');
-			post(false).then(function (r) { if (r && r.summary) { $('.cmm-checkout__summary', root).innerHTML = r.summary; } });
-			checkout.scrollIntoView();
-		}
-
 		// Initial UI state.
 		if (guestsIn) { guestsIn.value = state.guests; }
 		if (childIn) { childIn.value = state.children; }
-		if (dateIn) { dateIn.value = state.date; }
-		$$('.cmm-ful-choice input', root).forEach(function (r) { r.checked = r.value === state.fulfilment; });
-		renderTimes();
 		render();
 	}
 

@@ -34,11 +34,11 @@ class CMM_Prices {
 	 */
 	public static function roundings() {
 		return array(
-			'none'  => __( 'No rounding', 'catering-menu-manager' ),
-			'whole' => __( 'To the nearest whole krone', 'catering-menu-manager' ),
-			'five'  => __( 'To the nearest 5 kr', 'catering-menu-manager' ),
-			'ten'   => __( 'To the nearest 10 kr', 'catering-menu-manager' ),
-			'nine'  => __( 'Ends in 9 (e.g. 249)', 'catering-menu-manager' ),
+			'none'  => __( 'No rounding', 'wp-catalog-commerce' ),
+			'whole' => __( 'To the nearest whole krone', 'wp-catalog-commerce' ),
+			'five'  => __( 'To the nearest 5 kr', 'wp-catalog-commerce' ),
+			'ten'   => __( 'To the nearest 10 kr', 'wp-catalog-commerce' ),
+			'nine'  => __( 'Ends in 9 (e.g. 249)', 'wp-catalog-commerce' ),
 		);
 	}
 
@@ -89,23 +89,23 @@ class CMM_Prices {
 				$c       = CMM_DB::category( $id );
 				$names[] = $c ? $c['name'] : '#' . $id;
 			}
-			return __( 'Category', 'catering-menu-manager' ) . ': ' . implode( ', ', $names );
+			return __( 'Category', 'wp-catalog-commerce' ) . ': ' . implode( ', ', $names );
 		}
 		if ( 'menu' === $type ) {
 			foreach ( $ids as $id ) {
 				$m       = CMM_DB::menu( $id );
 				$names[] = $m ? $m['name'] : '#' . $id;
 			}
-			return __( 'Menu', 'catering-menu-manager' ) . ': ' . implode( ', ', $names );
+			return __( 'Menu', 'wp-catalog-commerce' ) . ': ' . implode( ', ', $names );
 		}
 		if ( 'dishes' === $type ) {
 			foreach ( $ids as $id ) {
 				$d       = CMM_DB::dish( $id );
 				$names[] = $d ? $d['name'] : '#' . $id;
 			}
-			return __( 'Dishes', 'catering-menu-manager' ) . ': ' . implode( ', ', $names );
+			return __( 'Dishes', 'wp-catalog-commerce' ) . ': ' . implode( ', ', $names );
 		}
-		return __( 'All dishes', 'catering-menu-manager' );
+		return __( 'All dishes', 'wp-catalog-commerce' );
 	}
 
 	/**
@@ -254,7 +254,7 @@ class CMM_Prices {
 				continue;
 			}
 			$scope = json_decode( $r['scope'], true );
-			$note  = $r['note'] ? $r['note'] : __( 'Scheduled price change', 'catering-menu-manager' );
+			$note  = $r['note'] ? $r['note'] : __( 'Scheduled price change', 'wp-catalog-commerce' );
 			// Run as the user who planned it, so the price history shows who changed the price.
 			$prev = get_current_user_id();
 			if ( $r['created_by'] ) {
@@ -308,7 +308,7 @@ class CMM_Prices {
 		$v = (float) $r['value'];
 		if ( 'set' === $r['mode'] ) {
 			/* translators: %s: price */
-			return sprintf( __( 'New price: %s', 'catering-menu-manager' ), cmm_money( $v ) );
+			return sprintf( __( 'New price: %s', 'wp-catalog-commerce' ), cmm_money( $v ) );
 		}
 		$sign = $v >= 0 ? '+' : '−';
 		if ( 'amount' === $r['mode'] ) {

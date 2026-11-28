@@ -2,19 +2,21 @@
 /**
  * WPForms integration.
  *
- * Flow: the visitor builds an order in the menu → "Gå videre til bestilling"
- * stores a draft (token) after server validation → the linked WPForms form is
- * shown with a hidden token field → on submit we re-validate the draft with
- * current prices/rules, fill the summary fields, save the request and send
- * e-mails.
+ * Set-up (once, in WPForms): a field whose default value is the smart tag
+ * {cmm_order_summary} (“Menu: order summary”), e.g. a Paragraph Text field
+ * “Order”, and the form placed on any page. The plugin finds that form and,
+ * through WPForms' own record of form locations, the page it is on.
  *
- * Field mapping by CSS class (Field Options → Advanced → CSS Classes):
- *   cmm-order-summary  – the complete order as text (hidden or textarea field)
- *   cmm-event-date     – chosen date
- *   cmm-event-time     – chosen time
- *   cmm-fulfilment     – "Levering" / "Henting"
- *   cmm-guests         – number of persons
- *   cmm-total          – estimated total
+ * Flow: the visitor builds an order in the menu → "Continue to order" checks
+ * the cart on the server, stores a draft and sends the visitor to that page,
+ * with the draft's token in the address (?cmm_order=…). There the field gets
+ * the order text (read-only) and the form a hidden token field. Everything
+ * else (date, delivery, contact details …) is the shop's own form fields.
+ * On submit the draft is checked again with current prices and rules and
+ * the order text is written into the field again, so it can't be faked.
+ *
+ * The shop's e-mail is a normal WPForms notification; the order appears
+ * there with the field, or anywhere with the same smart tag.
  *
  * @package CateringMenuManager
  */
@@ -24,11 +26,21 @@ defined( 'ABSPATH' ) || exit;
 class CMM_WPForms {
 
 	/**
-	 * Menu id while our checkout form is being rendered.
-	 *
-	 * @var int
+	 * Query parameter that carries the draft token to the order page.
 	 */
-	protected static $rendering = 0;
+	const TOKEN_PARAM = 'cmm_order';
+
+	/**
+	 * Smart tag that marks the order field (without braces).
+	 */
+	const TAG = 'cmm_order_summary';
+
+	/**
+	 * The order form found on this request (false = not looked up yet).
+	 *
+	 * @var array|null|false
+	 */
+	protected static $order_form = false;
 
 	/**
 	 * Current submission context.
@@ -38,15 +50,24 @@ class CMM_WPForms {
 	protected static $current = null;
 
 	/**
+	 * Draft lookups on this request: form id => context|null.
+	 *
+	 * @var array
+	 */
+	protected static $drafts = array();
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
+		add_filter( 'wpforms_field_properties', array( __CLASS__, 'fill_field' ), 10, 3 );
 		add_action( 'wpforms_display_submit_before', array( __CLASS__, 'inject_fields' ), 10, 1 );
 		add_filter( 'wpforms_process_filter', array( __CLASS__, 'process_filter' ), 10, 3 );
 		add_action( 'wpforms_process', array( __CLASS__, 'process_validate' ), 10, 3 );
 		add_action( 'wpforms_process_complete', array( __CLASS__, 'process_complete' ), 10, 4 );
+		add_action( 'wpforms_frontend_output_success', array( __CLASS__, 'output_success' ), 10, 3 );
 		add_filter( 'wpforms_smart_tags', array( __CLASS__, 'smart_tags' ) );
-		add_filter( 'wpforms_smarttags_process_cmm_order_summary_value', array( __CLASS__, 'smart_tag_value' ) );
+		add_filter( 'wpforms_smarttags_process_' . self::TAG . '_value', array( __CLASS__, 'smart_tag_value' ), 10, 6 );
 	}
 
 	/**
@@ -92,73 +113,157 @@ class CMM_WPForms {
 	}
 
 	/**
-	 * Render the linked form inside our checkout.
+	 * The order form: the first published WPForms form with a field whose
+	 * default value holds {cmm_order_summary}, and the published page it is
+	 * placed on (WPForms keeps the form's locations itself).
 	 *
-	 * @param array $menu Menu.
+	 * @return array|null [ form_id, field_id, title, page_id ] – page_id is 0
+	 *                    when the form is not on a published page yet.
 	 */
-	public static function render_form( $menu ) {
-		self::$rendering = (int) $menu['id'];
-		$html            = do_shortcode( '[wpforms id="' . (int) $menu['wpforms_id'] . '" title="false" description="false"]' );
-		self::$rendering = 0;
-		return $html;
+	public static function order_form() {
+		if ( false !== self::$order_form ) {
+			return self::$order_form;
+		}
+		self::$order_form = null;
+		if ( ! self::available() ) {
+			return null;
+		}
+		foreach ( self::forms() as $form_id => $title ) {
+			foreach ( self::form_fields( $form_id ) as $fid => $f ) {
+				if ( empty( $f['default_value'] ) || false === strpos( (string) $f['default_value'], '{' . self::TAG . '}' ) ) {
+					continue;
+				}
+				self::$order_form = array(
+					'form_id'  => (int) $form_id,
+					'field_id' => (int) $fid,
+					'title'    => $title,
+					'page_id'  => self::form_page( $form_id ),
+				);
+				return self::$order_form;
+			}
+		}
+		return null;
 	}
 
 	/**
-	 * Hidden fields inside our checkout form.
+	 * First published page or post a form is placed on.
+	 *
+	 * @param int $form_id Form id.
+	 * @return int Post id, 0 when none.
+	 */
+	protected static function form_page( $form_id ) {
+		$locations = get_post_meta( $form_id, 'wpforms_form_locations', true );
+		foreach ( is_array( $locations ) ? $locations : array() as $loc ) {
+			$id = isset( $loc['id'] ) ? (int) $loc['id'] : 0;
+			if ( $id && 'publish' === get_post_status( $id ) ) {
+				return $id;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Address of the page with the order form, when ordering is on for the
+	 * menu and the form is set up.
+	 *
+	 * @param array $menu Menu.
+	 * @return string Page address, or '' when something is missing.
+	 */
+	public static function order_page_url( $menu ) {
+		$form = $menu['ordering'] ? self::order_form() : null;
+		return $form && $form['page_id'] ? (string) get_permalink( $form['page_id'] ) : '';
+	}
+
+	/**
+	 * Draft token sent with this request (address or re-sent form).
+	 */
+	protected static function request_token() {
+		// phpcs:disable WordPress.Security.NonceVerification -- a random token, checked against the database.
+		$raw = '';
+		if ( isset( $_POST['cmm_token'] ) ) {
+			$raw = wp_unslash( $_POST['cmm_token'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		} elseif ( isset( $_GET[ self::TOKEN_PARAM ] ) ) {
+			$raw = wp_unslash( $_GET[ self::TOKEN_PARAM ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		}
+		// phpcs:enable
+		return preg_replace( '/[^A-Za-z0-9]/', '', (string) $raw );
+	}
+
+	/**
+	 * Is this the order form?
+	 *
+	 * @param int $form_id Form id.
+	 */
+	protected static function is_order_form( $form_id ) {
+		$form = self::order_form();
+		return $form && $form['form_id'] === (int) $form_id;
+	}
+
+	/**
+	 * The open draft for the order form being shown, if the visitor came from
+	 * a menu with ordering on.
+	 *
+	 * @param int $form_id Form id.
+	 * @return array|null [ 'menu' => array, 'request' => array, 'quote' => array ].
+	 */
+	protected static function draft_for_form( $form_id ) {
+		$form_id = (int) $form_id;
+		if ( array_key_exists( $form_id, self::$drafts ) ) {
+			return self::$drafts[ $form_id ];
+		}
+		$ctx     = null;
+		$token   = self::is_order_form( $form_id ) ? self::request_token() : '';
+		$request = $token ? CMM_Requests::by_token( $token ) : null;
+		if ( $request && 'draft' === $request['status'] ) {
+			$menu = CMM_DB::menu( $request['menu_id'] );
+			if ( $menu && $menu['ordering'] ) {
+				$ctx = array(
+					'menu'    => $menu,
+					'request' => $request,
+					'quote'   => CMM_Quote::quote( $menu, $request['cart'] ),
+				);
+			}
+		}
+		self::$drafts[ $form_id ] = $ctx;
+		return $ctx;
+	}
+
+	/**
+	 * Put the order text into the order field (read-only).
+	 *
+	 * @param array $properties Field properties.
+	 * @param array $field      Field.
+	 * @param array $form_data  Form data.
+	 */
+	public static function fill_field( $properties, $field, $form_data ) {
+		$ctx  = self::draft_for_form( isset( $form_data['id'] ) ? $form_data['id'] : 0 );
+		$form = self::order_form();
+		if ( ! $ctx || (int) $field['id'] !== $form['field_id'] ) {
+			return $properties;
+		}
+		$properties['inputs']['primary']['attr']['value']    = CMM_Quote::summary_text( $ctx['quote'] );
+		$properties['inputs']['primary']['attr']['readonly'] = 'readonly';
+		return $properties;
+	}
+
+	/**
+	 * Hidden token fields, and emptying the menu's cart once the form is sent.
 	 *
 	 * @param array $form_data Form data.
 	 */
 	public static function inject_fields( $form_data ) {
-		if ( ! self::$rendering ) {
+		$ctx = self::draft_for_form( isset( $form_data['id'] ) ? $form_data['id'] : 0 );
+		if ( ! $ctx ) {
 			return;
 		}
-		// Keep the token after a non-AJAX submit with validation errors.
-		$token = isset( $_POST['cmm_token'] ) ? preg_replace( '/[^A-Za-z0-9]/', '', wp_unslash( $_POST['cmm_token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		echo '<input type="hidden" name="cmm_token" class="cmm-token" value="' . esc_attr( $token ) . '">';
-		echo '<input type="hidden" name="cmm_menu" value="' . esc_attr( self::$rendering ) . '">';
+		echo '<input type="hidden" name="cmm_token" value="' . esc_attr( self::request_token() ) . '">';
+		echo '<input type="hidden" name="cmm_menu" value="' . esc_attr( $ctx['menu']['id'] ) . '">';
+		// AJAX forms: the cart in the browser is emptied after a successful send.
+		echo '<script>window.jQuery && jQuery(document).on("wpformsAjaxSubmitSuccess", function (e) { if (jQuery(e.target).find("input[name=cmm_token]").length) { try { localStorage.removeItem("cmm-cart-' . (int) $ctx['menu']['id'] . '"); } catch (x) {} } });</script>';
 	}
 
 	/**
-	 * Map CSS classes → quote values.
-	 *
-	 * @param array $quote Quote.
-	 */
-	protected static function mapped_values( $quote ) {
-		return array(
-			'cmm-order-summary' => CMM_Quote::summary_text( $quote ),
-			'cmm-event-date'    => CMM_Quote::format_date( $quote['date'] ),
-			'cmm-event-time'    => $quote['time'],
-			'cmm-fulfilment'    => $quote['fulfilment_label'],
-			'cmm-guests'        => (string) $quote['persons'],
-			'cmm-total'         => cmm_money( $quote['total'] ),
-		);
-	}
-
-	/**
-	 * Which form field ids are filled by us: field_id => css key.
-	 *
-	 * @param array $form_data Form data.
-	 * @param array $menu      Menu.
-	 */
-	protected static function mapped_fields( $form_data, $menu ) {
-		$out = array();
-		foreach ( (array) ( isset( $form_data['fields'] ) ? $form_data['fields'] : array() ) as $fid => $f ) {
-			$css = isset( $f['css'] ) ? ' ' . $f['css'] . ' ' : '';
-			foreach ( array( 'cmm-order-summary', 'cmm-event-date', 'cmm-event-time', 'cmm-fulfilment', 'cmm-guests', 'cmm-total' ) as $class ) {
-				if ( false !== strpos( $css, ' ' . $class . ' ' ) ) {
-					$out[ (int) $fid ] = $class;
-				}
-			}
-		}
-		$sf = (int) $menu['settings']['summary_field'];
-		if ( $sf && isset( $form_data['fields'][ $sf ] ) ) {
-			$out[ $sf ] = 'cmm-order-summary';
-		}
-		return $out;
-	}
-
-	/**
-	 * Validate the draft and fill mapped fields with server-side values.
+	 * Check the draft again and write the order text into the chosen field.
 	 *
 	 * @param array $fields    Fields.
 	 * @param array $entry     Entry.
@@ -170,17 +275,16 @@ class CMM_WPForms {
 			return $fields;
 		}
 		$menu = CMM_DB::menu( absint( $_POST['cmm_menu'] ) );
-		if ( ! $menu || (int) $menu['wpforms_id'] !== (int) $form_data['id'] ) {
+		// phpcs:enable
+		if ( ! $menu || ! self::is_order_form( $form_data['id'] ) ) {
 			return $fields;
 		}
-		$token = isset( $_POST['cmm_token'] ) ? sanitize_text_field( wp_unslash( $_POST['cmm_token'] ) ) : '';
-		// phpcs:enable
-		$request = CMM_Requests::by_token( $token );
+		$request = CMM_Requests::by_token( self::request_token() );
 		$errors  = array();
 		$quote   = null;
 
-		if ( ! $request || $request['menu_id'] !== (int) $menu['id'] || 'draft' !== $request['status'] ) {
-			$errors[] = __( 'We could not find your order. Go back to the menu and click “Continue to order” again.', 'catering-menu-manager' );
+		if ( ! $menu['ordering'] || ! $request || $request['menu_id'] !== (int) $menu['id'] || 'draft' !== $request['status'] ) {
+			$errors[] = __( 'We could not find your order. Go back to the menu and click “Continue to order” again.', 'wp-catalog-commerce' );
 		} else {
 			$quote = CMM_Quote::quote( $menu, $request['cart'] );
 			if ( ! $quote['ok'] ) {
@@ -193,16 +297,11 @@ class CMM_WPForms {
 			'request' => $request,
 			'quote'   => $quote,
 			'errors'  => $errors,
-			'mapped'  => self::mapped_fields( $form_data, $menu ),
 		);
 
-		if ( ! $errors ) {
-			$values = self::mapped_values( $quote );
-			foreach ( self::$current['mapped'] as $fid => $class ) {
-				if ( isset( $fields[ $fid ] ) ) {
-					$fields[ $fid ]['value'] = $values[ $class ];
-				}
-			}
+		$fid = self::order_form()['field_id'];
+		if ( ! $errors && isset( $fields[ $fid ] ) ) {
+			$fields[ $fid ]['value'] = CMM_Quote::summary_text( $quote );
 		}
 		return $fields;
 	}
@@ -241,118 +340,49 @@ class CMM_WPForms {
 	}
 
 	/**
+	 * Form sent without AJAX: empty the menu's cart in the browser.
+	 *
+	 * @param array $form_data Form data.
+	 * @param array $fields    Fields.
+	 * @param int   $entry_id  Entry id.
+	 */
+	public static function output_success( $form_data, $fields, $entry_id ) {
+		$c = self::$current;
+		if ( ! $c || $c['errors'] || ! $c['request'] ) {
+			return;
+		}
+		echo '<script>try { localStorage.removeItem("cmm-cart-' . (int) $c['menu']['id'] . '"); } catch (x) {}</script>';
+	}
+
+	/**
 	 * Register smart tag for WPForms notifications.
 	 *
 	 * @param array $tags Tags.
 	 */
 	public static function smart_tags( $tags ) {
-		$tags['cmm_order_summary'] = __( 'Menu: order summary', 'catering-menu-manager' );
+		$tags[ self::TAG ] = __( 'Menu: order summary', 'wp-catalog-commerce' );
 		return $tags;
 	}
 
 	/**
-	 * Smart tag value.
+	 * Smart tag value: the order as text in a form field, as a table in
+	 * e-mails; empty when there is no order (never the raw tag).
 	 *
-	 * @param mixed $value Value.
+	 * @param mixed  $value     Value.
+	 * @param array  $form_data Form data.
+	 * @param array  $fields    Fields.
+	 * @param int    $entry_id  Entry id.
+	 * @param object $tag       Smart tag object.
+	 * @param string $context   Where the tag is used.
 	 */
-	public static function smart_tag_value( $value ) {
+	public static function smart_tag_value( $value, $form_data = array(), $fields = array(), $entry_id = 0, $tag = null, $context = '' ) {
+		if ( 'field-properties' === $context ) {
+			$ctx = self::draft_for_form( isset( $form_data['id'] ) ? $form_data['id'] : 0 );
+			return $ctx ? CMM_Quote::summary_text( $ctx['quote'] ) : '';
+		}
 		if ( self::$current && self::$current['quote'] ) {
 			return CMM_Quote::summary_html( self::$current['quote'] );
 		}
-		return $value;
-	}
-
-	/**
-	 * Body of the shop's e-mail (WPForms notification).
-	 */
-	public static function notification_message() {
-		$rows = array(
-			1 => __( 'Name', 'catering-menu-manager' ),
-			2 => __( 'E-mail', 'catering-menu-manager' ),
-			3 => __( 'Phone', 'catering-menu-manager' ),
-			4 => __( 'Type of event', 'catering-menu-manager' ),
-			5 => __( 'Delivery address', 'catering-menu-manager' ),
-			6 => __( 'Allergies and special requests', 'catering-menu-manager' ),
-			7 => __( 'Comments', 'catering-menu-manager' ),
-		);
-		$out = '<h3>' . __( 'Customer', 'catering-menu-manager' ) . "</h3>\n";
-		foreach ( $rows as $id => $label ) {
-			$out .= '<strong>' . $label . ':</strong> {field_id="' . $id . '"}<br>' . "\n";
-		}
-		$out .= "\n<h3>" . __( 'Order', 'catering-menu-manager' ) . "</h3>\n{cmm_order_summary}";
-		return $out;
-	}
-
-	/**
-	 * Create a recommended order form.
-	 *
-	 * @return int|WP_Error Form id.
-	 */
-	public static function create_recommended_form() {
-		if ( ! self::available() ) {
-			return new WP_Error( 'cmm_no_wpforms', __( 'WPForms is not active.', 'catering-menu-manager' ) );
-		}
-		$handler = method_exists( wpforms(), 'obj' ) ? wpforms()->obj( 'form' ) : wpforms()->form;
-		$title   = __( 'Menu – order', 'catering-menu-manager' );
-		$id      = $handler->add( $title, array(), array( 'template' => 'blank' ) );
-		if ( ! $id ) {
-			return new WP_Error( 'cmm_form_failed', __( 'Could not create the form.', 'catering-menu-manager' ) );
-		}
-
-		$f      = array();
-		$f[1]   = array( 'id' => '1', 'type' => 'name', 'label' => __( 'Name', 'catering-menu-manager' ), 'format' => 'simple', 'required' => '1', 'size' => 'large' );
-		$f[2]   = array( 'id' => '2', 'type' => 'email', 'label' => __( 'E-mail', 'catering-menu-manager' ), 'required' => '1', 'size' => 'large' );
-		$f[3]   = array( 'id' => '3', 'type' => 'phone', 'label' => __( 'Phone', 'catering-menu-manager' ), 'format' => 'international', 'required' => '1', 'size' => 'large' );
-		$events = array( __( 'Wedding', 'catering-menu-manager' ), __( 'Confirmation', 'catering-menu-manager' ), __( 'Birthday', 'catering-menu-manager' ), __( 'Company event', 'catering-menu-manager' ), __( 'Memorial gathering', 'catering-menu-manager' ), __( 'Other', 'catering-menu-manager' ) );
-		$choices = array();
-		foreach ( $events as $i => $label ) {
-			$choices[ $i + 1 ] = array( 'label' => $label, 'value' => '', 'image' => '' );
-		}
-		$f[4]  = array( 'id' => '4', 'type' => 'select', 'label' => __( 'Type of event', 'catering-menu-manager' ), 'choices' => $choices, 'required' => '1', 'size' => 'large' );
-		$f[5]  = array( 'id' => '5', 'type' => 'text', 'label' => __( 'Delivery address (for delivery)', 'catering-menu-manager' ), 'size' => 'large' );
-		$f[6]  = array( 'id' => '6', 'type' => 'textarea', 'label' => __( 'Allergies and special requests', 'catering-menu-manager' ), 'size' => 'medium' );
-		$f[7]  = array( 'id' => '7', 'type' => 'textarea', 'label' => __( 'Comments', 'catering-menu-manager' ), 'size' => 'medium' );
-		$f[8]  = array( 'id' => '8', 'type' => 'hidden', 'label' => __( 'Order', 'catering-menu-manager' ), 'css' => 'cmm-order-summary' );
-		$f[9]  = array( 'id' => '9', 'type' => 'hidden', 'label' => __( 'Delivery/pickup', 'catering-menu-manager' ), 'css' => 'cmm-fulfilment' );
-		$f[10] = array( 'id' => '10', 'type' => 'hidden', 'label' => __( 'Preferred date', 'catering-menu-manager' ), 'css' => 'cmm-event-date' );
-		$f[11] = array( 'id' => '11', 'type' => 'hidden', 'label' => __( 'Preferred time', 'catering-menu-manager' ), 'css' => 'cmm-event-time' );
-		$f[12] = array( 'id' => '12', 'type' => 'hidden', 'label' => __( 'Estimated total', 'catering-menu-manager' ), 'css' => 'cmm-total' );
-
-		$data = array(
-			'id'       => $id,
-			'field_id' => 13,
-			'fields'   => $f,
-			'settings' => array(
-				'form_title'          => $title,
-				'submit_text'         => __( 'Send order', 'catering-menu-manager' ),
-				'submit_text_processing' => __( 'Sending…', 'catering-menu-manager' ),
-				'ajax_submit'         => '1',
-				'antispam_v3'         => '1',
-				// The shop gets one e-mail: the customer's details + the order as a table.
-				'notification_enable' => '1',
-				'notifications'       => array(
-					1 => array(
-						'notification_name' => __( 'To the shop', 'catering-menu-manager' ),
-						'email'             => '{admin_email}',
-						'subject'           => __( 'New order from {field_id="1"}', 'catering-menu-manager' ),
-						'sender_name'       => get_bloginfo( 'name' ),
-						'sender_address'    => '{admin_email}',
-						'replyto'           => '{field_id="2"}',
-						'message'           => self::notification_message(),
-					),
-				),
-				'confirmations'       => array(
-					1 => array(
-						'name'           => __( 'Default', 'catering-menu-manager' ),
-						'type'           => 'message',
-						'message'        => '<p>' . __( 'Thank you for your order! We have received it and will contact you as soon as possible.', 'catering-menu-manager' ) . '</p>',
-						'message_scroll' => '1',
-					),
-				),
-			),
-			'meta'     => array( 'template' => 'blank' ),
-		);
-		$handler->update( $id, $data );
-		return (int) $id;
+		return '';
 	}
 }

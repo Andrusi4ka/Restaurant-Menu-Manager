@@ -1,4 +1,4 @@
-# Catering Menu Manager
+# WP Catalog Commerce
 
 WordPress plugin for catering businesses: dishes, menus, prices and allergens, with optional ordering through WPForms. No WooCommerce needed.
 
@@ -6,9 +6,9 @@ By [Relevant AS](https://relevant.no).
 
 ## Install
 
-Download `catering-menu-manager.zip` from the [latest release](https://github.com/Andrusi4ka/Catering-Menu-Manager/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**.
+Download `wp-catalog-commerce.zip` from the [latest release](https://github.com/Andrusi4ka/Catering-Menu-Manager/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**.
 
-Show a menu with the shortcode `[catering_menu id="1"]`.
+Show a menu with the shortcode `[catalog_commerce id="1"]` (the old `[catering_menu]` still works).
 
 ## Updates
 
@@ -28,12 +28,12 @@ After changing or adding texts in the code, update the translation files:
 php tools/make-languages.php <path to a WordPress install>
 ```
 
-It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated ones), and compiles the `.mo` files. For a new language, copy the `.pot` to `catering-menu-manager-{locale}.po`, set the `Language` and `Plural-Forms` headers, translate and run the script: the language then appears in the settings.
+It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated ones), and compiles the `.mo` files. For a new language, copy the `.pot` to `wp-catalog-commerce-{locale}.po`, set the `Language` and `Plural-Forms` headers, translate and run the script: the language then appears in the settings.
 
 ## Releasing
 
-1. Raise the version in `catering-menu-manager.php` (`Version:` and `CMM_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry.
-2. Commit, then push a tag `vX.Y.Z`. The *Release* workflow checks that the versions match, builds `catering-menu-manager.zip` and publishes the release.
+1. Raise the version in `wp-catalog-commerce.php` (`Version:` and `CMM_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry.
+2. Commit, then push a tag `vX.Y.Z`. The *Release* workflow checks that the versions match, builds `wp-catalog-commerce.zip` and publishes the release.
 
 ## License
 

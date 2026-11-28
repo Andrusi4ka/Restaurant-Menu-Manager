@@ -31,8 +31,7 @@ function cmm_default_settings() {
 		'radius'            => 10,
 		'default_layout'    => 'list',
 		'show_images'       => 1,
-		// Ordering.
-		'holidays'          => '',
+		'show_prices'       => 1,
 		// Language ('' = as in the system; see CMM_I18n).
 		'lang_admin'        => '',
 		'lang_site'         => '',
@@ -50,8 +49,8 @@ function cmm_default_settings() {
 function cmm_business_types() {
 	$types = array(
 		'food' => array(
-			'name'        => __( 'Food and drink', 'catering-menu-manager' ),
-			'description' => __( 'Cafés, restaurants and catering: dishes and drinks, allergens, prices per person, piece or portion.', 'catering-menu-manager' ),
+			'name'        => __( 'Food and drink', 'wp-catalog-commerce' ),
+			'description' => __( 'Cafés, restaurants and catering: dishes and drinks, allergens, prices per person, piece or portion.', 'wp-catalog-commerce' ),
 		),
 	);
 	/**
@@ -85,8 +84,8 @@ function cmm_business_type() {
 function cmm_designs() {
 	$designs = array(
 		'classic' => array(
-			'name'        => __( 'Classic', 'catering-menu-manager' ),
-			'description' => __( 'Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top.', 'catering-menu-manager' ),
+			'name'        => __( 'Classic', 'wp-catalog-commerce' ),
+			'description' => __( 'Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top.', 'wp-catalog-commerce' ),
 			'file'        => 'designs/classic.css',
 		),
 	);
@@ -135,20 +134,20 @@ function cmm_setting( $key ) {
  */
 function cmm_allergens() {
 	return array(
-		'gluten'     => __( 'Gluten', 'catering-menu-manager' ),
-		'skalldyr'   => __( 'Crustaceans', 'catering-menu-manager' ),
-		'egg'        => __( 'Eggs', 'catering-menu-manager' ),
-		'fisk'       => __( 'Fish', 'catering-menu-manager' ),
-		'peanotter'  => __( 'Peanuts', 'catering-menu-manager' ),
-		'soya'       => __( 'Soy', 'catering-menu-manager' ),
-		'melk'       => __( 'Milk', 'catering-menu-manager' ),
-		'notter'     => __( 'Nuts', 'catering-menu-manager' ),
-		'selleri'    => __( 'Celery', 'catering-menu-manager' ),
-		'sennep'     => __( 'Mustard', 'catering-menu-manager' ),
-		'sesam'      => __( 'Sesame seeds', 'catering-menu-manager' ),
-		'sulfitt'    => __( 'Sulphur dioxide and sulphites', 'catering-menu-manager' ),
-		'lupin'      => __( 'Lupin', 'catering-menu-manager' ),
-		'blotdyr'    => __( 'Molluscs', 'catering-menu-manager' ),
+		'gluten'     => __( 'Gluten', 'wp-catalog-commerce' ),
+		'skalldyr'   => __( 'Crustaceans', 'wp-catalog-commerce' ),
+		'egg'        => __( 'Eggs', 'wp-catalog-commerce' ),
+		'fisk'       => __( 'Fish', 'wp-catalog-commerce' ),
+		'peanotter'  => __( 'Peanuts', 'wp-catalog-commerce' ),
+		'soya'       => __( 'Soy', 'wp-catalog-commerce' ),
+		'melk'       => __( 'Milk', 'wp-catalog-commerce' ),
+		'notter'     => __( 'Nuts', 'wp-catalog-commerce' ),
+		'selleri'    => __( 'Celery', 'wp-catalog-commerce' ),
+		'sennep'     => __( 'Mustard', 'wp-catalog-commerce' ),
+		'sesam'      => __( 'Sesame seeds', 'wp-catalog-commerce' ),
+		'sulfitt'    => __( 'Sulphur dioxide and sulphites', 'wp-catalog-commerce' ),
+		'lupin'      => __( 'Lupin', 'wp-catalog-commerce' ),
+		'blotdyr'    => __( 'Molluscs', 'wp-catalog-commerce' ),
 	);
 }
 
@@ -157,10 +156,10 @@ function cmm_allergens() {
  */
 function cmm_diets() {
 	return array(
-		'vegetarian'  => __( 'Vegetarian', 'catering-menu-manager' ),
-		'vegan'       => __( 'Vegan', 'catering-menu-manager' ),
-		'glutenfree'  => __( 'Gluten-free', 'catering-menu-manager' ),
-		'lactosefree' => __( 'Lactose-free', 'catering-menu-manager' ),
+		'vegetarian'  => __( 'Vegetarian', 'wp-catalog-commerce' ),
+		'vegan'       => __( 'Vegan', 'wp-catalog-commerce' ),
+		'glutenfree'  => __( 'Gluten-free', 'wp-catalog-commerce' ),
+		'lactosefree' => __( 'Lactose-free', 'wp-catalog-commerce' ),
 	);
 }
 
@@ -169,9 +168,9 @@ function cmm_diets() {
  */
 function cmm_badges() {
 	return array(
-		'popular'     => __( 'Popular', 'catering-menu-manager' ),
-		'recommended' => __( 'We recommend', 'catering-menu-manager' ),
-		'new'         => __( 'New', 'catering-menu-manager' ),
+		'popular'     => __( 'Popular', 'wp-catalog-commerce' ),
+		'recommended' => __( 'We recommend', 'wp-catalog-commerce' ),
+		'new'         => __( 'New', 'wp-catalog-commerce' ),
 	);
 }
 
@@ -181,34 +180,34 @@ function cmm_badges() {
 function cmm_units() {
 	return array(
 		'person'  => array(
-			'label'  => __( 'Per person / cover', 'catering-menu-manager' ),
-			'suffix' => __( 'per person', 'catering-menu-manager' ),
-			'qty'    => __( 'persons', 'catering-menu-manager' ),
+			'label'  => __( 'Per person / cover', 'wp-catalog-commerce' ),
+			'suffix' => __( 'per person', 'wp-catalog-commerce' ),
+			'qty'    => __( 'persons', 'wp-catalog-commerce' ),
 		),
 		'piece'   => array(
-			'label'  => __( 'Per piece', 'catering-menu-manager' ),
-			'suffix' => __( 'per piece', 'catering-menu-manager' ),
-			'qty'    => __( 'pcs', 'catering-menu-manager' ),
+			'label'  => __( 'Per piece', 'wp-catalog-commerce' ),
+			'suffix' => __( 'per piece', 'wp-catalog-commerce' ),
+			'qty'    => __( 'pcs', 'wp-catalog-commerce' ),
 		),
 		'portion' => array(
-			'label'  => __( 'Per portion', 'catering-menu-manager' ),
-			'suffix' => __( 'per portion', 'catering-menu-manager' ),
-			'qty'    => __( 'portions', 'catering-menu-manager' ),
+			'label'  => __( 'Per portion', 'wp-catalog-commerce' ),
+			'suffix' => __( 'per portion', 'wp-catalog-commerce' ),
+			'qty'    => __( 'portions', 'wp-catalog-commerce' ),
 		),
 		'kg'      => array(
-			'label'  => __( 'Per kilo', 'catering-menu-manager' ),
-			'suffix' => __( 'per kg', 'catering-menu-manager' ),
-			'qty'    => __( 'kg', 'catering-menu-manager' ),
+			'label'  => __( 'Per kilo', 'wp-catalog-commerce' ),
+			'suffix' => __( 'per kg', 'wp-catalog-commerce' ),
+			'qty'    => __( 'kg', 'wp-catalog-commerce' ),
 		),
 		'order'   => array(
-			'label'  => __( 'Fixed price (per order)', 'catering-menu-manager' ),
+			'label'  => __( 'Fixed price (per order)', 'wp-catalog-commerce' ),
 			'suffix' => '',
-			'qty'    => __( 'pcs', 'catering-menu-manager' ),
+			'qty'    => __( 'pcs', 'wp-catalog-commerce' ),
 		),
 		'request' => array(
-			'label'  => __( 'Price on request', 'catering-menu-manager' ),
+			'label'  => __( 'Price on request', 'wp-catalog-commerce' ),
 			'suffix' => '',
-			'qty'    => __( 'pcs', 'catering-menu-manager' ),
+			'qty'    => __( 'pcs', 'wp-catalog-commerce' ),
 		),
 	);
 }
@@ -255,13 +254,13 @@ function cmm_money( $amount ) {
  */
 function cmm_price_label( $price, $unit, $from = false ) {
 	if ( 'request' === $unit || null === $price || '' === $price ) {
-		return __( 'Price on request', 'catering-menu-manager' );
+		return __( 'Price on request', 'wp-catalog-commerce' );
 	}
 	$units = cmm_units();
 	$label = cmm_money( $price );
 	if ( $from ) {
 		/* translators: %s: price */
-		$label = sprintf( __( 'from %s', 'catering-menu-manager' ), $label );
+		$label = sprintf( __( 'from %s', 'wp-catalog-commerce' ), $label );
 	}
 	$suffix = isset( $units[ $unit ] ) ? $units[ $unit ]['suffix'] : '';
 	return trim( $label . ( $suffix ? ' ' . $suffix : '' ) );
@@ -348,89 +347,6 @@ function cmm_parse_time( $value ) {
 }
 
 /**
- * Parse lines of dates (one per line or comma separated).
- *
- * @param string $text Text.
- */
-function cmm_parse_date_list( $text ) {
-	$out = array();
-	foreach ( preg_split( '/[\s,;]+/', (string) $text ) as $part ) {
-		$d = cmm_parse_date( $part );
-		if ( $d ) {
-			$out[] = $d;
-		}
-	}
-	$out = array_values( array_unique( $out ) );
-	sort( $out );
-	return $out;
-}
-
-/**
- * Parse lines of times.
- *
- * @param mixed $text Text or array.
- */
-function cmm_parse_time_list( $text ) {
-	$parts = is_array( $text ) ? $text : preg_split( '/[\s,;]+/', (string) $text );
-	$out   = array();
-	foreach ( $parts as $part ) {
-		$t = cmm_parse_time( $part );
-		if ( $t ) {
-			$out[] = $t;
-		}
-	}
-	$out = array_values( array_unique( $out ) );
-	sort( $out );
-	return $out;
-}
-
-/**
- * Norwegian public holidays (and Christmas/New Year's Eve) for a year.
- *
- * @param int $year Year.
- */
-function cmm_norwegian_holidays( $year ) {
-	$year = (int) $year;
-	// Anonymous Gregorian algorithm for Easter Sunday.
-	$a     = $year % 19;
-	$b     = intdiv( $year, 100 );
-	$c     = $year % 100;
-	$d     = intdiv( $b, 4 );
-	$e     = $b % 4;
-	$f     = intdiv( $b + 8, 25 );
-	$g     = intdiv( $b - $f + 1, 3 );
-	$h     = ( 19 * $a + $b - $d - $g + 15 ) % 30;
-	$i     = intdiv( $c, 4 );
-	$k     = $c % 4;
-	$l     = ( 32 + 2 * $e + 2 * $i - $h - $k ) % 7;
-	$m     = intdiv( $a + 11 * $h + 22 * $l, 451 );
-	$month = intdiv( $h + $l - 7 * $m + 114, 31 );
-	$day   = ( ( $h + $l - 7 * $m + 114 ) % 31 ) + 1;
-
-	$easter = new DateTimeImmutable( sprintf( '%04d-%02d-%02d', $year, $month, $day ) );
-	$rel    = static function ( $days ) use ( $easter ) {
-		return $easter->modify( ( $days >= 0 ? '+' : '' ) . $days . ' days' )->format( 'Y-m-d' );
-	};
-
-	return array(
-		"$year-01-01",
-		$rel( -3 ), // Skjærtorsdag.
-		$rel( -2 ), // Langfredag.
-		$rel( 0 ),  // 1. påskedag.
-		$rel( 1 ),  // 2. påskedag.
-		"$year-05-01",
-		"$year-05-17",
-		$rel( 39 ), // Kristi himmelfartsdag.
-		$rel( 49 ), // 1. pinsedag.
-		$rel( 50 ), // 2. pinsedag.
-		"$year-12-24",
-		"$year-12-25",
-		"$year-12-26",
-		"$year-12-31",
-	);
-}
-
-/**
  * Current time in the site timezone.
  */
 function cmm_now() {
@@ -461,7 +377,7 @@ function cmm_t( $value, $name ) {
 	if ( '' === (string) $value ) {
 		return $value;
 	}
-	return apply_filters( 'wpml_translate_single_string', $value, 'Catering Menu Manager', $name );
+	return apply_filters( 'wpml_translate_single_string', $value, 'WP Catalog Commerce', $name );
 }
 
 /**
@@ -472,7 +388,7 @@ function cmm_t( $value, $name ) {
  */
 function cmm_register_string( $name, $value ) {
 	if ( '' !== (string) $value ) {
-		do_action( 'wpml_register_single_string', 'Catering Menu Manager', $name, $value );
+		do_action( 'wpml_register_single_string', 'WP Catalog Commerce', $name, $value );
 	}
 }
 
@@ -510,11 +426,11 @@ function cmm_palette() {
 	if ( 'thefox' === get_template() ) {
 		$rd    = get_option( 'rd_data' );
 		$names = array(
-			'rd_content_hl_color'      => __( 'Theme accent colour', 'catering-menu-manager' ),
-			'rd_content_text_color'    => __( 'Theme text colour', 'catering-menu-manager' ),
-			'rd_title_color'           => __( 'Theme heading colour', 'catering-menu-manager' ),
-			'rd_content_grey_color'    => __( 'Theme light background', 'catering-menu-manager' ),
-			'rd_content_border_color'  => __( 'Theme border', 'catering-menu-manager' ),
+			'rd_content_hl_color'      => __( 'Theme accent colour', 'wp-catalog-commerce' ),
+			'rd_content_text_color'    => __( 'Theme text colour', 'wp-catalog-commerce' ),
+			'rd_title_color'           => __( 'Theme heading colour', 'wp-catalog-commerce' ),
+			'rd_content_grey_color'    => __( 'Theme light background', 'wp-catalog-commerce' ),
+			'rd_content_border_color'  => __( 'Theme border', 'wp-catalog-commerce' ),
 		);
 		foreach ( $names as $key => $name ) {
 			$colors[] = array(
@@ -540,11 +456,11 @@ function cmm_palette() {
 	$colors = array_merge(
 		$colors,
 		array(
-			array( 'color' => '#000000', 'name' => __( 'Black', 'catering-menu-manager' ) ),
-			array( 'color' => '#444444', 'name' => __( 'Dark grey', 'catering-menu-manager' ) ),
-			array( 'color' => '#888888', 'name' => __( 'Grey', 'catering-menu-manager' ) ),
-			array( 'color' => '#cccccc', 'name' => __( 'Light grey', 'catering-menu-manager' ) ),
-			array( 'color' => '#ffffff', 'name' => __( 'White', 'catering-menu-manager' ) ),
+			array( 'color' => '#000000', 'name' => __( 'Black', 'wp-catalog-commerce' ) ),
+			array( 'color' => '#444444', 'name' => __( 'Dark grey', 'wp-catalog-commerce' ) ),
+			array( 'color' => '#888888', 'name' => __( 'Grey', 'wp-catalog-commerce' ) ),
+			array( 'color' => '#cccccc', 'name' => __( 'Light grey', 'wp-catalog-commerce' ) ),
+			array( 'color' => '#ffffff', 'name' => __( 'White', 'wp-catalog-commerce' ) ),
 		)
 	);
 
@@ -596,10 +512,10 @@ function cmm_editor_tinymce( $for_php_editor = false ) {
 		'toolbar2'         => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,blockquote,hr,link,unlink,cmmmedia',
 		// "Insert image" in the toolbar (assets/tinymce-media.js) instead of the "Add Media" button above.
 		'external_plugins' => $for_php_editor ? wp_json_encode( array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ) ) : array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ),
-		'cmm_media_title'  => __( 'Insert image', 'catering-menu-manager' ),
+		'cmm_media_title'  => __( 'Insert image', 'wp-catalog-commerce' ),
 		'toolbar3'         => 'removeformat,charmap,undo,redo,fullscreen',
 		'toolbar4'         => '',
-		'block_formats'    => __( 'Paragraph', 'catering-menu-manager' ) . '=p;' . __( 'Heading 3', 'catering-menu-manager' ) . '=h3;' . __( 'Heading 4', 'catering-menu-manager' ) . '=h4;' . __( 'Heading 5', 'catering-menu-manager' ) . '=h5',
+		'block_formats'    => __( 'Paragraph', 'wp-catalog-commerce' ) . '=p;' . __( 'Heading 3', 'wp-catalog-commerce' ) . '=h3;' . __( 'Heading 4', 'wp-catalog-commerce' ) . '=h4;' . __( 'Heading 5', 'wp-catalog-commerce' ) . '=h5',
 		'fontsize_formats' => '12px 13px 14px 15px 16px 18px 20px 22px 24px 28px 32px',
 		// wp_editor() takes it as a JSON string; wp.editor.initialize() as an array.
 		'textcolor_map'    => $for_php_editor ? wp_json_encode( $map ) : $map,

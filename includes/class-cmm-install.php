@@ -60,7 +60,7 @@ class CMM_Install {
 	public static function add_roles() {
 		add_role(
 			'cmm_menu_manager',
-			__( 'Menu manager', 'catering-menu-manager' ),
+			__( 'Menu manager', 'wp-catalog-commerce' ),
 			array(
 				'read'            => true,
 				'upload_files'    => true,
@@ -268,6 +268,7 @@ class CMM_Install {
 		}
 
 		// The update checker's cached release info.
-		delete_site_option( 'external_updates-catering-menu-manager' );
+		delete_site_option( 'external_updates-wp-catalog-commerce' );
+		delete_site_option( 'external_updates-catering-menu-manager' ); // Before the rename.
 	}
 }

@@ -1,15 +1,15 @@
-/* Catering Menu Manager – admin. Large, clear controls for non-technical users. */
+/* WP Catalog Commerce – admin. Large, clear controls for non-technical users. */
 .cmm-admin [hidden], .cmm-drawer[hidden], .cmm-popover[hidden] { display: none !important; }
 
 .cmm-admin { --cmm-a: #2271b1; --cmm-a-dark: #135e96; --cmm-line: #dcdcde; --cmm-soft: #f6f7f7; --cmm-ok: #00a32a; --cmm-bad: #d63638; font-size: 15px; }
 .cmm-admin .cmm-h1 { font-size: 26px; font-weight: 600; margin: 10px 0 6px; }
-.cmm-admin .cmm-lead { font-size: 16px; color: #50575e; margin: 0 0 16px; }
-.cmm-admin .cmm-hint { color: #50575e; font-size: 14px; margin: 4px 0 10px; }
+.cmm-admin .cmm-lead { font-size: 15px; color: #50575e; margin: 0 0 16px; }
+.cmm-admin .cmm-hint { color: #50575e; font-size: 13px; line-height: 1.45; margin: 4px 0 10px; }
 .cmm-admin .cmm-muted { color: #787c82; font-weight: normal; }
 .cmm-admin .cmm-empty { padding: 24px; text-align: center; font-size: 16px; color: #50575e; background: var(--cmm-soft); border-radius: 8px; }
 
 /* Buttons */
-.cmm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 16px; border: 1px solid #8c8f94; border-radius: 6px; background: #fff; color: #1d2327; font-size: 15px; line-height: 1.2; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.cmm-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 16px; border: 1px solid #8c8f94; border-radius: 6px; background: #fff; color: #1d2327; font-size: 15px; line-height: 1.2; cursor: pointer; text-decoration: none; white-space: nowrap; }
 .cmm-btn:hover, .cmm-btn:focus { border-color: var(--cmm-a); color: var(--cmm-a); }
 .cmm-btn:focus-visible { outline: 3px solid #72aee6; outline-offset: 1px; }
 .cmm-btn--primary { background: var(--cmm-a); border-color: var(--cmm-a); color: #fff; }
@@ -61,12 +61,27 @@
 .cmm-notice p { font-size: 15px; }
 
 /* Menu cards */
-.cmm-menu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.cmm-menu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; }
 .cmm-menu-card__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .cmm-menu-card__head h2 { margin: 0; }
-.cmm-menu-card__head a { text-decoration: none; }
-.cmm-menu-card__facts { margin: 12px 0; color: #50575e; }
-.cmm-menu-card .cmm-shortcode { margin-bottom: 12px; }
+.cmm-menu-card { display: flex; flex-direction: column; }
+.cmm-menu-card__facts { margin: 12px 0 14px; color: #50575e; font-size: 14px; }
+/* Buttons as in the dishes table (.cmm-row-actions, small buttons), at the bottom of the card. */
+.cmm-menu-card__actions { margin-top: auto; }
+
+/* Menu thumbnail: the first dishes as on the website */
+.cmm-thumb { position: relative; height: 470px; overflow: hidden; margin-top: 14px; padding: 14px 16px; background: var(--cmm-soft); border: 1px solid var(--cmm-line); border-radius: 8px; font-size: 15px; }
+.cmm-thumb p { margin: 0; }
+.cmm-thumb__fixed { font-weight: 600; margin-bottom: 6px !important; }
+.cmm-thumb__cat { font-weight: 600; color: #1d2327; margin-top: 8px !important; }
+.cmm-thumb__cat:first-child, .cmm-thumb__fixed + .cmm-thumb__cat { margin-top: 0 !important; }
+.cmm-thumb__list { margin: 2px 0 0; padding: 0; list-style: none; }
+.cmm-thumb__list li { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 0 12px; }
+.cmm-thumb__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmm-thumb__dots { flex: 1; border-bottom: 1px dotted #a7aaad; min-width: 12px; transform: translateY(-4px); }
+.cmm-thumb__price { white-space: nowrap; }
+.cmm-thumb__more, .cmm-thumb__empty { color: #50575e; margin-top: 8px !important; }
+.cmm-thumb__empty:first-child { margin-top: 0 !important; }
 
 /* Dish picker in menu editor */
 .cmm-filter-dishes { min-height: 40px; width: 100%; max-width: 360px; margin-bottom: 10px; font-size: 15px; }
@@ -169,7 +184,8 @@ select.cmm-cell { padding-right: 24px; }
 .cmm-drawer__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--cmm-line); }
 .cmm-drawer__head h2 { margin: 0; font-size: 20px; }
 .cmm-drawer__body { padding: 18px 20px 40px; overflow: auto; }
-.cmm-drawer__save { position: sticky; bottom: -40px; background: #fff; padding: 14px 0; border-top: 1px solid var(--cmm-line); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* z-index: the text editor (TinyMCE) is positioned too; without it, it would be painted over the buttons while scrolling. */
+.cmm-drawer__save { position: sticky; bottom: -40px; z-index: 10; background: #fff; padding: 14px 0; border-top: 1px solid var(--cmm-line); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cmm-drawer__msg { color: var(--cmm-ok); font-weight: 600; }
 .cmm-drawer__section { border-top: 1px solid var(--cmm-line); margin-top: 18px; padding-top: 10px; }
 .cmm-drawer__section h3 { font-size: 17px; }
@@ -281,6 +297,7 @@ body.cmm-drawer-open { overflow: hidden; }
 .cmm-start__icon { width: 56px; height: 56px; font-size: 56px; color: var(--cmm-a); margin-bottom: 8px; }
 .cmm-start h2 { font-size: 22px; margin: 0 0 10px; }
 .cmm-start p { font-size: 16px; color: #50575e; margin: 0 0 24px; line-height: 1.5; }
+.cmm-start p.cmm-start__note { font-size: 14px; margin: 18px 0 0; }
 @media (max-width: 600px) { .cmm-start { margin: 24px 0; padding: 28px 18px; } }
 
 /* The same window as a dialog in the middle of the screen (categories) */
@@ -331,6 +348,9 @@ body.cmm-drawer-open { overflow: hidden; }
 .cmm-switch:hover input:checked + .cmm-switch__track { background: var(--cmm-a-dark); }
 .cmm-advanced { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .cmm-switch__track, .cmm-switch__track::after { transition: none; } }
+/* "Show on the website": first thing in the dish, category and menu windows */
+.cmm-switch--visible { margin: 0 0 14px; }
+.cmm-switch--visible + .cmm-switch__hint { margin: -8px 0 16px; }
 
 /* A dish just created: highlighted for a moment */
 .cmm-grid tr.cmm-grid-row.is-new td, .cmm-grid tr.cmm-grid-row.is-new:nth-child(even) td { background: #fff8d6; transition: background-color 1.5s; }
@@ -353,6 +373,7 @@ body.cmm-drawer-open { overflow: hidden; }
 .cmm-row--name { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 24px; }
 .cmm-row--name > :only-child { grid-column: 1 / -1; }
 .cmm-dish-new .cmm-row--name input, .cmm-dish-new .cmm-row--name select { height: 46px; min-height: 46px; font-size: 16px; }
+.cmm-cat-form .cmm-box select { height: 46px; min-height: 46px; font-size: 16px; }
 @media (max-width: 600px) { .cmm-row--name { grid-template-columns: 1fr; } }
 .cmm-checks--diets, .cmm-box--allergens .cmm-checks--diets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 600px) { .cmm-checks--diets, .cmm-box--allergens .cmm-checks--diets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -420,3 +441,107 @@ form.is-busy { cursor: progress; }
 /* More room between the description and the price */
 .cmm-grid td.cmm-col-desc, .cmm-grid th.cmm-col-desc { padding-right: 28px; }
 .cmm-grid td.cmm-col-price, .cmm-grid th.cmm-col-price { padding-left: 12px; }
+
+/* Settings → General: shortcodes of the menus */
+.cmm-shortcodes { margin: 4px 0 14px; }
+.cmm-shortcodes td { vertical-align: middle; font-size: 15px; }
+.cmm-shortcodes td:last-child { width: 1%; white-space: nowrap; }
+.cmm-card .cmm-help { margin-top: 10px; }
+.cmm-card .cmm-help > summary { padding: 6px 0; }
+.cmm-card .cmm-help table { margin-top: 8px; }
+
+/* Menu window (menus page): blocks in two columns like the dish window, the dishes on the right.
+   Narrow screens: name, price, dishes, season, display, ordering. */
+.cmm-menu-form .cmm-pick { max-height: 60vh; overflow-y: auto; margin: 0 -6px 14px; padding: 0 6px; }
+.cmm-menu-form .cmm-filter-dishes { max-width: none; }
+.cmm-menu-form .cmm-pick__override { width: 150px; }
+.cmm-menu-form .cmm-pick__override .cmm-money { width: 140px; }
+.cmm-menu-form .cmm-pick__override input { width: 100%; min-height: 36px; font-size: 14px; }
+.cmm-menu-form .cmm-box .notice { margin: 8px 0 14px; }
+@media (max-width: 960px) {
+	.cmm-menu-form .cmm-mo-1 { order: 1; } .cmm-menu-form .cmm-mo-2 { order: 2; } .cmm-menu-form .cmm-mo-3 { order: 3; }
+	.cmm-menu-form .cmm-mo-4 { order: 4; } .cmm-menu-form .cmm-mo-5 { order: 5; } .cmm-menu-form .cmm-mo-6 { order: 6; }
+	.cmm-menu-form .cmm-pick { max-height: none; }
+}
+
+/* Settings → Import and export: two parts (Excel, full backup) */
+.cmm-section-title { font-size: 19px; margin: 28px 0 4px; }
+.cmm-section-title:first-child { margin-top: 0; }
+.cmm-card .notice.inline { margin: 6px 0 14px; }
+
+/* Buttons in the windows (dish, category, menu) and in the rows of the dishes table / menu cards:
+   our blue instead of black, and the window buttons a bit smaller. Red stays for “Delete”. */
+.cmm-drawer .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger),
+.cmm-row-actions .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger) { color: var(--cmm-a); border-color: var(--cmm-a); background: #fff; }
+.cmm-drawer .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger):hover,
+.cmm-drawer .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger):focus,
+.cmm-row-actions .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger):hover,
+.cmm-row-actions .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger):focus { color: var(--cmm-a-dark); border-color: var(--cmm-a-dark); background: #f0f6fc; }
+.cmm-drawer .cmm-btn--big { min-height: 42px; padding: 6px 18px; font-size: 15px; }
+.cmm-drawer .cmm-btn--big .dashicons { width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
+
+/* Menu card thumbnail: dish photos (36 px, like an app icon) and the fade-out at the bottom.
+   Fixed height (.cmm-thumb) ≈ 10 dishes with photos, so the cards in a row are equally high. */
+.cmm-thumb--photos .cmm-thumb__list li { align-items: center; gap: 10px; margin-top: 4px; }
+.cmm-thumb__img { flex: none; width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #e2e4e7; }
+.cmm-thumb__img--none { display: inline-block; }
+.cmm-thumb--photos .cmm-thumb__dots { transform: none; align-self: center; margin-top: 8px; }
+.cmm-thumb.is-long::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(to bottom, rgba(246, 247, 247, 0), var(--cmm-soft) 85%); pointer-events: none; }
+@media (max-width: 600px) { .cmm-thumb { height: 380px; } }
+/* Row buttons (dishes table, menu cards): more compact. */
+.cmm-row-actions .cmm-btn { min-height: 28px; padding: 2px 10px; font-size: 13px; border-radius: 5px; }
+
+/* Menu window → dishes: categories as an accordion, dish photos */
+.cmm-pick--accordion .cmm-pick__group { border: 1px solid var(--cmm-line); border-radius: 8px; background: #fff; margin: 0 0 8px; }
+.cmm-pick__head { display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.cmm-pick__head .cmm-pick-all { flex: none; transform: scale(1.2); margin: 0; }
+.cmm-pick__toggle { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0; border: 0; background: none; text-align: left; font-size: 15px; font-weight: 600; color: #1d2327; cursor: pointer; }
+.cmm-pick__toggle:hover .cmm-pick__title, .cmm-pick__toggle:focus-visible .cmm-pick__title { color: var(--cmm-a); }
+.cmm-pick__toggle:focus-visible { outline: 2px solid #72aee6; outline-offset: 2px; border-radius: 4px; }
+.cmm-pick__title { flex: 1; }
+.cmm-pick__count { flex: none; padding: 2px 8px; border-radius: 99px; background: #f0f0f1; color: #50575e; font-size: 12px; font-weight: 600; }
+.cmm-pick__toggle .dashicons { flex: none; color: #787c82; transition: transform .2s; }
+.cmm-pick__group.is-open .cmm-pick__toggle .dashicons { transform: rotate(180deg); }
+.cmm-pick__group.is-open .cmm-pick__head { border-bottom: 1px solid var(--cmm-line); }
+.cmm-pick__cat--d1.cmm-pick__head { padding-left: 28px; }
+.cmm-pick__body { padding: 0 6px; }
+.cmm-pick__body .cmm-pick__table tr:last-child td { border-bottom: 0; }
+.cmm-pick__img { width: 40px; padding-left: 0 !important; padding-right: 0 !important; }
+.cmm-pick__img img, .cmm-pick__img span { display: block; width: 32px; height: 32px; border-radius: 5px; object-fit: cover; background: #e2e4e7; }
+@media (prefers-reduced-motion: reduce) { .cmm-pick__toggle .dashicons { transition: none; } }
+
+/* Menu window: wider, and the dishes column wider than the settings column (2 : 3),
+   so the dish names have room. Price and unit in two lines. */
+.cmm-drawer--wide .cmm-drawer__panel:has(.cmm-menu-form) { width: min(1320px, 100%); }
+.cmm-menu-form .cmm-dish-new__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.cmm-menu-form .cmm-pick__price { white-space: nowrap; line-height: 1.25; text-align: right; }
+.cmm-menu-form .cmm-pick__price strong { display: block; color: #1d2327; font-weight: 600; }
+.cmm-menu-form .cmm-pick__unit { display: block; font-size: 12px; color: #787c82; }
+
+/* Choices with an explanation (menu window → how is the menu priced): the choice in normal type, the explanation in grey under it. */
+.cmm-options { margin: 0 0 14px; }
+.cmm-option { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; cursor: pointer; }
+.cmm-option input { flex: none; margin: 3px 0 0; transform: scale(1.25); }
+.cmm-option__title { display: block; font-size: 15px; color: #1d2327; }
+.cmm-option__hint { display: block; font-size: 13px; color: #646970; }
+.cmm-option__hint::first-letter { text-transform: uppercase; }
+/* Label and field in one line */
+.cmm-inline-field { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 15px; cursor: pointer; }
+.cmm-inline-field input { flex: none; width: 90px; min-height: 40px; }
+.cmm-inline-fields[hidden] { display: none; }
+.cmm-inline-field .cmm-money { flex: none; width: 150px; }
+.cmm-inline-field .cmm-money input[type=text] { min-height: 40px; }
+/* The fields fill the rest of the line, so they all end at the right edge (nothing “floats”). */
+.cmm-inline-field > span:first-child { flex: none; }
+.cmm-inline-field > input, .cmm-inline-field > .cmm-money { flex: 1 1 auto; width: auto; min-width: 90px; }
+.cmm-inline-field > .cmm-money input[type=text] { width: 100%; }
+/* Menus page → Excel: the import on the left, the columns of the file on the right (one column on narrow screens). */
+.cmm-excel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.cmm-excel > .cmm-card { margin: 0; }
+.cmm-excel .cmm-help ul { margin: 10px 0 0; padding-left: 18px; list-style: disc; }
+.cmm-excel .cmm-help li { margin-bottom: 6px; font-size: 14px; }
+@media (max-width: 960px) { .cmm-excel { grid-template-columns: 1fr; } }
+
+/* Menu window buttons: “Delete” on the right end; “Export” waits while there are unsaved changes. */
+.cmm-drawer__save .cmm-drawer__save-end { margin-left: auto; }
+.cmm-btn.is-disabled, .cmm-btn.is-disabled:hover, .cmm-btn.is-disabled:focus { opacity: .45; cursor: not-allowed; }

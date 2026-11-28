@@ -1,0 +1,1979 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Catering Menu Manager\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Domain: catering-menu-manager\n"
+"Language: uk\n"
+
+#: includes/class-cmm-admin.php:44
+msgid "Open menu management"
+msgstr "Відкрити керування меню"
+
+#: includes/class-cmm-admin.php:54
+msgid "Menu Manager"
+msgstr "Меню закладу"
+
+#: includes/class-cmm-admin.php:55 includes/class-cmm-admin.php:340
+msgid "Dishes and categories"
+msgstr "Страви та категорії"
+
+#: includes/class-cmm-admin.php:56 includes/class-cmm-admin.php:398
+#: includes/class-cmm-import-export.php:41
+msgid "Menus"
+msgstr "Меню"
+
+#: includes/class-cmm-admin.php:57 includes/class-cmm-admin.php:721
+#: includes/class-cmm-admin.php:1153
+msgid "Prices"
+msgstr "Ціни"
+
+#: includes/class-cmm-admin.php:58 includes/class-cmm-admin.php:1204
+msgid "Settings"
+msgstr "Налаштування"
+
+#: includes/class-cmm-admin.php:86
+msgid "Colour picker"
+msgstr "Вибір кольору"
+
+#: includes/class-cmm-admin.php:87
+msgid "Choose colour"
+msgstr "Виберіть колір"
+
+#: includes/class-cmm-admin.php:88
+msgid "Colour"
+msgstr "Колір"
+
+#: includes/class-cmm-admin.php:89 includes/class-cmm-admin.php:181
+#: includes/class-cmm-admin.php:765 includes/class-cmm-admin.php:856
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: includes/class-cmm-admin.php:90
+msgid "Back to the colour it had when opened"
+msgstr "Повернути колір, який був на початку"
+
+#: includes/class-cmm-admin.php:91
+msgid "Colour code"
+msgstr "Код кольору"
+
+#: includes/class-cmm-admin.php:92
+msgid "Colour and brightness"
+msgstr "Колір і яскравість"
+
+#: includes/class-cmm-admin.php:93
+msgid "Hue"
+msgstr "Відтінок"
+
+#: includes/class-cmm-admin.php:94
+msgid "Default"
+msgstr "За замовчуванням"
+
+#: includes/class-cmm-admin.php:95
+msgid "Back to the default colour"
+msgstr "Повернути колір за замовчуванням"
+
+#: includes/class-cmm-admin.php:96
+msgid "Pick a colour from the screen"
+msgstr "Взяти колір з екрана"
+
+#: includes/class-cmm-admin.php:143 includes/class-cmm-admin.php:779
+#: includes/class-cmm-prices.php:108
+msgid "All dishes"
+msgstr "Усі страви"
+
+#: includes/class-cmm-admin.php:144
+msgid "No category"
+msgstr "Без категорії"
+
+#: includes/class-cmm-admin.php:145 includes/class-cmm-admin.php:362
+#: includes/class-cmm-db.php:149
+msgid "New category"
+msgstr "Нова категорія"
+
+#: includes/class-cmm-admin.php:146
+msgid "New subcategory"
+msgstr "Нова підкатегорія"
+
+#: includes/class-cmm-admin.php:147
+msgid "Create"
+msgstr "Створити"
+
+#: includes/class-cmm-admin.php:148
+msgid "E.g. Coffee"
+msgstr "Напр. Кава"
+
+#: includes/class-cmm-admin.php:149 includes/class-cmm-import-export.php:27
+msgid "Subcategory"
+msgstr "Підкатегорія"
+
+#: includes/class-cmm-admin.php:150 includes/class-cmm-admin.php:445
+msgid "Edit"
+msgstr "Редагувати"
+
+#: includes/class-cmm-admin.php:151 includes/class-cmm-admin.php:350
+#: includes/class-cmm-db.php:376
+msgid "New dish"
+msgstr "Нова страва"
+
+#: includes/class-cmm-admin.php:152
+msgid "E.g. Cappuccino"
+msgstr "Напр. Капучино"
+
+#: includes/class-cmm-admin.php:153
+msgid "Labels, recommendations and the rest can be added later under “Advanced settings”."
+msgstr "Мітки, рекомендації та інше можна додати пізніше в «Розширених налаштуваннях»."
+
+#: includes/class-cmm-admin.php:154
+msgid "Diet"
+msgstr "Дієта"
+
+#: includes/class-cmm-admin.php:155
+msgid "E.g. espresso, milk foam"
+msgstr "Напр. еспресо, молочна піна"
+
+#: includes/class-cmm-admin.php:156
+msgid "Saving…"
+msgstr "Збереження…"
+
+#: includes/class-cmm-admin.php:157
+msgid "All changes are saved"
+msgstr "Усі зміни збережено"
+
+#: includes/class-cmm-admin.php:158
+msgid "Could not save. Check your internet connection and try again."
+msgstr "Не вдалося зберегти. Перевірте з’єднання з інтернетом і спробуйте ще раз."
+
+#: includes/class-cmm-admin.php:159 includes/class-cmm-admin.php:361
+msgid "Loading…"
+msgstr "Завантаження…"
+
+#: includes/class-cmm-admin.php:160
+msgid "Move"
+msgstr "Перемістити"
+
+#: includes/class-cmm-admin.php:161 includes/class-cmm-admin.php:204
+msgid "Image"
+msgstr "Зображення"
+
+#: includes/class-cmm-admin.php:162
+msgid "Dish name"
+msgstr "Назва страви"
+
+#: includes/class-cmm-admin.php:163 includes/class-cmm-admin.php:197
+#: includes/class-cmm-import-export.php:29
+msgid "Description"
+msgstr "Опис"
+
+#: includes/class-cmm-admin.php:164
+msgid "Price (kr)"
+msgstr "Ціна (kr)"
+
+#: includes/class-cmm-admin.php:165 includes/class-cmm-admin.php:201
+#: includes/class-cmm-admin.php:870 includes/class-cmm-admin.php:882
+msgid "Price applies to"
+msgstr "Ціна за"
+
+#: includes/class-cmm-admin.php:166 includes/class-cmm-admin.php:1072
+#: includes/class-cmm-import-export.php:36
+msgid "Allergens"
+msgstr "Алергени"
+
+#: includes/class-cmm-admin.php:168
+msgid "Read on Lovdata"
+msgstr "Читати на Lovdata"
+
+#: includes/class-cmm-admin.php:169
+msgid "(opens in a new tab)"
+msgstr "(відкривається в новій вкладці)"
+
+#: includes/class-cmm-admin.php:170
+msgid "The 14 allergens required by EU Regulation 1169/2011."
+msgstr "14 алергенів, обов’язкових за Регламентом ЄС 1169/2011."
+
+#: includes/class-cmm-admin.php:171 includes/class-cmm-admin.php:1073
+#: includes/class-cmm-import-export.php:37
+msgid "Labels"
+msgstr "Позначки"
+
+#: includes/class-cmm-admin.php:172 includes/class-cmm-admin.php:174
+msgid "Visible"
+msgstr "Показано"
+
+#: includes/class-cmm-admin.php:173
+msgid "Actions"
+msgstr "Дії"
+
+#: includes/class-cmm-admin.php:175 includes/class-cmm-import-export.php:38
+msgid "Hidden"
+msgstr "Приховано"
+
+#: includes/class-cmm-admin.php:176 includes/class-cmm-admin.php:444
+msgid "Clone"
+msgstr "Клонувати"
+
+#: includes/class-cmm-admin.php:177 includes/class-cmm-admin.php:447
+#: includes/class-cmm-admin.php:889
+msgid "Delete"
+msgstr "Видалити"
+
+#: includes/class-cmm-admin.php:178
+msgid "None"
+msgstr "Немає"
+
+#: includes/class-cmm-admin.php:179 includes/class-cmm-admin.php:470
+#: includes/class-cmm-frontend.php:480
+msgid "Close"
+msgstr "Закрити"
+
+#: includes/class-cmm-admin.php:180 includes/class-cmm-admin.php:887
+msgid "Save"
+msgstr "Зберегти"
+
+#: includes/class-cmm-admin.php:182
+msgid "Delete “%s”? This cannot be undone. You can hide the dish instead."
+msgstr "Видалити «%s»? Це не можна скасувати. Страву можна просто приховати."
+
+#: includes/class-cmm-admin.php:183
+msgid "Delete the category “%s”? The dishes in it are not deleted, they move up one level."
+msgstr "Видалити категорію «%s»? Страви з неї не видаляються, вони переходять на рівень вище."
+
+#: includes/class-cmm-admin.php:184
+msgid "No dishes here yet. Click “+ New dish” to add one."
+msgstr "Тут ще немає страв. Натисніть «+ Нова страва», щоб додати."
+
+#: includes/class-cmm-admin.php:185
+msgid "No dishes match your search."
+msgstr "Немає страв, що відповідають пошуку."
+
+#: includes/class-cmm-admin.php:186
+msgid "Search results for “%s”"
+msgstr "Результати пошуку для «%s»"
+
+#: includes/class-cmm-admin.php:187
+msgid "Drag ⠿ to change the order, or onto a category on the left to move the dish."
+msgstr "Перетягніть ⠿, щоб змінити порядок, або на категорію ліворуч, щоб перемістити страву."
+
+#: includes/class-cmm-admin.php:188 includes/class-cmm-db.php:627
+msgid "Price group"
+msgstr "Цінова група"
+
+#: includes/class-cmm-admin.php:189
+msgid "Uses price group: %s"
+msgstr "Використовує цінову групу: %s"
+
+#: includes/class-cmm-admin.php:190
+msgid "Edit dish"
+msgstr "Редагувати страву"
+
+#: includes/class-cmm-admin.php:191 includes/class-cmm-admin.php:367
+msgid "Edit category"
+msgstr "Редагувати категорію"
+
+#: includes/class-cmm-admin.php:192 includes/class-cmm-admin.php:870
+#: includes/class-cmm-admin.php:879 includes/class-cmm-import-export.php:28
+msgid "Name"
+msgstr "Назва"
+
+#: includes/class-cmm-admin.php:193 includes/class-cmm-import-export.php:26
+#: includes/class-cmm-prices.php:92
+msgid "Category"
+msgstr "Категорія"
+
+#: includes/class-cmm-admin.php:194
+msgid "Place inside another category"
+msgstr "Розмістити всередині іншої категорії"
+
+#: includes/class-cmm-admin.php:195
+msgid "— No, this is a main category —"
+msgstr "— Ні, це основна категорія —"
+
+#: includes/class-cmm-admin.php:196
+msgid "A category with subcategories stays a main category."
+msgstr "Категорія з підкатегоріями завжди лишається основною."
+
+#: includes/class-cmm-admin.php:198 includes/class-cmm-import-export.php:30
+msgid "Ingredients"
+msgstr "Склад"
+
+#: includes/class-cmm-admin.php:199 includes/class-cmm-admin.php:217
+#: includes/class-cmm-admin.php:870 includes/class-cmm-admin.php:880
+#: includes/class-cmm-admin.php:908 includes/class-cmm-admin.php:914
+#: includes/class-cmm-import-export.php:31 includes/class-cmm-rest.php:230
+msgid "Price"
+msgstr "Ціна"
+
+#: includes/class-cmm-admin.php:200
+msgid "Child price (optional)"
+msgstr "Дитяча ціна (необов’язково)"
+
+#: includes/class-cmm-admin.php:202
+msgid "Show as “from” price"
+msgstr "Показувати як ціну «від»"
+
+#: includes/class-cmm-admin.php:203
+msgid "Minimum quantity (e.g. at least 10 persons)"
+msgstr "Мінімальна кількість (напр. щонайменше 10 осіб)"
+
+#: includes/class-cmm-admin.php:205
+msgid "Choose image"
+msgstr "Вибрати зображення"
+
+#: includes/class-cmm-admin.php:206
+msgid "Remove image"
+msgstr "Видалити зображення"
+
+#: includes/class-cmm-admin.php:207
+msgid "Add photo"
+msgstr "Додати фото"
+
+#: includes/class-cmm-admin.php:208
+msgid "Advanced settings"
+msgstr "Розширені налаштування"
+
+#: includes/class-cmm-admin.php:209
+msgid "Change photo"
+msgstr "Змінити фото"
+
+#: includes/class-cmm-admin.php:210
+msgid "Season (optional) – the dish is shown only in this period"
+msgstr "Сезон (необов’язково) – страва показується лише в цей період"
+
+#: includes/class-cmm-admin.php:211
+msgid "From"
+msgstr "З"
+
+#: includes/class-cmm-admin.php:212
+msgid "To"
+msgstr "По"
+
+#: includes/class-cmm-admin.php:213
+msgid "Show on the website"
+msgstr "Показувати на сайті"
+
+#: includes/class-cmm-admin.php:214
+msgid "Add-ons and extras"
+msgstr "Додатки та доповнення"
+
+#: includes/class-cmm-admin.php:215
+msgid "The customer can tick these when the dish is chosen."
+msgstr "Клієнт може позначити їх, коли вибрав страву."
+
+#: includes/class-cmm-admin.php:216
+msgid "Name (e.g. Extra sauce)"
+msgstr "Назва (напр. Додатковий соус)"
+
+#: includes/class-cmm-admin.php:218
+msgid "per person/piece"
+msgstr "за особу/шт."
+
+#: includes/class-cmm-admin.php:219 includes/class-cmm-frontend.php:601
+msgid "per order"
+msgstr "за замовлення"
+
+#: includes/class-cmm-admin.php:220
+msgid "Add add-on"
+msgstr "Додати доповнення"
+
+#: includes/class-cmm-admin.php:221
+msgid "Recommend together with this one (upsell)"
+msgstr "Рекомендувати разом з цією (допродаж)"
+
+#: includes/class-cmm-admin.php:222
+msgid "When the customer chooses this one, we suggest these dishes."
+msgstr "Коли клієнт вибирає цю страву, ми пропонуємо ці."
+
+#: includes/class-cmm-admin.php:223
+msgid "Recommend when the customer chooses something from this category"
+msgstr "Рекомендувати, коли клієнт вибирає щось із цієї категорії"
+
+#: includes/class-cmm-admin.php:224
+msgid "Search…"
+msgstr "Пошук…"
+
+#: includes/class-cmm-admin.php:225
+msgid "Shown in these menus"
+msgstr "Показується в цих меню"
+
+#: includes/class-cmm-admin.php:226
+msgid "You have no menus yet. Create one under “Menus”."
+msgstr "У вас ще немає меню. Створіть його в розділі «Меню»."
+
+#: includes/class-cmm-admin.php:227 includes/class-cmm-admin.php:901
+msgid "Price history"
+msgstr "Історія цін"
+
+#: includes/class-cmm-admin.php:228
+msgid "No price changes recorded."
+msgstr "Змін цін не зареєстровано."
+
+#: includes/class-cmm-admin.php:229
+msgid "Schedule a new price"
+msgstr "Запланувати нову ціну"
+
+#: includes/class-cmm-admin.php:230
+msgid "The price changes automatically on the chosen date and time."
+msgstr "Ціна зміниться автоматично у вибрані дату й час."
+
+#: includes/class-cmm-admin.php:231 includes/class-cmm-admin.php:741
+msgid "New price"
+msgstr "Нова ціна"
+
+#: includes/class-cmm-admin.php:232 includes/class-cmm-admin.php:825
+#: includes/class-cmm-admin.php:908
+msgid "Date"
+msgstr "Дата"
+
+#: includes/class-cmm-admin.php:233 includes/class-cmm-admin.php:826
+msgid "Time"
+msgstr "Час"
+
+#: includes/class-cmm-admin.php:234
+msgid "Scheduled changes"
+msgstr "Заплановані зміни"
+
+#: includes/class-cmm-admin.php:235 includes/class-cmm-admin.php:908
+msgid "Changed by"
+msgstr "Змінив(-ла)"
+
+#: includes/class-cmm-admin.php:236 includes/class-cmm-admin.php:908
+msgid "Before"
+msgstr "До"
+
+#: includes/class-cmm-admin.php:237 includes/class-cmm-admin.php:908
+msgid "After"
+msgstr "Після"
+
+#: includes/class-cmm-admin.php:238 includes/class-cmm-admin.php:908
+msgid "How"
+msgstr "Як"
+
+#: includes/class-cmm-admin.php:239
+msgid "The price change is scheduled."
+msgstr "Зміну ціни заплановано."
+
+#: includes/class-cmm-admin.php:240
+msgid "Preview menu"
+msgstr "Попередній перегляд меню"
+
+#: includes/class-cmm-admin.php:241
+msgid "— Own price —"
+msgstr "— Власна ціна —"
+
+#: includes/class-cmm-admin.php:242
+msgid "Dishes in a price group share one price. Groups are edited under “Prices”."
+msgstr "Страви в ціновій групі мають одну ціну. Групи змінюються в розділі «Ціни»."
+
+#: includes/class-cmm-admin.php:243
+msgid "The dish has been moved to “%s”."
+msgstr "Страву переміщено до «%s»."
+
+#: includes/class-cmm-admin.php:244 includes/class-cmm-frontend.php:602
+msgid "dishes"
+msgstr "страв"
+
+#: includes/class-cmm-admin.php:245
+msgid "hidden"
+msgstr "приховано"
+
+#: includes/class-cmm-admin.php:247 includes/class-cmm-admin.php:406
+#: includes/class-cmm-admin.php:415 includes/class-cmm-db.php:777
+msgid "New menu"
+msgstr "Нове меню"
+
+#: includes/class-cmm-admin.php:249
+msgid "Edit menu: %s"
+msgstr "Редагування меню: %s"
+
+#: includes/class-cmm-admin.php:250
+msgid "When it is off, the menu is not shown on the website."
+msgstr "Коли вимкнено, меню на сайті не показується."
+
+#: includes/class-cmm-admin.php:251
+msgid "Menu name"
+msgstr "Назва меню"
+
+#: includes/class-cmm-admin.php:252
+msgid "E.g. Confirmation menu"
+msgstr "Напр. Меню на конфірмацію"
+
+#: includes/class-cmm-admin.php:253
+msgid "Short text shown above the menu (optional)"
+msgstr "Короткий текст над меню (необов’язково)"
+
+#: includes/class-cmm-admin.php:254
+msgid "How is the menu priced?"
+msgstr "Як рахується ціна меню?"
+
+#: includes/class-cmm-admin.php:255
+msgid "Each dish has its own price"
+msgstr "Кожна страва має власну ціну"
+
+#: includes/class-cmm-admin.php:256
+msgid "the customer chooses dishes and quantities"
+msgstr "клієнт вибирає страви та кількість"
+
+#: includes/class-cmm-admin.php:257
+msgid "Fixed price for the whole menu"
+msgstr "Фіксована ціна за все меню"
+
+#: includes/class-cmm-admin.php:258
+msgid "the customer chooses the number of persons"
+msgstr "клієнт вибирає кількість осіб"
+
+#: includes/class-cmm-admin.php:259
+msgid "Price per person"
+msgstr "Ціна за особу"
+
+#: includes/class-cmm-admin.php:260
+msgid "Price per child (optional)"
+msgstr "Ціна за дитину (необов’язково)"
+
+#: includes/class-cmm-admin.php:261
+msgid "Minimum number of persons (0 = no limit)"
+msgstr "Мінімальна кількість осіб (0 = без обмежень)"
+
+#: includes/class-cmm-admin.php:262
+msgid "Which dishes are included?"
+msgstr "Які страви входять?"
+
+#: includes/class-cmm-admin.php:263
+msgid "Tick the dishes. An own price applies in this menu only."
+msgstr "Позначте страви. Власна ціна діє лише в цьому меню."
+
+#: includes/class-cmm-admin.php:264
+msgid "Find dish…"
+msgstr "Знайти страву…"
+
+#: includes/class-cmm-admin.php:265 includes/class-cmm-admin.php:409
+msgid "You have no dishes yet."
+msgstr "У вас ще немає страв."
+
+#: includes/class-cmm-admin.php:266
+msgid "Add dishes"
+msgstr "Додати страви"
+
+#: includes/class-cmm-admin.php:267
+msgid "Own price"
+msgstr "Власна ціна"
+
+#: includes/class-cmm-admin.php:268
+msgid "Own price in this menu"
+msgstr "Власна ціна в цьому меню"
+
+#: includes/class-cmm-admin.php:269
+msgid "Season (optional)"
+msgstr "Сезон (необов’язково)"
+
+#: includes/class-cmm-admin.php:270
+msgid "E.g. a Christmas menu. Leave empty to show it all year."
+msgstr "Напр. різдвяне меню. Залиште порожнім, щоб показувати весь рік."
+
+#: includes/class-cmm-admin.php:271
+msgid "From date"
+msgstr "З дати"
+
+#: includes/class-cmm-admin.php:272
+msgid "To date"
+msgstr "По дату"
+
+#: includes/class-cmm-admin.php:273
+msgid "Save menu"
+msgstr "Зберегти меню"
+
+#: includes/class-cmm-admin.php:274 includes/class-cmm-frontend.php:690
+#: includes/class-cmm-frontend.php:706 includes/class-cmm-rest.php:284
+#: includes/class-cmm-rest.php:297 includes/class-cmm-rest.php:310
+#: includes/class-cmm-rest.php:368
+msgid "Menu not found."
+msgstr "Меню не знайдено."
+
+#: includes/class-cmm-admin.php:276 includes/class-cmm-admin.php:447
+msgid "Delete the menu “%s”? The dishes are not deleted."
+msgstr "Видалити меню «%s»? Страви не видаляються."
+
+#: includes/class-cmm-admin.php:277
+msgid "Export to Excel"
+msgstr "Експорт в Excel"
+
+#: includes/class-cmm-admin.php:278
+msgid "Import from Excel"
+msgstr "Імпорт з Excel"
+
+#: includes/class-cmm-admin.php:279
+msgid "Save the changes first"
+msgstr "Спершу збережіть зміни"
+
+#: includes/class-cmm-admin.php:280
+msgid "The changes in the menu are not saved and will be lost. Continue?"
+msgstr "Зміни в меню не збережено, їх буде втрачено. Продовжити?"
+
+#: includes/class-cmm-admin.php:302
+msgid "The changes are saved."
+msgstr "Зміни збережено."
+
+#: includes/class-cmm-admin.php:303
+msgid "Deleted."
+msgstr "Видалено."
+
+#: includes/class-cmm-admin.php:304
+msgid "The copy has been made. It is saved as a draft."
+msgstr "Копію створено. Її збережено як чернетку."
+
+#: includes/class-cmm-admin.php:305
+msgid "The prices have been changed."
+msgstr "Ціни змінено."
+
+#: includes/class-cmm-admin.php:306
+msgid "The price change is scheduled and will happen automatically."
+msgstr "Зміну ціни заплановано, вона відбудеться автоматично."
+
+#: includes/class-cmm-admin.php:307
+msgid "The scheduled change has been cancelled."
+msgstr "Заплановану зміну скасовано."
+
+#: includes/class-cmm-admin.php:308
+msgid "Something is missing. Check the fields and try again."
+msgstr "Чогось бракує. Перевірте поля і спробуйте ще раз."
+
+#: includes/class-cmm-admin.php:309
+msgid "The time for a scheduled change must be in the future."
+msgstr "Час запланованої зміни має бути в майбутньому."
+
+#: includes/class-cmm-admin.php:310
+msgid "No prices were changed."
+msgstr "Жодну ціну не змінено."
+
+#: includes/class-cmm-admin.php:326 includes/class-cmm-backup.php:95
+#: includes/class-cmm-backup.php:178 includes/class-cmm-import-export.php:54
+#: includes/class-cmm-import-export.php:233
+msgid "You do not have access."
+msgstr "У вас немає доступу."
+
+#: includes/class-cmm-admin.php:343
+msgid "Start with your first category"
+msgstr "Почніть з першої категорії"
+
+#: includes/class-cmm-admin.php:344
+msgid "Categories are the sections of your menu, e.g. “Coffee” or “Breakfast”. Create the first one."
+msgstr "Категорії — це розділи меню, наприклад «Кава» чи «Сніданки». Створіть першу."
+
+#: includes/class-cmm-admin.php:345
+msgid "Create a menu category"
+msgstr "Створити категорію меню"
+
+#: includes/class-cmm-admin.php:347
+msgid "Click a dish to see and change all its details."
+msgstr "Натисніть на страву, щоб переглянути й змінити всі її дані."
+
+#: includes/class-cmm-admin.php:353
+msgid "Search the whole menu"
+msgstr "Пошук по всьому меню"
+
+#: includes/class-cmm-admin.php:354
+msgid "Search the whole menu…"
+msgstr "Пошук по всьому меню…"
+
+#: includes/class-cmm-admin.php:355
+msgid "Search"
+msgstr "Пошук"
+
+#: includes/class-cmm-admin.php:360 includes/class-cmm-frontend.php:273
+msgid "Categories"
+msgstr "Категорії"
+
+#: includes/class-cmm-admin.php:404
+msgid "Create your first menu"
+msgstr "Створіть своє перше меню"
+
+#: includes/class-cmm-admin.php:405
+msgid "A menu is what visitors see on your website. One dish can be in several menus."
+msgstr "Меню — це те, що відвідувачі бачать на сайті. Одна страва може бути в кількох меню."
+
+#: includes/class-cmm-admin.php:410
+msgid "Add dishes first"
+msgstr "Спершу додайте страви"
+
+#: includes/class-cmm-admin.php:428
+msgid "Published"
+msgstr "Опубліковано"
+
+#: includes/class-cmm-admin.php:428
+msgid "Draft"
+msgstr "Чернетка"
+
+#: includes/class-cmm-admin.php:434
+msgid "%d dish"
+msgid_plural "%d dishes"
+msgstr[0] "%d страва"
+msgstr[1] "%d страви"
+msgstr[2] "%d страв"
+
+#: includes/class-cmm-admin.php:435
+msgid "Ordering: on"
+msgstr "Замовлення: увімкнено"
+
+#: includes/class-cmm-admin.php:435
+msgid "Ordering: off"
+msgstr "Замовлення: вимкнено"
+
+#: includes/class-cmm-admin.php:446
+msgid "Download this menu as a file for Excel"
+msgstr "Завантажити це меню файлом для Excel"
+
+#: includes/class-cmm-admin.php:517
+msgid "No dishes in this menu yet. Click “Edit” to choose them."
+msgstr "У цьому меню ще немає страв. Натисніть «Редагувати», щоб вибрати їх."
+
+#: includes/class-cmm-admin.php:563
+msgid "How do I show a menu on the website?"
+msgstr "Як показати меню на сайті?"
+
+#: includes/class-cmm-admin.php:564
+msgid "Paste the shortcode on the page where the menu should be (in WPBakery: a “Text Block”)."
+msgstr "Вставте шорткод на сторінку, де має бути меню (у WPBakery — у «Текстовий блок»)."
+
+#: includes/class-cmm-admin.php:573
+msgid "Copy"
+msgstr "Копіювати"
+
+#: includes/class-cmm-admin.php:579 includes/class-cmm-admin.php:646
+msgid "You have no menus yet."
+msgstr "У вас ще немає меню."
+
+#: includes/class-cmm-admin.php:579 includes/class-cmm-admin.php:646
+msgid "Create a menu"
+msgstr "Створити меню"
+
+#: includes/class-cmm-admin.php:582
+msgid "Extra options for the shortcode"
+msgstr "Додаткові параметри шорткоду"
+
+#: includes/class-cmm-admin.php:585
+msgid "Default view"
+msgstr "Типовий вигляд"
+
+#: includes/class-cmm-admin.php:586
+msgid "Cards with images in a grid"
+msgstr "Картки із зображеннями в сітці"
+
+#: includes/class-cmm-admin.php:587
+msgid "Classic list"
+msgstr "Класичний список"
+
+#: includes/class-cmm-admin.php:588
+msgid "Compact list without images"
+msgstr "Компактний список без зображень"
+
+#: includes/class-cmm-admin.php:589
+msgid "Hide images"
+msgstr "Приховати зображення"
+
+#: includes/class-cmm-admin.php:590
+msgid "Hide search, filters or the category menu"
+msgstr "Приховати пошук, фільтри або меню категорій"
+
+#: includes/class-cmm-admin.php:591
+msgid "Show the menu without ordering"
+msgstr "Показати меню без замовлення"
+
+#: includes/class-cmm-admin.php:592
+msgid "Show a print/PDF link to customers"
+msgstr "Показати клієнтам посилання на друк/PDF"
+
+#: includes/class-cmm-admin.php:593
+msgid "Hide the menu name"
+msgstr "Приховати назву меню"
+
+#: includes/class-cmm-admin.php:610
+msgid "Orders come in through the form “%1$s” on the page %2$s."
+msgstr "Замовлення надходять через форму «%1$s» на сторінці %2$s."
+
+#: includes/class-cmm-admin.php:638
+msgid "Let customers choose dishes and send an order"
+msgstr "Дозволити клієнтам вибирати страви й надсилати замовлення"
+
+#: includes/class-cmm-admin.php:639
+msgid "“Continue to order” opens your order form with the chosen dishes already filled in."
+msgstr "«Перейти до замовлення» відкриває вашу форму, де вибрані страви вже заповнено."
+
+#: includes/class-cmm-admin.php:650
+msgid "Now"
+msgstr "Зараз"
+
+#: includes/class-cmm-admin.php:652
+msgid "WPForms is not active. Activate WPForms to use ordering."
+msgstr "WPForms не активовано. Активуйте WPForms, щоб користуватися замовленнями."
+
+#: includes/class-cmm-admin.php:656
+msgid "The order form “%s” is not on a published page yet."
+msgstr "Форма замовлення «%s» ще не стоїть на опублікованій сторінці."
+
+#: includes/class-cmm-admin.php:658
+msgid "The order form is not set up yet."
+msgstr "Форму замовлення ще не налаштовано."
+
+#: includes/class-cmm-admin.php:662
+msgid "How to set it up"
+msgstr "Як налаштувати"
+
+#: includes/class-cmm-admin.php:663
+msgid "Done once, by whoever builds the website:"
+msgstr "Робиться один раз тим, хто робить сайт:"
+
+#: includes/class-cmm-admin.php:665
+msgid "In WPForms, add a paragraph text field to the form, e.g. “Order”."
+msgstr "У WPForms додайте до форми поле «Текст абзацу», наприклад «Замовлення»."
+
+#: includes/class-cmm-admin.php:666
+msgid "In the field’s advanced settings, choose the smart tag “Menu: order summary” as the default value."
+msgstr "У розширених налаштуваннях поля виберіть значенням за замовчуванням смарт-тег «Меню: підсумок замовлення»."
+
+#: includes/class-cmm-admin.php:667
+msgid "Put the form on a page of the website."
+msgstr "Розмістіть форму на сторінці сайту."
+
+#: includes/class-cmm-admin.php:669
+msgid "The same smart tag puts the order into the e-mail of the form. Then tick the menus above."
+msgstr "Той самий смарт-тег додає замовлення в лист форми. Потім позначте меню вище."
+
+#: includes/class-cmm-admin.php:727
+msgid "Check the change before you confirm"
+msgstr "Перевірте зміну, перш ніж підтвердити"
+
+#: includes/class-cmm-admin.php:731
+msgid "Happens automatically: %s"
+msgstr "Відбудеться автоматично: %s"
+
+#: includes/class-cmm-admin.php:733
+msgid "Happens as soon as you confirm."
+msgstr "Відбудеться одразу після підтвердження."
+
+#: includes/class-cmm-admin.php:737
+msgid "No dishes with a price were found in the selection."
+msgstr "У вибірці не знайдено страв із ціною."
+
+#: includes/class-cmm-admin.php:741 includes/class-cmm-admin.php:908
+msgid "Dish"
+msgstr "Страва"
+
+#: includes/class-cmm-admin.php:741
+msgid "Price now"
+msgstr "Ціна зараз"
+
+#: includes/class-cmm-admin.php:741
+msgid "Child price now"
+msgstr "Дитяча ціна зараз"
+
+#: includes/class-cmm-admin.php:741
+msgid "New child price"
+msgstr "Нова дитяча ціна"
+
+#: includes/class-cmm-admin.php:745
+msgid "uses a price group – not changed here"
+msgstr "використовує цінову групу – тут не змінюється"
+
+#: includes/class-cmm-admin.php:763
+msgid "Confirm and schedule"
+msgstr "Підтвердити й запланувати"
+
+#: includes/class-cmm-admin.php:763
+msgid "Confirm and change the prices now"
+msgstr "Підтвердити й змінити ціни зараз"
+
+#: includes/class-cmm-admin.php:771
+msgid "Change many prices at once"
+msgstr "Змінити багато цін одночасно"
+
+#: includes/class-cmm-admin.php:778
+msgid "Which dishes?"
+msgstr "Які страви?"
+
+#: includes/class-cmm-admin.php:780
+msgid "Dishes in the category"
+msgstr "Страви в категорії"
+
+#: includes/class-cmm-admin.php:787
+msgid "Dishes in the menu"
+msgstr "Страви в меню"
+
+#: includes/class-cmm-admin.php:797
+msgid "How much?"
+msgstr "Наскільки?"
+
+#: includes/class-cmm-admin.php:800
+msgid "Raise prices by"
+msgstr "Підвищити ціни на"
+
+#: includes/class-cmm-admin.php:801
+msgid "Lower prices by"
+msgstr "Знизити ціни на"
+
+#: includes/class-cmm-admin.php:802
+msgid "Set the price to"
+msgstr "Встановити ціну"
+
+#: includes/class-cmm-admin.php:806
+msgid "percent (%)"
+msgstr "відсотків (%)"
+
+#: includes/class-cmm-admin.php:807
+msgid "kroner (kr)"
+msgstr "крон (kr)"
+
+#: includes/class-cmm-admin.php:810
+msgid "Rounding"
+msgstr "Округлення"
+
+#: includes/class-cmm-admin.php:817
+msgid "Also change child prices"
+msgstr "Змінити також дитячі ціни"
+
+#: includes/class-cmm-admin.php:821
+msgid "When?"
+msgstr "Коли?"
+
+#: includes/class-cmm-admin.php:822
+msgid "Right away"
+msgstr "Одразу"
+
+#: includes/class-cmm-admin.php:823
+msgid "Schedule for a specific date and time"
+msgstr "Запланувати на певні дату й час"
+
+#: includes/class-cmm-admin.php:828
+msgid "Note (shown in the price history, optional)"
+msgstr "Примітка (видно в історії цін, необов’язково)"
+
+#: includes/class-cmm-admin.php:828
+msgid "E.g. Price adjustment 2027"
+msgstr "Напр. Коригування цін 2027"
+
+#: includes/class-cmm-admin.php:831
+msgid "Show which prices will change"
+msgstr "Показати, які ціни зміняться"
+
+#: includes/class-cmm-admin.php:832
+msgid "Nothing changes until you have reviewed and confirmed."
+msgstr "Нічого не зміниться, доки ви не переглянете й не підтвердите."
+
+#: includes/class-cmm-admin.php:837
+msgid "Scheduled price changes"
+msgstr "Заплановані зміни цін"
+
+#: includes/class-cmm-admin.php:840
+msgid "No scheduled changes."
+msgstr "Немає запланованих змін."
+
+#: includes/class-cmm-admin.php:844
+msgid "When"
+msgstr "Коли"
+
+#: includes/class-cmm-admin.php:844
+msgid "What"
+msgstr "Що"
+
+#: includes/class-cmm-admin.php:844
+msgid "Change"
+msgstr "Зміна"
+
+#: includes/class-cmm-admin.php:844
+msgid "Scheduled by"
+msgstr "Запланував(-ла)"
+
+#: includes/class-cmm-admin.php:856
+msgid "Cancel this scheduled change?"
+msgstr "Скасувати цю заплановану зміну?"
+
+#: includes/class-cmm-admin.php:866
+msgid "Shared price groups"
+msgstr "Спільні цінові групи"
+
+#: includes/class-cmm-admin.php:867
+msgid "Several dishes with one price, e.g. “Small dishes – 89 kr”. A change here applies to all of them. The group is chosen in the dish window under “Advanced settings”."
+msgstr "Кілька страв з однією ціною, напр. «Закуски – 89 kr». Зміна тут діє для всіх. Групу вибирають у вікні страви, в «Розширених налаштуваннях»."
+
+#: includes/class-cmm-admin.php:870 includes/class-cmm-admin.php:881
+#: includes/class-cmm-admin.php:914 includes/class-cmm-import-export.php:32
+#: includes/class-cmm-rest.php:230
+msgid "Child price"
+msgstr "Дитяча ціна"
+
+#: includes/class-cmm-admin.php:879
+msgid "New price group…"
+msgstr "Нова цінова група…"
+
+#: includes/class-cmm-admin.php:881
+msgid "Child"
+msgstr "Дитина"
+
+#: includes/class-cmm-admin.php:887 includes/class-cmm-frontend.php:456
+#: includes/class-cmm-frontend.php:594
+msgid "Add"
+msgstr "Додати"
+
+#: includes/class-cmm-admin.php:889
+msgid "Delete the price group? The dishes get their own price back."
+msgstr "Видалити цінову групу? Страви повернуться до власних цін."
+
+#: includes/class-cmm-admin.php:904
+msgid "No price changes recorded yet."
+msgstr "Змін цін ще не зареєстровано."
+
+#: includes/class-cmm-admin.php:913
+msgid "(deleted dish)"
+msgstr "(видалена страва)"
+
+#: includes/class-cmm-admin.php:1044
+msgid "Import finished: %1$d new dishes, %2$d updated."
+msgstr "Імпорт завершено: нових страв – %1$d, оновлено – %2$d."
+
+#: includes/class-cmm-admin.php:1047
+msgid "Menu in Excel"
+msgstr "Меню в Excel"
+
+#: includes/class-cmm-admin.php:1048
+msgid "For changing many dishes and prices at once in Excel."
+msgstr "Щоб змінити багато страв і цін одразу в Excel."
+
+#: includes/class-cmm-admin.php:1052
+msgid "Click “Excel” on a menu card and open the file in Excel."
+msgstr "Натисніть «Excel» на картці меню й відкрийте файл в Excel."
+
+#: includes/class-cmm-admin.php:1053
+msgid "Change or add rows. Keep the column headings."
+msgstr "Змініть або додайте рядки. Заголовки колонок не чіпайте."
+
+#: includes/class-cmm-admin.php:1054
+msgid "Save as “CSV UTF-8” and upload it here."
+msgstr "Збережіть як «CSV UTF-8» і завантажте сюди."
+
+#: includes/class-cmm-admin.php:1060
+msgid "Update existing dishes and add new ones"
+msgstr "Оновити наявні страви й додати нові"
+
+#: includes/class-cmm-admin.php:1061
+msgid "Just add all rows as new dishes"
+msgstr "Просто додати всі рядки як нові страви"
+
+#: includes/class-cmm-admin.php:1062
+msgid "Start import"
+msgstr "Імпортувати"
+
+#: includes/class-cmm-admin.php:1064
+msgid "The dishes go into the right menu by themselves (the “Menu: …” column). Price changes go into the price history. Missing categories and menus are created."
+msgstr "Страви самі потраплять у потрібне меню (колонка «Меню: …»). Зміни цін потрапляють в історію цін. Відсутні категорії й меню буде створено."
+
+#: includes/class-cmm-admin.php:1068
+msgid "Columns in the file"
+msgstr "Колонки у файлі"
+
+#: includes/class-cmm-admin.php:1070
+msgid "leave empty for new dishes"
+msgstr "залиште порожнім для нових страв"
+
+#: includes/class-cmm-admin.php:1071 includes/class-cmm-import-export.php:33
+msgid "Price unit"
+msgstr "Одиниця ціни"
+
+#: includes/class-cmm-admin.php:1074
+msgid "From price / Hidden"
+msgstr "Ціна «від» / Приховано"
+
+#: includes/class-cmm-admin.php:1075
+msgid "one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu."
+msgstr "окрема колонка для кожного меню: порожньо — страви немає в меню, «%s» — є за своєю ціною, число — є з власною ціною в цьому меню. Нова колонка додає нове меню."
+
+#: includes/class-cmm-admin.php:1088
+msgid "Full backup (with photos)"
+msgstr "Повна резервна копія (з фото)"
+
+#: includes/class-cmm-admin.php:1089
+msgid "Everything in one ZIP file, photos included. For a copy before big changes or to move the menu to another website."
+msgstr "Усе в одному ZIP-файлі, разом із фото. Для копії перед великими змінами або щоб перенести меню на інший сайт."
+
+#: includes/class-cmm-admin.php:1099
+msgid "The backup has been restored: %1$d categories, %2$d dishes, %3$d menus, %4$d photos."
+msgstr "Резервну копію відновлено: категорій — %1$d, страв — %2$d, меню — %3$d, фото — %4$d."
+
+#: includes/class-cmm-admin.php:1108
+msgid "%d photo could not be added."
+msgid_plural "%d photos could not be added."
+msgstr[0] "Не вдалося додати %d фото."
+msgstr[1] "Не вдалося додати %d фото."
+msgstr[2] "Не вдалося додати %d фото."
+
+#: includes/class-cmm-admin.php:1115 includes/class-cmm-backup.php:99
+msgid "This server cannot make ZIP files (the PHP extension “zip” is missing)."
+msgstr "Цей сервер не вміє створювати ZIP-файли (немає розширення PHP «zip»)."
+
+#: includes/class-cmm-admin.php:1119
+msgid "Download a backup"
+msgstr "Завантажити резервну копію"
+
+#: includes/class-cmm-admin.php:1120
+msgid "Only this plugin can open the file."
+msgstr "Відкрити файл може лише цей плагін."
+
+#: includes/class-cmm-admin.php:1121
+msgid "Download backup (ZIP)"
+msgstr "Завантажити копію (ZIP)"
+
+#: includes/class-cmm-admin.php:1124
+msgid "Restore from a backup"
+msgstr "Відновити з резервної копії"
+
+#: includes/class-cmm-admin.php:1125
+msgid "All dishes, categories, menus and price groups on this website are replaced with the ones in the file."
+msgstr "Усі страви, категорії, меню й групи цін на цьому сайті буде замінено тими, що у файлі."
+
+#: includes/class-cmm-admin.php:1125
+msgid "Download a backup of the current menu first if you may need it."
+msgstr "Якщо поточне меню знадобиться, спершу завантажте його копію."
+
+#: includes/class-cmm-admin.php:1130
+msgid "Largest file this server accepts: %s."
+msgstr "Найбільший файл, який приймає сервер: %s."
+
+#: includes/class-cmm-admin.php:1131
+msgid "I understand that the current menu data will be replaced"
+msgstr "Я розумію, що поточні дані меню буде замінено"
+
+#: includes/class-cmm-admin.php:1132
+msgid "Replace all dishes, categories and menus with the ones in the backup?"
+msgstr "Замінити всі страви, категорії й меню тими, що в резервній копії?"
+
+#: includes/class-cmm-admin.php:1132
+msgid "Restore"
+msgstr "Відновити"
+
+#: includes/class-cmm-admin.php:1150
+msgid "General"
+msgstr "Загальні"
+
+#: includes/class-cmm-admin.php:1151
+msgid "Appearance"
+msgstr "Вигляд"
+
+#: includes/class-cmm-admin.php:1152
+msgid "Colours and fonts"
+msgstr "Кольори й шрифти"
+
+#: includes/class-cmm-admin.php:1154
+msgid "Ordering on the website"
+msgstr "Замовлення на сайті"
+
+#: includes/class-cmm-admin.php:1155
+msgid "Access"
+msgstr "Доступ"
+
+#: includes/class-cmm-admin.php:1156
+msgid "Backup"
+msgstr "Резервна копія"
+
+#: includes/class-cmm-admin.php:1180
+msgid "Menu design"
+msgstr "Дизайн меню"
+
+#: includes/class-cmm-admin.php:1193
+msgid "More designs will come. Colours and fonts apply to all of them."
+msgstr "Нові варіанти з’являться згодом. Кольори й шрифти діють для всіх."
+
+#: includes/class-cmm-admin.php:1207
+msgid "Settings sections"
+msgstr "Розділи налаштувань"
+
+#: includes/class-cmm-admin.php:1221 includes/class-cmm-admin.php:1226
+msgid "Business type"
+msgstr "Напрямок бізнесу"
+
+#: includes/class-cmm-admin.php:1235
+msgid "More business types will be added later."
+msgstr "Інші напрямки бізнесу з’являться згодом."
+
+#: includes/class-cmm-admin.php:1239
+msgid "Language"
+msgstr "Мова"
+
+#: includes/class-cmm-admin.php:1243
+msgid "Language in the admin"
+msgstr "Мова адмінки"
+
+#: includes/class-cmm-admin.php:1244
+msgid "Language on the website"
+msgstr "Мова на сайті"
+
+#: includes/class-cmm-admin.php:1250
+msgid "As in the system"
+msgstr "Як у системі"
+
+#: includes/class-cmm-admin.php:1265
+msgid "Menu display"
+msgstr "Показ меню"
+
+#: includes/class-cmm-admin.php:1266
+msgid "Default layout"
+msgstr "Макет за замовчуванням"
+
+#: includes/class-cmm-admin.php:1268
+msgid "List"
+msgstr "Список"
+
+#: includes/class-cmm-admin.php:1269
+msgid "Cards with images"
+msgstr "Картки із зображеннями"
+
+#: includes/class-cmm-admin.php:1270
+msgid "Compact"
+msgstr "Компактний"
+
+#: includes/class-cmm-admin.php:1273
+msgid "Show images by default"
+msgstr "Показувати зображення за замовчуванням"
+
+#: includes/class-cmm-admin.php:1274
+msgid "Show prices next to the dishes"
+msgstr "Показувати ціни біля страв"
+
+#: includes/class-cmm-admin.php:1275
+msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → General)."
+msgstr "Для всіх меню. На окремій сторінці це можна змінити параметрами шорткоду (Налаштування → Загальні)."
+
+#: includes/class-cmm-admin.php:1281
+msgid "Colours"
+msgstr "Кольори"
+
+#: includes/class-cmm-admin.php:1285
+msgid "Main colour (buttons, headings)"
+msgstr "Основний колір (кнопки, заголовки)"
+
+#: includes/class-cmm-admin.php:1286
+msgid "Text colour"
+msgstr "Колір тексту"
+
+#: includes/class-cmm-admin.php:1287
+msgid "Muted text"
+msgstr "Приглушений текст"
+
+#: includes/class-cmm-admin.php:1288
+msgid "Background"
+msgstr "Фон"
+
+#: includes/class-cmm-admin.php:1289
+msgid "Card background"
+msgstr "Фон карток"
+
+#: includes/class-cmm-admin.php:1305
+msgid "Fonts and sizes"
+msgstr "Шрифти й розміри"
+
+#: includes/class-cmm-admin.php:1307
+msgid "Font (empty or “inherit” = same as the website)"
+msgstr "Шрифт (порожньо або «inherit» = як на сайті)"
+
+#: includes/class-cmm-admin.php:1308
+msgid "Heading font"
+msgstr "Шрифт заголовків"
+
+#: includes/class-cmm-admin.php:1311
+msgid "Text size (px)"
+msgstr "Розмір тексту (px)"
+
+#: includes/class-cmm-admin.php:1312
+msgid "Rounded corners (px)"
+msgstr "Заокруглення кутів (px)"
+
+#: includes/class-cmm-admin.php:1319 includes/class-cmm-admin.php:1321
+msgid "Currency"
+msgstr "Валюта"
+
+#: includes/class-cmm-admin.php:1322
+msgid "Display"
+msgstr "Відображення"
+
+#: includes/class-cmm-admin.php:1329
+msgid "Decimals"
+msgstr "Знаків після коми"
+
+#: includes/class-cmm-admin.php:1342
+msgid "Menu access only for an employee: Users → Add New, role “Menu manager”."
+msgstr "Доступ лише до меню для працівника: Користувачі → Додати нового, роль «Менеджер меню»."
+
+#: includes/class-cmm-admin.php:1344
+msgid "Menu managers now:"
+msgstr "Менеджери меню зараз:"
+
+#: includes/class-cmm-admin.php:1346
+msgid "Add user"
+msgstr "Додати користувача"
+
+#: includes/class-cmm-admin.php:1350
+msgid "Save settings"
+msgstr "Зберегти налаштування"
+
+#: includes/class-cmm-backup.php:104
+msgid "The backup file could not be made."
+msgstr "Не вдалося створити файл резервної копії."
+
+#: includes/class-cmm-backup.php:182
+msgid "This server cannot read ZIP files (the PHP extension “zip” is missing)."
+msgstr "Цей сервер не вміє читати ZIP-файли (немає розширення PHP «zip»)."
+
+#: includes/class-cmm-backup.php:185
+msgid "Tick the box to confirm that the current data will be replaced."
+msgstr "Поставте галочку, щоб підтвердити, що поточні дані буде замінено."
+
+#: includes/class-cmm-backup.php:190
+msgid "Choose the backup file (ZIP) first. If you did, the file may be larger than the server allows."
+msgstr "Спершу виберіть файл резервної копії (ZIP). Якщо ви його вибрали, файл може бути більшим, ніж дозволяє сервер."
+
+#: includes/class-cmm-backup.php:203
+msgid "This is not a backup file of the menu. Choose a ZIP file made with “Download backup”."
+msgstr "Це не файл резервної копії меню. Виберіть ZIP-файл, створений кнопкою «Завантажити копію»."
+
+#: includes/class-cmm-backup.php:216
+msgid "The backup was made with a newer version of the plugin. Update the plugin first."
+msgstr "Резервну копію створено новішою версією плагіна. Спершу оновіть плагін."
+
+#: includes/class-cmm-backup.php:240
+msgid "The backup could not be restored. Nothing was changed."
+msgstr "Не вдалося відновити резервну копію. Нічого не змінено."
+
+#: includes/class-cmm-db.php:476 includes/class-cmm-db.php:833
+msgid "%s (copy)"
+msgstr "%s (копія)"
+
+#: includes/class-cmm-db.php:928
+msgid "System"
+msgstr "Система"
+
+#: includes/class-cmm-db.php:940
+msgid "Manual change"
+msgstr "Ручна зміна"
+
+#: includes/class-cmm-db.php:941
+msgid "Bulk change"
+msgstr "Масова зміна"
+
+#: includes/class-cmm-db.php:942
+msgid "Scheduled change"
+msgstr "Запланована зміна"
+
+#: includes/class-cmm-db.php:943
+msgid "Import"
+msgstr "Імпорт"
+
+#: includes/class-cmm-frontend.php:102
+msgid "WP Catalog Commerce: menu not found. Check the id in the shortcode."
+msgstr "WP Catalog Commerce: меню не знайдено. Перевірте id у шорткоді."
+
+#: includes/class-cmm-frontend.php:183
+msgid "Other"
+msgstr "Інше"
+
+#: includes/class-cmm-frontend.php:232
+msgid "Preview – only you as an administrator can see this menu now (draft or out of season)."
+msgstr "Попередній перегляд – зараз це меню бачите лише ви як адміністратор (чернетка або поза сезоном)."
+
+#: includes/class-cmm-frontend.php:235
+msgid "Ordering is on, but the order form is not set up yet."
+msgstr "Замовлення увімкнено, але форму замовлення ще не налаштовано."
+
+#: includes/class-cmm-frontend.php:249
+msgid "Children:"
+msgstr "Діти:"
+
+#: includes/class-cmm-frontend.php:253
+msgid "minimum %d persons"
+msgstr "мінімум %d осіб"
+
+#: includes/class-cmm-frontend.php:258
+msgid "Minimum %d persons"
+msgstr "Мінімум %d осіб"
+
+#: includes/class-cmm-frontend.php:261 includes/class-cmm-frontend.php:752
+msgid "Print / save as PDF"
+msgstr "Друк / зберегти як PDF"
+
+#: includes/class-cmm-frontend.php:269
+msgid "Search the menu"
+msgstr "Пошук у меню"
+
+#: includes/class-cmm-frontend.php:270
+msgid "Search for dishes, ingredients or categories…"
+msgstr "Шукайте страви, інгредієнти або категорії…"
+
+#: includes/class-cmm-frontend.php:273
+msgid "All"
+msgstr "Усі"
+
+#: includes/class-cmm-frontend.php:285
+msgid "Allergy filter"
+msgstr "Фільтр алергенів"
+
+#: includes/class-cmm-frontend.php:285
+msgid "Hide dishes that contain:"
+msgstr "Приховати страви, що містять:"
+
+#: includes/class-cmm-frontend.php:296
+msgid "The menu has no dishes yet."
+msgstr "У меню ще немає страв."
+
+#: includes/class-cmm-frontend.php:303
+msgid "Link to the category"
+msgstr "Посилання на категорію"
+
+#: includes/class-cmm-frontend.php:322
+msgid "No dishes match the search or filter."
+msgstr "Немає страв, що відповідають пошуку або фільтру."
+
+#: includes/class-cmm-frontend.php:325
+msgid "Do you have allergies? Let us know in the order and we will help you."
+msgstr "Маєте алергію? Повідомте нас у замовленні, і ми допоможемо."
+
+#: includes/class-cmm-frontend.php:429
+msgid "Ingredients:"
+msgstr "Склад:"
+
+#: includes/class-cmm-frontend.php:432 includes/class-cmm-frontend.php:765
+msgid "Allergens:"
+msgstr "Алергени:"
+
+#: includes/class-cmm-frontend.php:441
+msgid "Minimum %1$s %2$s"
+msgstr "Мінімум %1$s %2$s"
+
+#: includes/class-cmm-frontend.php:445
+msgid "Children: %s"
+msgstr "Діти: %s"
+
+#: includes/class-cmm-frontend.php:448
+msgid "Add-ons available"
+msgstr "Доступні доповнення"
+
+#: includes/class-cmm-frontend.php:456
+msgid "Add %s"
+msgstr "Додати %s"
+
+#: includes/class-cmm-frontend.php:458
+msgid "Share"
+msgstr "Поділитися"
+
+#: includes/class-cmm-frontend.php:476 includes/class-cmm-frontend.php:479
+msgid "Your order"
+msgstr "Ваше замовлення"
+
+#: includes/class-cmm-frontend.php:484
+msgid "Number of adults"
+msgstr "Кількість дорослих"
+
+#: includes/class-cmm-frontend.php:484 includes/class-cmm-quote.php:423
+#: includes/class-cmm-quote.php:513
+msgid "Number of persons"
+msgstr "Кількість осіб"
+
+#: includes/class-cmm-frontend.php:486 includes/class-cmm-frontend.php:495
+msgid "Fewer"
+msgstr "Менше"
+
+#: includes/class-cmm-frontend.php:488 includes/class-cmm-frontend.php:497
+msgid "More"
+msgstr "Більше"
+
+#: includes/class-cmm-frontend.php:493
+msgid "Number of children"
+msgstr "Кількість дітей"
+
+#: includes/class-cmm-frontend.php:502
+msgid "Minimum %d persons."
+msgstr "Мінімум %d осіб."
+
+#: includes/class-cmm-frontend.php:507
+msgid "Click “Add” on the dishes you want."
+msgstr "Натисніть «Додати» біля страв, які бажаєте."
+
+#: includes/class-cmm-frontend.php:512
+msgid "Goes well with"
+msgstr "Добре поєднується з"
+
+#: includes/class-cmm-frontend.php:518
+msgid "Continue to order"
+msgstr "Перейти до замовлення"
+
+#: includes/class-cmm-frontend.php:519
+msgid "The price is an estimate. We will contact you to confirm the order."
+msgstr "Ціна орієнтовна. Ми зв’яжемося з вами, щоб підтвердити замовлення."
+
+#: includes/class-cmm-frontend.php:524
+msgid "View order"
+msgstr "Переглянути замовлення"
+
+#: includes/class-cmm-frontend.php:583
+msgid "Remove"
+msgstr "Прибрати"
+
+#: includes/class-cmm-frontend.php:584 includes/class-cmm-quote.php:453
+#: includes/class-cmm-quote.php:467
+msgid "children"
+msgstr "дітей"
+
+#: includes/class-cmm-frontend.php:585
+msgid "adults"
+msgstr "дорослих"
+
+#: includes/class-cmm-frontend.php:586 includes/helpers.php:185
+msgid "persons"
+msgstr "осіб"
+
+#: includes/class-cmm-frontend.php:587 includes/class-cmm-quote.php:488
+msgid "Subtotal"
+msgstr "Сума"
+
+#: includes/class-cmm-frontend.php:588
+msgid "Discount"
+msgstr "Знижка"
+
+#: includes/class-cmm-frontend.php:589 includes/class-cmm-quote.php:493
+msgid "Estimated total"
+msgstr "Орієнтовна загальна ціна"
+
+#: includes/class-cmm-frontend.php:590 includes/helpers.php:208
+#: includes/helpers.php:257
+msgid "Price on request"
+msgstr "Ціна за запитом"
+
+#: includes/class-cmm-frontend.php:591 includes/class-cmm-quote.php:437
+#: includes/class-cmm-quote.php:541
+msgid "Some choices have price on request and are not included in the total."
+msgstr "Деякі позиції мають ціну за запитом і не входять у загальну суму."
+
+#: includes/class-cmm-frontend.php:592
+msgid "selected"
+msgstr "вибрано"
+
+#: includes/class-cmm-frontend.php:593
+msgid "Added"
+msgstr "Додано"
+
+#: includes/class-cmm-frontend.php:595
+msgid "Minimum %s"
+msgstr "Мінімум %s"
+
+#: includes/class-cmm-frontend.php:596
+msgid "The minimum order amount is %s."
+msgstr "Мінімальна сума замовлення – %s."
+
+#: includes/class-cmm-frontend.php:597
+msgid "Checking the order…"
+msgstr "Перевіряємо замовлення…"
+
+#: includes/class-cmm-frontend.php:598
+msgid "Something went wrong. Please try again."
+msgstr "Щось пішло не так. Спробуйте ще раз."
+
+#: includes/class-cmm-frontend.php:599
+msgid "The link has been copied"
+msgstr "Посилання скопійовано"
+
+#: includes/class-cmm-frontend.php:600
+msgid "Complete menu"
+msgstr "Повне меню"
+
+#: includes/class-cmm-frontend.php:694
+msgid "Preview:"
+msgstr "Попередній перегляд:"
+
+#: includes/class-cmm-images.php:88
+msgid "This file is not an image in an allowed format (JPG, PNG, GIF, WebP or AVIF)."
+msgstr "Цей файл не є зображенням дозволеного формату (JPG, PNG, GIF, WebP або AVIF)."
+
+#: includes/class-cmm-import-export.php:34
+msgid "From price"
+msgstr "Ціна «від»"
+
+#: includes/class-cmm-import-export.php:35
+msgid "Minimum"
+msgstr "Мінімум"
+
+#: includes/class-cmm-import-export.php:39
+msgid "Season from"
+msgstr "Сезон з"
+
+#: includes/class-cmm-import-export.php:40
+msgid "Season to"
+msgstr "Сезон по"
+
+#: includes/class-cmm-import-export.php:150
+msgid "Menu: %s"
+msgstr "Меню: %s"
+
+#: includes/class-cmm-import-export.php:157
+msgid "yes"
+msgstr "так"
+
+#: includes/class-cmm-import-export.php:164
+msgid "no"
+msgstr "ні"
+
+#: includes/class-cmm-import-export.php:239
+msgid "Choose a CSV file first."
+msgstr "Спершу виберіть CSV-файл."
+
+#: includes/class-cmm-import-export.php:259
+msgid "The file is empty."
+msgstr "Файл порожній."
+
+#: includes/class-cmm-import-export.php:280
+msgid "No column headings were found in the file."
+msgstr "У файлі не знайдено заголовків колонок."
+
+#: includes/class-cmm-import-export.php:294
+msgid "The file must have a column called “Name”."
+msgstr "Файл повинен мати колонку «Назва»."
+
+#: includes/class-cmm-install.php:63
+msgid "Menu manager"
+msgstr "Менеджер меню"
+
+#: includes/class-cmm-prices.php:37
+msgid "No rounding"
+msgstr "Без округлення"
+
+#: includes/class-cmm-prices.php:38
+msgid "To the nearest whole krone"
+msgstr "До цілої крони"
+
+#: includes/class-cmm-prices.php:39
+msgid "To the nearest 5 kr"
+msgstr "До найближчих 5 kr"
+
+#: includes/class-cmm-prices.php:40
+msgid "To the nearest 10 kr"
+msgstr "До найближчих 10 kr"
+
+#: includes/class-cmm-prices.php:41
+msgid "Ends in 9 (e.g. 249)"
+msgstr "Закінчується на 9 (напр. 249)"
+
+#: includes/class-cmm-prices.php:99 includes/class-cmm-quote.php:417
+#: includes/class-cmm-quote.php:512
+msgid "Menu"
+msgstr "Меню"
+
+#: includes/class-cmm-prices.php:106
+msgid "Dishes"
+msgstr "Страви"
+
+#: includes/class-cmm-prices.php:257
+msgid "Scheduled price change"
+msgstr "Запланована зміна ціни"
+
+#: includes/class-cmm-prices.php:311
+msgid "New price: %s"
+msgstr "Нова ціна: %s"
+
+#: includes/class-cmm-quote.php:205
+msgid "Ordering is not enabled for this menu."
+msgstr "Для цього меню замовлення не ввімкнено."
+
+#: includes/class-cmm-quote.php:208
+msgid "The menu is not published."
+msgstr "Меню не опубліковано."
+
+#: includes/class-cmm-quote.php:216
+msgid "Enter the number of persons."
+msgstr "Вкажіть кількість осіб."
+
+#: includes/class-cmm-quote.php:219
+msgid "The minimum number of persons for this menu is %d."
+msgstr "Мінімальна кількість осіб для цього меню – %d."
+
+#: includes/class-cmm-quote.php:253
+msgid "One of the dishes you chose is no longer available. Remove it and try again."
+msgstr "Одна з вибраних страв більше недоступна. Приберіть її і спробуйте ще раз."
+
+#: includes/class-cmm-quote.php:263
+msgid "“%s” is not available now."
+msgstr "«%s» зараз недоступна."
+
+#: includes/class-cmm-quote.php:283
+msgid "The minimum quantity for “%1$s” is %2$s %3$s."
+msgstr "Мінімальна кількість для «%1$s» – %2$s %3$s."
+
+#: includes/class-cmm-quote.php:326
+msgid "You have not chosen any dishes yet."
+msgstr "Ви ще не вибрали жодної страви."
+
+#: includes/class-cmm-quote.php:343
+msgid "The minimum order amount is %1$s. You have chosen %2$s."
+msgstr "Мінімальна сума замовлення – %1$s. Ви вибрали на %2$s."
+
+#: includes/class-cmm-quote.php:400
+msgid "The menu is available from %1$s to %2$s."
+msgstr "Меню доступне з %1$s по %2$s."
+
+#: includes/class-cmm-quote.php:404
+msgid "The menu is available from %s."
+msgstr "Меню доступне з %s."
+
+#: includes/class-cmm-quote.php:407
+msgid "The menu is available until and including %s."
+msgstr "Меню доступне до %s включно."
+
+#: includes/class-cmm-quote.php:421 includes/class-cmm-quote.php:509
+msgid "%1$d adults, %2$d children"
+msgstr "дорослих: %1$d, дітей: %2$d"
+
+#: includes/class-cmm-quote.php:451
+msgid "price on request"
+msgstr "ціна за запитом"
+
+#: includes/class-cmm-quote.php:451 includes/helpers.php:184
+msgid "per person"
+msgstr "за особу"
+
+#: includes/class-cmm-quote.php:457 includes/class-cmm-quote.php:475
+msgid "On request"
+msgstr "За запитом"
+
+#: includes/class-cmm-quote.php:491
+msgid "Discount (%s %%)"
+msgstr "Знижка (%s %%)"
+
+#: includes/class-cmm-rest.php:135
+msgid "Category not found."
+msgstr "Категорію не знайдено."
+
+#: includes/class-cmm-rest.php:166 includes/class-cmm-rest.php:208
+msgid "Dish not found."
+msgstr "Страву не знайдено."
+
+#: includes/class-cmm-rest.php:264
+msgid "Enter the new price and date."
+msgstr "Вкажіть нову ціну й дату."
+
+#: includes/class-cmm-rest.php:268
+msgid "The time must be in the future."
+msgstr "Час має бути в майбутньому."
+
+#: includes/class-cmm-rest.php:380
+msgid "Ordering is not set up yet. Please contact us directly."
+msgstr "Замовлення ще не налаштовано. Будь ласка, зв’яжіться з нами напряму."
+
+#: includes/class-cmm-wpforms.php:287
+msgid "We could not find your order. Go back to the menu and click “Continue to order” again."
+msgstr "Ми не знайшли ваше замовлення. Поверніться до меню і ще раз натисніть «Перейти до замовлення»."
+
+#: includes/class-cmm-wpforms.php:363
+msgid "Menu: order summary"
+msgstr "Меню: підсумок замовлення"
+
+#: includes/helpers.php:52
+msgid "Food and drink"
+msgstr "Харчування"
+
+#: includes/helpers.php:53
+msgid "Cafés, restaurants and catering: dishes and drinks, allergens, prices per person, piece or portion."
+msgstr "Кафе, ресторани й кейтеринг: страви та напої, алергени, ціни за особу, штуку чи порцію."
+
+#: includes/helpers.php:87
+msgid "Classic"
+msgstr "Класичний"
+
+#: includes/helpers.php:88
+msgid "Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top."
+msgstr "Спокійний і теплий: категорії з лінією під заголовком, страви в м’яких картках або списком, ціни праворуч, пошук і фільтри вгорі."
+
+#: includes/helpers.php:137
+msgid "Gluten"
+msgstr "Глютен"
+
+#: includes/helpers.php:138
+msgid "Crustaceans"
+msgstr "Ракоподібні"
+
+#: includes/helpers.php:139
+msgid "Eggs"
+msgstr "Яйця"
+
+#: includes/helpers.php:140
+msgid "Fish"
+msgstr "Риба"
+
+#: includes/helpers.php:141
+msgid "Peanuts"
+msgstr "Арахіс"
+
+#: includes/helpers.php:142
+msgid "Soy"
+msgstr "Соя"
+
+#: includes/helpers.php:143
+msgid "Milk"
+msgstr "Молоко"
+
+#: includes/helpers.php:144
+msgid "Nuts"
+msgstr "Горіхи"
+
+#: includes/helpers.php:145
+msgid "Celery"
+msgstr "Селера"
+
+#: includes/helpers.php:146
+msgid "Mustard"
+msgstr "Гірчиця"
+
+#: includes/helpers.php:147
+msgid "Sesame seeds"
+msgstr "Кунжут"
+
+#: includes/helpers.php:148
+msgid "Sulphur dioxide and sulphites"
+msgstr "Діоксид сірки та сульфіти"
+
+#: includes/helpers.php:149
+msgid "Lupin"
+msgstr "Люпин"
+
+#: includes/helpers.php:150
+msgid "Molluscs"
+msgstr "Молюски"
+
+#: includes/helpers.php:159
+msgid "Vegetarian"
+msgstr "Вегетаріанське"
+
+#: includes/helpers.php:160
+msgid "Vegan"
+msgstr "Веганське"
+
+#: includes/helpers.php:161
+msgid "Gluten-free"
+msgstr "Без глютену"
+
+#: includes/helpers.php:162
+msgid "Lactose-free"
+msgstr "Без лактози"
+
+#: includes/helpers.php:171
+msgid "Popular"
+msgstr "Популярне"
+
+#: includes/helpers.php:172
+msgid "We recommend"
+msgstr "Рекомендуємо"
+
+#: includes/helpers.php:173
+msgid "New"
+msgstr "Новинка"
+
+#: includes/helpers.php:183
+msgid "Per person / cover"
+msgstr "За особу / куверт"
+
+#: includes/helpers.php:188
+msgid "Per piece"
+msgstr "За штуку"
+
+#: includes/helpers.php:189
+msgid "per piece"
+msgstr "за шт."
+
+#: includes/helpers.php:190 includes/helpers.php:205 includes/helpers.php:210
+msgid "pcs"
+msgstr "шт."
+
+#: includes/helpers.php:193
+msgid "Per portion"
+msgstr "За порцію"
+
+#: includes/helpers.php:194
+msgid "per portion"
+msgstr "за порцію"
+
+#: includes/helpers.php:195
+msgid "portions"
+msgstr "порцій"
+
+#: includes/helpers.php:198
+msgid "Per kilo"
+msgstr "За кілограм"
+
+#: includes/helpers.php:199
+msgid "per kg"
+msgstr "за кг"
+
+#: includes/helpers.php:200
+msgid "kg"
+msgstr "кг"
+
+#: includes/helpers.php:203
+msgid "Fixed price (per order)"
+msgstr "Фіксована ціна (за замовлення)"
+
+#: includes/helpers.php:263
+msgid "from %s"
+msgstr "від %s"
+
+#: includes/helpers.php:429
+msgid "Theme accent colour"
+msgstr "Акцентний колір теми"
+
+#: includes/helpers.php:430
+msgid "Theme text colour"
+msgstr "Колір тексту теми"
+
+#: includes/helpers.php:431
+msgid "Theme heading colour"
+msgstr "Колір заголовків теми"
+
+#: includes/helpers.php:432
+msgid "Theme light background"
+msgstr "Світлий фон теми"
+
+#: includes/helpers.php:433
+msgid "Theme border"
+msgstr "Колір рамок теми"
+
+#: includes/helpers.php:459
+msgid "Black"
+msgstr "Чорний"
+
+#: includes/helpers.php:460
+msgid "Dark grey"
+msgstr "Темно-сірий"
+
+#: includes/helpers.php:461
+msgid "Grey"
+msgstr "Сірий"
+
+#: includes/helpers.php:462
+msgid "Light grey"
+msgstr "Світло-сірий"
+
+#: includes/helpers.php:463
+msgid "White"
+msgstr "Білий"
+
+#: includes/helpers.php:515
+msgid "Insert image"
+msgstr "Вставити зображення"
+
+#: includes/helpers.php:518
+msgid "Paragraph"
+msgstr "Абзац"
+
+#: includes/helpers.php:518
+msgid "Heading 3"
+msgstr "Заголовок 3"
+
+#: includes/helpers.php:518
+msgid "Heading 4"
+msgstr "Заголовок 4"
+
+#: includes/helpers.php:518
+msgid "Heading 5"
+msgstr "Заголовок 5"

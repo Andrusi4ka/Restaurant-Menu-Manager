@@ -146,7 +146,7 @@ class CMM_DB {
 			}
 		} else {
 			if ( empty( $row['name'] ) ) {
-				$row['name'] = __( 'New category', 'catering-menu-manager' );
+				$row['name'] = __( 'New category', 'wp-catalog-commerce' );
 				$row['slug'] = sanitize_title( $row['name'] );
 			}
 			if ( ! isset( $row['sort_order'] ) ) {
@@ -373,7 +373,7 @@ class CMM_DB {
 		global $wpdb;
 		$row = self::sanitize_dish( $data );
 		if ( empty( $row['name'] ) ) {
-			$row['name'] = __( 'New dish', 'catering-menu-manager' );
+			$row['name'] = __( 'New dish', 'wp-catalog-commerce' );
 			$row['slug'] = sanitize_title( $row['name'] );
 		}
 		if ( ! isset( $row['sort_order'] ) ) {
@@ -473,7 +473,7 @@ class CMM_DB {
 		$data = $d;
 		unset( $data['id'], $data['slug'], $data['updated_at'] );
 		/* translators: %s: dish name */
-		$data['name']       = sprintf( __( '%s (copy)', 'catering-menu-manager' ), $d['name'] );
+		$data['name']       = sprintf( __( '%s (copy)', 'wp-catalog-commerce' ), $d['name'] );
 		$data['sort_order'] = $d['sort_order'];
 		$new                = self::create_dish( $data );
 		// Place right after the original.
@@ -551,6 +551,40 @@ class CMM_DB {
 		}
 	}
 
+	/**
+	 * Put one dish into one menu (with an own price in that menu, or null for
+	 * the dish's own price) or take it out (false).
+	 *
+	 * @param int             $menu_id  Menu.
+	 * @param int             $dish_id  Dish.
+	 * @param float|null|bool $override Own price, null, or false = not in the menu.
+	 */
+	public static function set_menu_item( $menu_id, $dish_id, $override ) {
+		global $wpdb;
+		$table = self::t( 'menu_items' );
+		if ( false === $override ) {
+			$wpdb->delete( $table, array( 'menu_id' => $menu_id, 'dish_id' => $dish_id ) );
+			return;
+		}
+		$wpdb->query( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			null === $override
+				? $wpdb->prepare( "INSERT INTO $table (menu_id, dish_id, price_override) VALUES (%d, %d, NULL) ON DUPLICATE KEY UPDATE price_override = NULL", $menu_id, $dish_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				: $wpdb->prepare( "INSERT INTO $table (menu_id, dish_id, price_override) VALUES (%d, %d, %f) ON DUPLICATE KEY UPDATE price_override = %f", $menu_id, $dish_id, (float) $override, (float) $override ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+	}
+
+	/**
+	 * Map menu_id => [ dish_id => own price or null ] for all menus.
+	 */
+	public static function all_menu_items() {
+		global $wpdb;
+		$out = array();
+		foreach ( (array) $wpdb->get_results( 'SELECT menu_id, dish_id, price_override FROM ' . self::t( 'menu_items' ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$out[ (int) $r['menu_id'] ][ (int) $r['dish_id'] ] = null === $r['price_override'] ? null : (float) $r['price_override'];
+		}
+		return $out;
+	}
+
 	/* ---------------------------------------------------------------------
 	 * Price groups
 	 * ------------------------------------------------------------------- */
@@ -590,7 +624,7 @@ class CMM_DB {
 			'description' => sanitize_textarea_field( isset( $data['description'] ) ? $data['description'] : '' ),
 		);
 		if ( '' === $row['name'] ) {
-			$row['name'] = __( 'Price group', 'catering-menu-manager' );
+			$row['name'] = __( 'Price group', 'wp-catalog-commerce' );
 		}
 		if ( $id ) {
 			$wpdb->update( self::t( 'price_groups' ), $row, array( 'id' => $id ) );
@@ -621,23 +655,9 @@ class CMM_DB {
 	public static function default_menu_settings() {
 		return array(
 			'min_order_amount'  => 0,
-			'lead_hours'        => 0,
-			'blocked_weekdays'  => array(),
-			'blocked_dates'     => array(),
-			'use_holidays'      => 1,
-			'delivery_enabled'  => 1,
-			'delivery_fee'      => 0,
-			'delivery_free_from' => 0,
-			'delivery_slots'    => array(),
-			'pickup_enabled'    => 1,
-			'pickup_slots'      => array(),
 			'children_enabled'  => 0,
 			'discounts'         => array(),
 			'upsell'            => 1,
-			'summary_field'     => 0,
-			'layout'            => '',
-			'show_images'       => -1,
-			'show_prices'       => 1,
 		);
 	}
 
@@ -686,7 +706,8 @@ class CMM_DB {
 			'wpforms_id'        => (int) $row['wpforms_id'],
 			'active_from'       => $row['active_from'] ? (string) $row['active_from'] : '',
 			'active_to'         => $row['active_to'] ? (string) $row['active_to'] : '',
-			'settings'          => wp_parse_args( is_array( $settings ) ? $settings : array(), self::default_menu_settings() ),
+			// Only known keys: settings of removed features stay out of the way.
+			'settings'          => array_intersect_key( wp_parse_args( is_array( $settings ) ? $settings : array(), self::default_menu_settings() ), self::default_menu_settings() ),
 			'updated_at'        => (string) $row['updated_at'],
 		);
 	}
@@ -697,27 +718,12 @@ class CMM_DB {
 	 * @param array $s Raw.
 	 */
 	public static function sanitize_menu_settings( $s ) {
-		$d   = self::default_menu_settings();
 		$s   = is_array( $s ) ? $s : array();
 		$out = array();
 
 		$out['min_order_amount']   = max( 0, (float) cmm_parse_decimal( isset( $s['min_order_amount'] ) ? $s['min_order_amount'] : 0 ) );
-		$out['lead_hours']         = max( 0, absint( isset( $s['lead_hours'] ) ? $s['lead_hours'] : 0 ) );
-		$out['blocked_weekdays']   = array_values( array_intersect( array_map( 'intval', (array) ( isset( $s['blocked_weekdays'] ) ? $s['blocked_weekdays'] : array() ) ), range( 1, 7 ) ) );
-		$out['blocked_dates']      = cmm_parse_date_list( is_array( isset( $s['blocked_dates'] ) ? $s['blocked_dates'] : '' ) ? implode( "\n", $s['blocked_dates'] ) : ( isset( $s['blocked_dates'] ) ? $s['blocked_dates'] : '' ) );
-		$out['use_holidays']       = empty( $s['use_holidays'] ) ? 0 : 1;
-		$out['delivery_enabled']   = empty( $s['delivery_enabled'] ) ? 0 : 1;
-		$out['delivery_fee']       = max( 0, (float) cmm_parse_decimal( isset( $s['delivery_fee'] ) ? $s['delivery_fee'] : 0 ) );
-		$out['delivery_free_from'] = max( 0, (float) cmm_parse_decimal( isset( $s['delivery_free_from'] ) ? $s['delivery_free_from'] : 0 ) );
-		$out['delivery_slots']     = cmm_parse_time_list( isset( $s['delivery_slots'] ) ? $s['delivery_slots'] : '' );
-		$out['pickup_enabled']     = empty( $s['pickup_enabled'] ) ? 0 : 1;
-		$out['pickup_slots']       = cmm_parse_time_list( isset( $s['pickup_slots'] ) ? $s['pickup_slots'] : '' );
 		$out['children_enabled']   = empty( $s['children_enabled'] ) ? 0 : 1;
 		$out['upsell']             = empty( $s['upsell'] ) ? 0 : 1;
-		$out['summary_field']      = absint( isset( $s['summary_field'] ) ? $s['summary_field'] : 0 );
-		$out['layout']             = in_array( isset( $s['layout'] ) ? $s['layout'] : '', array( 'list', 'grid', 'compact' ), true ) ? $s['layout'] : '';
-		$out['show_images']        = isset( $s['show_images'] ) ? max( -1, min( 1, (int) $s['show_images'] ) ) : $d['show_images'];
-		$out['show_prices']        = empty( $s['show_prices'] ) ? 0 : 1;
 
 		$discounts = array();
 		$raw       = isset( $s['discounts'] ) ? $s['discounts'] : array();
@@ -768,7 +774,7 @@ class CMM_DB {
 			'updated_at'        => self::now(),
 		);
 		if ( '' === $row['name'] ) {
-			$row['name'] = __( 'New menu', 'catering-menu-manager' );
+			$row['name'] = __( 'New menu', 'wp-catalog-commerce' );
 		}
 		$row['slug'] = self::unique_menu_slug( sanitize_title( $row['name'] ), $id );
 
@@ -824,7 +830,7 @@ class CMM_DB {
 		}
 		$data           = $m;
 		/* translators: %s: menu name */
-		$data['name']   = sprintf( __( '%s (copy)', 'catering-menu-manager' ), $m['name'] );
+		$data['name']   = sprintf( __( '%s (copy)', 'wp-catalog-commerce' ), $m['name'] );
 		$data['status'] = 'draft';
 		$new            = self::save_menu( $data );
 		self::set_menu_items( $new, self::menu_items( $id ) );
@@ -919,7 +925,7 @@ class CMM_DB {
 		$rows = (array) $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		foreach ( $rows as &$r ) {
 			$u              = $r['user_id'] ? get_userdata( (int) $r['user_id'] ) : null;
-			$r['user_name'] = $u ? $u->display_name : __( 'System', 'catering-menu-manager' );
+			$r['user_name'] = $u ? $u->display_name : __( 'System', 'wp-catalog-commerce' );
 		}
 		return $rows;
 	}
@@ -931,10 +937,10 @@ class CMM_DB {
 	 */
 	public static function source_label( $source ) {
 		$labels = array(
-			'manual'   => __( 'Manual change', 'catering-menu-manager' ),
-			'bulk'     => __( 'Bulk change', 'catering-menu-manager' ),
-			'schedule' => __( 'Scheduled change', 'catering-menu-manager' ),
-			'import'   => __( 'Import', 'catering-menu-manager' ),
+			'manual'   => __( 'Manual change', 'wp-catalog-commerce' ),
+			'bulk'     => __( 'Bulk change', 'wp-catalog-commerce' ),
+			'schedule' => __( 'Scheduled change', 'wp-catalog-commerce' ),
+			'import'   => __( 'Import', 'wp-catalog-commerce' ),
 		);
 		return isset( $labels[ $source ] ) ? $labels[ $source ] : $source;
 	}

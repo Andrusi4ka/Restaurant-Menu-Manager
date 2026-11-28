@@ -1,0 +1,359 @@
+<?php
+/**
+ * Full backup: one ZIP file with everything of the plugin and its photos.
+ *
+ * Settings → Import and export → "Full backup (with photos)".
+ *
+ * The ZIP holds backup.json (settings and the rows of the plugin's tables)
+ * and images/ (the original files of the category and dish photos).
+ * Restoring replaces all categories, dishes, menus, price groups, the price
+ * history, scheduled price changes and the settings with those in the file.
+ * The ids are kept, so the shortcodes [catalog_commerce id="…"] on the pages
+ * keep working. Photos that are already in the media library (same id, same
+ * file) are reused; the others are added to the media library.
+ *
+ * Not in the backup: checkout drafts (they live a few days) – orders that
+ * were sent are in WPForms → Entries.
+ *
+ * @package CateringMenuManager
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class CMM_Backup {
+
+	/**
+	 * Format name and version written into backup.json.
+	 */
+	const FORMAT  = 'wp-catalog-commerce-backup';
+
+	/**
+	 * Format name of backups made before the plugin was renamed (still restored).
+	 */
+	const OLD_FORMAT = 'catering-menu-manager-backup';
+	const VERSION = 1;
+
+	/**
+	 * Tables in the backup, in the order they are restored.
+	 *
+	 * @var string[]
+	 */
+	const TABLES = array( 'price_groups', 'categories', 'dishes', 'menus', 'menu_items', 'price_history', 'price_schedule' );
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'admin_post_cmm_backup_export', array( __CLASS__, 'export' ) );
+		add_action( 'admin_post_cmm_backup_import', array( __CLASS__, 'import' ) );
+	}
+
+	/**
+	 * Can this server make and read ZIP files?
+	 */
+	public static function available() {
+		return class_exists( 'ZipArchive' );
+	}
+
+	/**
+	 * Settings page section, where the result of a restore is shown.
+	 */
+	protected static function back_url() {
+		return admin_url( 'admin.php?page=cmm-settings' ) . '#cmm-tab-import';
+	}
+
+	/**
+	 * Remember the result of a restore for the settings page.
+	 *
+	 * @param array $result Result (or [ 'error' => message ]).
+	 */
+	protected static function finish( $result ) {
+		set_transient( 'cmm_backup_result_' . get_current_user_id(), $result, 300 );
+		wp_safe_redirect( self::back_url() );
+		exit;
+	}
+
+	/**
+	 * Result of the last restore (once).
+	 *
+	 * @return array|null
+	 */
+	public static function take_result() {
+		$key    = 'cmm_backup_result_' . get_current_user_id();
+		$result = get_transient( $key );
+		delete_transient( $key );
+		return is_array( $result ) ? $result : null;
+	}
+
+	/* Export ----------------------------------------------------------- */
+
+	/**
+	 * Download the backup ZIP.
+	 */
+	public static function export() {
+		if ( ! cmm_can_manage_settings() ) {
+			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
+		}
+		check_admin_referer( 'cmm_backup_export' );
+		if ( ! self::available() ) {
+			wp_die( esc_html__( 'This server cannot make ZIP files (the PHP extension “zip” is missing).', 'wp-catalog-commerce' ) );
+		}
+		$tmp = wp_tempnam( 'cmm-backup.zip' );
+		if ( ! self::build( $tmp ) ) {
+			wp_delete_file( $tmp );
+			wp_die( esc_html__( 'The backup file could not be made.', 'wp-catalog-commerce' ) );
+		}
+		nocache_headers();
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Disposition: attachment; filename="menu-backup-' . gmdate( 'Y-m-d' ) . '.zip"' );
+		header( 'Content-Length: ' . filesize( $tmp ) );
+		readfile( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
+		wp_delete_file( $tmp );
+		exit;
+	}
+
+	/**
+	 * Write the backup ZIP to a path.
+	 *
+	 * @param string $tmp Path.
+	 * @return bool
+	 */
+	public static function build( $tmp ) {
+		global $wpdb;
+
+		$data = array(
+			'format'   => self::FORMAT,
+			'version'  => self::VERSION,
+			'plugin'   => CMM_VERSION,
+			'created'  => gmdate( 'c' ),
+			'site'     => home_url( '/' ),
+			'settings' => get_option( 'cmm_settings', array() ),
+			'tables'   => array(),
+			'images'   => array(),
+		);
+		foreach ( self::TABLES as $t ) {
+			$data['tables'][ $t ] = $wpdb->get_results( 'SELECT * FROM ' . CMM_DB::t( $t ) . ' ORDER BY id', ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
+			return false;
+		}
+
+		// Photos of categories and dishes: the original files.
+		$ids = array();
+		foreach ( array( 'categories', 'dishes' ) as $t ) {
+			foreach ( $data['tables'][ $t ] as $row ) {
+				if ( ! empty( $row['image_id'] ) ) {
+					$ids[ (int) $row['image_id'] ] = true;
+				}
+			}
+		}
+		foreach ( array_keys( $ids ) as $id ) {
+			$file = get_attached_file( $id );
+			if ( ! $file || ! is_readable( $file ) || ! wp_attachment_is_image( $id ) ) {
+				continue;
+			}
+			$name = 'images/' . $id . '-' . sanitize_file_name( wp_basename( $file ) );
+			$zip->addFile( $file, $name );
+			$data['images'][ $id ] = array(
+				'file'  => $name,
+				'md5'   => md5_file( $file ),
+				'title' => get_the_title( $id ),
+				'alt'   => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+			);
+		}
+
+		$zip->addFromString( 'backup.json', wp_json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+		return $zip->close();
+	}
+
+	/* Restore ---------------------------------------------------------- */
+
+	/**
+	 * Restore from an uploaded backup ZIP.
+	 */
+	public static function import() {
+		if ( ! cmm_can_manage_settings() ) {
+			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
+		}
+		check_admin_referer( 'cmm_backup_import' );
+		if ( ! self::available() ) {
+			self::finish( array( 'error' => __( 'This server cannot read ZIP files (the PHP extension “zip” is missing).', 'wp-catalog-commerce' ) ) );
+		}
+		if ( empty( $_POST['cmm_confirm'] ) ) {
+			self::finish( array( 'error' => __( 'Tick the box to confirm that the current data will be replaced.', 'wp-catalog-commerce' ) ) );
+		}
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$upload = isset( $_FILES['cmm_backup']['tmp_name'] ) ? $_FILES['cmm_backup']['tmp_name'] : '';
+		if ( ! $upload || ! is_uploaded_file( $upload ) ) {
+			self::finish( array( 'error' => __( 'Choose the backup file (ZIP) first. If you did, the file may be larger than the server allows.', 'wp-catalog-commerce' ) ) );
+		}
+		self::finish( self::restore_file( $upload ) );
+	}
+
+	/**
+	 * Restore from a ZIP path.
+	 *
+	 * @param string $path ZIP file.
+	 * @return array Counts, or [ 'error' => message ].
+	 */
+	public static function restore_file( $path ) {
+		global $wpdb;
+		$not_backup = array( 'error' => __( 'This is not a backup file of the menu. Choose a ZIP file made with “Download backup”.', 'wp-catalog-commerce' ) );
+
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $path ) ) {
+			return $not_backup;
+		}
+		$data = json_decode( (string) $zip->getFromName( 'backup.json' ), true );
+		if ( ! is_array( $data ) || ! in_array( isset( $data['format'] ) ? $data['format'] : '', array( self::FORMAT, self::OLD_FORMAT ), true ) || empty( $data['tables'] ) || ! is_array( $data['tables'] ) ) {
+			$zip->close();
+			return $not_backup;
+		}
+		if ( (int) $data['version'] > self::VERSION ) {
+			$zip->close();
+			return array( 'error' => __( 'The backup was made with a newer version of the plugin. Update the plugin first.', 'wp-catalog-commerce' ) );
+		}
+
+		// 1. Photos first (nothing in the database is changed yet).
+		$map    = self::restore_images( $zip, isset( $data['images'] ) && is_array( $data['images'] ) ? $data['images'] : array() );
+		$photos = $map['counts'];
+		$map    = $map['map'];
+		$zip->close();
+
+		// 2. Tables: everything replaced in one go.
+		$counts = array();
+		$wpdb->query( 'START TRANSACTION' );
+		foreach ( self::TABLES as $t ) {
+			$table = CMM_DB::t( $t );
+			$cols  = array_flip( $wpdb->get_col( 'SHOW COLUMNS FROM ' . $table ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$wpdb->query( 'DELETE FROM ' . $table ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$counts[ $t ] = 0;
+			foreach ( isset( $data['tables'][ $t ] ) && is_array( $data['tables'][ $t ] ) ? $data['tables'][ $t ] : array() as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$row = self::clean_row( $t, array_intersect_key( $row, $cols ), $map );
+				if ( false === $wpdb->insert( $table, $row ) ) {
+					$wpdb->query( 'ROLLBACK' );
+					return array( 'error' => __( 'The backup could not be restored. Nothing was changed.', 'wp-catalog-commerce' ) );
+				}
+				++$counts[ $t ];
+			}
+		}
+		$wpdb->query( 'COMMIT' );
+
+		// 3. Settings (only the known ones).
+		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
+			$settings = array();
+			foreach ( array_intersect_key( $data['settings'], cmm_default_settings() ) as $k => $v ) {
+				$settings[ $k ] = is_scalar( $v ) ? ( is_string( $v ) ? sanitize_text_field( $v ) : $v ) : cmm_default_settings()[ $k ];
+			}
+			update_option( 'cmm_settings', $settings );
+		}
+
+		return array(
+			'categories' => $counts['categories'],
+			'dishes'     => $counts['dishes'],
+			'menus'      => $counts['menus'],
+			'photos'     => $photos['total'],
+			'new_photos' => $photos['added'],
+			'failed'     => $photos['failed'],
+		);
+	}
+
+	/**
+	 * Put the photos of the backup into the media library.
+	 *
+	 * @param ZipArchive $zip    Open backup.
+	 * @param array      $images old id => [ file, md5, title, alt ].
+	 * @return array [ 'map' => old id => new id, 'counts' => [ total, added, failed ] ].
+	 */
+	protected static function restore_images( $zip, $images ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		$map    = array();
+		$counts = array(
+			'total'  => 0,
+			'added'  => 0,
+			'failed' => 0,
+		);
+		foreach ( $images as $old_id => $img ) {
+			$old_id = absint( $old_id );
+			if ( ! $old_id || ! is_array( $img ) || empty( $img['file'] ) ) {
+				continue;
+			}
+			++$counts['total'];
+			$content = $zip->getFromName( (string) $img['file'] );
+			if ( false === $content ) {
+				++$counts['failed'];
+				continue;
+			}
+			// The same photo is already here (restoring on the same site): keep it.
+			$existing = get_attached_file( $old_id );
+			if ( $existing && is_readable( $existing ) && wp_attachment_is_image( $old_id ) && md5_file( $existing ) === md5( $content ) ) {
+				$map[ $old_id ] = $old_id;
+				continue;
+			}
+			// Otherwise a new media item. The normal upload checks run (CMM_Images: real images only).
+			$name = preg_replace( '/^\d+-/', '', wp_basename( (string) $img['file'] ) );
+			$tmp  = wp_tempnam( $name );
+			file_put_contents( $tmp, $content ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			$new = media_handle_sideload(
+				array(
+					'name'     => sanitize_file_name( $name ),
+					'tmp_name' => $tmp,
+				),
+				0,
+				isset( $img['title'] ) && '' !== $img['title'] ? sanitize_text_field( $img['title'] ) : null
+			);
+			if ( is_wp_error( $new ) ) {
+				wp_delete_file( $tmp );
+				++$counts['failed'];
+				continue;
+			}
+			if ( ! empty( $img['alt'] ) ) {
+				update_post_meta( $new, '_wp_attachment_image_alt', sanitize_text_field( $img['alt'] ) );
+			}
+			$map[ $old_id ] = (int) $new;
+			++$counts['added'];
+		}
+		return array(
+			'map'    => $map,
+			'counts' => $counts,
+		);
+	}
+
+	/**
+	 * Clean a row from the file before it is written (the file could have
+	 * been changed by hand): texts like in the editors, photo ids mapped.
+	 *
+	 * @param string $table Table key.
+	 * @param array  $row   Row.
+	 * @param array  $map   old photo id => new photo id.
+	 */
+	protected static function clean_row( $table, $row, $map ) {
+		// isset(): NULL stays NULL.
+		if ( isset( $row['name'] ) ) {
+			$row['name'] = sanitize_text_field( $row['name'] );
+		}
+		if ( isset( $row['slug'] ) ) {
+			// Like the plugin makes slugs: keeps the %-encoded letters of Cyrillic names.
+			$row['slug'] = sanitize_title( $row['slug'] );
+		}
+		if ( isset( $row['description'] ) ) {
+			$row['description'] = 'menus' === $table ? wp_kses_post( $row['description'] ) : cmm_kses_rich( $row['description'] );
+		}
+		if ( isset( $row['ingredients'] ) ) {
+			$row['ingredients'] = sanitize_textarea_field( $row['ingredients'] );
+		}
+		if ( array_key_exists( 'image_id', $row ) ) {
+			$old             = absint( $row['image_id'] );
+			$row['image_id'] = isset( $map[ $old ] ) ? $map[ $old ] : 0;
+		}
+		return $row;
+	}
+}

@@ -1,4 +1,4 @@
-/* Catering Menu Manager – front end, design "Classic". Colours/typography come from CSS variables (Settings → Colours and fonts). */
+/* WP Catalog Commerce – front end, design "Classic". Colours/typography come from CSS variables (Settings → Colours and fonts). */
 
 .cmm {
 	--cmm-accent: #b5651d;
@@ -142,8 +142,6 @@
 .cmm-stepper--small .cmm-input { width: 54px; min-height: 38px; }
 .cmm-hint { font-size: .85em; color: var(--cmm-muted); margin: 4px 0 10px; }
 .cmm-note { font-size: .82em; color: var(--cmm-muted); margin: 10px 0 0; }
-.cmm-radio { display: inline-flex; align-items: center; gap: 6px; margin-right: 18px; min-height: 40px; cursor: pointer; }
-.cmm-radio input { width: 20px; height: 20px; accent-color: var(--cmm-accent); }
 .cmm-check { display: flex; align-items: flex-start; gap: 8px; font-size: .9em; padding: 4px 0; cursor: pointer; }
 .cmm-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--cmm-accent); flex: none; }
 .cmm-muted { color: var(--cmm-muted); }
@@ -176,13 +174,6 @@
 
 .cmm-mobilebar { display: none; }
 
-/* Checkout */
-.cmm-checkout { max-width: 760px; margin: 0 auto; }
-.cmm-checkout__title { font-size: 1.5em; margin: .4em 0 .2em; }
-.cmm-checkout__summary { background: var(--cmm-card); border-radius: var(--cmm-radius); padding: 14px; margin: 14px 0 22px; overflow-x: auto; }
-.cmm--checkout .cmm-tools, .cmm--checkout .cmm-body, .cmm--checkout .cmm-mobilebar { display: none !important; }
-.cmm-checkout .cmm-order-summary textarea { min-height: 160px; }
-
 .cmm-noresults, .cmm-empty { padding: 20px; background: var(--cmm-card); border-radius: var(--cmm-radius); text-align: center; color: var(--cmm-muted); }
 .cmm-legend { font-size: .88em; color: var(--cmm-muted); margin-top: 10px; }
 .cmm-season-notice { padding: 14px 18px; background: #f7f2e9; border-radius: 10px; }
@@ -213,7 +204,7 @@
 }
 
 @media print {
-	.cmm-tools, .cmm-cart, .cmm-mobilebar, .cmm-dish__actions, .cmm-checkout { display: none !important; }
+	.cmm-tools, .cmm-cart, .cmm-mobilebar, .cmm-dish__actions { display: none !important; }
 	.cmm--ordering .cmm-body { display: block; }
 	.cmm-dish { break-inside: avoid; background: none; padding: 6px 0; }
 }

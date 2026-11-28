@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Catering Menu Manager
+ * Plugin Name:       WP Catalog Commerce
  * Plugin URI:        https://github.com/Andrusi4ka/Catering-Menu-Manager
  * Description:       Catering and café menus: dishes, categories, prices, allergens, seasonal menus, order rules and ordering through WPForms. No WooCommerce needed.
  * Version:           1.1.0
@@ -10,7 +10,7 @@
  * Author URI:        https://relevant.no
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       catering-menu-manager
+ * Text Domain:       wp-catalog-commerce
  * Domain Path:       /languages
  * Update URI:        https://github.com/Andrusi4ka/Catering-Menu-Manager
  *
@@ -41,6 +41,7 @@ require_once CMM_DIR . 'includes/class-cmm-rest.php';
 require_once CMM_DIR . 'includes/class-cmm-frontend.php';
 require_once CMM_DIR . 'includes/class-cmm-wpforms.php';
 require_once CMM_DIR . 'includes/class-cmm-import-export.php';
+require_once CMM_DIR . 'includes/class-cmm-backup.php';
 require_once CMM_DIR . 'includes/class-cmm-admin.php';
 
 // Cron interval must exist before activation schedules the event.
@@ -49,7 +50,7 @@ add_filter(
 	static function ( $schedules ) {
 		$schedules['cmm_five_minutes'] = array(
 			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => 'Catering Menu Manager – every 5 minutes',
+			'display'  => 'WP Catalog Commerce – every 5 minutes',
 		);
 		return $schedules;
 	}
@@ -76,7 +77,7 @@ function cmm_is_working_copy() {
 
 /**
  * Updates from GitHub: a new release (tag "vX.Y.Z" with the
- * catering-menu-manager.zip built by .github/workflows/release.yml) shows up
+ * wp-catalog-commerce.zip built by .github/workflows/release.yml) shows up
  * under Plugins like any other update. Not for a git working copy.
  */
 function cmm_updates() {
@@ -86,9 +87,9 @@ function cmm_updates() {
 		return;
 	}
 	require_once $library;
-	$checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( CMM_REPOSITORY, CMM_FILE, 'catering-menu-manager' );
+	$checker = YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker( CMM_REPOSITORY, CMM_FILE, 'wp-catalog-commerce' );
 	// The release's zip holds just the plugin (not the repository's dev files).
-	$checker->getVcsApi()->enableReleaseAssets( '/catering-menu-manager\.zip($|[?&#])/i' );
+	$checker->getVcsApi()->enableReleaseAssets( '/wp-catalog-commerce\.zip($|[?&#])/i' );
 }
 add_action( 'plugins_loaded', 'cmm_updates' );
 
@@ -106,6 +107,7 @@ add_action(
 		CMM_Frontend::init();
 		CMM_WPForms::init();
 		CMM_Import_Export::init();
+		CMM_Backup::init();
 
 		if ( is_admin() ) {
 			CMM_Admin::init();

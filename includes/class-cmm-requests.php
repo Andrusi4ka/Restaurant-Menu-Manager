@@ -1,7 +1,7 @@
 <?php
 /**
- * Checkout drafts: the order between "Gå videre til bestilling" and the
- * WPForms submission. Only used so the server can re-check the order when
+ * Checkout drafts: the order between "Continue to order" and the WPForms
+ * submission. The token travels in the address of the order form page. Only used so the server can re-check the order when
  * the form is sent (prices and rules can't be faked in the browser) and so
  * the same order can't be sent twice. The order itself reaches the shop by
  * the WPForms e-mail and is kept in WPForms → Entries.
@@ -37,9 +37,6 @@ class CMM_Requests {
 				'status'     => 'draft',
 				'cart'       => wp_json_encode( $quote['cart'] ),
 				'quote'      => wp_json_encode( $quote ),
-				'event_date' => $quote['date'] ? $quote['date'] : null,
-				'event_time' => $quote['time'],
-				'fulfilment' => $quote['fulfilment'],
 				'total'      => $quote['total'],
 				'created_at' => CMM_DB::now(),
 				'updated_at' => CMM_DB::now(),

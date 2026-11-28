@@ -23,54 +23,89 @@ class CMM_Import_Export {
 	public static function columns() {
 		return array(
 			'id'             => 'ID',
-			'category'       => __( 'Category', 'catering-menu-manager' ),
-			'subcategory'    => __( 'Subcategory', 'catering-menu-manager' ),
-			'name'           => __( 'Name', 'catering-menu-manager' ),
-			'description'    => __( 'Description', 'catering-menu-manager' ),
-			'ingredients'    => __( 'Ingredients', 'catering-menu-manager' ),
-			'price'          => __( 'Price', 'catering-menu-manager' ),
-			'price_child'    => __( 'Child price', 'catering-menu-manager' ),
-			'price_unit'     => __( 'Price unit', 'catering-menu-manager' ),
-			'price_from'     => __( 'From price', 'catering-menu-manager' ),
-			'min_qty'        => __( 'Minimum', 'catering-menu-manager' ),
-			'allergens'      => __( 'Allergens', 'catering-menu-manager' ),
-			'tags'           => __( 'Labels', 'catering-menu-manager' ),
-			'is_hidden'      => __( 'Hidden', 'catering-menu-manager' ),
-			'available_from' => __( 'Season from', 'catering-menu-manager' ),
-			'available_to'   => __( 'Season to', 'catering-menu-manager' ),
-			'menus'          => __( 'Menus', 'catering-menu-manager' ),
+			'category'       => __( 'Category', 'wp-catalog-commerce' ),
+			'subcategory'    => __( 'Subcategory', 'wp-catalog-commerce' ),
+			'name'           => __( 'Name', 'wp-catalog-commerce' ),
+			'description'    => __( 'Description', 'wp-catalog-commerce' ),
+			'ingredients'    => __( 'Ingredients', 'wp-catalog-commerce' ),
+			'price'          => __( 'Price', 'wp-catalog-commerce' ),
+			'price_child'    => __( 'Child price', 'wp-catalog-commerce' ),
+			'price_unit'     => __( 'Price unit', 'wp-catalog-commerce' ),
+			'price_from'     => __( 'From price', 'wp-catalog-commerce' ),
+			'min_qty'        => __( 'Minimum', 'wp-catalog-commerce' ),
+			'allergens'      => __( 'Allergens', 'wp-catalog-commerce' ),
+			'tags'           => __( 'Labels', 'wp-catalog-commerce' ),
+			'is_hidden'      => __( 'Hidden', 'wp-catalog-commerce' ),
+			'available_from' => __( 'Season from', 'wp-catalog-commerce' ),
+			'available_to'   => __( 'Season to', 'wp-catalog-commerce' ),
+			'menus'          => __( 'Menus', 'wp-catalog-commerce' ),
 		);
 	}
 
 	/**
 	 * Download all dishes as CSV.
+	 *
+	 * One row per dish; then one column per menu (“Menu: Breakfast” …):
+	 * empty = not in that menu, “yes” = in it at the dish's price, a number =
+	 * in it with an own price in that menu.
 	 */
 	public static function export() {
-		if ( ! cmm_can_manage_settings() ) {
-			wp_die( esc_html__( 'You do not have access.', 'catering-menu-manager' ) );
+		if ( ! cmm_can_manage() ) {
+			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
 		}
 		check_admin_referer( 'cmm_export' );
+		// One menu (the “Excel” button on a menu card), or all menus.
+		$menu = isset( $_GET['menu'] ) ? CMM_DB::menu( absint( $_GET['menu'] ) ) : null;
+		$name = ( $menu ? $menu['name'] : 'menu' ) . '-' . gmdate( 'Y-m-d' ) . '.csv';
 
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		// filename*: the menu name with its own letters (e.g. Cyrillic); filename: for old browsers.
+		header( 'Content-Disposition: attachment; filename="menu-' . ( $menu ? $menu['id'] . '-' : '' ) . gmdate( 'Y-m-d' ) . '.csv"; filename*=UTF-8\'\'' . rawurlencode( str_replace( array( '/', '\\', '"' ), '-', $name ) ) );
+		$out = fopen( 'php://output', 'w' );
+		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM for Excel.
+		foreach ( self::rows( $menu ? $menu['id'] : 0 ) as $row ) {
+			fputcsv( $out, $row, ';' );
+		}
+		fclose( $out );
+		exit;
+	}
+
+	/**
+	 * The rows of the Excel file: the headings, then one row per dish.
+	 *
+	 * @param int $menu_id One menu: only its dishes and only its column; 0 = all.
+	 * @return array[]
+	 */
+	public static function rows( $menu_id = 0 ) {
 		$cats  = array();
 		foreach ( CMM_DB::categories() as $c ) {
 			$cats[ $c['id'] ] = $c;
 		}
-		$menus = array();
-		foreach ( CMM_DB::menus() as $m ) {
-			$menus[ $m['id'] ] = $m['name'];
+		$menus     = CMM_DB::menus();
+		$items     = CMM_DB::all_menu_items();
+		if ( $menu_id ) {
+			$menus = array_values( array_filter( $menus, static function ( $m ) use ( $menu_id ) { return (int) $m['id'] === (int) $menu_id; } ) );
 		}
-		$dish_menus = CMM_DB::all_dish_menus();
-		$allergens  = cmm_allergens();
-		$tags       = array_merge( cmm_diets(), cmm_badges() );
+		$allergens = cmm_allergens();
+		$tags      = array_merge( cmm_diets(), cmm_badges() );
+		$num       = static function ( $v ) {
+			return null === $v ? '' : str_replace( '.', ',', (string) ( 0.0 === fmod( (float) $v, 1.0 ) ? (int) $v : (float) $v ) );
+		};
 
-		nocache_headers();
-		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="menu-' . gmdate( 'Y-m-d' ) . '.csv"' );
-		$out = fopen( 'php://output', 'w' );
-		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM for Excel.
-		fputcsv( $out, array_values( self::columns() ), ';' );
+		// The old one-column “Menus” is replaced by one column per menu (still read by the import).
+		$header = self::columns();
+		unset( $header['menus'] );
+		$header = array_values( $header );
+		foreach ( $menus as $m ) {
+			$header[] = self::menu_column( $m['name'] );
+		}
 
+		$rows = array( $header );
 		foreach ( CMM_DB::dishes() as $d ) {
+			if ( $menu_id && ! array_key_exists( (int) $d['id'], isset( $items[ $menu_id ] ) ? $items[ $menu_id ] : array() ) ) {
+				continue;
+			}
 			$cat = isset( $cats[ $d['category_id'] ] ) ? $cats[ $d['category_id'] ] : null;
 			$top = $cat;
 			$sub = '';
@@ -78,52 +113,55 @@ class CMM_Import_Export {
 				$top = $cats[ $cat['parent_id'] ];
 				$sub = $cat['name'];
 			}
-			$menu_names = array();
-			foreach ( isset( $dish_menus[ $d['id'] ] ) ? $dish_menus[ $d['id'] ] : array() as $mid ) {
-				if ( isset( $menus[ $mid ] ) ) {
-					$menu_names[] = $menus[ $mid ];
-				}
-			}
-			fputcsv(
-				$out,
-				array(
-					$d['id'],
-					$top ? $top['name'] : '',
-					$sub,
-					$d['name'],
-					$d['description'],
-					$d['ingredients'],
-					null === $d['price'] ? '' : str_replace( '.', ',', (string) $d['price'] ),
-					null === $d['price_child'] ? '' : str_replace( '.', ',', (string) $d['price_child'] ),
-					$d['price_unit'],
-					$d['price_from'] ? self::yes_word() : self::no_word(),
-					null === $d['min_qty'] ? '' : str_replace( '.', ',', (string) $d['min_qty'] ),
-					implode( ', ', array_intersect_key( $allergens, array_flip( $d['allergens'] ) ) ),
-					implode( ', ', array_intersect_key( $tags, array_flip( array_merge( $d['diets'], $d['badges'] ) ) ) ),
-					$d['is_hidden'] ? self::yes_word() : self::no_word(),
-					$d['available_from'] ? CMM_Quote::format_date( $d['available_from'] ) : '',
-					$d['available_to'] ? CMM_Quote::format_date( $d['available_to'] ) : '',
-					implode( ' | ', $menu_names ),
-				),
-				';'
+			$row = array(
+				$d['id'],
+				$top ? $top['name'] : '',
+				$sub,
+				$d['name'],
+				$d['description'],
+				$d['ingredients'],
+				$num( $d['price'] ),
+				$num( $d['price_child'] ),
+				$d['price_unit'],
+				$d['price_from'] ? self::yes_word() : self::no_word(),
+				$num( $d['min_qty'] ),
+				implode( ', ', array_intersect_key( $allergens, array_flip( $d['allergens'] ) ) ),
+				implode( ', ', array_intersect_key( $tags, array_flip( array_merge( $d['diets'], $d['badges'] ) ) ) ),
+				$d['is_hidden'] ? self::yes_word() : self::no_word(),
+				$d['available_from'] ? CMM_Quote::format_date( $d['available_from'] ) : '',
+				$d['available_to'] ? CMM_Quote::format_date( $d['available_to'] ) : '',
 			);
+			foreach ( $menus as $m ) {
+				$in    = isset( $items[ $m['id'] ] ) && array_key_exists( (int) $d['id'], $items[ $m['id'] ] );
+				$row[] = $in ? ( null === $items[ $m['id'] ][ $d['id'] ] ? self::yes_word() : $num( $items[ $m['id'] ][ $d['id'] ] ) ) : '';
+			}
+			$rows[] = $row;
 		}
-		fclose( $out );
-		exit;
+		return $rows;
+	}
+
+	/**
+	 * Heading of a menu's column: “Menu: Breakfast”.
+	 *
+	 * @param string $name Menu name.
+	 */
+	public static function menu_column( $name ) {
+		/* translators: %s: menu name (column heading in the Excel file) */
+		return sprintf( __( 'Menu: %s', 'wp-catalog-commerce' ), $name );
 	}
 
 	/**
 	 * "yes" in a CSV cell (in the current language).
 	 */
 	public static function yes_word() {
-		return __( 'yes', 'catering-menu-manager' );
+		return __( 'yes', 'wp-catalog-commerce' );
 	}
 
 	/**
 	 * "no" in a CSV cell (in the current language).
 	 */
 	public static function no_word() {
-		return __( 'no', 'catering-menu-manager' );
+		return __( 'no', 'wp-catalog-commerce' );
 	}
 
 	/**
@@ -191,14 +229,14 @@ class CMM_Import_Export {
 	 * Import a CSV file.
 	 */
 	public static function import() {
-		if ( ! cmm_can_manage_settings() ) {
-			wp_die( esc_html__( 'You do not have access.', 'catering-menu-manager' ) );
+		if ( ! cmm_can_manage() ) {
+			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
 		}
 		check_admin_referer( 'cmm_import' );
-		$back = admin_url( 'admin.php?page=cmm-settings' ) . '#cmm-tab-import';
+		$back = admin_url( 'admin.php?page=cmm-menus' ) . '#cmm-excel';
 
 		if ( empty( $_FILES['cmm_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['cmm_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			set_transient( 'cmm_import_result_' . get_current_user_id(), array( 'error' => __( 'Choose a CSV file first.', 'catering-menu-manager' ) ), 300 );
+			set_transient( 'cmm_import_result_' . get_current_user_id(), array( 'error' => __( 'Choose a CSV file first.', 'wp-catalog-commerce' ) ), 300 );
 			wp_safe_redirect( $back );
 			exit;
 		}
@@ -218,7 +256,7 @@ class CMM_Import_Export {
 	public static function import_file( $path, $mode = 'update' ) {
 		$raw = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		if ( false === $raw || '' === $raw ) {
-			return array( 'error' => __( 'The file is empty.', 'catering-menu-manager' ) );
+			return array( 'error' => __( 'The file is empty.', 'wp-catalog-commerce' ) );
 		}
 		$raw = preg_replace( '/^\xEF\xBB\xBF/', '', $raw );
 		if ( ! preg_match( '//u', $raw ) ) {
@@ -239,7 +277,7 @@ class CMM_Import_Export {
 
 		$header = fgetcsv( $fh, 0, $delim );
 		if ( ! $header ) {
-			return array( 'error' => __( 'No column headings were found in the file.', 'catering-menu-manager' ) );
+			return array( 'error' => __( 'No column headings were found in the file.', 'wp-catalog-commerce' ) );
 		}
 		$map = array();
 		// The headings may be in any of the plugin's languages (a file exported
@@ -253,7 +291,7 @@ class CMM_Import_Export {
 			}
 		}
 		if ( ! isset( $map['name'] ) ) {
-			return array( 'error' => __( 'The file must have a column called “Name”.', 'catering-menu-manager' ) );
+			return array( 'error' => __( 'The file must have a column called “Name”.', 'wp-catalog-commerce' ) );
 		}
 
 		$cats = CMM_DB::categories();
@@ -274,6 +312,35 @@ class CMM_Import_Export {
 		$menus = array();
 		foreach ( CMM_DB::menus() as $m ) {
 			$menus[ cmm_search_key( $m['name'] ) ] = $m['id'];
+		}
+
+		// One column per menu: “Menu: Breakfast” (heading in any language of the
+		// plugin). A menu that does not exist yet is created.
+		$prefixes = array();
+		foreach ( CMM_I18n::in_each_language( static function () { return CMM_Import_Export::menu_column( '' ); } ) as $p ) {
+			$p = mb_strtolower( trim( $p ) );
+			if ( '' !== $p ) {
+				$prefixes[ $p ] = mb_strlen( $p );
+			}
+		}
+		$menu_cols = array(); // Column index => menu id.
+		foreach ( $header as $i => $h ) {
+			$h  = trim( preg_replace( '/^\xEF\xBB\xBF/', '', (string) $h ) );
+			$hl = mb_strtolower( $h );
+			foreach ( $prefixes as $p => $len ) {
+				if ( 0 !== mb_strpos( $hl, $p ) ) {
+					continue;
+				}
+				$name = trim( mb_substr( $h, $len ) );
+				if ( '' !== $name ) {
+					$k = cmm_search_key( $name );
+					if ( ! isset( $menus[ $k ] ) ) {
+						$menus[ $k ] = CMM_DB::save_menu( array( 'name' => $name ) );
+					}
+					$menu_cols[ $i ] = $menus[ $k ];
+				}
+				break;
+			}
 		}
 		$existing = CMM_DB::dishes_by_id();
 		$by_name  = array();
@@ -384,6 +451,22 @@ class CMM_Import_Export {
 					$ids[] = $menus[ $k ];
 				}
 				CMM_DB::set_dish_menus( $id, $ids );
+			}
+
+			// Menu columns: empty = not in the menu, “yes” = in it at the dish's
+			// price, a number = in it with an own price; anything else (“no”) = not in it.
+			foreach ( $menu_cols as $i => $menu_id ) {
+				$v = isset( $row[ $i ] ) ? trim( (string) $row[ $i ] ) : '';
+				if ( '' === $v ) {
+					CMM_DB::set_menu_item( $menu_id, $id, false );
+					continue;
+				}
+				$own = cmm_parse_decimal( $v );
+				if ( null !== $own ) {
+					CMM_DB::set_menu_item( $menu_id, $id, $own );
+				} else {
+					CMM_DB::set_menu_item( $menu_id, $id, self::yes( $v ) ? null : false );
+				}
 			}
 		}
 		fclose( $fh );

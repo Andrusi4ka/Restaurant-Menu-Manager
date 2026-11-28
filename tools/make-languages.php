@@ -5,13 +5,13 @@
  *   php tools/make-languages.php <path to a WordPress install>
  *
  * - finds every __(), _e(), esc_html__(), _n() … with our text domain;
- * - writes languages/catering-menu-manager.pot;
- * - updates each languages/catering-menu-manager-{locale}.po: keeps the
+ * - writes languages/wp-catalog-commerce.pot;
+ * - updates each languages/wp-catalog-commerce-{locale}.po: keeps the
  *   translations it has, adds new texts with an empty translation, drops
  *   texts that are gone, and lists what is still untranslated;
  * - compiles each .po to .mo (texts without a translation stay English).
  *
- * New language: copy the .pot to catering-menu-manager-{locale}.po, set the
+ * New language: copy the .pot to wp-catalog-commerce-{locale}.po, set the
  * "Language" and "Plural-Forms" headers, translate, run this script. It then
  * shows up under Settings → Language.
  *
@@ -31,7 +31,7 @@ if ( empty( $argv[1] ) || ! is_file( rtrim( $argv[1], '/\\' ) . '/wp-includes/po
 
 $wp     = rtrim( $argv[1], '/\\' );
 $plugin = dirname( __DIR__ );
-$domain = 'catering-menu-manager';
+$domain = 'wp-catalog-commerce';
 
 define( 'ABSPATH', $wp . '/' );
 if ( ! function_exists( 'array_last' ) ) {
@@ -185,7 +185,7 @@ function cmm_tool_entry( $e, $translations = array() ) {
 }
 
 $headers = array(
-	'Project-Id-Version'        => 'Catering Menu Manager',
+	'Project-Id-Version'        => 'WP Catalog Commerce',
 	'MIME-Version'              => '1.0',
 	'Content-Type'              => 'text/plain; charset=UTF-8',
 	'Content-Transfer-Encoding' => '8bit',

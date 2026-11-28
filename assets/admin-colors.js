@@ -1,5 +1,5 @@
 /**
- * Catering Menu Manager – colour fields, the same picker as WP Swiper:
+ * WP Catalog Commerce – colour fields, the same picker as WP Swiper:
  * a swatch that opens Pickr (colour, hue, the palette: the theme's colours,
  * black, white and greys; HEX / RGB / HSL; Cancel: back to the colour it had
  * when opened; Default; the eyedropper where the browser has one).

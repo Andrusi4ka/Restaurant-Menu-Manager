@@ -46,6 +46,10 @@ class CMM_REST {
 			array( "/dishes/$id/copy", 'POST', 'dish_copy' ),
 			array( "/dishes/$id/history", 'GET', 'dish_history' ),
 			array( "/dishes/$id/schedule", 'POST', 'dish_schedule' ),
+			array( '/menus', 'POST', 'menu_create' ),
+			array( "/menus/$id", 'GET', 'menu_get' ),
+			array( "/menus/$id", 'POST', 'menu_update' ),
+			array( "/menus/$id/delete", 'POST', 'menu_delete' ),
 		);
 		foreach ( $routes as $r ) {
 			register_rest_route(
@@ -128,7 +132,7 @@ class CMM_REST {
 	public static function category_update( WP_REST_Request $req ) {
 		$id = (int) $req['id'];
 		if ( ! CMM_DB::category( $id ) ) {
-			return new WP_Error( 'cmm_not_found', __( 'Category not found.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'cmm_not_found', __( 'Category not found.', 'wp-catalog-commerce' ), array( 'status' => 404 ) );
 		}
 		CMM_DB::save_category( self::params( $req ), $id );
 		return rest_ensure_response( array( 'category' => CMM_DB::category( $id ), 'categories' => CMM_DB::category_tree() ) );
@@ -159,7 +163,7 @@ class CMM_REST {
 	public static function dish_update( WP_REST_Request $req ) {
 		$id = (int) $req['id'];
 		if ( ! CMM_DB::dish( $id ) ) {
-			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'wp-catalog-commerce' ), array( 'status' => 404 ) );
 		}
 		$p = self::params( $req );
 		CMM_DB::update_dish( $id, $p );
@@ -201,7 +205,7 @@ class CMM_REST {
 	public static function dish_copy( WP_REST_Request $req ) {
 		$new = CMM_DB::copy_dish( (int) $req['id'] );
 		if ( ! $new ) {
-			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'wp-catalog-commerce' ), array( 'status' => 404 ) );
 		}
 		$menus = CMM_DB::all_dish_menus();
 		$all   = array();
@@ -223,7 +227,7 @@ class CMM_REST {
 		foreach ( CMM_DB::price_history( $id, 50 ) as $h ) {
 			$rows[] = array(
 				'date'   => mysql2date( 'd.m.Y H:i', $h['created_at'] ),
-				'field'  => 'price_child' === $h['field'] ? __( 'Child price', 'catering-menu-manager' ) : __( 'Price', 'catering-menu-manager' ),
+				'field'  => 'price_child' === $h['field'] ? __( 'Child price', 'wp-catalog-commerce' ) : __( 'Price', 'wp-catalog-commerce' ),
 				'old'    => null === $h['old_value'] ? '–' : cmm_money( $h['old_value'] ),
 				'new'    => null === $h['new_value'] ? '–' : cmm_money( $h['new_value'] ),
 				'user'   => $h['user_name'],
@@ -257,20 +261,103 @@ class CMM_REST {
 		$date  = cmm_parse_date( isset( $p['date'] ) ? $p['date'] : '' );
 		$time  = cmm_parse_time( isset( $p['time'] ) ? $p['time'] : '' );
 		if ( ! CMM_DB::dish( $id ) || null === $price || ! $date ) {
-			return new WP_Error( 'cmm_invalid', __( 'Enter the new price and date.', 'catering-menu-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cmm_invalid', __( 'Enter the new price and date.', 'wp-catalog-commerce' ), array( 'status' => 400 ) );
 		}
 		$time = $time ? $time : '00:00';
 		if ( strtotime( $date . ' ' . $time ) <= current_time( 'timestamp' ) ) {
-			return new WP_Error( 'cmm_invalid', __( 'The time must be in the future.', 'catering-menu-manager' ), array( 'status' => 400 ) );
+			return new WP_Error( 'cmm_invalid', __( 'The time must be in the future.', 'wp-catalog-commerce' ), array( 'status' => 400 ) );
 		}
 		CMM_Prices::schedule( array( 'type' => 'dishes', 'ids' => array( $id ) ), 'set', $price, 'none', false, $date . ' ' . $time, isset( $p['note'] ) ? $p['note'] : '' );
 		return self::dish_history( $req );
 	}
 
+	/* Menus (menu window on the menus page) ----------------------------- */
+
+	/**
+	 * A menu with its dishes (dish id => own price or null).
+	 *
+	 * @param WP_REST_Request $req Request.
+	 */
+	public static function menu_get( WP_REST_Request $req ) {
+		$menu = CMM_DB::menu( absint( $req['id'] ) );
+		if ( ! $menu ) {
+			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'wp-catalog-commerce' ), array( 'status' => 404 ) );
+		}
+		$menu['items'] = (object) CMM_DB::menu_items( $menu['id'] );
+		return rest_ensure_response( $menu );
+	}
+
+	public static function menu_create( WP_REST_Request $req ) {
+		return self::menu_save( self::params( $req ), 0 );
+	}
+
+	public static function menu_update( WP_REST_Request $req ) {
+		$id = absint( $req['id'] );
+		if ( ! CMM_DB::menu( $id ) ) {
+			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'wp-catalog-commerce' ), array( 'status' => 404 ) );
+		}
+		return self::menu_save( self::params( $req ), $id );
+	}
+
+	/**
+	 * Delete a menu (its dishes stay).
+	 *
+	 * @param WP_REST_Request $req Request.
+	 */
+	public static function menu_delete( WP_REST_Request $req ) {
+		$id = absint( $req['id'] );
+		if ( ! CMM_DB::menu( $id ) ) {
+			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'wp-catalog-commerce' ), array( 'status' => 404 ) );
+		}
+		CMM_DB::delete_menu( $id );
+		return rest_ensure_response( array( 'deleted' => $id ) );
+	}
+
+	/**
+	 * Save a menu from the menu window.
+	 *
+	 * What is not in the window keeps its saved (or default) value: the
+	 * settings (minimum order amount, discounts, child prices, "Goes well
+	 * with") and whether the menu takes orders (Settings → Ordering).
+	 *
+	 * @param array $p  Params.
+	 * @param int   $id Menu id (0 = new).
+	 */
+	protected static function menu_save( $p, $id ) {
+		$old      = $id ? CMM_DB::menu( $id ) : null;
+		$settings = $old ? $old['settings'] : CMM_DB::default_menu_settings();
+		$data = array(
+			'name'              => isset( $p['name'] ) ? $p['name'] : '',
+			'description'       => isset( $p['description'] ) ? $p['description'] : '',
+			'status'            => ! empty( $p['published'] ) ? 'published' : 'draft',
+			'menu_type'         => isset( $p['menu_type'] ) ? $p['menu_type'] : 'alacarte',
+			'fixed_price'       => isset( $p['fixed_price'] ) ? $p['fixed_price'] : '',
+			'fixed_price_child' => isset( $p['fixed_price_child'] ) ? $p['fixed_price_child'] : '',
+			'min_persons'       => isset( $p['min_persons'] ) ? $p['min_persons'] : 0,
+			'ordering'          => $old ? $old['ordering'] : 0,
+			'active_from'       => isset( $p['active_from'] ) ? $p['active_from'] : '',
+			'active_to'         => isset( $p['active_to'] ) ? $p['active_to'] : '',
+			'settings'          => $settings,
+		);
+		$id = CMM_DB::save_menu( $data, $id );
+
+		$items = array();
+		foreach ( isset( $p['items'] ) && is_array( $p['items'] ) ? $p['items'] : array() as $dish_id => $override ) {
+			$dish_id = absint( $dish_id );
+			if ( $dish_id ) {
+				$items[ $dish_id ] = null === $override || '' === $override ? null : cmm_parse_decimal( $override );
+			}
+		}
+		CMM_DB::set_menu_items( $id, $items );
+
+		return rest_ensure_response( array( 'id' => $id ) );
+	}
+
 	/* Public ----------------------------------------------------------- */
 
 	/**
-	 * Calculate a quote; with checkout=true a draft request is stored and a token returned.
+	 * Check the cart; with checkout=true a draft is stored and the address of
+	 * the order form page (with the draft's token) is returned.
 	 *
 	 * @param WP_REST_Request $req Request.
 	 */
@@ -278,25 +365,22 @@ class CMM_REST {
 		$p    = self::params( $req );
 		$menu = CMM_DB::menu( absint( isset( $p['menu'] ) ? $p['menu'] : 0 ) );
 		if ( ! $menu ) {
-			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'catering-menu-manager' ), array( 'status' => 404 ) );
+			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'wp-catalog-commerce' ), array( 'status' => 404 ) );
 		}
 		$quote = CMM_Quote::quote( $menu, isset( $p['cart'] ) ? $p['cart'] : array() );
 		$out   = array(
-			'ok'      => $quote['ok'],
-			'errors'  => $quote['errors'],
-			'total'   => $quote['total'],
-			'summary' => CMM_Quote::summary_html( $quote ),
-			'text'    => CMM_Quote::summary_text( $quote ),
-			'fields'  => array(
-				'date'       => CMM_Quote::format_date( $quote['date'] ),
-				'time'       => $quote['time'],
-				'fulfilment' => $quote['fulfilment_label'],
-				'guests'     => (string) $quote['persons'],
-				'total'      => cmm_money( $quote['total'] ),
-			),
+			'ok'     => $quote['ok'],
+			'errors' => $quote['errors'],
+			'total'  => $quote['total'],
 		);
 		if ( $quote['ok'] && ! empty( $p['checkout'] ) ) {
-			$out['token'] = CMM_Requests::create_draft( $menu, $quote );
+			$url = CMM_WPForms::order_page_url( $menu );
+			if ( ! $url ) {
+				$out['ok']     = false;
+				$out['errors'] = array( __( 'Ordering is not set up yet. Please contact us directly.', 'wp-catalog-commerce' ) );
+			} else {
+				$out['redirect'] = add_query_arg( CMM_WPForms::TOKEN_PARAM, CMM_Requests::create_draft( $menu, $quote ), $url );
+			}
 		}
 		return rest_ensure_response( $out );
 	}
