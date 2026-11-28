@@ -92,10 +92,16 @@ class CMM_Frontend {
 				'title'   => 'yes',
 				'order'   => 'yes',
 				'print'   => 'no',
+				'has_children' => 'no', // Set by render_group(): no “no dishes yet” in a menu that holds menus.
 			),
 			$atts,
 			'catalog_commerce'
 		);
+
+		// No id: every menu that is shown on the website (owner: “Show on the website”).
+		if ( ! absint( $atts['id'] ) ) {
+			return self::render_all( $atts );
+		}
 
 		$menu = CMM_DB::menu( $atts['id'] );
 		if ( ! $menu ) {
@@ -114,7 +120,187 @@ class CMM_Frontend {
 			return '';
 		}
 
+		// A menu with shown menus inside it (“Breakfasts”): together with them.
+		if ( ! $menu['parent_id'] ) {
+			$children = self::child_menus( $menu['id'], self::visible_menus() );
+			if ( $children ) {
+				return self::render_group( array( $menu ), array( (int) $menu['id'] => $children ), $atts );
+			}
+		}
 		return self::render( $menu, $atts, $preview );
+	}
+
+	/**
+	 * Menus that are shown on the website now: published and in season.
+	 *
+	 * @return array id => menu, in the order of the menus page.
+	 */
+	protected static function visible_menus() {
+		$today = cmm_now()->format( 'Y-m-d' );
+		$out   = array();
+		foreach ( CMM_DB::menus() as $m ) {
+			if ( 'published' === $m['status'] && CMM_Quote::menu_in_season( $m, $today ) ) {
+				$out[ (int) $m['id'] ] = $m;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The shown menus inside a menu (“Breakfasts” → the complex breakfasts).
+	 *
+	 * @param int   $parent  Menu id.
+	 * @param array $visible visible_menus().
+	 * @return array
+	 */
+	protected static function child_menus( $parent, $visible ) {
+		return array_values(
+			array_filter(
+				$visible,
+				static function ( $m ) use ( $parent ) {
+					return (int) $m['parent_id'] === (int) $parent;
+				}
+			)
+		);
+	}
+
+	/**
+	 * All menus shown on the website ([catalog_commerce] without id), in the
+	 * order of the menus page. Menus inside another menu are shown inside it;
+	 * a hidden parent hides its menus too. Hidden menus are left out for
+	 * everybody (also administrators), so the owner sees the page as a
+	 * visitor does.
+	 *
+	 * @param array $atts Shortcode attributes.
+	 */
+	public static function render_all( $atts ) {
+		$visible = self::visible_menus();
+		$top     = array();
+		$kids    = array();
+		foreach ( $visible as $id => $m ) {
+			if ( ! $m['parent_id'] ) {
+				$top[]       = $m;
+				$kids[ $id ] = self::child_menus( $id, $visible );
+			}
+		}
+		if ( ! $top ) {
+			return cmm_can_manage() ? '<p class="cmm-admin-notice">' . esc_html__( 'No menu is shown on the website now. Turn on “Show on the website” in a menu.', 'wp-catalog-commerce' ) . '</p>' : '';
+		}
+		return self::render_group( $top, $kids, $atts );
+	}
+
+	/**
+	 * Menus with their menus inside. One menu without menus inside: as it is.
+	 * Otherwise one search and one set of filters for all at the top, buttons
+	 * “All · Breakfasts · Lunch …” when there are several menus (they wrap into
+	 * more lines, so there can be many), and the menus one under another with
+	 * their titles: first a menu's own dishes, then the menus inside it.
+	 *
+	 * @param array $top  Menus of their own.
+	 * @param array $kids Menu id => menus inside it.
+	 * @param array $atts Shortcode attributes.
+	 */
+	public static function render_group( $top, $kids, $atts ) {
+		if ( 1 === count( $top ) && empty( $kids[ $top[0]['id'] ] ) ) {
+			return self::render( $top[0], $atts, false );
+		}
+
+		wp_enqueue_style( 'cmm-front' );
+		wp_enqueue_script( 'cmm-front' );
+		$uid = 'cmm-all-' . ( ++self::$instance );
+
+		// Each menu without its own search, filters and category buttons (they are shared at the top).
+		$inner = array_merge(
+			$atts,
+			array(
+				'search'  => 'no',
+				'filters' => 'no',
+				'nav'     => 'no',
+				'title'   => 'no',
+			)
+		);
+
+		$out  = '<div class="cmm cmm-multi cmm-design-' . esc_attr( cmm_design() ) . '" id="' . esc_attr( $uid ) . '" style="' . esc_attr( self::style_vars() ) . '">';
+		$out .= '<div class="cmm-tools">';
+		if ( 'yes' === $atts['search'] ) {
+			$out .= '<div class="cmm-search"><label class="cmm-sr" for="' . esc_attr( $uid ) . '-q">' . esc_html__( 'Search the menu', 'wp-catalog-commerce' ) . '</label>' .
+				'<input type="search" id="' . esc_attr( $uid ) . '-q" class="cmm-search__input" placeholder="' . esc_attr__( 'Search for dishes, ingredients or categories…', 'wp-catalog-commerce' ) . '" autocomplete="off"></div>';
+		}
+		if ( count( $top ) > 1 ) {
+			$out .= '<nav class="cmm-nav cmm-nav--menus" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'wp-catalog-commerce' ) . '</button>';
+			foreach ( $top as $m ) {
+				$out .= '<a class="cmm-chip" data-menu-filter="' . esc_attr( $m['id'] ) . '" href="#meny-' . esc_attr( $m['id'] ) . '" aria-pressed="false">' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</a>';
+			}
+			$out .= '</nav>';
+		}
+		if ( 'yes' === $atts['filters'] ) {
+			$out .= '<div class="cmm-filters">';
+			foreach ( cmm_diets() as $key => $label ) {
+				$out .= '<button type="button" class="cmm-chip cmm-chip--diet" data-diet="' . esc_attr( $key ) . '" aria-pressed="false">' . esc_html( $label ) . '</button>';
+			}
+			$out .= '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'wp-catalog-commerce' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'wp-catalog-commerce' ) . '</p><div class="cmm-allergen-filter__list">';
+			foreach ( cmm_allergens() as $key => $label ) {
+				$out .= '<label><input type="checkbox" value="' . esc_attr( $key ) . '"> ' . esc_html( $label ) . '</label>';
+			}
+			$out .= '</div></details></div>';
+		}
+		$out .= '</div>';
+
+		foreach ( $top as $m ) {
+			$mid      = (int) $m['id'];
+			$children = isset( $kids[ $mid ] ) ? $kids[ $mid ] : array();
+			$out     .= '<section class="cmm-multi__menu" id="meny-' . esc_attr( $mid ) . '" data-menu-id="' . esc_attr( $mid ) . '">';
+			if ( 'no' !== $atts['title'] ) {
+				$out .= '<h2 class="cmm-multi__title">' . esc_html( cmm_t( $m['name'], "menu_{$mid}_name" ) ) . '</h2>';
+			}
+			// A menu that only holds other menus has no dishes of its own – no “no dishes yet”.
+			$out .= self::render( $m, array_merge( $inner, array( 'has_children' => $children ? 'yes' : 'no' ) ), false );
+			foreach ( $children as $c ) {
+				$cid  = (int) $c['id'];
+				$out .= '<div class="cmm-multi__sub" id="meny-' . esc_attr( $cid ) . '">' .
+					'<h3 class="cmm-multi__subtitle">' . esc_html( cmm_t( $c['name'], "menu_{$cid}_name" ) ) . '</h3>' .
+					self::render( $c, $inner, false ) .
+					'</div>';
+			}
+			$out .= '</section>';
+		}
+		$out .= '<p class="cmm-noresults" hidden>' . esc_html__( 'No dishes match the search or filter.', 'wp-catalog-commerce' ) . '</p>';
+		return $out . '</div>';
+	}
+
+	/**
+	 * A complex menu (fixed price) shows what the set contains as one list:
+	 * all dishes of the sections, in their order, in one section without a
+	 * category (category['flat'] = true).
+	 *
+	 * @param array $sections Sections from sections().
+	 * @return array
+	 */
+	public static function flat_section( $sections ) {
+		if ( ! $sections ) {
+			return $sections;
+		}
+		$all = array();
+		foreach ( $sections as $sec ) {
+			$all = array_merge( $all, $sec['dishes'] );
+			foreach ( $sec['children'] as $child ) {
+				$all = array_merge( $all, $child['dishes'] );
+			}
+		}
+		return array(
+			array(
+				'category' => array(
+					'id'          => 0,
+					'name'        => '',
+					'slug'        => 'meny',
+					'description' => '',
+					'image_id'    => 0,
+					'flat'        => true,
+				),
+				'dishes'   => $all,
+				'children' => array(),
+			),
+		);
 	}
 
 	/**
@@ -200,6 +386,7 @@ class CMM_Frontend {
 	 */
 	public static function render( $menu, $atts, $preview ) {
 		wp_enqueue_style( 'cmm-front' );
+		wp_enqueue_script( 'cmm-front' ); // Search, filters, share links – also without ordering.
 		++self::$instance;
 
 		$s         = cmm_settings();
@@ -211,6 +398,9 @@ class CMM_Frontend {
 		$show_px   = ! empty( $s['show_prices'] );
 		$catalogue = CMM_Quote::catalogue( $menu );
 		$sections  = self::sections( $menu, $catalogue );
+		if ( $fixed ) {
+			$sections = self::flat_section( $sections );
+		}
 		$mid       = (int) $menu['id'];
 		$uid       = 'cmm-' . $mid . '-' . self::$instance;
 
@@ -253,9 +443,6 @@ class CMM_Frontend {
 				echo ' · ' . esc_html( sprintf( __( 'minimum %d persons', 'wp-catalog-commerce' ), $menu['min_persons'] ) );
 			}
 			echo '</p>';
-		} elseif ( $menu['min_persons'] ) {
-			/* translators: %d: persons */
-			echo '<p class="cmm-min">' . esc_html( sprintf( __( 'Minimum %d persons', 'wp-catalog-commerce' ), $menu['min_persons'] ) ) . '</p>';
 		}
 		if ( 'yes' === $atts['print'] ) {
 			echo '<p class="cmm-print-link"><a href="' . esc_url( add_query_arg( 'cmm_print', $mid, home_url( '/' ) ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Print / save as PDF', 'wp-catalog-commerce' ) . '</a></p>';
@@ -292,19 +479,22 @@ class CMM_Frontend {
 		}
 
 		echo '<div class="cmm-body"><div class="cmm-main">';
-		if ( ! $sections ) {
+		if ( ! $sections && 'yes' !== $atts['has_children'] ) {
 			echo '<p class="cmm-empty">' . esc_html__( 'The menu has no dishes yet.', 'wp-catalog-commerce' ) . '</p>';
 		}
 		foreach ( $sections as $sec ) {
 			$cat = $sec['category'];
 			$cid = (int) $cat['id'];
-			echo '<section class="cmm-cat" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
-			self::category_image( $cat, $images, 'large' );
-			echo '<h3 class="cmm-cat__title">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'wp-catalog-commerce' ) . '">#</a></h3>';
-			if ( ! empty( $cat['description'] ) ) {
-				echo '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
+			$flat = ! empty( $cat['flat'] ); // Complex menu: one list, no category heading.
+			echo '<section class="cmm-cat' . ( $flat ? ' cmm-cat--flat' : '' ) . '" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
+			if ( ! $flat ) {
+				self::category_image( $cat, $images, 'large' );
+				echo '<h3 class="cmm-cat__title">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'wp-catalog-commerce' ) . '">#</a></h3>';
+				if ( ! empty( $cat['description'] ) ) {
+					echo '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
+				}
 			}
-			self::render_dishes( $sec['dishes'], $menu, $cat, 4, $images, $ordering, $show_px && ! $fixed );
+			self::render_dishes( $sec['dishes'], $menu, $cat, $flat ? 3 : 4, $images, $ordering, $show_px && ! $fixed );
 			foreach ( $sec['children'] as $child ) {
 				$sub = $child['category'];
 				$sid = (int) $sub['id'];
@@ -484,7 +674,7 @@ class CMM_Frontend {
 					<label for="<?php echo esc_attr( $uid ); ?>-guests"><?php echo $s['children_enabled'] ? esc_html__( 'Number of adults', 'wp-catalog-commerce' ) : esc_html__( 'Number of persons', 'wp-catalog-commerce' ); ?></label>
 					<div class="cmm-stepper">
 						<button type="button" class="cmm-step" data-step="-1" data-target="guests" aria-label="<?php esc_attr_e( 'Fewer', 'wp-catalog-commerce' ); ?>">−</button>
-						<input type="number" inputmode="numeric" min="0" step="1" id="<?php echo esc_attr( $uid ); ?>-guests" class="cmm-input cmm-guests" value="<?php echo esc_attr( max( 0, (int) $menu['min_persons'] ) ); ?>">
+						<input type="number" inputmode="numeric" min="0" step="1" id="<?php echo esc_attr( $uid ); ?>-guests" class="cmm-input cmm-guests" value="<?php echo esc_attr( $fixed ? max( 0, (int) $menu['min_persons'] ) : 0 ); ?>">
 						<button type="button" class="cmm-step" data-step="1" data-target="guests" aria-label="<?php esc_attr_e( 'More', 'wp-catalog-commerce' ); ?>">+</button>
 					</div>
 				</div>
@@ -498,7 +688,7 @@ class CMM_Frontend {
 					</div>
 				</div>
 				<?php endif; ?>
-				<?php if ( $menu['min_persons'] ) : ?>
+				<?php if ( $fixed && $menu['min_persons'] ) : ?>
 					<p class="cmm-hint"><?php echo esc_html( sprintf( /* translators: %d: persons */ __( 'Minimum %d persons.', 'wp-catalog-commerce' ), $menu['min_persons'] ) ); ?></p>
 				<?php endif; ?>
 
@@ -659,6 +849,10 @@ class CMM_Frontend {
 			);
 		}
 		foreach ( $sections as $sec ) {
+			if ( ! empty( $sec['category']['flat'] ) ) { // Complex menu: the dishes belong to the menu itself.
+				$out['hasMenuItem'] = array_map( $item, $sec['dishes'] );
+				continue;
+			}
 			$section = array(
 				'@type'       => 'MenuSection',
 				'name'        => $sec['category']['name'],

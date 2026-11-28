@@ -498,6 +498,114 @@
 		}
 	}
 
-	function boot() { $$('.cmm[data-menu]').forEach(init); }
+	/* ================================================================ several menus */
+
+	// [catalog_commerce] without id and several menus: one search and one set of
+	// filters for all menus, buttons “All · Breakfast · Lunch …”, the menus one
+	// under another. A link to a menu (#meny-ID) shows only that menu.
+	function setupMulti(box) {
+		if (box.getAttribute('data-cmm-ready')) { return; }
+		box.setAttribute('data-cmm-ready', '1');
+		var search = $('.cmm-search__input', box);
+		var noRes = $(':scope > .cmm-noresults', box);
+		var menus = $$('.cmm-multi__menu', box);
+		var chips = $$('.cmm-nav--menus .cmm-chip', box);
+		var activeMenu = '';
+		var diets = [];
+		var without = [];
+
+		function apply() {
+			var q = norm(search ? search.value : '');
+			var words = q ? q.split(/\s+/) : [];
+			var filtering = words.length || diets.length || without.length;
+			var any = false;
+			menus.forEach(function (menu) {
+				var menuOk = !activeMenu || menu.getAttribute('data-menu-id') === activeMenu;
+				var menuAny = false;
+				$$('.cmm-cat', menu).forEach(function (cat) {
+					var catAny = false;
+					$$('.cmm-dish', cat).forEach(function (art) {
+						var key = art.getAttribute('data-search') || '';
+						var d = (art.getAttribute('data-diets') || '').split(' ');
+						var a = (art.getAttribute('data-allergens') || '').split(' ');
+						var ok = menuOk &&
+							words.every(function (w) { return key.indexOf(w) !== -1; }) &&
+							diets.every(function (x) { return d.indexOf(x) !== -1; }) &&
+							!without.some(function (x) { return a.indexOf(x) !== -1; });
+						art.parentNode.hidden = !ok;
+						if (ok) { catAny = true; }
+					});
+					$$('.cmm-subcat', cat).forEach(function (sub) {
+						sub.hidden = !$$('.cmm-dishes__item', sub).some(function (li) { return !li.hidden; });
+					});
+					cat.hidden = !catAny;
+					if (catAny) { menuAny = true; }
+				});
+				// Menus inside this menu: hidden with their title when nothing in them matches.
+				$$('.cmm-multi__sub', menu).forEach(function (sub) {
+					sub.hidden = !!filtering && !$$('.cmm-dishes__item', sub).some(function (li) { return !li.hidden; });
+				});
+				// Without a search or filter a chosen menu shows even when it has no dishes.
+				menu.hidden = !(menuOk && (menuAny || !filtering));
+				if (!menu.hidden) { any = true; }
+			});
+			if (noRes) { noRes.hidden = any; }
+		}
+
+		function choose(id, push) {
+			activeMenu = id;
+			chips.forEach(function (c) {
+				var on = (c.getAttribute('data-menu-filter') || '') === id;
+				c.classList.toggle('is-active', on);
+				c.setAttribute('aria-pressed', on ? 'true' : 'false');
+			});
+			if (push && window.history && window.history.replaceState) {
+				window.history.replaceState(null, '', id ? '#meny-' + id : location.pathname + location.search);
+			}
+			apply();
+		}
+
+		chips.forEach(function (chip) {
+			chip.addEventListener('click', function (e) {
+				e.preventDefault();
+				choose(chip.getAttribute('data-menu-filter') || '', true);
+				if (box.getBoundingClientRect().top < 0) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+			});
+		});
+		if (search) {
+			var timer;
+			search.addEventListener('input', function () {
+				clearTimeout(timer);
+				timer = setTimeout(apply, 120);
+			});
+		}
+		$$('.cmm-chip--diet', box).forEach(function (chip) {
+			chip.addEventListener('click', function () {
+				var k = chip.getAttribute('data-diet');
+				var on = chip.getAttribute('aria-pressed') !== 'true';
+				chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+				chip.classList.toggle('is-active', on);
+				diets = on ? diets.concat([k]) : diets.filter(function (x) { return x !== k; });
+				apply();
+			});
+		});
+		$$('.cmm-allergen-filter input', box).forEach(function (cb) {
+			cb.addEventListener('change', function () {
+				without = $$('.cmm-allergen-filter input:checked', box).map(function (x) { return x.value; });
+				var sum = $('.cmm-allergen-filter summary', box);
+				if (sum) { sum.classList.toggle('is-active', without.length > 0); }
+				apply();
+			});
+		});
+
+		// #meny-ID: only that menu.
+		var m = /^#meny-(\d+)$/.exec(location.hash);
+		if (m && $('.cmm-multi__menu[data-menu-id="' + m[1] + '"]', box)) { choose(m[1], false); }
+	}
+
+	function boot() {
+		$$('.cmm-multi').forEach(setupMulti);
+		$$('.cmm[data-menu]').forEach(init);
+	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
 })();

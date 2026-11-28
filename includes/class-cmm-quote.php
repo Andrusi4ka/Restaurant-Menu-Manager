@@ -214,7 +214,7 @@ class CMM_Quote {
 
 		if ( $persons < 1 ) {
 			$errors[] = __( 'Enter the number of persons.', 'wp-catalog-commerce' );
-		} elseif ( $menu['min_persons'] && $persons < $menu['min_persons'] ) {
+		} elseif ( $fixed && $menu['min_persons'] && $persons < $menu['min_persons'] ) { // Complex menus only.
 			/* translators: %d: number of persons */
 			$errors[] = sprintf( __( 'The minimum number of persons for this menu is %d.', 'wp-catalog-commerce' ), $menu['min_persons'] );
 		}
@@ -553,7 +553,7 @@ class CMM_Quote {
 		return array(
 			'discounts'  => $s['discounts'],
 			'minOrder'   => (float) $s['min_order_amount'],
-			'minPersons' => (int) $menu['min_persons'],
+			'minPersons' => 'fixed' === $menu['menu_type'] ? (int) $menu['min_persons'] : 0,
 			'children'   => (int) $s['children_enabled'],
 			'fixed'      => 'fixed' === $menu['menu_type'],
 			'fixedPrice' => $menu['fixed_price'],

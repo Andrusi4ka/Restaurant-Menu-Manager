@@ -98,9 +98,11 @@ class CMM_REST {
 			'menus'        => array_map(
 				static function ( $m ) {
 					return array(
-						'id'     => $m['id'],
-						'name'   => $m['name'],
-						'status' => $m['status'],
+						'id'        => $m['id'],
+						'name'      => $m['name'],
+						'status'    => $m['status'],
+						'parent_id' => $m['parent_id'],
+						'menu_type' => $m['menu_type'],
 					);
 				},
 				CMM_DB::menus()
@@ -330,6 +332,7 @@ class CMM_REST {
 			'name'              => isset( $p['name'] ) ? $p['name'] : '',
 			'description'       => isset( $p['description'] ) ? $p['description'] : '',
 			'status'            => ! empty( $p['published'] ) ? 'published' : 'draft',
+			'parent_id'         => isset( $p['parent_id'] ) ? $p['parent_id'] : ( $old ? $old['parent_id'] : 0 ), // Checked in CMM_DB::valid_menu_parent().
 			'menu_type'         => isset( $p['menu_type'] ) ? $p['menu_type'] : 'alacarte',
 			'fixed_price'       => isset( $p['fixed_price'] ) ? $p['fixed_price'] : '',
 			'fixed_price_child' => isset( $p['fixed_price_child'] ) ? $p['fixed_price_child'] : '',

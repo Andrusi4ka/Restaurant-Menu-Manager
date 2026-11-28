@@ -1255,12 +1255,30 @@
 		});
 	}
 
+	/**
+	 * “Show inside the menu”: a menu can go inside another one (e.g. complex
+	 * breakfasts inside “Breakfasts”). Two levels only: only menus of their own
+	 * can be parents, and a menu that has menus inside it stays a menu of its own.
+	 */
+	function menuParentField(m) {
+		var hasKids = !!m.id && state.menus.some(function (x) { return Number(x.parent_id) === Number(m.id); });
+		var opts = '<option value="0">' + esc(T.ownMenu) + '</option>';
+		state.menus.forEach(function (x) {
+			if (Number(x.id) !== Number(m.id) && !Number(x.parent_id) && x.menu_type !== 'fixed') {
+				opts += '<option value="' + x.id + '"' + (Number(x.id) === Number(m.parent_id) ? ' selected' : '') + '>' + esc(x.name) + '</option>';
+			}
+		});
+		return field(T.insideMenu, '<select name="parent_id"' + (hasKids ? ' disabled' : '') + '>' + opts + '</select>', hasKids ? T.insideMenuHasKids : T.insideMenuHint);
+	}
+
 	// Menu window: like the dish window – large, in the middle, blocks in two
 	// columns (the dishes on the right). Narrow screens: one column (admin.css).
 	function showMenuWindow(m) {
 		var isNew = !m;
 		m = m || { id: 0, name: '', description: '', status: 'draft', menu_type: 'alacarte', fixed_price: null, fixed_price_child: null, min_persons: 0, active_from: '', active_to: '', items: {} };
 		var fixed = m.menu_type === 'fixed';
+		// Menus inside this one: it keeps its own prices (no complex menu with menus inside).
+		var hasMenusInside = !!m.id && state.menus.some(function (x) { return Number(x.parent_id) === Number(m.id); });
 		var ed = editorField(m.description, 150);
 		var formId = 'cmm-menu-form-' + (++editorSeq);
 		var box = function (cls, title, inner) {
@@ -1273,22 +1291,20 @@
 			'<div class="cmm-dish-new__grid"><div class="cmm-dish-new__col">' +
 			box('cmm-mo-1', '',
 				field(T.menuName, '<input type="text" name="name" class="cmm-input-big" value="' + esc(m.name) + '" placeholder="' + esc(T.menuExample) + '" required>') +
+				menuParentField(m) +
 				field(T.menuIntro, ed.html)) +
-			box('cmm-mo-2', T.menuPricing,
-				// Two options: the choice in normal type, what it means in grey under it.
-				'<div class="cmm-options" role="radiogroup" aria-label="' + esc(T.menuPricing) + '">' +
-					'<label class="cmm-option"><input type="radio" name="menu_type" value="alacarte" data-toggle="cmm-menu-fixed" data-show="0"' + (fixed ? '' : ' checked') + '>' +
-						'<span><span class="cmm-option__title">' + esc(T.perDish) + '</span><span class="cmm-option__hint">' + esc(T.perDishHint) + '</span></span></label>' +
-					'<label class="cmm-option"><input type="radio" name="menu_type" value="fixed" data-toggle="cmm-menu-fixed" data-show="1"' + (fixed ? ' checked' : '') + '>' +
-						'<span><span class="cmm-option__title">' + esc(T.fixedMenu) + '</span><span class="cmm-option__hint">' + esc(T.fixedMenuHint) + '</span></span></label>' +
-				'</div>' +
-				// One line each, like the minimum number of persons (the labels have different lengths).
+			// “Complex menu”: one set of dishes for a price per person (the dishes are
+			// one list on the website, without categories or own prices). Off: every
+			// dish has its own price and the dishes are grouped by category.
+			box('cmm-mo-2', '',
+				'<label class="cmm-switch cmm-switch--visible"><input type="checkbox" role="switch" name="complex" value="1" data-toggle="cmm-menu-fixed"' + (fixed ? ' checked' : '') + (hasMenusInside ? ' disabled' : '') + '>' +
+					'<span class="cmm-switch__track" aria-hidden="true"></span><span class="cmm-switch__label">' + esc(T.complexMenu) + '</span></label>' +
+				'<p class="cmm-hint cmm-switch__hint">' + esc(hasMenusInside ? T.complexHasKids : T.complexHint) + '</p>' +
 				'<div class="cmm-inline-fields" id="cmm-menu-fixed"' + (fixed ? '' : ' hidden') + '>' +
 					'<label class="cmm-inline-field"><span>' + esc(T.pricePerson) + '</span>' + moneyInput('fixed_price', fmt(m.fixed_price), T.pricePerson) + '</label>' +
 					'<label class="cmm-inline-field"><span>' + esc(T.pricePerChild) + '</span>' + moneyInput('fixed_price_child', fmt(m.fixed_price_child), T.pricePerChild) + '</label>' +
-				'</div>' +
-				// The label and the field in one line.
-				'<label class="cmm-inline-field"><span>' + esc(T.minPersons) + '</span><input type="number" min="0" step="1" name="min_persons" class="small-text" value="' + esc(m.min_persons || 0) + '"></label>') +
+					'<label class="cmm-inline-field"><span>' + esc(T.minPersons) + '</span><input type="number" min="0" step="1" name="min_persons" class="small-text" value="' + esc(m.min_persons || 0) + '"></label>' +
+				'</div>') +
 			box('cmm-mo-4', T.menuSeason,
 				'<p class="cmm-hint">' + esc(T.seasonHint) + '</p>' +
 				'<div class="cmm-row">' +
@@ -1377,7 +1393,8 @@
 				name: val('name'),
 				description: editorValue(ed.id),
 				published: $form.find('[name="visible"]').is(':checked') ? 1 : 0,
-				menu_type: $form.find('[name="menu_type"]:checked').val(),
+				parent_id: Number(val('parent_id')) || 0,
+				menu_type: $form.find('[name="complex"]').is(':checked') ? 'fixed' : 'alacarte',
 				fixed_price: val('fixed_price'),
 				fixed_price_child: val('fixed_price_child'),
 				min_persons: val('min_persons'),

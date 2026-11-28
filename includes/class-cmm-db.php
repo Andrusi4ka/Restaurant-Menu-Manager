@@ -694,6 +694,7 @@ class CMM_DB {
 		$settings = json_decode( (string) $row['settings'], true );
 		return array(
 			'id'                => (int) $row['id'],
+			'parent_id'         => isset( $row['parent_id'] ) ? (int) $row['parent_id'] : 0,
 			'name'              => (string) $row['name'],
 			'slug'              => (string) $row['slug'],
 			'description'       => (string) $row['description'],
@@ -762,12 +763,14 @@ class CMM_DB {
 			'name'              => sanitize_text_field( isset( $data['name'] ) ? $data['name'] : '' ),
 			'description'       => wp_kses_post( isset( $data['description'] ) ? $data['description'] : '' ),
 			'status'            => ( isset( $data['status'] ) && 'published' === $data['status'] ) ? 'published' : 'draft',
-			'menu_type'         => ( isset( $data['menu_type'] ) && 'fixed' === $data['menu_type'] ) ? 'fixed' : 'alacarte',
+			// A menu with menus inside it keeps its own prices (it can't become a complex menu).
+			'menu_type'         => ( isset( $data['menu_type'] ) && 'fixed' === $data['menu_type'] && ! self::has_child_menus( $id ) ) ? 'fixed' : 'alacarte',
 			'fixed_price'       => cmm_parse_decimal( isset( $data['fixed_price'] ) ? $data['fixed_price'] : null ),
 			'fixed_price_child' => cmm_parse_decimal( isset( $data['fixed_price_child'] ) ? $data['fixed_price_child'] : null ),
 			'min_persons'       => absint( isset( $data['min_persons'] ) ? $data['min_persons'] : 0 ),
 			'ordering'          => empty( $data['ordering'] ) ? 0 : 1,
 			'wpforms_id'        => absint( isset( $data['wpforms_id'] ) ? $data['wpforms_id'] : 0 ),
+			'parent_id'         => self::valid_menu_parent( isset( $data['parent_id'] ) ? $data['parent_id'] : 0, $id ),
 			'active_from'       => cmm_parse_date( isset( $data['active_from'] ) ? $data['active_from'] : '' ),
 			'active_to'         => cmm_parse_date( isset( $data['active_to'] ) ? $data['active_to'] : '' ),
 			'settings'          => wp_json_encode( self::sanitize_menu_settings( isset( $data['settings'] ) ? $data['settings'] : array() ) ),
@@ -815,7 +818,46 @@ class CMM_DB {
 	public static function delete_menu( $id ) {
 		global $wpdb;
 		$wpdb->delete( self::t( 'menu_items' ), array( 'menu_id' => $id ) );
+		// Menus inside it become menus of their own.
+		$wpdb->update( self::t( 'menus' ), array( 'parent_id' => 0 ), array( 'parent_id' => $id ) );
 		return (bool) $wpdb->delete( self::t( 'menus' ), array( 'id' => $id ) );
+	}
+
+	/**
+	 * A menu can be shown inside another menu (“Breakfasts” → “Classic breakfast”).
+	 * Two levels only, and never inside a complex menu: the parent must be a
+	 * menu of its own (not inside another) with its own prices
+	 * and a menu that has menus inside it cannot go inside another one.
+	 *
+	 * @param int $parent Wanted parent menu id.
+	 * @param int $id     Menu id (0 = new).
+	 * @return int Parent id, or 0.
+	 */
+	public static function valid_menu_parent( $parent, $id ) {
+		$parent = absint( $parent );
+		$id     = absint( $id );
+		if ( ! $parent || $parent === $id ) {
+			return 0;
+		}
+		$p = self::menu( $parent );
+		// Not inside a menu that is inside another one, and not inside a complex menu (one set for a price per person).
+		if ( ! $p || $p['parent_id'] || 'fixed' === $p['menu_type'] ) {
+			return 0;
+		}
+		if ( $id && self::has_child_menus( $id ) ) {
+			return 0;
+		}
+		return $parent;
+	}
+
+	/**
+	 * Are there menus inside this menu?
+	 *
+	 * @param int $id Menu id.
+	 */
+	public static function has_child_menus( $id ) {
+		global $wpdb;
+		return $id && (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::t( 'menus' ) . ' WHERE parent_id = %d', $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/**

@@ -251,11 +251,13 @@ class CMM_Admin {
 			'menuName'       => __( 'Menu name', 'wp-catalog-commerce' ),
 			'menuExample'    => __( 'E.g. Confirmation menu', 'wp-catalog-commerce' ),
 			'menuIntro'      => __( 'Short text shown above the menu (optional)', 'wp-catalog-commerce' ),
-			'menuPricing'    => __( 'How is the menu priced?', 'wp-catalog-commerce' ),
-			'perDish'        => __( 'Each dish has its own price', 'wp-catalog-commerce' ),
-			'perDishHint'    => __( 'the customer chooses dishes and quantities', 'wp-catalog-commerce' ),
-			'fixedMenu'      => __( 'Fixed price for the whole menu', 'wp-catalog-commerce' ),
-			'fixedMenuHint'  => __( 'the customer chooses the number of persons', 'wp-catalog-commerce' ),
+			'insideMenu'     => __( 'Show inside the menu', 'wp-catalog-commerce' ),
+			'ownMenu'        => __( '— No, a menu of its own —', 'wp-catalog-commerce' ),
+			'insideMenuHint' => __( 'E.g. complex breakfasts inside the menu “Breakfasts”: they are shown under its own dishes.', 'wp-catalog-commerce' ),
+			'insideMenuHasKids' => __( 'Other menus are shown inside this menu, so it stays a menu of its own.', 'wp-catalog-commerce' ),
+			'complexHasKids' => __( 'Other menus are shown inside this menu, so it cannot be a complex menu.', 'wp-catalog-commerce' ),
+			'complexMenu'    => __( 'Complex menu', 'wp-catalog-commerce' ),
+			'complexHint'    => __( 'One set of dishes for a price per person. On the website the dishes are one list, without categories and own prices.', 'wp-catalog-commerce' ),
 			'pricePerson'    => __( 'Price per person', 'wp-catalog-commerce' ),
 			'pricePerChild'  => __( 'Price per child (optional)', 'wp-catalog-commerce' ),
 			'minPersons'     => __( 'Minimum number of persons (0 = no limit)', 'wp-catalog-commerce' ),
@@ -387,6 +389,13 @@ class CMM_Admin {
 
 	public static function page_menus() {
 		$menus  = CMM_DB::menus();
+		$names  = wp_list_pluck( $menus, 'name', 'id' );
+		$kids   = array(); // Parent id => names of the menus inside it.
+		foreach ( $menus as $m ) {
+			if ( $m['parent_id'] ) {
+				$kids[ $m['parent_id'] ][] = $m['name'];
+			}
+		}
 		$counts = array();
 		foreach ( CMM_DB::all_dish_menus() as $mids ) {
 			foreach ( $mids as $m ) {
@@ -425,7 +434,12 @@ class CMM_Admin {
 					<div class="cmm-card cmm-menu-card">
 						<div class="cmm-menu-card__head">
 							<h2><?php echo esc_html( $m['name'] ); ?></h2>
-							<span class="cmm-pill cmm-pill--<?php echo esc_attr( $m['status'] ); ?>"><?php echo 'published' === $m['status'] ? esc_html__( 'Published', 'wp-catalog-commerce' ) : esc_html__( 'Draft', 'wp-catalog-commerce' ); ?></span>
+							<span class="cmm-menu-card__pills">
+								<?php if ( 'fixed' === $m['menu_type'] ) : ?>
+									<span class="cmm-pill cmm-pill--complex"><?php esc_html_e( 'Complex', 'wp-catalog-commerce' ); ?></span>
+								<?php endif; ?>
+								<span class="cmm-pill cmm-pill--<?php echo esc_attr( $m['status'] ); ?>"><?php echo 'published' === $m['status'] ? esc_html__( 'Published', 'wp-catalog-commerce' ) : esc_html__( 'Draft', 'wp-catalog-commerce' ); ?></span>
+							</span>
 						</div>
 						<?php self::menu_thumbnail( $m ); ?>
 						<p class="cmm-menu-card__facts">
@@ -436,6 +450,15 @@ class CMM_Admin {
 							);
 							if ( $m['active_from'] || $m['active_to'] ) {
 								$facts[] = CMM_Quote::season_text( $m );
+							}
+							// Menus inside menus (“Breakfasts” → “Classic breakfast”).
+							if ( $m['parent_id'] && isset( $names[ $m['parent_id'] ] ) ) {
+								/* translators: %s: menu name */
+								$facts[] = sprintf( __( 'Inside: %s', 'wp-catalog-commerce' ), $names[ $m['parent_id'] ] );
+							}
+							if ( ! empty( $kids[ $m['id'] ] ) ) {
+								/* translators: %s: menu names */
+								$facts[] = sprintf( __( 'Contains: %s', 'wp-catalog-commerce' ), implode( ', ', $kids[ $m['id'] ] ) );
 							}
 							echo esc_html( implode( ' · ', $facts ) );
 							?>
@@ -490,7 +513,11 @@ class CMM_Admin {
 		$fixed  = 'fixed' === $menu['menu_type'];
 		$prices = cmm_setting( 'show_prices' ) && ! $fixed;
 		$groups = array();
-		foreach ( CMM_Frontend::sections( $menu, CMM_Quote::catalogue( $menu ) ) as $sec ) {
+		$sections = CMM_Frontend::sections( $menu, CMM_Quote::catalogue( $menu ) );
+		if ( $fixed ) {
+			$sections = CMM_Frontend::flat_section( $sections ); // One list, as on the website.
+		}
+		foreach ( $sections as $sec ) {
 			if ( $sec['dishes'] ) {
 				$groups[] = array( $sec['category']['name'], $sec['dishes'] );
 			}
@@ -521,7 +548,10 @@ class CMM_Admin {
 			if ( $shown >= $limit ) {
 				break;
 			}
-			echo '<p class="cmm-thumb__cat">' . esc_html( $g[0] ) . '</p><ul class="cmm-thumb__list">';
+			if ( '' !== $g[0] ) {
+				echo '<p class="cmm-thumb__cat">' . esc_html( $g[0] ) . '</p>';
+			}
+			echo '<ul class="cmm-thumb__list">';
 			foreach ( $g[1] as $d ) {
 				if ( $shown >= $limit ) {
 					break;
@@ -582,6 +612,7 @@ class CMM_Admin {
 				<summary><?php esc_html_e( 'Extra options for the shortcode', 'wp-catalog-commerce' ); ?></summary>
 				<table class="widefat striped">
 					<tbody>
+						<tr><td><code>[catalog_commerce]</code></td><td><?php esc_html_e( 'All menus shown on the website', 'wp-catalog-commerce' ); ?></td></tr>
 						<tr><td><code>[catalog_commerce id="1"]</code></td><td><?php esc_html_e( 'Default view', 'wp-catalog-commerce' ); ?></td></tr>
 						<tr><td><code>layout="grid"</code></td><td><?php esc_html_e( 'Cards with images in a grid', 'wp-catalog-commerce' ); ?></td></tr>
 						<tr><td><code>layout="list"</code></td><td><?php esc_html_e( 'Classic list', 'wp-catalog-commerce' ); ?></td></tr>

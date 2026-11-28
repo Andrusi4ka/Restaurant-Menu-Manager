@@ -223,3 +223,19 @@
 .cmm-cat__img { margin: 0 0 .8em; }
 .cmm-cat__img img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; border-radius: var(--cmm-radius); }
 .cmm-subcat .cmm-cat__img img { max-height: 180px; }
+
+/* Several menus on one page ([catalog_commerce] without id): shared search and filters,
+   buttons “All · Breakfast · Lunch …”, the menus one under another with their titles. */
+.cmm-multi .cmm { background: transparent; }
+.cmm-nav--menus .cmm-chip { font-weight: 600; }
+.cmm-multi__menu { margin: 0 0 48px; scroll-margin-top: 80px; }
+.cmm-multi__menu:last-of-type { margin-bottom: 0; }
+.cmm-multi__title { margin: 0 0 .5em; padding-bottom: .3em; border-bottom: 2px solid var(--cmm-accent); color: var(--cmm-text); font-family: var(--cmm-heading-font); font-size: 1.7em; line-height: 1.25; }
+.cmm-multi > .cmm-noresults { margin-top: 16px; }
+@media print { .cmm-multi .cmm-tools { display: none; } .cmm-multi__menu[hidden] { display: block; } }
+/* Menus inside a menu (“Breakfasts” → complex breakfasts): under its own dishes, each in a soft box. */
+.cmm-multi__sub { margin: 28px 0 0; padding: 20px 22px; background: var(--cmm-card); border-radius: var(--cmm-radius); scroll-margin-top: 80px; }
+.cmm-multi__sub .cmm { background: transparent; }
+.cmm-multi__subtitle { margin: 0 0 .35em; color: var(--cmm-text); font-family: var(--cmm-heading-font); font-size: 1.3em; line-height: 1.3; }
+.cmm-multi__sub .cmm-fixed-price { margin-top: 0; }
+@media (max-width: 600px) { .cmm-multi__sub { padding: 16px; } }

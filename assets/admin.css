@@ -545,3 +545,8 @@ form.is-busy { cursor: progress; }
 /* Menu window buttons: “Delete” on the right end; “Export” waits while there are unsaved changes. */
 .cmm-drawer__save .cmm-drawer__save-end { margin-left: auto; }
 .cmm-btn.is-disabled, .cmm-btn.is-disabled:hover, .cmm-btn.is-disabled:focus { opacity: .45; cursor: not-allowed; }
+.cmm-thumb__fixed + .cmm-thumb__list li:first-child, .cmm-thumb__list:first-child li:first-child { margin-top: 0; }
+.cmm-thumb__fixed + .cmm-thumb__list li { margin-left: 0; }
+/* Menu card: “Complex” next to the status */
+.cmm-menu-card__pills { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.cmm-pill--complex { background: #e5effa; color: #0a4b78; }

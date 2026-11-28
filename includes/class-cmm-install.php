@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CMM_Install {
 
-	const DB_VERSION = '1.0.1'; // 1.0.1: categories.image_id
+	const DB_VERSION = '1.0.2'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id
 
 	/**
 	 * Activation.
@@ -143,6 +143,7 @@ class CMM_Install {
 
 		$sql[] = "CREATE TABLE {$p}menus (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  parent_id bigint(20) unsigned NOT NULL DEFAULT 0,
   name varchar(255) NOT NULL DEFAULT '',
   slug varchar(200) NOT NULL DEFAULT '',
   description text NULL,
