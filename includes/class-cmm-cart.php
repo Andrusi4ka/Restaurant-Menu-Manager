@@ -1,0 +1,879 @@
+<?php
+/**
+ * One cart for the whole website.
+ *
+ * Dishes from any menu (and whole complex menus) go into one cart. The cart
+ * lives in the visitor's browser (localStorage “cmm-cart”). It is opened with
+ * the button at the bottom of the page, the cart icon (shortcode
+ * [cmm_cart_icon]) or shown on a page with [cmm_cart]. The
+ * server calculates everything: each menu in the cart is checked with its own
+ * rules (CMM_Quote::quote()), and the parts are added up.
+ *
+ * Cart: { guests, children, items: [ { menu, dish, qty, child, addons } ] }.
+ * dish 0 = a whole complex menu, qty = its number of persons. Dishes of
+ * normal menus use the number of persons of the cart (guests, children).
+ *
+ * @package CateringMenuManager
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class CMM_Cart {
+
+	/**
+	 * Key in the browser's localStorage.
+	 */
+	const STORAGE = 'cmm-cart';
+
+	/**
+	 * Number of cart panes on the page (for unique ids).
+	 *
+	 * @var int
+	 */
+	protected static $panes = 0;
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ), 20 );
+		add_action( 'wp_footer', array( __CLASS__, 'footer' ) );
+		add_shortcode( 'cmm_cart', array( __CLASS__, 'shortcode_cart' ) );
+		add_shortcode( 'cmm_cart_icon', array( __CLASS__, 'shortcode_icon' ) );
+		add_shortcode( 'cmm_cart_button', array( __CLASS__, 'shortcode_button' ) );
+		add_filter( 'walker_nav_menu_start_el', array( __CLASS__, 'menu_item' ), 10, 2 );
+	}
+
+	/**
+	 * The cart is on the website: a published menu takes orders.
+	 */
+	public static function active() {
+		static $on = null;
+		if ( null === $on ) {
+			$on = false;
+			foreach ( CMM_DB::menus() as $m ) {
+				if ( $m['ordering'] && 'published' === $m['status'] ) {
+					$on = true;
+					break;
+				}
+			}
+		}
+		return $on;
+	}
+
+	/**
+	 * Address of the page with the order form, '' when there is none
+	 * (then the cart has no “Continue to order” button).
+	 */
+	public static function order_page() {
+		$form = CMM_WPForms::order_form();
+		return $form && $form['page_id'] ? (string) get_permalink( $form['page_id'] ) : '';
+	}
+
+	/**
+	 * The cart script and the design's stylesheet on every page.
+	 */
+	public static function enqueue() {
+		if ( ! self::active() ) {
+			return;
+		}
+		wp_register_script( 'cmm-cart', CMM_URL . 'assets/cart.js', array(), cmm_asset_ver( 'cart.js' ), true );
+		wp_enqueue_style( 'cmm-front' );
+		wp_enqueue_script( 'cmm-cart' );
+		wp_localize_script(
+			'cmm-cart',
+			'CMM_CART',
+			array(
+				'rest'    => esc_url_raw( rest_url( CMM_REST::NS . '/cart' ) ),
+				'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+				'storage' => self::STORAGE,
+				'mode'    => CMM_WPForms::checkout_mode(),
+				'form'    => self::form_ids(),
+				'i18n'    => array(
+					'added'    => __( 'Added', 'wp-catalog-commerce' ),
+					'add'      => __( 'Add', 'wp-catalog-commerce' ),
+					'addMenu'  => __( 'Add the menu', 'wp-catalog-commerce' ),
+					'inCart'   => __( 'Added to the cart', 'wp-catalog-commerce' ),
+					'remove'   => __( 'Remove', 'wp-catalog-commerce' ),
+					'children' => __( 'children', 'wp-catalog-commerce' ),
+					'adults'   => __( 'adults', 'wp-catalog-commerce' ),
+					'checking' => __( 'Checking the order…', 'wp-catalog-commerce' ),
+					'error'    => __( 'Something went wrong. Please try again.', 'wp-catalog-commerce' ),
+					'perOrder' => __( 'per order', 'wp-catalog-commerce' ),
+					'dish1'    => __( 'dish', 'wp-catalog-commerce' ),
+					'dishes'   => __( 'dishes', 'wp-catalog-commerce' ),
+					'gone'     => __( 'This dish is no longer available.', 'wp-catalog-commerce' ),
+					'set'      => __( 'Menu', 'wp-catalog-commerce' ),
+					'reload'   => __( 'Your order has been sent. The page is reloaded for a new order.', 'wp-catalog-commerce' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Parts of the cart that can be turned off (Settings → Ordering → Cart).
+	 *
+	 * @return array part => label.
+	 */
+	public static function parts() {
+		return array(
+			'img'  => __( 'Pictures of the dishes', 'wp-catalog-commerce' ),
+			'menu' => __( 'Menu names above the dishes', 'wp-catalog-commerce' ),
+			'unit' => __( 'Price per unit (e.g. “pcs × 250 kr”)', 'wp-catalog-commerce' ),
+			'note' => __( 'Note under the button (“The price is an estimate…”)', 'wp-catalog-commerce' ),
+		);
+	}
+
+	/**
+	 * Title of the cart (Settings, or “Your order”).
+	 */
+	public static function title() {
+		$t = trim( (string) cmm_settings()['cart_title'] );
+		return '' !== $t ? $t : __( 'Your order', 'wp-catalog-commerce' );
+	}
+
+	/**
+	 * Wrapper attributes with the design (class and colours).
+	 *
+	 * @param string $cls Extra class.
+	 */
+	protected static function wrap_attrs( $cls ) {
+		// Parts of the cart turned off in the settings (hidden with CSS).
+		$s = cmm_settings();
+		foreach ( array( 'img', 'menu', 'unit' ) as $p ) {
+			if ( empty( $s[ 'cart_show_' . $p ] ) ) {
+				$cls .= ' cmm-cart--no-' . $p;
+			}
+		}
+		return 'class="cmm ' . esc_attr( $cls ) . ' cmm-design-' . esc_attr( cmm_design() ) . '" style="' . esc_attr( CMM_Frontend::style_vars() ) . '"';
+	}
+
+	/**
+	 * The cart panel (filled by cart.js).
+	 */
+	public static function footer() {
+		if ( ! self::active() ) {
+			return;
+		}
+		?>
+		<div <?php echo self::wrap_attrs( 'cmm-cartbox' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped. ?>>
+			<div class="cmm-drawer<?php echo 'modal' === cmm_settings()['cart_click'] ? ' cmm-drawer--modal' : ''; ?>" hidden>
+				<div class="cmm-drawer__backdrop"></div>
+				<aside class="cmm-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cmm-drawer-title" tabindex="-1">
+					<div class="cmm-drawer__head">
+						<h2 class="cmm-drawer__title" id="cmm-drawer-title"><?php echo esc_html( self::title() ); ?></h2>
+						<button type="button" class="cmm-drawer__close" aria-label="<?php esc_attr_e( 'Close', 'wp-catalog-commerce' ); ?>">×</button>
+					</div>
+					<?php self::pane(); ?>
+				</aside>
+			</div>
+			<?php self::order_step(); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Contents of the cart: persons, dishes, totals (filled by cart.js).
+	 * Used in the panel and on a page with [cmm_cart].
+	 */
+	protected static function pane() {
+		$n        = ++self::$panes;
+		$checkout = '' !== CMM_WPForms::checkout_mode();
+		?>
+		<div class="cmm-cartpane">
+			<div class="cmm-drawer__body">
+				<div class="cmm-drawer__persons" hidden>
+					<div class="cmm-field cmm-field--row">
+						<label for="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-drawer__guests-label" data-persons="<?php esc_attr_e( 'Number of persons', 'wp-catalog-commerce' ); ?>" data-adults="<?php esc_attr_e( 'Number of adults', 'wp-catalog-commerce' ); ?>"><?php esc_html_e( 'Number of persons', 'wp-catalog-commerce' ); ?></label>
+						<div class="cmm-stepper">
+							<button type="button" class="cmm-step" data-guests-step="-1" data-target="guests" aria-label="<?php esc_attr_e( 'Fewer', 'wp-catalog-commerce' ); ?>">−</button>
+							<input type="number" inputmode="numeric" min="0" step="1" id="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-input cmm-cart-guests" value="0">
+							<button type="button" class="cmm-step" data-guests-step="1" data-target="guests" aria-label="<?php esc_attr_e( 'More', 'wp-catalog-commerce' ); ?>">+</button>
+						</div>
+					</div>
+					<div class="cmm-field cmm-field--row cmm-drawer__children" hidden>
+						<label for="cmm-cart-children-<?php echo (int) $n; ?>"><?php esc_html_e( 'Number of children', 'wp-catalog-commerce' ); ?></label>
+						<div class="cmm-stepper">
+							<button type="button" class="cmm-step" data-guests-step="-1" data-target="children" aria-label="<?php esc_attr_e( 'Fewer', 'wp-catalog-commerce' ); ?>">−</button>
+							<input type="number" inputmode="numeric" min="0" step="1" id="cmm-cart-children-<?php echo (int) $n; ?>" class="cmm-input cmm-cart-children" value="0">
+							<button type="button" class="cmm-step" data-guests-step="1" data-target="children" aria-label="<?php esc_attr_e( 'More', 'wp-catalog-commerce' ); ?>">+</button>
+						</div>
+					</div>
+				</div>
+				<div class="cmm-cart__lines" aria-live="polite"></div>
+				<p class="cmm-cart__empty" hidden><?php esc_html_e( 'The cart is empty. Click “Add” on the dishes you want.', 'wp-catalog-commerce' ); ?></p>
+			</div>
+			<div class="cmm-drawer__foot" hidden>
+				<div class="cmm-cart__totals"></div>
+				<div class="cmm-cart__errors" role="alert"></div>
+				<?php if ( $checkout ) : ?>
+					<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--block cmm-checkout-btn"><?php esc_html_e( 'Continue to order', 'wp-catalog-commerce' ); ?></button>
+					<?php if ( cmm_settings()['cart_show_note'] ) : ?>
+						<p class="cmm-note"><?php esc_html_e( 'The price is an estimate. We will contact you to confirm the order.', 'wp-catalog-commerce' ); ?></p>
+					<?php endif; ?>
+				<?php elseif ( cmm_can_manage_settings() ) : ?>
+					<p class="cmm-note cmm-note--admin"><?php esc_html_e( 'Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website → Cart.', 'wp-catalog-commerce' ); ?></p>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Form and field ids of the order form for cart.js.
+	 */
+	protected static function form_ids() {
+		$f = CMM_WPForms::order_form();
+		return $f ? array( 'id' => $f['form_id'], 'field' => $f['field_id'] ) : null;
+	}
+
+	/**
+	 * Second step of the cart: the order form (Settings: “In the cart”). It is
+	 * printed once, hidden; cart.js moves it into the cart where “Continue to
+	 * order” was clicked.
+	 */
+	protected static function order_step() {
+		if ( 'cart' !== CMM_WPForms::checkout_mode() || ! function_exists( 'wpforms_display' ) ) {
+			return;
+		}
+		?>
+		<div class="cmm-orderstep" hidden>
+			<div class="cmm-orderstep__head">
+				<button type="button" class="cmm-orderstep__back">← <?php esc_html_e( 'Back to the cart', 'wp-catalog-commerce' ); ?></button>
+				<p class="cmm-orderstep__sum" aria-live="polite"></p>
+			</div>
+			<div class="cmm-orderstep__form">
+				<?php wpforms_display( CMM_WPForms::order_form()['form_id'] ); ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * [cmm_cart] – the cart on a page.
+	 */
+	public static function shortcode_cart() {
+		if ( ! self::active() ) {
+			return '';
+		}
+		ob_start();
+		?>
+		<div <?php echo self::wrap_attrs( 'cmm-cartview' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped. ?>>
+			<h2 class="cmm-cartview__title"><?php echo esc_html( self::title() ); ?></h2>
+			<?php self::pane(); ?>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
+	 * What is shown next to the cart icon.
+	 *
+	 * @return array value => label.
+	 */
+	public static function icon_views() {
+		return array(
+			'icon' => __( 'Icon', 'wp-catalog-commerce' ),
+			'text' => __( 'Text (like a normal menu item)', 'wp-catalog-commerce' ),
+			'both' => __( 'Icon and text', 'wp-catalog-commerce' ),
+		);
+	}
+
+	/**
+	 * The text of the cart (Settings, or “Cart” in the language of the website).
+	 */
+	public static function icon_text() {
+		$t = trim( (string) cmm_settings()['cart_icon_text'] );
+		return '' !== $t ? $t : __( 'Cart', 'wp-catalog-commerce' );
+	}
+
+	/**
+	 * What is shown next to the cart icon or text.
+	 *
+	 * @return array value => label.
+	 */
+	public static function icon_shows() {
+		return array(
+			'count' => __( 'Number of dishes', 'wp-catalog-commerce' ),
+			'total' => __( 'Sum', 'wp-catalog-commerce' ),
+			'both'  => __( 'Number of dishes and sum', 'wp-catalog-commerce' ),
+			'none'  => __( 'Nothing, only the icon', 'wp-catalog-commerce' ),
+		);
+	}
+
+	/**
+	 * Icon options: the settings (Settings → Ordering → Cart), changed by the
+	 * shortcode attributes view="icon|text|both", text="…",
+	 * show="count|total|both|none", size="24" (px) and the older total="yes" (= both).
+	 *
+	 * @param array $atts Shortcode attributes.
+	 * @return array { view, text, show, size }
+	 */
+	public static function icon_args( $atts = array() ) {
+		$s    = cmm_settings();
+		$atts = is_array( $atts ) ? $atts : array();
+		$show = isset( $atts['show'] ) ? (string) $atts['show'] : '';
+		if ( '' === $show && isset( $atts['total'] ) ) {
+			$show = 'yes' === $atts['total'] ? 'both' : 'count';
+		}
+		if ( ! isset( self::icon_shows()[ $show ] ) ) {
+			$show = isset( self::icon_shows()[ $s['cart_icon_show'] ] ) ? $s['cart_icon_show'] : 'count';
+		}
+		$size = isset( $atts['size'] ) ? absint( $atts['size'] ) : 0;
+		$size = $size ? $size : (int) $s['cart_icon_size'];
+		$view = isset( $atts['view'] ) ? (string) $atts['view'] : '';
+		if ( ! isset( self::icon_views()[ $view ] ) ) {
+			$view = isset( self::icon_views()[ $s['cart_icon_view'] ] ) ? $s['cart_icon_view'] : 'icon';
+		}
+		$text = isset( $atts['text'] ) ? trim( wp_strip_all_tags( (string) $atts['text'] ) ) : '';
+		return array(
+			'view' => $view,
+			'text' => '' !== $text ? $text : self::icon_text(),
+			'show' => $show,
+			'size' => max( 14, min( 64, $size ? $size : 22 ) ),
+		);
+	}
+
+	/**
+	 * The picture of the icon: the own image (Settings) or the standard cart.
+	 *
+	 * @param int $size Size in px.
+	 */
+	public static function icon_picture( $size ) {
+		$id  = (int) cmm_settings()['cart_icon_img'];
+		// “medium” (not cropped, up to 300 px): sharp on retina screens.
+		$url = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+		if ( $url ) {
+			return '<img class="cmm-carticon__img" src="' . esc_url( $url ) . '" alt="" width="' . (int) $size . '" height="' . (int) $size . '" decoding="async">';
+		}
+		return self::svg( $size );
+	}
+
+	/**
+	 * The cart icon with the number of dishes and/or the sum.
+	 *
+	 * @param array $atts Shortcode attributes (see icon_args()).
+	 * @param bool  $menu In a menu of the theme: a link, styled by the theme like the other items.
+	 */
+	public static function icon_html( $atts = array(), $menu = false ) {
+		if ( ! self::active() ) {
+			return '';
+		}
+		$a     = self::icon_args( $atts );
+		$count = in_array( $a['show'], array( 'count', 'both' ), true ) ? '<span class="cmm-carticon__count" hidden></span>' : '';
+		$total = in_array( $a['show'], array( 'total', 'both' ), true ) ? '<span class="cmm-carticon__total"></span>' : '';
+		$pic   = 'text' !== $a['view'];
+		$text  = 'icon' !== $a['view'];
+		// The number: on the corner of the picture, or after the text when there is no picture.
+		$html = ( $pic ? '<span class="cmm-carticon__icon" aria-hidden="true">' . self::icon_picture( $a['size'] ) . $count . '</span>' : '' )
+			. ( $text ? '<span class="cmm-carticon__text">' . esc_html( $a['text'] ) . '</span>' . ( $pic ? '' : $count ) : '<span class="cmm-sr">' . esc_html( $a['text'] ) . '</span>' )
+			. $total;
+		$cls  = 'cmm-carticon cmm-carticon--' . $a['view'] . ( $menu ? ' cmm-carticon--menu' : '' );
+		return self::opener(
+			$cls,
+			$html,
+			'',
+			$menu,
+			'--cmm-icon:' . $a['size'] . 'px;'
+		);
+	}
+
+	/**
+	 * [cmm_cart_icon view="icon|text|both" text="…" show="count|total|both|none" size="24"] – the cart icon (or text) anywhere.
+	 *
+	 * @param array $atts Attributes.
+	 */
+	public static function shortcode_icon( $atts ) {
+		return self::icon_html( $atts );
+	}
+
+	/**
+	 * Button (or link) that opens the cart: at the side of the page or in a window (Settings → Ordering).
+	 *
+	 * @param string $cls  Class.
+	 * @param string $html Contents.
+	 * @param string $more Extra attributes.
+	 * @param bool   $link A link (#) instead of a button when it opens the panel.
+	 * @param string $vars More CSS variables.
+	 */
+	protected static function opener( $cls, $html, $more = '', $link = false, $vars = '' ) {
+		$style = ' style="' . esc_attr( CMM_Frontend::style_vars() . $vars ) . '"' . $more;
+		if ( $link ) {
+			return '<a class="' . esc_attr( $cls ) . '"' . $style . ' href="#" role="button" data-cmm-open aria-haspopup="dialog">' . $html . '</a>';
+		}
+		return '<button type="button" class="' . esc_attr( $cls ) . '"' . $style . ' data-cmm-open aria-haspopup="dialog">' . $html . '</button>';
+	}
+
+	/**
+	 * [cmm_cart_button float="yes|no"] – the button “Cart · 3 dishes · 1 250 kr”.
+	 * float="yes": fixed at the bottom of the screen, shown when something is in the cart.
+	 *
+	 * @param array $atts Attributes.
+	 */
+	public static function shortcode_button( $atts ) {
+		if ( ! self::active() ) {
+			return '';
+		}
+		$atts  = shortcode_atts( array( 'float' => 'no' ), $atts, 'cmm_cart_button' );
+		$float = 'yes' === $atts['float'];
+		$html  = '<span class="cmm-fab__icon" aria-hidden="true">' . self::svg( 22 ) . '</span>'
+			. '<span class="cmm-fab__label">' . esc_html__( 'Cart', 'wp-catalog-commerce' ) . '</span>'
+			. '<span class="cmm-fab__count"></span><span class="cmm-fab__total"></span>';
+		return self::opener( 'cmm-fab ' . ( $float ? 'cmm-fab--float' : 'cmm-fab--inline' ), $html, $float ? ' hidden' : '' );
+	}
+
+	/**
+	 * Cart in the menus of the theme (Appearance → Menus):
+	 * an item with the title [cmm_cart_icon] or [cmm_cart_button] shows that shortcode.
+	 *
+	 * @param string  $html Item HTML (the link).
+	 * @param WP_Post $item Menu item.
+	 */
+	public static function menu_item( $html, $item ) {
+		if ( ! self::active() || ! is_object( $item ) ) {
+			return $html;
+		}
+		$title = isset( $item->title ) ? trim( (string) $item->title ) : '';
+		if ( preg_match( '/^\[cmm_cart_icon(\s[^\]]*)?\]$/', $title, $m ) ) {
+			return self::icon_html( shortcode_parse_atts( isset( $m[1] ) ? $m[1] : '' ), true );
+		}
+		if ( preg_match( '/^\[cmm_cart_button(\s[^\]]*)?\]$/', $title ) ) {
+			return do_shortcode( $title );
+		}
+		return $html;
+	}
+
+	/**
+	 * The cart picture.
+	 *
+	 * @param int $size Size in px.
+	 */
+	public static function svg( $size ) {
+		return '<svg viewBox="0 0 24 24" width="' . (int) $size . '" height="' . (int) $size . '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>';
+	}
+
+	/**
+	 * Clean the cart sent by the browser.
+	 *
+	 * @param mixed $raw Raw cart.
+	 */
+	public static function normalize( $raw ) {
+		$raw = is_array( $raw ) ? $raw : array();
+		$out = array(
+			'guests'   => min( 100000, absint( isset( $raw['guests'] ) ? $raw['guests'] : 0 ) ),
+			'children' => min( 100000, absint( isset( $raw['children'] ) ? $raw['children'] : 0 ) ),
+			'items'    => array(),
+		);
+		$items = isset( $raw['items'] ) && is_array( $raw['items'] ) ? array_slice( $raw['items'], 0, 200 ) : array();
+		foreach ( $items as $it ) {
+			if ( ! is_array( $it ) ) {
+				continue;
+			}
+			$menu = absint( isset( $it['menu'] ) ? $it['menu'] : 0 );
+			$dish = absint( isset( $it['dish'] ) ? $it['dish'] : 0 );
+			if ( ! $menu ) {
+				continue;
+			}
+			$key = $menu . ':' . $dish;
+			$qty = max( 0, min( 100000, (float) cmm_parse_decimal( isset( $it['qty'] ) ? $it['qty'] : 0 ) ) );
+			if ( isset( $out['items'][ $key ] ) ) {
+				continue;
+			}
+			$out['items'][ $key ] = array(
+				'menu'   => $menu,
+				'dish'   => $dish,
+				'qty'    => $dish ? $qty : (float) round( $qty ),
+				'child'  => max( 0, min( 100000, (float) cmm_parse_decimal( isset( $it['child'] ) ? $it['child'] : 0 ) ) ),
+				'addons' => array_values( array_unique( array_map( 'absint', isset( $it['addons'] ) ? (array) $it['addons'] : array() ) ) ),
+			);
+		}
+		$out['items'] = array_values( $out['items'] );
+		return $out;
+	}
+
+	/**
+	 * Cart grouped by menu, in the order the menus were added.
+	 *
+	 * @param array $cart normalize().
+	 * @return array menu id => items.
+	 */
+	protected static function by_menu( $cart ) {
+		$out = array();
+		foreach ( $cart['items'] as $it ) {
+			$out[ $it['menu'] ][] = $it;
+		}
+		return $out;
+	}
+
+	/**
+	 * Calculate and check the whole cart.
+	 *
+	 * @param mixed $raw Raw cart.
+	 * @return array Order: ok, errors, parts (one CMM_Quote::quote() per menu), totals.
+	 */
+	public static function quote( $raw ) {
+		$cart   = self::normalize( $raw );
+		$parts  = array();
+		$errors = array();
+		foreach ( self::by_menu( $cart ) as $mid => $items ) {
+			$menu = CMM_DB::menu( $mid );
+			if ( ! $menu ) {
+				$errors[] = __( 'One of the dishes you chose is no longer available. Remove it and try again.', 'wp-catalog-commerce' );
+				continue;
+			}
+			$q = CMM_Quote::quote( $menu, self::menu_cart( $menu, $cart, $items ) );
+			if ( null === $q ) {
+				continue;
+			}
+			$errors  = array_merge( $errors, $q['errors'] );
+			$parts[] = $q;
+		}
+		if ( ! $parts && ! $errors ) {
+			$errors[] = __( 'You have not chosen any dishes yet.', 'wp-catalog-commerce' );
+		}
+		$order = array(
+			'ok'                => empty( $errors ),
+			'errors'            => array_values( array_unique( $errors ) ),
+			'parts'             => $parts,
+			'guests'            => $cart['guests'],
+			'children'          => $cart['children'],
+			'subtotal'          => 0.0,
+			'discount'          => 0.0,
+			'total'             => 0.0,
+			'has_request_items' => false,
+			'cart'              => $cart,
+		);
+		foreach ( $parts as $q ) {
+			$order['subtotal']         += $q['subtotal'];
+			$order['discount']         += $q['discount'];
+			$order['total']            += $q['total'];
+			$order['has_request_items'] = $order['has_request_items'] || $q['has_request_items'];
+		}
+		foreach ( array( 'subtotal', 'discount', 'total' ) as $k ) {
+			$order[ $k ] = round( $order[ $k ], 2 );
+		}
+		return $order;
+	}
+
+	/**
+	 * The part of the cart for one menu, as CMM_Quote::quote() takes it.
+	 *
+	 * @param array $menu  Menu.
+	 * @param array $cart  Cart.
+	 * @param array $items Items of this menu.
+	 */
+	protected static function menu_cart( $menu, $cart, $items ) {
+		if ( 'fixed' === $menu['menu_type'] ) {
+			// A complex menu: its own number of persons; its dishes are in the price.
+			foreach ( $items as $it ) {
+				if ( ! $it['dish'] ) {
+					return array(
+						'guests'   => (int) $it['qty'],
+						'children' => (int) $it['child'],
+						'lines'    => array(),
+					);
+				}
+			}
+			return array( 'guests' => 0, 'children' => 0, 'lines' => array() );
+		}
+		$lines = array();
+		foreach ( $items as $it ) {
+			if ( $it['dish'] ) {
+				$lines[] = $it;
+			}
+		}
+		return array(
+			'guests'   => $cart['guests'],
+			'children' => $cart['children'],
+			'lines'    => $lines,
+		);
+	}
+
+	/**
+	 * Small picture of a dish for the cart ('' when there is none).
+	 *
+	 * @param int $id Attachment id.
+	 */
+	protected static function image( $id ) {
+		$id = (int) $id;
+		return $id ? (string) wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
+	}
+
+	/**
+	 * Picture for a whole complex menu: the first of its dishes that has one.
+	 *
+	 * @param array $cat Dishes of the menu (CMM_Quote::catalogue()).
+	 */
+	protected static function first_image( $cat ) {
+		foreach ( (array) $cat as $d ) {
+			if ( ! empty( $d['image_id'] ) ) {
+				$url = self::image( $d['image_id'] );
+				if ( '' !== $url ) {
+					return $url;
+				}
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * What the cart panel shows: the lines with names and prices, the totals
+	 * and the problems. Everything is calculated here, cart.js only shows it.
+	 *
+	 * @param array $order quote().
+	 */
+	public static function view( $order ) {
+		$units = cmm_units();
+		$today = cmm_now()->format( 'Y-m-d' );
+		$view  = array(
+			'ok'           => $order['ok'],
+			'errors'       => $order['errors'],
+			'parts'        => array(),
+			'needGuests'   => false,
+			'needChildren' => false,
+			'count'        => 0,
+			'total'        => cmm_money( $order['total'] ),
+			'totals'       => array(),
+			'note'         => $order['has_request_items'] ? __( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' ) : '',
+		);
+		$quotes = array();
+		foreach ( $order['parts'] as $q ) {
+			$quotes[ (int) $q['menu_id'] ] = $q;
+		}
+
+		foreach ( self::by_menu( $order['cart'] ) as $mid => $items ) {
+			$menu  = CMM_DB::menu( $mid );
+			$q     = isset( $quotes[ $mid ] ) ? $quotes[ $mid ] : null;
+			$fixed = $menu && 'fixed' === $menu['menu_type'];
+			$kids  = $menu && ! empty( $menu['settings']['children_enabled'] );
+			$part  = array(
+				'menu'  => (int) $mid,
+				'name'  => $menu ? cmm_t( $menu['name'], "menu_{$mid}_name" ) : '',
+				'fixed' => $fixed,
+				'lines' => array(),
+			);
+			$cat   = $menu ? CMM_Quote::catalogue( $menu, $today ) : array();
+			$done  = array();
+			foreach ( $q ? $q['lines'] : array() as $l ) {
+				$done[ (int) $l['dish_id'] ] = $l;
+			}
+
+			foreach ( $items as $it ) {
+				$key = $mid . ':' . $it['dish'];
+				if ( ! $menu || ( $fixed && $it['dish'] ) ) {
+					$part['lines'][] = array( 'key' => $key, 'gone' => true, 'name' => '' );
+					continue;
+				}
+				if ( ! $it['dish'] ) {
+					// A whole complex menu.
+					$price = $menu['fixed_price'];
+					$child = null !== $menu['fixed_price_child'] ? $menu['fixed_price_child'] : $price;
+					$line  = array(
+						'key'        => $key,
+						'set'        => true,
+						'name'       => $part['name'],
+						'img'        => self::first_image( $cat ),
+						'qty'        => (int) $it['qty'],
+						'child'      => $kids ? (int) $it['child'] : 0,
+						'step'       => 1,
+						'qtyName'    => $kids ? __( 'adults', 'wp-catalog-commerce' ) : __( 'persons', 'wp-catalog-commerce' ),
+						'price'      => null === $price ? '' : cmm_money( $price ),
+						'hasChild'   => $kids,
+						'childPrice' => $kids && null !== $child ? cmm_money( $child ) : '',
+						'total'      => $q && $q['base'] ? ( $q['base']['on_request'] ? __( 'Price on request', 'wp-catalog-commerce' ) : cmm_money( $q['base']['total'] ) ) : '',
+						'warn'       => $menu['min_persons'] && $it['qty'] + $it['child'] < $menu['min_persons']
+							/* translators: %d: persons */
+							? sprintf( __( 'Minimum %d persons.', 'wp-catalog-commerce' ), $menu['min_persons'] ) : '',
+						'addons'     => array(),
+					);
+					$part['lines'][] = $line;
+					continue;
+				}
+				$d = isset( $cat[ $it['dish'] ] ) ? $cat[ $it['dish'] ] : null;
+				if ( ! $d || ! $d['season_ok'] ) {
+					$part['lines'][] = array( 'key' => $key, 'gone' => true, 'name' => $d ? cmm_t( $d['name'], "dish_{$d['id']}_name" ) : '' );
+					continue;
+				}
+				$view['needGuests'] = true;
+				$unit     = $d['eff_unit'];
+				$per      = in_array( $unit, array( 'person', 'portion' ), true );
+				$has_kid  = $kids && $per && null !== $d['eff_child'];
+				$view['needChildren'] = $view['needChildren'] || $kids;
+				$l        = isset( $done[ (int) $d['id'] ] ) ? $done[ (int) $d['id'] ] : null;
+				$request  = null === $d['eff_price'];
+				$addons   = array();
+				foreach ( $d['addons'] as $idx => $a ) {
+					$addons[] = array(
+						'idx'   => $idx,
+						'name'  => $a['name'],
+						'price' => '+' . cmm_money( $a['price'] ) . ' ' . ( 'order' === $a['per'] ? __( 'per order', 'wp-catalog-commerce' ) : $units[ $unit ]['suffix'] ),
+						'on'    => in_array( $idx, $it['addons'], true ),
+					);
+				}
+				$total_qty       = $it['qty'] + ( $has_kid ? $it['child'] : 0 );
+				$part['lines'][] = array(
+					'key'        => $key,
+					'name'       => cmm_t( $d['name'], "dish_{$d['id']}_name" ),
+					'img'        => self::image( $d['image_id'] ),
+					'qty'        => (float) $it['qty'],
+					'child'      => $has_kid ? (float) $it['child'] : 0,
+					'step'       => 'kg' === $unit ? 0.5 : 1,
+					'qtyName'    => $has_kid ? __( 'adults', 'wp-catalog-commerce' ) : $units[ $unit ]['qty'],
+					'price'      => $request ? '' : cmm_money( $d['eff_price'] ),
+					'hasChild'   => $has_kid,
+					'childPrice' => $has_kid ? cmm_money( $d['eff_child'] ) : '',
+					'total'      => $request ? __( 'Price on request', 'wp-catalog-commerce' ) : ( $l ? cmm_money( $l['total'] ) : cmm_money( 0 ) ),
+					'warn'       => $d['min_qty'] && $total_qty < $d['min_qty']
+						/* translators: %s: quantity with unit */
+						? sprintf( __( 'Minimum %s', 'wp-catalog-commerce' ), CMM_Quote::num( $d['min_qty'] ) . ' ' . $units[ $unit ]['qty'] ) : '',
+					'addons'     => $addons,
+				);
+			}
+			$view['count']  += count( $part['lines'] );
+			$view['parts'][] = $part;
+		}
+
+		$view['totals'][] = array( __( 'Subtotal', 'wp-catalog-commerce' ), cmm_money( $order['subtotal'] ) );
+		if ( $order['discount'] > 0 ) {
+			$view['totals'][] = array( __( 'Discount', 'wp-catalog-commerce' ), '−' . cmm_money( $order['discount'] ) );
+		}
+		$view['totals'][] = array( __( 'Estimated total', 'wp-catalog-commerce' ), cmm_money( $order['total'] ) );
+		return $view;
+	}
+
+	/**
+	 * Persons text (“12” or “10 adults, 2 children”), '' when the order has
+	 * only complex menus (they have their own number of persons).
+	 *
+	 * @param array $order quote().
+	 */
+	protected static function persons_text( $order ) {
+		$normal = false;
+		$kids   = false;
+		foreach ( $order['parts'] as $q ) {
+			if ( 'fixed' !== $q['menu_type'] ) {
+				$normal = true;
+				$kids   = $kids || $q['children'] > 0;
+			}
+		}
+		if ( ! $normal ) {
+			return '';
+		}
+		/* translators: 1: adults, 2: children */
+		return $kids ? sprintf( __( '%1$d adults, %2$d children', 'wp-catalog-commerce' ), $order['guests'], $order['children'] ) : (string) $order['guests'];
+	}
+
+	/**
+	 * Total rows [ label, amount ].
+	 *
+	 * @param array $order quote().
+	 */
+	protected static function total_rows( $order ) {
+		$rows = array( array( __( 'Subtotal', 'wp-catalog-commerce' ), cmm_money( $order['subtotal'] ) ) );
+		if ( $order['discount'] > 0 ) {
+			$rows[] = array( __( 'Discount', 'wp-catalog-commerce' ), '−' . cmm_money( $order['discount'] ) );
+		}
+		$rows[] = array( __( 'Estimated total', 'wp-catalog-commerce' ), cmm_money( $order['total'] ) );
+		return $rows;
+	}
+
+	/**
+	 * The order as plain text (the order field of the form, plain e-mails).
+	 * Dishes are listed under the name of their menu; a complex menu is one
+	 * line with its own number of persons.
+	 *
+	 * @param array $order quote().
+	 */
+	public static function summary_text( $order ) {
+		$out     = array();
+		$persons = self::persons_text( $order );
+		if ( '' !== $persons ) {
+			$out[] = sprintf( '%s: %s', __( 'Number of persons', 'wp-catalog-commerce' ), $persons );
+		}
+		foreach ( $order['parts'] as $q ) {
+			$out[] = '';
+			if ( 'fixed' !== $q['menu_type'] ) {
+				$out[] = $q['menu_name'] . ':';
+			}
+			foreach ( CMM_Quote::rows( $q ) as $r ) {
+				$out[] = ( 'fixed' !== $q['menu_type'] ? '  ' : '' ) . $r['label'] . ' — ' . $r['amount'];
+				foreach ( $r['sub'] as $sub ) {
+					$out[] = '     + ' . $sub;
+				}
+			}
+		}
+		$out[] = '';
+		foreach ( self::total_rows( $order ) as $r ) {
+			$out[] = $r[0] . ': ' . $r[1];
+		}
+		if ( $order['has_request_items'] ) {
+			$out[] = __( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' );
+		}
+		return trim( implode( "\n", $out ) );
+	}
+
+	/**
+	 * The order as an HTML table (e-mails).
+	 *
+	 * @param array $order quote().
+	 */
+	public static function summary_html( $order ) {
+		$td  = 'style="padding:6px 8px;border-bottom:1px solid #e5e5e5;vertical-align:top;"';
+		$tdr = 'style="padding:6px 8px;border-bottom:1px solid #e5e5e5;text-align:right;white-space:nowrap;vertical-align:top;"';
+		$h   = '';
+
+		$persons = self::persons_text( $order );
+		if ( '' !== $persons ) {
+			$h .= '<p style="font-size:14px;margin:0 0 10px;"><strong>' . esc_html__( 'Number of persons', 'wp-catalog-commerce' ) . ':</strong> ' . esc_html( $persons ) . '</p>';
+		}
+		$h .= '<table class="cmm-summary-table" style="width:100%;border-collapse:collapse;font-size:14px;">';
+		foreach ( $order['parts'] as $q ) {
+			if ( 'fixed' !== $q['menu_type'] ) {
+				$h .= '<tr><th colspan="2" align="left" style="padding:12px 8px 4px;font-size:15px;">' . esc_html( $q['menu_name'] ) . '</th></tr>';
+			}
+			foreach ( CMM_Quote::rows( $q ) as $r ) {
+				$label = esc_html( $r['label'] );
+				foreach ( $r['sub'] as $sub ) {
+					$label .= '<br><span style="color:#666;">+ ' . esc_html( $sub ) . '</span>';
+				}
+				$h .= '<tr><td ' . $td . '>' . $label . '</td><td ' . $tdr . '>' . esc_html( $r['amount'] ) . '</td></tr>';
+			}
+		}
+		$totals = self::total_rows( $order );
+		$last   = count( $totals ) - 1;
+		foreach ( $totals as $i => $r ) {
+			$style = $i === $last ? ' font-weight:bold;font-size:16px;' : '';
+			$h    .= '<tr><td style="padding:6px 8px;' . $style . '">' . esc_html( $r[0] ) . '</td><td style="padding:6px 8px;text-align:right;white-space:nowrap;' . $style . '">' . esc_html( $r[1] ) . '</td></tr>';
+		}
+		$h .= '</table>';
+		if ( $order['has_request_items'] ) {
+			$h .= '<p style="font-size:13px;color:#666;">' . esc_html__( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' ) . '</p>';
+		}
+		return $h;
+	}
+
+	/**
+	 * A stored draft as a cart (drafts from before the shared cart held one menu).
+	 *
+	 * @param array $request CMM_Requests::by_token().
+	 */
+	public static function from_request( $request ) {
+		$cart = $request['cart'];
+		if ( isset( $cart['items'] ) || ! $request['menu_id'] ) {
+			return $cart;
+		}
+		$menu  = CMM_DB::menu( $request['menu_id'] );
+		$items = array();
+		if ( $menu && 'fixed' === $menu['menu_type'] ) {
+			$items[] = array( 'menu' => $menu['id'], 'dish' => 0, 'qty' => isset( $cart['guests'] ) ? $cart['guests'] : 0, 'child' => isset( $cart['children'] ) ? $cart['children'] : 0 );
+		}
+		foreach ( isset( $cart['lines'] ) ? (array) $cart['lines'] : array() as $l ) {
+			$items[] = array_merge( (array) $l, array( 'menu' => $request['menu_id'] ) );
+		}
+		return array(
+			'guests'   => isset( $cart['guests'] ) ? $cart['guests'] : 0,
+			'children' => isset( $cart['children'] ) ? $cart['children'] : 0,
+			'items'    => $items,
+		);
+	}
+}

@@ -37,6 +37,7 @@ require_once CMM_DIR . 'includes/class-cmm-db.php';
 require_once CMM_DIR . 'includes/class-cmm-quote.php';
 require_once CMM_DIR . 'includes/class-cmm-prices.php';
 require_once CMM_DIR . 'includes/class-cmm-requests.php';
+require_once CMM_DIR . 'includes/class-cmm-cart.php';
 require_once CMM_DIR . 'includes/class-cmm-rest.php';
 require_once CMM_DIR . 'includes/class-cmm-frontend.php';
 require_once CMM_DIR . 'includes/class-cmm-wpforms.php';
@@ -104,6 +105,7 @@ add_action(
 		CMM_Images::init();
 		CMM_Prices::init();
 		CMM_Requests::init();
+		CMM_Cart::init();
 		CMM_REST::init();
 		CMM_Frontend::init();
 		CMM_WPForms::init();

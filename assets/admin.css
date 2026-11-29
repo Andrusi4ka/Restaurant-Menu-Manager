@@ -550,3 +550,23 @@ form.is-busy { cursor: progress; }
 /* Menu card: “Complex” next to the status */
 .cmm-menu-card__pills { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .cmm-pill--complex { background: #e5effa; color: #0a4b78; }
+
+/* Settings → Ordering → Cart */
+.cmm-cartset__icon { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
+.cmm-cartset__preview { display: inline-flex; align-items: center; gap: 10px; min-width: 96px; min-height: 80px; padding: 16px 20px; border-radius: 8px; background: #f6f7f7; color: #1d2327; font-size: 15px; }
+.cmm-cartset__pic { position: relative; display: inline-flex; line-height: 0; }
+.cmm-cartset__pic svg, .cmm-cartset__img { display: block; width: var(--cmm-icon, 22px); height: var(--cmm-icon, 22px); object-fit: contain; }
+.cmm-cartset [hidden], .cmm-cartset__std[hidden], .cmm-cartset__img[hidden], .cmm-cartset__badge[hidden], .cmm-cartset__total[hidden], .cmm-cartset__reset[hidden] { display: none; }
+.cmm-cartset__badge { position: absolute; top: -8px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #b5651d; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-sizing: border-box; }
+.cmm-cartset__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cmm-cartset__actions .cmm-hint { flex-basis: 100%; margin: 0; }
+.cmm-cartset__badge--text { position: static; display: inline-block; }
+
+/* Tabs inside a settings section (Ordering on the website: Cart, Icon) */
+.cmm-subtabs { display: flex; gap: 4px; margin: 0 0 16px; border-bottom: 1px solid var(--cmm-line, #dcdcde); }
+.cmm-subtabs__tab { position: relative; margin: 0 0 -1px; padding: 10px 18px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: none; color: #50575e; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.cmm-subtabs__tab:hover { color: var(--cmm-a, #2271b1); }
+.cmm-subtabs__tab[aria-selected="true"] { border-color: var(--cmm-line, #dcdcde); background: #fff; color: #1d2327; font-weight: 600; }
+.cmm-subtabs__tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; top: -1px; height: 3px; border-radius: 0 0 3px 3px; background: var(--cmm-a, #2271b1); }
+.cmm-subtabs__tab:focus-visible { outline: 2px solid var(--cmm-a, #2271b1); outline-offset: 2px; }
+.cmm-subpanel[hidden] { display: none; }

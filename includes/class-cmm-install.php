@@ -249,6 +249,7 @@ class CMM_Install {
 		// Settings and version.
 		delete_option( 'cmm_settings' );
 		delete_option( 'cmm_db_version' );
+		delete_option( 'cmm_cart_page' );
 
 		// Temporary data: the "check due prices" flag, per-user bulk price
 		// previews and import results (and their timeouts).

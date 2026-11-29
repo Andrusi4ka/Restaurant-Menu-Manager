@@ -768,7 +768,7 @@ class CMM_DB {
 			'fixed_price'       => cmm_parse_decimal( isset( $data['fixed_price'] ) ? $data['fixed_price'] : null ),
 			'fixed_price_child' => cmm_parse_decimal( isset( $data['fixed_price_child'] ) ? $data['fixed_price_child'] : null ),
 			'min_persons'       => absint( isset( $data['min_persons'] ) ? $data['min_persons'] : 0 ),
-			'ordering'          => empty( $data['ordering'] ) ? 0 : 1,
+			'ordering'          => isset( $data['ordering'] ) && empty( $data['ordering'] ) ? 0 : 1, // On unless turned off.
 			'wpforms_id'        => absint( isset( $data['wpforms_id'] ) ? $data['wpforms_id'] : 0 ),
 			'parent_id'         => self::valid_menu_parent( isset( $data['parent_id'] ) ? $data['parent_id'] : 0, $id ),
 			'active_from'       => cmm_parse_date( isset( $data['active_from'] ) ? $data['active_from'] : '' ),

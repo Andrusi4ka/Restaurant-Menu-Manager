@@ -73,6 +73,17 @@ class CMM_Admin {
 		wp_enqueue_script( 'cmm-admin-common', CMM_URL . 'assets/admin-common.js', array(), cmm_asset_ver( 'admin-common.js' ), true );
 
 		if ( 'cmm-settings' === $page ) {
+			// Settings → Ordering → Cart: own picture for the cart icon.
+			wp_enqueue_media();
+			wp_enqueue_script( 'cmm-admin-cart', CMM_URL . 'assets/admin-cart.js', array( 'jquery' ), cmm_asset_ver( 'admin-cart.js' ), true );
+			wp_localize_script(
+				'cmm-admin-cart',
+				'CMM_CARTSET',
+				array(
+					'title'  => __( 'Picture for the cart icon', 'wp-catalog-commerce' ),
+					'button' => __( 'Use this picture', 'wp-catalog-commerce' ),
+				)
+			);
 			// Pickr 1.9.1 (MIT) – the same colour picker as WP Swiper.
 			wp_enqueue_style( 'cmm-pickr', CMM_URL . 'assets/vendor/pickr/classic.min.css', array(), '1.9.1' );
 			wp_enqueue_script( 'cmm-pickr', CMM_URL . 'assets/vendor/pickr/pickr.min.js', array(), '1.9.1', true );
@@ -310,6 +321,7 @@ class CMM_Admin {
 			'invalid'        => __( 'Something is missing. Check the fields and try again.', 'wp-catalog-commerce' ),
 			'past'           => __( 'The time for a scheduled change must be in the future.', 'wp-catalog-commerce' ),
 			'nochange'       => __( 'No prices were changed.', 'wp-catalog-commerce' ),
+			'fieldadded'     => __( 'The settings are saved. The field “Order” has been added to the order form – you can rename or move it in WPForms.', 'wp-catalog-commerce' ),
 		);
 		if ( isset( $messages[ $msg ] ) ) {
 			$type = in_array( $msg, array( 'invalid', 'past', 'nochange' ), true ) ? 'error' : 'success';
@@ -662,42 +674,189 @@ class CMM_Admin {
 	 * here, per menu.
 	 */
 	protected static function order_setup_section() {
-		$form  = CMM_WPForms::available() ? CMM_WPForms::order_form() : null;
-		$menus = CMM_DB::menus();
+		$tabs = array(
+			'cart' => __( 'Cart', 'wp-catalog-commerce' ),
+			'icon' => __( 'Icon', 'wp-catalog-commerce' ),
+		);
+		?>
+		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Ordering on the website', 'wp-catalog-commerce' ); ?>" data-remember="ordering">
+			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
+				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+				<?php $first = false; endforeach; ?>
+		</div>
+		<div class="cmm-subpanel" id="cmm-subpanel-cart" role="tabpanel" aria-labelledby="cmm-sub-cart" data-sub="cart">
+			<?php self::cart_tab(); ?>
+		</div>
+		<div class="cmm-subpanel" id="cmm-subpanel-icon" role="tabpanel" aria-labelledby="cmm-sub-icon" data-sub="icon" hidden>
+			<?php self::icon_tab(); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Ordering → Cart: how the cart opens, its shortcodes, the order form.
+	 */
+	protected static function cart_tab() {
+		$s    = cmm_settings();
+		$form = CMM_WPForms::available() ? CMM_WPForms::order_form() : null;
 		?>
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'Let customers choose dishes and send an order', 'wp-catalog-commerce' ); ?></h3>
-			<p class="cmm-hint"><?php esc_html_e( '“Continue to order” opens your order form with the chosen dishes already filled in.', 'wp-catalog-commerce' ); ?></p>
-			<input type="hidden" name="cmm_ordering_menus_sent" value="1">
-			<?php if ( $menus ) : ?>
-				<?php foreach ( $menus as $m ) : ?>
-					<label class="cmm-choice"><input type="checkbox" name="cmm_ordering_menus[]" value="<?php echo esc_attr( $m['id'] ); ?>" <?php checked( (int) $m['ordering'], 1 ); ?>> <?php echo esc_html( $m['name'] ); ?></label>
-				<?php endforeach; ?>
-			<?php else : ?>
-				<p class="cmm-hint"><?php esc_html_e( 'You have no menus yet.', 'wp-catalog-commerce' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus' ) ); ?>"><?php esc_html_e( 'Create a menu', 'wp-catalog-commerce' ); ?></a></p>
-			<?php endif; ?>
+			<h3><?php esc_html_e( 'How the cart opens', 'wp-catalog-commerce' ); ?></h3>
+			<p class="cmm-field"><label for="cmm-cart-click"><?php esc_html_e( 'Click on the cart icon or button', 'wp-catalog-commerce' ); ?></label>
+				<select id="cmm-cart-click" name="s[cart_click]">
+					<option value="panel" <?php selected( 'panel', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart at the side of the page', 'wp-catalog-commerce' ); ?></option>
+					<option value="modal" <?php selected( 'modal', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart in a window', 'wp-catalog-commerce' ); ?></option>
+				</select>
+			</p>
 		</div>
+
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'Now', 'wp-catalog-commerce' ); ?></h3>
+			<h3><?php esc_html_e( 'Look of the cart', 'wp-catalog-commerce' ); ?></h3>
+			<p class="cmm-field"><label for="cmm-cart-title"><?php esc_html_e( 'Name of the cart', 'wp-catalog-commerce' ); ?></label>
+				<input type="text" id="cmm-cart-title" name="s[cart_title]" value="<?php echo esc_attr( $s['cart_title'] ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'Your order', 'wp-catalog-commerce' ); ?>">
+			</p>
+			<p class="cmm-hint"><?php esc_html_e( 'The heading at the top of the cart. Empty: “Your order” in the language of the website.', 'wp-catalog-commerce' ); ?></p>
+			<p class="cmm-field__label"><strong><?php esc_html_e( 'Show in the cart', 'wp-catalog-commerce' ); ?></strong></p>
+			<?php foreach ( CMM_Cart::parts() as $p => $label ) : ?>
+				<label class="cmm-choice"><input type="checkbox" name="s[cart_show_<?php echo esc_attr( $p ); ?>]" value="1" <?php checked( ! empty( $s[ 'cart_show_' . $p ] ) ); ?>> <?php echo esc_html( $label ); ?></label>
+			<?php endforeach; ?>
+		</div>
+
+		<div class="cmm-card">
+			<h3><?php esc_html_e( 'The cart on a page', 'wp-catalog-commerce' ); ?></h3>
+			<table class="widefat striped cmm-shortcodes">
+				<tbody>
+					<tr><td><code>[cmm_cart]</code></td><td><?php esc_html_e( 'The whole cart in the place of the shortcode', 'wp-catalog-commerce' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart]"><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td></tr>
+					<tr><td><code>[cmm_cart_button]</code></td><td><?php esc_html_e( 'Button “Cart” with the number of dishes and the sum, in the place of the shortcode', 'wp-catalog-commerce' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart_button]"><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td></tr>
+					<tr><td><code>[cmm_cart_button float="yes"]</code></td><td><?php esc_html_e( 'The same button at the bottom of the screen; it appears when something is in the cart', 'wp-catalog-commerce' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy='[cmm_cart_button float="yes"]'><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="cmm-card cmm-orderset">
+			<h3><?php esc_html_e( 'Order form', 'wp-catalog-commerce' ); ?></h3>
+			<p class="cmm-hint"><?php esc_html_e( '“Continue to order” in the cart opens your order form with the chosen dishes already filled in.', 'wp-catalog-commerce' ); ?></p>
 			<?php if ( ! CMM_WPForms::available() ) : ?>
 				<div class="notice notice-warning inline"><p><?php esc_html_e( 'WPForms is not active. Activate WPForms to use ordering.', 'wp-catalog-commerce' ); ?></p></div>
-			<?php elseif ( $form && $form['page_id'] ) : ?>
-				<div class="notice notice-success inline"><p><?php echo self::order_form_text( $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses(). ?></p></div>
-			<?php elseif ( $form ) : ?>
-				<div class="notice notice-warning inline"><p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'The order form “%s” is not on a published page yet.', 'wp-catalog-commerce' ), $form['title'] ) ); ?></p></div>
 			<?php else : ?>
-				<div class="notice notice-warning inline"><p><?php esc_html_e( 'The order form is not set up yet.', 'wp-catalog-commerce' ); ?></p></div>
+				<?php $forms = CMM_WPForms::forms(); ?>
+				<div class="cmm-row">
+					<p class="cmm-field"><label for="cmm-order-form"><?php esc_html_e( 'Order form', 'wp-catalog-commerce' ); ?></label>
+						<select id="cmm-order-form" name="s[order_form_id]">
+							<option value="0"><?php esc_html_e( '— Choose a form —', 'wp-catalog-commerce' ); ?></option>
+							<?php foreach ( $forms as $fid => $title ) : ?>
+								<option value="<?php echo esc_attr( $fid ); ?>" <?php selected( (int) $fid, (int) $s['order_form_id'] ); ?>><?php echo esc_html( $title ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+				</div>
+				<fieldset class="cmm-field">
+					<legend><?php esc_html_e( 'Where the form opens', 'wp-catalog-commerce' ); ?></legend>
+					<label class="cmm-choice"><input type="radio" name="s[order_form_place]" value="page" <?php checked( 'cart' !== $s['order_form_place'] ); ?>> <?php esc_html_e( 'On its own page (the page where the form is placed)', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="radio" name="s[order_form_place]" value="cart" <?php checked( 'cart', $s['order_form_place'] ); ?>> <?php esc_html_e( 'In the cart, as a second step', 'wp-catalog-commerce' ); ?></label>
+				</fieldset>
+
+				<?php if ( ! $form ) : ?>
+					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Choose the order form and save. Until then customers cannot send the order.', 'wp-catalog-commerce' ); ?></p></div>
+				<?php elseif ( ! $form['field_id'] ) : ?>
+					<div class="notice notice-warning inline">
+						<p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'The form “%s” has no field for the order yet.', 'wp-catalog-commerce' ), $form['title'] ) ); ?></p>
+						<p><?php esc_html_e( 'Click “Save settings”: the field is added by itself. If it does not work, add a paragraph text field in WPForms with the smart tag “Menu: order summary” as its default value.', 'wp-catalog-commerce' ); ?></p>
+					</div>
+				<?php elseif ( 'cart' === $s['order_form_place'] ) : ?>
+					<div class="notice notice-success inline"><p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'Ready: the form “%s” opens in the cart after “Continue to order”.', 'wp-catalog-commerce' ), $form['title'] ) ); ?></p></div>
+					<?php if ( ! $form['ajax'] ) : ?>
+						<p class="cmm-hint"><?php esc_html_e( 'Tip: turn on “Enable AJAX form submission” in the settings of the form in WPForms. Then the thank-you message appears in the cart without reloading the page.', 'wp-catalog-commerce' ); ?></p>
+					<?php endif; ?>
+				<?php elseif ( $form['page_id'] ) : ?>
+					<div class="notice notice-success inline"><p><?php echo self::order_form_text( $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses(). ?></p></div>
+				<?php else : ?>
+					<div class="notice notice-warning inline"><p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'The order form “%s” is not on a published page yet.', 'wp-catalog-commerce' ), $form['title'] ) ); ?></p></div>
+				<?php endif; ?>
+				<?php if ( $form ) : ?>
+					<p class="cmm-hint"><?php esc_html_e( 'The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed.', 'wp-catalog-commerce' ); ?></p>
+				<?php endif; ?>
 			<?php endif; ?>
+		</div>		<?php
+	}
+
+	/**
+	 * Settings → Ordering → Icon: how the cart icon looks and where to put it.
+	 */
+	protected static function icon_tab() {
+		$s    = cmm_settings();
+		$img  = (int) $s['cart_icon_img'];
+		$url  = $img ? wp_get_attachment_image_url( $img, 'medium' ) : '';
+		$size = (int) $s['cart_icon_size'];
+		?>
+		<div class="cmm-card cmm-cartset">
+			<h3><?php esc_html_e( 'How the icon looks', 'wp-catalog-commerce' ); ?></h3>
+			<div class="cmm-cartset__icon">
+				<div class="cmm-cartset__preview" style="--cmm-icon:<?php echo (int) $size; ?>px" aria-hidden="true">
+					<span class="cmm-cartset__pic">
+						<span class="cmm-cartset__std"<?php echo $url ? ' hidden' : ''; ?>><?php echo CMM_Cart::svg( $size ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></span>
+						<img class="cmm-cartset__img" src="<?php echo esc_url( $url ); ?>" alt=""<?php echo $url ? '' : ' hidden'; ?>>
+						<span class="cmm-cartset__badge" style="background:<?php echo esc_attr( $s['accent_color'] ); ?>">3</span>
+					</span>
+					<span class="cmm-cartset__text"><?php echo esc_html( CMM_Cart::icon_text() ); ?></span>
+					<span class="cmm-cartset__badge cmm-cartset__badge--text" style="background:<?php echo esc_attr( $s['accent_color'] ); ?>">3</span>
+					<span class="cmm-cartset__total">1 250 kr</span>
+				</div>
+				<div class="cmm-cartset__actions">
+					<input type="hidden" name="s[cart_icon_img]" value="<?php echo (int) ( $url ? $img : 0 ); ?>" class="cmm-cartset__id">
+					<button type="button" class="cmm-btn cmm-cartset__choose"><?php esc_html_e( 'Choose your own picture', 'wp-catalog-commerce' ); ?></button>
+					<button type="button" class="cmm-btn cmm-cartset__reset"<?php echo $url ? '' : ' hidden'; ?>><?php esc_html_e( 'Back to the standard icon', 'wp-catalog-commerce' ); ?></button>
+					<p class="cmm-hint"><?php esc_html_e( 'A square PNG with a transparent background works best.', 'wp-catalog-commerce' ); ?></p>
+				</div>
+			</div>
+			<div class="cmm-row">
+				<p class="cmm-field"><label for="cmm-cart-icon-view"><?php esc_html_e( 'What to show', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-cart-icon-view" name="s[cart_icon_view]">
+						<?php foreach ( CMM_Cart::icon_views() as $k => $label ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['cart_icon_view'] ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+				<p class="cmm-field cmm-cartset__textfield"><label for="cmm-cart-icon-text"><?php esc_html_e( 'Text', 'wp-catalog-commerce' ); ?></label>
+					<input type="text" id="cmm-cart-icon-text" name="s[cart_icon_text]" value="<?php echo esc_attr( $s['cart_icon_text'] ); ?>" placeholder="<?php esc_attr_e( 'Cart', 'wp-catalog-commerce' ); ?>" data-default="<?php esc_attr_e( 'Cart', 'wp-catalog-commerce' ); ?>">
+				</p>
+			</div>
+			<div class="cmm-row">
+				<p class="cmm-field cmm-cartset__sizefield"><label for="cmm-cart-icon-size"><?php esc_html_e( 'Size (px)', 'wp-catalog-commerce' ); ?></label>
+					<input type="number" id="cmm-cart-icon-size" name="s[cart_icon_size]" min="14" max="64" step="1" value="<?php echo (int) $size; ?>" class="small-text">
+				</p>
+				<p class="cmm-field"><label for="cmm-cart-icon-show"><?php esc_html_e( 'Next to the icon or text', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-cart-icon-show" name="s[cart_icon_show]">
+						<?php foreach ( CMM_Cart::icon_shows() as $k => $label ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['cart_icon_show'] ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+			</div>
 		</div>
+
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'How to set it up', 'wp-catalog-commerce' ); ?></h3>
-			<p class="cmm-hint"><?php esc_html_e( 'Done once, by whoever builds the website:', 'wp-catalog-commerce' ); ?></p>
-			<ol class="cmm-steps">
-				<li><?php esc_html_e( 'In WPForms, add a paragraph text field to the form, e.g. “Order”.', 'wp-catalog-commerce' ); ?></li>
-				<li><?php esc_html_e( 'In the field’s advanced settings, choose the smart tag “Menu: order summary” as the default value.', 'wp-catalog-commerce' ); ?></li>
-				<li><?php esc_html_e( 'Put the form on a page of the website.', 'wp-catalog-commerce' ); ?></li>
-			</ol>
-			<p class="cmm-hint"><?php esc_html_e( 'The same smart tag puts the order into the e-mail of the form. Then tick the menus above.', 'wp-catalog-commerce' ); ?></p>
+			<h3><?php esc_html_e( 'Where to show it', 'wp-catalog-commerce' ); ?></h3>
+			<table class="widefat striped cmm-shortcodes">
+				<tbody>
+					<tr><td><code>[cmm_cart_icon]</code></td><td><?php esc_html_e( 'The cart icon or text as set above, anywhere', 'wp-catalog-commerce' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart_icon]"><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td></tr>
+				</tbody>
+			</table>
+			<p><strong><?php esc_html_e( 'Cart in the menu of the website (Appearance → Menus)', 'wp-catalog-commerce' ); ?></strong></p>
+			<ul class="cmm-steps">
+				<li><?php esc_html_e( 'Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #).', 'wp-catalog-commerce' ); ?></li>
+				<li><?php esc_html_e( 'With “What to show: Text” it looks like a normal menu item.', 'wp-catalog-commerce' ); ?></li>
+			</ul>
+			<details class="cmm-help">
+				<summary><?php esc_html_e( 'Only for one icon', 'wp-catalog-commerce' ); ?></summary>
+				<table class="widefat striped">
+					<tbody>
+						<tr><td><code>view="icon|text|both" text="Kurv"</code></td><td><?php esc_html_e( 'Only for this icon: icon, text or both, and its text', 'wp-catalog-commerce' ); ?></td></tr>
+						<tr><td><code>show="count|total|both|none"</code></td><td><?php esc_html_e( 'Only for this icon: what is shown next to it', 'wp-catalog-commerce' ); ?></td></tr>
+						<tr><td><code>size="28"</code></td><td><?php esc_html_e( 'Only for this icon: size in px', 'wp-catalog-commerce' ); ?></td></tr>
+					</tbody>
+				</table>
+			</details>
 		</div>
 		<?php
 	}
@@ -1303,6 +1462,23 @@ class CMM_Admin {
 								</p>
 								<label class="cmm-choice"><input type="checkbox" name="s[show_images]" value="1" <?php checked( $s['show_images'] ); ?>> <?php esc_html_e( 'Show images by default', 'wp-catalog-commerce' ); ?></label>
 								<label class="cmm-choice"><input type="checkbox" name="s[show_prices]" value="1" <?php checked( $s['show_prices'] ); ?>> <?php esc_html_e( 'Show prices next to the dishes', 'wp-catalog-commerce' ); ?></label>
+								<div class="cmm-row">
+									<p class="cmm-field"><label for="cmm-desc-lines"><?php esc_html_e( 'Description in the card', 'wp-catalog-commerce' ); ?></label>
+										<select id="cmm-desc-lines" name="s[desc_lines]">
+											<?php foreach ( array( 2, 3, 4, 5, 6 ) as $n ) : ?>
+												<?php /* translators: %d: number of lines */ ?>
+												<option value="<?php echo esc_attr( $n ); ?>" <?php selected( $n, (int) $s['desc_lines'] ); ?>><?php echo esc_html( sprintf( _n( 'Shortened to %d line', 'Shortened to %d lines', $n, 'wp-catalog-commerce' ), $n ) ); ?></option>
+											<?php endforeach; ?>
+											<option value="0" <?php selected( 0, (int) $s['desc_lines'] ); ?>><?php esc_html_e( 'Whole description', 'wp-catalog-commerce' ); ?></option>
+										</select>
+									</p>
+									<p class="cmm-field"><label for="cmm-dish-click"><?php esc_html_e( 'Click on a dish', 'wp-catalog-commerce' ); ?></label>
+										<select id="cmm-dish-click" name="s[dish_click]">
+											<option value="expand" <?php selected( 'expand', $s['dish_click'] ); ?>><?php esc_html_e( 'Show the whole description in the card', 'wp-catalog-commerce' ); ?></option>
+											<option value="modal" <?php selected( 'modal', $s['dish_click'] ); ?>><?php esc_html_e( 'Open the dish in a window', 'wp-catalog-commerce' ); ?></option>
+										</select>
+									</p>
+								</div>
 								<p class="cmm-hint"><?php esc_html_e( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General).', 'wp-catalog-commerce' ); ?></p>
 							</div>
 						</section>
@@ -1411,6 +1587,23 @@ class CMM_Admin {
 		foreach ( array( 'show_images', 'show_prices' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
+		$lines             = absint( isset( $in['desc_lines'] ) ? $in['desc_lines'] : 3 );
+		$out['desc_lines'] = $lines ? max( 2, min( 6, $lines ) ) : 0;
+		$out['dish_click'] = isset( $in['dish_click'] ) && 'modal' === $in['dish_click'] ? 'modal' : 'expand';
+		$out['cart_click']     = isset( $in['cart_click'] ) && 'modal' === $in['cart_click'] ? 'modal' : 'panel';
+		$form_id                = absint( isset( $in['order_form_id'] ) ? $in['order_form_id'] : 0 );
+		$out['order_form_id']    = CMM_WPForms::available() && isset( CMM_WPForms::forms()[ $form_id ] ) ? $form_id : 0;
+		$out['order_form_place'] = isset( $in['order_form_place'] ) && 'cart' === $in['order_form_place'] ? 'cart' : 'page';
+		$out['cart_title']     = sanitize_text_field( isset( $in['cart_title'] ) ? $in['cart_title'] : '' );
+		foreach ( array_keys( CMM_Cart::parts() ) as $p ) {
+			$out[ 'cart_show_' . $p ] = empty( $in[ 'cart_show_' . $p ] ) ? 0 : 1;
+		}
+		$out['cart_icon_view'] = isset( $in['cart_icon_view'] ) && isset( CMM_Cart::icon_views()[ $in['cart_icon_view'] ] ) ? $in['cart_icon_view'] : 'icon';
+		$out['cart_icon_text'] = sanitize_text_field( isset( $in['cart_icon_text'] ) ? $in['cart_icon_text'] : '' );
+		$img                   = absint( isset( $in['cart_icon_img'] ) ? $in['cart_icon_img'] : 0 );
+		$out['cart_icon_img']  = $img && wp_attachment_is_image( $img ) ? $img : 0;
+		$out['cart_icon_size'] = max( 14, min( 64, absint( isset( $in['cart_icon_size'] ) ? $in['cart_icon_size'] : 22 ) ) );
+		$out['cart_icon_show'] = isset( $in['cart_icon_show'] ) && isset( CMM_Cart::icon_shows()[ $in['cart_icon_show'] ] ) ? $in['cart_icon_show'] : 'count';
 		$business        = isset( $in['business'] ) ? (string) $in['business'] : '';
 		$out['business'] = isset( cmm_business_types()[ $business ] ) ? $business : 'food';
 		$design        = isset( $in['design'] ) ? (string) $in['design'] : '';
@@ -1423,17 +1616,14 @@ class CMM_Admin {
 		$msg = 'saved';
 		update_option( 'cmm_settings', $out );
 
-		// Settings → Ordering: which menus take orders (the "ordering" flag of each menu).
-		if ( isset( $_POST['cmm_ordering_menus_sent'] ) ) {
-			global $wpdb;
-			$on = cmm_parse_ids( isset( $_POST['cmm_ordering_menus'] ) ? wp_unslash( $_POST['cmm_ordering_menus'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			foreach ( CMM_DB::menus() as $m ) {
-				$want = in_array( (int) $m['id'], $on, true ) ? 1 : 0;
-				if ( $want !== (int) $m['ordering'] ) {
-					$wpdb->update( CMM_DB::t( 'menus' ), array( 'ordering' => $want ), array( 'id' => $m['id'] ) );
-				}
-			}
+		// The chosen order form needs a field for the order (WPForms puts only its
+		// own fields into the e-mail and the entries): add it when it is missing.
+		CMM_WPForms::forget();
+		$form = CMM_WPForms::order_form();
+		if ( $form && ! $form['field_id'] && CMM_WPForms::add_order_field( $form['form_id'] ) ) {
+			$msg = 'fieldadded';
 		}
+
 		// Back to the section that was open.
 		$tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : '';
 		self::back( admin_url( 'admin.php?page=cmm-settings' ), $msg, isset( self::settings_tabs()[ $tab ] ) ? 'cmm-tab-' . $tab : '' );

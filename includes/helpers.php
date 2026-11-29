@@ -32,6 +32,27 @@ function cmm_default_settings() {
 		'default_layout'    => 'list',
 		'show_images'       => 1,
 		'show_prices'       => 1,
+		// Dish description in the card: lines shown (0 = all), click on a dish: 'expand' | 'modal'.
+		'desc_lines'        => 3,
+		'dish_click'        => 'expand',
+		// Cart: click on [cmm_cart_icon] / [cmm_cart_button] opens it at the side ('panel') or in a window ('modal').
+		'cart_click'        => 'panel',
+		// Order form (WPForms id, 0 = none) and where it opens: 'page' (its own page) | 'cart' (second step in the cart).
+		'order_form_id'     => 0,
+		'order_form_place'  => 'page',
+		// Look of the cart: own title ('' = “Your order”), parts that can be turned off.
+		'cart_title'        => '',
+		'cart_show_img'     => 1,
+		'cart_show_menu'    => 1,
+		'cart_show_unit'    => 1,
+		'cart_show_note'    => 1,
+		// Cart icon: icon | text | both, own text ('' = “Cart”), own image (attachment id, 0 = the standard cart),
+		// size in px, next to it: count | total | both | none.
+		'cart_icon_view'    => 'icon',
+		'cart_icon_text'    => '',
+		'cart_icon_img'     => 0,
+		'cart_icon_size'    => 22,
+		'cart_icon_show'    => 'count',
 		// Language ('' = as in the system; see CMM_I18n).
 		'lang_admin'        => '',
 		'lang_site'         => '',

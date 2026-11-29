@@ -7,7 +7,7 @@
  * “Order”, and the form placed on any page. The plugin finds that form and,
  * through WPForms' own record of form locations, the page it is on.
  *
- * Flow: the visitor builds an order in the menu → "Continue to order" checks
+ * Flow: the visitor fills the cart (CMM_Cart) → "Continue to order" checks
  * the cart on the server, stores a draft and sends the visitor to that page,
  * with the draft's token in the address (?cmm_order=…). There the field gets
  * the order text (read-only) and the form a hidden token field. Everything
@@ -104,47 +104,122 @@ class CMM_WPForms {
 	 * @param int $id Form id.
 	 */
 	public static function form_fields( $id ) {
+		$data = self::form_data( $id );
+		return isset( $data['fields'] ) && is_array( $data['fields'] ) ? $data['fields'] : array();
+	}
+
+	/**
+	 * A form's data (decoded), empty when it is not a WPForms form.
+	 *
+	 * @param int $id Form id.
+	 */
+	public static function form_data( $id ) {
 		$p = get_post( $id );
 		if ( ! $p || 'wpforms' !== $p->post_type ) {
 			return array();
 		}
 		$data = function_exists( 'wpforms_decode' ) ? wpforms_decode( $p->post_content ) : json_decode( $p->post_content, true );
-		return isset( $data['fields'] ) && is_array( $data['fields'] ) ? $data['fields'] : array();
+		return is_array( $data ) ? $data : array();
 	}
 
 	/**
-	 * The order form: the first published WPForms form with a field whose
-	 * default value holds {cmm_order_summary}, and the published page it is
-	 * placed on (WPForms keeps the form's locations itself).
+	 * The order form chosen in Settings → Ordering → Cart, its order field
+	 * (the field whose default value holds {cmm_order_summary}; 0 when the
+	 * form has none yet) and the published page it is placed on (WPForms
+	 * keeps the form's locations itself).
 	 *
-	 * @return array|null [ form_id, field_id, title, page_id ] – page_id is 0
-	 *                    when the form is not on a published page yet.
+	 * @return array|null [ form_id, field_id, title, page_id, ajax ] – page_id
+	 *                    is 0 when the form is not on a published page.
 	 */
 	public static function order_form() {
 		if ( false !== self::$order_form ) {
 			return self::$order_form;
 		}
 		self::$order_form = null;
-		if ( ! self::available() ) {
+		$id               = (int) cmm_settings()['order_form_id'];
+		if ( ! $id || ! self::available() || ! isset( self::forms()[ $id ] ) ) {
 			return null;
 		}
-		foreach ( self::forms() as $form_id => $title ) {
-			foreach ( self::form_fields( $form_id ) as $fid => $f ) {
-				if ( empty( $f['default_value'] ) || false === strpos( (string) $f['default_value'], '{' . self::TAG . '}' ) ) {
-					continue;
-				}
-				self::$order_form = array(
-					'form_id'  => (int) $form_id,
-					'field_id' => (int) $fid,
-					'title'    => $title,
-					'page_id'  => self::form_page( $form_id ),
-				);
-				return self::$order_form;
+		$data  = self::form_data( $id );
+		$field = 0;
+		foreach ( isset( $data['fields'] ) ? (array) $data['fields'] : array() as $fid => $f ) {
+			if ( ! empty( $f['default_value'] ) && false !== strpos( (string) $f['default_value'], '{' . self::TAG . '}' ) ) {
+				$field = (int) $fid;
+				break;
 			}
 		}
-		return null;
+		self::$order_form = array(
+			'form_id'  => $id,
+			'field_id' => $field,
+			'title'    => self::forms()[ $id ],
+			'page_id'  => self::form_page( $id ),
+			'ajax'     => ! empty( $data['settings']['ajax_submit'] ),
+		);
+		return self::$order_form;
 	}
 
+	/**
+	 * Forget the order form found in this request (the settings changed).
+	 */
+	public static function forget() {
+		self::$order_form = false;
+	}
+
+	/**
+	 * How “Continue to order” works now: 'page' (to the page of the form),
+	 * 'cart' (the form as a second step in the cart), '' (not ready: no form,
+	 * no order field, or – for 'page' – the form is on no page).
+	 */
+	public static function checkout_mode() {
+		$form = self::order_form();
+		if ( ! $form || ! $form['field_id'] ) {
+			return '';
+		}
+		if ( 'cart' === cmm_settings()['order_form_place'] ) {
+			return 'cart';
+		}
+		return $form['page_id'] ? 'page' : '';
+	}
+
+	/**
+	 * Add the field “Order” (paragraph text, default value {cmm_order_summary})
+	 * at the end of a form. The owner sees it in the WPForms builder and can
+	 * rename or move it.
+	 *
+	 * @param int $id Form id.
+	 * @return bool Done.
+	 */
+	public static function add_order_field( $id ) {
+		$data = self::form_data( $id );
+		if ( ! $data || ! function_exists( 'wpforms' ) ) {
+			return false;
+		}
+		$fields = isset( $data['fields'] ) ? (array) $data['fields'] : array();
+		// The label in the language of the website (the customers see it), not of the admin.
+		CMM_I18n::load( CMM_I18n::locale( 'site' ) );
+		$label = __( 'Order', 'wp-catalog-commerce' );
+		CMM_I18n::load( CMM_I18n::locale( is_admin() ? 'admin' : 'site' ) );
+		$next   = isset( $data['field_id'] ) ? (int) $data['field_id'] : 0;
+		$next   = max( $next, $fields ? max( array_map( 'intval', array_keys( $fields ) ) ) + 1 : 0 );
+		$fields[ $next ] = array(
+			'id'            => (string) $next,
+			'type'          => 'textarea',
+			'label'         => $label,
+			'description'   => '',
+			'required'      => '0',
+			'size'          => 'large',
+			'placeholder'   => '',
+			'default_value' => '{' . self::TAG . '}',
+			'css'           => '',
+		);
+		$data['fields']   = $fields;
+		$data['field_id'] = $next + 1;
+		$data['id']       = (int) $id;
+		$handler          = method_exists( wpforms(), 'obj' ) ? wpforms()->obj( 'form' ) : wpforms()->form;
+		$done             = $handler ? (bool) $handler->update( $id, wp_slash( $data ) ) : false;
+		self::$order_form = false;
+		return $done;
+	}
 	/**
 	 * First published page or post a form is placed on.
 	 *
@@ -170,8 +245,8 @@ class CMM_WPForms {
 	 * @return string Page address, or '' when something is missing.
 	 */
 	public static function order_page_url( $menu ) {
-		$form = $menu['ordering'] ? self::order_form() : null;
-		return $form && $form['page_id'] ? (string) get_permalink( $form['page_id'] ) : '';
+		$form = $menu['ordering'] && 'page' === self::checkout_mode() ? self::order_form() : null;
+		return $form ? (string) get_permalink( $form['page_id'] ) : '';
 	}
 
 	/**
@@ -201,10 +276,10 @@ class CMM_WPForms {
 
 	/**
 	 * The open draft for the order form being shown, if the visitor came from
-	 * a menu with ordering on.
+	 * the cart.
 	 *
 	 * @param int $form_id Form id.
-	 * @return array|null [ 'menu' => array, 'request' => array, 'quote' => array ].
+	 * @return array|null [ 'request' => array, 'quote' => array (CMM_Cart::quote()) ].
 	 */
 	protected static function draft_for_form( $form_id ) {
 		$form_id = (int) $form_id;
@@ -215,14 +290,10 @@ class CMM_WPForms {
 		$token   = self::is_order_form( $form_id ) ? self::request_token() : '';
 		$request = $token ? CMM_Requests::by_token( $token ) : null;
 		if ( $request && 'draft' === $request['status'] ) {
-			$menu = CMM_DB::menu( $request['menu_id'] );
-			if ( $menu && $menu['ordering'] ) {
-				$ctx = array(
-					'menu'    => $menu,
-					'request' => $request,
-					'quote'   => CMM_Quote::quote( $menu, $request['cart'] ),
-				);
-			}
+			$ctx = array(
+				'request' => $request,
+				'quote'   => CMM_Cart::quote( CMM_Cart::from_request( $request ) ),
+			);
 		}
 		self::$drafts[ $form_id ] = $ctx;
 		return $ctx;
@@ -241,25 +312,25 @@ class CMM_WPForms {
 		if ( ! $ctx || (int) $field['id'] !== $form['field_id'] ) {
 			return $properties;
 		}
-		$properties['inputs']['primary']['attr']['value']    = CMM_Quote::summary_text( $ctx['quote'] );
+		$properties['inputs']['primary']['attr']['value']    = CMM_Cart::summary_text( $ctx['quote'] );
 		$properties['inputs']['primary']['attr']['readonly'] = 'readonly';
 		return $properties;
 	}
 
 	/**
-	 * Hidden token fields, and emptying the menu's cart once the form is sent.
+	 * Hidden token field, and emptying the cart once the form is sent.
 	 *
 	 * @param array $form_data Form data.
 	 */
 	public static function inject_fields( $form_data ) {
-		$ctx = self::draft_for_form( isset( $form_data['id'] ) ? $form_data['id'] : 0 );
-		if ( ! $ctx ) {
+		$form_id = isset( $form_data['id'] ) ? (int) $form_data['id'] : 0;
+		// On the order form always: in the cart (second step) the field is filled by cart.js.
+		if ( ! self::is_order_form( $form_id ) ) {
 			return;
 		}
 		echo '<input type="hidden" name="cmm_token" value="' . esc_attr( self::request_token() ) . '">';
-		echo '<input type="hidden" name="cmm_menu" value="' . esc_attr( $ctx['menu']['id'] ) . '">';
 		// AJAX forms: the cart in the browser is emptied after a successful send.
-		echo '<script>window.jQuery && jQuery(document).on("wpformsAjaxSubmitSuccess", function (e) { if (jQuery(e.target).find("input[name=cmm_token]").length) { try { localStorage.removeItem("cmm-cart-' . (int) $ctx['menu']['id'] . '"); } catch (x) {} } });</script>';
+		echo '<script>window.jQuery && jQuery(document).on("wpformsAjaxSubmitSuccess", function (e) { if (jQuery(e.target).find("input[name=cmm_token]").length) { try { localStorage.removeItem("' . CMM_Cart::STORAGE . '"); } catch (x) {} if (window.CMMCart) { window.CMMCart.clear(); } } });</script>';
 	}
 
 	/**
@@ -271,29 +342,24 @@ class CMM_WPForms {
 	 */
 	public static function process_filter( $fields, $entry, $form_data ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WPForms verifies its own submission.
-		if ( empty( $_POST['cmm_menu'] ) ) {
+		if ( empty( $_POST['cmm_token'] ) || ! self::is_order_form( $form_data['id'] ) ) {
 			return $fields;
 		}
-		$menu = CMM_DB::menu( absint( $_POST['cmm_menu'] ) );
 		// phpcs:enable
-		if ( ! $menu || ! self::is_order_form( $form_data['id'] ) ) {
-			return $fields;
-		}
 		$request = CMM_Requests::by_token( self::request_token() );
 		$errors  = array();
 		$quote   = null;
 
-		if ( ! $menu['ordering'] || ! $request || $request['menu_id'] !== (int) $menu['id'] || 'draft' !== $request['status'] ) {
+		if ( ! $request || 'draft' !== $request['status'] ) {
 			$errors[] = __( 'We could not find your order. Go back to the menu and click “Continue to order” again.', 'wp-catalog-commerce' );
 		} else {
-			$quote = CMM_Quote::quote( $menu, $request['cart'] );
+			$quote = CMM_Cart::quote( CMM_Cart::from_request( $request ) );
 			if ( ! $quote['ok'] ) {
 				$errors = $quote['errors'];
 			}
 		}
 
 		self::$current = array(
-			'menu'    => $menu,
 			'request' => $request,
 			'quote'   => $quote,
 			'errors'  => $errors,
@@ -301,7 +367,7 @@ class CMM_WPForms {
 
 		$fid = self::order_form()['field_id'];
 		if ( ! $errors && isset( $fields[ $fid ] ) ) {
-			$fields[ $fid ]['value'] = CMM_Quote::summary_text( $quote );
+			$fields[ $fid ]['value'] = CMM_Cart::summary_text( $quote );
 		}
 		return $fields;
 	}
@@ -340,7 +406,7 @@ class CMM_WPForms {
 	}
 
 	/**
-	 * Form sent without AJAX: empty the menu's cart in the browser.
+	 * Form sent without AJAX: empty the cart in the browser.
 	 *
 	 * @param array $form_data Form data.
 	 * @param array $fields    Fields.
@@ -351,7 +417,7 @@ class CMM_WPForms {
 		if ( ! $c || $c['errors'] || ! $c['request'] ) {
 			return;
 		}
-		echo '<script>try { localStorage.removeItem("cmm-cart-' . (int) $c['menu']['id'] . '"); } catch (x) {}</script>';
+		echo '<script>try { localStorage.removeItem("' . CMM_Cart::STORAGE . '"); } catch (x) {}</script>';
 	}
 
 	/**
@@ -378,10 +444,10 @@ class CMM_WPForms {
 	public static function smart_tag_value( $value, $form_data = array(), $fields = array(), $entry_id = 0, $tag = null, $context = '' ) {
 		if ( 'field-properties' === $context ) {
 			$ctx = self::draft_for_form( isset( $form_data['id'] ) ? $form_data['id'] : 0 );
-			return $ctx ? CMM_Quote::summary_text( $ctx['quote'] ) : '';
+			return $ctx ? CMM_Cart::summary_text( $ctx['quote'] ) : '';
 		}
 		if ( self::$current && self::$current['quote'] ) {
-			return CMM_Quote::summary_html( self::$current['quote'] );
+			return CMM_Cart::summary_html( self::$current['quote'] );
 		}
 		return '';
 	}

@@ -404,19 +404,28 @@ class CMM_Frontend {
 		$mid       = (int) $menu['id'];
 		$uid       = 'cmm-' . $mid . '-' . self::$instance;
 
-		$form_ok  = '' !== CMM_WPForms::order_page_url( $menu );
-		$ordering = $menu['ordering'] && 'yes' === $atts['order'] && $form_ok;
+		// “Add” buttons; the cart itself is one for the whole website (CMM_Cart). Without an
+		// order form the cart still works, only “Continue to order” is missing.
+		$form_ok  = '' !== CMM_WPForms::checkout_mode();
+		$ordering = $menu['ordering'] && 'yes' === $atts['order'] && ( 'published' === $menu['status'] || $preview );
 		$allergen = cmm_allergens();
 		$diets    = cmm_diets();
 		$badges   = cmm_badges();
 
 		$classes = array( 'cmm', 'cmm-design-' . cmm_design(), 'cmm--' . $layout, $images ? 'cmm--images' : 'cmm--no-images' );
-		if ( $ordering ) {
-			$classes[] = 'cmm--ordering';
+		// Dish description: shortened to some lines; a click shows it all in the card or opens the dish in a window.
+		$lines     = (int) $s['desc_lines'];
+		$dish_open = 'modal' === $s['dish_click'] ? 'modal' : 'expand';
+		if ( 'modal' === $dish_open ) {
+			$classes[] = 'cmm--dish-modal';
 		}
+		if ( $lines ) {
+			$classes[] = 'cmm--clamp';
+		}
+		$style = self::style_vars() . ( $lines ? '--cmm-desc-lines:' . $lines . ';' : '' );
 
 		ob_start();
-		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '" style="' . esc_attr( self::style_vars() ) . '">';
+		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '" data-dish-open="' . esc_attr( $dish_open ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'wp-catalog-commerce' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'wp-catalog-commerce' ) . '" style="' . esc_attr( $style ) . '">';
 
 		if ( $preview && ( 'published' !== $menu['status'] || ! CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ) ) {
 			echo '<p class="cmm-preview-bar">' . esc_html__( 'Preview – only you as an administrator can see this menu now (draft or out of season).', 'wp-catalog-commerce' ) . '</p>';
@@ -443,6 +452,10 @@ class CMM_Frontend {
 				echo ' · ' . esc_html( sprintf( __( 'minimum %d persons', 'wp-catalog-commerce' ), $menu['min_persons'] ) );
 			}
 			echo '</p>';
+			if ( $ordering ) {
+				// The whole complex menu goes into the cart as one line.
+				echo '<p class="cmm-fixed-add"><button type="button" class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( (int) $menu['min_persons'] ) . '">' . esc_html__( 'Add the menu', 'wp-catalog-commerce' ) . '</button></p>';
+			}
 		}
 		if ( 'yes' === $atts['print'] ) {
 			echo '<p class="cmm-print-link"><a href="' . esc_url( add_query_arg( 'cmm_print', $mid, home_url( '/' ) ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Print / save as PDF', 'wp-catalog-commerce' ) . '</a></p>';
@@ -515,14 +528,7 @@ class CMM_Frontend {
 		echo '<p class="cmm-legend">' . esc_html__( 'Do you have allergies? Let us know in the order and we will help you.', 'wp-catalog-commerce' ) . '</p>';
 		echo '</div>';
 
-		if ( $ordering ) {
-			self::render_cart( $menu, $uid );
-		}
 		echo '</div>';
-
-		if ( $ordering ) {
-			self::inline_data( $menu, $catalogue, $uid );
-		}
 
 		echo '<script type="application/ld+json">' . wp_json_encode( self::json_ld( $menu, $sections, $fixed ) ) . '</script>';
 		echo '</div>';
@@ -614,6 +620,8 @@ class CMM_Frontend {
 			}
 			if ( $desc ) {
 				echo '<div class="cmm-dish__desc">' . cmm_rich_html( $desc ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
+				// Shown by front.js only when the description is longer than the lines shown.
+				echo '<button type="button" class="cmm-more" hidden aria-expanded="false" data-less="' . esc_attr__( 'Show less', 'wp-catalog-commerce' ) . '">' . esc_html__( 'Read more', 'wp-catalog-commerce' ) . '</button>';
 			}
 			if ( $ingr ) {
 				echo '<p class="cmm-dish__ingr"><span>' . esc_html__( 'Ingredients:', 'wp-catalog-commerce' ) . '</span> ' . esc_html( $ingr ) . '</p>';
@@ -643,7 +651,7 @@ class CMM_Frontend {
 
 			echo '<div class="cmm-dish__actions">';
 			if ( $ordering && ! $fixed ) {
-				echo '<button type="button" class="cmm-btn cmm-btn--primary cmm-add" data-id="' . esc_attr( $id ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'wp-catalog-commerce' ), $name ) ) . '">' . esc_html__( 'Add', 'wp-catalog-commerce' ) . '</button>';
+				echo '<button type="button" class="cmm-btn cmm-btn--primary cmm-add" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'wp-catalog-commerce' ), $name ) ) . '">' . esc_html__( 'Add', 'wp-catalog-commerce' ) . '</button>';
 			}
 			echo '<button type="button" class="cmm-share" data-anchor="meny-' . esc_attr( $mid ) . '-rett-' . esc_attr( $id ) . '" data-title="' . esc_attr( $name ) . '">' . esc_html__( 'Share', 'wp-catalog-commerce' ) . '</button>';
 			echo '</div>';
@@ -651,148 +659,6 @@ class CMM_Frontend {
 			echo '</div></article></li>';
 		}
 		echo '</ul>';
-	}
-
-	/**
-	 * Render the order panel shell.
-	 *
-	 * @param array  $menu Menu.
-	 * @param string $uid  Instance id.
-	 */
-	protected static function render_cart( $menu, $uid ) {
-		$s     = $menu['settings'];
-		$fixed = 'fixed' === $menu['menu_type'];
-		?>
-		<aside class="cmm-cart" aria-label="<?php esc_attr_e( 'Your order', 'wp-catalog-commerce' ); ?>">
-			<div class="cmm-cart__inner">
-				<div class="cmm-cart__head">
-					<h3 class="cmm-cart__title"><?php esc_html_e( 'Your order', 'wp-catalog-commerce' ); ?></h3>
-					<button type="button" class="cmm-cart__close" aria-label="<?php esc_attr_e( 'Close', 'wp-catalog-commerce' ); ?>">×</button>
-				</div>
-
-				<div class="cmm-field cmm-field--row">
-					<label for="<?php echo esc_attr( $uid ); ?>-guests"><?php echo $s['children_enabled'] ? esc_html__( 'Number of adults', 'wp-catalog-commerce' ) : esc_html__( 'Number of persons', 'wp-catalog-commerce' ); ?></label>
-					<div class="cmm-stepper">
-						<button type="button" class="cmm-step" data-step="-1" data-target="guests" aria-label="<?php esc_attr_e( 'Fewer', 'wp-catalog-commerce' ); ?>">−</button>
-						<input type="number" inputmode="numeric" min="0" step="1" id="<?php echo esc_attr( $uid ); ?>-guests" class="cmm-input cmm-guests" value="<?php echo esc_attr( $fixed ? max( 0, (int) $menu['min_persons'] ) : 0 ); ?>">
-						<button type="button" class="cmm-step" data-step="1" data-target="guests" aria-label="<?php esc_attr_e( 'More', 'wp-catalog-commerce' ); ?>">+</button>
-					</div>
-				</div>
-				<?php if ( $s['children_enabled'] ) : ?>
-				<div class="cmm-field cmm-field--row">
-					<label for="<?php echo esc_attr( $uid ); ?>-children"><?php esc_html_e( 'Number of children', 'wp-catalog-commerce' ); ?></label>
-					<div class="cmm-stepper">
-						<button type="button" class="cmm-step" data-step="-1" data-target="children" aria-label="<?php esc_attr_e( 'Fewer', 'wp-catalog-commerce' ); ?>">−</button>
-						<input type="number" inputmode="numeric" min="0" step="1" id="<?php echo esc_attr( $uid ); ?>-children" class="cmm-input cmm-children" value="0">
-						<button type="button" class="cmm-step" data-step="1" data-target="children" aria-label="<?php esc_attr_e( 'More', 'wp-catalog-commerce' ); ?>">+</button>
-					</div>
-				</div>
-				<?php endif; ?>
-				<?php if ( $fixed && $menu['min_persons'] ) : ?>
-					<p class="cmm-hint"><?php echo esc_html( sprintf( /* translators: %d: persons */ __( 'Minimum %d persons.', 'wp-catalog-commerce' ), $menu['min_persons'] ) ); ?></p>
-				<?php endif; ?>
-
-				<div class="cmm-cart__lines" aria-live="polite">
-					<?php if ( ! $fixed ) : ?>
-						<p class="cmm-cart__empty"><?php esc_html_e( 'Click “Add” on the dishes you want.', 'wp-catalog-commerce' ); ?></p>
-					<?php endif; ?>
-				</div>
-
-				<div class="cmm-upsell" hidden>
-					<h4 class="cmm-upsell__title"><?php esc_html_e( 'Goes well with', 'wp-catalog-commerce' ); ?></h4>
-					<div class="cmm-upsell__list"></div>
-				</div>
-
-				<div class="cmm-cart__totals"></div>
-				<div class="cmm-cart__errors" role="alert"></div>
-				<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--block cmm-checkout-btn"><?php esc_html_e( 'Continue to order', 'wp-catalog-commerce' ); ?></button>
-				<p class="cmm-note"><?php esc_html_e( 'The price is an estimate. We will contact you to confirm the order.', 'wp-catalog-commerce' ); ?></p>
-			</div>
-		</aside>
-		<div class="cmm-mobilebar" hidden>
-			<span class="cmm-mobilebar__info"></span>
-			<button type="button" class="cmm-btn cmm-btn--primary cmm-mobilebar__open"><?php esc_html_e( 'View order', 'wp-catalog-commerce' ); ?></button>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Inline data + script for the order panel.
-	 *
-	 * @param array  $menu      Menu.
-	 * @param array  $catalogue Catalogue.
-	 * @param string $uid       Instance id.
-	 */
-	protected static function inline_data( $menu, $catalogue, $uid ) {
-		wp_enqueue_script( 'cmm-front' );
-		$units  = cmm_units();
-		$dishes = array();
-		$cats   = array();
-		foreach ( CMM_DB::categories() as $c ) {
-			$cats[ $c['id'] ] = array(
-				'parent' => $c['parent_id'],
-				'rec'    => $c['recommend_ids'],
-			);
-		}
-		foreach ( $catalogue as $d ) {
-			if ( ! $d['season_ok'] ) {
-				continue;
-			}
-			$id            = (int) $d['id'];
-			$dishes[ $id ] = array(
-				'id'      => $id,
-				'name'    => cmm_t( $d['name'], "dish_{$id}_name" ),
-				'price'   => $d['eff_price'],
-				'child'   => $d['eff_child'],
-				'unit'    => $d['eff_unit'],
-				'suffix'  => $units[ $d['eff_unit'] ]['suffix'],
-				'qtyName' => $units[ $d['eff_unit'] ]['qty'],
-				'label'   => $d['price_label'],
-				'min'     => $d['min_qty'],
-				'addons'  => $d['addons'],
-				'rec'     => $d['recommend_ids'],
-				'cat'     => $d['category_id'],
-				'inMenu'  => $d['in_menu'],
-				'img'     => $d['image_id'] ? wp_get_attachment_image_url( $d['image_id'], 'thumbnail' ) : '',
-			);
-		}
-		$s    = cmm_settings();
-		$data = array(
-			'menu'     => (int) $menu['id'],
-			'rest'     => esc_url_raw( rest_url( CMM_REST::NS . '/quote' ) ),
-			'nonce'    => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
-			'dishes'   => $dishes,
-			'cats'     => $cats,
-			'rules'    => CMM_Quote::client_rules( $menu ),
-			'money'    => array(
-				'currency' => $s['currency'],
-				'position' => $s['currency_position'],
-				'decimals' => (int) $s['decimals'],
-			),
-			'i18n'     => array(
-				'remove'      => __( 'Remove', 'wp-catalog-commerce' ),
-				'children'    => __( 'children', 'wp-catalog-commerce' ),
-				'adults'      => __( 'adults', 'wp-catalog-commerce' ),
-				'persons'     => __( 'persons', 'wp-catalog-commerce' ),
-				'sum'         => __( 'Subtotal', 'wp-catalog-commerce' ),
-				'discount'    => __( 'Discount', 'wp-catalog-commerce' ),
-				'total'       => __( 'Estimated total', 'wp-catalog-commerce' ),
-				'onRequest'   => __( 'Price on request', 'wp-catalog-commerce' ),
-				'reqNote'     => __( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' ),
-				'selected'    => __( 'selected', 'wp-catalog-commerce' ),
-				'added'       => __( 'Added', 'wp-catalog-commerce' ),
-				'add'         => __( 'Add', 'wp-catalog-commerce' ),
-				'minQty'      => __( 'Minimum %s', 'wp-catalog-commerce' ),
-				'minOrder'    => __( 'The minimum order amount is %s.', 'wp-catalog-commerce' ),
-				'checking'    => __( 'Checking the order…', 'wp-catalog-commerce' ),
-				'error'       => __( 'Something went wrong. Please try again.', 'wp-catalog-commerce' ),
-				'copied'      => __( 'The link has been copied', 'wp-catalog-commerce' ),
-				'fixedLine'   => __( 'Complete menu', 'wp-catalog-commerce' ),
-				'perOrder'    => __( 'per order', 'wp-catalog-commerce' ),
-				'items'       => __( 'dishes', 'wp-catalog-commerce' ),
-			),
-		);
-		echo '<script type="application/json" class="cmm-data">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
 	}
 
 	/**

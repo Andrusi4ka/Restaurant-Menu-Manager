@@ -9,7 +9,7 @@
  *
  * Which language applies:
  *   admin  – wp-admin pages, admin-post.php and the plugin's admin REST routes;
- *   site   – the website, the public /quote route and admin-ajax.php
+ *   site   – the website, the public /cart route and admin-ajax.php
  *            (WPForms sends the order form through admin-ajax.php).
  * "As in the system" means the language in the user's WordPress profile for
  * the admin and the site language (get_locale(), so WPML's current language)
@@ -170,7 +170,7 @@ class CMM_I18n {
 		$route = (string) $request->get_route();
 		$ns    = '/' . CMM_REST::NS . '/';
 		if ( 0 === strpos( $route, $ns ) ) {
-			self::$context = ( $ns . 'quote' === $route ) ? 'site' : 'admin';
+			self::$context = ( $ns . 'cart' === $route ) ? 'site' : 'admin';
 			self::load( self::locale( self::$context ) );
 		}
 		return $result;

@@ -23,17 +23,16 @@ class CMM_Requests {
 	/**
 	 * Store a checkout draft and return its token.
 	 *
-	 * @param array $menu  Menu.
-	 * @param array $quote Quote.
+	 * @param array $quote The whole order (CMM_Cart::quote()).
 	 */
-	public static function create_draft( $menu, $quote ) {
+	public static function create_draft( $quote ) {
 		global $wpdb;
 		$token = wp_generate_password( 32, false, false );
 		$wpdb->insert(
 			CMM_DB::t( 'requests' ),
 			array(
 				'token'      => $token,
-				'menu_id'    => $menu['id'],
+				'menu_id'    => 0, // The cart holds dishes of several menus.
 				'status'     => 'draft',
 				'cart'       => wp_json_encode( $quote['cart'] ),
 				'quote'      => wp_json_encode( $quote ),

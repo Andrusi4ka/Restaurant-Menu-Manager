@@ -542,23 +542,4 @@ class CMM_Quote {
 		}
 		return $h;
 	}
-
-	/**
-	 * Rules sent to the browser (for helpful UI only – the server re-checks everything).
-	 *
-	 * @param array $menu Menu.
-	 */
-	public static function client_rules( $menu ) {
-		$s = $menu['settings'];
-		return array(
-			'discounts'  => $s['discounts'],
-			'minOrder'   => (float) $s['min_order_amount'],
-			'minPersons' => 'fixed' === $menu['menu_type'] ? (int) $menu['min_persons'] : 0,
-			'children'   => (int) $s['children_enabled'],
-			'fixed'      => 'fixed' === $menu['menu_type'],
-			'fixedPrice' => $menu['fixed_price'],
-			'fixedChild' => null !== $menu['fixed_price_child'] ? $menu['fixed_price_child'] : $menu['fixed_price'],
-			'upsell'     => (int) $s['upsell'],
-		);
-	}
 }

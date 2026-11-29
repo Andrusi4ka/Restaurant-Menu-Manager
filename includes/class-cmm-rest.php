@@ -65,10 +65,10 @@ class CMM_REST {
 
 		register_rest_route(
 			self::NS,
-			'/quote',
+			'/cart',
 			array(
 				'methods'             => 'POST',
-				'callback'            => array( __CLASS__, 'quote' ),
+				'callback'            => array( __CLASS__, 'cart' ),
 				'permission_callback' => '__return_true',
 			)
 		);
@@ -337,7 +337,7 @@ class CMM_REST {
 			'fixed_price'       => isset( $p['fixed_price'] ) ? $p['fixed_price'] : '',
 			'fixed_price_child' => isset( $p['fixed_price_child'] ) ? $p['fixed_price_child'] : '',
 			'min_persons'       => isset( $p['min_persons'] ) ? $p['min_persons'] : 0,
-			'ordering'          => $old ? $old['ordering'] : 0,
+			'ordering'          => $old ? $old['ordering'] : 1, // New menus take orders.
 			'active_from'       => isset( $p['active_from'] ) ? $p['active_from'] : '',
 			'active_to'         => isset( $p['active_to'] ) ? $p['active_to'] : '',
 			'settings'          => $settings,
@@ -359,30 +359,28 @@ class CMM_REST {
 	/* Public ----------------------------------------------------------- */
 
 	/**
-	 * Check the cart; with checkout=true a draft is stored and the address of
-	 * the order form page (with the draft's token) is returned.
+	 * The cart panel: the cart calculated and checked (CMM_Cart::view()).
+	 * With checkout=1 and a valid cart a draft is stored, and the address of
+	 * the order form page (with the draft's token) is returned – or, when the
+	 * form is the second step of the cart, the token and the order text.
 	 *
 	 * @param WP_REST_Request $req Request.
 	 */
-	public static function quote( WP_REST_Request $req ) {
-		$p    = self::params( $req );
-		$menu = CMM_DB::menu( absint( isset( $p['menu'] ) ? $p['menu'] : 0 ) );
-		if ( ! $menu ) {
-			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'wp-catalog-commerce' ), array( 'status' => 404 ) );
-		}
-		$quote = CMM_Quote::quote( $menu, isset( $p['cart'] ) ? $p['cart'] : array() );
-		$out   = array(
-			'ok'     => $quote['ok'],
-			'errors' => $quote['errors'],
-			'total'  => $quote['total'],
-		);
-		if ( $quote['ok'] && ! empty( $p['checkout'] ) ) {
-			$url = CMM_WPForms::order_page_url( $menu );
-			if ( ! $url ) {
+	public static function cart( WP_REST_Request $req ) {
+		$p     = self::params( $req );
+		$order = CMM_Cart::quote( isset( $p['cart'] ) ? $p['cart'] : array() );
+		$out   = CMM_Cart::view( $order );
+		if ( $order['ok'] && ! empty( $p['checkout'] ) ) {
+			$mode = CMM_WPForms::checkout_mode();
+			if ( '' === $mode ) {
 				$out['ok']     = false;
 				$out['errors'] = array( __( 'Ordering is not set up yet. Please contact us directly.', 'wp-catalog-commerce' ) );
+			} elseif ( 'cart' === $mode ) {
+				// The form is the second step of the cart: it gets the token and the order text.
+				$out['token']   = CMM_Requests::create_draft( $order );
+				$out['summary'] = CMM_Cart::summary_text( $order );
 			} else {
-				$out['redirect'] = add_query_arg( CMM_WPForms::TOKEN_PARAM, CMM_Requests::create_draft( $menu, $quote ), $url );
+				$out['redirect'] = add_query_arg( CMM_WPForms::TOKEN_PARAM, CMM_Requests::create_draft( $order ), CMM_Cart::order_page() );
 			}
 		}
 		return rest_ensure_response( $out );
