@@ -16,22 +16,22 @@ msgstr "Åpne menyadministrasjon"
 msgid "Menu Manager"
 msgstr "Cateringmeny"
 
-#: includes/class-cmm-admin.php:55 includes/class-cmm-admin.php:359
+#: includes/class-cmm-admin.php:55 includes/class-cmm-admin.php:361
 msgid "Dishes and categories"
 msgstr "Retter og kategorier"
 
-#: includes/class-cmm-admin.php:56 includes/class-cmm-admin.php:424
-#: includes/class-cmm-frontend.php:252 includes/class-cmm-frontend.php:299
+#: includes/class-cmm-admin.php:56 includes/class-cmm-admin.php:426
+#: includes/class-cmm-frontend.php:363 includes/class-cmm-frontend.php:502
 #: includes/class-cmm-import-export.php:41
 msgid "Menus"
 msgstr "Menyer"
 
-#: includes/class-cmm-admin.php:57 includes/class-cmm-admin.php:996
-#: includes/class-cmm-admin.php:1428
+#: includes/class-cmm-admin.php:57 includes/class-cmm-admin.php:1023
+#: includes/class-cmm-admin.php:1455
 msgid "Prices"
 msgstr "Priser"
 
-#: includes/class-cmm-admin.php:58 includes/class-cmm-admin.php:1480
+#: includes/class-cmm-admin.php:58 includes/class-cmm-admin.php:2680
 msgid "Settings"
 msgstr "Innstillinger"
 
@@ -43,1607 +43,2012 @@ msgstr "Bilde for handlekurv-ikonet"
 msgid "Use this picture"
 msgstr "Bruk dette bildet"
 
-#: includes/class-cmm-admin.php:85 includes/class-cmm-admin.php:1643
+#: includes/class-cmm-admin.php:85
 msgid "Choose a picture"
 msgstr "Velg et bilde"
 
-#: includes/class-cmm-admin.php:98
+#: includes/class-cmm-admin.php:86 includes/class-cmm-admin.php:225
+#: includes/class-cmm-admin.php:829 includes/class-cmm-admin.php:833
+msgid "Add photo"
+msgstr "Legg til bilde"
+
+#: includes/class-cmm-admin.php:87 includes/class-cmm-admin.php:227
+#: includes/class-cmm-admin.php:829 includes/class-cmm-admin.php:835
+msgid "Change photo"
+msgstr "Endre bilde"
+
+#: includes/class-cmm-admin.php:100
 msgid "Colour picker"
 msgstr "Fargevelger"
 
-#: includes/class-cmm-admin.php:99
+#: includes/class-cmm-admin.php:101
 msgid "Choose colour"
 msgstr "Velg farge"
 
-#: includes/class-cmm-admin.php:100
+#: includes/class-cmm-admin.php:102
 msgid "Colour"
 msgstr "Farge"
 
-#: includes/class-cmm-admin.php:101 includes/class-cmm-admin.php:197
-#: includes/class-cmm-admin.php:1040 includes/class-cmm-admin.php:1131
+#: includes/class-cmm-admin.php:103 includes/class-cmm-admin.php:199
+#: includes/class-cmm-admin.php:1067 includes/class-cmm-admin.php:1158
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: includes/class-cmm-admin.php:102
+#: includes/class-cmm-admin.php:104
 msgid "Back to the colour it had when opened"
 msgstr "Tilbake til fargen den hadde da den ble åpnet"
 
-#: includes/class-cmm-admin.php:103
+#: includes/class-cmm-admin.php:105
 msgid "Colour code"
 msgstr "Fargekode"
 
-#: includes/class-cmm-admin.php:104
+#: includes/class-cmm-admin.php:106
 msgid "Colour and brightness"
 msgstr "Farge og lysstyrke"
 
-#: includes/class-cmm-admin.php:105
+#: includes/class-cmm-admin.php:107
 msgid "Hue"
 msgstr "Fargetone"
 
-#: includes/class-cmm-admin.php:106
+#: includes/class-cmm-admin.php:108
 msgid "Default"
 msgstr "Standard"
 
-#: includes/class-cmm-admin.php:107
+#: includes/class-cmm-admin.php:109
 msgid "Back to the default colour"
 msgstr "Tilbake til standardfargen"
 
-#: includes/class-cmm-admin.php:108
+#: includes/class-cmm-admin.php:110
 msgid "Pick a colour from the screen"
 msgstr "Hent en farge fra skjermen"
 
-#: includes/class-cmm-admin.php:158 includes/class-cmm-admin.php:1054
+#: includes/class-cmm-admin.php:160 includes/class-cmm-admin.php:1081
 #: includes/class-cmm-prices.php:108
 msgid "All dishes"
 msgstr "Alle retter"
 
-#: includes/class-cmm-admin.php:159
+#: includes/class-cmm-admin.php:161
 msgid "No category"
 msgstr "Uten kategori"
 
-#: includes/class-cmm-admin.php:160 includes/class-cmm-admin.php:381
+#: includes/class-cmm-admin.php:162 includes/class-cmm-admin.php:383
 #: includes/class-cmm-db.php:149
 msgid "New category"
 msgstr "Ny kategori"
 
-#: includes/class-cmm-admin.php:161
+#: includes/class-cmm-admin.php:163
 msgid "New subcategory"
 msgstr "Ny underkategori"
 
-#: includes/class-cmm-admin.php:162
+#: includes/class-cmm-admin.php:164
 msgid "Create"
 msgstr "Opprett"
 
-#: includes/class-cmm-admin.php:163
+#: includes/class-cmm-admin.php:165
 msgid "E.g. Coffee"
 msgstr "F.eks. Kaffe"
 
-#: includes/class-cmm-admin.php:164 includes/class-cmm-import-export.php:27
+#: includes/class-cmm-admin.php:166 includes/class-cmm-import-export.php:27
 msgid "Subcategory"
 msgstr "Underkategori"
 
-#: includes/class-cmm-admin.php:165 includes/class-cmm-admin.php:485
+#: includes/class-cmm-admin.php:167 includes/class-cmm-admin.php:487
 msgid "Edit"
 msgstr "Rediger"
 
-#: includes/class-cmm-admin.php:166 includes/class-cmm-admin.php:369
+#: includes/class-cmm-admin.php:168 includes/class-cmm-admin.php:371
 #: includes/class-cmm-db.php:376
 msgid "New dish"
 msgstr "Ny rett"
 
-#: includes/class-cmm-admin.php:167
+#: includes/class-cmm-admin.php:169
 msgid "E.g. Cappuccino"
 msgstr "F.eks. Cappuccino"
 
-#: includes/class-cmm-admin.php:168
+#: includes/class-cmm-admin.php:170
 msgid "Labels, recommendations and the rest can be added later under “Advanced settings”."
 msgstr "Merker, anbefalinger og resten kan legges til senere under «Avanserte innstillinger»."
 
-#: includes/class-cmm-admin.php:169
+#: includes/class-cmm-admin.php:171
 msgid "Diet"
 msgstr "Kosthold"
 
-#: includes/class-cmm-admin.php:170
+#: includes/class-cmm-admin.php:172
 msgid "E.g. espresso, milk foam"
 msgstr "F.eks. espresso, melkeskum"
 
-#: includes/class-cmm-admin.php:171
+#: includes/class-cmm-admin.php:173
 msgid "Saving…"
 msgstr "Lagrer…"
 
-#: includes/class-cmm-admin.php:172
+#: includes/class-cmm-admin.php:174
 msgid "All changes are saved"
 msgstr "Alle endringer er lagret"
 
-#: includes/class-cmm-admin.php:173
+#: includes/class-cmm-admin.php:175
 msgid "Could not save. Check your internet connection and try again."
 msgstr "Kunne ikke lagre. Sjekk internettforbindelsen og prøv igjen."
 
-#: includes/class-cmm-admin.php:174 includes/class-cmm-admin.php:380
+#: includes/class-cmm-admin.php:176 includes/class-cmm-admin.php:382
 #: includes/class-cmm-cart.php:101
 msgid "Loading…"
 msgstr "Laster…"
 
-#: includes/class-cmm-admin.php:175
+#: includes/class-cmm-admin.php:177
 msgid "Move"
 msgstr "Flytt"
 
-#: includes/class-cmm-admin.php:176 includes/class-cmm-admin.php:220
+#: includes/class-cmm-admin.php:178 includes/class-cmm-admin.php:222
 msgid "Image"
 msgstr "Bilde"
 
-#: includes/class-cmm-admin.php:177
+#: includes/class-cmm-admin.php:179
 msgid "Dish name"
 msgstr "Navn på retten"
 
-#: includes/class-cmm-admin.php:178 includes/class-cmm-admin.php:213
-#: includes/class-cmm-import-export.php:29
+#: includes/class-cmm-admin.php:180 includes/class-cmm-admin.php:215
+#: includes/class-cmm-admin.php:2157 includes/class-cmm-admin.php:2256
+#: includes/class-cmm-admin.php:2480 includes/class-cmm-import-export.php:29
+#: includes/helpers.php:885
 msgid "Description"
 msgstr "Beskrivelse"
 
-#: includes/class-cmm-admin.php:179
+#: includes/class-cmm-admin.php:181
 msgid "Price (kr)"
 msgstr "Pris (kr)"
 
-#: includes/class-cmm-admin.php:180 includes/class-cmm-admin.php:217
-#: includes/class-cmm-admin.php:1145 includes/class-cmm-admin.php:1157
+#: includes/class-cmm-admin.php:182 includes/class-cmm-admin.php:219
+#: includes/class-cmm-admin.php:1172 includes/class-cmm-admin.php:1184
 msgid "Price applies to"
 msgstr "Prisen gjelder"
 
-#: includes/class-cmm-admin.php:181 includes/class-cmm-admin.php:1347
-#: includes/class-cmm-import-export.php:36
+#: includes/class-cmm-admin.php:183 includes/class-cmm-admin.php:1374
+#: includes/class-cmm-admin.php:2159 includes/class-cmm-admin.php:2258
+#: includes/class-cmm-admin.php:2493 includes/class-cmm-import-export.php:36
+#: includes/helpers.php:887
 msgid "Allergens"
 msgstr "Allergener"
 
-#: includes/class-cmm-admin.php:183
+#: includes/class-cmm-admin.php:185
 msgid "Read on Lovdata"
 msgstr "Les på Lovdata"
 
-#: includes/class-cmm-admin.php:184
+#: includes/class-cmm-admin.php:186
 msgid "(opens in a new tab)"
 msgstr "(åpnes i en ny fane)"
 
-#: includes/class-cmm-admin.php:185
+#: includes/class-cmm-admin.php:187
 msgid "Picture of the menu (when the menus are shown as pictures)"
 msgstr "Bilde av menyen (når menyene vises som bilder)"
 
-#: includes/class-cmm-admin.php:186
+#: includes/class-cmm-admin.php:188
 msgid "The 14 allergens required by EU Regulation 1169/2011."
 msgstr "De 14 allergenene som kreves etter EU-forordning 1169/2011."
 
-#: includes/class-cmm-admin.php:187 includes/class-cmm-admin.php:1348
+#: includes/class-cmm-admin.php:189 includes/class-cmm-admin.php:1375
 #: includes/class-cmm-import-export.php:37
 msgid "Labels"
 msgstr "Merking"
 
-#: includes/class-cmm-admin.php:188 includes/class-cmm-admin.php:190
+#: includes/class-cmm-admin.php:190 includes/class-cmm-admin.php:192
 msgid "Visible"
 msgstr "Vises"
 
-#: includes/class-cmm-admin.php:189
+#: includes/class-cmm-admin.php:191
 msgid "Actions"
 msgstr "Handlinger"
 
-#: includes/class-cmm-admin.php:191 includes/class-cmm-import-export.php:38
+#: includes/class-cmm-admin.php:193 includes/class-cmm-import-export.php:38
 msgid "Hidden"
 msgstr "Skjult"
 
-#: includes/class-cmm-admin.php:192 includes/class-cmm-admin.php:484
+#: includes/class-cmm-admin.php:194 includes/class-cmm-admin.php:486
 msgid "Clone"
 msgstr "Klon"
 
-#: includes/class-cmm-admin.php:193 includes/class-cmm-admin.php:487
-#: includes/class-cmm-admin.php:1164
+#: includes/class-cmm-admin.php:195 includes/class-cmm-admin.php:489
+#: includes/class-cmm-admin.php:1191
 msgid "Delete"
 msgstr "Slett"
 
-#: includes/class-cmm-admin.php:194
+#: includes/class-cmm-admin.php:196 includes/class-cmm-admin.php:1780
 msgid "None"
 msgstr "Ingen"
 
-#: includes/class-cmm-admin.php:195 includes/class-cmm-admin.php:510
-#: includes/class-cmm-cart.php:188 includes/class-cmm-frontend.php:498
+#: includes/class-cmm-admin.php:197 includes/class-cmm-admin.php:512
+#: includes/class-cmm-cart.php:188 includes/class-cmm-frontend.php:1143
 msgid "Close"
 msgstr "Lukk"
 
-#: includes/class-cmm-admin.php:196 includes/class-cmm-admin.php:1162
+#: includes/class-cmm-admin.php:198 includes/class-cmm-admin.php:1189
 msgid "Save"
 msgstr "Lagre"
 
-#: includes/class-cmm-admin.php:198
+#: includes/class-cmm-admin.php:200
 msgid "Delete “%s”? This cannot be undone. You can hide the dish instead."
 msgstr "Slette «%s»? Dette kan ikke angres. Du kan skjule retten i stedet."
 
-#: includes/class-cmm-admin.php:199
+#: includes/class-cmm-admin.php:201
 msgid "Delete the category “%s”? The dishes in it are not deleted, they move up one level."
 msgstr "Vil du slette kategorien «%s»? Rettene i kategorien blir ikke slettet, de flyttes opp ett nivå."
 
-#: includes/class-cmm-admin.php:200
+#: includes/class-cmm-admin.php:202
 msgid "No dishes here yet. Click “+ New dish” to add one."
 msgstr "Ingen retter her ennå. Trykk «+ Ny rett» for å legge til."
 
-#: includes/class-cmm-admin.php:201
+#: includes/class-cmm-admin.php:203
 msgid "No dishes match your search."
 msgstr "Fant ingen retter som passer til søket."
 
-#: includes/class-cmm-admin.php:202
+#: includes/class-cmm-admin.php:204
 msgid "Search results for “%s”"
 msgstr "Søkeresultat for «%s»"
 
-#: includes/class-cmm-admin.php:203
+#: includes/class-cmm-admin.php:205
 msgid "Drag ⠿ to change the order, or onto a category on the left to move the dish."
 msgstr "Dra ⠿ for å endre rekkefølgen, eller til en kategori til venstre for å flytte retten."
 
-#: includes/class-cmm-admin.php:204 includes/class-cmm-db.php:627
+#: includes/class-cmm-admin.php:206 includes/class-cmm-db.php:627
 msgid "Price group"
 msgstr "Prisgruppe"
 
-#: includes/class-cmm-admin.php:205
+#: includes/class-cmm-admin.php:207
 msgid "Uses price group: %s"
 msgstr "Bruker prisgruppe: %s"
 
-#: includes/class-cmm-admin.php:206
+#: includes/class-cmm-admin.php:208
 msgid "Edit dish"
 msgstr "Rediger rett"
 
-#: includes/class-cmm-admin.php:207 includes/class-cmm-admin.php:386
+#: includes/class-cmm-admin.php:209 includes/class-cmm-admin.php:388
 msgid "Edit category"
 msgstr "Rediger kategori"
 
-#: includes/class-cmm-admin.php:208 includes/class-cmm-admin.php:1145
-#: includes/class-cmm-admin.php:1154 includes/class-cmm-import-export.php:28
+#: includes/class-cmm-admin.php:210 includes/class-cmm-admin.php:1172
+#: includes/class-cmm-admin.php:1181 includes/class-cmm-import-export.php:28
 msgid "Name"
 msgstr "Navn"
 
-#: includes/class-cmm-admin.php:209 includes/class-cmm-import-export.php:26
-#: includes/class-cmm-prices.php:92
+#: includes/class-cmm-admin.php:211 includes/class-cmm-import-export.php:26
+#: includes/class-cmm-prices.php:92 includes/helpers.php:886
 msgid "Category"
 msgstr "Kategori"
 
-#: includes/class-cmm-admin.php:210
+#: includes/class-cmm-admin.php:212
 msgid "Place inside another category"
 msgstr "Plasser i en annen kategori"
 
-#: includes/class-cmm-admin.php:211
+#: includes/class-cmm-admin.php:213
 msgid "— No, this is a main category —"
 msgstr "— Nei, dette er en hovedkategori —"
 
-#: includes/class-cmm-admin.php:212
+#: includes/class-cmm-admin.php:214
 msgid "A category with subcategories stays a main category."
 msgstr "En kategori med underkategorier forblir en hovedkategori."
 
-#: includes/class-cmm-admin.php:214 includes/class-cmm-import-export.php:30
+#: includes/class-cmm-admin.php:216 includes/class-cmm-admin.php:2158
+#: includes/class-cmm-admin.php:2257 includes/class-cmm-admin.php:2492
+#: includes/class-cmm-import-export.php:30 includes/helpers.php:884
 msgid "Ingredients"
 msgstr "Ingredienser"
 
-#: includes/class-cmm-admin.php:215 includes/class-cmm-admin.php:233
-#: includes/class-cmm-admin.php:1145 includes/class-cmm-admin.php:1155
-#: includes/class-cmm-admin.php:1183 includes/class-cmm-admin.php:1189
+#: includes/class-cmm-admin.php:217 includes/class-cmm-admin.php:235
+#: includes/class-cmm-admin.php:1172 includes/class-cmm-admin.php:1182
+#: includes/class-cmm-admin.php:1210 includes/class-cmm-admin.php:1216
+#: includes/class-cmm-admin.php:1972 includes/class-cmm-admin.php:2005
+#: includes/class-cmm-admin.php:2155 includes/class-cmm-admin.php:2478
 #: includes/class-cmm-import-export.php:31 includes/class-cmm-rest.php:255
 msgid "Price"
 msgstr "Pris"
 
-#: includes/class-cmm-admin.php:216
+#: includes/class-cmm-admin.php:218
 msgid "Child price (optional)"
 msgstr "Barnepris (valgfritt)"
 
-#: includes/class-cmm-admin.php:218
+#: includes/class-cmm-admin.php:220
 msgid "Show as “from” price"
 msgstr "Vis som «fra-pris»"
 
-#: includes/class-cmm-admin.php:219
+#: includes/class-cmm-admin.php:221
 msgid "Minimum quantity (e.g. at least 10 persons)"
 msgstr "Minste antall (f.eks. minimum 10 personer)"
 
-#: includes/class-cmm-admin.php:221
+#: includes/class-cmm-admin.php:223
 msgid "Choose image"
 msgstr "Velg bilde"
 
-#: includes/class-cmm-admin.php:222
+#: includes/class-cmm-admin.php:224 includes/class-cmm-admin.php:2463
 msgid "Remove image"
 msgstr "Fjern bilde"
 
-#: includes/class-cmm-admin.php:223
-msgid "Add photo"
-msgstr "Legg til bilde"
-
-#: includes/class-cmm-admin.php:224
+#: includes/class-cmm-admin.php:226
 msgid "Advanced settings"
 msgstr "Avanserte innstillinger"
 
-#: includes/class-cmm-admin.php:225
-msgid "Change photo"
-msgstr "Endre bilde"
-
-#: includes/class-cmm-admin.php:226
+#: includes/class-cmm-admin.php:228
 msgid "Season (optional) – the dish is shown only in this period"
 msgstr "Sesong (valgfritt) – retten vises bare i perioden"
 
-#: includes/class-cmm-admin.php:227
+#: includes/class-cmm-admin.php:229
 msgid "From"
 msgstr "Fra"
 
-#: includes/class-cmm-admin.php:228
+#: includes/class-cmm-admin.php:230
 msgid "To"
 msgstr "Til"
 
-#: includes/class-cmm-admin.php:229
+#: includes/class-cmm-admin.php:231
 msgid "Show on the website"
 msgstr "Vis på nettsiden"
 
-#: includes/class-cmm-admin.php:230
+#: includes/class-cmm-admin.php:232
 msgid "Add-ons and extras"
 msgstr "Tilbehør og ekstra valg"
 
-#: includes/class-cmm-admin.php:231
+#: includes/class-cmm-admin.php:233
 msgid "The customer can tick these when the dish is chosen."
 msgstr "Kunden kan krysse av for disse når retten er valgt."
 
-#: includes/class-cmm-admin.php:232
+#: includes/class-cmm-admin.php:234
 msgid "Name (e.g. Extra sauce)"
 msgstr "Navn (f.eks. Ekstra saus)"
 
-#: includes/class-cmm-admin.php:234
+#: includes/class-cmm-admin.php:236
 msgid "per person/piece"
 msgstr "per person/stk"
 
-#: includes/class-cmm-admin.php:235 includes/class-cmm-cart.php:103
+#: includes/class-cmm-admin.php:237 includes/class-cmm-cart.php:103
 #: includes/class-cmm-cart.php:757
 msgid "per order"
 msgstr "per bestilling"
 
-#: includes/class-cmm-admin.php:236
+#: includes/class-cmm-admin.php:238
 msgid "Add add-on"
 msgstr "Legg til tilbehør"
 
-#: includes/class-cmm-admin.php:237
+#: includes/class-cmm-admin.php:239
 msgid "Recommend together with this one (upsell)"
 msgstr "Anbefal sammen med denne (mersalg)"
 
-#: includes/class-cmm-admin.php:238
+#: includes/class-cmm-admin.php:240
 msgid "When the customer chooses this one, we suggest these dishes."
 msgstr "Når kunden velger denne, foreslår vi disse rettene."
 
-#: includes/class-cmm-admin.php:239
+#: includes/class-cmm-admin.php:241
 msgid "Recommend when the customer chooses something from this category"
 msgstr "Anbefal når kunden velger noe fra denne kategorien"
 
-#: includes/class-cmm-admin.php:240
+#: includes/class-cmm-admin.php:242
 msgid "Search…"
 msgstr "Søk…"
 
-#: includes/class-cmm-admin.php:241
+#: includes/class-cmm-admin.php:243
 msgid "Shown in these menus"
 msgstr "Vises i disse menyene"
 
-#: includes/class-cmm-admin.php:242
+#: includes/class-cmm-admin.php:244
 msgid "You have no menus yet. Create one under “Menus”."
 msgstr "Du har ingen menyer ennå. Opprett en under «Menyer»."
 
-#: includes/class-cmm-admin.php:243 includes/class-cmm-admin.php:1176
+#: includes/class-cmm-admin.php:245 includes/class-cmm-admin.php:1203
 msgid "Price history"
 msgstr "Prishistorikk"
 
-#: includes/class-cmm-admin.php:244
+#: includes/class-cmm-admin.php:246
 msgid "No price changes recorded."
 msgstr "Ingen prisendringer registrert."
 
-#: includes/class-cmm-admin.php:245
+#: includes/class-cmm-admin.php:247
 msgid "Schedule a new price"
 msgstr "Planlegg ny pris"
 
-#: includes/class-cmm-admin.php:246
+#: includes/class-cmm-admin.php:248
 msgid "The price changes automatically on the chosen date and time."
 msgstr "Prisen endres automatisk på valgt dato og klokkeslett."
 
-#: includes/class-cmm-admin.php:247 includes/class-cmm-admin.php:1016
+#: includes/class-cmm-admin.php:249 includes/class-cmm-admin.php:1043
 msgid "New price"
 msgstr "Ny pris"
 
-#: includes/class-cmm-admin.php:248 includes/class-cmm-admin.php:1100
-#: includes/class-cmm-admin.php:1183
+#: includes/class-cmm-admin.php:250 includes/class-cmm-admin.php:1127
+#: includes/class-cmm-admin.php:1210
 msgid "Date"
 msgstr "Dato"
 
-#: includes/class-cmm-admin.php:249 includes/class-cmm-admin.php:1101
+#: includes/class-cmm-admin.php:251 includes/class-cmm-admin.php:1128
 msgid "Time"
 msgstr "Klokkeslett"
 
-#: includes/class-cmm-admin.php:250
+#: includes/class-cmm-admin.php:252
 msgid "Scheduled changes"
 msgstr "Planlagte endringer"
 
-#: includes/class-cmm-admin.php:251 includes/class-cmm-admin.php:1183
+#: includes/class-cmm-admin.php:253 includes/class-cmm-admin.php:1210
 msgid "Changed by"
 msgstr "Endret av"
 
-#: includes/class-cmm-admin.php:252 includes/class-cmm-admin.php:1183
+#: includes/class-cmm-admin.php:254 includes/class-cmm-admin.php:1210
 msgid "Before"
 msgstr "Før"
 
-#: includes/class-cmm-admin.php:253 includes/class-cmm-admin.php:1183
+#: includes/class-cmm-admin.php:255 includes/class-cmm-admin.php:1210
 msgid "After"
 msgstr "Etter"
 
-#: includes/class-cmm-admin.php:254 includes/class-cmm-admin.php:1183
+#: includes/class-cmm-admin.php:256 includes/class-cmm-admin.php:1210
 msgid "How"
 msgstr "Hvordan"
 
-#: includes/class-cmm-admin.php:255
+#: includes/class-cmm-admin.php:257
 msgid "The price change is scheduled."
 msgstr "Prisendringen er planlagt."
 
-#: includes/class-cmm-admin.php:256
+#: includes/class-cmm-admin.php:258
 msgid "Preview menu"
 msgstr "Forhåndsvis meny"
 
-#: includes/class-cmm-admin.php:257
+#: includes/class-cmm-admin.php:259
 msgid "— Own price —"
 msgstr "— Egen pris —"
 
-#: includes/class-cmm-admin.php:258
+#: includes/class-cmm-admin.php:260
 msgid "Dishes in a price group share one price. Groups are edited under “Prices”."
 msgstr "Retter i en prisgruppe har samme pris. Gruppene endres under «Priser»."
 
-#: includes/class-cmm-admin.php:259
+#: includes/class-cmm-admin.php:261
 msgid "The dish has been moved to “%s”."
 msgstr "Retten er flyttet til «%s»."
 
-#: includes/class-cmm-admin.php:260 includes/class-cmm-cart.php:105
+#: includes/class-cmm-admin.php:262 includes/class-cmm-cart.php:105
 msgid "dishes"
 msgstr "retter"
 
-#: includes/class-cmm-admin.php:261
+#: includes/class-cmm-admin.php:263
 msgid "hidden"
 msgstr "skjult"
 
-#: includes/class-cmm-admin.php:263 includes/class-cmm-admin.php:432
-#: includes/class-cmm-admin.php:441 includes/class-cmm-db.php:784
+#: includes/class-cmm-admin.php:265 includes/class-cmm-admin.php:434
+#: includes/class-cmm-admin.php:443 includes/class-cmm-db.php:784
 msgid "New menu"
 msgstr "Ny meny"
 
-#: includes/class-cmm-admin.php:265
+#: includes/class-cmm-admin.php:267
 msgid "Edit menu: %s"
 msgstr "Rediger meny: %s"
 
-#: includes/class-cmm-admin.php:266
+#: includes/class-cmm-admin.php:268
 msgid "When it is off, the menu is not shown on the website."
 msgstr "Når den er av, vises ikke menyen på nettsiden."
 
-#: includes/class-cmm-admin.php:267
+#: includes/class-cmm-admin.php:269
 msgid "Menu name"
 msgstr "Navn på menyen"
 
-#: includes/class-cmm-admin.php:268
+#: includes/class-cmm-admin.php:270
 msgid "E.g. Confirmation menu"
 msgstr "F.eks. Konfirmasjonsmeny"
 
-#: includes/class-cmm-admin.php:269
+#: includes/class-cmm-admin.php:271
 msgid "Short text shown above the menu (optional)"
 msgstr "Kort tekst som vises over menyen (valgfritt)"
 
-#: includes/class-cmm-admin.php:270
+#: includes/class-cmm-admin.php:272
 msgid "Show inside the menu"
 msgstr "Vis inne i menyen"
 
-#: includes/class-cmm-admin.php:271
+#: includes/class-cmm-admin.php:273
 msgid "— No, a menu of its own —"
 msgstr "— Nei, en egen meny —"
 
-#: includes/class-cmm-admin.php:272
+#: includes/class-cmm-admin.php:274
 msgid "E.g. complex breakfasts inside the menu “Breakfasts”: they are shown under its own dishes."
 msgstr "F.eks. faste frokostmenyer inne i menyen «Frokost»: de vises under dens egne retter."
 
-#: includes/class-cmm-admin.php:273
+#: includes/class-cmm-admin.php:275
 msgid "Other menus are shown inside this menu, so it stays a menu of its own."
 msgstr "Andre menyer vises inne i denne menyen, så den forblir en egen meny."
 
-#: includes/class-cmm-admin.php:274
+#: includes/class-cmm-admin.php:276
 msgid "Other menus are shown inside this menu, so it cannot be a complex menu."
 msgstr "Andre menyer vises inne i denne menyen, så den kan ikke være en fast meny."
 
-#: includes/class-cmm-admin.php:275
+#: includes/class-cmm-admin.php:277 includes/class-cmm-admin.php:2324
 msgid "Complex menu"
 msgstr "Fast meny"
 
-#: includes/class-cmm-admin.php:276
+#: includes/class-cmm-admin.php:278
 msgid "One set of dishes for a price per person. On the website the dishes are one list, without categories and own prices."
 msgstr "Et sett med retter til pris per person. På nettsiden vises rettene som én liste, uten kategorier og egne priser."
 
-#: includes/class-cmm-admin.php:277
+#: includes/class-cmm-admin.php:279
 msgid "Price per person"
 msgstr "Pris per person"
 
-#: includes/class-cmm-admin.php:278
+#: includes/class-cmm-admin.php:280
 msgid "Price per child (optional)"
 msgstr "Pris per barn (valgfritt)"
 
-#: includes/class-cmm-admin.php:279
+#: includes/class-cmm-admin.php:281
 msgid "Minimum number of persons (0 = no limit)"
 msgstr "Minimum antall personer (0 = ingen grense)"
 
-#: includes/class-cmm-admin.php:280
+#: includes/class-cmm-admin.php:282
 msgid "Which dishes are included?"
 msgstr "Hvilke retter er med?"
 
-#: includes/class-cmm-admin.php:281
+#: includes/class-cmm-admin.php:283
 msgid "Tick the dishes. An own price applies in this menu only."
 msgstr "Kryss av rettene. En egen pris gjelder bare i denne menyen."
 
-#: includes/class-cmm-admin.php:282
+#: includes/class-cmm-admin.php:284
 msgid "Find dish…"
 msgstr "Finn rett…"
 
-#: includes/class-cmm-admin.php:283 includes/class-cmm-admin.php:435
+#: includes/class-cmm-admin.php:285 includes/class-cmm-admin.php:437
 msgid "You have no dishes yet."
 msgstr "Du har ingen retter ennå."
 
-#: includes/class-cmm-admin.php:284
+#: includes/class-cmm-admin.php:286
 msgid "Add dishes"
 msgstr "Legg til retter"
 
-#: includes/class-cmm-admin.php:285
+#: includes/class-cmm-admin.php:287
 msgid "Own price"
 msgstr "Egen pris"
 
-#: includes/class-cmm-admin.php:286
+#: includes/class-cmm-admin.php:288
 msgid "Own price in this menu"
 msgstr "Egen pris i denne menyen"
 
-#: includes/class-cmm-admin.php:287
+#: includes/class-cmm-admin.php:289
 msgid "Season (optional)"
 msgstr "Sesong (valgfritt)"
 
-#: includes/class-cmm-admin.php:288
+#: includes/class-cmm-admin.php:290
 msgid "E.g. a Christmas menu. Leave empty to show it all year."
 msgstr "F.eks. en julemeny. La stå tomt for å vise den hele året."
 
-#: includes/class-cmm-admin.php:289
+#: includes/class-cmm-admin.php:291
 msgid "From date"
 msgstr "Fra dato"
 
-#: includes/class-cmm-admin.php:290
+#: includes/class-cmm-admin.php:292
 msgid "To date"
 msgstr "Til dato"
 
-#: includes/class-cmm-admin.php:291
+#: includes/class-cmm-admin.php:293
 msgid "Save menu"
 msgstr "Lagre menyen"
 
-#: includes/class-cmm-admin.php:292 includes/class-cmm-frontend.php:821
-#: includes/class-cmm-frontend.php:837 includes/class-cmm-rest.php:309
+#: includes/class-cmm-admin.php:294 includes/class-cmm-frontend.php:1470
+#: includes/class-cmm-frontend.php:1486 includes/class-cmm-rest.php:309
 #: includes/class-cmm-rest.php:322 includes/class-cmm-rest.php:335
 msgid "Menu not found."
 msgstr "Fant ikke menyen."
 
-#: includes/class-cmm-admin.php:294 includes/class-cmm-admin.php:487
+#: includes/class-cmm-admin.php:296 includes/class-cmm-admin.php:489
 msgid "Delete the menu “%s”? The dishes are not deleted."
 msgstr "Vil du slette menyen «%s»? Rettene blir ikke slettet."
 
-#: includes/class-cmm-admin.php:295
+#: includes/class-cmm-admin.php:297
 msgid "Export to Excel"
 msgstr "Eksporter til Excel"
 
-#: includes/class-cmm-admin.php:296
+#: includes/class-cmm-admin.php:298
 msgid "Import from Excel"
 msgstr "Importer fra Excel"
 
-#: includes/class-cmm-admin.php:297
+#: includes/class-cmm-admin.php:299
 msgid "Save the changes first"
 msgstr "Lagre endringene først"
 
-#: includes/class-cmm-admin.php:298
+#: includes/class-cmm-admin.php:300
 msgid "The changes in the menu are not saved and will be lost. Continue?"
 msgstr "Endringene i menyen er ikke lagret og går tapt. Fortsette?"
 
-#: includes/class-cmm-admin.php:320
+#: includes/class-cmm-admin.php:322
 msgid "The changes are saved."
 msgstr "Endringene er lagret."
 
-#: includes/class-cmm-admin.php:321
+#: includes/class-cmm-admin.php:323
 msgid "Deleted."
 msgstr "Slettet."
 
-#: includes/class-cmm-admin.php:322
+#: includes/class-cmm-admin.php:324
 msgid "The copy has been made. It is saved as a draft."
 msgstr "Kopien er laget. Den er lagret som kladd."
 
-#: includes/class-cmm-admin.php:323
+#: includes/class-cmm-admin.php:325
 msgid "The prices have been changed."
 msgstr "Prisene er endret."
 
-#: includes/class-cmm-admin.php:324
+#: includes/class-cmm-admin.php:326
 msgid "The price change is scheduled and will happen automatically."
 msgstr "Prisendringen er planlagt og skjer automatisk."
 
-#: includes/class-cmm-admin.php:325
+#: includes/class-cmm-admin.php:327
 msgid "The scheduled change has been cancelled."
 msgstr "Den planlagte endringen er avbrutt."
 
-#: includes/class-cmm-admin.php:326
+#: includes/class-cmm-admin.php:328
 msgid "Something is missing. Check the fields and try again."
 msgstr "Noe mangler. Sjekk feltene og prøv igjen."
 
-#: includes/class-cmm-admin.php:327
+#: includes/class-cmm-admin.php:329
 msgid "The time for a scheduled change must be in the future."
 msgstr "Tidspunktet for planlagt endring må være fram i tid."
 
-#: includes/class-cmm-admin.php:328
+#: includes/class-cmm-admin.php:330
 msgid "No prices were changed."
 msgstr "Ingen priser ble endret."
 
-#: includes/class-cmm-admin.php:329
+#: includes/class-cmm-admin.php:331
 msgid "The settings are saved. The field “Order” has been added to the order form – you can rename or move it in WPForms."
 msgstr "Innstillingene er lagret. Feltet «Bestilling» er lagt til i bestillingsskjemaet – du kan gi det nytt navn eller flytte det i WPForms."
 
-#: includes/class-cmm-admin.php:345 includes/class-cmm-backup.php:95
+#: includes/class-cmm-admin.php:347 includes/class-cmm-backup.php:95
 #: includes/class-cmm-backup.php:178 includes/class-cmm-import-export.php:54
 #: includes/class-cmm-import-export.php:233
 msgid "You do not have access."
 msgstr "Du har ikke tilgang."
 
-#: includes/class-cmm-admin.php:362
+#: includes/class-cmm-admin.php:364
 msgid "Start with your first category"
 msgstr "Start med den første kategorien"
 
-#: includes/class-cmm-admin.php:363
+#: includes/class-cmm-admin.php:365
 msgid "Categories are the sections of your menu, e.g. “Coffee” or “Breakfast”. Create the first one."
 msgstr "Kategorier er delene av menyen, f.eks. «Kaffe» eller «Frokost». Lag den første."
 
-#: includes/class-cmm-admin.php:364
+#: includes/class-cmm-admin.php:366
 msgid "Create a menu category"
 msgstr "Opprett en menykategori"
 
-#: includes/class-cmm-admin.php:366
+#: includes/class-cmm-admin.php:368
 msgid "Click a dish to see and change all its details."
 msgstr "Klikk på en rett for å se og endre alle opplysningene."
 
-#: includes/class-cmm-admin.php:372
+#: includes/class-cmm-admin.php:374
 msgid "Search the whole menu"
 msgstr "Søk i hele menyen"
 
-#: includes/class-cmm-admin.php:373
+#: includes/class-cmm-admin.php:375
 msgid "Search the whole menu…"
 msgstr "Søk i hele menyen…"
 
-#: includes/class-cmm-admin.php:374 includes/class-cmm-wpbakery.php:77
+#: includes/class-cmm-admin.php:376 includes/class-cmm-admin.php:2321
+#: includes/class-cmm-admin.php:2518 includes/class-cmm-frontend.php:556
+#: includes/class-cmm-wpbakery.php:77
 msgid "Search"
 msgstr "Søk"
 
-#: includes/class-cmm-admin.php:379 includes/class-cmm-frontend.php:543
+#: includes/class-cmm-admin.php:381 includes/class-cmm-frontend.php:1178
 msgid "Categories"
 msgstr "Kategorier"
 
-#: includes/class-cmm-admin.php:430
+#: includes/class-cmm-admin.php:432
 msgid "Create your first menu"
 msgstr "Lag din første meny"
 
-#: includes/class-cmm-admin.php:431
+#: includes/class-cmm-admin.php:433
 msgid "A menu is what visitors see on your website. One dish can be in several menus."
 msgstr "En meny er det besøkende ser på nettsiden. Én rett kan være i flere menyer."
 
-#: includes/class-cmm-admin.php:436
+#: includes/class-cmm-admin.php:438
 msgid "Add dishes first"
 msgstr "Legg til retter først"
 
-#: includes/class-cmm-admin.php:456
+#: includes/class-cmm-admin.php:458
 msgid "Complex"
 msgstr "Fast meny"
 
-#: includes/class-cmm-admin.php:458
+#: includes/class-cmm-admin.php:460
 msgid "Published"
 msgstr "Publisert"
 
-#: includes/class-cmm-admin.php:458
+#: includes/class-cmm-admin.php:460
 msgid "Draft"
 msgstr "Kladd"
 
-#: includes/class-cmm-admin.php:465 includes/class-cmm-frontend.php:209
+#: includes/class-cmm-admin.php:467 includes/class-cmm-frontend.php:219
 msgid "%d dish"
 msgid_plural "%d dishes"
 msgstr[0] "%d rett"
 msgstr[1] "%d retter"
 
-#: includes/class-cmm-admin.php:466
+#: includes/class-cmm-admin.php:468
 msgid "Ordering: on"
 msgstr "Bestilling: på"
 
-#: includes/class-cmm-admin.php:466
+#: includes/class-cmm-admin.php:468
 msgid "Ordering: off"
 msgstr "Bestilling: av"
 
-#: includes/class-cmm-admin.php:474
+#: includes/class-cmm-admin.php:476
 msgid "Inside: %s"
 msgstr "Inne i: %s"
 
-#: includes/class-cmm-admin.php:478
+#: includes/class-cmm-admin.php:480
 msgid "Contains: %s"
 msgstr "Inneholder: %s"
 
-#: includes/class-cmm-admin.php:486
+#: includes/class-cmm-admin.php:488
 msgid "Download this menu as a file for Excel"
 msgstr "Last ned denne menyen som en fil for Excel"
 
-#: includes/class-cmm-admin.php:561
+#: includes/class-cmm-admin.php:563
 msgid "No dishes in this menu yet. Click “Edit” to choose them."
 msgstr "Det er ingen retter i denne menyen ennå. Klikk på «Rediger» for å velge dem."
 
-#: includes/class-cmm-admin.php:610
+#: includes/class-cmm-admin.php:612
 msgid "How do I show a menu on the website?"
 msgstr "Hvordan vise en meny på nettsiden?"
 
-#: includes/class-cmm-admin.php:611
+#: includes/class-cmm-admin.php:613
 msgid "Paste the shortcode on the page where the menu should be (in WPBakery: a “Text Block”)."
 msgstr "Lim inn shortcoden på siden der menyen skal vises (i WPBakery: en «Tekstblokk»)."
 
-#: includes/class-cmm-admin.php:620 includes/class-cmm-admin.php:760
-#: includes/class-cmm-admin.php:761 includes/class-cmm-admin.php:762
-#: includes/class-cmm-admin.php:873
+#: includes/class-cmm-admin.php:622 includes/class-cmm-admin.php:762
+#: includes/class-cmm-admin.php:763 includes/class-cmm-admin.php:764
+#: includes/class-cmm-admin.php:900
 msgid "Copy"
 msgstr "Kopier"
 
-#: includes/class-cmm-admin.php:626
+#: includes/class-cmm-admin.php:628
 msgid "You have no menus yet."
 msgstr "Du har ingen menyer ennå."
 
-#: includes/class-cmm-admin.php:626
+#: includes/class-cmm-admin.php:628
 msgid "Create a menu"
 msgstr "Lag en meny"
 
-#: includes/class-cmm-admin.php:629
+#: includes/class-cmm-admin.php:631
 msgid "Extra options for the shortcode"
 msgstr "Flere valg for shortcoden"
 
-#: includes/class-cmm-admin.php:632 includes/class-cmm-wpbakery.php:28
+#: includes/class-cmm-admin.php:634 includes/class-cmm-wpbakery.php:28
 msgid "All menus shown on the website"
 msgstr "Alle menyer som vises på nettsiden"
 
-#: includes/class-cmm-admin.php:633
+#: includes/class-cmm-admin.php:635
 msgid "Default view"
 msgstr "Standard visning"
 
-#: includes/class-cmm-admin.php:634
+#: includes/class-cmm-admin.php:636
 msgid "Cards with images in a grid"
 msgstr "Kort med bilder i rutenett"
 
-#: includes/class-cmm-admin.php:635
+#: includes/class-cmm-admin.php:637
 msgid "Classic list"
 msgstr "Klassisk liste"
 
-#: includes/class-cmm-admin.php:636
+#: includes/class-cmm-admin.php:638
 msgid "Compact list without images"
 msgstr "Kompakt liste uten bilder"
 
-#: includes/class-cmm-admin.php:637
+#: includes/class-cmm-admin.php:639
 msgid "Hide images"
 msgstr "Skjul bilder"
 
-#: includes/class-cmm-admin.php:638
+#: includes/class-cmm-admin.php:640
 msgid "Hide search, filters or the category menu"
 msgstr "Skjul søk, filtre eller kategorimeny"
 
-#: includes/class-cmm-admin.php:639
+#: includes/class-cmm-admin.php:641
 msgid "Show the menu without ordering"
 msgstr "Vis menyen uten bestilling"
 
-#: includes/class-cmm-admin.php:640
+#: includes/class-cmm-admin.php:642
 msgid "Show a print/PDF link to customers"
 msgstr "Vis lenke til utskrift/PDF for kundene"
 
-#: includes/class-cmm-admin.php:641
+#: includes/class-cmm-admin.php:643
 msgid "Several menus: choose a menu with tabs or with pictures"
 msgstr "Flere menyer: velg meny med faner eller med bilder"
 
-#: includes/class-cmm-admin.php:642
+#: includes/class-cmm-admin.php:644
 msgid "Hide the menu name"
 msgstr "Skjul menynavnet"
 
-#: includes/class-cmm-admin.php:659
+#: includes/class-cmm-admin.php:661
 msgid "Orders come in through the form “%1$s” on the page %2$s."
 msgstr "Bestillinger kommer inn via skjemaet «%1$s» på siden %2$s."
 
-#: includes/class-cmm-admin.php:684 includes/class-cmm-admin.php:852
+#: includes/class-cmm-admin.php:686 includes/class-cmm-admin.php:879
 #: includes/class-cmm-cart.php:310 includes/class-cmm-cart.php:461
 #: includes/class-cmm-texts.php:46
 msgid "Cart"
 msgstr "Handlekurv"
 
-#: includes/class-cmm-admin.php:685 includes/class-cmm-cart.php:299
+#: includes/class-cmm-admin.php:687 includes/class-cmm-admin.php:2614
+#: includes/class-cmm-cart.php:299
 msgid "Icon"
 msgstr "Ikon"
 
-#: includes/class-cmm-admin.php:688 includes/class-cmm-admin.php:1429
+#: includes/class-cmm-admin.php:690 includes/class-cmm-admin.php:1456
 msgid "Ordering on the website"
 msgstr "Bestilling på nettsiden"
 
-#: includes/class-cmm-admin.php:710
+#: includes/class-cmm-admin.php:712
 msgid "How the cart opens"
 msgstr "Hvordan handlekurven åpnes"
 
-#: includes/class-cmm-admin.php:711
+#: includes/class-cmm-admin.php:713
 msgid "Click on the cart icon or button"
 msgstr "Klikk på handlekurv-ikonet eller -knappen"
 
-#: includes/class-cmm-admin.php:713
+#: includes/class-cmm-admin.php:715
 msgid "Opens the cart at the side of the page"
 msgstr "Åpner handlekurven på siden av skjermen"
 
-#: includes/class-cmm-admin.php:714
+#: includes/class-cmm-admin.php:716
 msgid "Opens the cart in a window"
 msgstr "Åpner handlekurven i et vindu"
 
-#: includes/class-cmm-admin.php:715
+#: includes/class-cmm-admin.php:717
 msgid "Goes to a page"
 msgstr "Går til en side"
 
-#: includes/class-cmm-admin.php:719
+#: includes/class-cmm-admin.php:721
 msgid "Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (below), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed."
 msgstr "Sett [cmm_cart] på den siden. For bestillingsskjemaet er det to måter: «I handlekurven, som et andre steg» (under), eller sett bestillingsskjemaet på samme side – da fylles det ut mens kunden velger, og «Gå videre til bestilling» trengs ikke."
 
-#: includes/class-cmm-admin.php:720
+#: includes/class-cmm-admin.php:722
 msgid "Page"
 msgstr "Side"
 
-#: includes/class-cmm-admin.php:727
+#: includes/class-cmm-admin.php:729
 msgid "— Choose a page —"
 msgstr "— Velg en side —"
 
-#: includes/class-cmm-admin.php:734
+#: includes/class-cmm-admin.php:736
 msgid "Choose a published page. Until then the cart opens at the side of the page."
 msgstr "Velg en publisert side. Inntil da åpnes handlekurven på siden av skjermen."
 
-#: includes/class-cmm-admin.php:740
+#: includes/class-cmm-admin.php:742
 msgid "Look of the cart"
 msgstr "Utseendet til handlekurven"
 
-#: includes/class-cmm-admin.php:741
+#: includes/class-cmm-admin.php:743
 msgid "The name of the cart and all its texts: Settings → Texts."
 msgstr "Navnet på handlekurven og alle tekstene: Innstillinger → Tekster."
 
-#: includes/class-cmm-admin.php:742
+#: includes/class-cmm-admin.php:744
 msgid "Show in the cart"
 msgstr "Vis i handlekurven"
 
-#: includes/class-cmm-admin.php:745
+#: includes/class-cmm-admin.php:747
 msgid "Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it."
 msgstr "Under «Gå videre til bestilling». Teksten: Innstillinger → Tekster. Behold en setning om at bestillingen ikke er bindende før du bekrefter den."
 
-#: includes/class-cmm-admin.php:757
+#: includes/class-cmm-admin.php:759
 msgid "The cart on a page"
 msgstr "Handlekurven på en side"
 
-#: includes/class-cmm-admin.php:760
+#: includes/class-cmm-admin.php:762
 msgid "The whole cart in the place of the shortcode"
 msgstr "Hele handlekurven der shortcoden står"
 
-#: includes/class-cmm-admin.php:761
+#: includes/class-cmm-admin.php:763
 msgid "Button “Cart” with the number of dishes and the sum, in the place of the shortcode"
 msgstr "Knappen «Handlekurv» med antall retter og summen, der shortcoden står"
 
-#: includes/class-cmm-admin.php:762
+#: includes/class-cmm-admin.php:764
 msgid "The same button at the bottom of the screen; it appears when something is in the cart"
 msgstr "Den samme knappen nederst på skjermen; den vises når noe ligger i handlekurven"
 
-#: includes/class-cmm-admin.php:768 includes/class-cmm-admin.php:775
+#: includes/class-cmm-admin.php:770 includes/class-cmm-admin.php:777
 msgid "Order form"
 msgstr "Bestillingsskjema"
 
-#: includes/class-cmm-admin.php:769
+#: includes/class-cmm-admin.php:771
 msgid "“Continue to order” in the cart opens your order form with the chosen dishes already filled in."
 msgstr "«Gå videre til bestilling» i handlekurven åpner bestillingsskjemaet ditt med de valgte rettene allerede fylt inn."
 
-#: includes/class-cmm-admin.php:771
+#: includes/class-cmm-admin.php:773
 msgid "WPForms is not active. Activate WPForms to use ordering."
 msgstr "WPForms er ikke aktivert. Aktiver WPForms for å bruke bestilling."
 
-#: includes/class-cmm-admin.php:777
+#: includes/class-cmm-admin.php:779
 msgid "— Choose a form —"
 msgstr "— Velg et skjema —"
 
-#: includes/class-cmm-admin.php:785
+#: includes/class-cmm-admin.php:787
 msgid "Where the form opens"
 msgstr "Hvor skjemaet åpnes"
 
-#: includes/class-cmm-admin.php:786
+#: includes/class-cmm-admin.php:788
 msgid "On its own page (the page where the form is placed)"
 msgstr "På sin egen side (siden der skjemaet står)"
 
-#: includes/class-cmm-admin.php:787
+#: includes/class-cmm-admin.php:789
 msgid "In the cart, as a second step"
 msgstr "I handlekurven, som et andre steg"
 
-#: includes/class-cmm-admin.php:791
+#: includes/class-cmm-admin.php:793
 msgid "Choose the order form and save. Until then customers cannot send the order."
 msgstr "Velg bestillingsskjemaet og lagre. Inntil da kan kundene ikke sende bestillingen."
 
-#: includes/class-cmm-admin.php:794
+#: includes/class-cmm-admin.php:796
 msgid "The form “%s” has no field for the order yet."
 msgstr "Skjemaet «%s» har ikke noe felt for bestillingen ennå."
 
-#: includes/class-cmm-admin.php:795
+#: includes/class-cmm-admin.php:797
 msgid "Click “Save settings”: the field is added by itself. If it does not work, add a paragraph text field in WPForms with the smart tag “Menu: order summary” as its default value."
 msgstr "Klikk «Lagre innstillinger»: feltet legges til av seg selv. Hvis det ikke virker, legg til et avsnittsfelt i WPForms med smart-taggen «Menu: order summary» som standardverdi."
 
-#: includes/class-cmm-admin.php:798
+#: includes/class-cmm-admin.php:800
 msgid "Ready: the form “%s” opens in the cart after “Continue to order”."
 msgstr "Klart: skjemaet «%s» åpnes i handlekurven etter «Gå videre til bestilling»."
 
-#: includes/class-cmm-admin.php:800
+#: includes/class-cmm-admin.php:802
 msgid "Tip: turn on “Enable AJAX form submission” in the settings of the form in WPForms. Then the thank-you message appears in the cart without reloading the page."
 msgstr "Tips: slå på «Enable AJAX form submission» i innstillingene for skjemaet i WPForms. Da vises takkemeldingen i handlekurven uten at siden lastes på nytt."
 
-#: includes/class-cmm-admin.php:805
+#: includes/class-cmm-admin.php:807
 msgid "The order form “%s” is not on a published page yet."
 msgstr "Bestillingsskjemaet «%s» er ikke på en publisert side ennå."
 
-#: includes/class-cmm-admin.php:808
+#: includes/class-cmm-admin.php:810
 msgid "The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed."
 msgstr "Bestillingen havner i feltet «Bestilling» i skjemaet, i e-posten og i WPForms → Entries. Andre skjemaer på nettsiden endres ikke."
 
-#: includes/class-cmm-admin.php:824
+#: includes/class-cmm-admin.php:853
 msgid "How the icon looks"
 msgstr "Hvordan ikonet ser ut"
 
-#: includes/class-cmm-admin.php:838
-msgid "Choose your own picture"
-msgstr "Velg ditt eget bilde"
-
-#: includes/class-cmm-admin.php:839
+#: includes/class-cmm-admin.php:866
 msgid "Back to the standard icon"
 msgstr "Tilbake til standardikonet"
 
-#: includes/class-cmm-admin.php:840
+#: includes/class-cmm-admin.php:867
 msgid "A square PNG with a transparent background works best."
 msgstr "Et kvadratisk PNG-bilde med gjennomsiktig bakgrunn fungerer best."
 
-#: includes/class-cmm-admin.php:844
+#: includes/class-cmm-admin.php:871
 msgid "What to show"
 msgstr "Hva som vises"
 
-#: includes/class-cmm-admin.php:851
+#: includes/class-cmm-admin.php:878 includes/class-cmm-admin.php:2615
 msgid "Text"
 msgstr "Tekst"
 
-#: includes/class-cmm-admin.php:856
+#: includes/class-cmm-admin.php:883
 msgid "Size (px)"
 msgstr "Størrelse (px)"
 
-#: includes/class-cmm-admin.php:859
+#: includes/class-cmm-admin.php:886
 msgid "Next to the icon or text"
 msgstr "Ved siden av ikonet eller teksten"
 
-#: includes/class-cmm-admin.php:870
+#: includes/class-cmm-admin.php:897
 msgid "Where to show it"
 msgstr "Hvor det vises"
 
-#: includes/class-cmm-admin.php:873
+#: includes/class-cmm-admin.php:900
 msgid "The cart icon or text as set above, anywhere"
 msgstr "Handlekurv-ikonet eller -teksten slik det er satt opp over, hvor som helst"
 
-#: includes/class-cmm-admin.php:876
+#: includes/class-cmm-admin.php:903
 msgid "Cart in the menu of the website (Appearance → Menus)"
 msgstr "Handlekurv i menyen på nettsiden (Utseende → Menyer)"
 
-#: includes/class-cmm-admin.php:878
+#: includes/class-cmm-admin.php:905
 msgid "Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #)."
 msgstr "Legg til en «Egendefinert lenke» med shortcoden som navn, f.eks. [cmm_cart_icon] (lenke: #)."
 
-#: includes/class-cmm-admin.php:879
+#: includes/class-cmm-admin.php:906
 msgid "With “What to show: Text” it looks like a normal menu item."
 msgstr "Med «Hva som vises: Tekst» ser det ut som et vanlig menypunkt."
 
-#: includes/class-cmm-admin.php:882
+#: includes/class-cmm-admin.php:909
 msgid "Only for one icon"
 msgstr "Bare for ett ikon"
 
-#: includes/class-cmm-admin.php:885
+#: includes/class-cmm-admin.php:912
 msgid "Only for this icon: icon, text or both, and its text"
 msgstr "Bare for dette ikonet: ikon, tekst eller begge, og teksten"
 
-#: includes/class-cmm-admin.php:886
+#: includes/class-cmm-admin.php:913
 msgid "Only for this icon: what is shown next to it"
 msgstr "Bare for dette ikonet: hva som vises ved siden av"
 
-#: includes/class-cmm-admin.php:887
+#: includes/class-cmm-admin.php:914
 msgid "Only for this icon: size in px"
 msgstr "Bare for dette ikonet: størrelse i px"
 
-#: includes/class-cmm-admin.php:913
+#: includes/class-cmm-admin.php:940
 msgid "The texts your customers see on the website. Write your own text, or leave the field empty for the standard one (shown in grey)."
 msgstr "Tekstene kundene dine ser på nettsiden. Skriv din egen tekst, eller la feltet stå tomt for standardteksten (vises i grått)."
 
-#: includes/class-cmm-admin.php:914
+#: includes/class-cmm-admin.php:941
 msgid "Find a text"
 msgstr "Finn en tekst"
 
-#: includes/class-cmm-admin.php:915
+#: includes/class-cmm-admin.php:942
 msgid "Find a text…"
 msgstr "Finn en tekst…"
 
-#: includes/class-cmm-admin.php:917
+#: includes/class-cmm-admin.php:944
 msgid "No text found."
 msgstr "Fant ingen tekst."
 
-#: includes/class-cmm-admin.php:1002
+#: includes/class-cmm-admin.php:1029
 msgid "Check the change before you confirm"
 msgstr "Sjekk endringen før du bekrefter"
 
-#: includes/class-cmm-admin.php:1006
+#: includes/class-cmm-admin.php:1033
 msgid "Happens automatically: %s"
 msgstr "Skjer automatisk: %s"
 
-#: includes/class-cmm-admin.php:1008
+#: includes/class-cmm-admin.php:1035
 msgid "Happens as soon as you confirm."
 msgstr "Skjer med en gang du bekrefter."
 
-#: includes/class-cmm-admin.php:1012
+#: includes/class-cmm-admin.php:1039
 msgid "No dishes with a price were found in the selection."
 msgstr "Ingen retter med pris ble funnet i utvalget."
 
-#: includes/class-cmm-admin.php:1016 includes/class-cmm-admin.php:1183
+#: includes/class-cmm-admin.php:1043 includes/class-cmm-admin.php:1210
 msgid "Dish"
 msgstr "Rett"
 
-#: includes/class-cmm-admin.php:1016
+#: includes/class-cmm-admin.php:1043
 msgid "Price now"
 msgstr "Pris nå"
 
-#: includes/class-cmm-admin.php:1016
+#: includes/class-cmm-admin.php:1043
 msgid "Child price now"
 msgstr "Barnepris nå"
 
-#: includes/class-cmm-admin.php:1016
+#: includes/class-cmm-admin.php:1043
 msgid "New child price"
 msgstr "Ny barnepris"
 
-#: includes/class-cmm-admin.php:1020
+#: includes/class-cmm-admin.php:1047
 msgid "uses a price group – not changed here"
 msgstr "bruker prisgruppe – endres ikke på nettsiden"
 
-#: includes/class-cmm-admin.php:1038
+#: includes/class-cmm-admin.php:1065
 msgid "Confirm and schedule"
 msgstr "Bekreft og planlegg"
 
-#: includes/class-cmm-admin.php:1038
+#: includes/class-cmm-admin.php:1065
 msgid "Confirm and change the prices now"
 msgstr "Bekreft og endre prisene nå"
 
-#: includes/class-cmm-admin.php:1046
+#: includes/class-cmm-admin.php:1073
 msgid "Change many prices at once"
 msgstr "Endre mange priser på en gang"
 
-#: includes/class-cmm-admin.php:1053
+#: includes/class-cmm-admin.php:1080
 msgid "Which dishes?"
 msgstr "Hvilke retter?"
 
-#: includes/class-cmm-admin.php:1055
+#: includes/class-cmm-admin.php:1082
 msgid "Dishes in the category"
 msgstr "Retter i kategorien"
 
-#: includes/class-cmm-admin.php:1062
+#: includes/class-cmm-admin.php:1089
 msgid "Dishes in the menu"
 msgstr "Retter i menyen"
 
-#: includes/class-cmm-admin.php:1072
+#: includes/class-cmm-admin.php:1099
 msgid "How much?"
 msgstr "Hvor mye?"
 
-#: includes/class-cmm-admin.php:1075
+#: includes/class-cmm-admin.php:1102
 msgid "Raise prices by"
 msgstr "Øk prisene med"
 
-#: includes/class-cmm-admin.php:1076
+#: includes/class-cmm-admin.php:1103
 msgid "Lower prices by"
 msgstr "Senk prisene med"
 
-#: includes/class-cmm-admin.php:1077
+#: includes/class-cmm-admin.php:1104
 msgid "Set the price to"
 msgstr "Sett prisen til"
 
-#: includes/class-cmm-admin.php:1081
+#: includes/class-cmm-admin.php:1108
 msgid "percent (%)"
 msgstr "prosent (%)"
 
-#: includes/class-cmm-admin.php:1082
+#: includes/class-cmm-admin.php:1109
 msgid "kroner (kr)"
 msgstr "kroner (kr)"
 
-#: includes/class-cmm-admin.php:1085
+#: includes/class-cmm-admin.php:1112
 msgid "Rounding"
 msgstr "Avrunding"
 
-#: includes/class-cmm-admin.php:1092
+#: includes/class-cmm-admin.php:1119
 msgid "Also change child prices"
 msgstr "Endre også barnepriser"
 
-#: includes/class-cmm-admin.php:1096
+#: includes/class-cmm-admin.php:1123
 msgid "When?"
 msgstr "Når?"
 
-#: includes/class-cmm-admin.php:1097
+#: includes/class-cmm-admin.php:1124
 msgid "Right away"
 msgstr "Med en gang"
 
-#: includes/class-cmm-admin.php:1098
+#: includes/class-cmm-admin.php:1125
 msgid "Schedule for a specific date and time"
 msgstr "Planlegg til en bestemt dato og tid"
 
-#: includes/class-cmm-admin.php:1103
+#: includes/class-cmm-admin.php:1130
 msgid "Note (shown in the price history, optional)"
 msgstr "Notat (vises i prishistorikken, valgfritt)"
 
-#: includes/class-cmm-admin.php:1103
+#: includes/class-cmm-admin.php:1130
 msgid "E.g. Price adjustment 2027"
 msgstr "F.eks. Prisjustering 2027"
 
-#: includes/class-cmm-admin.php:1106
+#: includes/class-cmm-admin.php:1133
 msgid "Show which prices will change"
 msgstr "Vis hvilke priser som endres"
 
-#: includes/class-cmm-admin.php:1107
+#: includes/class-cmm-admin.php:1134
 msgid "Nothing changes until you have reviewed and confirmed."
 msgstr "Ingenting endres før du har sett over og bekreftet."
 
-#: includes/class-cmm-admin.php:1112
+#: includes/class-cmm-admin.php:1139
 msgid "Scheduled price changes"
 msgstr "Planlagte prisendringer"
 
-#: includes/class-cmm-admin.php:1115
+#: includes/class-cmm-admin.php:1142
 msgid "No scheduled changes."
 msgstr "Ingen planlagte endringer."
 
-#: includes/class-cmm-admin.php:1119
+#: includes/class-cmm-admin.php:1146
 msgid "When"
 msgstr "Når"
 
-#: includes/class-cmm-admin.php:1119
+#: includes/class-cmm-admin.php:1146
 msgid "What"
 msgstr "Hva"
 
-#: includes/class-cmm-admin.php:1119
+#: includes/class-cmm-admin.php:1146
 msgid "Change"
 msgstr "Endring"
 
-#: includes/class-cmm-admin.php:1119
+#: includes/class-cmm-admin.php:1146
 msgid "Scheduled by"
 msgstr "Planlagt av"
 
-#: includes/class-cmm-admin.php:1131
+#: includes/class-cmm-admin.php:1158
 msgid "Cancel this scheduled change?"
 msgstr "Avbryte denne planlagte endringen?"
 
-#: includes/class-cmm-admin.php:1141
+#: includes/class-cmm-admin.php:1168
 msgid "Shared price groups"
 msgstr "Felles prisgrupper"
 
-#: includes/class-cmm-admin.php:1142
+#: includes/class-cmm-admin.php:1169
 msgid "Several dishes with one price, e.g. “Small dishes – 89 kr”. A change here applies to all of them. The group is chosen in the dish window under “Advanced settings”."
 msgstr "Flere retter med samme pris, f.eks. «Småretter – 89 kr». En endring her gjelder alle. Gruppen velges i rettvinduet under «Avanserte innstillinger»."
 
-#: includes/class-cmm-admin.php:1145 includes/class-cmm-admin.php:1156
-#: includes/class-cmm-admin.php:1189 includes/class-cmm-import-export.php:32
+#: includes/class-cmm-admin.php:1172 includes/class-cmm-admin.php:1183
+#: includes/class-cmm-admin.php:1216 includes/class-cmm-import-export.php:32
 #: includes/class-cmm-rest.php:255
 msgid "Child price"
 msgstr "Barnepris"
 
-#: includes/class-cmm-admin.php:1154
+#: includes/class-cmm-admin.php:1181
 msgid "New price group…"
 msgstr "Ny prisgruppe…"
 
-#: includes/class-cmm-admin.php:1156
+#: includes/class-cmm-admin.php:1183
 msgid "Child"
 msgstr "Barn"
 
-#: includes/class-cmm-admin.php:1162 includes/class-cmm-cart.php:94
-#: includes/class-cmm-frontend.php:725
+#: includes/class-cmm-admin.php:1189 includes/class-cmm-cart.php:94
+#: includes/class-cmm-frontend.php:1321
 msgid "Add"
 msgstr "Legg til"
 
-#: includes/class-cmm-admin.php:1164
+#: includes/class-cmm-admin.php:1191
 msgid "Delete the price group? The dishes get their own price back."
 msgstr "Slette prisgruppen? Rettene får tilbake sin egen pris."
 
-#: includes/class-cmm-admin.php:1179
+#: includes/class-cmm-admin.php:1206
 msgid "No price changes recorded yet."
 msgstr "Ingen prisendringer registrert ennå."
 
-#: includes/class-cmm-admin.php:1188
+#: includes/class-cmm-admin.php:1215
 msgid "(deleted dish)"
 msgstr "(slettet rett)"
 
-#: includes/class-cmm-admin.php:1319
+#: includes/class-cmm-admin.php:1346
 msgid "Import finished: %1$d new dishes, %2$d updated."
 msgstr "Importen er ferdig: %1$d nye retter, %2$d oppdaterte."
 
-#: includes/class-cmm-admin.php:1322
+#: includes/class-cmm-admin.php:1349
 msgid "Menu in Excel"
 msgstr "Menyen i Excel"
 
-#: includes/class-cmm-admin.php:1323
+#: includes/class-cmm-admin.php:1350
 msgid "For changing many dishes and prices at once in Excel."
 msgstr "For å endre mange retter og priser på én gang i Excel."
 
-#: includes/class-cmm-admin.php:1327
+#: includes/class-cmm-admin.php:1354
 msgid "Click “Excel” on a menu card and open the file in Excel."
 msgstr "Klikk på «Excel» på et menykort og åpne filen i Excel."
 
-#: includes/class-cmm-admin.php:1328
+#: includes/class-cmm-admin.php:1355
 msgid "Change or add rows. Keep the column headings."
 msgstr "Endre eller legg til rader. La kolonneoverskriftene stå."
 
-#: includes/class-cmm-admin.php:1329
+#: includes/class-cmm-admin.php:1356
 msgid "Save as “CSV UTF-8” and upload it here."
 msgstr "Lagre som «CSV UTF-8» og last opp her."
 
-#: includes/class-cmm-admin.php:1335
+#: includes/class-cmm-admin.php:1362
 msgid "Update existing dishes and add new ones"
 msgstr "Oppdater eksisterende retter og legg til nye"
 
-#: includes/class-cmm-admin.php:1336
+#: includes/class-cmm-admin.php:1363
 msgid "Just add all rows as new dishes"
 msgstr "Bare legg til alle radene som nye retter"
 
-#: includes/class-cmm-admin.php:1337
+#: includes/class-cmm-admin.php:1364
 msgid "Start import"
 msgstr "Importer"
 
-#: includes/class-cmm-admin.php:1339
+#: includes/class-cmm-admin.php:1366
 msgid "The dishes go into the right menu by themselves (the “Menu: …” column). Price changes go into the price history. Missing categories and menus are created."
 msgstr "Rettene havner selv i riktig meny (kolonnen «Meny: …»). Prisendringer lagres i prishistorikken. Manglende kategorier og menyer opprettes."
 
-#: includes/class-cmm-admin.php:1343
+#: includes/class-cmm-admin.php:1370
 msgid "Columns in the file"
 msgstr "Kolonner i filen"
 
-#: includes/class-cmm-admin.php:1345
+#: includes/class-cmm-admin.php:1372
 msgid "leave empty for new dishes"
 msgstr "la stå tom for nye retter"
 
-#: includes/class-cmm-admin.php:1346 includes/class-cmm-import-export.php:33
+#: includes/class-cmm-admin.php:1373 includes/class-cmm-import-export.php:33
 msgid "Price unit"
 msgstr "Prisenhet"
 
-#: includes/class-cmm-admin.php:1349
+#: includes/class-cmm-admin.php:1376
 msgid "From price / Hidden"
 msgstr "Fra-pris / Skjult"
 
-#: includes/class-cmm-admin.php:1350
+#: includes/class-cmm-admin.php:1377
 msgid "one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu."
 msgstr "én kolonne per meny: tom = ikke i menyen, «%s» = med i den til rettens pris, et tall = med i den med egen pris. En ny kolonne legger til en ny meny."
 
-#: includes/class-cmm-admin.php:1363
+#: includes/class-cmm-admin.php:1390
 msgid "Full backup (with photos)"
 msgstr "Full sikkerhetskopi (med bilder)"
 
-#: includes/class-cmm-admin.php:1364
+#: includes/class-cmm-admin.php:1391
 msgid "Everything in one ZIP file, photos included. For a copy before big changes or to move the menu to another website."
 msgstr "Alt i én ZIP-fil, med bilder. For en kopi før store endringer eller for å flytte menyen til et annet nettsted."
 
-#: includes/class-cmm-admin.php:1374
+#: includes/class-cmm-admin.php:1401
 msgid "The backup has been restored: %1$d categories, %2$d dishes, %3$d menus, %4$d photos."
 msgstr "Sikkerhetskopien er gjenopprettet: %1$d kategorier, %2$d retter, %3$d menyer, %4$d bilder."
 
-#: includes/class-cmm-admin.php:1383
+#: includes/class-cmm-admin.php:1410
 msgid "%d photo could not be added."
 msgid_plural "%d photos could not be added."
 msgstr[0] "%d bilde kunne ikke legges til."
 msgstr[1] "%d bilder kunne ikke legges til."
 
-#: includes/class-cmm-admin.php:1390 includes/class-cmm-backup.php:99
+#: includes/class-cmm-admin.php:1417 includes/class-cmm-backup.php:99
 msgid "This server cannot make ZIP files (the PHP extension “zip” is missing)."
 msgstr "Denne serveren kan ikke lage ZIP-filer (PHP-utvidelsen «zip» mangler)."
 
-#: includes/class-cmm-admin.php:1394
+#: includes/class-cmm-admin.php:1421
 msgid "Download a backup"
 msgstr "Last ned en sikkerhetskopi"
 
-#: includes/class-cmm-admin.php:1395
+#: includes/class-cmm-admin.php:1422
 msgid "Only this plugin can open the file."
 msgstr "Bare denne utvidelsen kan åpne filen."
 
-#: includes/class-cmm-admin.php:1396
+#: includes/class-cmm-admin.php:1423
 msgid "Download backup (ZIP)"
 msgstr "Last ned sikkerhetskopi (ZIP)"
 
-#: includes/class-cmm-admin.php:1399
+#: includes/class-cmm-admin.php:1426
 msgid "Restore from a backup"
 msgstr "Gjenopprett fra en sikkerhetskopi"
 
-#: includes/class-cmm-admin.php:1400
+#: includes/class-cmm-admin.php:1427
 msgid "All dishes, categories, menus and price groups on this website are replaced with the ones in the file."
 msgstr "Alle retter, kategorier, menyer og prisgrupper på dette nettstedet erstattes med dem i filen."
 
-#: includes/class-cmm-admin.php:1400
+#: includes/class-cmm-admin.php:1427
 msgid "Download a backup of the current menu first if you may need it."
 msgstr "Last ned en kopi av den nåværende menyen først hvis du kan trenge den."
 
-#: includes/class-cmm-admin.php:1405
+#: includes/class-cmm-admin.php:1432
 msgid "Largest file this server accepts: %s."
 msgstr "Største fil denne serveren tar imot: %s."
 
-#: includes/class-cmm-admin.php:1406
+#: includes/class-cmm-admin.php:1433
 msgid "I understand that the current menu data will be replaced"
 msgstr "Jeg forstår at de nåværende menydataene blir erstattet"
 
-#: includes/class-cmm-admin.php:1407
+#: includes/class-cmm-admin.php:1434
 msgid "Replace all dishes, categories and menus with the ones in the backup?"
 msgstr "Erstatte alle retter, kategorier og menyer med dem i sikkerhetskopien?"
 
-#: includes/class-cmm-admin.php:1407
+#: includes/class-cmm-admin.php:1434
 msgid "Restore"
 msgstr "Gjenopprett"
 
-#: includes/class-cmm-admin.php:1425
+#: includes/class-cmm-admin.php:1452
 msgid "General"
 msgstr "Generelt"
 
-#: includes/class-cmm-admin.php:1426
+#: includes/class-cmm-admin.php:1453 includes/class-cmm-admin.php:2327
 msgid "Appearance"
 msgstr "Utseende"
 
-#: includes/class-cmm-admin.php:1427
+#: includes/class-cmm-admin.php:1454
 msgid "Colours and fonts"
 msgstr "Farger og skrift"
 
-#: includes/class-cmm-admin.php:1430
+#: includes/class-cmm-admin.php:1457
 msgid "Texts"
 msgstr "Tekster"
 
-#: includes/class-cmm-admin.php:1431
+#: includes/class-cmm-admin.php:1458
 msgid "Access"
 msgstr "Tilgang"
 
-#: includes/class-cmm-admin.php:1432
+#: includes/class-cmm-admin.php:1459
 msgid "Backup"
 msgstr "Sikkerhetskopi"
 
-#: includes/class-cmm-admin.php:1456
-msgid "Menu design"
-msgstr "Menydesign"
+#: includes/class-cmm-admin.php:1481
+msgid "Computer"
+msgstr "Datamaskin"
 
-#: includes/class-cmm-admin.php:1469
-msgid "More designs will come. Colours and fonts apply to all of them."
-msgstr "Flere design kommer. Farger og skrifter gjelder for alle."
+#: includes/class-cmm-admin.php:1481
+msgid "Computer (wider than 1024 px)"
+msgstr "Datamaskin (bredere enn 1024 px)"
+
+#: includes/class-cmm-admin.php:1482
+msgid "Tablet"
+msgstr "Nettbrett"
+
+#: includes/class-cmm-admin.php:1482
+msgid "Tablet (up to 1024 px)"
+msgstr "Nettbrett (opptil 1024 px)"
 
 #: includes/class-cmm-admin.php:1483
-msgid "Settings sections"
-msgstr "Deler av innstillingene"
+msgid "Phone"
+msgstr "Telefon"
 
-#: includes/class-cmm-admin.php:1497 includes/class-cmm-admin.php:1502
-msgid "Business type"
-msgstr "Bransje"
+#: includes/class-cmm-admin.php:1483
+msgid "Phone (up to 600 px)"
+msgstr "Telefon (opptil 600 px)"
 
-#: includes/class-cmm-admin.php:1511
-msgid "More business types will be added later."
-msgstr "Flere bransjer kommer senere."
+#: includes/class-cmm-admin.php:1494 includes/class-cmm-admin.php:1707
+msgid "Screen"
+msgstr "Skjerm"
 
-#: includes/class-cmm-admin.php:1515
-msgid "Language"
-msgstr "Språk"
+#: includes/class-cmm-admin.php:1568
+msgid "State"
+msgstr "Tilstand"
 
-#: includes/class-cmm-admin.php:1519
-msgid "Language in the admin"
-msgstr "Språk i administrasjonen"
+#: includes/class-cmm-admin.php:1603
+msgid "Top"
+msgstr "Øverst"
 
-#: includes/class-cmm-admin.php:1520
-msgid "Language on the website"
-msgstr "Språk på nettsiden"
+#: includes/class-cmm-admin.php:1603 includes/class-cmm-admin.php:2002
+#: includes/class-cmm-admin.php:2007
+msgid "Right"
+msgstr "Høyre"
 
-#: includes/class-cmm-admin.php:1526
-msgid "As in the system"
-msgstr "Som i systemet"
+#: includes/class-cmm-admin.php:1603
+msgid "Bottom"
+msgstr "Nederst"
 
-#: includes/class-cmm-admin.php:1541
-msgid "Menu display"
-msgstr "Visning av menyen"
+#: includes/class-cmm-admin.php:1603 includes/class-cmm-admin.php:2001
+#: includes/class-cmm-admin.php:2559
+msgid "Left"
+msgstr "Venstre"
 
-#: includes/class-cmm-admin.php:1542
-msgid "Default layout"
-msgstr "Standard utseende"
+#: includes/class-cmm-admin.php:1604
+msgid "The sides are set together: click to set each on its own"
+msgstr "Sidene settes sammen: klikk for å sette hver for seg"
 
-#: includes/class-cmm-admin.php:1544 includes/class-cmm-wpbakery.php:60
-msgid "List"
-msgstr "Liste"
+#: includes/class-cmm-admin.php:1604
+msgid "Each side on its own: click to set them together"
+msgstr "Hver side for seg: klikk for å sette dem sammen"
 
-#: includes/class-cmm-admin.php:1545 includes/class-cmm-wpbakery.php:61
-msgid "Cards with images"
-msgstr "Kort med bilder"
+#: includes/class-cmm-admin.php:1615
+msgid "Top left"
+msgstr "Øverst til venstre"
 
-#: includes/class-cmm-admin.php:1546 includes/class-cmm-wpbakery.php:62
-msgid "Compact"
-msgstr "Kompakt"
+#: includes/class-cmm-admin.php:1615
+msgid "Top right"
+msgstr "Øverst til høyre"
 
-#: includes/class-cmm-admin.php:1549
-msgid "Show images by default"
-msgstr "Vis bilder som standard"
+#: includes/class-cmm-admin.php:1615
+msgid "Bottom right"
+msgstr "Nederst til høyre"
 
-#: includes/class-cmm-admin.php:1550
-msgid "Show prices next to the dishes"
-msgstr "Vis priser ved rettene"
+#: includes/class-cmm-admin.php:1615
+msgid "Bottom left"
+msgstr "Nederst til venstre"
 
-#: includes/class-cmm-admin.php:1552
+#: includes/class-cmm-admin.php:1617
+msgid "The corners are set together: click to set each on its own"
+msgstr "Hjørnene settes sammen: klikk for å sette hvert for seg"
+
+#: includes/class-cmm-admin.php:1617
+msgid "Each corner on its own: click to set them together"
+msgstr "Hvert hjørne for seg: klikk for å sette dem sammen"
+
+#: includes/class-cmm-admin.php:1656
+msgid "Unit"
+msgstr "Enhet"
+
+#: includes/class-cmm-admin.php:1730
+msgid "Set the four together"
+msgstr "Sett alle fire sammen"
+
+#: includes/class-cmm-admin.php:1778 includes/class-cmm-admin.php:2409
+msgid "As normal"
+msgstr "Som normal"
+
+#: includes/class-cmm-admin.php:1779
+msgid "Own"
+msgstr "Egen"
+
+#: includes/class-cmm-admin.php:1826
+msgid "The look sets the numbers and colours that stay empty (greyed). Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap)."
+msgstr "Utseendet setter tallene og fargene som står tomme (grå). For mange faner for én rad: de rulles sidelengs (nowrap) eller går over flere rader (wrap)."
+
+#: includes/class-cmm-admin.php:1829 includes/class-cmm-admin.php:1831
+msgid "Look of the tabs"
+msgstr "Utseende på fanene"
+
+#: includes/class-cmm-admin.php:1850
+msgid "Empty: as now (font-size 0.92 of the text, font-weight 600)."
+msgstr "Tomt: som nå (font-size 0,92 av teksten, font-weight 600)."
+
+#: includes/class-cmm-admin.php:1854 includes/class-cmm-admin.php:2109
+msgid "As now"
+msgstr "Som nå"
+
+#: includes/class-cmm-admin.php:1862
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state."
+msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som utseendet (det grå tallet); på nettbrett eller telefon: som på den større skjermen. Likt i alle tilstander."
+
+#: includes/class-cmm-admin.php:1863
+msgid "padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval."
+msgstr "padding: avstanden rundt navnet, den gjør fanen større. Hjørner i %: 50 % gir en sirkel eller en oval."
+
+#: includes/class-cmm-admin.php:1881
+msgid "Empty: as the look (the colour shown). Default in the colour window empties the field."
+msgstr "Tomt: som utseendet (fargen som vises). «Standard» i fargevinduet tømmer feltet."
+
+#: includes/class-cmm-admin.php:1896 includes/class-cmm-admin.php:2428
+msgid "hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow."
+msgstr "hover og active: «Som normal» beholder den vanlige skyggen; «Egen» setter en egen (tomme tall: som normal); «Ingen»: ingen skygge."
+
+#: includes/class-cmm-admin.php:1925
+msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → General); that page then takes the settings of its view from here."
+msgstr "For alle menyer. På én side kan det endres med kortkodevalgene (Innstillinger → Generelt); den siden tar da innstillingene for sin visning herfra."
+
+#: includes/class-cmm-admin.php:1929 includes/class-cmm-admin.php:1931
+msgid "Card view"
+msgstr "Kortvisning"
+
+#: includes/class-cmm-admin.php:1945
+msgid "Columns “Auto”: as many cards as fit, each at least 250 px wide (on a phone one). Empty: as on the larger screen. Aspect-ratio: the shape of the pictures."
+msgstr "Columns «Auto»: så mange kort som får plass, hvert minst 250 px bredt (på telefon ett). Tomt: som på den større skjermen. Aspect-ratio: formen på bildene."
+
+#: includes/class-cmm-admin.php:1948 includes/class-cmm-admin.php:1987
+msgid "Style"
+msgstr "Stil"
+
+#: includes/class-cmm-admin.php:1970 includes/class-cmm-admin.php:2114
+#: includes/class-cmm-admin.php:2380
+msgid "Width"
+msgstr "Bredde"
+
+#: includes/class-cmm-admin.php:1970 includes/class-cmm-admin.php:2114
+#: includes/class-cmm-admin.php:2380
+msgid "Height"
+msgstr "Høyde"
+
+#: includes/class-cmm-admin.php:1974 includes/class-cmm-admin.php:2008
+msgid "Under the name"
+msgstr "Under navnet"
+
+#: includes/class-cmm-admin.php:1975
+msgid "On the picture"
+msgstr "På bildet"
+
+#: includes/class-cmm-admin.php:1979 includes/class-cmm-admin.php:2015
+msgid "Round “+” on the photo instead of the “Add” button"
+msgstr "Rund «+» på bildet i stedet for knappen «Legg til»"
+
+#: includes/class-cmm-admin.php:1980 includes/class-cmm-admin.php:2016
+msgid "The card rises a little under the mouse"
+msgstr "Kortet løftes litt under musen"
+
+#: includes/class-cmm-admin.php:1984
+msgid "Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Picture size: its width and height (empty: as the style; on a tablet or phone: as on the larger screen). Columns: the list in more columns."
+msgstr "Kort: hver rett i en myk boks. Linjer: ingen boks, en linje mellom rettene. Restaurantmeny: navn …… pris, som på en trykt meny. Kompakt: et lite bilde, tett sammen. Bildestørrelse: bredde og høyde (tomt: som stilen; på nettbrett eller telefon: som på den større skjermen). Columns: listen i flere kolonner."
+
+#: includes/class-cmm-admin.php:1999
+msgid "Picture"
+msgstr "Bilde"
+
+#: includes/class-cmm-admin.php:2012
+msgid "Picture size"
+msgstr "Bildestørrelse"
+
+#: includes/class-cmm-admin.php:2020
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen."
+msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som nå (det grå tallet, følger visningen); på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/class-cmm-admin.php:2037
+msgid "Empty: as now (the colour shown); hover empty: as normal."
+msgstr "Tomt: som nå (fargen som vises); tom hover: som normal."
+
+#: includes/class-cmm-admin.php:2059
+msgid "Off: as now. hover: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow."
+msgstr "Av: som nå. hover: «Som normal» beholder den vanlige skyggen; «Egen» setter en egen (tomme tall: som normal); «Ingen»: ingen skygge."
+
+#: includes/class-cmm-admin.php:2080
+msgid "Off: a click on a dish shows its whole description in the card. On: the dish opens in a window. What the cards leave out (Dish cards → Content of the cards) the window can still show."
+msgstr "Av: et klikk på en rett viser hele beskrivelsen i kortet. På: retten åpnes i et vindu. Det kortene utelater (Rettkort → Innhold i kortene), kan vinduet likevel vise."
+
+#: includes/class-cmm-admin.php:2083 includes/class-cmm-admin.php:2323
+msgid "Dish window"
+msgstr "Rettvindu"
+
+#: includes/class-cmm-admin.php:2084
+msgid "A click on a dish opens it in a window"
+msgstr "Et klikk på en rett åpner den i et vindu"
+
+#: includes/class-cmm-admin.php:2088
+msgid "Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s."
+msgstr "Bilde på siden: et bredere vindu, bildet på venstre halvdel. Sidepanel: fra høyre, hele høyden; menyen er fortsatt synlig. På telefon kommer hvert oppsett nedenfra eller fyller skjermen. Tom Width: oppsettets."
+
+#: includes/class-cmm-admin.php:2089 includes/class-cmm-admin.php:2091
+#: includes/class-cmm-admin.php:2214 includes/class-cmm-admin.php:2216
+#: includes/class-cmm-wpbakery.php:56
+msgid "Layout"
+msgstr "Oppsett"
+
+#: includes/class-cmm-admin.php:2116
+msgid "Button “×”"
+msgstr "Knappen «×»"
+
+#: includes/class-cmm-admin.php:2118
+msgid "In the window"
+msgstr "I vinduet"
+
+#: includes/class-cmm-admin.php:2119
+msgid "Over the window"
+msgstr "Over vinduet"
+
+#: includes/class-cmm-admin.php:2122
+msgid "On a phone"
+msgstr "På telefon"
+
+#: includes/class-cmm-admin.php:2124
+msgid "From the bottom"
+msgstr "Nedenfra"
+
+#: includes/class-cmm-admin.php:2125
+msgid "The whole screen"
+msgstr "Hele skjermen"
+
+#: includes/class-cmm-admin.php:2132
+msgid "Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen."
+msgstr "Margin: fra kantene av skjermen (ikke på telefon). Border og radius: vinduets. Padding: rundt teksten. Ikonene velger skjermen; tomt på datamaskinen: som nå (det grå tallet); på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/class-cmm-admin.php:2149
+msgid "What the window shows (the description always whole). Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). Arrows: ‹ › to the dish before or after in the same list, also with the ← → keys."
+msgstr "Hva vinduet viser (beskrivelsen alltid hel). Antall: − 1 + ved «Legg til» (ikke for retter per person: de følger antall personer). Piler: ‹ › til forrige eller neste rett i samme liste, også med tastene ← →."
+
+#: includes/class-cmm-admin.php:2150
+msgid "Content of the window"
+msgstr "Innhold i vinduet"
+
+#: includes/class-cmm-admin.php:2154 includes/class-cmm-admin.php:2254
+#: includes/class-cmm-admin.php:2477
+msgid "Photo"
+msgstr "Bilde"
+
+#: includes/class-cmm-admin.php:2156 includes/class-cmm-admin.php:2255
+#: includes/class-cmm-admin.php:2479
+msgid "Markers (Popular, New, Vegan …)"
+msgstr "Merker (Populær, Nyhet, Vegansk …)"
+
+#: includes/class-cmm-admin.php:2160 includes/class-cmm-admin.php:2494
+msgid "Button “Add” (to the cart)"
+msgstr "Knappen «Legg til» (i handlekurven)"
+
+#: includes/class-cmm-admin.php:2161
+msgid "Quantity (− 1 +) by “Add”"
+msgstr "Antall (− 1 +) ved «Legg til»"
+
+#: includes/class-cmm-admin.php:2162
+msgid "Arrows to the dish before and after"
+msgstr "Piler til forrige og neste rett"
+
+#: includes/class-cmm-admin.php:2172
+msgid "Empty: as now (the colour shown). Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred."
+msgstr "Tomt: som nå (fargen som vises). Backdrop: fargen over siden bak vinduet (gjennomsiktigheten i fargen). Blur: siden bak blir uskarp."
+
+#: includes/class-cmm-admin.php:2196
+msgid "The window’s shadow; on by default, as now."
+msgstr "Skyggen til vinduet; på som standard, som nå."
+
+#: includes/class-cmm-admin.php:2211
+msgid "A complex menu (Menus → the menu → Complex) is ordered as a whole: a price per person, its dishes without their own prices. List: as now. Set card: the whole menu in one card. By courses: its categories as courses (Starter, Main, Dessert). Compact: the dishes in one line, names only."
+msgstr "En fast meny (Menyer → menyen → Fast) bestilles som en helhet: en pris per person, rettene uten egne priser. Liste: som nå. Settkort: hele menyen i ett kort. Etter retter: kategoriene som retter (Forrett, Hovedrett, Dessert). Kompakt: rettene på én linje, bare navnene."
+
+#: includes/class-cmm-admin.php:2230
+msgid "The price per person and “Add the menu”: above the dishes, under them, or sticking to the bottom of the screen while the menu is in view. Persons: − N + by the button, the menu goes into the cart for that many (without it: for the persons of the cart)."
+msgstr "Prisen per person og «Legg til menyen»: over rettene, under dem, eller fast nederst på skjermen mens menyen er synlig. Personer: − N + ved knappen, menyen legges i handlekurven for så mange (uten: for personene i handlekurven)."
+
+#: includes/class-cmm-admin.php:2231
+msgid "Price and ordering"
+msgstr "Pris og bestilling"
+
+#: includes/class-cmm-admin.php:2233 includes/class-cmm-admin.php:2619
+msgid "Place"
+msgstr "Plassering"
+
+#: includes/class-cmm-admin.php:2235
+msgid "Above the dishes"
+msgstr "Over rettene"
+
+#: includes/class-cmm-admin.php:2236
+msgid "Under the dishes"
+msgstr "Under rettene"
+
+#: includes/class-cmm-admin.php:2237
+msgid "At the bottom of the screen (sticky)"
+msgstr "Nederst på skjermen (fast)"
+
+#: includes/class-cmm-admin.php:2242
+msgid "Choice of persons (− N +) by “Add the menu”"
+msgstr "Valg av antall personer (− N +) ved «Legg til menyen»"
+
+#: includes/class-cmm-admin.php:2243
+msgid "“minimum N persons”"
+msgstr "«minst N personer»"
+
+#: includes/class-cmm-admin.php:2244
+msgid "The price for children"
+msgstr "Prisen for barn"
+
+#: includes/class-cmm-admin.php:2249
+msgid "What the dishes of a complex menu show (their own settings, not the dish cards’). Compact shows the names only."
+msgstr "Hva rettene i en fast meny viser (egne innstillinger, ikke rettkortenes). Kompakt viser bare navnene."
+
+#: includes/class-cmm-admin.php:2250
+msgid "Content of the dishes"
+msgstr "Innhold i rettene"
+
+#: includes/class-cmm-admin.php:2268
+msgid "Of the whole complex menu (the set card, the compact box). The icons choose the screen; empty on the computer: as now (the greyed number, it follows the layout); on a tablet or phone: as on the larger screen."
+msgstr "For hele den faste menyen (settkortet, den kompakte boksen). Ikonene velger skjermen; tomt på datamaskinen: som nå (det grå tallet, følger oppsettet); på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/class-cmm-admin.php:2285
+msgid "Empty: as now (the colour shown)."
+msgstr "Tomt: som nå (fargen som vises)."
+
+#: includes/class-cmm-admin.php:2305
+msgid "The shadow of the whole complex menu; off by default."
+msgstr "Skyggen til hele den faste menyen; av som standard."
+
+#: includes/class-cmm-admin.php:2320
+msgid "Choosing a menu"
+msgstr "Valg av meny"
+
+#: includes/class-cmm-admin.php:2322
+msgid "Dish cards"
+msgstr "Rettkort"
+
+#: includes/class-cmm-admin.php:2335
+msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → General)."
+msgstr "For alle menyer. På én enkelt side kan det endres med shortcode-valgene (Innstillinger → Generelt)."
+
+#: includes/class-cmm-admin.php:2336
+msgid "Several menus on a page"
+msgstr "Flere menyer på en side"
+
+#: includes/class-cmm-admin.php:2337
+msgid "Several menus on a page: choosing a menu"
+msgstr "Flere menyer på en side: valg av meny"
+
+#: includes/class-cmm-admin.php:2339
+msgid "Tabs (buttons with the names)"
+msgstr "Faner (knapper med navnene)"
+
+#: includes/class-cmm-admin.php:2340
+msgid "Pictures (a picture with the name)"
+msgstr "Bilder (et bilde med navnet)"
+
+#: includes/class-cmm-admin.php:2350 includes/class-cmm-admin.php:2352
+msgid "Layout of the pictures"
+msgstr "Oppsett for bildene"
+
+#: includes/class-cmm-admin.php:2362
+msgid "Show the number of dishes"
+msgstr "Vis antall retter"
+
+#: includes/class-cmm-admin.php:2368
+msgid "Size and shape"
+msgstr "Størrelse og form"
+
+#: includes/class-cmm-admin.php:2388
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour."
+msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på nettbrett eller telefon: som på den større skjermen; tomt på datamaskinen: 0. Ramme 0: ingen ramme. Den valgte menyen får en ramme i hovedfargen."
+
+#: includes/class-cmm-admin.php:2389
+msgid "Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval."
+msgstr "Ytre avstand: rundt hvert bilde, i tillegg til avstanden mellom dem. Indre avstand: mellom rammen og bildet, i kortfargen. Hjørner i %: 50 % gir en sirkel eller en oval."
+
+#: includes/class-cmm-admin.php:2390
+msgid "hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state."
+msgstr "hover og active: rammen tegnes over bildet (bildet flytter seg ikke); tomt: ingen. border-radius, border-style tomt: som normal; border-color tomt: hovedfargen. margin og padding er like i alle tilstander."
+
+#: includes/class-cmm-admin.php:2434
+msgid "Empty: as the layout (normal) or as normal (hover, active). color: the name. overlay: how dark the picture is, only for the “darkened” layouts. scale: the picture bigger or smaller (1 = as it is; hover by default 1.05)."
+msgstr "Tomt: som oppsettet (normal) eller som normal (hover, active). color: navnet. overlay: hvor mørkt bildet er, bare for de «mørklagte» oppsettene. scale: bildet større eller mindre (1 = som det er; hover som standard 1.05)."
+
+#: includes/class-cmm-admin.php:2461
+msgid "Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name."
+msgstr "Uten bilde viser «Alle» små ruter. Bildene av menyene: i hver meny (Menyer → menyen → Bilde av menyen); en meny uten bilde viser den første bokstaven i navnet."
+
+#: includes/class-cmm-admin.php:2462
+msgid "Picture for “All”"
+msgstr "Bilde for «Alle»"
+
+#: includes/class-cmm-admin.php:2474
+msgid "What the dish cards show, for all menus. What is off here is still in the dish window (Click on a dish: Open the dish in a window). Photos: on a single page they can be changed with the shortcode options (Settings → General)."
+msgstr "Hva rettkortene viser, for alle menyer. Det som er slått av her, vises fortsatt i rettvinduet (Klikk på en rett: Åpne retten i et vindu). Bilder kan endres på én side med kortkodevalgene (Innstillinger → Generelt)."
+
+#: includes/class-cmm-admin.php:2475
+msgid "Content of the cards"
+msgstr "Innhold i kortene"
+
+#: includes/class-cmm-admin.php:2482
 msgid "Description in the card"
 msgstr "Beskrivelse i kortet"
 
-#: includes/class-cmm-admin.php:1556
+#: includes/class-cmm-admin.php:2486
 msgid "Shortened to %d line"
 msgid_plural "Shortened to %d lines"
 msgstr[0] "Forkortet til %d linje"
 msgstr[1] "Forkortet til %d linjer"
 
-#: includes/class-cmm-admin.php:1558
+#: includes/class-cmm-admin.php:2488
 msgid "Whole description"
 msgstr "Hele beskrivelsen"
 
-#: includes/class-cmm-admin.php:1561
-msgid "Click on a dish"
-msgstr "Klikk på en rett"
+#: includes/class-cmm-admin.php:2519
+msgid "Show the search field"
+msgstr "Vis søkefeltet"
 
-#: includes/class-cmm-admin.php:1563
-msgid "Show the whole description in the card"
-msgstr "Vis hele beskrivelsen i kortet"
+#: includes/class-cmm-admin.php:2523
+msgid "The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off."
+msgstr "Navnet søkes alltid. Beskrivelsen har mange ord, så søket finner ofte retter ingen mente – best å la den være av."
 
-#: includes/class-cmm-admin.php:1564
-msgid "Open the dish in a window"
-msgstr "Åpne retten i et vindu"
+#: includes/class-cmm-admin.php:2524
+msgid "What is searched"
+msgstr "Hva det søkes i"
 
-#: includes/class-cmm-admin.php:1568
-msgid "Several menus on a page: choosing a menu"
-msgstr "Flere menyer på en side: valg av meny"
+#: includes/class-cmm-admin.php:2526
+msgid "Look for the words in"
+msgstr "Søk etter ordene i"
 
-#: includes/class-cmm-admin.php:1570
-msgid "Tabs (buttons with the names)"
-msgstr "Faner (knapper med navnene)"
+#: includes/class-cmm-admin.php:2531
+msgid "Where to search"
+msgstr "Hvor det søkes"
 
-#: includes/class-cmm-admin.php:1571
-msgid "Pictures (a picture with the name)"
-msgstr "Bilder (et bilde med navnet)"
+#: includes/class-cmm-admin.php:2533
+msgid "In all menus (the chosen menu is set aside while searching)"
+msgstr "I alle menyer (den valgte menyen ses bort fra under søket)"
 
-#: includes/class-cmm-admin.php:1579
-msgid "Layout of the pictures"
-msgstr "Oppsett for bildene"
+#: includes/class-cmm-admin.php:2534
+msgid "Only in the chosen menu or category"
+msgstr "Bare i den valgte menyen eller kategorien"
 
-#: includes/class-cmm-admin.php:1589
-msgid "Show the number of dishes"
-msgstr "Vis antall retter"
+#: includes/class-cmm-admin.php:2540
+msgid "The text in the field and “Dishes found:” can be changed in Settings → Texts."
+msgstr "Teksten i feltet og «Retter funnet:» kan endres i Innstillinger → Tekster."
 
-#: includes/class-cmm-admin.php:1592
-msgid "Computer"
-msgstr "Datamaskin"
+#: includes/class-cmm-admin.php:2541
+msgid "The field"
+msgstr "Søkefeltet"
 
-#: includes/class-cmm-admin.php:1593
-msgid "Tablet"
-msgstr "Nettbrett"
+#: includes/class-cmm-admin.php:2543
+msgid "Place of the field"
+msgstr "Plassering av feltet"
 
-#: includes/class-cmm-admin.php:1594
-msgid "Phone"
-msgstr "Telefon"
+#: includes/class-cmm-admin.php:2545
+msgid "Above the choice of menu and categories"
+msgstr "Over valget av meny og kategorier"
 
-#: includes/class-cmm-admin.php:1597 includes/class-cmm-admin.php:1599
-msgid "Pictures in a row"
-msgstr "Bilder per rad"
+#: includes/class-cmm-admin.php:2546
+msgid "Under the choice of menu and categories"
+msgstr "Under valget av meny og kategorier"
 
-#: includes/class-cmm-admin.php:1602 includes/class-cmm-admin.php:1604
-msgid "Space between (px)"
-msgstr "Avstand mellom (px)"
+#: includes/class-cmm-admin.php:2547
+msgid "In one row with the filters"
+msgstr "På én linje med filtrene"
 
-#: includes/class-cmm-admin.php:1609
-msgid "Tablet: screens up to 1024 px wide, phone: up to 600 px."
-msgstr "Nettbrett: skjermer opptil 1024 px brede, telefon: opptil 600 px."
+#: includes/class-cmm-admin.php:2548
+msgid "Over the dishes (under the filters)"
+msgstr "Over rettene (under filtrene)"
 
-#: includes/class-cmm-admin.php:1611
-msgid "Ratio of the picture"
-msgstr "Bildeformat"
+#: includes/class-cmm-admin.php:2551
+msgid "Width of the field"
+msgstr "Bredde på feltet"
 
-#: includes/class-cmm-admin.php:1618
-msgid "Width : height"
-msgstr "Bredde : høyde"
+#: includes/class-cmm-admin.php:2553
+msgid "Whole width"
+msgstr "Hele bredden"
 
-#: includes/class-cmm-admin.php:1619
-msgid "Width"
-msgstr "Bredde"
+#: includes/class-cmm-admin.php:2554
+msgid "Narrow"
+msgstr "Smalt"
 
-#: includes/class-cmm-admin.php:1619
-msgid "Height"
-msgstr "Høyde"
+#: includes/class-cmm-admin.php:2557
+msgid "Alignment"
+msgstr "Justering"
 
-#: includes/class-cmm-admin.php:1621 includes/class-cmm-admin.php:1685
-msgid "Rounded corners (px)"
-msgstr "Runde hjørner (px)"
+#: includes/class-cmm-admin.php:2560
+msgid "Centre"
+msgstr "Midtstilt"
 
-#: includes/class-cmm-admin.php:1624
-msgid "Frame (px)"
-msgstr "Ramme (px)"
+#: includes/class-cmm-admin.php:2564
+msgid "Button “×” to empty the field"
+msgstr "Knapp «×» for å tømme feltet"
 
-#: includes/class-cmm-admin.php:1628 includes/class-cmm-admin.php:1631
-msgid "Colour of the frame"
-msgstr "Farge på rammen"
+#: includes/class-cmm-admin.php:2565
+msgid "Show how many dishes were found"
+msgstr "Vis hvor mange retter som ble funnet"
 
-#: includes/class-cmm-admin.php:1636
-msgid "Corners empty: as in Colours and fonts. Frame 0: no frame. The chosen menu and the one under the mouse get a frame of the main colour."
-msgstr "Hjørner tomt: som i Farger og skrifter. Ramme 0: ingen ramme. Den valgte menyen og den under musen får en ramme i hovedfargen."
+#: includes/class-cmm-admin.php:2569
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field."
+msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som nå (det grå tallet); på nettbrett eller telefon: som på den større skjermen. Søkeknappen får hjørnene til feltet."
 
-#: includes/class-cmm-admin.php:1639
-msgid "Picture for “All”"
-msgstr "Bilde for «Alle»"
+#: includes/class-cmm-admin.php:2586
+msgid "focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour."
+msgstr "focus: mens man har klikket i feltet og skriver. Tomt: som nå (fargen som vises); tom focus: som normal. Uten egen border-color for focus får feltet en ramme i hovedfargen."
 
-#: includes/class-cmm-admin.php:1644 includes/class-cmm-cart.php:97
-msgid "Remove"
-msgstr "Fjern"
+#: includes/class-cmm-admin.php:2607
+msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Colours empty: the main colour and white; hover empty: a little darker."
+msgstr "Rettene finnes mens man skriver; knappen søker også og skjuler tastaturet på telefonen (med tomt felt setter den markøren der). Teksten: Innstillinger → Tekster («Søk»). Tomme farger: hovedfargen og hvit; tom hover: litt mørkere."
 
-#: includes/class-cmm-admin.php:1646
-msgid "Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name."
-msgstr "Uten bilde viser «Alle» små ruter. Bildene av menyene: i hver meny (Menyer → menyen → Bilde av menyen); en meny uten bilde viser den første bokstaven i navnet."
+#: includes/class-cmm-admin.php:2608
+msgid "Search button"
+msgstr "Søkeknapp"
 
-#: includes/class-cmm-admin.php:1648
-msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → General)."
-msgstr "For alle menyer. På én enkelt side kan det endres med shortcode-valgene (Innstillinger → Generelt)."
+#: includes/class-cmm-admin.php:2609
+msgid "Show a search button"
+msgstr "Vis en søkeknapp"
 
-#: includes/class-cmm-admin.php:1654
+#: includes/class-cmm-admin.php:2612
+msgid "Look"
+msgstr "Utseende"
+
+#: includes/class-cmm-admin.php:2616 includes/class-cmm-cart.php:301
+msgid "Icon and text"
+msgstr "Ikon og tekst"
+
+#: includes/class-cmm-admin.php:2621
+msgid "In the field, on the right"
+msgstr "I feltet, til høyre"
+
+#: includes/class-cmm-admin.php:2622
+msgid "Next to the field"
+msgstr "Ved siden av feltet"
+
+#: includes/class-cmm-admin.php:2656
+msgid "Menu design"
+msgstr "Menydesign"
+
+#: includes/class-cmm-admin.php:2669
+msgid "More designs will come. Colours and fonts apply to all of them."
+msgstr "Flere design kommer. Farger og skrifter gjelder for alle."
+
+#: includes/class-cmm-admin.php:2683
+msgid "Settings sections"
+msgstr "Deler av innstillingene"
+
+#: includes/class-cmm-admin.php:2697 includes/class-cmm-admin.php:2702
+msgid "Business type"
+msgstr "Bransje"
+
+#: includes/class-cmm-admin.php:2711
+msgid "More business types will be added later."
+msgstr "Flere bransjer kommer senere."
+
+#: includes/class-cmm-admin.php:2715
+msgid "Language"
+msgstr "Språk"
+
+#: includes/class-cmm-admin.php:2719
+msgid "Language in the admin"
+msgstr "Språk i administrasjonen"
+
+#: includes/class-cmm-admin.php:2720
+msgid "Language on the website"
+msgstr "Språk på nettsiden"
+
+#: includes/class-cmm-admin.php:2726
+msgid "As in the system"
+msgstr "Som i systemet"
+
+#: includes/class-cmm-admin.php:2744
 msgid "Colours"
 msgstr "Farger"
 
-#: includes/class-cmm-admin.php:1658
+#: includes/class-cmm-admin.php:2748
 msgid "Main colour (buttons, headings)"
 msgstr "Hovedfarge (knapper, overskrifter)"
 
-#: includes/class-cmm-admin.php:1659
+#: includes/class-cmm-admin.php:2749
 msgid "Text colour"
 msgstr "Tekstfarge"
 
-#: includes/class-cmm-admin.php:1660
+#: includes/class-cmm-admin.php:2750
 msgid "Muted text"
 msgstr "Dempet tekst"
 
-#: includes/class-cmm-admin.php:1661
+#: includes/class-cmm-admin.php:2751
 msgid "Background"
 msgstr "Bakgrunn"
 
-#: includes/class-cmm-admin.php:1662
+#: includes/class-cmm-admin.php:2752
 msgid "Card background"
 msgstr "Bakgrunn på kort"
 
-#: includes/class-cmm-admin.php:1678
+#: includes/class-cmm-admin.php:2768
 msgid "Fonts and sizes"
 msgstr "Skrift og størrelser"
 
-#: includes/class-cmm-admin.php:1680
-msgid "Font (empty or “inherit” = same as the website)"
-msgstr "Skrifttype (tom eller «inherit» = samme som nettsiden)"
+#: includes/class-cmm-admin.php:2770
+msgid "empty or “inherit” = as the website"
+msgstr "tomt eller «inherit» = som på nettsiden"
 
-#: includes/class-cmm-admin.php:1681
-msgid "Heading font"
-msgstr "Skrifttype for overskrifter"
-
-#: includes/class-cmm-admin.php:1684
-msgid "Text size (px)"
-msgstr "Tekststørrelse (px)"
-
-#: includes/class-cmm-admin.php:1692 includes/class-cmm-admin.php:1694
+#: includes/class-cmm-admin.php:2782 includes/class-cmm-admin.php:2784
 msgid "Currency"
 msgstr "Valuta"
 
-#: includes/class-cmm-admin.php:1695
+#: includes/class-cmm-admin.php:2785
 msgid "Display"
 msgstr "Visning"
 
-#: includes/class-cmm-admin.php:1702
+#: includes/class-cmm-admin.php:2792
 msgid "Decimals"
 msgstr "Desimaler"
 
-#: includes/class-cmm-admin.php:1719
+#: includes/class-cmm-admin.php:2809
 msgid "Menu access only for an employee: Users → Add New, role “Menu manager”."
 msgstr "Bare tilgang til menyen for en ansatt: Brukere → Legg til ny, rollen «Menyansvarlig»."
 
-#: includes/class-cmm-admin.php:1721
+#: includes/class-cmm-admin.php:2811
 msgid "Menu managers now:"
 msgstr "Menyansvarlige nå:"
 
-#: includes/class-cmm-admin.php:1723
+#: includes/class-cmm-admin.php:2813
 msgid "Add user"
 msgstr "Legg til bruker"
 
-#: includes/class-cmm-admin.php:1727
+#: includes/class-cmm-admin.php:2817
 msgid "Save settings"
 msgstr "Lagre innstillinger"
 
@@ -1679,13 +2084,17 @@ msgstr "Sikkerhetskopien kunne ikke gjenopprettes. Ingenting ble endret."
 msgid "Added"
 msgstr "Lagt til"
 
-#: includes/class-cmm-cart.php:95 includes/class-cmm-frontend.php:527
+#: includes/class-cmm-cart.php:95 includes/class-cmm-frontend.php:824
 msgid "Add the menu"
 msgstr "Legg til menyen"
 
 #: includes/class-cmm-cart.php:96
 msgid "Added to the cart"
 msgstr "Lagt i handlekurven"
+
+#: includes/class-cmm-cart.php:97
+msgid "Remove"
+msgstr "Fjern"
 
 #: includes/class-cmm-cart.php:98 includes/class-cmm-quote.php:453
 #: includes/class-cmm-quote.php:467
@@ -1797,10 +2206,6 @@ msgstr "Tilbake til handlekurven"
 msgid "Text (like a normal menu item)"
 msgstr "Tekst (som et vanlig menypunkt)"
 
-#: includes/class-cmm-cart.php:301
-msgid "Icon and text"
-msgstr "Ikon og tekst"
-
 #: includes/class-cmm-cart.php:320
 msgid "Number of dishes"
 msgstr "Antall retter"
@@ -1832,12 +2237,12 @@ msgstr "Du har ikke valgt noen retter ennå."
 msgid "Some choices have price on request and are not included in the total."
 msgstr "Noen valg har pris på forespørsel og er ikke med i totalen."
 
-#: includes/class-cmm-cart.php:727 includes/helpers.php:260
+#: includes/class-cmm-cart.php:727 includes/helpers.php:565
 msgid "persons"
 msgstr "personer"
 
 #: includes/class-cmm-cart.php:731 includes/class-cmm-cart.php:775
-#: includes/helpers.php:283 includes/helpers.php:332
+#: includes/helpers.php:588 includes/helpers.php:637
 msgid "Price on request"
 msgstr "Pris på forespørsel"
 
@@ -1890,116 +2295,136 @@ msgstr "Planlagt endring"
 msgid "Import"
 msgstr "Import"
 
-#: includes/class-cmm-frontend.php:109
+#: includes/class-cmm-frontend.php:119
 msgid "WP Catalog Commerce: menu not found. Check the id in the shortcode."
 msgstr "WP Catalog Commerce: menyen ble ikke funnet. Sjekk id-en i shortcoden."
 
-#: includes/class-cmm-frontend.php:188
+#: includes/class-cmm-frontend.php:198
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr "Ingen meny vises på nettsiden nå. Slå på «Vis på nettsiden» i en meny."
 
-#: includes/class-cmm-frontend.php:253 includes/class-cmm-frontend.php:299
-#: includes/class-cmm-frontend.php:543
+#: includes/class-cmm-frontend.php:364 includes/class-cmm-frontend.php:502
+#: includes/class-cmm-frontend.php:1178
 msgid "All"
 msgstr "Alle"
 
-#: includes/class-cmm-frontend.php:294 includes/class-cmm-frontend.php:539
-msgid "Search the menu"
-msgstr "Søk i menyen"
-
-#: includes/class-cmm-frontend.php:295 includes/class-cmm-frontend.php:540
-msgid "Search for dishes, ingredients or categories…"
-msgstr "Søk etter retter, ingredienser eller kategorier…"
-
-#: includes/class-cmm-frontend.php:311 includes/class-cmm-frontend.php:556
-msgid "Allergy filter"
-msgstr "Allergifilter"
-
-#: includes/class-cmm-frontend.php:311 includes/class-cmm-frontend.php:556
-msgid "Hide dishes that contain:"
-msgstr "Skjul retter som inneholder:"
-
-#: includes/class-cmm-frontend.php:337 includes/class-cmm-frontend.php:596
+#: includes/class-cmm-frontend.php:535 includes/class-cmm-frontend.php:1226
 msgid "No dishes match the search or filter."
 msgstr "Ingen retter passer til søket eller filteret."
 
-#: includes/class-cmm-frontend.php:439
-msgid "Other"
-msgstr "Annet"
+#: includes/class-cmm-frontend.php:575
+msgid "Search the menu"
+msgstr "Søk i menyen"
 
-#: includes/class-cmm-frontend.php:498
-msgid "The link has been copied"
-msgstr "Lenken er kopiert"
+#: includes/class-cmm-frontend.php:577
+msgid "Search for dishes, ingredients or categories…"
+msgstr "Søk etter retter, ingredienser eller kategorier…"
 
-#: includes/class-cmm-frontend.php:501
-msgid "Preview – only you as an administrator can see this menu now (draft or out of season)."
-msgstr "Forhåndsvisning – bare du som administrator ser denne menyen nå (kladd eller utenfor sesong)."
+#: includes/class-cmm-frontend.php:579
+msgid "Clear the search"
+msgstr "Tøm søket"
 
-#: includes/class-cmm-frontend.php:504
-msgid "Ordering is on, but the order form is not set up yet."
-msgstr "Bestilling er slått på, men bestillingsskjemaet er ikke satt opp ennå."
+#: includes/class-cmm-frontend.php:583
+msgid "Dishes found:"
+msgstr "Retter funnet:"
 
-#: includes/class-cmm-frontend.php:518
+#: includes/class-cmm-frontend.php:809
 msgid "Children:"
 msgstr "Barn:"
 
-#: includes/class-cmm-frontend.php:522
+#: includes/class-cmm-frontend.php:813
 msgid "minimum %d persons"
 msgstr "minimum %d personer"
 
-#: includes/class-cmm-frontend.php:531 includes/class-cmm-frontend.php:883
+#: includes/class-cmm-frontend.php:821
+msgid "Persons"
+msgstr "Personer"
+
+#: includes/class-cmm-frontend.php:952
+msgid "Allergy filter"
+msgstr "Allergifilter"
+
+#: includes/class-cmm-frontend.php:952
+msgid "Hide dishes that contain:"
+msgstr "Skjul retter som inneholder:"
+
+#: includes/class-cmm-frontend.php:1057
+msgid "Other"
+msgstr "Annet"
+
+#: includes/class-cmm-frontend.php:1143
+msgid "Previous dish"
+msgstr "Forrige rett"
+
+#: includes/class-cmm-frontend.php:1143
+msgid "Next dish"
+msgstr "Neste rett"
+
+#: includes/class-cmm-frontend.php:1143
+msgid "Quantity"
+msgstr "Antall"
+
+#: includes/class-cmm-frontend.php:1143
+msgid "The link has been copied"
+msgstr "Lenken er kopiert"
+
+#: includes/class-cmm-frontend.php:1146
+msgid "Preview – only you as an administrator can see this menu now (draft or out of season)."
+msgstr "Forhåndsvisning – bare du som administrator ser denne menyen nå (kladd eller utenfor sesong)."
+
+#: includes/class-cmm-frontend.php:1149
+msgid "Ordering is on, but the order form is not set up yet."
+msgstr "Bestilling er slått på, men bestillingsskjemaet er ikke satt opp ennå."
+
+#: includes/class-cmm-frontend.php:1165 includes/class-cmm-frontend.php:1532
 msgid "Print / save as PDF"
 msgstr "Skriv ut / lagre som PDF"
 
-#: includes/class-cmm-frontend.php:567
+#: includes/class-cmm-frontend.php:1197
 msgid "The menu has no dishes yet."
 msgstr "Menyen har ingen retter ennå."
 
-#: includes/class-cmm-frontend.php:576
+#: includes/class-cmm-frontend.php:1206
 msgid "Link to the category"
 msgstr "Lenke til kategorien"
 
-#: includes/class-cmm-frontend.php:599
+#: includes/class-cmm-frontend.php:1229
 msgid "Do you have allergies? Let us know in the order and we will help you."
 msgstr "Har du allergier? Gi oss beskjed i bestillingen, så hjelper vi deg."
 
-#: includes/class-cmm-frontend.php:695
-msgid "Show less"
-msgstr "Vis mindre"
-
-#: includes/class-cmm-frontend.php:695
-msgid "Read more"
-msgstr "Les mer"
-
-#: includes/class-cmm-frontend.php:698
-msgid "Ingredients:"
-msgstr "Ingredienser:"
-
-#: includes/class-cmm-frontend.php:701 includes/class-cmm-frontend.php:896
-msgid "Allergens:"
-msgstr "Allergener:"
-
-#: includes/class-cmm-frontend.php:710
-msgid "Minimum %1$s %2$s"
-msgstr "Minimum %1$s %2$s"
-
-#: includes/class-cmm-frontend.php:714
-msgid "Children: %s"
-msgstr "Barn: %s"
-
-#: includes/class-cmm-frontend.php:717
-msgid "Add-ons available"
-msgstr "Tilbehør kan velges"
-
-#: includes/class-cmm-frontend.php:725
+#: includes/class-cmm-frontend.php:1321
 msgid "Add %s"
 msgstr "Legg til %s"
 
-#: includes/class-cmm-frontend.php:727
-msgid "Share"
-msgstr "Del"
+#: includes/class-cmm-frontend.php:1345
+msgid "Show less"
+msgstr "Vis mindre"
 
-#: includes/class-cmm-frontend.php:825
+#: includes/class-cmm-frontend.php:1345
+msgid "Read more"
+msgstr "Les mer"
+
+#: includes/class-cmm-frontend.php:1348
+msgid "Ingredients:"
+msgstr "Ingredienser:"
+
+#: includes/class-cmm-frontend.php:1351 includes/class-cmm-frontend.php:1545
+msgid "Allergens:"
+msgstr "Allergener:"
+
+#: includes/class-cmm-frontend.php:1360
+msgid "Minimum %1$s %2$s"
+msgstr "Minimum %1$s %2$s"
+
+#: includes/class-cmm-frontend.php:1364
+msgid "Children: %s"
+msgstr "Barn: %s"
+
+#: includes/class-cmm-frontend.php:1367
+msgid "Add-ons available"
+msgstr "Tilbehør kan velges"
+
+#: includes/class-cmm-frontend.php:1474
 msgid "Preview:"
 msgstr "Forhåndsvisning:"
 
@@ -2131,7 +2556,7 @@ msgstr "Menyen er tilgjengelig til og med %s."
 msgid "price on request"
 msgstr "pris på forespørsel"
 
-#: includes/class-cmm-quote.php:451 includes/helpers.php:259
+#: includes/class-cmm-quote.php:451 includes/helpers.php:564
 msgid "per person"
 msgstr "per person"
 
@@ -2191,13 +2616,23 @@ msgstr "Innhold"
 msgid "With “All menus”, the café owner decides which menus are shown (“Show on the website” in each menu)."
 msgstr "Med «Alle menyer» bestemmer kafeeieren selv hvilke menyer som vises («Vis på nettsiden» i hver meny)."
 
-#: includes/class-cmm-wpbakery.php:56
-msgid "Layout"
-msgstr "Oppsett"
-
 #: includes/class-cmm-wpbakery.php:59 includes/class-cmm-wpbakery.php:70
+#: includes/class-cmm-wpbakery.php:79
 msgid "Default (from settings)"
 msgstr "Standard (fra innstillingene)"
+
+#: includes/class-cmm-wpbakery.php:60 includes/helpers.php:1229
+msgid "List"
+msgstr "Liste"
+
+#: includes/class-cmm-wpbakery.php:61
+msgid "Cards with images"
+msgstr "Kort med bilder"
+
+#: includes/class-cmm-wpbakery.php:62 includes/helpers.php:1232
+#: includes/helpers.php:1318
+msgid "Compact"
+msgstr "Kompakt"
 
 #: includes/class-cmm-wpbakery.php:67
 msgid "Images"
@@ -2239,270 +2674,338 @@ msgstr "Vi fant ikke bestillingen din. Gå tilbake til menyen og trykk «Gå vid
 msgid "Menu: order summary"
 msgstr "Meny: bestillingssammendrag"
 
-#: includes/helpers.php:88
+#: includes/helpers.php:393
 msgid "Name under the picture"
 msgstr "Navnet under bildet"
 
-#: includes/helpers.php:89
-msgid "Name on the picture, at the bottom"
-msgstr "Navnet på bildet, nederst"
-
-#: includes/helpers.php:90
-msgid "Darkened, name in the middle"
-msgstr "Mørklagt, navnet i midten"
-
-#: includes/helpers.php:91
-msgid "Name in a coloured box"
-msgstr "Navnet i en farget boks"
-
-#: includes/helpers.php:92
-msgid "Darkened, name in a white pill"
-msgstr "Mørklagt, navnet i en hvit pille"
-
-#: includes/helpers.php:93
+#: includes/helpers.php:394
 msgid "Name above the picture"
 msgstr "Navnet over bildet"
 
-#: includes/helpers.php:104
+#: includes/helpers.php:395
+msgid "Name on the picture, at the bottom"
+msgstr "Navnet på bildet, nederst"
+
+#: includes/helpers.php:396
+msgid "Darkened, name in the middle"
+msgstr "Mørklagt, navnet i midten"
+
+#: includes/helpers.php:397
+msgid "Darkened, name in a white pill"
+msgstr "Mørklagt, navnet i en hvit pille"
+
+#: includes/helpers.php:398
+msgid "Name in a coloured box"
+msgstr "Navnet i en farget boks"
+
+#: includes/helpers.php:409
 msgid "As the layout"
 msgstr "Som oppsettet"
 
-#: includes/helpers.php:105
+#: includes/helpers.php:410 includes/helpers.php:1143
 msgid "Square 1:1"
 msgstr "Kvadrat 1:1"
 
-#: includes/helpers.php:106
+#: includes/helpers.php:411 includes/helpers.php:1144
 msgid "Landscape 4:3"
 msgstr "Liggende 4:3"
 
-#: includes/helpers.php:107
+#: includes/helpers.php:412 includes/helpers.php:1145
 msgid "Landscape 3:2"
 msgstr "Liggende 3:2"
 
-#: includes/helpers.php:108
+#: includes/helpers.php:413 includes/helpers.php:1146
 msgid "Wide 16:9"
 msgstr "Bred 16:9"
 
-#: includes/helpers.php:109
+#: includes/helpers.php:414 includes/helpers.php:1147
 msgid "Portrait 4:5"
 msgstr "Stående 4:5"
 
-#: includes/helpers.php:110
+#: includes/helpers.php:415 includes/helpers.php:1148
 msgid "Portrait 3:4"
 msgstr "Stående 3:4"
 
-#: includes/helpers.php:111
+#: includes/helpers.php:416
 msgid "Portrait 2:3"
 msgstr "Stående 2:3"
 
-#: includes/helpers.php:112
+#: includes/helpers.php:417 includes/helpers.php:1149
 msgid "Own (width : height)"
 msgstr "Eget (bredde : høyde)"
 
-#: includes/helpers.php:127
+#: includes/helpers.php:432
 msgid "Food and drink"
 msgstr "Mat og drikke"
 
-#: includes/helpers.php:128
+#: includes/helpers.php:433
 msgid "Cafés, restaurants and catering: dishes and drinks, allergens, prices per person, piece or portion."
 msgstr "Kafeer, restauranter og catering: retter og drikke, allergener, priser per person, stykk eller porsjon."
 
-#: includes/helpers.php:162
+#: includes/helpers.php:467 includes/helpers.php:1200 includes/helpers.php:1270
 msgid "Classic"
 msgstr "Klassisk"
 
-#: includes/helpers.php:163
+#: includes/helpers.php:468
 msgid "Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top."
 msgstr "Rolig og varm: kategorier med en linje under overskriften, retter i myke kort eller som liste, prisene til høyre, søkefelt og filtre øverst."
 
-#: includes/helpers.php:212
+#: includes/helpers.php:517
 msgid "Gluten"
 msgstr "Gluten"
 
-#: includes/helpers.php:213
+#: includes/helpers.php:518
 msgid "Crustaceans"
 msgstr "Skalldyr"
 
-#: includes/helpers.php:214
+#: includes/helpers.php:519
 msgid "Eggs"
 msgstr "Egg"
 
-#: includes/helpers.php:215
+#: includes/helpers.php:520
 msgid "Fish"
 msgstr "Fisk"
 
-#: includes/helpers.php:216
+#: includes/helpers.php:521
 msgid "Peanuts"
 msgstr "Peanøtter"
 
-#: includes/helpers.php:217
+#: includes/helpers.php:522
 msgid "Soy"
 msgstr "Soya"
 
-#: includes/helpers.php:218
+#: includes/helpers.php:523
 msgid "Milk"
 msgstr "Melk"
 
-#: includes/helpers.php:219
+#: includes/helpers.php:524
 msgid "Nuts"
 msgstr "Nøtter"
 
-#: includes/helpers.php:220
+#: includes/helpers.php:525
 msgid "Celery"
 msgstr "Selleri"
 
-#: includes/helpers.php:221
+#: includes/helpers.php:526
 msgid "Mustard"
 msgstr "Sennep"
 
-#: includes/helpers.php:222
+#: includes/helpers.php:527
 msgid "Sesame seeds"
 msgstr "Sesamfrø"
 
-#: includes/helpers.php:223
+#: includes/helpers.php:528
 msgid "Sulphur dioxide and sulphites"
 msgstr "Svoveldioksid og sulfitt"
 
-#: includes/helpers.php:224
+#: includes/helpers.php:529
 msgid "Lupin"
 msgstr "Lupin"
 
-#: includes/helpers.php:225
+#: includes/helpers.php:530
 msgid "Molluscs"
 msgstr "Bløtdyr"
 
-#: includes/helpers.php:234
+#: includes/helpers.php:539
 msgid "Vegetarian"
 msgstr "Vegetarisk"
 
-#: includes/helpers.php:235
+#: includes/helpers.php:540
 msgid "Vegan"
 msgstr "Vegansk"
 
-#: includes/helpers.php:236
+#: includes/helpers.php:541
 msgid "Gluten-free"
 msgstr "Glutenfri"
 
-#: includes/helpers.php:237
+#: includes/helpers.php:542
 msgid "Lactose-free"
 msgstr "Laktosefri"
 
-#: includes/helpers.php:246
+#: includes/helpers.php:551
 msgid "Popular"
 msgstr "Populær"
 
-#: includes/helpers.php:247
+#: includes/helpers.php:552
 msgid "We recommend"
 msgstr "Vi anbefaler"
 
-#: includes/helpers.php:248
+#: includes/helpers.php:553
 msgid "New"
 msgstr "Nyhet"
 
-#: includes/helpers.php:258
+#: includes/helpers.php:563
 msgid "Per person / cover"
 msgstr "Per person / kuvert"
 
-#: includes/helpers.php:263
+#: includes/helpers.php:568
 msgid "Per piece"
 msgstr "Per stykk"
 
-#: includes/helpers.php:264
+#: includes/helpers.php:569
 msgid "per piece"
 msgstr "per stk"
 
-#: includes/helpers.php:265 includes/helpers.php:280 includes/helpers.php:285
+#: includes/helpers.php:570 includes/helpers.php:585 includes/helpers.php:590
 msgid "pcs"
 msgstr "stk"
 
-#: includes/helpers.php:268
+#: includes/helpers.php:573
 msgid "Per portion"
 msgstr "Per porsjon"
 
-#: includes/helpers.php:269
+#: includes/helpers.php:574
 msgid "per portion"
 msgstr "per porsjon"
 
-#: includes/helpers.php:270
+#: includes/helpers.php:575
 msgid "portions"
 msgstr "porsjoner"
 
-#: includes/helpers.php:273
+#: includes/helpers.php:578
 msgid "Per kilo"
 msgstr "Per kilo"
 
-#: includes/helpers.php:274
+#: includes/helpers.php:579
 msgid "per kg"
 msgstr "per kg"
 
-#: includes/helpers.php:275
+#: includes/helpers.php:580
 msgid "kg"
 msgstr "kg"
 
-#: includes/helpers.php:278
+#: includes/helpers.php:583
 msgid "Fixed price (per order)"
 msgstr "Fast pris (per bestilling)"
 
-#: includes/helpers.php:338
+#: includes/helpers.php:643
 msgid "from %s"
 msgstr "fra %s"
 
-#: includes/helpers.php:504
+#: includes/helpers.php:883
+msgid "Name of the dish"
+msgstr "Navnet på retten"
+
+#: includes/helpers.php:1002
+msgid "Pills"
+msgstr "Piller"
+
+#: includes/helpers.php:1011
+msgid "Buttons"
+msgstr "Knapper"
+
+#: includes/helpers.php:1020
+msgid "Underlined"
+msgstr "Understreket"
+
+#: includes/helpers.php:1033
+msgid "Segmented"
+msgstr "Segmentert"
+
+#: includes/helpers.php:1142
+msgid "As now (190 px high)"
+msgstr "Som nå (190 px høyt)"
+
+#: includes/helpers.php:1201
+msgid "Text over the photo"
+msgstr "Tekst over bildet"
+
+#: includes/helpers.php:1202
+msgid "Minimal"
+msgstr "Minimalistisk"
+
+#: includes/helpers.php:1203
+msgid "Horizontal"
+msgstr "Vannrett"
+
+#: includes/helpers.php:1230
+msgid "Set card"
+msgstr "Settkort"
+
+#: includes/helpers.php:1231
+msgid "By courses"
+msgstr "Etter retter (kurs)"
+
+#: includes/helpers.php:1271
+msgid "Photo at the side"
+msgstr "Bilde på siden"
+
+#: includes/helpers.php:1272
+msgid "Side panel"
+msgstr "Sidepanel"
+
+#: includes/helpers.php:1273
+msgid "Text only"
+msgstr "Bare tekst"
+
+#: includes/helpers.php:1315
+msgid "Cards"
+msgstr "Kort"
+
+#: includes/helpers.php:1316
+msgid "Lines between the dishes"
+msgstr "Linjer mellom rettene"
+
+#: includes/helpers.php:1317
+msgid "Restaurant menu"
+msgstr "Restaurantmeny"
+
+#: includes/helpers.php:1424
 msgid "Theme accent colour"
 msgstr "Temaets fremhevingsfarge"
 
-#: includes/helpers.php:505
+#: includes/helpers.php:1425
 msgid "Theme text colour"
 msgstr "Temaets tekstfarge"
 
-#: includes/helpers.php:506
+#: includes/helpers.php:1426
 msgid "Theme heading colour"
 msgstr "Temaets overskriftsfarge"
 
-#: includes/helpers.php:507
+#: includes/helpers.php:1427
 msgid "Theme light background"
 msgstr "Temaets lyse bakgrunn"
 
-#: includes/helpers.php:508
+#: includes/helpers.php:1428
 msgid "Theme border"
 msgstr "Temaets kantlinje"
 
-#: includes/helpers.php:534
+#: includes/helpers.php:1454
 msgid "Black"
 msgstr "Svart"
 
-#: includes/helpers.php:535
+#: includes/helpers.php:1455
 msgid "Dark grey"
 msgstr "Mørk grå"
 
-#: includes/helpers.php:536
+#: includes/helpers.php:1456
 msgid "Grey"
 msgstr "Grå"
 
-#: includes/helpers.php:537
+#: includes/helpers.php:1457
 msgid "Light grey"
 msgstr "Lys grå"
 
-#: includes/helpers.php:538
+#: includes/helpers.php:1458
 msgid "White"
 msgstr "Hvit"
 
-#: includes/helpers.php:590
+#: includes/helpers.php:1510
 msgid "Insert image"
 msgstr "Sett inn bilde"
 
-#: includes/helpers.php:593
+#: includes/helpers.php:1513
 msgid "Paragraph"
 msgstr "Avsnitt"
 
-#: includes/helpers.php:593
+#: includes/helpers.php:1513
 msgid "Heading 3"
 msgstr "Overskrift 3"
 
-#: includes/helpers.php:593
+#: includes/helpers.php:1513
 msgid "Heading 4"
 msgstr "Overskrift 4"
 
-#: includes/helpers.php:593
+#: includes/helpers.php:1513
 msgid "Heading 5"
 msgstr "Overskrift 5"

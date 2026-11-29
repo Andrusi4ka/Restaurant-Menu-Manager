@@ -83,6 +83,8 @@ class CMM_Admin {
 					'title'  => __( 'Picture for the cart icon', 'wp-catalog-commerce' ),
 					'button' => __( 'Use this picture', 'wp-catalog-commerce' ),
 					'pickTitle' => __( 'Choose a picture', 'wp-catalog-commerce' ),
+					'addPhoto'    => __( 'Add photo', 'wp-catalog-commerce' ),
+					'changePhoto' => __( 'Change photo', 'wp-catalog-commerce' ),
 				)
 			);
 			// Pickr 1.9.1 (MIT) – the same colour picker as WP Swiper.
@@ -812,6 +814,33 @@ class CMM_Admin {
 	}
 
 	/**
+	 * A picture field as in the dish window: the square opens the media
+	 * library (with a picture it fills the square, “Change photo” on hover),
+	 * the red × at its corner removes it (admin-cart.js).
+	 *
+	 * @param string $name   Field name.
+	 * @param int    $id     Attachment id.
+	 * @param string $url    Its picture ('' = none).
+	 * @param string $remove Name of the × (what removing does).
+	 */
+	protected static function image_tile( $name, $id, $url, $remove ) {
+		?>
+		<div class="cmm-tile cmm-tilepicker<?php echo $url ? ' has-image' : ''; ?>">
+			<button type="button" class="cmm-tile__btn" data-pick="choose" aria-label="<?php echo esc_attr( $url ? __( 'Change photo', 'wp-catalog-commerce' ) : __( 'Add photo', 'wp-catalog-commerce' ) ); ?>">
+				<span class="cmm-image-preview"><?php if ( $url ) : ?><img src="<?php echo esc_url( $url ); ?>" alt=""><?php endif; ?></span>
+				<span class="cmm-tile__empty" aria-hidden="true">
+					<span class="cmm-tile__icon"><span class="dashicons dashicons-camera"></span><span class="cmm-tile__plus">+</span></span>
+					<span class="cmm-tile__label"><?php esc_html_e( 'Add photo', 'wp-catalog-commerce' ); ?></span>
+				</span>
+				<span class="cmm-tile__change" aria-hidden="true"><?php esc_html_e( 'Change photo', 'wp-catalog-commerce' ); ?></span>
+			</button>
+			<button type="button" class="cmm-tile__remove" data-pick="remove" aria-label="<?php echo esc_attr( $remove ); ?>" title="<?php echo esc_attr( $remove ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
+			<input type="hidden" class="cmm-tilepicker__id" name="<?php echo esc_attr( $name ); ?>" value="<?php echo (int) ( $url ? $id : 0 ); ?>">
+		</div>
+		<?php
+	}
+
+	/**
 	 * Settings → Ordering → Icon: how the cart icon looks and where to put it.
 	 */
 	protected static function icon_tab() {
@@ -834,9 +863,7 @@ class CMM_Admin {
 					<span class="cmm-cartset__total">1 250 kr</span>
 				</div>
 				<div class="cmm-cartset__actions">
-					<input type="hidden" name="s[cart_icon_img]" value="<?php echo (int) ( $url ? $img : 0 ); ?>" class="cmm-cartset__id">
-					<button type="button" class="cmm-btn cmm-cartset__choose"><?php esc_html_e( 'Choose your own picture', 'wp-catalog-commerce' ); ?></button>
-					<button type="button" class="cmm-btn cmm-cartset__reset"<?php echo $url ? '' : ' hidden'; ?>><?php esc_html_e( 'Back to the standard icon', 'wp-catalog-commerce' ); ?></button>
+					<?php self::image_tile( 's[cart_icon_img]', $img, (string) $url, __( 'Back to the standard icon', 'wp-catalog-commerce' ) ); ?>
 					<p class="cmm-hint"><?php esc_html_e( 'A square PNG with a transparent background works best.', 'wp-catalog-commerce' ); ?></p>
 				</div>
 			</div>
@@ -1445,6 +1472,1179 @@ class CMM_Admin {
 	}
 
 	/**
+	 * Screens a setting can differ on: key => [ name, longer name, icon ].
+	 *
+	 * @return array
+	 */
+	protected static function devices() {
+		return array(
+			'd' => array( __( 'Computer', 'wp-catalog-commerce' ), __( 'Computer (wider than 1024 px)', 'wp-catalog-commerce' ), 'dashicons-desktop' ),
+			't' => array( __( 'Tablet', 'wp-catalog-commerce' ), __( 'Tablet (up to 1024 px)', 'wp-catalog-commerce' ), 'dashicons-tablet' ),
+			'm' => array( __( 'Phone', 'wp-catalog-commerce' ), __( 'Phone (up to 600 px)', 'wp-catalog-commerce' ), 'dashicons-smartphone' ),
+		);
+	}
+
+	/**
+	 * The computer / tablet / phone icons at the end of a field's label row:
+	 * they choose which screen's value the field shows (admin-cart.js: all
+	 * such fields switch together).
+	 */
+	protected static function device_switch() {
+		?>
+		<span class="cmm-devices" role="group" aria-label="<?php esc_attr_e( 'Screen', 'wp-catalog-commerce' ); ?>">
+			<?php foreach ( self::devices() as $dev => $meta ) : ?>
+				<button type="button" class="cmm-devices__btn<?php echo 'd' === $dev ? ' is-active' : ''; ?>" data-dev="<?php echo esc_attr( $dev ); ?>" aria-pressed="<?php echo 'd' === $dev ? 'true' : 'false'; ?>" title="<?php echo esc_attr( $meta[1] ); ?>" aria-label="<?php echo esc_attr( $meta[1] ); ?>"><span class="dashicons <?php echo esc_attr( $meta[2] ); ?>" aria-hidden="true"></span></button>
+			<?php endforeach; ?>
+		</span>
+		<?php
+	}
+
+	/**
+	 * A number (or a list) with its own value on each screen: the label, the
+	 * screen icons, and the field of the screen chosen.
+	 *
+	 * @param string $key    Setting (an array d / t / m).
+	 * @param string $label  Label.
+	 * @param array  $values d / t / m => value.
+	 * @param array  $args   min, max, step, unit, choices (a list instead of a number:
+	 *                       values, or value => label with 'labels'), chain (may be
+	 *                       empty: the computer's greyed value, then the larger
+	 *                       screen's; a list: tablet and phone get “as the larger”).
+	 */
+	protected static function device_field( $key, $label, $values, $args ) {
+		$id     = 'cmm-' . str_replace( '_', '-', $key );
+		$values = cmm_dev_values( $values );
+		$chain  = isset( $args['chain'] );
+		$step   = isset( $args['step'] ) ? $args['step'] : 1;
+		if ( ! empty( $args['choices'] ) && empty( $args['labels'] ) ) {
+			$args['choices'] = array_combine( array_map( 'strval', $args['choices'] ), array_map( 'strval', $args['choices'] ) );
+		}
+		?>
+		<div class="cmm-field cmm-resp<?php echo $chain ? ' cmm-resp--chain' : ''; ?>">
+			<div class="cmm-resp__head">
+				<label for="<?php echo esc_attr( $id ); ?>-d"><?php echo esc_html( $label ); ?></label>
+				<?php self::device_switch(); ?>
+			</div>
+			<div class="cmm-resp__row">
+				<?php foreach ( self::devices() as $dev => $meta ) : ?>
+					<?php
+					$name = 's[' . $key . '][' . $dev . ']';
+					$val  = isset( $values[ $dev ] ) ? $values[ $dev ] : '';
+					$aria = $label . ' – ' . $meta[0];
+					?>
+					<?php if ( ! empty( $args['choices'] ) ) : ?>
+						<select id="<?php echo esc_attr( $id . '-' . $dev ); ?>" class="cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>" name="<?php echo esc_attr( $name ); ?>" aria-label="<?php echo esc_attr( $aria ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>>
+							<?php if ( $chain && 'd' !== $dev ) : ?>
+								<?php // Its text: the larger screen's choice, greyed (admin-cart.js). ?>
+								<option value="" class="cmm-resp__inherit" <?php selected( '', (string) $val ); ?>>↑</option>
+							<?php endif; ?>
+							<?php foreach ( $args['choices'] as $c => $text ) : ?>
+								<?php
+								if ( '' === (string) $c && $chain && 'd' !== $dev ) {
+									continue; // Empty on a tablet / phone: as the larger screen.
+								}
+								?>
+								<option value="<?php echo esc_attr( $c ); ?>" <?php selected( (string) $c, (string) $val ); ?>><?php echo esc_html( $text ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					<?php else : ?>
+						<input type="number" id="<?php echo esc_attr( $id . '-' . $dev ); ?>" class="cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $val ); ?>" min="<?php echo esc_attr( (string) $args['min'] ); ?>" max="<?php echo esc_attr( (string) $args['max'] ); ?>" step="<?php echo esc_attr( (string) $step ); ?>"<?php echo $chain && 'd' === $dev ? ' placeholder="' . esc_attr( $args['chain'] ) . '"' : ''; ?><?php echo isset( $args['looks'][ $dev ] ) ? ' data-look="' . esc_attr( (string) $args['looks'][ $dev ] ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $aria ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>>
+					<?php endif; ?>
+				<?php endforeach; ?>
+				<?php if ( ! empty( $args['unit'] ) ) : ?>
+					<span class="cmm-resp__unit" aria-hidden="true"><?php echo esc_html( $args['unit'] ); ?></span>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * normal / hover / active: which state's values the fields show
+	 * (admin-cart.js: all such switches together, as the screen icons).
+	 */
+	protected static function state_switch( $states = array( 'normal', 'hover', 'active' ), $group = '' ) {
+		?>
+		<span class="cmm-states" role="group" aria-label="<?php esc_attr_e( 'State', 'wp-catalog-commerce' ); ?>"<?php echo $group ? ' data-group="' . esc_attr( $group ) . '"' : ''; ?>>
+			<?php foreach ( $states as $st ) : ?>
+				<button type="button" class="cmm-states__btn<?php echo 'normal' === $st ? ' is-active' : ''; ?>" data-state="<?php echo esc_attr( $st ); ?>" aria-pressed="<?php echo 'normal' === $st ? 'true' : 'false'; ?>"><?php echo esc_html( $st ); ?></button>
+			<?php endforeach; ?>
+		</span>
+		<?php
+	}
+
+	/**
+	 * A colour field. $empty: the field may stay empty (“as normal” / “as the
+	 * layout”): it shows $default then, and its Default button empties it.
+	 *
+	 * @param string $name    Field name.
+	 * @param string $value   Saved colour ('' = none).
+	 * @param string $default Colour shown when empty; what Default goes back to.
+	 * @param string $label   Its name.
+	 * @param bool   $empty   May be empty.
+	 */
+	protected static function color_pick( $name, $value, $default, $label, $empty = false ) {
+		$show = '' !== (string) $value ? (string) $value : $default;
+		?>
+		<span class="cmm-color-pick" data-default="<?php echo esc_attr( $default ); ?>"<?php echo $empty ? ' data-empty="1"' : ''; ?>>
+			<input type="hidden" class="cmm-color-pick__value" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>">
+			<button type="button" class="cmm-color-pick__swatch" aria-label="<?php echo esc_attr( $label ); ?>"><span class="cmm-color-pick__chip" aria-hidden="true" style="background-color:<?php echo esc_attr( $show ); ?>"></span></button>
+		</span>
+		<?php
+	}
+	/**
+	 * Groups of the box of the menu pictures (frame_field()): setting, largest
+	 * number, what an empty computer value means, its places, names.
+	 *
+	 * @param array $s Settings.
+	 * @return array group => definition.
+	 */
+	protected static function frame_groups( $s, $p = 'menus' ) {
+		$sides = array( __( 'Top', 'wp-catalog-commerce' ), __( 'Right', 'wp-catalog-commerce' ), __( 'Bottom', 'wp-catalog-commerce' ), __( 'Left', 'wp-catalog-commerce' ) );
+		$both  = array( __( 'The sides are set together: click to set each on its own', 'wp-catalog-commerce' ), __( 'Each side on its own: click to set them together', 'wp-catalog-commerce' ) );
+		return array(
+			'margin'  => array( 'key' => $p . '_margin', 'max' => 60, 'empty' => '0', 'units' => true, 'places' => array( 'top', 'right', 'bottom', 'left' ), 'names' => $sides, 'what' => 'Margin', 'titles' => $both ),
+			'border'  => array( 'key' => $p . '_border', 'max' => 6, 'empty' => '0', 'units' => false, 'places' => array( 'top', 'right', 'bottom', 'left' ), 'names' => $sides, 'what' => 'Border', 'titles' => $both ),
+			'padding' => array( 'key' => $p . '_padding', 'max' => 40, 'empty' => '0', 'units' => true, 'places' => array( 'top', 'right', 'bottom', 'left' ), 'names' => $sides, 'what' => 'Padding', 'titles' => $both ),
+			'radius'  => array(
+				'key'    => $p . '_radius',
+				'max'    => 100,
+				'empty'  => '0',
+				'units'  => true,
+				'places' => array( 'tl', 'tr', 'br', 'bl' ),
+				'names'  => array( __( 'Top left', 'wp-catalog-commerce' ), __( 'Top right', 'wp-catalog-commerce' ), __( 'Bottom right', 'wp-catalog-commerce' ), __( 'Bottom left', 'wp-catalog-commerce' ) ),
+				'what'   => 'Border-radius',
+				'titles' => array( __( 'The corners are set together: click to set each on its own', 'wp-catalog-commerce' ), __( 'Each corner on its own: click to set them together', 'wp-catalog-commerce' ) ),
+			),
+		);
+	}
+
+	/**
+	 * One number of the box: its field on each screen and its unit.
+	 *
+	 * @param string $g   Group.
+	 * @param array  $grp Its definition.
+	 * @param int    $i   Place.
+	 * @param array  $s   Settings.
+	 */
+	protected static function frame_part( $g, $grp, $i, $s, $stated = array( 'border', 'radius' ) ) {
+		$place  = $grp['places'][ $i ];
+		$unit   = $grp['units'] ? cmm_box_units( $s[ $grp['key'] . '_unit' ] )[ $i ] : 'px';
+		$max    = '%' === $unit ? 50 : $grp['max'];
+		// The frame and the corners have a value for each state (hover, active: empty = see the tooltips).
+		$states = in_array( $g, $stated, true ) ? array( 'normal', 'hover', 'active' ) : array( 'normal' );
+		?>
+		<span class="cmm-bm__part cmm-bm__part--<?php echo esc_attr( $place ); ?>" title="<?php echo esc_attr( $grp['what'] . ' – ' . $grp['names'][ $i ] ); ?>">
+			<?php if ( 'radius' === $g ) : ?>
+				<span class="cmm-quad__ico cmm-quad__ico--<?php echo esc_attr( $place ); ?>" aria-hidden="true"></span>
+			<?php endif; ?>
+			<?php foreach ( $states as $st ) : ?>
+				<?php
+				$key = $grp['key'] . ( 'normal' === $st ? '' : '_' . $st );
+				if ( 'radius' === $g ) {
+					$box = 'menus_radius' === $key ? cmm_menus_radius( $s ) : cmm_box_clamp( cmm_box_value( $s[ $key ], 100 ), cmm_box_units( $s[ $grp['key'] . '_unit' ] ), 50 );
+				} else {
+					$box = cmm_box_value( $s[ $key ], $grp['max'] );
+				}
+				?>
+				<?php foreach ( self::devices() as $dev => $meta ) : ?>
+					<input type="number" id="<?php echo esc_attr( 'cmm-' . str_replace( '_', '-', $key ) . '-' . $dev . '-' . $i ); ?>" class="cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>" data-state="<?php echo esc_attr( $st ); ?>" data-group="<?php echo esc_attr( $g ); ?>" data-part="<?php echo (int) $i; ?>" name="s[<?php echo esc_attr( $key ); ?>][<?php echo esc_attr( $dev ); ?>][<?php echo (int) $i; ?>]" value="<?php echo esc_attr( (string) $box[ $dev ][ $i ] ); ?>" min="0" max="<?php echo (int) $max; ?>" data-px-max="<?php echo (int) $grp['max']; ?>" step="1"<?php echo 'd' === $dev ? ' placeholder="' . esc_attr( isset( $grp['ph'] ) ? (string) $grp['ph'][ $i ] : $grp['empty'] ) . '"' : ''; ?><?php echo 'd' === $dev && 'normal' === $st ? '' : ' hidden'; ?> aria-label="<?php echo esc_attr( $grp['what'] . ' – ' . $grp['names'][ $i ] . ' – ' . $meta[0] . ( 'normal' === $st ? '' : ' – ' . $st ) ); ?>">
+				<?php endforeach; ?>
+			<?php endforeach; ?>
+			<?php if ( $grp['units'] ) : ?>
+				<?php // px or %, one above the other by the number (as in WP Banner); the same for every state. ?>
+				<span class="cmm-bm__uswitch" role="group" aria-label="<?php echo esc_attr( __( 'Unit', 'wp-catalog-commerce' ) . ' – ' . $grp['what'] . ' – ' . $grp['names'][ $i ] ); ?>">
+					<?php foreach ( array( 'px', '%' ) as $u ) : ?>
+						<button type="button" data-unit="<?php echo esc_attr( $u ); ?>" aria-pressed="<?php echo $u === $unit ? 'true' : 'false'; ?>"><?php echo esc_html( $u ); ?></button>
+					<?php endforeach; ?>
+				</span>
+				<input type="hidden" class="cmm-bm__uval" data-group="<?php echo esc_attr( $g ); ?>" data-part="<?php echo (int) $i; ?>" name="s[<?php echo esc_attr( $grp['key'] ); ?>_unit][<?php echo (int) $i; ?>]" value="<?php echo esc_attr( $unit ); ?>">
+			<?php else : ?>
+				<span class="cmm-bm__unit" aria-hidden="true">px</span>
+			<?php endif; ?>
+		</span>
+		<?php
+	}
+
+	/**
+	 * The link of a group (the four set together) and its hidden value.
+	 *
+	 * @param string $g    Group.
+	 * @param array  $grp  Its definition.
+	 * @param array  $s    Settings.
+	 * @param string $text Its name by the icon ('': the icon only).
+	 */
+	protected static function frame_link( $g, $grp, $s, $text ) {
+		$linked = ! empty( $s[ $grp['key'] . '_link' ] );
+		?>
+		<button type="button" class="cmm-quad__link<?php echo '' !== $text ? '' : ' cmm-quad__link--icon'; ?>" data-group="<?php echo esc_attr( $g ); ?>" data-titles="<?php echo esc_attr( wp_json_encode( $grp['titles'] ) ); ?>" aria-pressed="<?php echo $linked ? 'true' : 'false'; ?>" title="<?php echo esc_attr( $grp['titles'][ $linked ? 0 : 1 ] ); ?>" aria-label="<?php echo esc_attr( $grp['what'] . ': ' . $grp['titles'][ $linked ? 0 : 1 ] ); ?>"><span class="dashicons dashicons-admin-links" aria-hidden="true"></span><?php echo '' !== $text ? ' ' . esc_html( $text ) : ''; ?></button>
+		<input type="hidden" class="cmm-quad__linked" data-group="<?php echo esc_attr( $g ); ?>" name="s[<?php echo esc_attr( $grp['key'] ); ?>_link]" value="<?php echo $linked ? '1' : '0'; ?>">
+		<?php
+	}
+
+	/**
+	 * The menu pictures' box on each screen, as in WP Banner: the outer space,
+	 * in it the frame (its sides by the sides, the corners at its corners,
+	 * px or %), in it the inner space, the picture in the middle. Each with
+	 * its link (the four set together). The frame is drawn as it is.
+	 * Tablet and phone empty: the larger screen's (greyed, admin-cart.js).
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function frame_field( $s, $p = 'menus' ) {
+		$gr     = self::frame_groups( $s, $p );
+		$stated = 'menus' === $p ? array( 'border', 'radius' ) : array();
+		if ( 'menus' !== $p ) {
+			// Empty on the computer: the look's / as now (its numbers greyed).
+			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : cmm_search_look() ) ) );
+			foreach ( $gr as $g => $grp ) {
+				$gr[ $g ]['ph'] = $look[ $g ];
+			}
+		}
+		?>
+		<div class="cmm-field cmm-resp cmm-boxfield" data-prefix="<?php echo esc_attr( $p ); ?>" data-stated="<?php echo esc_attr( implode( ' ', $stated ) ); ?>">
+			<div class="cmm-resp__head">
+				<label for="cmm-<?php echo esc_attr( $p ); ?>-margin-d-0" class="screen-reader-text"><?php esc_html_e( 'Screen', 'wp-catalog-commerce' ); ?></label>
+				<?php if ( $stated ) { self::state_switch(); } ?>
+				<?php self::device_switch(); ?>
+			</div>
+			<div class="cmm-bm">
+				<div class="cmm-bm__layer cmm-bm__layer--margin">
+					<div class="cmm-bm__head"><span class="cmm-bm__label"><?php echo esc_html( $gr['margin']['what'] ); ?></span></div>
+					<?php foreach ( array( 0, 1, 2, 3 ) as $i ) { self::frame_part( 'margin', $gr['margin'], $i, $s, $stated ); } ?>
+					<div class="cmm-bm__layer cmm-bm__layer--border">
+						<span class="cmm-bm__frame" aria-hidden="true"></span>
+						<div class="cmm-bm__head">
+							<span class="cmm-bm__label"><?php echo esc_html( $gr['border']['what'] ); ?></span>
+						</div>
+						<?php foreach ( array( 0, 1, 2, 3 ) as $i ) { self::frame_part( 'border', $gr['border'], $i, $s, $stated ); self::frame_part( 'radius', $gr['radius'], $i, $s, $stated ); } ?>
+						<div class="cmm-bm__layer cmm-bm__layer--padding">
+							<div class="cmm-bm__head"><span class="cmm-bm__label"><?php echo esc_html( $gr['padding']['what'] ); ?></span></div>
+							<?php foreach ( array( 0, 1, 2, 3 ) as $i ) { self::frame_part( 'padding', $gr['padding'], $i, $s, $stated ); } ?>
+							<span class="cmm-bm__pic" aria-hidden="true"><span class="dashicons dashicons-format-image"></span></span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<?php // The links (the four set together) under the box, from the outside in. ?>
+			<div class="cmm-bm__links" role="group" aria-label="<?php esc_attr_e( 'Set the four together', 'wp-catalog-commerce' ); ?>">
+				<?php foreach ( array( 'margin', 'border', 'radius', 'padding' ) as $g ) { self::frame_link( $g, $gr[ $g ], $s, $gr[ $g ]['what'] ); } ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The fields of a shadow card ($p: 'menus' the pictures, 'tabs' the tabs):
+	 * normal: on / off, the numbers, the colour; hover / active: as normal,
+	 * its own (empty numbers: normal's) or none.
+	 *
+	 * @param array  $s Settings.
+	 * @param string $p Prefix.
+	 */
+	protected static function shadow_fields( $s, $p, $states = array( 'hover', 'active' ), $group = '' ) {
+		$grp = $group ? ' data-group="' . esc_attr( $group ) . '"' : '';
+		$id_p   = 'cmm-' . $p . '-shadow';
+		$fields = array(
+			'x'      => array( 'Offset-x (px)', -50, 50 ),
+			'y'      => array( 'Offset-y (px)', -50, 50 ),
+			'blur'   => array( 'Blur (px)', 0, 100 ),
+			'spread' => array( 'Spread (px)', -30, 30 ),
+		);
+		?>
+		<div class="cmm-shadowset">
+			<div class="cmm-stateonly" data-state="normal"<?php echo $grp; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>>
+				<label class="cmm-choice"><input type="checkbox" id="<?php echo esc_attr( $id_p ); ?>" class="cmm-shadow-on" name="s[<?php echo esc_attr( $p ); ?>_shadow]" value="1" <?php checked( ! empty( $s[ $p . '_shadow' ] ) ); ?>> <?php echo esc_html( 'Box-shadow' ); ?></label>
+				<div class="cmm-shadowset__more"<?php echo empty( $s[ $p . '_shadow' ] ) ? ' hidden' : ''; ?>>
+					<div class="cmm-shadowset__nums">
+						<?php foreach ( $fields as $k => $fd ) : ?>
+							<?php $id = $id_p . '-' . $k; ?>
+							<p class="cmm-field cmm-shadowset__num"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $fd[0] ); ?></label>
+								<input type="number" id="<?php echo esc_attr( $id ); ?>" name="s[<?php echo esc_attr( $p . '_shadow_' . $k ); ?>]" min="<?php echo (int) $fd[1]; ?>" max="<?php echo (int) $fd[2]; ?>" step="1" value="<?php echo (int) $s[ $p . '_shadow_' . $k ]; ?>">
+							</p>
+						<?php endforeach; ?>
+						<div class="cmm-field cmm-shadowset__num">
+							<label><?php echo esc_html( 'Color' ); ?></label>
+							<?php self::color_pick( 's[' . $p . '_shadow_color]', cmm_shadow_color( $s, $p ), 'rgba(0,0,0,0.1)', 'color' ); ?>
+						</div>
+					</div>
+				</div>
+			</div>
+			<?php foreach ( $states as $st ) : ?>
+				<?php $mode = (string) $s[ $p . '_shadow_mode_' . $st ]; ?>
+				<div class="cmm-stateonly" data-state="<?php echo esc_attr( $st ); ?>"<?php echo $grp; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?> hidden>
+					<p class="cmm-field"><label for="<?php echo esc_attr( $id_p . '-mode-' . $st ); ?>">Box-shadow</label>
+						<select id="<?php echo esc_attr( $id_p . '-mode-' . $st ); ?>" class="cmm-shadow-mode" name="s[<?php echo esc_attr( $p . '_shadow_mode_' . $st ); ?>]">
+							<option value="" <?php selected( '', $mode ); ?>><?php esc_html_e( 'As normal', 'wp-catalog-commerce' ); ?></option>
+							<option value="own" <?php selected( 'own', $mode ); ?>><?php esc_html_e( 'Own', 'wp-catalog-commerce' ); ?></option>
+							<option value="none" <?php selected( 'none', $mode ); ?>><?php esc_html_e( 'None', 'wp-catalog-commerce' ); ?></option>
+						</select>
+					</p>
+					<div class="cmm-shadowset__nums cmm-shadow-own"<?php echo 'own' === $mode ? '' : ' hidden'; ?>>
+						<?php foreach ( $fields as $k => $fd ) : ?>
+							<?php $id = $id_p . '-' . $k . '-' . $st; ?>
+							<p class="cmm-field cmm-shadowset__num"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $fd[0] ); ?></label>
+								<input type="number" id="<?php echo esc_attr( $id ); ?>" name="s[<?php echo esc_attr( $p . '_shadow_' . $k . '_' . $st ); ?>]" min="<?php echo (int) $fd[1]; ?>" max="<?php echo (int) $fd[2]; ?>" step="1" value="<?php echo esc_attr( (string) $s[ $p . '_shadow_' . $k . '_' . $st ] ); ?>" placeholder="<?php echo (int) $s[ $p . '_shadow_' . $k ]; ?>">
+							</p>
+						<?php endforeach; ?>
+						<div class="cmm-field cmm-shadowset__num">
+							<label><?php echo esc_html( 'Color' ); ?></label>
+							<?php self::color_pick( 's[' . $p . '_shadow_color_' . $st . ']', (string) $s[ $p . '_shadow_color_' . $st ], cmm_shadow_color( $s, $p ), 'color', true ); ?>
+						</div>
+					</div>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance → Choosing a menu, the menus as tabs: the look,
+	 * the row, the text, the box, the colours, the shadow. Empty: the look's.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function tabs_cards( $s ) {
+		$hide   = 'images' === $s['menus_nav'] ? ' hidden' : '';
+		$look   = cmm_tab_style( $s );
+		// What each look sets, for the greyed numbers and colours when one is chosen (admin-cart.js).
+		$looks  = array();
+		$keep   = $s;
+		foreach ( cmm_tab_styles() as $k => $def ) {
+			$keep['tabs_style'] = $k;
+			$looks[ $k ]        = array(
+				'gap'     => $def['gap'],
+				'margin'  => $def['margin'],
+				'border'  => $def['border'],
+				'padding' => $def['padding'],
+				'radius'  => $def['radius'],
+				'colors'  => cmm_tab_colors( array_merge( $keep, array_fill_keys( array( 'tabs_bg', 'tabs_color', 'tabs_bcolor', 'tabs_bg_hover', 'tabs_color_hover', 'tabs_bcolor_hover', 'tabs_bg_active', 'tabs_color_active', 'tabs_bcolor_active' ), '' ) ), false ),
+			);
+		}
+		$colors = cmm_tab_colors( array_merge( $s, array_fill_keys( array( 'tabs_bg', 'tabs_color', 'tabs_bcolor', 'tabs_bg_hover', 'tabs_color_hover', 'tabs_bcolor_hover', 'tabs_bg_active', 'tabs_color_active', 'tabs_bcolor_active' ), '' ) ), false );
+		$gap    = (array) $s['tabs_gap'];
+		$tip    = __( 'The look sets the numbers and colours that stay empty (greyed). Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap).', 'wp-catalog-commerce' );
+		?>
+		<div class="cmm-card cmm-menus-tabs" data-looks="<?php echo esc_attr( wp_json_encode( $looks ) ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Look of the tabs', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<fieldset class="cmm-field cmm-tilepick">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Look of the tabs', 'wp-catalog-commerce' ); ?></legend>
+				<div class="cmm-tilepick__list">
+					<?php foreach ( cmm_tab_styles() as $k => $def ) : ?>
+						<label class="cmm-tilepick__item">
+							<input type="radio" class="cmm-tabs-style" name="s[tabs_style]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $look['key'] ); ?>>
+							<span class="cmm-tabdemo cmm-tabdemo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><span class="is-active"><b></b></span><span><b></b></span><span><b></b></span></span>
+							<span class="cmm-tilepick__label"><?php echo esc_html( $def['label'] ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+			<div class="cmm-sizegrid">
+				<?php self::device_field( 'tabs_align', 'Justify-content', $s['tabs_align'], array( 'choices' => array( 'start' => 'start', 'center' => 'center', 'end' => 'end', 'stretch' => 'stretch' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'tabs_wrap', 'Flex-wrap', $s['tabs_wrap'], array( 'choices' => array( 'scroll' => 'nowrap', 'wrap' => 'wrap' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'tabs_gap', 'Gap', $gap, array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => (string) $look['gap'] ) ); ?>
+			</div>
+		</div>
+
+		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php $tip = __( 'Empty: as now (font-size 0.92 of the text, font-weight 600).', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Typography' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<?php self::device_field( 'tabs_font_size', 'Font-size', $s['tabs_font_size'], array( 'min' => 10, 'max' => 40, 'unit' => 'px', 'chain' => '' ) ); ?>
+				<?php self::device_field( 'tabs_font_weight', 'Font-weight', $s['tabs_font_weight'], array( 'choices' => array( '' => __( 'As now', 'wp-catalog-commerce' ), '300' => '300', '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'tabs_transform', 'Text-transform', $s['tabs_transform'], array( 'choices' => array( 'none' => 'none', 'uppercase' => 'uppercase', 'capitalize' => 'capitalize' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'tabs_letter', 'Letter-spacing', $s['tabs_letter'], array( 'min' => -2, 'max' => 10, 'step' => 0.1, 'unit' => 'px', 'chain' => '0' ) ); ?>
+			</div>
+		</div>
+
+		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php
+			$tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state.', 'wp-catalog-commerce' ) . ' ' .
+				__( 'padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval.', 'wp-catalog-commerce' );
+			?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-row cmm-boxrow">
+				<?php self::frame_field( $s, 'tabs' ); ?>
+				<div>
+					<p class="cmm-field"><label for="cmm-tabs-border-style">Border-style</label>
+						<select id="cmm-tabs-border-style" name="s[tabs_border_style]">
+							<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+								<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['tabs_border_style'] ? 'solid' : $s['tabs_border_style'] ); ?>><?php echo esc_html( $bs ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php $tip = __( 'Empty: as the look (the colour shown). Default in the colour window empties the field.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
+			<?php foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) : ?>
+				<div class="cmm-stateonly cmm-namepic" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+					<?php foreach ( array( 'bg' => 'Background', 'color' => 'Color', 'bcolor' => 'Border-color' ) as $k => $label ) : ?>
+						<div class="cmm-field cmm-tabcolor" data-state="<?php echo esc_attr( $st ); ?>" data-key="<?php echo esc_attr( $k ); ?>">
+							<label><?php echo esc_html( $label ); ?></label>
+							<?php self::color_pick( 's[tabs_' . $k . $sfx . ']', (string) $s[ 'tabs_' . $k . $sfx ], $colors[ $st ][ $k ], $label, true ); ?>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+
+		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php $tip = __( 'hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
+			<?php self::shadow_fields( $s, 'tabs' ); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The look the dish cards' empty box numbers take: grid, list as cards,
+	 * list as lines (cmm_dish_looks()).
+	 *
+	 * @param array $s Settings.
+	 * @return string grid | list | lines.
+	 */
+	protected static function dish_look_key( $s ) {
+		return cmm_dish_look_key( $s, 'grid' === $s['default_layout'] ? 'grid' : ( 'compact' === $s['default_layout'] ? 'compact' : 'list' ) );
+	}
+
+	/**
+	 * Settings → Appearance → Dish cards: the view (grid or list), its
+	 * settings, the card's box, colours and shadow. Empty: as now.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function dish_cards( $s ) {
+		$view  = 'grid' === $s['default_layout'] ? 'grid' : 'list';
+		$lstyle = cmm_list_style( $s, 'compact' === $s['default_layout'] ? 'compact' : 'list' );
+		$lines  = 'lines' === $lstyle || 'menu' === $lstyle; // No box of their own.
+		$llook  = cmm_list_looks( $lstyle );
+		$tip   = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General); that page then takes the settings of its view from here.', 'wp-catalog-commerce' );
+		?>
+		<input type="hidden" name="s[design]" value="<?php echo esc_attr( cmm_design() ); ?>">
+		<div class="cmm-card cmm-dishview" data-looks="<?php echo esc_attr( wp_json_encode( cmm_dish_looks( $s ) ) ); ?>">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Card view', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<fieldset class="cmm-field cmm-tilepick">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Card view', 'wp-catalog-commerce' ); ?></legend>
+				<div class="cmm-tilepick__list">
+					<?php foreach ( array( 'grid' => 'Grid', 'list' => 'List' ) as $k => $label ) : ?>
+						<label class="cmm-tilepick__item">
+							<input type="radio" class="cmm-dish-view" name="s[default_layout]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $view ); ?>>
+							<span class="cmm-dishdemo cmm-dishdemo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><i><b></b><u></u></i><i><b></b><u></u></i><i><b></b><u></u></i></span>
+							<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+		</div>
+
+		<div class="cmm-card cmm-dish-for" data-view="grid"<?php echo 'grid' === $view ? '' : ' hidden'; ?>>
+			<?php $tip = __( 'Columns “Auto”: as many cards as fit, each at least 250 px wide (on a phone one). Empty: as on the larger screen. Aspect-ratio: the shape of the pictures.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Grid' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Style', 'wp-catalog-commerce' ); ?></legend>
+				<div class="cmm-tilepick__list">
+					<?php foreach ( cmm_grid_styles() as $k => $label ) : ?>
+						<label class="cmm-tilepick__item">
+							<input type="radio" class="cmm-grid-style" name="s[grid_style]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, isset( cmm_grid_styles()[ $s['grid_style'] ] ) ? $s['grid_style'] : 'classic' ); ?>>
+							<span class="cmm-gsdemo cmm-gsdemo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><i><b></b><u></u></i><i><b></b><u></u></i></span>
+							<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<?php self::device_field( 'grid_cols', 'Columns', $s['grid_cols'], array( 'choices' => array( '' => 'Auto', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'grid_gap', 'Gap', $s['grid_gap'], array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => '14' ) ); ?>
+				<p class="cmm-field"><label for="cmm-grid-ratio"><?php echo esc_html( 'Aspect-ratio' ); ?></label>
+					<select id="cmm-grid-ratio" name="s[grid_ratio]">
+						<?php foreach ( cmm_dish_ratios() as $k => $label ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, (string) $s['grid_ratio'] ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+				<p class="cmm-field cmm-ratio-own"<?php echo 'custom' === $s['grid_ratio'] ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php echo esc_html( 'Width : height' ); ?></span>
+					<span class="cmm-ratio-own__inputs"><input type="number" name="s[grid_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['grid_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'wp-catalog-commerce' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[grid_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['grid_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'wp-catalog-commerce' ); ?>"></span>
+				</p>
+				<p class="cmm-field"><label for="cmm-grid-price"><?php esc_html_e( 'Price', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-grid-price" name="s[grid_price]">
+						<option value="name" <?php selected( 'name', $s['grid_price'] ); ?>><?php esc_html_e( 'Under the name', 'wp-catalog-commerce' ); ?></option>
+						<option value="image" <?php selected( 'image', $s['grid_price'] ); ?>><?php esc_html_e( 'On the picture', 'wp-catalog-commerce' ); ?></option>
+					</select>
+				</p>
+			</div>
+			<label class="cmm-choice"><input type="checkbox" name="s[grid_plus]" value="1" <?php checked( ! empty( $s['grid_plus'] ) ); ?>> <?php esc_html_e( 'Round “+” on the photo instead of the “Add” button', 'wp-catalog-commerce' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[grid_lift]" value="1" <?php checked( ! empty( $s['grid_lift'] ) ); ?>> <?php esc_html_e( 'The card rises a little under the mouse', 'wp-catalog-commerce' ); ?></label>
+		</div>
+
+		<div class="cmm-card cmm-dish-for" data-view="list"<?php echo 'list' === $view ? '' : ' hidden'; ?>>
+			<?php $tip = __( 'Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Picture size: its width and height (empty: as the style; on a tablet or phone: as on the larger screen). Columns: the list in more columns.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'List' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Style', 'wp-catalog-commerce' ); ?></legend>
+				<div class="cmm-tilepick__list">
+					<?php foreach ( cmm_list_styles() as $k => $label ) : ?>
+						<label class="cmm-tilepick__item">
+							<input type="radio" class="cmm-list-style" name="s[list_style]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $lstyle ); ?>>
+							<span class="cmm-lsdemo cmm-lsdemo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><i><b></b><u></u></i><i><b></b><u></u></i><i><b></b><u></u></i></span>
+							<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+			<div class="cmm-sizegrid">
+				<p class="cmm-field"><label for="cmm-list-img-pos"><?php esc_html_e( 'Picture', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-list-img-pos" name="s[list_img_pos]">
+						<option value="left" <?php selected( 'left', $s['list_img_pos'] ); ?>><?php esc_html_e( 'Left', 'wp-catalog-commerce' ); ?></option>
+						<option value="right" <?php selected( 'right', $s['list_img_pos'] ); ?>><?php esc_html_e( 'Right', 'wp-catalog-commerce' ); ?></option>
+					</select>
+				</p>
+				<p class="cmm-field"><label for="cmm-list-price"><?php esc_html_e( 'Price', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-list-price" name="s[list_price]">
+						<option value="right" <?php selected( 'right', $s['list_price'] ); ?>><?php esc_html_e( 'Right', 'wp-catalog-commerce' ); ?></option>
+						<option value="name" <?php selected( 'name', $s['list_price'] ); ?>><?php esc_html_e( 'Under the name', 'wp-catalog-commerce' ); ?></option>
+					</select>
+				</p>
+				<?php self::device_field( 'list_cols', 'Columns', $s['list_cols'], array( 'choices' => array( '' => '1', '2' => '2', '3' => '3' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'list_img', __( 'Picture size', 'wp-catalog-commerce' ), $s['list_img'], array( 'min' => 40, 'max' => 300, 'unit' => 'px', 'chain' => (string) $llook['img']['d'], 'looks' => $llook['img'] ) ); ?>
+				<?php self::device_field( 'list_gap', 'Gap', $s['list_gap'], array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => (string) $llook['gap']['d'] ) ); ?>
+			</div>
+			<label class="cmm-choice"><input type="checkbox" name="s[list_plus]" value="1" <?php checked( ! empty( $s['list_plus'] ) ); ?>> <?php esc_html_e( 'Round “+” on the photo instead of the “Add” button', 'wp-catalog-commerce' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[list_lift]" value="1" <?php checked( ! empty( $s['list_lift'] ) ); ?>> <?php esc_html_e( 'The card rises a little under the mouse', 'wp-catalog-commerce' ); ?></label>
+		</div>
+
+		<div class="cmm-card">
+			<?php $tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-row cmm-boxrow">
+				<?php self::frame_field( $s, 'dish' ); ?>
+				<div>
+					<p class="cmm-field"><label for="cmm-dish-border-style">Border-style</label>
+						<select id="cmm-dish-border-style" name="s[dish_border_style]">
+							<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+								<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['dish_border_style'] ? 'solid' : $s['dish_border_style'] ); ?>><?php echo esc_html( $bs ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="cmm-card">
+			<?php $tip = __( 'Empty: as now (the colour shown); hover empty: as normal.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'hover' ), 'dish' ); ?></span></h3>
+			<?php
+			$now = array(
+				'bg'     => $lines ? 'rgba(0,0,0,0)' : (string) $s['card_color'],
+				'bcolor' => 'rgba(0,0,0,0.1)',
+			);
+			?>
+			<?php foreach ( array( 'normal' => '', 'hover' => '_hover' ) as $st => $sfx ) : ?>
+				<div class="cmm-stateonly cmm-namepic" data-group="dish" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+					<?php foreach ( array( 'bg' => 'Background', 'bcolor' => 'Border-color' ) as $k => $label ) : ?>
+						<?php $shown = 'normal' === $st || '' === (string) $s[ 'dish_' . $k ] ? $now[ $k ] : (string) $s[ 'dish_' . $k ]; ?>
+						<div class="cmm-field">
+							<label><?php echo esc_html( $label ); ?></label>
+							<?php self::color_pick( 's[dish_' . $k . $sfx . ']', (string) $s[ 'dish_' . $k . $sfx ], $shown, $label, true ); ?>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+
+		<div class="cmm-card">
+			<?php $tip = __( 'Off: as now. hover: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'hover' ), 'dish' ); ?></span></h3>
+			<?php self::shadow_fields( $s, 'dish', array( 'hover' ), 'dish' ); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance → Dish window: on or off, the layout, the size and
+	 * shape, what it shows, the colours, the shadow. Empty: as now.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function dm_cards( $s ) {
+		$on     = 'modal' === $s['dish_click'];
+		$more   = $on ? '' : ' hidden';
+		$layout = cmm_dm_layout( $s );
+		$widths = array();
+		foreach ( cmm_dm_layouts() as $k => $def ) {
+			$widths[ $k ] = $def[1];
+		}
+		$tip = __( 'Off: a click on a dish shows its whole description in the card. On: the dish opens in a window. What the cards leave out (Dish cards → Content of the cards) the window can still show.', 'wp-catalog-commerce' );
+		?>
+		<div class="cmm-card">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Dish window', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<label class="cmm-choice"><input type="checkbox" id="cmm-dm-on" name="s[dish_click]" value="modal" <?php checked( $on ); ?>> <?php esc_html_e( 'A click on a dish opens it in a window', 'wp-catalog-commerce' ); ?></label>
+		</div>
+
+		<div class="cmm-card cmm-dm-more cmm-dmlayout" data-looks="<?php echo esc_attr( wp_json_encode( cmm_dm_looks( $s ) ) ); ?>" data-widths="<?php echo esc_attr( wp_json_encode( $widths ) ); ?>"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php $tip = __( 'Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Layout', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Layout', 'wp-catalog-commerce' ); ?></legend>
+				<div class="cmm-tilepick__list">
+					<?php foreach ( cmm_dm_layouts() as $k => $def ) : ?>
+						<label class="cmm-tilepick__item">
+							<input type="radio" class="cmm-dm-layout" name="s[dm_layout]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $layout ); ?>>
+							<span class="cmm-dmdemo cmm-dmdemo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><i><b></b><u></u></i></span>
+							<span class="cmm-tilepick__label"><?php echo esc_html( $def[0] ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<p class="cmm-field"><label for="cmm-dm-width"><?php echo esc_html( 'Width' ); ?></label>
+					<span class="cmm-resp__row"><input type="number" id="cmm-dm-width" name="s[dm_width]" min="280" max="1600" step="10" value="<?php echo esc_attr( (string) $s['dm_width'] ); ?>" placeholder="<?php echo esc_attr( (string) $widths[ $layout ] ); ?>"><span class="cmm-resp__unit" aria-hidden="true">px</span></span>
+				</p>
+				<p class="cmm-field"><label for="cmm-dm-ratio"><?php echo esc_html( 'Aspect-ratio' ); ?></label>
+					<select id="cmm-dm-ratio" name="s[dm_ratio]">
+						<?php foreach ( cmm_dish_ratios() as $k => $label ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, (string) $s['dm_ratio'] ); ?>><?php echo esc_html( '' === $k ? __( 'As now', 'wp-catalog-commerce' ) : $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+				<p class="cmm-field cmm-ratio-own"<?php echo 'custom' === $s['dm_ratio'] ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php echo esc_html( 'Width : height' ); ?></span>
+					<span class="cmm-ratio-own__inputs"><input type="number" name="s[dm_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['dm_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'wp-catalog-commerce' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[dm_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['dm_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'wp-catalog-commerce' ); ?>"></span>
+				</p>
+				<p class="cmm-field"><label for="cmm-dm-close"><?php esc_html_e( 'Button “×”', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-dm-close" name="s[dm_close]">
+						<option value="inside" <?php selected( 'inside', $s['dm_close'] ); ?>><?php esc_html_e( 'In the window', 'wp-catalog-commerce' ); ?></option>
+						<option value="outside" <?php selected( 'outside', $s['dm_close'] ); ?>><?php esc_html_e( 'Over the window', 'wp-catalog-commerce' ); ?></option>
+					</select>
+				</p>
+				<p class="cmm-field"><label for="cmm-dm-phone"><?php esc_html_e( 'On a phone', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-dm-phone" name="s[dm_phone]">
+						<option value="sheet" <?php selected( 'sheet', $s['dm_phone'] ); ?>><?php esc_html_e( 'From the bottom', 'wp-catalog-commerce' ); ?></option>
+						<option value="full" <?php selected( 'full', $s['dm_phone'] ); ?>><?php esc_html_e( 'The whole screen', 'wp-catalog-commerce' ); ?></option>
+					</select>
+				</p>
+			</div>
+		</div>
+
+		<div class="cmm-card cmm-dm-more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php $tip = __( 'Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-row cmm-boxrow">
+				<?php self::frame_field( $s, 'dm' ); ?>
+				<div>
+					<p class="cmm-field"><label for="cmm-dm-border-style">Border-style</label>
+						<select id="cmm-dm-border-style" name="s[dm_border_style]">
+							<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+								<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['dm_border_style'] ? 'solid' : $s['dm_border_style'] ); ?>><?php echo esc_html( $bs ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="cmm-card cmm-dm-more cmm-dishcontent"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php $tip = __( 'What the window shows (the description always whole). Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). Arrows: ‹ › to the dish before or after in the same list, also with the ← → keys.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the window', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-dishcontent__list">
+				<?php
+				$parts = array(
+					'dm_show_images'    => __( 'Photo', 'wp-catalog-commerce' ),
+					'dm_show_prices'    => __( 'Price', 'wp-catalog-commerce' ),
+					'dm_show_badges'    => __( 'Markers (Popular, New, Vegan …)', 'wp-catalog-commerce' ),
+					'dm_show_desc'      => __( 'Description', 'wp-catalog-commerce' ),
+					'dm_show_ingr'      => __( 'Ingredients', 'wp-catalog-commerce' ),
+					'dm_show_allergens' => __( 'Allergens', 'wp-catalog-commerce' ),
+					'dm_show_add'       => __( 'Button “Add” (to the cart)', 'wp-catalog-commerce' ),
+					'dm_qty'            => __( 'Quantity (− 1 +) by “Add”', 'wp-catalog-commerce' ),
+					'dm_arrows'         => __( 'Arrows to the dish before and after', 'wp-catalog-commerce' ),
+				);
+				?>
+				<?php foreach ( $parts as $k => $label ) : ?>
+					<label class="cmm-choice"><input type="checkbox" name="s[<?php echo esc_attr( $k ); ?>]" value="1" <?php checked( ! empty( $s[ $k ] ) ); ?>> <?php echo esc_html( $label ); ?></label>
+				<?php endforeach; ?>
+			</div>
+		</div>
+
+		<div class="cmm-card cmm-dm-more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php $tip = __( 'Empty: as now (the colour shown). Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-namepic">
+				<?php
+				$colors = array(
+					'bg'      => array( 'Background', (string) $s['bg_color'] ),
+					'color'   => array( 'Color', (string) $s['text_color'] ),
+					'bcolor'  => array( 'Border-color', 'rgba(0,0,0,0.1)' ),
+					'overlay' => array( 'Backdrop', 'rgba(0,0,0,0.55)' ),
+				);
+				?>
+				<?php foreach ( $colors as $k => $c ) : ?>
+					<div class="cmm-field">
+						<label><?php echo esc_html( $c[0] ); ?></label>
+						<?php self::color_pick( 's[dm_' . $k . ']', (string) $s[ 'dm_' . $k ], $c[1], $c[0], true ); ?>
+					</div>
+				<?php endforeach; ?>
+				<p class="cmm-field"><label for="cmm-dm-blur"><?php echo esc_html( 'Blur (px)' ); ?></label>
+					<input type="number" id="cmm-dm-blur" name="s[dm_blur]" min="0" max="20" step="1" value="<?php echo esc_attr( (string) $s['dm_blur'] ); ?>" placeholder="0">
+				</p>
+			</div>
+		</div>
+
+		<div class="cmm-card cmm-dm-more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php $tip = __( 'The window’s shadow; on by default, as now.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php self::shadow_fields( $s, 'dm', array(), 'dm' ); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance → Complex menu (fixed price): the layout, the price
+	 * block, what the dishes show, the box, colours, shadow. Empty: as now.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function fx_cards( $s ) {
+		$layout = cmm_fx_layout( $s );
+		$tip    = __( 'A complex menu (Menus → the menu → Complex) is ordered as a whole: a price per person, its dishes without their own prices. List: as now. Set card: the whole menu in one card. By courses: its categories as courses (Starter, Main, Dessert). Compact: the dishes in one line, names only.', 'wp-catalog-commerce' );
+		?>
+		<div class="cmm-card cmm-fxlayout" data-looks="<?php echo esc_attr( wp_json_encode( cmm_fx_looks( $s ) ) ); ?>">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Layout', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Layout', 'wp-catalog-commerce' ); ?></legend>
+				<div class="cmm-tilepick__list">
+					<?php foreach ( cmm_fx_layouts() as $k => $label ) : ?>
+						<label class="cmm-tilepick__item">
+							<input type="radio" class="cmm-fx-layout" name="s[fx_layout]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $layout ); ?>>
+							<span class="cmm-fxdemo cmm-fxdemo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><em></em><i></i><i></i><i></i><s></s></span>
+							<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+		</div>
+
+		<div class="cmm-card cmm-dishcontent">
+			<?php $tip = __( 'The price per person and “Add the menu”: above the dishes, under them, or sticking to the bottom of the screen while the menu is in view. Persons: − N + by the button, the menu goes into the cart for that many (without it: for the persons of the cart).', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Price and ordering', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-sizegrid cmm-sizegrid--search">
+				<p class="cmm-field"><label for="cmm-fx-place"><?php esc_html_e( 'Place', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-fx-place" name="s[fx_place]">
+						<option value="top" <?php selected( 'top', $s['fx_place'] ); ?>><?php esc_html_e( 'Above the dishes', 'wp-catalog-commerce' ); ?></option>
+						<option value="bottom" <?php selected( 'bottom', $s['fx_place'] ); ?>><?php esc_html_e( 'Under the dishes', 'wp-catalog-commerce' ); ?></option>
+						<option value="sticky" <?php selected( 'sticky', $s['fx_place'] ); ?>><?php esc_html_e( 'At the bottom of the screen (sticky)', 'wp-catalog-commerce' ); ?></option>
+					</select>
+				</p>
+			</div>
+			<div class="cmm-dishcontent__list">
+				<label class="cmm-choice"><input type="checkbox" name="s[fx_persons]" value="1" <?php checked( ! empty( $s['fx_persons'] ) ); ?>> <?php esc_html_e( 'Choice of persons (− N +) by “Add the menu”', 'wp-catalog-commerce' ); ?></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[fx_show_min]" value="1" <?php checked( ! empty( $s['fx_show_min'] ) ); ?>> <?php esc_html_e( '“minimum N persons”', 'wp-catalog-commerce' ); ?></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[fx_show_child]" value="1" <?php checked( ! empty( $s['fx_show_child'] ) ); ?>> <?php esc_html_e( 'The price for children', 'wp-catalog-commerce' ); ?></label>
+			</div>
+		</div>
+
+		<div class="cmm-card cmm-dishcontent">
+			<?php $tip = __( 'What the dishes of a complex menu show (their own settings, not the dish cards’). Compact shows the names only.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the dishes', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-dishcontent__list">
+				<?php
+				$parts = array(
+					'fx_show_images'    => __( 'Photo', 'wp-catalog-commerce' ),
+					'fx_show_badges'    => __( 'Markers (Popular, New, Vegan …)', 'wp-catalog-commerce' ),
+					'fx_show_desc'      => __( 'Description', 'wp-catalog-commerce' ),
+					'fx_show_ingr'      => __( 'Ingredients', 'wp-catalog-commerce' ),
+					'fx_show_allergens' => __( 'Allergens', 'wp-catalog-commerce' ),
+				);
+				?>
+				<?php foreach ( $parts as $k => $label ) : ?>
+					<label class="cmm-choice"><input type="checkbox" name="s[<?php echo esc_attr( $k ); ?>]" value="1" <?php checked( ! empty( $s[ $k ] ) ); ?>> <?php echo esc_html( $label ); ?></label>
+				<?php endforeach; ?>
+			</div>
+		</div>
+
+		<div class="cmm-card">
+			<?php $tip = __( 'Of the whole complex menu (the set card, the compact box). The icons choose the screen; empty on the computer: as now (the greyed number, it follows the layout); on a tablet or phone: as on the larger screen.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-row cmm-boxrow">
+				<?php self::frame_field( $s, 'fx' ); ?>
+				<div>
+					<p class="cmm-field"><label for="cmm-fx-border-style">Border-style</label>
+						<select id="cmm-fx-border-style" name="s[fx_border_style]">
+							<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+								<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['fx_border_style'] ? 'solid' : $s['fx_border_style'] ); ?>><?php echo esc_html( $bs ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="cmm-card">
+			<?php $tip = __( 'Empty: as now (the colour shown).', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-namepic">
+				<?php
+				$colors = array(
+					'bg'     => array( 'Background', in_array( $layout, array( 'card', 'compact' ), true ) ? (string) $s['card_color'] : 'rgba(0,0,0,0)' ),
+					'color'  => array( 'Color', (string) $s['text_color'] ),
+					'bcolor' => array( 'Border-color', 'rgba(0,0,0,0.1)' ),
+				);
+				?>
+				<?php foreach ( $colors as $k => $c ) : ?>
+					<div class="cmm-field">
+						<label><?php echo esc_html( $c[0] ); ?></label>
+						<?php self::color_pick( 's[fx_' . $k . ']', (string) $s[ 'fx_' . $k ], $c[1], $c[0], true ); ?>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		</div>
+
+		<div class="cmm-card">
+			<?php $tip = __( 'The shadow of the whole complex menu; off by default.', 'wp-catalog-commerce' ); ?>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php self::shadow_fields( $s, 'fx', array(), 'fx' ); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance in three tabs, in the order the customers meet
+	 * them: choosing a menu, the search, the dish cards.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function design_section( $s ) {
+		$tabs = array(
+			'menus'  => __( 'Choosing a menu', 'wp-catalog-commerce' ),
+			'search' => __( 'Search', 'wp-catalog-commerce' ),
+			'dishes' => __( 'Dish cards', 'wp-catalog-commerce' ),
+			'window' => __( 'Dish window', 'wp-catalog-commerce' ),
+			'fixed'  => __( 'Complex menu', 'wp-catalog-commerce' ),
+		);
+		?>
+		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Appearance', 'wp-catalog-commerce' ); ?>" data-remember="design">
+			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
+				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+				<?php $first = false; endforeach; ?>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-menus" role="tabpanel" aria-labelledby="cmm-sub-menus" data-sub="menus">
+			<div class="cmm-card">
+				<?php $tip = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General).', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Several menus on a page', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<p class="cmm-field"><label for="cmm-menus-nav" class="screen-reader-text"><?php esc_html_e( 'Several menus on a page: choosing a menu', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-menus-nav" name="s[menus_nav]">
+						<option value="tabs" <?php selected( 'tabs', $s['menus_nav'] ); ?>><?php esc_html_e( 'Tabs (buttons with the names)', 'wp-catalog-commerce' ); ?></option>
+						<option value="images" <?php selected( 'images', $s['menus_nav'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'wp-catalog-commerce' ); ?></option>
+					</select>
+				</p>
+			</div>
+			<?php self::tabs_cards( $s ); ?>
+			<?php
+			$all_id  = (int) $s['menus_all_img'];
+			$all_url = $all_id ? wp_get_attachment_image_url( $all_id, 'medium' ) : '';
+			?>
+			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+				<h3><?php esc_html_e( 'Layout of the pictures', 'wp-catalog-commerce' ); ?></h3>
+				<fieldset class="cmm-field cmm-tilepick">
+					<legend class="screen-reader-text"><?php esc_html_e( 'Layout of the pictures', 'wp-catalog-commerce' ); ?></legend>
+					<div class="cmm-tilepick__list">
+						<?php foreach ( cmm_menu_tile_layouts() as $k => $label ) : ?>
+							<label class="cmm-tilepick__item">
+								<input type="radio" name="s[menus_tile]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $s['menus_tile'] ); ?>>
+								<span class="cmm-tilepick__demo cmm-tilepick__demo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><span class="cmm-tilepick__pic"></span><span class="cmm-tilepick__cap"><b></b><i></i></span></span>
+								<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
+							</label>
+						<?php endforeach; ?>
+					</div>
+					<label class="cmm-choice"><input type="checkbox" name="s[menus_tile_count]" value="1" <?php checked( ! empty( $s['menus_tile_count'] ) ); ?>> <?php esc_html_e( 'Show the number of dishes', 'wp-catalog-commerce' ); ?></label>
+				</fieldset>
+
+			</div>
+
+			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+				<h3><?php esc_html_e( 'Size and shape', 'wp-catalog-commerce' ); ?></h3>
+				<div class="cmm-sizegrid cmm-sizegrid--4">
+					<?php self::device_field( 'menus_cols', 'Columns', (array) $s['menus_cols'], array( 'choices' => range( 1, 6 ) ) ); ?>
+					<?php self::device_field( 'menus_gap', 'Gap', (array) $s['menus_gap'], array( 'min' => 0, 'max' => 60, 'unit' => 'px' ) ); ?>
+					<p class="cmm-field"><label for="cmm-menus-ratio"><?php echo esc_html( 'Aspect-ratio' ); ?></label>
+						<select id="cmm-menus-ratio" name="s[menus_ratio]">
+							<?php foreach ( cmm_menu_tile_ratios() as $k => $label ) : ?>
+								<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['menus_ratio'] ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<p class="cmm-field cmm-ratio-own"<?php echo 'custom' === $s['menus_ratio'] ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php echo esc_html( 'Width : height' ); ?></span>
+						<span class="cmm-ratio-own__inputs"><input type="number" name="s[menus_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'wp-catalog-commerce' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[menus_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'wp-catalog-commerce' ); ?>"></span>
+					</p>
+				</div>
+
+			</div>
+
+			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+				<?php
+				$tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour.', 'wp-catalog-commerce' ) . ' ' .
+					__( 'Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval.', 'wp-catalog-commerce' ) . ' ' .
+					__( 'hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state.', 'wp-catalog-commerce' );
+				// A border on any screen: its style and colour are shown (admin-cart.js keeps it so).
+				$has_border = false;
+				foreach ( cmm_box_value( $s['menus_border'], 6 ) as $parts ) {
+					foreach ( $parts as $v ) {
+						$has_border = $has_border || ( '' !== $v && (int) $v > 0 );
+					}
+				}
+				?>
+				<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<div class="cmm-row cmm-boxrow">
+					<?php self::frame_field( $s ); ?>
+					<div class="cmm-borderlook"<?php echo $has_border ? '' : ' hidden'; ?>>
+						<?php foreach ( array( 'normal', 'hover', 'active' ) as $st ) : ?>
+							<?php $sfx = 'normal' === $st ? '' : '_' . $st; ?>
+							<div class="cmm-stateonly" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+								<p class="cmm-field"><label for="cmm-menus-border-style<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>">Border-style</label>
+									<select id="cmm-menus-border-style<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>" name="s[menus_border_style<?php echo esc_attr( $sfx ); ?>]">
+										<?php if ( 'normal' !== $st ) : ?>
+											<option value="" <?php selected( '', $s[ 'menus_border_style' . $sfx ] ); ?>><?php esc_html_e( 'As normal', 'wp-catalog-commerce' ); ?></option>
+										<?php endif; ?>
+										<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+											<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, $s[ 'menus_border_style' . $sfx ] ); ?>><?php echo esc_html( $bs ); ?></option>
+										<?php endforeach; ?>
+									</select>
+								</p>
+								<div class="cmm-field cmm-boxrow__color">
+									<label>Border-color</label>
+									<?php self::color_pick( 's[menus_border_color' . $sfx . ']', (string) $s[ 'menus_border_color' . $sfx ], 'normal' === $st ? '#e5e5e5' : (string) $s['accent_color'], 'border-color', 'normal' !== $st ); ?>
+								</div>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				</div>
+
+			</div>
+
+			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+				<?php $tip = __( 'hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
+				<?php self::shadow_fields( $s, 'menus' ); ?>
+			</div>
+
+			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+				<?php $tip = __( 'Empty: as the layout (normal) or as normal (hover, active). color: the name. overlay: how dark the picture is, only for the “darkened” layouts. scale: the picture bigger or smaller (1 = as it is; hover by default 1.05).', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php echo esc_html( 'Name & picture' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
+				<?php
+				$ph = array(
+					'normal' => array( 'overlay' => '40', 'scale' => '1' ),
+					'hover'  => array( 'overlay' => '50', 'scale' => '1.05' ),
+					'active' => array( 'overlay' => '', 'scale' => '' ),
+				);
+				?>
+				<?php foreach ( array( 'normal', 'hover', 'active' ) as $st ) : ?>
+					<?php $sfx = 'normal' === $st ? '' : '_' . $st; ?>
+					<div class="cmm-stateonly cmm-namepic" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+						<div class="cmm-field">
+							<label>Color</label>
+							<?php self::color_pick( 's[menus_name_color' . $sfx . ']', (string) $s[ 'menus_name_color' . $sfx ], 'active' === $st ? (string) $s['accent_color'] : (string) $s['text_color'], 'color', true ); ?>
+						</div>
+						<p class="cmm-field"><label for="cmm-menus-overlay<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>">Overlay (%)</label>
+							<input type="number" id="cmm-menus-overlay<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>" name="s[menus_overlay<?php echo esc_attr( $sfx ); ?>]" min="0" max="90" step="1" value="<?php echo esc_attr( (string) $s[ 'menus_overlay' . $sfx ] ); ?>" placeholder="<?php echo esc_attr( $ph[ $st ]['overlay'] ); ?>">
+						</p>
+						<p class="cmm-field"><label for="cmm-menus-scale<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>">Scale</label>
+							<input type="number" id="cmm-menus-scale<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>" name="s[menus_scale<?php echo esc_attr( $sfx ); ?>]" min="0.5" max="2" step="0.01" value="<?php echo esc_attr( (string) $s[ 'menus_scale' . $sfx ] ); ?>" placeholder="<?php echo esc_attr( $ph[ $st ]['scale'] ); ?>">
+						</p>
+					</div>
+				<?php endforeach; ?>
+			</div>
+
+			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+				<?php $tip = __( 'Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name.', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Picture for “All”', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<?php self::image_tile( 's[menus_all_img]', $all_id, (string) $all_url, __( 'Remove image', 'wp-catalog-commerce' ) ); ?>
+			</div>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-search" role="tabpanel" aria-labelledby="cmm-sub-search" data-sub="search" hidden>
+			<?php self::search_card( $s ); ?>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-dishes" role="tabpanel" aria-labelledby="cmm-sub-dishes" data-sub="dishes" hidden>
+			<?php self::dish_cards( $s ); ?>
+			<div class="cmm-card cmm-dishcontent">
+				<?php $tip = __( 'What the dish cards show, for all menus. What is off here is still in the dish window (Click on a dish: Open the dish in a window). Photos: on a single page they can be changed with the shortcode options (Settings → General).', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the cards', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<div class="cmm-dishcontent__list">
+					<label class="cmm-choice"><input type="checkbox" name="s[show_images]" value="1" <?php checked( $s['show_images'] ); ?>> <?php esc_html_e( 'Photo', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_prices]" value="1" <?php checked( $s['show_prices'] ); ?>> <?php esc_html_e( 'Price', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_badges]" value="1" <?php checked( ! empty( $s['show_badges'] ) ); ?>> <?php esc_html_e( 'Markers (Popular, New, Vegan …)', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" id="cmm-show-desc" name="s[show_desc]" value="1" <?php checked( ! empty( $s['show_desc'] ) ); ?>> <?php esc_html_e( 'Description', 'wp-catalog-commerce' ); ?></label>
+					<div class="cmm-dishcontent__sub cmm-desc-more"<?php echo empty( $s['show_desc'] ) ? ' hidden' : ''; ?>>
+						<p class="cmm-field"><label for="cmm-desc-lines" class="screen-reader-text"><?php esc_html_e( 'Description in the card', 'wp-catalog-commerce' ); ?></label>
+							<select id="cmm-desc-lines" name="s[desc_lines]">
+								<?php foreach ( array( 2, 3, 4, 5, 6 ) as $n ) : ?>
+									<?php /* translators: %d: number of lines */ ?>
+									<option value="<?php echo esc_attr( $n ); ?>" <?php selected( $n, (int) $s['desc_lines'] ); ?>><?php echo esc_html( sprintf( _n( 'Shortened to %d line', 'Shortened to %d lines', $n, 'wp-catalog-commerce' ), $n ) ); ?></option>
+								<?php endforeach; ?>
+								<option value="0" <?php selected( 0, (int) $s['desc_lines'] ); ?>><?php esc_html_e( 'Whole description', 'wp-catalog-commerce' ); ?></option>
+							</select>
+						</p>
+					</div>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_ingr]" value="1" <?php checked( ! empty( $s['show_ingr'] ) ); ?>> <?php esc_html_e( 'Ingredients', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_allergens]" value="1" <?php checked( ! empty( $s['show_allergens'] ) ); ?>> <?php esc_html_e( 'Allergens', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_add]" value="1" <?php checked( ! empty( $s['show_add'] ) ); ?>> <?php esc_html_e( 'Button “Add” (to the cart)', 'wp-catalog-commerce' ); ?></label>
+				</div>
+			</div>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-window" role="tabpanel" aria-labelledby="cmm-sub-window" data-sub="window" hidden>
+			<?php self::dm_cards( $s ); ?>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-fixed" role="tabpanel" aria-labelledby="cmm-sub-fixed" data-sub="fixed" hidden>
+			<?php self::fx_cards( $s ); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance → Search.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function search_card( $s ) {
+		$more = empty( $s['search_show'] ) ? ' hidden' : '';
+		?>
+			<div class="cmm-card cmm-searchset">
+				<h3><?php esc_html_e( 'Search', 'wp-catalog-commerce' ); ?></h3>
+				<label class="cmm-choice"><input type="checkbox" id="cmm-search-show" name="s[search_show]" value="1" <?php checked( ! empty( $s['search_show'] ) ); ?>> <?php esc_html_e( 'Show the search field', 'wp-catalog-commerce' ); ?></label>
+			</div>
+
+			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+				<?php $tip = __( 'The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off.', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'What is searched', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<fieldset class="cmm-field">
+					<legend><?php esc_html_e( 'Look for the words in', 'wp-catalog-commerce' ); ?></legend>
+					<?php foreach ( cmm_search_fields() as $k => $label ) : ?>
+						<label class="cmm-choice"><input type="checkbox" name="s[search_in][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( 'name' === $k || in_array( $k, (array) $s['search_in'], true ) ); ?><?php disabled( 'name', $k ); ?>> <?php echo esc_html( $label ); ?></label>
+					<?php endforeach; ?>
+				</fieldset>
+				<p class="cmm-field"><label for="cmm-search-scope"><?php esc_html_e( 'Where to search', 'wp-catalog-commerce' ); ?></label>
+					<select id="cmm-search-scope" name="s[search_scope]">
+						<option value="all" <?php selected( 'all', $s['search_scope'] ); ?>><?php esc_html_e( 'In all menus (the chosen menu is set aside while searching)', 'wp-catalog-commerce' ); ?></option>
+						<option value="menu" <?php selected( 'menu', $s['search_scope'] ); ?>><?php esc_html_e( 'Only in the chosen menu or category', 'wp-catalog-commerce' ); ?></option>
+					</select>
+				</p>
+			</div>
+
+			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+				<?php $tip = __( 'The text in the field and “Dishes found:” can be changed in Settings → Texts.', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'The field', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<div class="cmm-sizegrid cmm-sizegrid--search">
+					<p class="cmm-field"><label for="cmm-search-place"><?php esc_html_e( 'Place of the field', 'wp-catalog-commerce' ); ?></label>
+						<select id="cmm-search-place" name="s[search_place]">
+							<option value="top" <?php selected( 'top', $s['search_place'] ); ?>><?php esc_html_e( 'Above the choice of menu and categories', 'wp-catalog-commerce' ); ?></option>
+							<option value="below" <?php selected( 'below', $s['search_place'] ); ?>><?php esc_html_e( 'Under the choice of menu and categories', 'wp-catalog-commerce' ); ?></option>
+							<option value="filters" <?php selected( 'filters', $s['search_place'] ); ?>><?php esc_html_e( 'In one row with the filters', 'wp-catalog-commerce' ); ?></option>
+							<option value="dishes" <?php selected( 'dishes', $s['search_place'] ); ?>><?php esc_html_e( 'Over the dishes (under the filters)', 'wp-catalog-commerce' ); ?></option>
+						</select>
+					</p>
+					<p class="cmm-field"><label for="cmm-search-width"><?php esc_html_e( 'Width of the field', 'wp-catalog-commerce' ); ?></label>
+						<select id="cmm-search-width" name="s[search_width]">
+							<option value="full" <?php selected( 'full', $s['search_width'] ); ?>><?php esc_html_e( 'Whole width', 'wp-catalog-commerce' ); ?></option>
+							<option value="narrow" <?php selected( 'narrow', $s['search_width'] ); ?>><?php esc_html_e( 'Narrow', 'wp-catalog-commerce' ); ?></option>
+						</select>
+					</p>
+					<p class="cmm-field cmm-search-align"<?php echo 'narrow' === $s['search_width'] ? '' : ' hidden'; ?>><label for="cmm-search-align"><?php esc_html_e( 'Alignment', 'wp-catalog-commerce' ); ?></label>
+						<select id="cmm-search-align" name="s[search_align]">
+							<option value="left" <?php selected( 'left', $s['search_align'] ); ?>><?php esc_html_e( 'Left', 'wp-catalog-commerce' ); ?></option>
+							<option value="center" <?php selected( 'center', $s['search_align'] ); ?>><?php esc_html_e( 'Centre', 'wp-catalog-commerce' ); ?></option>
+						</select>
+					</p>
+				</div>
+				<label class="cmm-choice"><input type="checkbox" name="s[search_clear]" value="1" <?php checked( ! empty( $s['search_clear'] ) ); ?>> <?php esc_html_e( 'Button “×” to empty the field', 'wp-catalog-commerce' ); ?></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[search_count]" value="1" <?php checked( ! empty( $s['search_count'] ) ); ?>> <?php esc_html_e( 'Show how many dishes were found', 'wp-catalog-commerce' ); ?></label>
+			</div>
+
+			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+				<?php $tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field.', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<div class="cmm-row cmm-boxrow">
+					<?php self::frame_field( $s, 'search' ); ?>
+					<div>
+						<p class="cmm-field"><label for="cmm-search-border-style">Border-style</label>
+							<select id="cmm-search-border-style" name="s[search_border_style]">
+								<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+									<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['search_border_style'] ? 'solid' : $s['search_border_style'] ); ?>><?php echo esc_html( $bs ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+				<?php $tip = __( 'focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour.', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'focus' ), 'search' ); ?></span></h3>
+				<?php $now = array( 'bg' => '#ffffff', 'color' => (string) $s['text_color'], 'bcolor' => 'rgba(0,0,0,0.1)' ); ?>
+				<?php foreach ( array( 'normal' => '', 'focus' => '_focus' ) as $st => $sfx ) : ?>
+					<div class="cmm-stateonly cmm-namepic" data-group="search" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+						<?php foreach ( array( 'bg' => 'Background', 'color' => 'Color', 'bcolor' => 'Border-color' ) as $k => $label ) : ?>
+							<?php
+							// What the empty field shows: now's colour; focus: normal's (the border: the main colour).
+							$normal = '' !== (string) $s[ 'search_' . $k ] ? (string) $s[ 'search_' . $k ] : $now[ $k ];
+							$shown  = 'normal' === $st ? $now[ $k ] : ( 'bcolor' === $k && '' === (string) $s['search_bcolor'] ? (string) $s['accent_color'] : $normal );
+							?>
+							<div class="cmm-field">
+								<label><?php echo esc_html( $label ); ?></label>
+								<?php self::color_pick( 's[search_' . $k . $sfx . ']', (string) $s[ 'search_' . $k . $sfx ], $shown, $label, true ); ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				<?php endforeach; ?>
+			</div>
+
+			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+				<?php $tip = __( 'The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Colours empty: the main colour and white; hover empty: a little darker.', 'wp-catalog-commerce' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Search button', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<label class="cmm-choice"><input type="checkbox" id="cmm-search-btn" name="s[search_button]" value="1" <?php checked( ! empty( $s['search_button'] ) ); ?>> <?php esc_html_e( 'Show a search button', 'wp-catalog-commerce' ); ?></label>
+				<div class="cmm-searchbtn__more"<?php echo empty( $s['search_button'] ) ? ' hidden' : ''; ?>>
+					<div class="cmm-sizegrid cmm-sizegrid--search">
+						<p class="cmm-field"><label for="cmm-search-btn-view"><?php esc_html_e( 'Look', 'wp-catalog-commerce' ); ?></label>
+							<select id="cmm-search-btn-view" name="s[search_btn_view]">
+								<option value="icon" <?php selected( 'icon', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Icon', 'wp-catalog-commerce' ); ?></option>
+								<option value="text" <?php selected( 'text', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Text', 'wp-catalog-commerce' ); ?></option>
+								<option value="both" <?php selected( 'both', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Icon and text', 'wp-catalog-commerce' ); ?></option>
+							</select>
+						</p>
+						<p class="cmm-field"><label for="cmm-search-btn-place"><?php esc_html_e( 'Place', 'wp-catalog-commerce' ); ?></label>
+							<select id="cmm-search-btn-place" name="s[search_btn_place]">
+								<option value="inside" <?php selected( 'inside', $s['search_btn_place'] ); ?>><?php esc_html_e( 'In the field, on the right', 'wp-catalog-commerce' ); ?></option>
+								<option value="outside" <?php selected( 'outside', $s['search_btn_place'] ); ?>><?php esc_html_e( 'Next to the field', 'wp-catalog-commerce' ); ?></option>
+							</select>
+						</p>
+					</div>
+					<div class="cmm-namepic">
+						<?php
+						$colors = array(
+							'bg'          => array( 'Background', (string) $s['accent_color'] ),
+							'color'       => array( 'Color', '#ffffff' ),
+							'bg_hover'    => array( 'Background :hover', (string) $s['accent_color'] ),
+							'color_hover' => array( 'Color :hover', '#ffffff' ),
+						);
+						?>
+						<?php foreach ( $colors as $k => $c ) : ?>
+							<div class="cmm-field">
+								<label><?php echo esc_html( $c[0] ); ?></label>
+								<?php self::color_pick( 's[search_btn_' . $k . ']', (string) $s[ 'search_btn_' . $k ], $c[1], $c[0], true ); ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</div>
+		<?php
+	}
+
+	/**
 	 * Settings → Appearance: choice of the design of the menu on the website.
 	 *
 	 * @param array $s Settings.
@@ -1536,117 +2736,7 @@ class CMM_Admin {
 						</section>
 
 						<?php self::panel_open( 'design' ); ?>
-							<?php self::design_choices( $s ); ?>
-							<div class="cmm-card">
-								<h3><?php esc_html_e( 'Menu display', 'wp-catalog-commerce' ); ?></h3>
-								<p class="cmm-field"><label for="cmm-default-layout"><?php esc_html_e( 'Default layout', 'wp-catalog-commerce' ); ?></label>
-									<select id="cmm-default-layout" name="s[default_layout]">
-										<option value="list" <?php selected( 'list', $s['default_layout'] ); ?>><?php esc_html_e( 'List', 'wp-catalog-commerce' ); ?></option>
-										<option value="grid" <?php selected( 'grid', $s['default_layout'] ); ?>><?php esc_html_e( 'Cards with images', 'wp-catalog-commerce' ); ?></option>
-										<option value="compact" <?php selected( 'compact', $s['default_layout'] ); ?>><?php esc_html_e( 'Compact', 'wp-catalog-commerce' ); ?></option>
-									</select>
-								</p>
-								<label class="cmm-choice"><input type="checkbox" name="s[show_images]" value="1" <?php checked( $s['show_images'] ); ?>> <?php esc_html_e( 'Show images by default', 'wp-catalog-commerce' ); ?></label>
-								<label class="cmm-choice"><input type="checkbox" name="s[show_prices]" value="1" <?php checked( $s['show_prices'] ); ?>> <?php esc_html_e( 'Show prices next to the dishes', 'wp-catalog-commerce' ); ?></label>
-								<div class="cmm-row">
-									<p class="cmm-field"><label for="cmm-desc-lines"><?php esc_html_e( 'Description in the card', 'wp-catalog-commerce' ); ?></label>
-										<select id="cmm-desc-lines" name="s[desc_lines]">
-											<?php foreach ( array( 2, 3, 4, 5, 6 ) as $n ) : ?>
-												<?php /* translators: %d: number of lines */ ?>
-												<option value="<?php echo esc_attr( $n ); ?>" <?php selected( $n, (int) $s['desc_lines'] ); ?>><?php echo esc_html( sprintf( _n( 'Shortened to %d line', 'Shortened to %d lines', $n, 'wp-catalog-commerce' ), $n ) ); ?></option>
-											<?php endforeach; ?>
-											<option value="0" <?php selected( 0, (int) $s['desc_lines'] ); ?>><?php esc_html_e( 'Whole description', 'wp-catalog-commerce' ); ?></option>
-										</select>
-									</p>
-									<p class="cmm-field"><label for="cmm-dish-click"><?php esc_html_e( 'Click on a dish', 'wp-catalog-commerce' ); ?></label>
-										<select id="cmm-dish-click" name="s[dish_click]">
-											<option value="expand" <?php selected( 'expand', $s['dish_click'] ); ?>><?php esc_html_e( 'Show the whole description in the card', 'wp-catalog-commerce' ); ?></option>
-											<option value="modal" <?php selected( 'modal', $s['dish_click'] ); ?>><?php esc_html_e( 'Open the dish in a window', 'wp-catalog-commerce' ); ?></option>
-										</select>
-									</p>
-								</div>
-								<p class="cmm-field"><label for="cmm-menus-nav"><?php esc_html_e( 'Several menus on a page: choosing a menu', 'wp-catalog-commerce' ); ?></label>
-									<select id="cmm-menus-nav" name="s[menus_nav]">
-										<option value="tabs" <?php selected( 'tabs', $s['menus_nav'] ); ?>><?php esc_html_e( 'Tabs (buttons with the names)', 'wp-catalog-commerce' ); ?></option>
-										<option value="images" <?php selected( 'images', $s['menus_nav'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'wp-catalog-commerce' ); ?></option>
-									</select>
-								</p>
-								<?php
-								$all_id  = (int) $s['menus_all_img'];
-								$all_url = $all_id ? wp_get_attachment_image_url( $all_id, 'medium' ) : '';
-								?>
-								<fieldset class="cmm-field cmm-tilepick cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
-									<legend><?php esc_html_e( 'Layout of the pictures', 'wp-catalog-commerce' ); ?></legend>
-									<div class="cmm-tilepick__list">
-										<?php foreach ( cmm_menu_tile_layouts() as $k => $label ) : ?>
-											<label class="cmm-tilepick__item">
-												<input type="radio" name="s[menus_tile]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $s['menus_tile'] ); ?>>
-												<span class="cmm-tilepick__demo cmm-tilepick__demo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><span class="cmm-tilepick__pic"></span><span class="cmm-tilepick__cap"><b></b><i></i></span></span>
-												<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
-											</label>
-										<?php endforeach; ?>
-									</div>
-									<label class="cmm-choice"><input type="checkbox" name="s[menus_tile_count]" value="1" <?php checked( ! empty( $s['menus_tile_count'] ) ); ?>> <?php esc_html_e( 'Show the number of dishes', 'wp-catalog-commerce' ); ?></label>
-									<table class="cmm-devtable">
-										<thead><tr><td></td>
-											<th scope="col"><span class="dashicons dashicons-desktop" aria-hidden="true"></span> <?php esc_html_e( 'Computer', 'wp-catalog-commerce' ); ?></th>
-											<th scope="col"><span class="dashicons dashicons-tablet" aria-hidden="true"></span> <?php esc_html_e( 'Tablet', 'wp-catalog-commerce' ); ?></th>
-											<th scope="col"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span> <?php esc_html_e( 'Phone', 'wp-catalog-commerce' ); ?></th>
-										</tr></thead>
-										<tbody>
-											<tr><th scope="row"><?php esc_html_e( 'Pictures in a row', 'wp-catalog-commerce' ); ?></th>
-												<?php foreach ( array( 'd', 't', 'm' ) as $dev ) : ?>
-													<td><select name="s[menus_cols][<?php echo esc_attr( $dev ); ?>]" aria-label="<?php esc_attr_e( 'Pictures in a row', 'wp-catalog-commerce' ); ?>"><?php for ( $i = 1; $i <= 6; $i++ ) : ?><option value="<?php echo (int) $i; ?>" <?php selected( $i, (int) $s['menus_cols'][ $dev ] ); ?>><?php echo (int) $i; ?></option><?php endfor; ?></select></td>
-												<?php endforeach; ?>
-											</tr>
-											<tr><th scope="row"><?php esc_html_e( 'Space between (px)', 'wp-catalog-commerce' ); ?></th>
-												<?php foreach ( array( 'd', 't', 'm' ) as $dev ) : ?>
-													<td><input type="number" name="s[menus_gap][<?php echo esc_attr( $dev ); ?>]" min="0" max="60" step="1" value="<?php echo (int) $s['menus_gap'][ $dev ]; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Space between (px)', 'wp-catalog-commerce' ); ?>"></td>
-												<?php endforeach; ?>
-											</tr>
-										</tbody>
-									</table>
-									<p class="cmm-hint"><?php esc_html_e( 'Tablet: screens up to 1024 px wide, phone: up to 600 px.', 'wp-catalog-commerce' ); ?></p>
-									<div class="cmm-row cmm-tileshape">
-										<p class="cmm-field"><label for="cmm-menus-ratio"><?php esc_html_e( 'Ratio of the picture', 'wp-catalog-commerce' ); ?></label>
-											<select id="cmm-menus-ratio" name="s[menus_ratio]">
-												<?php foreach ( cmm_menu_tile_ratios() as $k => $label ) : ?>
-													<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['menus_ratio'] ); ?>><?php echo esc_html( $label ); ?></option>
-												<?php endforeach; ?>
-											</select>
-										</p>
-										<p class="cmm-field cmm-ratio-own"<?php echo 'custom' === $s['menus_ratio'] ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php esc_html_e( 'Width : height', 'wp-catalog-commerce' ); ?></span>
-											<span class="cmm-ratio-own__inputs"><input type="number" name="s[menus_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'wp-catalog-commerce' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[menus_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'wp-catalog-commerce' ); ?>"></span>
-										</p>
-										<p class="cmm-field"><label for="cmm-menus-radius"><?php esc_html_e( 'Rounded corners (px)', 'wp-catalog-commerce' ); ?></label>
-											<input type="number" id="cmm-menus-radius" name="s[menus_radius]" min="0" max="40" step="1" value="<?php echo esc_attr( (string) $s['menus_radius'] ); ?>" placeholder="<?php echo esc_attr( (string) (int) $s['radius'] ); ?>" class="small-text">
-										</p>
-										<p class="cmm-field"><label for="cmm-menus-border"><?php esc_html_e( 'Frame (px)', 'wp-catalog-commerce' ); ?></label>
-											<input type="number" id="cmm-menus-border" name="s[menus_border]" min="0" max="6" step="1" value="<?php echo (int) $s['menus_border']; ?>" class="small-text">
-										</p>
-										<div class="cmm-field">
-											<label id="cmm-menus-border-color"><?php esc_html_e( 'Colour of the frame', 'wp-catalog-commerce' ); ?></label>
-											<span class="cmm-color-pick" data-default="#e5e5e5">
-												<input type="hidden" class="cmm-color-pick__value" name="s[menus_border_color]" value="<?php echo esc_attr( $s['menus_border_color'] ); ?>">
-												<button type="button" class="cmm-color-pick__swatch" aria-label="<?php esc_attr_e( 'Colour of the frame', 'wp-catalog-commerce' ); ?>"><span class="cmm-color-pick__chip" aria-hidden="true" style="background-color:<?php echo esc_attr( $s['menus_border_color'] ); ?>"></span></button>
-												<code class="cmm-color-pick__code"><?php echo esc_html( $s['menus_border_color'] ); ?></code>
-											</span>
-										</div>
-									</div>
-									<p class="cmm-hint"><?php esc_html_e( 'Corners empty: as in Colours and fonts. Frame 0: no frame. The chosen menu and the one under the mouse get a frame of the main colour.', 'wp-catalog-commerce' ); ?></p>
-								</fieldset>
-								<div class="cmm-field cmm-imgpick cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
-									<span class="cmm-imgpick__label"><?php esc_html_e( 'Picture for “All”', 'wp-catalog-commerce' ); ?></span>
-									<div class="cmm-imgpick__row">
-										<span class="cmm-imgpick__preview"><img src="<?php echo esc_url( (string) $all_url ); ?>" alt=""<?php echo $all_url ? '' : ' hidden'; ?>></span>
-										<input type="hidden" name="s[menus_all_img]" value="<?php echo (int) ( $all_url ? $all_id : 0 ); ?>" class="cmm-imgpick__id">
-										<button type="button" class="cmm-btn cmm-imgpick__choose"><?php esc_html_e( 'Choose a picture', 'wp-catalog-commerce' ); ?></button>
-										<button type="button" class="cmm-btn cmm-imgpick__remove"<?php echo $all_url ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'wp-catalog-commerce' ); ?></button>
-									</div>
-									<p class="cmm-hint"><?php esc_html_e( 'Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name.', 'wp-catalog-commerce' ); ?></p>
-								</div>
-								<p class="cmm-hint"><?php esc_html_e( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General).', 'wp-catalog-commerce' ); ?></p>
-							</div>
+							<?php self::design_section( $s ); ?>
 						</section>
 
 						<?php self::panel_open( 'colors' ); ?>
@@ -1677,12 +2767,12 @@ class CMM_Admin {
 							<div class="cmm-card">
 								<h3><?php esc_html_e( 'Fonts and sizes', 'wp-catalog-commerce' ); ?></h3>
 								<div class="cmm-row">
-									<p class="cmm-field"><label for="cmm-font-family"><?php esc_html_e( 'Font (empty or “inherit” = same as the website)', 'wp-catalog-commerce' ); ?></label><input type="text" id="cmm-font-family" name="s[font_family]" value="<?php echo esc_attr( $s['font_family'] ); ?>" placeholder="inherit"></p>
-									<p class="cmm-field"><label for="cmm-heading-font"><?php esc_html_e( 'Heading font', 'wp-catalog-commerce' ); ?></label><input type="text" id="cmm-heading-font" name="s[heading_font]" value="<?php echo esc_attr( $s['heading_font'] ); ?>" placeholder="inherit"></p>
+									<p class="cmm-field"><label for="cmm-font-family"><?php echo esc_html( 'Font-family (' . __( 'empty or “inherit” = as the website', 'wp-catalog-commerce' ) . ')' ); ?></label><input type="text" id="cmm-font-family" name="s[font_family]" value="<?php echo esc_attr( $s['font_family'] ); ?>" placeholder="inherit"></p>
+									<p class="cmm-field"><label for="cmm-heading-font"><?php echo esc_html( 'Font-family (headings)' ); ?></label><input type="text" id="cmm-heading-font" name="s[heading_font]" value="<?php echo esc_attr( $s['heading_font'] ); ?>" placeholder="inherit"></p>
 								</div>
 								<div class="cmm-row">
-									<p class="cmm-field"><label for="cmm-font-size"><?php esc_html_e( 'Text size (px)', 'wp-catalog-commerce' ); ?></label><input type="number" id="cmm-font-size" min="12" max="24" name="s[font_size]" value="<?php echo esc_attr( $s['font_size'] ); ?>" class="small-text"></p>
-									<p class="cmm-field"><label for="cmm-radius"><?php esc_html_e( 'Rounded corners (px)', 'wp-catalog-commerce' ); ?></label><input type="number" id="cmm-radius" min="0" max="30" name="s[radius]" value="<?php echo esc_attr( $s['radius'] ); ?>" class="small-text"></p>
+									<p class="cmm-field"><label for="cmm-font-size"><?php echo esc_html( 'Font-size (px)' ); ?></label><input type="number" id="cmm-font-size" min="12" max="24" name="s[font_size]" value="<?php echo esc_attr( $s['font_size'] ); ?>" class="small-text"></p>
+									<p class="cmm-field"><label for="cmm-radius"><?php echo esc_html( 'Border-radius (px)' ); ?></label><input type="number" id="cmm-radius" min="0" max="30" name="s[radius]" value="<?php echo esc_attr( $s['radius'] ); ?>" class="small-text"></p>
 								</div>
 							</div>
 						</section>
@@ -1742,7 +2832,7 @@ class CMM_Admin {
 		$d   = cmm_default_settings();
 		$out = array();
 		foreach ( array( 'accent_color', 'text_color', 'muted_color', 'bg_color', 'card_color' ) as $k ) {
-			$c         = sanitize_hex_color( isset( $in[ $k ] ) ? $in[ $k ] : '' );
+			$c         = cmm_sanitize_color( isset( $in[ $k ] ) ? $in[ $k ] : '' );
 			$out[ $k ] = $c ? $c : $d[ $k ];
 		}
 		foreach ( array( 'font_family', 'heading_font', 'currency' ) as $k ) {
@@ -1753,8 +2843,7 @@ class CMM_Admin {
 		$out['decimals']          = 2 === (int) ( isset( $in['decimals'] ) ? $in['decimals'] : 0 ) ? 2 : 0;
 		$out['font_size']         = max( 12, min( 24, absint( isset( $in['font_size'] ) ? $in['font_size'] : 16 ) ) );
 		$out['radius']            = max( 0, min( 30, absint( isset( $in['radius'] ) ? $in['radius'] : 10 ) ) );
-		$out['default_layout']    = in_array( isset( $in['default_layout'] ) ? $in['default_layout'] : '', array( 'list', 'grid', 'compact' ), true ) ? $in['default_layout'] : 'list';
-		foreach ( array( 'show_images', 'show_prices' ) as $k ) {
+		foreach ( array( 'show_images', 'show_prices', 'show_desc', 'show_ingr', 'show_allergens', 'show_badges', 'show_add' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
 		$lines             = absint( isset( $in['desc_lines'] ) ? $in['desc_lines'] : 3 );
@@ -1771,14 +2860,298 @@ class CMM_Admin {
 		$out['menus_ratio']       = isset( cmm_menu_tile_ratios()[ $ratio ] ) ? $ratio : 'auto';
 		$out['menus_ratio_w']     = max( 1, min( 50, absint( isset( $in['menus_ratio_w'] ) ? $in['menus_ratio_w'] : 4 ) ) );
 		$out['menus_ratio_h']     = max( 1, min( 50, absint( isset( $in['menus_ratio_h'] ) ? $in['menus_ratio_h'] : 3 ) ) );
-		$radius                   = isset( $in['menus_radius'] ) ? trim( (string) $in['menus_radius'] ) : '';
-		$out['menus_radius']      = '' === $radius ? '' : max( 0, min( 40, absint( $radius ) ) );
-		$out['menus_border']      = max( 0, min( 6, absint( isset( $in['menus_border'] ) ? $in['menus_border'] : 2 ) ) );
-		$bc                       = sanitize_hex_color( isset( $in['menus_border_color'] ) ? $in['menus_border_color'] : '' );
+		// Spaces, frame and corners: four numbers on each screen, each with its unit
+		// (px or %, % at most 50; the frame px only); set together, the four are the first.
+		$boxes = array(
+			'menus_radius'  => array( 100, true ),
+			'menus_border'  => array( 6, false ),
+			'menus_margin'  => array( 60, true ),
+			'menus_padding' => array( 40, true ),
+		);
+		foreach ( $boxes as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			// Computer: an empty number is 0 (deleted). Tablet and phone: empty = as the larger screen.
+			foreach ( $box['d'] as $i => $v ) {
+				$box['d'][ $i ] = '' === $v ? 0 : $v;
+			}
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		// Shadow of the menu pictures.
+		$out['menus_shadow']      = empty( $in['menus_shadow'] ) ? 0 : 1;
+		$out['menus_shadow_when'] = 'always'; // On: always there (the choice “only under the mouse” is gone).
+		foreach ( array( 'menus_shadow_x' => array( -50, 50, 0 ), 'menus_shadow_y' => array( -50, 50, 8 ), 'menus_shadow_blur' => array( 0, 100, 20 ), 'menus_shadow_spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$out[ $k ] = isset( $in[ $k ] ) && is_numeric( $in[ $k ] ) ? max( $lim[0], min( $lim[1], (int) $in[ $k ] ) ) : $lim[2];
+		}
+		$sc                          = cmm_sanitize_color( isset( $in['menus_shadow_color'] ) ? $in['menus_shadow_color'] : '' );
+		$out['menus_shadow_color']   = $sc ? $sc : 'rgba(0,0,0,0.1)';
+		$out['menus_shadow_opacity'] = 100; // The opacity is in the colour (cmm_shadow_color()).
+		$out['menus_border_style'] = isset( $in['menus_border_style'] ) && in_array( $in['menus_border_style'], array( 'solid', 'dashed', 'dotted', 'double' ), true ) ? $in['menus_border_style'] : 'solid';
+		// hover and active (Settings → Appearance; empty: see the tooltips).
+		$styles = array( 'solid', 'dashed', 'dotted', 'double' );
+		$num    = static function ( $v, $min, $max, $float = false ) {
+			$v = trim( (string) $v );
+			if ( '' === $v || ! is_numeric( $v ) ) {
+				return '';
+			}
+			return $float ? max( $min, min( $max, round( (float) $v, 2 ) ) ) : max( $min, min( $max, (int) $v ) );
+		};
+		foreach ( array( 'hover', 'active' ) as $st ) {
+			// The frame over the picture, the corners (links and units as normal's).
+			$fw = cmm_box_value( isset( $in[ 'menus_border_' . $st ] ) && is_array( $in[ 'menus_border_' . $st ] ) ? $in[ 'menus_border_' . $st ] : array(), 6 );
+			$rd = cmm_box_clamp( cmm_box_value( isset( $in[ 'menus_radius_' . $st ] ) && is_array( $in[ 'menus_radius_' . $st ] ) ? $in[ 'menus_radius_' . $st ] : array(), 100 ), $out['menus_radius_unit'], 50 );
+			foreach ( array( 'fw' => 'menus_border_link', 'rd' => 'menus_radius_link' ) as $var => $link ) {
+				if ( ! empty( $out[ $link ] ) ) {
+					foreach ( $$var as $dev => $parts ) {
+						${$var}[ $dev ] = array_fill( 0, 4, $parts[0] );
+					}
+				}
+			}
+			$out[ 'menus_border_' . $st ]       = $fw;
+			$out[ 'menus_radius_' . $st ]       = $rd;
+			$out[ 'menus_border_style_' . $st ] = isset( $in[ 'menus_border_style_' . $st ] ) && in_array( $in[ 'menus_border_style_' . $st ], $styles, true ) ? $in[ 'menus_border_style_' . $st ] : '';
+			$out[ 'menus_border_color_' . $st ] = cmm_sanitize_color( isset( $in[ 'menus_border_color_' . $st ] ) ? $in[ 'menus_border_color_' . $st ] : '' );
+			// The shadow: as normal, its own, none.
+			$out[ 'menus_shadow_mode_' . $st ] = isset( $in[ 'menus_shadow_mode_' . $st ] ) && in_array( $in[ 'menus_shadow_mode_' . $st ], array( 'own', 'none' ), true ) ? $in[ 'menus_shadow_mode_' . $st ] : '';
+			foreach ( array( 'x' => array( -50, 50 ), 'y' => array( -50, 50 ), 'blur' => array( 0, 100 ), 'spread' => array( -30, 30 ) ) as $k => $lim ) {
+				$out[ 'menus_shadow_' . $k . '_' . $st ] = $num( isset( $in[ 'menus_shadow_' . $k . '_' . $st ] ) ? $in[ 'menus_shadow_' . $k . '_' . $st ] : '', $lim[0], $lim[1] );
+			}
+			$out[ 'menus_shadow_color_' . $st ] = cmm_sanitize_color( isset( $in[ 'menus_shadow_color_' . $st ] ) ? $in[ 'menus_shadow_color_' . $st ] : '' );
+		}
+		// Name & picture: the name's colour, the darkening, the scale – each state.
+		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+			$out[ 'menus_name_color' . $sfx ] = cmm_sanitize_color( isset( $in[ 'menus_name_color' . $sfx ] ) ? $in[ 'menus_name_color' . $sfx ] : '' );
+			$out[ 'menus_overlay' . $sfx ]    = $num( isset( $in[ 'menus_overlay' . $sfx ] ) ? $in[ 'menus_overlay' . $sfx ] : '', 0, 90 );
+			$out[ 'menus_scale' . $sfx ]      = $num( isset( $in[ 'menus_scale' . $sfx ] ) ? $in[ 'menus_scale' . $sfx ] : '', 0.5, 2, true );
+		}
+		$bc                       = cmm_sanitize_color( isset( $in['menus_border_color'] ) ? $in['menus_border_color'] : '' );
 		$out['menus_border_color'] = $bc ? $bc : '#e5e5e5';
 		foreach ( array( 'd' => array( 4, 16 ), 't' => array( 3, 14 ), 'm' => array( 2, 10 ) ) as $dev => $def ) {
 			$out['menus_cols'][ $dev ] = max( 1, min( 6, absint( isset( $in['menus_cols'][ $dev ] ) ? $in['menus_cols'][ $dev ] : $def[0] ) ) );
 			$out['menus_gap'][ $dev ]  = max( 0, min( 60, absint( isset( $in['menus_gap'][ $dev ] ) ? $in['menus_gap'][ $dev ] : $def[1] ) ) );
+		}
+		// The menus as tabs: empty numbers and colours stay empty (= as the look, cmm_tab_styles()).
+		$out['tabs_style'] = isset( $in['tabs_style'] ) && isset( cmm_tab_styles()[ $in['tabs_style'] ] ) ? $in['tabs_style'] : 'pill';
+		// On each screen; tablet and phone empty: as the larger screen.
+		$lists = array(
+			'tabs_align'       => array( 'start', 'center', 'end', 'stretch' ),
+			'tabs_wrap'        => array( 'scroll', 'wrap' ),
+			'tabs_font_weight' => array( '300', '400', '500', '600', '700', '800' ),
+			'tabs_transform'   => array( 'none', 'uppercase', 'capitalize' ),
+		);
+		$first = array( 'tabs_align' => 'start', 'tabs_wrap' => 'scroll', 'tabs_font_weight' => '', 'tabs_transform' => 'none' );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			foreach ( $lists as $k => $ok ) {
+				$v                 = isset( $in[ $k ][ $dev ] ) ? (string) $in[ $k ][ $dev ] : '';
+				$out[ $k ][ $dev ] = in_array( $v, $ok, true ) ? $v : ( 'd' === $dev ? $first[ $k ] : '' );
+			}
+			$out['tabs_gap'][ $dev ]       = $num( isset( $in['tabs_gap'][ $dev ] ) ? $in['tabs_gap'][ $dev ] : '', 0, 60 );
+			$out['tabs_font_size'][ $dev ] = $num( isset( $in['tabs_font_size'][ $dev ] ) ? $in['tabs_font_size'][ $dev ] : '', 10, 40 );
+			$out['tabs_letter'][ $dev ]    = $num( isset( $in['tabs_letter'][ $dev ] ) ? $in['tabs_letter'][ $dev ] : '', -2, 10, true );
+		}
+		foreach ( array( 'tabs_margin' => array( 60, true ), 'tabs_border' => array( 6, false ), 'tabs_padding' => array( 40, true ), 'tabs_radius' => array( 100, true ), 'search_margin' => array( 60, true ), 'search_border' => array( 6, false ), 'search_padding' => array( 40, true ), 'search_radius' => array( 100, true ) ) as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		$out['tabs_border_style'] = isset( $in['tabs_border_style'] ) && in_array( $in['tabs_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['tabs_border_style'] : '';
+		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+			foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
+				$out[ 'tabs_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ 'tabs_' . $k . $sfx ] ) ? $in[ 'tabs_' . $k . $sfx ] : '' );
+			}
+		}
+		$out['tabs_shadow'] = empty( $in['tabs_shadow'] ) ? 0 : 1;
+		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 4 ), 'blur' => array( 0, 100, 12 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$v                            = isset( $in[ 'tabs_shadow_' . $k ] ) ? $in[ 'tabs_shadow_' . $k ] : '';
+			$out[ 'tabs_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+			foreach ( array( 'hover', 'active' ) as $st ) {
+				$out[ 'tabs_shadow_' . $k . '_' . $st ] = $num( isset( $in[ 'tabs_shadow_' . $k . '_' . $st ] ) ? $in[ 'tabs_shadow_' . $k . '_' . $st ] : '', $lim[0], $lim[1] );
+			}
+		}
+		$tsc                      = cmm_sanitize_color( isset( $in['tabs_shadow_color'] ) ? $in['tabs_shadow_color'] : '' );
+		$out['tabs_shadow_color'] = $tsc ? $tsc : 'rgba(0,0,0,0.1)';
+		foreach ( array( 'hover', 'active' ) as $st ) {
+			$out[ 'tabs_shadow_mode_' . $st ]  = isset( $in[ 'tabs_shadow_mode_' . $st ] ) && in_array( $in[ 'tabs_shadow_mode_' . $st ], array( 'own', 'none' ), true ) ? $in[ 'tabs_shadow_mode_' . $st ] : '';
+			$out[ 'tabs_shadow_color_' . $st ] = cmm_sanitize_color( isset( $in[ 'tabs_shadow_color_' . $st ] ) ? $in[ 'tabs_shadow_color_' . $st ] : '' );
+		}
+		$out['search_show']  = empty( $in['search_show'] ) ? 0 : 1;
+		$out['search_in']    = array_values( array_unique( array_merge( array( 'name' ), array_intersect( array_map( 'strval', (array) ( isset( $in['search_in'] ) ? $in['search_in'] : array() ) ), array_keys( cmm_search_fields() ) ) ) ) );
+		$out['search_scope'] = isset( $in['search_scope'] ) && 'menu' === $in['search_scope'] ? 'menu' : 'all';
+		$out['search_place'] = isset( $in['search_place'] ) && in_array( $in['search_place'], array( 'top', 'below', 'filters', 'dishes' ), true ) ? $in['search_place'] : 'below';
+		$out['search_width'] = isset( $in['search_width'] ) && 'narrow' === $in['search_width'] ? 'narrow' : 'full';
+		$out['search_align'] = isset( $in['search_align'] ) && 'center' === $in['search_align'] ? 'center' : 'left';
+		$out['search_clear'] = empty( $in['search_clear'] ) ? 0 : 1;
+		$out['search_count'] = empty( $in['search_count'] ) ? 0 : 1;
+		// Dish cards: the view, grid and list, the card's box, colours, shadow (empty: as now).
+		$out['default_layout'] = isset( $in['default_layout'] ) && in_array( $in['default_layout'], array( 'list', 'grid', 'compact' ), true ) ? $in['default_layout'] : 'list';
+		if ( 'compact' === $out['default_layout'] && isset( $in['list_style'] ) ) {
+			$out['default_layout'] = 'list'; // From before: now a list with lines.
+		}
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$v                         = isset( $in['grid_cols'][ $dev ] ) ? (string) $in['grid_cols'][ $dev ] : '';
+			$out['grid_cols'][ $dev ] = in_array( $v, array( '1', '2', '3', '4', '5', '6' ), true ) ? $v : '';
+			$out['grid_gap'][ $dev ]  = $num( isset( $in['grid_gap'][ $dev ] ) ? $in['grid_gap'][ $dev ] : '', 0, 60 );
+			$out['list_img'][ $dev ]  = $num( isset( $in['list_img'][ $dev ] ) ? $in['list_img'][ $dev ] : '', 40, 300 );
+			$out['list_gap'][ $dev ]  = $num( isset( $in['list_gap'][ $dev ] ) ? $in['list_gap'][ $dev ] : '', 0, 60 );
+		}
+		$out['grid_ratio']   = isset( $in['grid_ratio'] ) && isset( cmm_dish_ratios()[ $in['grid_ratio'] ] ) ? (string) $in['grid_ratio'] : '';
+		foreach ( array( 'grid', 'dm' ) as $p ) {
+			foreach ( array( 'w' => 4, 'h' => 3 ) as $k => $def ) {
+				$out[ $p . '_ratio_' . $k ] = max( 1, min( 50, absint( isset( $in[ $p . '_ratio_' . $k ] ) ? $in[ $p . '_ratio_' . $k ] : $def ) ) );
+			}
+		}
+		$out['grid_price']   = isset( $in['grid_price'] ) && 'image' === $in['grid_price'] ? 'image' : 'name';
+		$out['grid_style']   = isset( $in['grid_style'] ) && isset( cmm_grid_styles()[ $in['grid_style'] ] ) ? $in['grid_style'] : 'classic';
+		$out['grid_plus']    = empty( $in['grid_plus'] ) ? 0 : 1;
+		$out['grid_lift']    = empty( $in['grid_lift'] ) ? 0 : 1;
+		$out['list_style']   = isset( $in['list_style'] ) && isset( cmm_list_styles()[ $in['list_style'] ] ) ? $in['list_style'] : 'cards';
+		$out['list_plus']    = empty( $in['list_plus'] ) ? 0 : 1;
+		$out['list_lift']    = empty( $in['list_lift'] ) ? 0 : 1;
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$v                         = isset( $in['list_cols'][ $dev ] ) ? (string) $in['list_cols'][ $dev ] : '';
+			$out['list_cols'][ $dev ] = in_array( $v, array( '1', '2', '3' ), true ) ? $v : '';
+		}
+		$out['list_img_pos'] = isset( $in['list_img_pos'] ) && 'right' === $in['list_img_pos'] ? 'right' : 'left';
+		$out['list_price']   = isset( $in['list_price'] ) && 'name' === $in['list_price'] ? 'name' : 'right';
+		foreach ( array( 'dish_margin' => array( 60, true ), 'dish_border' => array( 6, false ), 'dish_padding' => array( 40, true ), 'dish_radius' => array( 100, true ) ) as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		$out['dish_border_style'] = isset( $in['dish_border_style'] ) && in_array( $in['dish_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['dish_border_style'] : '';
+		foreach ( array( 'bg', 'bcolor', 'bg_hover', 'bcolor_hover' ) as $k ) {
+			$out[ 'dish_' . $k ] = cmm_sanitize_color( isset( $in[ 'dish_' . $k ] ) ? $in[ 'dish_' . $k ] : '' );
+		}
+		$out['dish_shadow'] = empty( $in['dish_shadow'] ) ? 0 : 1;
+		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 4 ), 'blur' => array( 0, 100, 14 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$v                          = isset( $in[ 'dish_shadow_' . $k ] ) ? $in[ 'dish_shadow_' . $k ] : '';
+			$out[ 'dish_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+			$out[ 'dish_shadow_' . $k . '_hover' ] = $num( isset( $in[ 'dish_shadow_' . $k . '_hover' ] ) ? $in[ 'dish_shadow_' . $k . '_hover' ] : '', $lim[0], $lim[1] );
+			$out[ 'dish_shadow_' . $k . '_active' ] = '';
+		}
+		$dsc                       = cmm_sanitize_color( isset( $in['dish_shadow_color'] ) ? $in['dish_shadow_color'] : '' );
+		$out['dish_shadow_color']  = $dsc ? $dsc : 'rgba(0,0,0,0.08)';
+		$out['dish_shadow_mode_hover']  = isset( $in['dish_shadow_mode_hover'] ) && in_array( $in['dish_shadow_mode_hover'], array( 'own', 'none' ), true ) ? $in['dish_shadow_mode_hover'] : '';
+		$out['dish_shadow_color_hover'] = cmm_sanitize_color( isset( $in['dish_shadow_color_hover'] ) ? $in['dish_shadow_color_hover'] : '' );
+		$out['dish_shadow_mode_active']  = '';
+		$out['dish_shadow_color_active'] = '';
+		// Complex menus.
+		$out['fx_layout'] = isset( $in['fx_layout'] ) && isset( cmm_fx_layouts()[ $in['fx_layout'] ] ) ? $in['fx_layout'] : 'list';
+		$out['fx_place']  = isset( $in['fx_place'] ) && in_array( $in['fx_place'], array( 'top', 'bottom', 'sticky' ), true ) ? $in['fx_place'] : 'top';
+		foreach ( array( 'fx_show_images', 'fx_show_desc', 'fx_show_ingr', 'fx_show_allergens', 'fx_show_badges', 'fx_show_min', 'fx_show_child', 'fx_persons', 'fx_shadow' ) as $k ) {
+			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
+		}
+		foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
+			$out[ 'fx_' . $k ] = cmm_sanitize_color( isset( $in[ 'fx_' . $k ] ) ? $in[ 'fx_' . $k ] : '' );
+		}
+		$out['fx_border_style'] = isset( $in['fx_border_style'] ) && in_array( $in['fx_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['fx_border_style'] : '';
+		foreach ( array( 'fx_margin' => array( 60, true ), 'fx_border' => array( 6, false ), 'fx_padding' => array( 40, true ), 'fx_radius' => array( 100, true ) ) as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 8 ), 'blur' => array( 0, 100, 24 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$v                        = isset( $in[ 'fx_shadow_' . $k ] ) ? $in[ 'fx_shadow_' . $k ] : '';
+			$out[ 'fx_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+		}
+		$fxc                     = cmm_sanitize_color( isset( $in['fx_shadow_color'] ) ? $in['fx_shadow_color'] : '' );
+		$out['fx_shadow_color'] = $fxc ? $fxc : 'rgba(0,0,0,0.1)';
+		// The dish window.
+		$out['dm_layout'] = isset( $in['dm_layout'] ) && isset( cmm_dm_layouts()[ $in['dm_layout'] ] ) ? $in['dm_layout'] : 'classic';
+		$out['dm_phone']  = isset( $in['dm_phone'] ) && 'full' === $in['dm_phone'] ? 'full' : 'sheet';
+		$out['dm_close']  = isset( $in['dm_close'] ) && 'outside' === $in['dm_close'] ? 'outside' : 'inside';
+		$out['dm_width']  = $num( isset( $in['dm_width'] ) ? $in['dm_width'] : '', 280, 1600 );
+		$out['dm_ratio']  = isset( $in['dm_ratio'] ) && isset( cmm_dish_ratios()[ $in['dm_ratio'] ] ) ? (string) $in['dm_ratio'] : '';
+		$out['dm_blur']   = $num( isset( $in['dm_blur'] ) ? $in['dm_blur'] : '', 0, 20 );
+		foreach ( array( 'dm_show_images', 'dm_show_prices', 'dm_show_badges', 'dm_show_desc', 'dm_show_ingr', 'dm_show_allergens', 'dm_show_add', 'dm_qty', 'dm_arrows', 'dm_shadow' ) as $k ) {
+			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
+		}
+		foreach ( array( 'bg', 'color', 'bcolor', 'overlay' ) as $k ) {
+			$out[ 'dm_' . $k ] = cmm_sanitize_color( isset( $in[ 'dm_' . $k ] ) ? $in[ 'dm_' . $k ] : '' );
+		}
+		$out['dm_border_style'] = isset( $in['dm_border_style'] ) && in_array( $in['dm_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['dm_border_style'] : '';
+		foreach ( array( 'dm_margin' => array( 60, true ), 'dm_border' => array( 6, false ), 'dm_padding' => array( 40, true ), 'dm_radius' => array( 100, true ) ) as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 12 ), 'blur' => array( 0, 100, 40 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$v                        = isset( $in[ 'dm_shadow_' . $k ] ) ? $in[ 'dm_shadow_' . $k ] : '';
+			$out[ 'dm_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+		}
+		$dmc                     = cmm_sanitize_color( isset( $in['dm_shadow_color'] ) ? $in['dm_shadow_color'] : '' );
+		$out['dm_shadow_color'] = $dmc ? $dmc : 'rgba(0,0,0,0.3)';
+		$out['search_border_style'] = isset( $in['search_border_style'] ) && in_array( $in['search_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['search_border_style'] : '';
+		foreach ( array( '', '_focus' ) as $sfx ) {
+			foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
+				$out[ 'search_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ 'search_' . $k . $sfx ] ) ? $in[ 'search_' . $k . $sfx ] : '' );
+			}
+		}
+		$out['search_button']    = empty( $in['search_button'] ) ? 0 : 1;
+		$out['search_btn_view']  = isset( $in['search_btn_view'] ) && in_array( $in['search_btn_view'], array( 'icon', 'text', 'both' ), true ) ? $in['search_btn_view'] : 'icon';
+		$out['search_btn_place'] = isset( $in['search_btn_place'] ) && 'outside' === $in['search_btn_place'] ? 'outside' : 'inside';
+		foreach ( array( 'bg', 'color', 'bg_hover', 'color_hover' ) as $k ) {
+			$out[ 'search_btn_' . $k ] = cmm_sanitize_color( isset( $in[ 'search_btn_' . $k ] ) ? $in[ 'search_btn_' . $k ] : '' );
 		}
 		$out['cart_click']     = isset( $in['cart_click'] ) && in_array( $in['cart_click'], array( 'modal', 'page' ), true ) ? $in['cart_click'] : 'panel';
 		$out['cart_page_id']   = absint( isset( $in['cart_page_id'] ) ? $in['cart_page_id'] : 0 );

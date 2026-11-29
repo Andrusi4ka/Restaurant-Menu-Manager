@@ -17,6 +17,13 @@ class CMM_Frontend {
 	protected static $instance = 0;
 
 	/**
+	 * “Add” as a round “+” on the photo (a grid with that setting), for render_dishes().
+	 *
+	 * @var bool
+	 */
+	protected static $plus = false;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -50,11 +57,11 @@ class CMM_Frontend {
 	public static function style_vars() {
 		$s    = cmm_settings();
 		$vars = array(
-			'--cmm-accent' => sanitize_hex_color( $s['accent_color'] ),
-			'--cmm-text'   => sanitize_hex_color( $s['text_color'] ),
-			'--cmm-muted'  => sanitize_hex_color( $s['muted_color'] ),
-			'--cmm-bg'     => sanitize_hex_color( $s['bg_color'] ),
-			'--cmm-card'   => sanitize_hex_color( $s['card_color'] ),
+			'--cmm-accent' => cmm_sanitize_color( $s['accent_color'] ),
+			'--cmm-text'   => cmm_sanitize_color( $s['text_color'] ),
+			'--cmm-muted'  => cmm_sanitize_color( $s['muted_color'] ),
+			'--cmm-bg'     => cmm_sanitize_color( $s['bg_color'] ),
+			'--cmm-card'   => cmm_sanitize_color( $s['card_color'] ),
 			'--cmm-size'   => max( 12, min( 24, (int) $s['font_size'] ) ) . 'px',
 			'--cmm-radius' => max( 0, min( 30, (int) $s['radius'] ) ) . 'px',
 		);
@@ -86,7 +93,7 @@ class CMM_Frontend {
 				'id'      => '',
 				'layout'  => '',
 				'images'  => '',
-				'search'  => 'yes',
+				'search'  => '', // '' = Settings → Appearance → Search.
 				'filters' => 'yes',
 				'nav'     => 'yes',
 				'title'   => 'yes',
@@ -98,6 +105,9 @@ class CMM_Frontend {
 			$atts,
 			'catalog_commerce'
 		);
+		if ( ! in_array( $atts['search'], array( 'yes', 'no' ), true ) ) {
+			$atts['search'] = empty( cmm_settings()['search_show'] ) ? 'no' : 'yes';
+		}
 
 		// No id: every menu that is shown on the website (owner: “Show on the website”).
 		if ( ! absint( $atts['id'] ) ) {
@@ -208,7 +218,8 @@ class CMM_Frontend {
 			/* translators: %d: number of dishes */
 			$sub = $count ? '<span class="cmm-menutile__count">' . esc_html( sprintf( _n( '%d dish', '%d dishes', $n, 'wp-catalog-commerce' ), $n ) ) . '</span>' : '';
 			return '<button type="button" class="cmm-chip cmm-menutile' . ( $active ? ' is-active' : '' ) . '" data-menu-filter="' . esc_attr( $filter ) . '" aria-pressed="' . ( $active ? 'true' : 'false' ) . '">' .
-				$pic . '<span class="cmm-menutile__cap"><span class="cmm-menutile__name">' . esc_html( $name ) . '</span>' . $sub . '</span></button>';
+				// __in: the picture and the name inside the inner space (Settings: inner space between the frame and the picture).
+				'<span class="cmm-menutile__in">' . $pic . '<span class="cmm-menutile__cap"><span class="cmm-menutile__name">' . esc_html( $name ) . '</span>' . $sub . '</span></span></button>';
 		};
 		$tiles = '';
 		$total = 0;
@@ -241,16 +252,203 @@ class CMM_Frontend {
 		if ( '' !== $ratio ) {
 			$vars .= '--cmm-tile-ratio:' . str_replace( '/', ' / ', $ratio ) . ';';
 		}
-		if ( '' !== (string) $s['menus_radius'] ) {
-			$vars .= '--cmm-tile-radius:' . max( 0, min( 40, (int) $s['menus_radius'] ) ) . 'px;';
+		// Outer space, frame, inner space and corners on each screen (an empty tablet / phone value: the larger screen's).
+		$r_unit  = cmm_box_units( $s['menus_radius_unit'] );
+		$m_unit  = cmm_box_units( $s['menus_margin_unit'] );
+		$p_unit  = cmm_box_units( $s['menus_padding_unit'] );
+		$radius  = cmm_box_resolved( cmm_menus_radius( $s ), 0 );
+		$border  = cmm_box_resolved( cmm_box_value( $s['menus_border'], 6 ), 2 );
+		$margin  = cmm_box_resolved( cmm_box_clamp( cmm_box_value( $s['menus_margin'], 60 ), $m_unit, 50 ), 0 );
+		$padding = cmm_box_resolved( cmm_box_clamp( cmm_box_value( $s['menus_padding'], 40 ), $p_unit, 50 ), 0 );
+		// Four numbers with their own units: “10px 5% 10px 5%”.
+		$css = static function ( $nums, $units ) {
+			$out = array();
+			foreach ( $nums as $i => $n ) {
+				$out[] = $n . $units[ $i ];
+			}
+			return implode( ' ', $out );
+		};
+		// The picture's corners inside the inner space: the frame's, less the space at that corner (px with px).
+		$inner_of = static function ( $rad, $dev ) use ( $r_unit, $p_unit, $padding ) {
+			$inner = array();
+			$sides = array( array( 0, 3 ), array( 0, 1 ), array( 2, 1 ), array( 2, 3 ) ); // Corner => its two sides.
+			foreach ( $rad as $i => $r ) {
+				$a       = $sides[ $i ][0];
+				$b       = $sides[ $i ][1];
+				$pad     = 'px' === $p_unit[ $a ] && 'px' === $p_unit[ $b ] ? max( $padding[ $dev ][ $a ], $padding[ $dev ][ $b ] ) : 0;
+				$inner[] = '%' === $r_unit[ $i ] ? $r . '%' : max( 0, $r - $pad ) . 'px';
+			}
+			return implode( ' ', $inner );
+		};
+		// hover / active: the frame over the picture (empty: none), the corners (empty: as normal).
+		$frames = array();
+		$radii  = array();
+		foreach ( array( 'hover', 'active' ) as $st ) {
+			$frames[ $st ] = cmm_box_resolved( cmm_box_value( $s[ 'menus_border_' . $st ], 6 ), 0 );
+			$own           = cmm_box_clamp( cmm_box_value( $s[ 'menus_radius_' . $st ], 100 ), $r_unit, 50 );
+			$set           = false;
+			foreach ( $own as $parts ) {
+				foreach ( $parts as $v ) {
+					$set = $set || '' !== $v;
+				}
+			}
+			if ( $set ) {
+				// An empty corner: the larger screen's own one of this state, else normal's on that screen.
+				$from = array_fill( 0, 4, false ); // The larger screen's value came from this state.
+				$prev = array_fill( 0, 4, 0 );
+				foreach ( array( 'd', 't', 'm' ) as $dev ) {
+					foreach ( $own[ $dev ] as $i => $v ) {
+						if ( '' !== $v ) {
+							$val        = (int) $v;
+							$from[ $i ] = true;
+						} elseif ( $from[ $i ] ) {
+							$val = $prev[ $i ];
+						} else {
+							$val = $radius[ $dev ][ $i ];
+						}
+						$radii[ $st ][ $dev ][ $i ] = $val;
+						$prev[ $i ]                 = $val;
+					}
+				}
+			}
 		}
-		$vars .= '--cmm-tile-bw:' . max( 0, min( 6, (int) $s['menus_border'] ) ) . 'px;';
-		$bc    = sanitize_hex_color( (string) $s['menus_border_color'] );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$vars .= '--cmm-tile-r-' . $dev . ':' . $css( $radius[ $dev ], $r_unit ) . ';' .
+				'--cmm-tile-ri-' . $dev . ':' . $inner_of( $radius[ $dev ], $dev ) . ';' .
+				'--cmm-tile-bw-' . $dev . ':' . implode( 'px ', $border[ $dev ] ) . 'px;' .
+				'--cmm-tile-m-' . $dev . ':' . $css( $margin[ $dev ], $m_unit ) . ';' .
+				'--cmm-tile-p-' . $dev . ':' . $css( $padding[ $dev ], $p_unit ) . ';' .
+				'--cmm-tile-hfw-' . $dev . ':' . implode( 'px ', $frames['hover'][ $dev ] ) . 'px;' .
+				'--cmm-tile-afw-' . $dev . ':' . implode( 'px ', $frames['active'][ $dev ] ) . 'px;';
+			foreach ( array( 'hover' => 'h', 'active' => 'a' ) as $st => $p ) {
+				if ( isset( $radii[ $st ] ) ) {
+					$vars .= '--cmm-tile-' . $p . 'r-' . $dev . ':' . $css( $radii[ $st ][ $dev ], $r_unit ) . ';--cmm-tile-' . $p . 'ri-' . $dev . ':' . $inner_of( $radii[ $st ][ $dev ], $dev ) . ';';
+				}
+			}
+		}
+		// Shadow: on, always there (also under the mouse); off, none.
+		// hover / active: the shadow as normal, its own (empty numbers: normal's), or none.
+		$shadow = cmm_shadow_css( $s, 'menus' );
+		$vars  .= '--cmm-tile-sh:' . $shadow['normal'] . ';--cmm-tile-shh:' . $shadow['hover'] . ';--cmm-tile-sha:' . $shadow['active'] . ';';
+		$styles = array( 'solid', 'dashed', 'dotted', 'double' );
+		$vars  .= '--cmm-tile-bs:' . ( in_array( $s['menus_border_style'], $styles, true ) ? $s['menus_border_style'] : 'solid' ) . ';';
+		$state_classes = '';
+		foreach ( array( 'hover' => 'h', 'active' => 'a' ) as $st => $p ) {
+			if ( in_array( $s[ 'menus_border_style_' . $st ], $styles, true ) ) {
+				$vars .= '--cmm-tile-' . $p . 'bs:' . $s[ 'menus_border_style_' . $st ] . ';';
+			}
+			$col = cmm_sanitize_color( $s[ 'menus_border_color_' . $st ] );
+			if ( $col ) {
+				$vars .= '--cmm-tile-' . $p . 'bc:' . $col . ';';
+			}
+		}
+		// Name & picture: the name's colour (a class, so the layout's own colour stays when empty), darkening, scale.
+		foreach ( array( '' => '', '_hover' => 'h', '_active' => 'a' ) as $sfx => $p ) {
+			$col = cmm_sanitize_color( $s[ 'menus_name_color' . $sfx ] );
+			if ( $col ) {
+				$vars          .= '--cmm-tile-nc' . $p . ':' . $col . ';';
+				$state_classes .= ' has-nc' . $p;
+			}
+			if ( '' !== (string) $s[ 'menus_overlay' . $sfx ] ) {
+				$vars .= '--cmm-tile-ov' . $p . ':' . round( max( 0, min( 90, (int) $s[ 'menus_overlay' . $sfx ] ) ) / 100, 2 ) . ';';
+			}
+			if ( '' !== (string) $s[ 'menus_scale' . $sfx ] ) {
+				$vars .= '--cmm-tile-sc' . $p . ':' . max( 0.5, min( 2, round( (float) $s[ 'menus_scale' . $sfx ], 2 ) ) ) . ';';
+			}
+		}
+		$bc    = cmm_sanitize_color( $s['menus_border_color'] );
 		if ( $bc ) {
 			$vars .= '--cmm-tile-bc:' . $bc . ';';
 		}
-		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--' . esc_attr( $layout ) . ( '' !== $ratio ? ' has-ratio' : '' ) . '" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '">' .
+		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--' . esc_attr( $layout ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '">' .
 			$tile( '', __( 'All', 'wp-catalog-commerce' ), $all, $total, true ) . $tiles . '</nav>';
+	}
+
+	/**
+	 * Classes of the menu tabs (Settings → Appearance): the look.
+	 *
+	 * @return string
+	 */
+	protected static function tabs_classes() {
+		return 'cmm-tabs cmm-tabs--' . cmm_tab_style( cmm_settings() )['key'];
+	}
+
+	/**
+	 * The menu tabs' CSS variables: on each screen the gap, margin, border,
+	 * padding and corners; the colours and shadows of each state; the text.
+	 * Empty settings: the look's (cmm_tab_styles()).
+	 *
+	 * @return string
+	 */
+	protected static function tabs_vars() {
+		$s     = cmm_settings();
+		$look  = cmm_tab_style( $s );
+		$vars  = '';
+		$gap   = (array) $s['tabs_gap'];
+		$prev  = (int) $look['gap'];
+		$units = array(
+			'margin'  => cmm_box_units( $s['tabs_margin_unit'] ),
+			'border'  => array_fill( 0, 4, 'px' ),
+			'padding' => cmm_box_units( $s['tabs_padding_unit'] ),
+			'radius'  => cmm_box_units( $s['tabs_radius_unit'] ),
+		);
+		$boxes = array();
+		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+			$boxes[ $v ] = array( cmm_tab_box( $s, $g ), $units[ $g ] );
+		}
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$g     = isset( $gap[ $dev ] ) && '' !== (string) $gap[ $dev ] && is_numeric( $gap[ $dev ] ) ? max( 0, min( 60, (int) $gap[ $dev ] ) ) : $prev;
+			$prev  = $g;
+			$vars .= '--cmm-tab-gap-' . $dev . ':' . $g . 'px;';
+			foreach ( $boxes as $v => $b ) {
+				$parts = array();
+				foreach ( $b[0][ $dev ] as $i => $n ) {
+					$parts[] = $n . $b[1][ $i ];
+				}
+				$vars .= '--cmm-tab-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
+			}
+		}
+		foreach ( cmm_tab_colors( $s ) as $st => $c ) {
+			$p     = array( 'normal' => '', 'hover' => 'h', 'active' => 'a' )[ $st ];
+			$vars .= '--cmm-tab-' . $p . 'bg:' . $c['bg'] . ';--cmm-tab-' . $p . 'c:' . $c['color'] . ';--cmm-tab-' . $p . 'bc:' . $c['bcolor'] . ';';
+		}
+		$shadow = cmm_shadow_css( $s, 'tabs' );
+		$vars  .= '--cmm-tab-sh:' . $shadow['normal'] . ';--cmm-tab-shh:' . $shadow['hover'] . ';--cmm-tab-sha:' . $shadow['active'] . ';';
+		if ( in_array( $s['tabs_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+			$vars .= '--cmm-tab-bs:' . $s['tabs_border_style'] . ';';
+		}
+		// On each screen (empty: the larger screen's): where they stand, scroll or wrap, the text.
+		$align = cmm_dev_chain( $s['tabs_align'], 'start' );
+		$wrap  = cmm_dev_chain( $s['tabs_wrap'], 'scroll' );
+		$fs    = cmm_dev_chain( $s['tabs_font_size'] );
+		$fw    = cmm_dev_chain( $s['tabs_font_weight'] );
+		$tt    = cmm_dev_chain( $s['tabs_transform'] );
+		$ls    = cmm_dev_chain( $s['tabs_letter'] );
+		// justify-content, the tabs' flex, the segmented box's width and margins.
+		$places = array(
+			'start'   => array( 'flex-start', 'none', 'fit-content', '0', '0' ),
+			'center'  => array( 'safe center', 'none', 'fit-content', 'auto', 'auto' ),
+			'end'     => array( 'safe flex-end', 'none', 'fit-content', 'auto', '0' ),
+			'stretch' => array( 'flex-start', '1 0 auto', 'auto', '0', '0' ),
+		);
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$pl    = isset( $places[ $align[ $dev ] ] ) ? $places[ $align[ $dev ] ] : $places['start'];
+			$vars .= '--cmm-tab-jc-' . $dev . ':' . $pl[0] . ';--cmm-tab-fx-' . $dev . ':' . $pl[1] . ';--cmm-tab-sw-' . $dev . ':' . $pl[2] . ';--cmm-tab-ml-' . $dev . ':' . $pl[3] . ';--cmm-tab-mr-' . $dev . ':' . $pl[4] . ';';
+			$vars .= 'wrap' === $wrap[ $dev ] ? '--cmm-tab-wr-' . $dev . ':wrap;--cmm-tab-ox-' . $dev . ':visible;' : '--cmm-tab-wr-' . $dev . ':nowrap;--cmm-tab-ox-' . $dev . ':auto;';
+			if ( is_numeric( $fs[ $dev ] ) ) {
+				$vars .= '--cmm-tab-fs-' . $dev . ':' . max( 10, min( 40, (int) $fs[ $dev ] ) ) . 'px;';
+			}
+			if ( in_array( $fw[ $dev ], array( '300', '400', '500', '600', '700', '800' ), true ) ) {
+				$vars .= '--cmm-tab-fw-' . $dev . ':' . $fw[ $dev ] . ';';
+			}
+			if ( in_array( $tt[ $dev ], array( 'uppercase', 'capitalize', 'none' ), true ) ) {
+				$vars .= '--cmm-tab-tt-' . $dev . ':' . $tt[ $dev ] . ';';
+			}
+			if ( is_numeric( $ls[ $dev ] ) ) {
+				$vars .= '--cmm-tab-ls-' . $dev . ':' . max( -2, min( 10, round( (float) $ls[ $dev ], 2 ) ) ) . 'px;';
+			}
+		}
+		return $vars;
 	}
 
 	/**
@@ -286,35 +484,35 @@ class CMM_Frontend {
 
 		$out  = '<div class="cmm cmm-multi cmm-design-' . esc_attr( cmm_design() ) . '" id="' . esc_attr( $uid ) . '" style="' . esc_attr( self::style_vars() ) . '">';
 		$as_images = 'images' === ( in_array( $atts['menus'], array( 'tabs', 'images' ), true ) ? $atts['menus'] : cmm_settings()['menus_nav'] );
+		$search    = 'yes' === $atts['search'] ? self::search_html( $uid ) : '';
+		$place     = $search ? self::search_place() : '';
+		// Above the pictures of the menus: outside the (sticky) tools, which come after the pictures.
+		if ( 'top' === $place && count( $top ) > 1 && $as_images ) {
+			$out  .= '<div class="cmm-searchtop">' . $search . '</div>';
+			$place = '';
+		}
 		if ( count( $top ) > 1 && $as_images ) {
 			$out .= self::menu_tiles( $top );
 		}
 		$out .= '<div class="cmm-tools">';
-		if ( 'yes' === $atts['search'] ) {
-			$out .= '<div class="cmm-search"><label class="cmm-sr" for="' . esc_attr( $uid ) . '-q">' . esc_html__( 'Search the menu', 'wp-catalog-commerce' ) . '</label>' .
-				'<input type="search" id="' . esc_attr( $uid ) . '-q" class="cmm-search__input" placeholder="' . esc_attr__( 'Search for dishes, ingredients or categories…', 'wp-catalog-commerce' ) . '" autocomplete="off"></div>';
+		if ( 'top' === $place ) {
+			$out .= $search;
 		}
-		$as_images = 'images' === ( in_array( $atts['menus'], array( 'tabs', 'images' ), true ) ? $atts['menus'] : cmm_settings()['menus_nav'] );
 		if ( count( $top ) > 1 && ! $as_images ) {
-			$out .= '<nav class="cmm-nav cmm-nav--menus" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'wp-catalog-commerce' ) . '</button>';
+			$out .= '<nav class="cmm-nav cmm-nav--menus ' . esc_attr( self::tabs_classes() ) . '" style="' . esc_attr( self::tabs_vars() ) . '" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'wp-catalog-commerce' ) . '</button>';
 			foreach ( $top as $m ) {
 				// A button, not a “#” link: some themes (e.g. TheFox) scroll the page to every “#” link clicked.
 				$out .= '<button type="button" class="cmm-chip" data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false">' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</button>';
 			}
 			$out .= '</nav>';
 		}
-		if ( 'yes' === $atts['filters'] ) {
-			$out .= '<div class="cmm-filters">';
-			foreach ( cmm_diets() as $key => $label ) {
-				$out .= '<button type="button" class="cmm-chip cmm-chip--diet" data-diet="' . esc_attr( $key ) . '" aria-pressed="false">' . esc_html( $label ) . '</button>';
-			}
-			$out .= '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'wp-catalog-commerce' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'wp-catalog-commerce' ) . '</p><div class="cmm-allergen-filter__list">';
-			foreach ( cmm_allergens() as $key => $label ) {
-				$out .= '<label><input type="checkbox" value="' . esc_attr( $key ) . '"> ' . esc_html( $label ) . '</label>';
-			}
-			$out .= '</div></details></div>';
+		if ( 'below' === $place ) {
+			$out .= $search;
 		}
-		$out .= '</div>';
+		$filters = 'yes' === $atts['filters'] ? self::filters_html( cmm_diets(), cmm_allergens() ) : '';
+		$out    .= 'filters' === $place ? '<div class="cmm-searchrow">' . $search . $filters . '</div>' : $filters;
+		$out    .= 'dishes' === $place ? $search : ''; // Over the dishes: under the filters.
+		$out    .= '</div>';
 
 		foreach ( $top as $m ) {
 			$mid      = (int) $m['id'];
@@ -336,6 +534,426 @@ class CMM_Frontend {
 		}
 		$out .= '<p class="cmm-noresults" hidden>' . esc_html__( 'No dishes match the search or filter.', 'wp-catalog-commerce' ) . '</p>';
 		return $out . '</div>';
+	}
+
+	/**
+	 * The search field (Settings → Appearance → Search): width, “×”, the
+	 * number found, and where it looks (data-scope, read by front.js).
+	 *
+	 * @param string $uid Id of the menu block.
+	 * @return string
+	 */
+	protected static function search_html( $uid ) {
+		$s     = cmm_settings();
+		$clear = ! empty( $s['search_clear'] );
+		// The search button: icon / text / both, in the field or next to it, its colours.
+		$btn   = '';
+		$vars  = '';
+		$place = '';
+		if ( ! empty( $s['search_button'] ) ) {
+			$view  = in_array( $s['search_btn_view'], array( 'icon', 'text', 'both' ), true ) ? $s['search_btn_view'] : 'icon';
+			$place = 'outside' === $s['search_btn_place'] ? 'outside' : 'inside';
+			$label = __( 'Search', 'wp-catalog-commerce' );
+			$icon  = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+			$btn   = '<button type="button" class="cmm-search__btn cmm-search__btn--' . $view . '"' . ( 'icon' === $view ? ' aria-label="' . esc_attr( $label ) . '"' : '' ) . '>' .
+				( 'text' !== $view ? $icon : '' ) . ( 'icon' !== $view ? '<span>' . esc_html( $label ) . '</span>' : '' ) . '</button>';
+			foreach ( array( 'bg' => 'bg', 'color' => 'c', 'bg_hover' => 'hbg', 'color_hover' => 'hc' ) as $k => $v ) {
+				$col = cmm_sanitize_color( $s[ 'search_btn_' . $k ] );
+				if ( $col ) {
+					$vars .= '--cmm-sb-' . $v . ':' . $col . ';';
+				}
+			}
+			if ( cmm_sanitize_color( $s['search_btn_bg_hover'] ) ) {
+				$vars .= '--cmm-sb-hf:none;'; // Its own hover colour: not darkened.
+			}
+		}
+		$vars .= self::search_field_vars( $s );
+		$cls   = 'cmm-search cmm-search--' . ( 'narrow' === $s['search_width'] ? 'narrow' : 'full' ) .
+			( 'narrow' === $s['search_width'] && 'center' === $s['search_align'] ? ' cmm-search--center' : '' ) .
+			( $clear ? ' has-clear' : '' ) . ( $btn ? ' has-btn cmm-search--btn-' . $place : '' );
+		$out   = '<div class="' . esc_attr( $cls ) . '" data-scope="' . ( 'menu' === $s['search_scope'] ? 'menu' : 'all' ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' ) . '>' .
+			'<label class="cmm-sr" for="' . esc_attr( $uid ) . '-q">' . esc_html__( 'Search the menu', 'wp-catalog-commerce' ) . '</label>' .
+			( 'outside' === $place ? '<span class="cmm-search__line">' : '' ) .
+			'<span class="cmm-search__box"><input type="search" id="' . esc_attr( $uid ) . '-q" class="cmm-search__input" placeholder="' . esc_attr__( 'Search for dishes, ingredients or categories…', 'wp-catalog-commerce' ) . '" autocomplete="off" enterkeyhint="search">';
+		if ( $clear ) {
+			$out .= '<button type="button" class="cmm-search__clear" aria-label="' . esc_attr__( 'Clear the search', 'wp-catalog-commerce' ) . '" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>';
+		}
+		$out .= ( 'inside' === $place ? $btn : '' ) . '</span>' . ( 'outside' === $place ? $btn . '</span>' : '' );
+		if ( ! empty( $s['search_count'] ) ) {
+			$out .= '<p class="cmm-search__count" role="status" aria-live="polite" hidden>' . esc_html__( 'Dishes found:', 'wp-catalog-commerce' ) . ' <b></b></p>';
+		}
+		return $out . '</div>';
+	}
+
+	/**
+	 * The dish cards' view (Settings → Appearance → Dish cards): classes and
+	 * CSS variables of the grid or the list, the card's box, colours, shadow.
+	 * Only what is set: nothing set, the cards are as they were.
+	 *
+	 * @param array  $s      Settings.
+	 * @param string $layout grid | list | compact.
+	 * @return array [ classes[], CSS variables ].
+	 */
+	protected static function dish_view( $s, $layout ) {
+		$cls  = array();
+		$vars = '';
+		$devs = array( 'd', 't', 'm' );
+		// On each screen: the values (with their standard), a class when one is set.
+		$per_dev = static function ( $key, $v, $look, $css ) use ( &$cls, &$vars, $devs ) {
+			$chain = cmm_dev_chain_look( $v, $look );
+			$set   = false;
+			foreach ( $devs as $dev ) {
+				$set = $set || $chain[ $dev ][1];
+			}
+			if ( ! $set ) {
+				return;
+			}
+			$cls[] = 'has-' . $key;
+			foreach ( $devs as $dev ) {
+				$vars .= '--cmm-' . $key . '-' . $dev . ':' . $css( $chain[ $dev ][0] ) . ';';
+			}
+		};
+		$px  = static function ( $n ) {
+			return max( 0, (int) $n ) . 'px';
+		};
+		$box_look = cmm_dish_looks( $s );
+		if ( 'grid' === $layout ) {
+			$box_look = $box_look[ cmm_dish_look_key( $s, 'grid' ) ];
+			$cls[]    = 'cmm--gs-' . ( isset( cmm_grid_styles()[ $s['grid_style'] ] ) ? $s['grid_style'] : 'classic' );
+			if ( ! empty( $s['grid_lift'] ) ) {
+				$cls[] = 'cmm--lift';
+			}
+			$per_dev(
+				'g-cols',
+				$s['grid_cols'],
+				array( 'd' => '', 't' => '', 'm' => '1' ),
+				static function ( $n ) {
+					return '' === $n ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(' . max( 1, min( 6, (int) $n ) ) . ', minmax(0, 1fr))';
+				}
+			);
+			$per_dev( 'g-gap', $s['grid_gap'], array( 'd' => 14, 't' => 14, 'm' => 14 ), $px );
+			$ratio = cmm_dish_ratio_css( $s, 'grid' );
+			if ( '' !== $ratio ) {
+				$cls[] = 'has-g-ratio';
+				$vars .= '--cmm-g-ratio:' . $ratio . ';';
+			}
+			if ( 'image' === $s['grid_price'] ) {
+				$cls[] = 'cmm--price-img';
+			}
+		} else {
+			$style    = cmm_list_style( $s, $layout );
+			$lines    = 'lines' === $style;
+			$box_look = $box_look[ cmm_dish_look_key( $s, $layout ) ];
+			$looks    = cmm_list_looks( $style );
+			$cls[]    = 'cmm--ls-' . $style;
+			if ( ! empty( $s['list_lift'] ) ) {
+				$cls[] = 'cmm--lift';
+			}
+			$per_dev(
+				'l-cols',
+				$s['list_cols'],
+				array( 'd' => 1, 't' => 1, 'm' => 1 ),
+				static function ( $n ) {
+					return 'repeat(' . max( 1, min( 3, (int) $n ) ) . ', minmax(0, 1fr))';
+				}
+			);
+			if ( 'compact' === $layout ) {
+				$cls[] = 'cmm--list'; // From before: a list with lines, no pictures.
+			}
+			if ( $lines ) {
+				$cls[] = 'cmm--lines';
+			}
+			$per_dev( 'l-img', $s['list_img'], $looks['img'], $px );
+			$per_dev( 'l-gap', $s['list_gap'], $looks['gap'], $px );
+			if ( 'right' === $s['list_img_pos'] ) {
+				$cls[] = 'cmm--img-right';
+			}
+			if ( 'name' === $s['list_price'] ) {
+				$cls[] = 'cmm--price-name';
+			}
+		}
+		// The card's box: a group only when something of it is set.
+		$units = array(
+			'margin'  => cmm_box_units( $s['dish_margin_unit'] ),
+			'border'  => array_fill( 0, 4, 'px' ),
+			'padding' => cmm_box_units( $s['dish_padding_unit'] ),
+			'radius'  => cmm_box_units( $s['dish_radius_unit'] ),
+		);
+		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+			$own = false;
+			foreach ( cmm_box_value( $s[ 'dish_' . $g ], 100 ) as $parts ) {
+				foreach ( $parts as $n ) {
+					$own = $own || '' !== $n;
+				}
+			}
+			if ( ! $own ) {
+				continue;
+			}
+			$cls[] = 'has-dish-' . $v;
+			$box   = cmm_look_box( $s, 'dish', $g, $box_look );
+			foreach ( $devs as $dev ) {
+				$parts = array();
+				foreach ( $box[ $dev ] as $i => $n ) {
+					$parts[] = $n . $units[ $g ][ $i ];
+				}
+				$vars .= '--cmm-dish-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
+			}
+		}
+		if ( in_array( $s['dish_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+			$vars .= '--cmm-dish-bs:' . $s['dish_border_style'] . ';';
+		}
+		foreach ( array( 'bg' => 'bg', 'bcolor' => 'bc', 'bg_hover' => 'hbg', 'bcolor_hover' => 'hbc' ) as $k => $v ) {
+			$col = cmm_sanitize_color( $s[ 'dish_' . $k ] );
+			if ( $col ) {
+				$cls[] = 'has-dish-' . $v;
+				$vars .= '--cmm-dish-' . $v . ':' . $col . ';';
+			}
+		}
+		// The shadow: only when on, or with its own hover.
+		if ( ! empty( $s['dish_shadow'] ) || '' !== (string) $s['dish_shadow_mode_hover'] ) {
+			$sh    = cmm_shadow_css( $s, 'dish' );
+			$cls[] = 'has-dish-sh';
+			$vars .= '--cmm-dish-sh:' . $sh['normal'] . ';--cmm-dish-shh:' . $sh['hover'] . ';';
+		}
+		return array( $cls, $vars );
+	}
+
+	/**
+	 * The dish window (Settings → Appearance → Dish window): its classes
+	 * (data-dm-class on the menu, front.js puts them on the window) and CSS
+	 * variables (the window takes the menu's style). Empty: as now.
+	 *
+	 * @param array $s Settings.
+	 * @return array [ classes, CSS variables ].
+	 */
+	protected static function dm_view( $s ) {
+		$layout = cmm_dm_layout( $s );
+		$cls    = array( 'cmm-dmodal--' . $layout, 'cmm-dmodal--phone-' . ( 'full' === $s['dm_phone'] ? 'full' : 'sheet' ) );
+		if ( 'outside' === $s['dm_close'] && 'panel' !== $layout ) {
+			$cls[] = 'cmm-dmodal--close-out';
+		}
+		foreach ( array( 'images', 'prices', 'badges', 'desc', 'ingr', 'allergens', 'add' ) as $part ) {
+			if ( empty( $s[ 'dm_show_' . $part ] ) ) {
+				$cls[] = 'cmm-dm--no-' . $part;
+			}
+		}
+		$vars = '';
+		if ( '' !== (string) $s['dm_width'] && is_numeric( $s['dm_width'] ) ) {
+			$vars .= '--cmm-dm-w:' . max( 280, min( 1600, (int) $s['dm_width'] ) ) . 'px;';
+		}
+		$ratio = cmm_dish_ratio_css( $s, 'dm' );
+		if ( '' !== $ratio ) {
+			$cls[] = 'has-dm-ratio';
+			$vars .= '--cmm-dm-ratio:' . $ratio . ';';
+		}
+		// The box: a group only when something of it is set.
+		$look  = cmm_dm_looks( $s )[ $layout ];
+		$units = array(
+			'margin'  => cmm_box_units( $s['dm_margin_unit'] ),
+			'border'  => array_fill( 0, 4, 'px' ),
+			'padding' => cmm_box_units( $s['dm_padding_unit'] ),
+			'radius'  => cmm_box_units( $s['dm_radius_unit'] ),
+		);
+		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+			$own = false;
+			foreach ( cmm_box_value( $s[ 'dm_' . $g ], 100 ) as $parts ) {
+				foreach ( $parts as $n ) {
+					$own = $own || '' !== $n;
+				}
+			}
+			if ( ! $own ) {
+				continue;
+			}
+			$cls[] = 'has-dm-' . $v;
+			$box   = cmm_look_box( $s, 'dm', $g, $look );
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$parts = array();
+				foreach ( $box[ $dev ] as $i => $n ) {
+					$parts[] = $n . $units[ $g ][ $i ];
+				}
+				$vars .= '--cmm-dm-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
+			}
+		}
+		if ( in_array( $s['dm_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+			$vars .= '--cmm-dm-bs:' . $s['dm_border_style'] . ';';
+		}
+		foreach ( array( 'bg' => 'bg', 'color' => 'c', 'bcolor' => 'bc', 'overlay' => 'ov' ) as $k => $v ) {
+			$col = cmm_sanitize_color( $s[ 'dm_' . $k ] );
+			if ( $col ) {
+				$cls[] = 'has-dm-' . $v;
+				$vars .= '--cmm-dm-' . $v . ':' . $col . ';';
+			}
+		}
+		if ( '' !== (string) $s['dm_blur'] && is_numeric( $s['dm_blur'] ) && (int) $s['dm_blur'] > 0 ) {
+			$vars .= '--cmm-dm-blur:' . min( 20, (int) $s['dm_blur'] ) . 'px;';
+		}
+		$vars .= '--cmm-dm-sh:' . cmm_shadow_css( $s, 'dm' )['normal'] . ';';
+		return array( implode( ' ', $cls ), $vars );
+	}
+
+	/**
+	 * A complex menu's price block: the price per person, children's price,
+	 * the minimum (each when on), the number of persons (− N +) and
+	 * “Add the menu” (Settings → Appearance → Complex menu).
+	 *
+	 * @param array $menu     Menu.
+	 * @param array $s        Settings.
+	 * @param bool  $ordering Ordering on.
+	 * @return string
+	 */
+	protected static function fixed_block( $menu, $s, $ordering ) {
+		$mid  = (int) $menu['id'];
+		$min  = (int) $menu['min_persons'];
+		$info = '<strong>' . esc_html( cmm_price_label( $menu['fixed_price'], 'person' ) ) . '</strong>';
+		if ( ! empty( $s['fx_show_child'] ) && $menu['settings']['children_enabled'] && null !== $menu['fixed_price_child'] ) {
+			$info .= ' · ' . esc_html__( 'Children:', 'wp-catalog-commerce' ) . ' ' . esc_html( cmm_money( $menu['fixed_price_child'] ) );
+		}
+		if ( ! empty( $s['fx_show_min'] ) && $min ) {
+			/* translators: %d: persons */
+			$info .= ' · ' . esc_html( sprintf( __( 'minimum %d persons', 'wp-catalog-commerce' ), $min ) );
+		}
+		$out = '<div class="cmm-fixed"><p class="cmm-fixed-price">' . $info . '</p>';
+		if ( $ordering ) {
+			$out .= '<p class="cmm-fixed-add">';
+			// The number of persons the menu is added for (cart.js); empty: the persons of the cart.
+			if ( ! empty( $s['fx_persons'] ) ) {
+				$start = max( 1, $min );
+				$out  .= '<span class="cmm-fixed__persons"><span class="cmm-fixed__plabel">' . esc_html__( 'Persons', 'wp-catalog-commerce' ) . '</span><span class="cmm-stepper"><button type="button" class="cmm-step" data-fx-q="-1" aria-label="−">−</button><input type="number" class="cmm-input" min="' . esc_attr( $start ) . '" step="1" value="' . esc_attr( $start ) . '" inputmode="numeric" aria-label="' . esc_attr__( 'Persons', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-step" data-fx-q="1" aria-label="+">+</button></span></span>';
+			}
+			// The whole complex menu goes into the cart as one line.
+			$out .= '<button type="button" class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( $min ) . '">' . esc_html__( 'Add the menu', 'wp-catalog-commerce' ) . '</button></p>';
+		}
+		return $out . '</div>';
+	}
+
+	/**
+	 * A complex menu's box, colours and shadow (Settings → Appearance → Complex
+	 * menu): classes and CSS variables; only what is set.
+	 *
+	 * @param array $s Settings.
+	 * @return array [ classes[], CSS variables ].
+	 */
+	protected static function fx_view( $s ) {
+		$cls   = array();
+		$vars  = '';
+		$look  = cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ];
+		$units = array(
+			'margin'  => cmm_box_units( $s['fx_margin_unit'] ),
+			'border'  => array_fill( 0, 4, 'px' ),
+			'padding' => cmm_box_units( $s['fx_padding_unit'] ),
+			'radius'  => cmm_box_units( $s['fx_radius_unit'] ),
+		);
+		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+			$own = false;
+			foreach ( cmm_box_value( $s[ 'fx_' . $g ], 100 ) as $parts ) {
+				foreach ( $parts as $n ) {
+					$own = $own || '' !== $n;
+				}
+			}
+			if ( ! $own ) {
+				continue;
+			}
+			$cls[] = 'has-fx-' . $v;
+			$box   = cmm_look_box( $s, 'fx', $g, $look );
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$parts = array();
+				foreach ( $box[ $dev ] as $i => $n ) {
+					$parts[] = $n . $units[ $g ][ $i ];
+				}
+				$vars .= '--cmm-fx-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
+			}
+		}
+		if ( in_array( $s['fx_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+			$vars .= '--cmm-fx-bs:' . $s['fx_border_style'] . ';';
+		}
+		foreach ( array( 'bg' => 'bg', 'color' => 'c', 'bcolor' => 'bc' ) as $k => $v ) {
+			$col = cmm_sanitize_color( $s[ 'fx_' . $k ] );
+			if ( $col ) {
+				$cls[] = 'has-fx-' . $v;
+				$vars .= '--cmm-fx-' . $v . ':' . $col . ';';
+			}
+		}
+		if ( ! empty( $s['fx_shadow'] ) ) {
+			$cls[] = 'has-fx-sh';
+			$vars .= '--cmm-fx-sh:' . cmm_shadow_css( $s, 'fx' )['normal'] . ';';
+		}
+		return array( $cls, $vars );
+	}
+
+	/**
+	 * The search field's CSS variables (Settings → Appearance → Search): on
+	 * each screen margin, border, padding, corners (empty: as now,
+	 * cmm_search_look()); its border-style; its colours normal / focus.
+	 *
+	 * @param array $s Settings.
+	 * @return string
+	 */
+	protected static function search_field_vars( $s ) {
+		$look  = cmm_search_look();
+		$vars  = '';
+		$units = array(
+			'margin'  => cmm_box_units( $s['search_margin_unit'] ),
+			'border'  => array_fill( 0, 4, 'px' ),
+			'padding' => cmm_box_units( $s['search_padding_unit'] ),
+			'radius'  => cmm_box_units( $s['search_radius_unit'] ),
+		);
+		$boxes = array();
+		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+			$boxes[ $v ] = cmm_look_box( $s, 'search', $g, $look );
+		}
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			foreach ( array( 'm' => 'margin', 'bw' => 'border', 'p' => 'padding', 'r' => 'radius' ) as $v => $g ) {
+				$parts = array();
+				foreach ( $boxes[ $v ][ $dev ] as $i => $n ) {
+					$parts[] = $n . $units[ $g ][ $i ];
+				}
+				$vars .= '--cmm-sf-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
+			}
+			// The height it has now (48 px) only with the padding it has now; its own padding: as high as that makes it.
+			$vars .= '--cmm-sf-mh-' . $dev . ':' . ( $boxes['p'][ $dev ] === $look['padding'] && 'px' === $units['padding'][0] && 'px' === $units['padding'][2] ? '48px' : '0' ) . ';';
+		}
+		if ( in_array( $s['search_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+			$vars .= '--cmm-sf-bs:' . $s['search_border_style'] . ';';
+		}
+		foreach ( array( '' => '', '_focus' => 'f' ) as $sfx => $p ) {
+			foreach ( array( 'bg' => 'bg', 'color' => 'c', 'bcolor' => 'bc' ) as $k => $v ) {
+				$col = cmm_sanitize_color( $s[ 'search_' . $k . $sfx ] );
+				if ( $col ) {
+					$vars .= '--cmm-sf-' . $p . $v . ':' . $col . ';';
+				}
+			}
+		}
+		if ( cmm_sanitize_color( $s['search_bcolor_focus'] ) ) {
+			$vars .= '--cmm-sf-fo:none;'; // Its own focus border colour: instead of the outline.
+		}
+		return $vars;
+	}
+
+	/**
+	 * Where the search field is: top | below | filters | dishes (over the dishes, under the filters).
+	 */
+	protected static function search_place() {
+		$p = cmm_settings()['search_place'];
+		return in_array( $p, array( 'top', 'below', 'filters', 'dishes' ), true ) ? $p : 'below';
+	}
+
+	/**
+	 * Diet buttons and the allergy filter.
+	 *
+	 * @param array $diets    key => label.
+	 * @param array $allergen key => label.
+	 * @return string
+	 */
+	protected static function filters_html( $diets, $allergen ) {
+		$out = '<div class="cmm-filters">';
+		foreach ( $diets as $key => $label ) {
+			$out .= '<button type="button" class="cmm-chip cmm-chip--diet" data-diet="' . esc_attr( $key ) . '" aria-pressed="false">' . esc_html( $label ) . '</button>';
+		}
+		$out .= '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'wp-catalog-commerce' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'wp-catalog-commerce' ) . '</p><div class="cmm-allergen-filter__list">';
+		foreach ( $allergen as $key => $label ) {
+			$out .= '<label><input type="checkbox" value="' . esc_attr( $key ) . '"> ' . esc_html( $label ) . '</label>';
+		}
+		return $out . '</div></details></div>';
 	}
 
 	/**
@@ -468,8 +1086,17 @@ class CMM_Frontend {
 		$show_px   = ! empty( $s['show_prices'] );
 		$catalogue = CMM_Quote::catalogue( $menu );
 		$sections  = self::sections( $menu, $catalogue );
+		// A complex menu: its own layout (Settings → Appearance → Complex menu); by courses: its categories kept.
+		$fx_layout = $fixed ? cmm_fx_layout( $s ) : '';
+		if ( $fixed && 'list' !== $fx_layout ) {
+			$layout = 'list'; // A set card, courses, compact: the dishes in rows, not the grid.
+		}
+		$fx_place  = $fixed && in_array( $s['fx_place'], array( 'top', 'bottom', 'sticky' ), true ) ? $s['fx_place'] : 'top';
 		if ( $fixed ) {
-			$sections = self::flat_section( $sections );
+			$images = '' !== $atts['images'] ? 'yes' === $atts['images'] : ( ! empty( $s['fx_show_images'] ) && 'compact' !== $fx_layout );
+			if ( 'courses' !== $fx_layout ) {
+				$sections = self::flat_section( $sections );
+			}
 		}
 		$mid       = (int) $menu['id'];
 		$uid       = 'cmm-' . $mid . '-' . self::$instance;
@@ -483,6 +1110,9 @@ class CMM_Frontend {
 		$badges   = cmm_badges();
 
 		$classes = array( 'cmm', 'cmm-design-' . cmm_design(), 'cmm--' . $layout, $images ? 'cmm--images' : 'cmm--no-images' );
+		$view    = self::dish_view( $s, $layout );
+		self::$plus = 'grid' === $layout ? ! empty( $s['grid_plus'] ) : ! empty( $s['list_plus'] );
+		$classes = array_merge( $classes, $view[0] );
 		// Dish description: shortened to some lines; a click shows it all in the card or opens the dish in a window.
 		$lines     = (int) $s['desc_lines'];
 		$dish_open = 'modal' === $s['dish_click'] ? 'modal' : 'expand';
@@ -492,10 +1122,28 @@ class CMM_Frontend {
 		if ( $lines ) {
 			$classes[] = 'cmm--clamp';
 		}
-		$style = self::style_vars() . ( $lines ? '--cmm-desc-lines:' . $lines . ';' : '' );
+		// Parts the cards leave out (the dish window shows them): Settings → Appearance → Dish cards.
+		$parts = $fixed
+			? array( 'desc' => 'fx_show_desc', 'ingr' => 'fx_show_ingr', 'allergens' => 'fx_show_allergens', 'badges' => 'fx_show_badges' )
+			: array( 'desc' => 'show_desc', 'ingr' => 'show_ingr', 'allergens' => 'show_allergens', 'badges' => 'show_badges', 'add' => 'show_add' );
+		if ( $fixed ) {
+			$fxv       = self::fx_view( $s );
+			$classes[] = 'cmm--fixed';
+			$classes[] = 'cmm--fx-' . $fx_layout;
+			$classes[] = 'cmm--fx-' . $fx_place;
+			$classes   = array_merge( $classes, $fxv[0] );
+			$view[1]  .= $fxv[1];
+		}
+		foreach ( $parts as $part => $k ) {
+			if ( empty( $s[ $k ] ) ) {
+				$classes[] = 'cmm--no-' . $part;
+			}
+		}
+		$dm    = 'modal' === $dish_open ? self::dm_view( $s ) : array( '', '' );
+		$style = self::style_vars() . ( $lines ? '--cmm-desc-lines:' . $lines . ';' : '' ) . $view[1] . $dm[1];
 
 		ob_start();
-		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '" data-dish-open="' . esc_attr( $dish_open ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'wp-catalog-commerce' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'wp-catalog-commerce' ) . '" style="' . esc_attr( $style ) . '">';
+		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '" data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '" data-prev="' . esc_attr__( 'Previous dish', 'wp-catalog-commerce' ) . '" data-next="' . esc_attr__( 'Next dish', 'wp-catalog-commerce' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'wp-catalog-commerce' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'wp-catalog-commerce' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'wp-catalog-commerce' ) . '" style="' . esc_attr( $style ) . '">';
 
 		if ( $preview && ( 'published' !== $menu['status'] || ! CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ) ) {
 			echo '<p class="cmm-preview-bar">' . esc_html__( 'Preview – only you as an administrator can see this menu now (draft or out of season).', 'wp-catalog-commerce' ) . '</p>';
@@ -512,20 +1160,9 @@ class CMM_Frontend {
 		if ( $menu['description'] ) {
 			echo '<div class="cmm-intro">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
 		}
-		if ( $fixed ) {
-			echo '<p class="cmm-fixed-price"><strong>' . esc_html( cmm_price_label( $menu['fixed_price'], 'person' ) ) . '</strong>';
-			if ( $ms['children_enabled'] && null !== $menu['fixed_price_child'] ) {
-				echo ' · ' . esc_html__( 'Children:', 'wp-catalog-commerce' ) . ' ' . esc_html( cmm_money( $menu['fixed_price_child'] ) );
-			}
-			if ( $menu['min_persons'] ) {
-				/* translators: %d: persons */
-				echo ' · ' . esc_html( sprintf( __( 'minimum %d persons', 'wp-catalog-commerce' ), $menu['min_persons'] ) );
-			}
-			echo '</p>';
-			if ( $ordering ) {
-				// The whole complex menu goes into the cart as one line.
-				echo '<p class="cmm-fixed-add"><button type="button" class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( (int) $menu['min_persons'] ) . '">' . esc_html__( 'Add the menu', 'wp-catalog-commerce' ) . '</button></p>';
-			}
+		$fixed_html = $fixed ? self::fixed_block( $menu, $s, $ordering ) : '';
+		if ( $fixed_html && 'top' === $fx_place ) {
+			echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 		}
 		if ( 'yes' === $atts['print'] ) {
 			echo '<p class="cmm-print-link"><a href="' . esc_url( add_query_arg( 'cmm_print', $mid, home_url( '/' ) ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Print / save as PDF', 'wp-catalog-commerce' ) . '</a></p>';
@@ -533,13 +1170,14 @@ class CMM_Frontend {
 		echo '</header>';
 
 		// Tools: search + filters + category navigation.
-		if ( 'yes' === $atts['search'] || 'yes' === $atts['filters'] || ( 'yes' === $atts['nav'] && count( $sections ) > 1 ) ) {
+		$search = 'yes' === $atts['search'] ? self::search_html( $uid ) : '';
+		$place  = $search ? self::search_place() : '';
+		if ( $search || 'yes' === $atts['filters'] || ( 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed ) ) {
 			echo '<div class="cmm-tools">';
-			if ( 'yes' === $atts['search'] ) {
-				echo '<div class="cmm-search"><label class="cmm-sr" for="' . esc_attr( $uid ) . '-q">' . esc_html__( 'Search the menu', 'wp-catalog-commerce' ) . '</label>';
-				echo '<input type="search" id="' . esc_attr( $uid ) . '-q" class="cmm-search__input" placeholder="' . esc_attr__( 'Search for dishes, ingredients or categories…', 'wp-catalog-commerce' ) . '" autocomplete="off"></div>';
+			if ( 'top' === $place ) {
+				echo $search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html().
 			}
-			if ( 'yes' === $atts['nav'] && count( $sections ) > 1 ) {
+			if ( 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed ) { // A complex menu by courses: no category buttons.
 				echo '<nav class="cmm-nav" aria-label="' . esc_attr__( 'Categories', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'wp-catalog-commerce' ) . '</button>';
 				foreach ( $sections as $sec ) {
 					$cid = (int) $sec['category']['id'];
@@ -548,17 +1186,12 @@ class CMM_Frontend {
 				}
 				echo '</nav>';
 			}
-			if ( 'yes' === $atts['filters'] ) {
-				echo '<div class="cmm-filters">';
-				foreach ( $diets as $key => $label ) {
-					echo '<button type="button" class="cmm-chip cmm-chip--diet" data-diet="' . esc_attr( $key ) . '" aria-pressed="false">' . esc_html( $label ) . '</button>';
-				}
-				echo '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'wp-catalog-commerce' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'wp-catalog-commerce' ) . '</p><div class="cmm-allergen-filter__list">';
-				foreach ( $allergen as $key => $label ) {
-					echo '<label><input type="checkbox" value="' . esc_attr( $key ) . '"> ' . esc_html( $label ) . '</label>';
-				}
-				echo '</div></details></div>';
+			if ( 'below' === $place ) {
+				echo $search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html().
 			}
+			$filters = 'yes' === $atts['filters'] ? self::filters_html( $diets, $allergen ) : '';
+			echo 'filters' === $place ? '<div class="cmm-searchrow">' . $search . $filters . '</div>' : $filters; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html() / filters_html().
+			echo 'dishes' === $place ? $search : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html(). Over the dishes: under the filters.
 			echo '</div>';
 		}
 
@@ -600,6 +1233,11 @@ class CMM_Frontend {
 		echo '</div>';
 
 		echo '</div>';
+
+		// The price and “Add the menu” under the dishes, or sticking to the bottom of the screen while the menu is in view.
+		if ( $fixed_html && 'top' !== $fx_place ) {
+			echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
+		}
 
 		echo '<script type="application/ld+json">' . wp_json_encode( self::json_ld( $menu, $sections, $fixed ) ) . '</script>';
 		echo '</div>';
@@ -655,7 +1293,8 @@ class CMM_Frontend {
 		$mid      = (int) $menu['id'];
 		$fixed    = 'fixed' === $menu['menu_type'];
 		$h        = 'h' . $hlevel;
-		$catname  = cmm_search_key( $top['name'] );
+		$catname  = cmm_search_key( cmm_t( $top['name'], "category_{$top['id']}_name" ) );
+		$look     = array_flip( (array) cmm_settings()['search_in'] ); // Where the search looks.
 
 		echo '<ul class="cmm-dishes">';
 		foreach ( $dishes as $d ) {
@@ -664,13 +1303,27 @@ class CMM_Frontend {
 			$desc  = cmm_t( $d['description'], "dish_{$id}_description" );
 			$ingr  = cmm_t( $d['ingredients'], "dish_{$id}_ingredients" );
 			$label = $d['price_label'];
-			$key   = cmm_search_key( $name . ' ' . $desc . ' ' . $ingr . ' ' . $catname . ' ' . implode( ' ', array_intersect_key( $allergen, array_flip( $d['allergens'] ) ) ) );
+			$key   = cmm_search_key(
+				implode(
+					' ',
+					array(
+						isset( $look['name'] ) ? $name : '',
+						isset( $look['ingredients'] ) ? $ingr : '',
+						isset( $look['description'] ) ? $desc : '',
+						isset( $look['category'] ) ? $catname : '',
+						isset( $look['allergens'] ) ? implode( ' ', array_intersect_key( $allergen, array_flip( $d['allergens'] ) ) ) : '',
+					)
+				)
+			);
 
 			echo '<li class="cmm-dishes__item">';
 			echo '<article class="cmm-dish' . ( in_array( 'popular', $d['badges'], true ) || in_array( 'recommended', $d['badges'], true ) ? ' cmm-dish--highlight' : '' ) . '" id="meny-' . esc_attr( $mid ) . '-rett-' . esc_attr( $id ) . '" data-id="' . esc_attr( $id ) . '" data-diets="' . esc_attr( implode( ' ', $d['diets'] ) ) . '" data-allergens="' . esc_attr( implode( ' ', $d['allergens'] ) ) . '" data-search="' . esc_attr( $key ) . '">';
 
+			// “Add”: under the text, or a round “+” on the photo (Settings → Appearance → Dish cards → Grid).
+			$plus = self::$plus && $images && $d['image_id'] && $ordering && ! $fixed;
+			$add  = $ordering && ! $fixed ? '<button type="button" class="cmm-btn cmm-btn--primary cmm-add' . ( $plus ? ' cmm-add--plus' : '' ) . '" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'wp-catalog-commerce' ), $name ) ) . '">' . esc_html__( 'Add', 'wp-catalog-commerce' ) . '</button>' : '';
 			if ( $images && $d['image_id'] ) {
-				echo '<div class="cmm-dish__img">' . wp_get_attachment_image( $d['image_id'], 'medium', false, array( 'loading' => 'lazy', 'alt' => esc_attr( $name ) ) ) . '</div>';
+				echo '<div class="cmm-dish__img">' . wp_get_attachment_image( $d['image_id'], 'medium', false, array( 'loading' => 'lazy', 'alt' => esc_attr( $name ) ) ) . ( $plus ? $add : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 			}
 			echo '<div class="cmm-dish__body">';
 			echo '<div class="cmm-dish__head"><' . $h . ' class="cmm-dish__name">' . esc_html( $name ) . '</' . $h . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -721,10 +1374,9 @@ class CMM_Frontend {
 			}
 
 			echo '<div class="cmm-dish__actions">';
-			if ( $ordering && ! $fixed ) {
-				echo '<button type="button" class="cmm-btn cmm-btn--primary cmm-add" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'wp-catalog-commerce' ), $name ) ) . '">' . esc_html__( 'Add', 'wp-catalog-commerce' ) . '</button>';
+			if ( $add && ! $plus ) {
+				echo $add; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 			}
-			echo '<button type="button" class="cmm-share" data-anchor="meny-' . esc_attr( $mid ) . '-rett-' . esc_attr( $id ) . '" data-title="' . esc_attr( $name ) . '">' . esc_html__( 'Share', 'wp-catalog-commerce' ) . '</button>';
 			echo '</div>';
 
 			echo '</div></article></li>';
@@ -854,7 +1506,7 @@ class CMM_Frontend {
 		$diets     = cmm_diets();
 		$fixed     = 'fixed' === $menu['menu_type'];
 		$show_px   = cmm_setting( 'show_prices' ) && ! $fixed;
-		$accent    = sanitize_hex_color( cmm_setting( 'accent_color' ) );
+		$accent    = cmm_sanitize_color( cmm_setting( 'accent_color' ) );
 		$name      = cmm_t( $menu['name'], "menu_{$menu['id']}_name" );
 		nocache_headers();
 		?><!doctype html>

@@ -103,6 +103,9 @@ class CMM_Texts {
 			),
 			'menu'   => array(
 				'Search for dishes, ingredients or categories…',
+				'Dishes found:',
+				'Clear the search',
+				'Search',
 				'All',
 				'No dishes match the search or filter.',
 				'Allergy filter',

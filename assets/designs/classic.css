@@ -115,6 +115,73 @@ html.cmm-noscroll { overflow: hidden; }
 	.cmm-dmodal { padding: 0; align-items: flex-end; }
 	.cmm-dmodal__box { max-height: 92vh; border-radius: var(--cmm-radius) var(--cmm-radius) 0 0; }
 }
+/* The dish window's settings (Settings → Appearance → Dish window): only what is set (a has-… class each); on each screen. */
+.cmm-dmodal { --cmm-dm-m: var(--cmm-dm-m-d); --cmm-dm-bw: var(--cmm-dm-bw-d); --cmm-dm-p: var(--cmm-dm-p-d); --cmm-dm-r: var(--cmm-dm-r-d); }
+@media (max-width: 1024px) { .cmm-dmodal { --cmm-dm-m: var(--cmm-dm-m-t); --cmm-dm-bw: var(--cmm-dm-bw-t); --cmm-dm-p: var(--cmm-dm-p-t); --cmm-dm-r: var(--cmm-dm-r-t); } }
+@media (max-width: 600px) { .cmm-dmodal { --cmm-dm-m: var(--cmm-dm-m-m); --cmm-dm-bw: var(--cmm-dm-bw-m); --cmm-dm-p: var(--cmm-dm-p-m); --cmm-dm-r: var(--cmm-dm-r-m); } }
+.cmm-dmodal__box { max-width: var(--cmm-dm-w, 640px); box-shadow: var(--cmm-dm-sh, 0 12px 40px rgba(0, 0, 0, .3)); }
+.cmm-dmodal.has-dm-m { padding: var(--cmm-dm-m); }
+.cmm-dmodal.has-dm-m .cmm-dmodal__box { max-height: 100%; }
+.cmm-dmodal.has-dm-bw .cmm-dmodal__box { border-width: var(--cmm-dm-bw); border-style: var(--cmm-dm-bs, solid); border-color: var(--cmm-dm-bc, var(--cmm-line)); }
+.cmm-dmodal.has-dm-r .cmm-dmodal__box { border-radius: var(--cmm-dm-r); }
+.cmm-dmodal.has-dm-p .cmm-dish__body { padding: var(--cmm-dm-p); }
+.cmm-dmodal.has-dm-bg .cmm-dmodal__box { background: var(--cmm-dm-bg); }
+.cmm-dmodal.has-dm-c .cmm-dmodal__box, .cmm-dmodal.has-dm-c .cmm-dish__name { color: var(--cmm-dm-c); }
+.cmm-dmodal.has-dm-ov .cmm-dmodal__backdrop { background: var(--cmm-dm-ov); }
+.cmm-dmodal__backdrop { -webkit-backdrop-filter: blur(var(--cmm-dm-blur, 0px)); backdrop-filter: blur(var(--cmm-dm-blur, 0px)); }
+.cmm-dmodal.has-dm-ratio .cmm-dish__img img { height: auto; max-height: none; aspect-ratio: var(--cmm-dm-ratio); }
+/* What the window shows. */
+.cmm-dm--no-images .cmm-dish__img, .cmm-dm--no-prices .cmm-dish__price, .cmm-dm--no-badges .cmm-dish__badges, .cmm-dm--no-desc .cmm-dish__desc, .cmm-dm--no-ingr .cmm-dish__ingr, .cmm-dm--no-allergens .cmm-dish__allergens, .cmm-dm--no-add .cmm-dish__actions { display: none; }
+.cmm-dm--no-images .cmm-dish__head { padding-right: 40px; }
+/* − 1 + by “Add”. */
+.cmm-dmodal .cmm-dish__actions { flex-wrap: wrap; }
+.cmm-dmodal__qty[hidden] { display: none; }
+.cmm-dmodal__qty .cmm-step { width: 40px; min-height: 42px; }
+.cmm-dmodal__qty .cmm-input { width: 52px; min-height: 42px; }
+/* ‹ ›: at the sides of the screen. */
+.cmm-dmodal__nav { position: absolute; top: 50%; z-index: 3; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -22px 0 0; padding: 0 0 4px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #222; font-size: 32px; line-height: 1; cursor: pointer; box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
+.cmm-dmodal__nav:hover { background: #fff; }
+.cmm-dmodal__nav[hidden] { display: none; }
+.cmm-dmodal__nav--prev { left: 16px; }
+.cmm-dmodal__nav--next { right: 16px; }
+/* The “×” over the window (outside it). */
+.cmm-dmodal--close-out > .cmm-dmodal__close { position: absolute; top: 14px; right: 14px; background: rgba(255, 255, 255, .18); color: #fff; box-shadow: none; }
+.cmm-dmodal--close-out > .cmm-dmodal__close:hover { background: rgba(255, 255, 255, .32); }
+.cmm-dmodal--close-out .cmm-dish:not(:has(.cmm-dish__img)) .cmm-dish__head, .cmm-dmodal--close-out.cmm-dm--no-images .cmm-dish__head { padding-right: 0; }
+/* Layouts. Photo at the side: half the window. */
+.cmm-dmodal--side .cmm-dmodal__box { max-width: var(--cmm-dm-w, 900px); }
+.cmm-dmodal--side .cmm-dish:has(.cmm-dish__img) { flex-direction: row; align-items: stretch; }
+.cmm-dmodal--side .cmm-dish__img { flex: 0 0 50%; }
+.cmm-dmodal--side .cmm-dish__img img { height: 100%; min-height: 340px; max-height: none; object-fit: cover; }
+.cmm-dmodal--side .cmm-dish__body { flex: 1; min-width: 0; }
+.cmm-dmodal--side:not(.cmm-dmodal--close-out) .cmm-dish__head { padding-right: 40px; }
+/* Side panel: from the right, the whole height. */
+.cmm-dmodal--panel { justify-content: flex-end; align-items: stretch; padding: 0; }
+.cmm-dmodal--panel .cmm-dmodal__box { max-width: var(--cmm-dm-w, 460px); max-height: none; border-radius: 0; animation: cmm-dmodal-panel .22s ease-out; }
+@keyframes cmm-dmodal-panel { from { opacity: 0; transform: translateX(40px); } }
+.cmm-dmodal--panel .cmm-dmodal__nav--next { right: calc(min(var(--cmm-dm-w, 460px), 100vw) + 16px); }
+.cmm-dmodal--panel .cmm-dmodal__nav--prev { left: auto; right: calc(min(var(--cmm-dm-w, 460px), 100vw) + 70px); }
+/* Text only. */
+.cmm-dmodal--text .cmm-dmodal__box { max-width: var(--cmm-dm-w, 520px); }
+.cmm-dmodal--text .cmm-dish__img { display: none; }
+.cmm-dmodal--text:not(.cmm-dmodal--close-out) .cmm-dish__head { padding-right: 40px; }
+/* Phone: from the bottom (sheet) or the whole screen; the photo always on top; ‹ › small. */
+@media (max-width: 640px) {
+	.cmm-dmodal.has-dm-m { padding: 0; }
+	.cmm-dmodal.has-dm-m .cmm-dmodal__box { max-height: 92vh; }
+	.cmm-dmodal--side .cmm-dish:has(.cmm-dish__img) { flex-direction: column; }
+	.cmm-dmodal--side .cmm-dish__img img { height: auto; min-height: 0; max-height: 380px; }
+	.cmm-dmodal--panel { justify-content: center; align-items: flex-end; }
+	.cmm-dmodal--panel .cmm-dmodal__box { max-height: 92vh; border-radius: var(--cmm-radius) var(--cmm-radius) 0 0; animation-name: cmm-dmodal-in; }
+	.cmm-dmodal--phone-full { align-items: stretch; }
+	.cmm-dmodal--phone-full .cmm-dmodal__box, .cmm-dmodal--phone-full.has-dm-r .cmm-dmodal__box, .cmm-dmodal--phone-full.has-dm-m .cmm-dmodal__box { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+	.cmm-dmodal__nav { top: 4vh; width: 36px; height: 36px; margin-top: -18px; font-size: 26px; }
+	.cmm-dmodal--panel .cmm-dmodal__nav--next { right: 16px; }
+	.cmm-dmodal--panel .cmm-dmodal__nav--prev { left: 16px; right: auto; }
+	.cmm-dmodal--phone-full .cmm-dmodal__nav { top: auto; bottom: 14px; margin: 0; }
+	.cmm-dmodal--close-out > .cmm-dmodal__close { top: calc(4vh - 19px); }
+	.cmm-dmodal--phone-full.cmm-dmodal--close-out > .cmm-dmodal__close { top: 10px; background: rgba(255, 255, 255, .92); color: #222; }
+}
 .cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta { margin: .45em 0 0; font-size: .88em; color: var(--cmm-muted); }
 .cmm-dish__ingr span, .cmm-dish__allergens > span:first-child { font-weight: 600; }
 .cmm-allergen { display: inline-block; border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; margin: 2px 2px 0 0; font-size: .92em; color: #8a3b12; }
@@ -137,6 +204,105 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--compact .cmm-dish__desc { font-size: .92em; color: var(--cmm-muted); margin-top: .2em; }
 .cmm--compact .cmm-dish__actions { padding-top: 6px; }
 .cmm--compact .cmm-dish--highlight { box-shadow: none; }
+/* Dish cards (Settings → Appearance → Dish cards): only what is set (a has-… class each). On each screen (computer, tablet up to 1024 px, phone up to 600 px). */
+.cmm { --cmm-g-cols: var(--cmm-g-cols-d); --cmm-l-cols: var(--cmm-l-cols-d); --cmm-g-gap: var(--cmm-g-gap-d); --cmm-l-img: var(--cmm-l-img-d); --cmm-l-gap: var(--cmm-l-gap-d); --cmm-dish-m: var(--cmm-dish-m-d); --cmm-dish-bw: var(--cmm-dish-bw-d); --cmm-dish-p: var(--cmm-dish-p-d); --cmm-dish-r: var(--cmm-dish-r-d); }
+@media (max-width: 1024px) { .cmm { --cmm-g-cols: var(--cmm-g-cols-t); --cmm-l-cols: var(--cmm-l-cols-t); --cmm-g-gap: var(--cmm-g-gap-t); --cmm-l-img: var(--cmm-l-img-t); --cmm-l-gap: var(--cmm-l-gap-t); --cmm-dish-m: var(--cmm-dish-m-t); --cmm-dish-bw: var(--cmm-dish-bw-t); --cmm-dish-p: var(--cmm-dish-p-t); --cmm-dish-r: var(--cmm-dish-r-t); } }
+@media (max-width: 600px) { .cmm { --cmm-g-cols: var(--cmm-g-cols-m); --cmm-l-cols: var(--cmm-l-cols-m); --cmm-g-gap: var(--cmm-g-gap-m); --cmm-l-img: var(--cmm-l-img-m); --cmm-l-gap: var(--cmm-l-gap-m); --cmm-dish-m: var(--cmm-dish-m-m); --cmm-dish-bw: var(--cmm-dish-bw-m); --cmm-dish-p: var(--cmm-dish-p-m); --cmm-dish-r: var(--cmm-dish-r-m); } }
+.cmm--grid.has-g-cols .cmm-dishes { grid-template-columns: var(--cmm-g-cols); }
+.cmm--grid.has-g-gap .cmm-dishes { gap: var(--cmm-g-gap); }
+.cmm--list.has-l-gap .cmm-dishes { gap: var(--cmm-l-gap); }
+.cmm--grid.has-g-ratio .cmm-dish__img img { height: auto; aspect-ratio: var(--cmm-g-ratio); }
+/* Grid: the price on the picture. */
+.cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) { position: relative; }
+.cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 4px 11px; border-radius: 999px; background: var(--cmm-bg, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+/* List: the picture's size, on the right, the price under the name; as lines (a line between the dishes). */
+.cmm--list.has-l-img .cmm-dish__img { flex-basis: var(--cmm-l-img); }
+.cmm--list.has-l-img .cmm-dish__img img { width: var(--cmm-l-img); height: var(--cmm-l-img); }
+.cmm--list.cmm--img-right .cmm-dish { flex-direction: row-reverse; }
+.cmm--list.cmm--price-name .cmm-dish__head { flex-direction: column; gap: 2px; }
+.cmm--list.cmm--price-name .cmm-dish__price { text-align: left; }
+.cmm--lines .cmm-dishes { gap: 0; }
+.cmm--lines .cmm-dish { background: none; border-radius: 0; padding: 10px 0; border-bottom: 1px dotted var(--cmm-line); }
+.cmm--lines .cmm-dish--highlight { box-shadow: none; }
+/* The card's box, colours, shadow. */
+.cmm.has-dish-m .cmm-dish { margin: var(--cmm-dish-m); }
+.cmm.has-dish-bw .cmm-dish { border-width: var(--cmm-dish-bw); border-style: var(--cmm-dish-bs, solid); border-color: var(--cmm-dish-bc, var(--cmm-line)); }
+.cmm.has-dish-p .cmm-dish { padding: var(--cmm-dish-p); }
+.cmm.has-dish-r .cmm-dish { border-radius: var(--cmm-dish-r); }
+.cmm.has-dish-bg .cmm-dish { background: var(--cmm-dish-bg); }
+.cmm.has-dish-bc .cmm-dish { border-color: var(--cmm-dish-bc); }
+.cmm.has-dish-sh .cmm-dish { box-shadow: var(--cmm-dish-sh); transition: box-shadow .3s, background-color .2s, border-color .2s; }
+.cmm.has-dish-sh .cmm-dish:hover { box-shadow: var(--cmm-dish-shh); }
+.cmm.has-dish-hbg .cmm-dish:hover { background: var(--cmm-dish-hbg); }
+.cmm.has-dish-hbc .cmm-dish:hover { border-color: var(--cmm-dish-hbc); }
+/* Parts the cards leave out (Settings → Appearance → Dish cards); the dish window (no such class) shows them. */
+.cmm--no-desc .cmm-dish__desc, .cmm--no-desc .cmm-more, .cmm--no-ingr .cmm-dish__ingr, .cmm--no-allergens .cmm-dish__allergens, .cmm--no-badges .cmm-dish__badges, .cmm--no-add .cmm-dish__actions { display: none; }
+/* The whole description in the card (front.js): the card opens over the dishes under it; its place keeps its height. */
+.cmm-dishes__item { position: relative; }
+.cmm-dishes__item.is-expanded { z-index: 3; } /* Under the sticky search and filters (5). */
+.cmm-dishes__item.is-expanded > .cmm-dish { position: absolute; top: 0; left: 0; right: 0; height: auto; min-height: 100%; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }
+.cmm--lines .cmm-dishes__item.is-expanded > .cmm-dish, .cmm--compact .cmm-dishes__item.is-expanded > .cmm-dish { left: -12px; right: -12px; padding-left: 12px; padding-right: 12px; background: var(--cmm-bg, #fff); border-radius: 8px; }
+/* Grid styles (Settings → Appearance → Dish cards → Grid). Classic: as above. */
+/* Text over the photo: the photo fills the card (3:4, or the ratio set), the text on a dark gradient at the bottom. Without a photo: classic. */
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) { position: relative; justify-content: flex-end; aspect-ratio: var(--cmm-g-ratio, 3 / 4); color: #fff; }
+.cmm--gs-overlay .cmm-dish__img { position: absolute; inset: 0; }
+.cmm--gs-overlay .cmm-dish .cmm-dish__img img, .cmm--grid.has-g-ratio.cmm--gs-overlay .cmm-dish__img img { width: 100%; height: 100%; aspect-ratio: auto; }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__body { position: relative; flex: none; padding-top: 56px; background: linear-gradient(transparent, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, .78)); }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) :is(.cmm-dish__name, .cmm-dish__price, .cmm-dish__desc, .cmm-more) { color: #fff; }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { color: rgba(255, 255, 255, .82); }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-allergen { color: #fff; }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__desc.is-cut { -webkit-mask-image: none; mask-image: none; }
+.cmm--gs-overlay.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { color: var(--cmm-accent); }
+/* Minimal: no box, the photo with rounded corners, the text under it. */
+.cmm--gs-minimal .cmm-dish { background: none; overflow: visible; }
+.cmm--gs-minimal .cmm-dish__img img { border-radius: var(--cmm-radius); }
+.cmm--gs-minimal .cmm-dish__body { padding: 12px 2px 4px; }
+/* Horizontal: a small photo on the left, the text on the right; cards at least 340 px wide. */
+.cmm--gs-horizontal .cmm-dishes { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.cmm--gs-horizontal .cmm-dish { flex-direction: row; gap: 12px; padding: 12px; }
+.cmm--gs-horizontal .cmm-dish__img { flex: 0 0 110px; }
+.cmm--grid.cmm--gs-horizontal .cmm-dish__img img { width: 110px; height: 110px; border-radius: calc(var(--cmm-radius) - 2px); }
+.cmm--grid.cmm--gs-horizontal.has-g-ratio .cmm-dish__img img { height: auto; }
+.cmm--gs-horizontal .cmm-dish__body { padding: 0; }
+@media (max-width: 560px) { .cmm--gs-horizontal .cmm-dish__img { flex-basis: 84px; } .cmm--grid.cmm--gs-horizontal .cmm-dish__img img { width: 84px; height: 84px; } }
+/* “Add” as a round “+” on the photo (bottom right); “✓” when in the cart. */
+.cmm-dish__img { position: relative; }
+.cmm-dish__img .cmm-add--plus { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; line-height: 1; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); }
+.cmm-dish__img .cmm-add--plus::before { content: "+"; font-size: 26px; font-weight: 600; line-height: 1; margin-top: -2px; }
+.cmm-dish__img .cmm-add--plus.is-added::before { content: "✓"; font-size: 20px; margin-top: 0; }
+.cmm--gs-overlay .cmm-dish__img .cmm-add--plus { top: 10px; bottom: auto; }
+.cmm--gs-overlay.cmm--price-img .cmm-dish__img .cmm-add--plus { top: 10px; left: 10px; right: auto; bottom: auto; }
+.cmm--no-add .cmm-dish__img .cmm-add--plus { display: none; }
+.cmm-dish__actions:empty { display: none; }
+/* The card rises a little under the mouse. */
+.cmm--lift .cmm-dish { transition: transform .25s, box-shadow .25s, background-color .2s, border-color .2s; }
+.cmm--lift .cmm-dish:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0, 0, 0, .12); }
+@media (prefers-reduced-motion: reduce) { .cmm--lift .cmm-dish:hover { transform: none; } }
+/* List styles (Settings → Appearance → Dish cards → List): cards and lines as above; columns of the list. */
+.cmm--list.has-l-cols .cmm-dishes { grid-template-columns: var(--cmm-l-cols); }
+.cmm--list.has-l-cols.cmm--lines .cmm-dishes, .cmm--list.has-l-cols.cmm--ls-menu .cmm-dishes { column-gap: 32px; }
+/* Restaurant menu: name …… price on one line, no box, a small photo. */
+.cmm--ls-menu .cmm-dishes { gap: 0; }
+.cmm--ls-menu .cmm-dish { background: none; border-radius: 0; padding: 8px 0; }
+.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head { align-items: baseline; }
+.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head .cmm-dish__name { flex: 0 1 auto; }
+.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head::after { content: ""; order: 1; flex: 1 1 24px; min-width: 24px; margin: 0 2px; border-bottom: 2px dotted var(--cmm-line); transform: translateY(-5px); }
+.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__price { order: 2; }
+.cmm--ls-menu .cmm-dish__desc { margin-top: .25em; font-size: .94em; color: var(--cmm-muted); }
+.cmm--ls-menu .cmm-dish--highlight { box-shadow: none; }
+/* Compact: a small photo, less space. */
+.cmm--ls-compact .cmm-dishes { gap: 8px; }
+.cmm--ls-compact .cmm-dish { gap: 12px; padding: 10px; }
+.cmm--ls-compact .cmm-dish__desc { margin-top: .3em; font-size: .94em; }
+.cmm--ls-compact .cmm-dish__actions { padding-top: 8px; }
+.cmm--ls-menu .cmm-dish__img, .cmm--ls-compact .cmm-dish__img { flex-basis: 64px; }
+.cmm--ls-menu .cmm-dish__img img, .cmm--ls-compact .cmm-dish__img img { width: 64px; height: 64px; }
+@media (max-width: 600px) { .cmm--ls-menu .cmm-dish__img, .cmm--ls-compact .cmm-dish__img { flex-basis: 56px; } .cmm--ls-menu .cmm-dish__img img, .cmm--ls-compact .cmm-dish__img img { width: 56px; height: 56px; } }
+/* The “+” on a list's photo: smaller. */
+.cmm--list .cmm-dish__img .cmm-add--plus { right: 6px; bottom: 6px; width: 34px; height: 34px; }
+.cmm--list .cmm-dish__img .cmm-add--plus::before { font-size: 22px; }
+.cmm--ls-menu .cmm-dish__img .cmm-add--plus, .cmm--ls-compact .cmm-dish__img .cmm-add--plus { right: -6px; bottom: -6px; width: 28px; height: 28px; }
+.cmm--ls-menu .cmm-dish__img .cmm-add--plus::before, .cmm--ls-compact .cmm-dish__img .cmm-add--plus::before { font-size: 19px; }
 
 /* Buttons */
 .cmm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 18px; border-radius: var(--cmm-radius); border: 1px solid var(--cmm-accent); background: #fff; color: var(--cmm-accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; line-height: 1.2; }
@@ -149,6 +315,55 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-btn[disabled] { opacity: .6; cursor: wait; }
 .cmm-add.is-added, .cmm-add-set.is-added { background: #fff; color: var(--cmm-accent); }
 .cmm-fixed-add { margin: .6em 0 0; }
+/* Complex menus (fixed price; Settings → Appearance → Complex menu). */
+.cmm--fixed { --cmm-fx-m: var(--cmm-fx-m-d); --cmm-fx-bw: var(--cmm-fx-bw-d); --cmm-fx-p: var(--cmm-fx-p-d); --cmm-fx-r: var(--cmm-fx-r-d); }
+@media (max-width: 1024px) { .cmm--fixed { --cmm-fx-m: var(--cmm-fx-m-t); --cmm-fx-bw: var(--cmm-fx-bw-t); --cmm-fx-p: var(--cmm-fx-p-t); --cmm-fx-r: var(--cmm-fx-r-t); } }
+@media (max-width: 600px) { .cmm--fixed { --cmm-fx-m: var(--cmm-fx-m-m); --cmm-fx-bw: var(--cmm-fx-bw-m); --cmm-fx-p: var(--cmm-fx-p-m); --cmm-fx-r: var(--cmm-fx-r-m); } }
+/* The price block: price, persons (− N +), “Add the menu”. */
+.cmm-fixed__persons { display: inline-flex; align-items: center; gap: 8px; margin-right: 10px; vertical-align: middle; }
+.cmm-fixed__plabel { color: var(--cmm-muted); font-size: .92em; }
+.cmm-fixed__persons .cmm-step { width: 40px; min-height: 42px; }
+.cmm-fixed__persons .cmm-input { width: 56px; min-height: 42px; }
+.cmm-fixed-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cmm-fixed:has(.cmm-add-set.is-added) .cmm-fixed__persons { display: none; }
+/* Under the dishes, or sticking to the bottom of the screen while the menu is in view. */
+.cmm--fx-bottom .cmm-fixed, .cmm--fx-sticky .cmm-fixed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--cmm-line); }
+.cmm--fx-bottom .cmm-fixed .cmm-fixed-price, .cmm--fx-sticky .cmm-fixed .cmm-fixed-price, .cmm--fx-bottom .cmm-fixed .cmm-fixed-add, .cmm--fx-sticky .cmm-fixed .cmm-fixed-add { margin: 0; }
+.cmm--fx-sticky .cmm-fixed { position: sticky; bottom: 0; z-index: 4; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--cmm-fx-bg, var(--cmm-bg)); box-shadow: 0 -10px 18px -12px rgba(0, 0, 0, .18); }
+/* Set card: the whole menu in one card, the dishes in it with a line between. */
+.cmm--fx-card, .cmm--fx-compact { padding: 24px; border: 1px solid var(--cmm-line); border-radius: var(--cmm-radius); background: var(--cmm-card); }
+.cmm--fx-card .cmm-dishes { gap: 0; }
+.cmm--fx-card .cmm-dish { background: none; border-radius: 0; padding: 12px 0; border-bottom: 1px dotted var(--cmm-line); }
+.cmm--fx-card .cmm-dishes__item:last-child .cmm-dish { border-bottom: 0; }
+.cmm--fixed.cmm--fx-card .cmm-dish__img { flex-basis: 72px; }
+.cmm--fixed.cmm--fx-card .cmm-dish__img img { width: 72px; height: 72px; }
+.cmm--fx-card .cmm-header { padding-bottom: 14px; border-bottom: 2px solid var(--cmm-accent); margin-bottom: 6px; }
+/* The menu's header is a <header>: what themes give every <header> (TheFox: white, at least 101 px high, z-index 999) taken away. */
+.cmm .cmm-header { min-height: 0; background: none; box-shadow: none; z-index: auto; transition: none; }
+/* A complex menu inside a menu (its soft box with the title): the set card or the compact box is the box, not one more in it. */
+.cmm-multi__sub:has(> .cmm--fx-card), .cmm-multi__sub:has(> .cmm--fx-compact) { padding: 0; background: none; }
+/* By courses: the categories as courses (small headings), the dishes under each with a line between. */
+.cmm--fx-courses .cmm-cat { margin-bottom: 18px; }
+.cmm--fx-courses .cmm-cat__title { font-size: .85em; text-transform: uppercase; letter-spacing: .08em; color: var(--cmm-accent); border-bottom: 1px solid var(--cmm-line); }
+.cmm--fx-courses .cmm-anchor, .cmm--fx-courses .cmm-cat__img, .cmm--fx-courses .cmm-cat__desc { display: none; }
+.cmm--fx-courses .cmm-dishes { gap: 0; }
+.cmm--fx-courses .cmm-dish { background: none; border-radius: 0; padding: 10px 0; }
+/* Compact: the dishes in one line with “·” between, names only. */
+.cmm--fx-compact .cmm-dishes { display: flex; flex-wrap: wrap; gap: 4px 0; }
+.cmm--fx-compact .cmm-dishes__item { display: inline-flex; align-items: baseline; }
+.cmm--fx-compact .cmm-dishes__item + .cmm-dishes__item::before { content: "·"; margin: 0 10px; color: var(--cmm-muted); }
+.cmm--fx-compact .cmm-dish { display: block; padding: 0; background: none; border-radius: 0; height: auto; box-shadow: none; }
+.cmm--fx-compact .cmm-dish__body > :not(.cmm-dish__head), .cmm--fx-compact .cmm-dish__img { display: none; }
+.cmm--fx-compact .cmm-dish__name { font-size: 1em; font-weight: 600; }
+/* The box, colours, shadow (only what is set). */
+.cmm--fixed.has-fx-m { margin: var(--cmm-fx-m); }
+.cmm--fixed.has-fx-bw { border-width: var(--cmm-fx-bw); border-style: var(--cmm-fx-bs, solid); border-color: var(--cmm-fx-bc, var(--cmm-line)); }
+.cmm--fixed.has-fx-p { padding: var(--cmm-fx-p); }
+.cmm--fixed.has-fx-r { border-radius: var(--cmm-fx-r); }
+.cmm--fixed.has-fx-bg { background: var(--cmm-fx-bg); }
+.cmm--fixed.has-fx-bc { border-color: var(--cmm-fx-bc); }
+.cmm--fixed.has-fx-c, .cmm--fixed.has-fx-c .cmm-dish__name, .cmm--fixed.has-fx-c .cmm-title { color: var(--cmm-fx-c); }
+.cmm--fixed.has-fx-sh { box-shadow: var(--cmm-fx-sh); }
 
 /* Cart (one for the whole website, see CMM_Cart) */
 .cmm-cart__empty { color: var(--cmm-muted); font-size: .92em; background: var(--cmm-card); border-radius: 8px; padding: 12px; margin: 10px 0; }
@@ -337,7 +552,7 @@ html.cmm-noscroll { overflow: hidden; }
 
 /* Several menus on one page ([catalog_commerce] without id): shared search and filters,
    buttons “All · Breakfast · Lunch …”, the menus one under another with their titles. */
-.cmm-multi .cmm { background: transparent; }
+.cmm-multi .cmm:not(.cmm--fx-card):not(.cmm--fx-compact):not(.has-fx-bg) { background: transparent; } /* A set card, a compact box and an own background keep theirs. */
 .cmm-nav--menus .cmm-chip { font-weight: 600; }
 .cmm-multi__menu { margin: 0 0 48px; scroll-margin-top: 80px; }
 .cmm-multi__menu:last-of-type { margin-bottom: 0; }
@@ -346,24 +561,32 @@ html.cmm-noscroll { overflow: hidden; }
 @media print { .cmm-multi .cmm-tools { display: none; } .cmm-multi__menu[hidden] { display: block; } }
 /* Menus inside a menu (“Breakfasts” → complex breakfasts): under its own dishes, each in a soft box. */
 .cmm-multi__sub { margin: 28px 0 0; padding: 20px 22px; background: var(--cmm-card); border-radius: var(--cmm-radius); scroll-margin-top: 80px; }
-.cmm-multi__sub .cmm { background: transparent; }
+.cmm-multi__sub .cmm:not(.cmm--fx-card):not(.cmm--fx-compact):not(.has-fx-bg) { background: transparent; }
 .cmm-multi__subtitle { margin: 0 0 .35em; color: var(--cmm-text); font-family: var(--cmm-heading-font); font-size: 1.3em; line-height: 1.3; }
 .cmm-multi__sub .cmm-fixed-price { margin-top: 0; }
 @media (max-width: 600px) { .cmm-multi__sub { padding: 16px; } }
 
 /* Several menus: the menus as pictures (Settings → Appearance), in layouts */
 /* Pictures in a row and the space between: computer, tablet (up to 1024 px), phone (up to 600 px) – Settings → Appearance. */
+/* Frame, corners and the chosen one's frame on each screen (Settings → Appearance). */
+.cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-d, 2px); --cmm-tile-r: var(--cmm-tile-r-d, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-d, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-d, 0); --cmm-tile-p: var(--cmm-tile-p-d, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-d, 0px); --cmm-tile-afw: var(--cmm-tile-afw-d, 2px); --cmm-tile-hr: var(--cmm-tile-hr-d, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-d, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-d, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-d, var(--cmm-tile-ri)); }
+@media (max-width: 1024px) { .cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-t, 2px); --cmm-tile-r: var(--cmm-tile-r-t, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-t, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-t, 0); --cmm-tile-p: var(--cmm-tile-p-t, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-t, 0px); --cmm-tile-afw: var(--cmm-tile-afw-t, 2px); --cmm-tile-hr: var(--cmm-tile-hr-t, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-t, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-t, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-t, var(--cmm-tile-ri)); } }
+@media (max-width: 600px) { .cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-m, 2px); --cmm-tile-r: var(--cmm-tile-r-m, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-m, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-m, 0); --cmm-tile-p: var(--cmm-tile-p-m, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-m, 0px); --cmm-tile-afw: var(--cmm-tile-afw-m, 2px); --cmm-tile-hr: var(--cmm-tile-hr-m, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-m, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-m, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-m, var(--cmm-tile-ri)); } }
 .cmm-menutiles { display: grid; grid-template-columns: repeat(var(--cmm-cols-d, 4), minmax(0, 1fr)); gap: var(--cmm-gap-d, 16px); margin: 0 0 24px; }
 @media (max-width: 1024px) { .cmm-menutiles { grid-template-columns: repeat(var(--cmm-cols-t, 3), minmax(0, 1fr)); gap: var(--cmm-gap-t, 14px); } }
 @media (max-width: 600px) { .cmm-menutiles { grid-template-columns: repeat(var(--cmm-cols-m, 2), minmax(0, 1fr)); gap: var(--cmm-gap-m, 10px); } }
-.cmm-chip.cmm-menutile { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 0; overflow: hidden; border: var(--cmm-tile-bw, 2px) solid var(--cmm-tile-bc, var(--cmm-line)); border-radius: var(--cmm-tile-radius, var(--cmm-radius)); background: var(--cmm-card); color: var(--cmm-text); white-space: normal; text-align: center; transition: border-color .2s, box-shadow .2s; }
-.cmm-chip.cmm-menutile:hover { border-color: var(--cmm-accent); box-shadow: 0 8px 20px rgba(0, 0, 0, .1); }
+.cmm-chip.cmm-menutile { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 0; overflow: hidden; border: 0 solid var(--cmm-tile-bc, var(--cmm-line)); border-style: var(--cmm-tile-bs, solid); border-width: var(--cmm-tile-bw); border-radius: var(--cmm-tile-r); margin: var(--cmm-tile-m); padding: var(--cmm-tile-p); background: var(--cmm-card); color: var(--cmm-text); white-space: normal; text-align: center; transition: border-color .2s, box-shadow .2s; }
+.cmm-chip.cmm-menutile { box-shadow: var(--cmm-tile-sh, none); }
+.cmm-chip.cmm-menutile:hover { border-color: var(--cmm-tile-hbc, var(--cmm-accent)); border-style: var(--cmm-tile-hbs, var(--cmm-tile-bs, solid)); border-radius: var(--cmm-tile-hr); box-shadow: var(--cmm-tile-shh, 0 8px 20px rgba(0, 0, 0, .1)); } /* hover: Settings → Appearance. */
 /* The chosen one: a frame of the main colour (also when the frame is 0 in the settings). */
-.cmm-chip.cmm-menutile.is-active { border-color: var(--cmm-accent); }
-.cmm-chip.cmm-menutile.is-active::after { content: ""; position: absolute; inset: 0; z-index: 2; border: max(2px, var(--cmm-tile-bw, 2px)) solid var(--cmm-accent); border-radius: inherit; pointer-events: none; }
+.cmm-chip.cmm-menutile.is-active { border-color: var(--cmm-tile-abc, var(--cmm-accent)); border-style: var(--cmm-tile-abs, var(--cmm-tile-bs, solid)); border-radius: var(--cmm-tile-ar); box-shadow: var(--cmm-tile-sha, var(--cmm-tile-sh, none)); }
+.cmm-chip.cmm-menutile::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 0 solid transparent; border-radius: inherit; pointer-events: none; }
+.cmm-chip.cmm-menutile:hover::after { border-width: var(--cmm-tile-hfw); border-style: var(--cmm-tile-hbs, var(--cmm-tile-bs, solid)); border-color: var(--cmm-tile-hbc, var(--cmm-accent)); }
+.cmm-chip.cmm-menutile.is-active::after { border-width: var(--cmm-tile-afw); border-style: var(--cmm-tile-abs, var(--cmm-tile-bs, solid)); border-color: var(--cmm-tile-abc, var(--cmm-accent)); }
 .cmm-menutile__img { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cmm-card); }
-.cmm-menutile__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-.cmm-chip.cmm-menutile:hover .cmm-menutile__img img { transform: scale(1.05); }
+.cmm-menutile__img img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--cmm-tile-sc, 1)); transition: transform .4s; }
+.cmm-chip.cmm-menutile.is-active .cmm-menutile__img img { transform: scale(var(--cmm-tile-sca, var(--cmm-tile-sc, 1))); }
+.cmm-chip.cmm-menutile:hover .cmm-menutile__img img { transform: scale(var(--cmm-tile-sch, 1.05)); }
 .cmm-menutile__img.is-empty, .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 14%, var(--cmm-bg)); color: var(--cmm-accent); }
 .cmm-menutile__letter { font-family: var(--cmm-heading-font, inherit); font-size: 48px; font-weight: 700; line-height: 1; }
 .cmm-menutile__cap { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; }
@@ -389,8 +612,9 @@ html.cmm-noscroll { overflow: hidden; }
 /* Name at the bottom, left, on a soft shadow. */
 .cmm-menutiles--bottom .cmm-menutile__cap { bottom: 0; align-items: flex-start; padding: 40px 16px 14px; text-align: left; background: linear-gradient(transparent, rgba(0, 0, 0, .65)); }
 /* Darkened picture, name in the middle. */
-.cmm-menutiles--overlay .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile__img::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .4); transition: background .2s; }
-.cmm-menutiles--overlay .cmm-menutile:hover .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile:hover .cmm-menutile__img::after { background: rgba(0, 0, 0, .5); }
+.cmm-menutiles--overlay .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile__img::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--cmm-tile-ov, .4)); transition: background .2s; }
+.cmm-menutiles--overlay .cmm-menutile.is-active .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile.is-active .cmm-menutile__img::after { background: rgba(0, 0, 0, var(--cmm-tile-ova, var(--cmm-tile-ov, .4))); }
+.cmm-menutiles--overlay .cmm-menutile:hover .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile:hover .cmm-menutile__img::after { background: rgba(0, 0, 0, var(--cmm-tile-ovh, .5)); }
 .cmm-menutiles--overlay .cmm-menutile__cap, .cmm-menutiles--badge .cmm-menutile__cap, .cmm-menutiles--pill .cmm-menutile__cap { top: 0; bottom: 0; justify-content: center; z-index: 1; }
 .cmm-menutiles--overlay .cmm-menutile__name { font-size: 1.15em; text-transform: uppercase; letter-spacing: .04em; }
 /* Name in a box of the main colour. */
@@ -410,3 +634,69 @@ html.cmm-noscroll { overflow: hidden; }
 
 @media (max-width: 560px) { .cmm-menutile__letter { font-size: 36px; } .cmm-menutile__cap { padding: 10px; } .cmm-menutiles--bottom .cmm-menutile__cap { padding: 30px 10px 10px; } }
 @media print { .cmm-menutiles { display: none; } }
+/* Search (Settings → Appearance → Search): width, place, “×”, the number found. */
+.cmm-search__box { position: relative; display: block; }
+.cmm-search.has-clear .cmm-search__input { padding-right: 46px; }
+.cmm-search.has-clear .cmm-search__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.cmm-search__clear { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--cmm-muted); cursor: pointer; line-height: 1; box-shadow: none; }
+.cmm-search__clear:hover, .cmm-search__clear:focus-visible { background: rgba(0, 0, 0, .06); color: var(--cmm-text); }
+.cmm-search__clear[hidden], .cmm-search__count[hidden] { display: none; }
+.cmm-search__count { margin: 6px 0 0 16px; font-size: .9em; color: var(--cmm-muted); }
+.cmm-search__count b { color: var(--cmm-text); }
+.cmm-search--narrow { width: 100%; max-width: 420px; }
+.cmm-search--center { margin-left: auto; margin-right: auto; }
+.cmm-search--center .cmm-search__count { text-align: center; margin-left: 0; }
+.cmm-searchtop { margin: 0 0 18px; }
+.cmm-searchrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; }
+.cmm-searchrow > .cmm-search { flex: 1 1 260px; max-width: 420px; }
+.cmm-searchrow > .cmm-filters { flex: 2 1 320px; align-self: center; }
+/* The search button (Settings → Appearance → Search): main colour, white; hover a little darker or its own colours. In the field: at its right end (front.js keeps the text before it); next to it: as high as the field. */
+.cmm-search__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0 18px; border: 0; border-radius: 999px; background: var(--cmm-sb-bg, var(--cmm-accent)); color: var(--cmm-sb-c, #fff); font: inherit; font-size: .95em; font-weight: 600; line-height: 1; white-space: nowrap; text-transform: none; letter-spacing: normal; text-shadow: none; cursor: pointer; box-shadow: none; transition: background-color .2s, color .2s, filter .2s; }
+.cmm-search__btn:hover, .cmm-search__btn:focus-visible { background: var(--cmm-sb-hbg, var(--cmm-sb-bg, var(--cmm-accent))); color: var(--cmm-sb-hc, var(--cmm-sb-c, #fff)); filter: var(--cmm-sb-hf, brightness(.92)); }
+.cmm-search__btn:focus-visible { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
+.cmm-search__btn svg { flex: none; }
+.cmm-search--btn-inside .cmm-search__btn { position: absolute; top: 5px; right: 5px; bottom: 5px; }
+.cmm-search--btn-inside .cmm-search__btn--icon { width: 38px; padding: 0; }
+.cmm-search.cmm-search--btn-inside .cmm-search__input { padding-right: 56px; }
+.cmm-search--btn-inside .cmm-search__clear { right: 48px; }
+.cmm-search--btn-inside .cmm-search__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.cmm-search__line { display: flex; align-items: stretch; gap: 8px; }
+.cmm-search__line > .cmm-search__box { flex: 1 1 auto; min-width: 0; }
+.cmm-search--btn-outside .cmm-search__btn { flex: none; min-height: 48px; padding: 0 22px; }
+.cmm-search--btn-outside .cmm-search__btn--icon { width: 48px; padding: 0; }
+@media (max-width: 480px) { .cmm-search--btn-outside .cmm-search__btn--both span { display: none; } .cmm-search--btn-outside .cmm-search__btn--both { width: 48px; padding: 0; } }
+/* The search field's margin, border, padding, corners on each screen and its colours normal / focus (Settings → Appearance → Search); the button takes its corners. */
+.cmm-search { --cmm-sf-m: var(--cmm-sf-m-d); --cmm-sf-bw: var(--cmm-sf-bw-d); --cmm-sf-p: var(--cmm-sf-p-d); --cmm-sf-r: var(--cmm-sf-r-d); --cmm-sf-mh: var(--cmm-sf-mh-d); }
+.cmm-search > .cmm-search__box, .cmm-search > .cmm-search__line { margin: var(--cmm-sf-m, 0); }
+@media (max-width: 1024px) { .cmm-search { --cmm-sf-m: var(--cmm-sf-m-t); --cmm-sf-bw: var(--cmm-sf-bw-t); --cmm-sf-p: var(--cmm-sf-p-t); --cmm-sf-r: var(--cmm-sf-r-t); --cmm-sf-mh: var(--cmm-sf-mh-t); } }
+@media (max-width: 600px) { .cmm-search { --cmm-sf-m: var(--cmm-sf-m-m); --cmm-sf-bw: var(--cmm-sf-bw-m); --cmm-sf-p: var(--cmm-sf-p-m); --cmm-sf-r: var(--cmm-sf-r-m); --cmm-sf-mh: var(--cmm-sf-mh-m); } }
+.cmm-search .cmm-search__input { min-height: var(--cmm-sf-mh, 48px); padding: var(--cmm-sf-p, 12px 16px); border-width: var(--cmm-sf-bw, 1px); border-style: var(--cmm-sf-bs, solid); border-color: var(--cmm-sf-bc, var(--cmm-line)); border-radius: var(--cmm-sf-r, 999px); background: var(--cmm-sf-bg, #fff); color: var(--cmm-sf-c, var(--cmm-text)); }
+.cmm-search .cmm-search__input:focus { border-color: var(--cmm-sf-fbc, var(--cmm-sf-bc, var(--cmm-line))); background: var(--cmm-sf-fbg, var(--cmm-sf-bg, #fff)); color: var(--cmm-sf-fc, var(--cmm-sf-c, var(--cmm-text))); outline: var(--cmm-sf-fo, 2px solid var(--cmm-accent)); }
+.cmm-search.has-clear .cmm-search__input { padding-right: 46px; }
+.cmm-search.cmm-search--btn-inside .cmm-search__input { padding-right: 56px; }
+.cmm-search__btn { border-radius: var(--cmm-sf-r, 999px); }
+.cmm-search--btn-outside .cmm-search__btn { min-height: 0; }
+
+/* The picture and the name inside the inner space (the picture's corners: the frame's less that space). */
+.cmm-menutile__in { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; align-items: stretch; min-width: 0; overflow: hidden; border-radius: var(--cmm-tile-ri); }
+
+/* hover / active of the menu pictures (Settings → Appearance): the picture's corners inside, the name's colour (only when set: else the layout's). */
+.cmm-chip.cmm-menutile:hover .cmm-menutile__in { border-radius: var(--cmm-tile-hri); }
+.cmm-chip.cmm-menutile.is-active .cmm-menutile__in { border-radius: var(--cmm-tile-ari); }
+.cmm-menutiles.has-nc .cmm-chip.cmm-menutile .cmm-menutile__name { color: var(--cmm-tile-nc); }
+.cmm-menutiles.has-nca .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-tile-nca); }
+.cmm-menutiles.has-nch .cmm-chip.cmm-menutile:hover .cmm-menutile__name { color: var(--cmm-tile-nch); }
+/* The menus as tabs (Settings → Appearance → Choosing a menu): the look (pills, buttons, underlined, segmented); on each screen
+   (computer, tablet up to 1024 px, phone up to 600 px) where they stand, scroll or wrap, gap, margin, border, padding, corners, the text; each state's colours and shadow. */
+.cmm-nav--menus.cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-d); --cmm-tab-m: var(--cmm-tab-m-d); --cmm-tab-bw: var(--cmm-tab-bw-d); --cmm-tab-p: var(--cmm-tab-p-d); --cmm-tab-r: var(--cmm-tab-r-d); --cmm-tab-jc: var(--cmm-tab-jc-d); --cmm-tab-fx: var(--cmm-tab-fx-d); --cmm-tab-sw: var(--cmm-tab-sw-d); --cmm-tab-ml: var(--cmm-tab-ml-d); --cmm-tab-mr: var(--cmm-tab-mr-d); --cmm-tab-wr: var(--cmm-tab-wr-d); --cmm-tab-ox: var(--cmm-tab-ox-d); --cmm-tab-fs: var(--cmm-tab-fs-d); --cmm-tab-fw: var(--cmm-tab-fw-d); --cmm-tab-tt: var(--cmm-tab-tt-d); --cmm-tab-ls: var(--cmm-tab-ls-d); gap: var(--cmm-tab-gap, 8px); justify-content: var(--cmm-tab-jc, flex-start); flex-wrap: var(--cmm-tab-wr, nowrap); overflow-x: var(--cmm-tab-ox, auto); }
+@media (max-width: 1024px) { .cmm-nav--menus.cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-t); --cmm-tab-m: var(--cmm-tab-m-t); --cmm-tab-bw: var(--cmm-tab-bw-t); --cmm-tab-p: var(--cmm-tab-p-t); --cmm-tab-r: var(--cmm-tab-r-t); --cmm-tab-jc: var(--cmm-tab-jc-t); --cmm-tab-fx: var(--cmm-tab-fx-t); --cmm-tab-sw: var(--cmm-tab-sw-t); --cmm-tab-ml: var(--cmm-tab-ml-t); --cmm-tab-mr: var(--cmm-tab-mr-t); --cmm-tab-wr: var(--cmm-tab-wr-t); --cmm-tab-ox: var(--cmm-tab-ox-t); --cmm-tab-fs: var(--cmm-tab-fs-t); --cmm-tab-fw: var(--cmm-tab-fw-t); --cmm-tab-tt: var(--cmm-tab-tt-t); --cmm-tab-ls: var(--cmm-tab-ls-t); } }
+@media (max-width: 600px) { .cmm-nav--menus.cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-m); --cmm-tab-m: var(--cmm-tab-m-m); --cmm-tab-bw: var(--cmm-tab-bw-m); --cmm-tab-p: var(--cmm-tab-p-m); --cmm-tab-r: var(--cmm-tab-r-m); --cmm-tab-jc: var(--cmm-tab-jc-m); --cmm-tab-fx: var(--cmm-tab-fx-m); --cmm-tab-sw: var(--cmm-tab-sw-m); --cmm-tab-ml: var(--cmm-tab-ml-m); --cmm-tab-mr: var(--cmm-tab-mr-m); --cmm-tab-wr: var(--cmm-tab-wr-m); --cmm-tab-ox: var(--cmm-tab-ox-m); --cmm-tab-fs: var(--cmm-tab-fs-m); --cmm-tab-fw: var(--cmm-tab-fw-m); --cmm-tab-tt: var(--cmm-tab-tt-m); --cmm-tab-ls: var(--cmm-tab-ls-m); } }
+.cmm-nav--menus.cmm-tabs .cmm-chip { flex: var(--cmm-tab-fx, none); justify-content: center; margin: var(--cmm-tab-m, 0); padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-radius: var(--cmm-tab-r, 999px); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); box-shadow: var(--cmm-tab-sh, none); transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+.cmm-nav--menus.cmm-tabs .cmm-chip:hover { border-color: var(--cmm-tab-hbc); background: var(--cmm-tab-hbg); color: var(--cmm-tab-hc); box-shadow: var(--cmm-tab-shh, none); }
+.cmm-nav--menus.cmm-tabs .cmm-chip.is-active { border-color: var(--cmm-tab-abc); background: var(--cmm-tab-abg); color: var(--cmm-tab-ac); box-shadow: var(--cmm-tab-sha, none); }
+/* Underlined: a thin line under the row, the tabs' own line over it. */
+.cmm-nav--menus.cmm-tabs--underline { padding-bottom: 0; box-shadow: inset 0 -1px 0 var(--cmm-line); }
+.cmm-nav--menus.cmm-tabs--underline .cmm-chip { min-height: 0; }
+/* Segmented: the tabs in one soft box, as large as they are, placed by its margins (stretch: the whole row). */
+.cmm-nav--menus.cmm-tabs--segmented { width: var(--cmm-tab-sw, fit-content); max-width: 100%; margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); padding: 4px; background: var(--cmm-card); border-radius: calc(var(--cmm-radius) * .8 + 4px); }
+.cmm-nav--menus.cmm-tabs--segmented .cmm-chip { min-height: 36px; }

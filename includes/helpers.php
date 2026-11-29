@@ -29,8 +29,164 @@ function cmm_default_settings() {
 		'heading_font'      => 'inherit',
 		'font_size'         => 16,
 		'radius'            => 10,
-		'default_layout'    => 'list',
+		'default_layout'    => 'list', // grid | list ('compact', from before: list, lines, no pictures).
+		// Dish cards as a grid (Settings → Appearance → Dish cards); empty: as now.
+		'grid_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // '' = auto (cards at least 250 px).
+		'grid_gap'          => array( 'd' => '', 't' => '', 'm' => '' ),
+		'grid_ratio'        => '', // '' = 190 px high; or a ratio of cmm_dish_ratios().
+		'grid_ratio_w'      => 4, // For 'custom': width : height.
+		'grid_ratio_h'      => 3,
+		'grid_price'        => 'name', // name: under the name | image: on the picture.
+		'grid_style'        => 'classic', // classic | overlay (text over the photo) | minimal | horizontal; see cmm_grid_styles().
+		'grid_plus'         => 0, // A round “+” on the photo instead of “Add” under the text.
+		'grid_lift'         => 0, // The card rises a little under the mouse.
+		// Dish cards as a list.
+		'list_style'        => 'cards', // cards | lines | menu (name …… price) | compact; see cmm_list_styles().
+		'list_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // Columns of the list ('' = 1).
+		'list_plus'         => 0, // A round “+” on the photo instead of “Add” under the text.
+		'list_lift'         => 0, // The card rises a little under the mouse.
+		'list_img'          => array( 'd' => '', 't' => '', 'm' => '' ), // Picture size, px ('' = 120, phone 84).
+		'list_img_pos'      => 'left',
+		'list_price'        => 'right', // right | name: under the name.
+		'list_gap'          => array( 'd' => '', 't' => '', 'm' => '' ),
+		// Both: the card's box on each screen, its colours and shadow normal / hover (empty: as now).
+		'dish_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'dish_margin_link'   => 1,
+		'dish_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'dish_border_link'   => 1,
+		'dish_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'dish_padding_link'  => 1,
+		'dish_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'dish_radius_link'   => 1,
+		'dish_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'dish_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'dish_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'dish_border_style'  => '',
+		'dish_bg'            => '',
+		'dish_bcolor'        => '',
+		'dish_bg_hover'      => '',
+		'dish_bcolor_hover'  => '',
+		'dish_shadow'               => 0,
+		'dish_shadow_x'             => 0,
+		'dish_shadow_y'             => 4,
+		'dish_shadow_blur'          => 14,
+		'dish_shadow_spread'        => 0,
+		'dish_shadow_color'         => 'rgba(0,0,0,0.08)',
+		'dish_shadow_mode_hover'    => '',
+		'dish_shadow_x_hover'       => '',
+		'dish_shadow_y_hover'       => '',
+		'dish_shadow_blur_hover'    => '',
+		'dish_shadow_spread_hover'  => '',
+		'dish_shadow_color_hover'   => '',
+		'dish_shadow_mode_active'   => '', // Not shown; cmm_shadow_css() reads it.
+		'dish_shadow_x_active'      => '',
+		'dish_shadow_y_active'      => '',
+		'dish_shadow_blur_active'   => '',
+		'dish_shadow_spread_active' => '',
+		'dish_shadow_color_active'  => '',
+		// Complex menus (fixed price; Settings → Appearance → Complex menu). Empty: as now.
+		'fx_layout'         => 'list', // list | card | courses | compact; see cmm_fx_layouts().
+		'fx_place'          => 'top',  // The price and “Add the menu”: top | bottom | sticky (at the bottom of the screen).
+		'fx_show_images'    => 1,
+		'fx_show_desc'      => 1,
+		'fx_show_ingr'      => 1,
+		'fx_show_allergens' => 1,
+		'fx_show_badges'    => 1,
+		'fx_show_min'       => 1, // “minimum N persons”.
+		'fx_show_child'     => 1, // The children's price.
+		'fx_persons'        => 1, // − N + by “Add the menu”.
+		'fx_margin'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'fx_margin_link'    => 1,
+		'fx_border'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'fx_border_link'    => 1,
+		'fx_padding'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'fx_padding_link'   => 1,
+		'fx_radius'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'fx_radius_link'    => 1,
+		'fx_margin_unit'    => array( 'px', 'px', 'px', 'px' ),
+		'fx_padding_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'fx_radius_unit'    => array( 'px', 'px', 'px', 'px' ),
+		'fx_border_style'   => '',
+		'fx_bg'             => '',
+		'fx_color'          => '',
+		'fx_bcolor'         => '',
+		'fx_shadow'               => 0,
+		'fx_shadow_x'             => 0,
+		'fx_shadow_y'             => 8,
+		'fx_shadow_blur'          => 24,
+		'fx_shadow_spread'        => 0,
+		'fx_shadow_color'         => 'rgba(0,0,0,0.1)',
+		'fx_shadow_mode_hover'    => '',
+		'fx_shadow_mode_active'   => '',
+		'fx_shadow_x_hover'       => '',
+		'fx_shadow_y_hover'       => '',
+		'fx_shadow_blur_hover'    => '',
+		'fx_shadow_spread_hover'  => '',
+		'fx_shadow_color_hover'   => '',
+		'fx_shadow_x_active'      => '',
+		'fx_shadow_y_active'      => '',
+		'fx_shadow_blur_active'   => '',
+		'fx_shadow_spread_active' => '',
+		'fx_shadow_color_active'  => '',
+		// The dish window (Settings → Appearance → Dish window; dish_click 'modal'). Empty: as now.
+		'dm_layout'         => 'classic', // classic | side (photo on the left) | panel (from the right) | text; see cmm_dm_layouts().
+		'dm_phone'          => 'sheet',   // On a phone: sheet (from the bottom) | full (the whole screen).
+		'dm_width'          => '',        // px ('' = the layout's).
+		'dm_ratio'          => '',        // The photo: '' = as now, or cmm_dish_ratios().
+		'dm_ratio_w'        => 4,         // For 'custom': width : height.
+		'dm_ratio_h'        => 3,
+		'dm_close'          => 'inside',  // The “×”: inside | outside (over the window).
+		'dm_margin'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'dm_margin_link'    => 1,
+		'dm_border'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'dm_border_link'    => 1,
+		'dm_padding'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'dm_padding_link'   => 0,
+		'dm_radius'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'dm_radius_link'    => 1,
+		'dm_margin_unit'    => array( 'px', 'px', 'px', 'px' ),
+		'dm_padding_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'dm_radius_unit'    => array( 'px', 'px', 'px', 'px' ),
+		'dm_border_style'   => '',
+		'dm_show_images'    => 1,
+		'dm_show_prices'    => 1,
+		'dm_show_badges'    => 1,
+		'dm_show_desc'      => 1,
+		'dm_show_ingr'      => 1,
+		'dm_show_allergens' => 1,
+		'dm_show_add'       => 1,
+		'dm_qty'            => 1, // − 1 + by “Add” (not for dishes counted per person).
+		'dm_arrows'         => 1, // ‹ › to the dish before / after.
+		'dm_bg'             => '',
+		'dm_color'          => '',
+		'dm_bcolor'         => '',
+		'dm_overlay'        => '', // The backdrop ('' = rgba(0,0,0,0.55)).
+		'dm_blur'           => '', // The page behind blurred, px.
+		'dm_shadow'               => 1,
+		'dm_shadow_x'             => 0,
+		'dm_shadow_y'             => 12,
+		'dm_shadow_blur'          => 40,
+		'dm_shadow_spread'        => 0,
+		'dm_shadow_color'         => 'rgba(0,0,0,0.3)',
+		'dm_shadow_mode_hover'    => '',
+		'dm_shadow_mode_active'   => '',
+		'dm_shadow_x_hover'       => '',
+		'dm_shadow_y_hover'       => '',
+		'dm_shadow_blur_hover'    => '',
+		'dm_shadow_spread_hover'  => '',
+		'dm_shadow_color_hover'   => '',
+		'dm_shadow_x_active'      => '',
+		'dm_shadow_y_active'      => '',
+		'dm_shadow_blur_active'   => '',
+		'dm_shadow_spread_active' => '',
+		'dm_shadow_color_active'  => '',
 		'show_images'       => 1,
+		// What the dish cards show (the dish window shows everything).
+		'show_desc'         => 1,
+		'show_ingr'         => 1,
+		'show_allergens'    => 1,
+		'show_badges'       => 1,
+		'show_add'          => 1, // The “Add” button (only in menus taking orders).
 		'show_prices'       => 1,
 		// Dish description in the card: lines shown (0 = all), click on a dish: 'expand' | 'modal'.
 		'desc_lines'        => 3,
@@ -47,9 +203,156 @@ function cmm_default_settings() {
 		'menus_ratio'       => 'auto',
 		'menus_ratio_w'     => 4, // For 'custom': width : height.
 		'menus_ratio_h'     => 3,
-		'menus_radius'      => '',
-		'menus_border'      => 2,
+		// Corners and frame per screen, see cmm_box_value(). Corners of the computer empty: as Colours and fonts.
+		'menus_radius'      => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_radius_link' => 1, // The four corners set together.
+		'menus_border'      => array( 'd' => array( 2, 2, 2, 2 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_border_link' => 1,
+		'menus_border_style' => 'solid', // solid | dashed | dotted | double.
+		// hover and active of the menu pictures. The border: a frame drawn over the
+		// picture (empty: none; active by default 2 px of the main colour, as before);
+		// corners and style empty: as normal; colour empty: the main colour.
+		'menus_border_hover'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_border_active'       => array( 'd' => array( 2, 2, 2, 2 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_radius_hover'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_radius_active'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_border_style_hover'  => '',
+		'menus_border_style_active' => '',
+		'menus_border_color_hover'  => '',
+		'menus_border_color_active' => '',
+		// The shadow in hover / active: '' as normal | own | none (own numbers empty: as normal).
+		'menus_shadow_mode_hover'   => '',
+		'menus_shadow_mode_active'  => '',
+		'menus_shadow_x_hover'      => '',
+		'menus_shadow_y_hover'      => '',
+		'menus_shadow_blur_hover'   => '',
+		'menus_shadow_spread_hover' => '',
+		'menus_shadow_color_hover'  => '',
+		'menus_shadow_x_active'      => '',
+		'menus_shadow_y_active'      => '',
+		'menus_shadow_blur_active'   => '',
+		'menus_shadow_spread_active' => '',
+		'menus_shadow_color_active'  => '',
+		// Name & picture, each state ('' = as the layout / as normal): the name's colour,
+		// the darkening of the “darkened” layouts (%), the picture's scale.
+		'menus_name_color'          => '',
+		'menus_name_color_hover'    => '',
+		'menus_name_color_active'   => '',
+		'menus_overlay'             => '',
+		'menus_overlay_hover'       => '',
+		'menus_overlay_active'      => '',
+		'menus_scale'               => '',
+		'menus_scale_hover'         => '',
+		'menus_scale_active'        => '',
+		// Units of each corner and each space: px | % (corners: 50% = a circle or an oval).
+		'menus_radius_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'menus_margin_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'menus_padding_unit' => array( 'px', 'px', 'px', 'px' ),
+		// Space around each picture and inside it (between the frame and the picture), per screen.
+		'menus_margin'      => array( 'd' => array( 0, 0, 0, 0 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_margin_link' => 1,
+		'menus_padding'     => array( 'd' => array( 0, 0, 0, 0 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_padding_link' => 1,
+		// Shadow of the menu pictures (as WP Swiper's Image shadow); the standard one: light, always there when on.
+		'menus_shadow'         => 1,
+		'menus_shadow_when'    => 'always', // Kept for older settings; on, the shadow is always there.
+		'menus_shadow_x'       => 0,
+		'menus_shadow_y'       => 8,
+		'menus_shadow_blur'    => 20,
+		'menus_shadow_spread'  => 0,
+		'menus_shadow_color'   => '#000000', // With its opacity since 2026-11-30 (rgba); see cmm_shadow_color().
+		'menus_shadow_opacity' => 10, // %, the older way; saving sets 100 (the opacity is in the colour).
 		'menus_border_color' => '#e5e5e5',
+		// The menus as tabs (Settings → Appearance → Choosing a menu): the look, see
+		// cmm_tab_styles(); where they stand: start | center | end | stretch; too many
+		// for one row: scroll | wrap. Empty numbers and colours: as the look.
+		'tabs_style'         => 'pill',
+		'tabs_align'         => array( 'd' => 'start', 't' => '', 'm' => '' ), // Each screen; tablet, phone '' = as the larger one.
+		'tabs_wrap'          => array( 'd' => 'scroll', 't' => '', 'm' => '' ),
+		'tabs_gap'           => array( 'd' => '', 't' => '', 'm' => '' ),
+		'tabs_font_size'     => array( 'd' => '', 't' => '', 'm' => '' ), // px.
+		'tabs_font_weight'   => array( 'd' => '', 't' => '', 'm' => '' ),
+		'tabs_transform'     => array( 'd' => '', 't' => '', 'm' => '' ), // '' | uppercase | capitalize.
+		'tabs_letter'        => array( 'd' => '', 't' => '', 'm' => '' ), // letter-spacing, px.
+		'tabs_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabs_margin_link'   => 1,
+		'tabs_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabs_border_link'   => 1,
+		'tabs_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabs_padding_link'  => 0,
+		'tabs_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabs_radius_link'   => 1,
+		'tabs_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'tabs_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'tabs_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'tabs_border_style'  => '', // '' = solid.
+		// Colours of each state ('' = as the look).
+		'tabs_bg'            => '',
+		'tabs_color'         => '',
+		'tabs_bcolor'        => '',
+		'tabs_bg_hover'      => '',
+		'tabs_color_hover'   => '',
+		'tabs_bcolor_hover'  => '',
+		'tabs_bg_active'     => '',
+		'tabs_color_active'  => '',
+		'tabs_bcolor_active' => '',
+		// Shadow of the tabs, as the pictures' (off by default).
+		'tabs_shadow'               => 0,
+		'tabs_shadow_x'             => 0,
+		'tabs_shadow_y'             => 4,
+		'tabs_shadow_blur'          => 12,
+		'tabs_shadow_spread'        => 0,
+		'tabs_shadow_color'         => 'rgba(0,0,0,0.1)',
+		'tabs_shadow_mode_hover'    => '',
+		'tabs_shadow_mode_active'   => '',
+		'tabs_shadow_x_hover'       => '',
+		'tabs_shadow_y_hover'       => '',
+		'tabs_shadow_blur_hover'    => '',
+		'tabs_shadow_spread_hover'  => '',
+		'tabs_shadow_color_hover'   => '',
+		'tabs_shadow_x_active'      => '',
+		'tabs_shadow_y_active'      => '',
+		'tabs_shadow_blur_active'   => '',
+		'tabs_shadow_spread_active' => '',
+		'tabs_shadow_color_active'  => '',
+		// Search (Settings → Appearance → Search).
+		'search_show'       => 1,
+		'search_in'         => array( 'name', 'ingredients', 'category', 'allergens' ), // See cmm_search_fields().
+		'search_scope'      => 'all',   // all = in all menus | menu = only in the chosen menu or category.
+		'search_place'      => 'below', // top = above the choice of menu | below = under it | filters = in one row with the filters.
+		'search_width'      => 'full',  // full | narrow.
+		'search_align'      => 'left',  // left | center (narrow only).
+		'search_clear'      => 1,       // Button “×” to empty the field.
+		'search_count'      => 1,       // “Dishes found: 5”.
+		// The search button (it also searches; the field searches while typing):
+		// icon | text | both, inside the field or next to it; colours '' = main colour / white.
+		'search_button'          => 0,
+		'search_btn_view'        => 'icon',
+		'search_btn_place'       => 'inside',
+		'search_btn_bg'          => '',
+		'search_btn_color'       => '',
+		'search_btn_bg_hover'    => '',
+		'search_btn_color_hover' => '',
+		// The search field's margin, border, padding, corners on each screen (empty: as now, see
+		// cmm_search_look()), its border-style, its colours normal / focus ('' = as now).
+		'search_margin'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'search_margin_link'  => 1,
+		'search_border'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'search_border_link'  => 1,
+		'search_padding'      => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'search_padding_link' => 0,
+		'search_radius'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'search_radius_link'  => 1,
+		'search_margin_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'search_padding_unit' => array( 'px', 'px', 'px', 'px' ),
+		'search_radius_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'search_border_style' => '',
+		'search_bg'           => '',
+		'search_color'        => '',
+		'search_bcolor'       => '',
+		'search_bg_focus'     => '',
+		'search_color_focus'  => '',
+		'search_bcolor_focus' => '',
 		// Cart: click on [cmm_cart_icon] / [cmm_cart_button] opens it at the side ('panel') or in a window ('modal').
 		'cart_click'        => 'panel', // panel | modal | page.
 		'cart_page_id'      => 0,       // For 'page': the page the cart icon and button lead to.
@@ -84,13 +387,15 @@ function cmm_default_settings() {
  * @return array key => label.
  */
 function cmm_menu_tile_layouts() {
+	// In a logical order: the name beside the picture (under, above), then on it
+	// (at the bottom, in the middle on a darkened picture, in a white pill, in a coloured box).
 	return array(
 		'below'   => __( 'Name under the picture', 'wp-catalog-commerce' ),
+		'above'   => __( 'Name above the picture', 'wp-catalog-commerce' ),
 		'bottom'  => __( 'Name on the picture, at the bottom', 'wp-catalog-commerce' ),
 		'overlay' => __( 'Darkened, name in the middle', 'wp-catalog-commerce' ),
-		'badge'   => __( 'Name in a coloured box', 'wp-catalog-commerce' ),
 		'pill'    => __( 'Darkened, name in a white pill', 'wp-catalog-commerce' ),
-		'above'   => __( 'Name above the picture', 'wp-catalog-commerce' ),
+		'badge'   => __( 'Name in a coloured box', 'wp-catalog-commerce' ),
 	);
 }
 
@@ -468,6 +773,122 @@ function cmm_register_string( $name, $value ) {
 }
 
 /**
+ * A box of four values per screen (the frame's sides: top, right, bottom,
+ * left; the corners: top left, top right, bottom right, bottom left), as
+ * Settings → Appearance keeps it: [ 'd' => [4], 't' => [4], 'm' => [4] ].
+ * Tablet and phone: '' = as the larger screen. An older single number
+ * (before 2026-11-29) is the four of the computer.
+ *
+ * @param mixed $value Saved value.
+ * @param int   $max   Largest number.
+ * @return array
+ */
+function cmm_box_value( $value, $max ) {
+	if ( ! is_array( $value ) ) {
+		$one   = '' === (string) $value ? '' : max( 0, min( $max, (int) $value ) );
+		$value = array( 'd' => array_fill( 0, 4, $one ) );
+	}
+	$out = array();
+	foreach ( array( 'd', 't', 'm' ) as $dev ) {
+		$parts = isset( $value[ $dev ] ) ? (array) $value[ $dev ] : array(); // By the number of the place, not the order.
+		for ( $i = 0; $i < 4; $i++ ) {
+			$v                 = isset( $parts[ $i ] ) ? trim( (string) $parts[ $i ] ) : '';
+			$out[ $dev ][ $i ] = '' === $v || ! is_numeric( $v ) ? '' : max( 0, min( $max, (int) $v ) );
+		}
+	}
+	return $out;
+}
+
+/**
+ * The numbers a box draws on each screen: the computer's empty ones are
+ * $empty, the tablet's and the phone's empty ones the larger screen's.
+ *
+ * @param array $box   cmm_box_value().
+ * @param int   $empty For an empty computer value.
+ * @return array 'd' | 't' | 'm' => [4 numbers].
+ */
+function cmm_box_resolved( $box, $empty ) {
+	$out  = array();
+	$prev = array_fill( 0, 4, (int) $empty );
+	foreach ( array( 'd', 't', 'm' ) as $dev ) {
+		foreach ( $box[ $dev ] as $i => $v ) {
+			$out[ $dev ][ $i ] = '' === $v ? $prev[ $i ] : (int) $v;
+		}
+		$prev = $out[ $dev ];
+	}
+	return $out;
+}
+
+/**
+ * The corners of the menu pictures (cmm_box_value()). An empty computer
+ * corner is from before 2026-11-30, when it meant “as Colours and fonts”
+ * (saving keeps a number there now: empty = 0), so it gets that number.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_menus_radius( $s ) {
+	$units = cmm_box_units( $s['menus_radius_unit'] );
+	$box   = cmm_box_clamp( cmm_box_value( $s['menus_radius'], 100 ), $units, 50 );
+	foreach ( $box['d'] as $i => $r ) {
+		if ( '' === $r ) {
+			$box['d'][ $i ] = '%' === $units[ $i ] ? 0 : max( 0, min( 100, (int) $s['radius'] ) );
+		}
+	}
+	return $box;
+}
+
+/**
+ * The units of a box's four numbers: 'px' or '%' each (one value from
+ * before 2026-11-30: the four).
+ *
+ * @param mixed $value Saved value.
+ * @return array 4 units.
+ */
+function cmm_box_units( $value ) {
+	$value = is_array( $value ) ? $value : array_fill( 0, 4, $value ); // By the number of the place, not the order.
+	$out   = array();
+	for ( $i = 0; $i < 4; $i++ ) {
+		$out[] = isset( $value[ $i ] ) && '%' === $value[ $i ] ? '%' : 'px';
+	}
+	return $out;
+}
+
+/**
+ * A box's numbers in % at most $max.
+ *
+ * @param array $box   cmm_box_value().
+ * @param array $units cmm_box_units().
+ * @param int   $max   Largest %.
+ * @return array
+ */
+function cmm_box_clamp( $box, $units, $max ) {
+	foreach ( $box as $dev => $parts ) {
+		foreach ( $parts as $i => $v ) {
+			if ( '' !== $v && '%' === $units[ $i ] ) {
+				$box[ $dev ][ $i ] = min( $max, (int) $v );
+			}
+		}
+	}
+	return $box;
+}
+
+/**
+ * Where the search looks (Settings → Appearance → Search).
+ *
+ * @return array key => label.
+ */
+function cmm_search_fields() {
+	return array(
+		'name'        => __( 'Name of the dish', 'wp-catalog-commerce' ),
+		'ingredients' => __( 'Ingredients', 'wp-catalog-commerce' ),
+		'description' => __( 'Description', 'wp-catalog-commerce' ),
+		'category'    => __( 'Category', 'wp-catalog-commerce' ),
+		'allergens'   => __( 'Allergens', 'wp-catalog-commerce' ),
+	);
+}
+
+/**
  * Simple accent-insensitive lower-casing for search keys.
  *
  * @param string $text Text.
@@ -486,6 +907,505 @@ function cmm_search_key( $text ) {
 function cmm_asset_ver( $file ) {
 	$path = CMM_DIR . 'assets/' . $file;
 	return CMM_VERSION . ( file_exists( $path ) ? '.' . filemtime( $path ) : '' );
+}
+
+/**
+ * A colour from the colour pickers: "#rrggbb", or "rgba(r,g,b,a)" when it is
+ * see-through (the picker's opacity slider). Anything else: ''.
+ *
+ * @param mixed $value Colour.
+ * @return string
+ */
+function cmm_sanitize_color( $value ) {
+	$value = strtolower( trim( (string) $value ) );
+	$hex   = sanitize_hex_color( $value );
+	if ( $hex ) {
+		return strlen( $hex ) === 4 ? '#' . $hex[1] . $hex[1] . $hex[2] . $hex[2] . $hex[3] . $hex[3] : $hex;
+	}
+	if ( preg_match( '/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)$/', $value, $m ) ) {
+		$rgb = array( min( 255, (int) $m[1] ), min( 255, (int) $m[2] ), min( 255, (int) $m[3] ) );
+		$a   = isset( $m[4] ) && '' !== $m[4] ? max( 0, min( 1, round( (float) $m[4], 2 ) ) ) : 1;
+		if ( $a >= 1 ) {
+			return sprintf( '#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2] );
+		}
+		return 'rgba(' . implode( ',', $rgb ) . ',' . $a . ')';
+	}
+	return '';
+}
+
+/**
+ * The shadow's colour with its opacity. Before 2026-11-30 the opacity was a
+ * setting of its own (“Strength”, %): an opaque colour gets it.
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function cmm_shadow_color( $s, $p = 'menus' ) {
+	$c = cmm_sanitize_color( $s[ $p . '_shadow_color' ] );
+	$c = $c ? $c : 'rgba(0,0,0,0.1)';
+	$o = isset( $s[ $p . '_shadow_opacity' ] ) ? max( 0, min( 100, (int) $s[ $p . '_shadow_opacity' ] ) ) : 100;
+	if ( '#' === $c[0] && $o < 100 ) {
+		$c = 'rgba(' . hexdec( substr( $c, 1, 2 ) ) . ',' . hexdec( substr( $c, 3, 2 ) ) . ',' . hexdec( substr( $c, 5, 2 ) ) . ',' . round( $o / 100, 2 ) . ')';
+	}
+	return $c;
+}
+/**
+ * The box-shadow of normal, hover and active ($p: 'menus' the pictures,
+ * 'tabs' the tabs): on, always there; hover / active as normal, their own
+ * (empty numbers: normal's) or none.
+ *
+ * @param array  $s Settings.
+ * @param string $p Prefix.
+ * @return array 'normal' | 'hover' | 'active' => CSS.
+ */
+function cmm_shadow_css( $s, $p = 'menus' ) {
+	$sh = 'none';
+	if ( ! empty( $s[ $p . '_shadow' ] ) ) {
+		$sh = (int) $s[ $p . '_shadow_x' ] . 'px ' . (int) $s[ $p . '_shadow_y' ] . 'px ' . max( 0, (int) $s[ $p . '_shadow_blur' ] ) . 'px ' . (int) $s[ $p . '_shadow_spread' ] . 'px ' . cmm_shadow_color( $s, $p );
+	}
+	$out = array( 'normal' => $sh );
+	foreach ( array( 'hover', 'active' ) as $st ) {
+		$mode = (string) $s[ $p . '_shadow_mode_' . $st ];
+		if ( 'none' === $mode ) {
+			$out[ $st ] = 'none';
+		} elseif ( 'own' === $mode ) {
+			$n = array();
+			foreach ( array( 'x', 'y', 'blur', 'spread' ) as $k ) {
+				$own     = $s[ $p . '_shadow_' . $k . '_' . $st ];
+				$n[ $k ] = '' !== (string) $own ? (int) $own : (int) $s[ $p . '_shadow_' . $k ];
+			}
+			$col        = cmm_sanitize_color( $s[ $p . '_shadow_color_' . $st ] );
+			$out[ $st ] = $n['x'] . 'px ' . $n['y'] . 'px ' . max( 0, $n['blur'] ) . 'px ' . $n['spread'] . 'px ' . ( $col ? $col : cmm_shadow_color( $s, $p ) );
+		} else {
+			$out[ $st ] = $sh;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Looks of the menu tabs: what each sets (an empty setting takes it).
+ * Colours: accent, text, line, card, white, none; null in hover / active:
+ * as normal. Numbers: px; four: top, right, bottom, left (corners: top
+ * left, top right, bottom right, bottom left).
+ *
+ * @return array key => definition.
+ */
+function cmm_tab_styles() {
+	$pill_colors = array(
+		'normal' => array( 'bg' => 'white', 'color' => 'text', 'bcolor' => 'line' ),
+		'hover'  => array( 'bg' => null, 'color' => 'accent', 'bcolor' => 'accent' ),
+		'active' => array( 'bg' => 'accent', 'color' => 'white', 'bcolor' => 'accent' ),
+	);
+	return array(
+		'pill'      => array(
+			'label'   => __( 'Pills', 'wp-catalog-commerce' ),
+			'gap'     => 8,
+			'margin'  => array( 0, 0, 0, 0 ),
+			'border'  => array( 1, 1, 1, 1 ),
+			'padding' => array( 6, 16, 6, 16 ),
+			'radius'  => array( 100, 100, 100, 100 ),
+			'colors'  => $pill_colors,
+		),
+		'buttons'   => array(
+			'label'   => __( 'Buttons', 'wp-catalog-commerce' ),
+			'gap'     => 8,
+			'margin'  => array( 0, 0, 0, 0 ),
+			'border'  => array( 1, 1, 1, 1 ),
+			'padding' => array( 8, 18, 8, 18 ),
+			'radius'  => array( 6, 6, 6, 6 ),
+			'colors'  => $pill_colors,
+		),
+		'underline' => array(
+			'label'   => __( 'Underlined', 'wp-catalog-commerce' ),
+			'gap'     => 24,
+			'margin'  => array( 0, 0, 0, 0 ),
+			'border'  => array( 0, 0, 2, 0 ),
+			'padding' => array( 8, 2, 8, 2 ),
+			'radius'  => array( 0, 0, 0, 0 ),
+			'colors'  => array(
+				'normal' => array( 'bg' => 'none', 'color' => 'text', 'bcolor' => 'none' ),
+				'hover'  => array( 'bg' => null, 'color' => 'accent', 'bcolor' => null ),
+				'active' => array( 'bg' => null, 'color' => 'accent', 'bcolor' => 'accent' ),
+			),
+		),
+		'segmented' => array(
+			'label'   => __( 'Segmented', 'wp-catalog-commerce' ),
+			'gap'     => 4,
+			'margin'  => array( 0, 0, 0, 0 ),
+			'border'  => array( 0, 0, 0, 0 ),
+			'padding' => array( 6, 16, 6, 16 ),
+			'radius'  => array( 6, 6, 6, 6 ),
+			'colors'  => array(
+				'normal' => array( 'bg' => 'none', 'color' => 'text', 'bcolor' => 'none' ),
+				'hover'  => array( 'bg' => null, 'color' => 'accent', 'bcolor' => null ),
+				'active' => array( 'bg' => 'accent', 'color' => 'white', 'bcolor' => 'accent' ),
+			),
+		),
+	);
+}
+
+/**
+ * The look of the tabs saved (an unknown one: pills).
+ *
+ * @param array $s Settings.
+ * @return array cmm_tab_styles() entry, with 'key'.
+ */
+function cmm_tab_style( $s ) {
+	$all = cmm_tab_styles();
+	$key = isset( $all[ $s['tabs_style'] ] ) ? $s['tabs_style'] : 'pill';
+	return $all[ $key ] + array( 'key' => $key );
+}
+
+/**
+ * The colours of the tabs in each state: the saved one, else the look's
+ * (hover / active null in the look: normal's).
+ *
+ * @param array $s   Settings.
+ * @param bool  $css true: the site's CSS (var(--cmm-accent) …); false: the colours (the admin).
+ * @return array state => [ 'bg' | 'color' | 'bcolor' => colour ].
+ */
+function cmm_tab_colors( $s, $css = true ) {
+	$tokens = $css
+		? array( 'accent' => 'var(--cmm-accent)', 'text' => 'var(--cmm-text)', 'line' => 'var(--cmm-line)', 'card' => 'var(--cmm-card)', 'white' => '#ffffff', 'none' => 'transparent' )
+		: array( 'accent' => (string) $s['accent_color'], 'text' => (string) $s['text_color'], 'line' => 'rgba(0,0,0,0.1)', 'card' => (string) $s['card_color'], 'white' => '#ffffff', 'none' => 'rgba(0,0,0,0)' );
+	$look   = cmm_tab_style( $s );
+	$out    = array();
+	foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) {
+		foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
+			$own = cmm_sanitize_color( $s[ 'tabs_' . $k . $sfx ] );
+			if ( $own ) {
+				$out[ $st ][ $k ] = $own;
+			} elseif ( null !== $look['colors'][ $st ][ $k ] ) {
+				$out[ $st ][ $k ] = $tokens[ $look['colors'][ $st ][ $k ] ];
+			} else {
+				$out[ $st ][ $k ] = $out['normal'][ $k ];
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * A setting with a value on each screen, as saved: [ 'd', 't', 'm' ]
+ * (one value, as before 2026-11-30: the computer's).
+ *
+ * @param mixed $v Saved value.
+ * @return array 'd' | 't' | 'm' => string.
+ */
+function cmm_dev_values( $v ) {
+	$v   = is_array( $v ) ? $v : array( 'd' => $v );
+	$out = array();
+	foreach ( array( 'd', 't', 'm' ) as $dev ) {
+		$out[ $dev ] = isset( $v[ $dev ] ) && is_scalar( $v[ $dev ] ) ? trim( (string) $v[ $dev ] ) : '';
+	}
+	return $out;
+}
+
+/**
+ * What each screen uses: its own value, else the larger screen's (the
+ * computer's empty: $first).
+ *
+ * @param mixed  $v     Saved value.
+ * @param string $first For an empty computer value.
+ * @return array 'd' | 't' | 'm' => string.
+ */
+function cmm_dev_chain( $v, $first = '' ) {
+	$out  = array();
+	$prev = (string) $first;
+	foreach ( cmm_dev_values( $v ) as $dev => $one ) {
+		$out[ $dev ] = '' !== $one ? $one : $prev;
+		$prev        = $out[ $dev ];
+	}
+	return $out;
+}
+
+/**
+ * A box of the tabs on each screen: the computer's empty numbers the look's,
+ * the tablet's and the phone's empty ones the larger screen's.
+ *
+ * @param array  $s Settings.
+ * @param string $g margin | border | padding | radius.
+ * @return array 'd' | 't' | 'm' => [4 numbers].
+ */
+function cmm_tab_box( $s, $g ) {
+	return cmm_look_box( $s, 'tabs', $g, cmm_tab_style( $s ) );
+}
+
+/**
+ * Ratios of the dish pictures in a grid ('' = as now, 190 px high).
+ *
+ * @return array value => label.
+ */
+function cmm_dish_ratios() {
+	return array(
+		''     => __( 'As now (190 px high)', 'wp-catalog-commerce' ),
+		'1/1'  => __( 'Square 1:1', 'wp-catalog-commerce' ),
+		'4/3'  => __( 'Landscape 4:3', 'wp-catalog-commerce' ),
+		'3/2'  => __( 'Landscape 3:2', 'wp-catalog-commerce' ),
+		'16/9' => __( 'Wide 16:9', 'wp-catalog-commerce' ),
+		'4/5'  => __( 'Portrait 4:5', 'wp-catalog-commerce' ),
+		'3/4'  => __( 'Portrait 3:4', 'wp-catalog-commerce' ),
+		'custom' => __( 'Own (width : height)', 'wp-catalog-commerce' ),
+	);
+}
+
+/**
+ * A ratio of cmm_dish_ratios() as CSS (“4 / 3”); 'custom': its width and
+ * height ({$p}_ratio_w, _h); '' or unknown: ''.
+ *
+ * @param array  $s Settings.
+ * @param string $p grid | dm.
+ * @return string
+ */
+function cmm_dish_ratio_css( $s, $p ) {
+	$r = (string) $s[ $p . '_ratio' ];
+	if ( '' === $r || ! isset( cmm_dish_ratios()[ $r ] ) ) {
+		return '';
+	}
+	if ( 'custom' === $r ) {
+		return max( 1, min( 50, (int) $s[ $p . '_ratio_w' ] ) ) . ' / ' . max( 1, min( 50, (int) $s[ $p . '_ratio_h' ] ) );
+	}
+	return str_replace( '/', ' / ', $r );
+}
+
+/**
+ * What the dish cards look like now in each view: what the empty numbers
+ * of their box take (grid, list as cards, list as lines).
+ *
+ * @param array $s Settings.
+ * @return array grid | list | lines => margin | border | padding | radius => [4].
+ */
+function cmm_dish_looks( $s ) {
+	$r = max( 0, min( 30, (int) $s['radius'] ) );
+	return array(
+		'grid'  => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 0, 0, 0, 0 ), 'radius' => array( $r, $r, $r, $r ) ),
+		'grid_overlay'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 0, 0, 0, 0 ), 'radius' => array( $r, $r, $r, $r ) ),
+		'grid_minimal'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 0, 0, 0, 0 ), 'radius' => array( 0, 0, 0, 0 ) ),
+		'grid_horizontal' => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 12, 12, 12, 12 ), 'radius' => array( $r, $r, $r, $r ) ),
+		'list'  => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 16, 16, 16, 16 ), 'radius' => array( $r, $r, $r, $r ) ),
+		'lines' => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 1, 0 ), 'padding' => array( 10, 0, 10, 0 ), 'radius' => array( 0, 0, 0, 0 ) ),
+		'list_menu'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 8, 0, 8, 0 ), 'radius' => array( 0, 0, 0, 0 ) ),
+		'list_compact' => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 10, 10, 10, 10 ), 'radius' => array( $r, $r, $r, $r ) ),
+	);
+}
+
+/**
+ * Styles of the dish cards in a grid.
+ *
+ * @return array key => label.
+ */
+function cmm_grid_styles() {
+	return array(
+		'classic'    => __( 'Classic', 'wp-catalog-commerce' ),
+		'overlay'    => __( 'Text over the photo', 'wp-catalog-commerce' ),
+		'minimal'    => __( 'Minimal', 'wp-catalog-commerce' ),
+		'horizontal' => __( 'Horizontal', 'wp-catalog-commerce' ),
+	);
+}
+
+/**
+ * Which look (cmm_dish_looks()) the dish cards' empty box numbers take.
+ *
+ * @param array  $s      Settings.
+ * @param string $layout grid | list | compact.
+ * @return string
+ */
+function cmm_dish_look_key( $s, $layout ) {
+	if ( 'grid' === $layout ) {
+		return isset( cmm_grid_styles()[ $s['grid_style'] ] ) && 'classic' !== $s['grid_style'] ? 'grid_' . $s['grid_style'] : 'grid';
+	}
+	$style = cmm_list_style( $s, $layout );
+	return 'cards' === $style ? 'list' : ( 'lines' === $style ? 'lines' : 'list_' . $style );
+}
+
+/**
+ * Layouts of a complex menu (fixed price).
+ *
+ * @return array key => label.
+ */
+function cmm_fx_layouts() {
+	return array(
+		'list'    => __( 'List', 'wp-catalog-commerce' ),
+		'card'    => __( 'Set card', 'wp-catalog-commerce' ),
+		'courses' => __( 'By courses', 'wp-catalog-commerce' ),
+		'compact' => __( 'Compact', 'wp-catalog-commerce' ),
+	);
+}
+
+/**
+ * The complex menu layout saved (an unknown one: list).
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function cmm_fx_layout( $s ) {
+	return isset( cmm_fx_layouts()[ $s['fx_layout'] ] ) ? $s['fx_layout'] : 'list';
+}
+
+/**
+ * What a complex menu's box has now in each layout (the whole menu).
+ *
+ * @param array $s Settings.
+ * @return array layout => margin | border | padding | radius => [4].
+ */
+function cmm_fx_looks( $s ) {
+	$r    = max( 0, min( 30, (int) $s['radius'] ) );
+	$none = array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 0, 0, 0, 0 ), 'radius' => array( 0, 0, 0, 0 ) );
+	return array(
+		'list'    => $none,
+		'card'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 1, 1, 1, 1 ), 'padding' => array( 24, 24, 24, 24 ), 'radius' => array( $r, $r, $r, $r ) ),
+		'courses' => $none,
+		'compact' => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 1, 1, 1, 1 ), 'padding' => array( 18, 20, 18, 20 ), 'radius' => array( $r, $r, $r, $r ) ),
+	);
+}
+
+/**
+ * Layouts of the dish window, with the width each has (px).
+ *
+ * @return array key => [ label, width ].
+ */
+function cmm_dm_layouts() {
+	return array(
+		'classic' => array( __( 'Classic', 'wp-catalog-commerce' ), 640 ),
+		'side'    => array( __( 'Photo at the side', 'wp-catalog-commerce' ), 900 ),
+		'panel'   => array( __( 'Side panel', 'wp-catalog-commerce' ), 460 ),
+		'text'    => array( __( 'Text only', 'wp-catalog-commerce' ), 520 ),
+	);
+}
+
+/**
+ * The dish window's layout saved (an unknown one: classic).
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function cmm_dm_layout( $s ) {
+	return isset( cmm_dm_layouts()[ $s['dm_layout'] ] ) ? $s['dm_layout'] : 'classic';
+}
+
+/**
+ * What the dish window's box has now in each layout: margin (from the
+ * screen's edges), border, padding (round the text), corners.
+ *
+ * @param array $s Settings.
+ * @return array layout => margin | border | padding | radius => [4].
+ */
+function cmm_dm_looks( $s ) {
+	$r   = max( 0, min( 30, (int) $s['radius'] ) );
+	$out = array();
+	foreach ( array_keys( cmm_dm_layouts() ) as $k ) {
+		$out[ $k ] = array(
+			'margin'  => 'panel' === $k ? array( 0, 0, 0, 0 ) : array( 20, 20, 20, 20 ),
+			'border'  => array( 0, 0, 0, 0 ),
+			'padding' => array( 22, 24, 20, 24 ),
+			'radius'  => 'panel' === $k ? array( 0, 0, 0, 0 ) : array( $r, $r, $r, $r ),
+		);
+	}
+	return $out;
+}
+
+/**
+ * Styles of the dish cards in a list.
+ *
+ * @return array key => label.
+ */
+function cmm_list_styles() {
+	return array(
+		'cards'   => __( 'Cards', 'wp-catalog-commerce' ),
+		'lines'   => __( 'Lines between the dishes', 'wp-catalog-commerce' ),
+		'menu'    => __( 'Restaurant menu', 'wp-catalog-commerce' ),
+		'compact' => __( 'Compact', 'wp-catalog-commerce' ),
+	);
+}
+
+/**
+ * The list style in use ('compact' from before, a layout: lines).
+ *
+ * @param array  $s      Settings.
+ * @param string $layout list | compact.
+ * @return string
+ */
+function cmm_list_style( $s, $layout = 'list' ) {
+	if ( 'compact' === $layout ) {
+		return 'lines';
+	}
+	return isset( cmm_list_styles()[ $s['list_style'] ] ) ? $s['list_style'] : 'cards';
+}
+
+/**
+ * A list style's standard picture size and gap on each screen.
+ *
+ * @param string $style cmm_list_styles() key.
+ * @return array [ 'img' => d/t/m, 'gap' => d/t/m ].
+ */
+function cmm_list_looks( $style ) {
+	$small = array( 'd' => 64, 't' => 64, 'm' => 56 );
+	$big   = array( 'd' => 120, 't' => 120, 'm' => 84 );
+	$none  = array( 'd' => 0, 't' => 0, 'm' => 0 );
+	return array(
+		'img' => in_array( $style, array( 'menu', 'compact' ), true ) ? $small : $big,
+		'gap' => 'cards' === $style ? array( 'd' => 14, 't' => 14, 'm' => 14 ) : ( 'compact' === $style ? array( 'd' => 8, 't' => 8, 'm' => 8 ) : $none ),
+	);
+}
+
+/**
+ * What each screen uses when the larger screens' value is not one's own:
+ * its own value; else the larger screen's, when that one (or one above it)
+ * was set; else this screen's own standard ($look).
+ *
+ * @param mixed $v    Saved value (cmm_dev_values()).
+ * @param array $look 'd' | 't' | 'm' => standard.
+ * @return array 'd' | 't' | 'm' => [ value, set (bool) ].
+ */
+function cmm_dev_chain_look( $v, $look ) {
+	$out  = array();
+	$prev = null;
+	foreach ( cmm_dev_values( $v ) as $dev => $one ) {
+		if ( '' !== $one ) {
+			$prev = $one;
+		}
+		$out[ $dev ] = null !== $prev ? array( $prev, true ) : array( (string) $look[ $dev ], false );
+	}
+	return $out;
+}
+
+/**
+ * What the search field looks like now: what its empty numbers take.
+ *
+ * @return array margin | border | padding | radius => [4].
+ */
+function cmm_search_look() {
+	return array(
+		'margin'  => array( 0, 0, 0, 0 ),
+		'border'  => array( 1, 1, 1, 1 ),
+		'padding' => array( 12, 16, 12, 16 ),
+		'radius'  => array( 100, 100, 100, 100 ),
+	);
+}
+
+/**
+ * A box ('tabs_…', 'search_…') on each screen: the computer's empty numbers
+ * the look's, the tablet's and the phone's empty ones the larger screen's.
+ *
+ * @param array  $s    Settings.
+ * @param string $p    Prefix.
+ * @param string $g    margin | border | padding | radius.
+ * @param array  $look Its look (numbers of each group).
+ * @return array 'd' | 't' | 'm' => [4 numbers].
+ */
+function cmm_look_box( $s, $p, $g, $look ) {
+	$max  = array( 'margin' => 60, 'border' => 6, 'padding' => 40, 'radius' => 100 );
+	$box  = cmm_box_value( $s[ $p . '_' . $g ], $max[ $g ] );
+	foreach ( $box['d'] as $i => $v ) {
+		if ( '' === $v ) {
+			$box['d'][ $i ] = $look[ $g ][ $i ];
+		}
+	}
+	if ( 'border' !== $g ) {
+		$box = cmm_box_clamp( $box, cmm_box_units( $s[ $p . '_' . $g . '_unit' ] ), 50 );
+	}
+	return cmm_box_resolved( $box, 0 );
 }
 
 /**

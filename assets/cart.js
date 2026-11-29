@@ -436,8 +436,13 @@
 		if (find(menu, dish)) { open(); return; } // Already in the cart: show it.
 		var min = Number(btn.getAttribute('data-min')) || 0;
 		var pp = isSet || btn.getAttribute('data-pp') === '1'; // Counted per person.
-		var qty = pp ? Math.max(min, state.guests || 1) : Math.max(min, 1);
-		state.items.push({ menu: menu, dish: dish, qty: qty, child: pp && !isSet ? state.children : 0, addons: [], pp: pp, sync: pp, min: min });
+		var want = Number(btn.getAttribute('data-qty')) || 1; // The dish window's − 1 +.
+		// A complex menu with its own number of persons (− N + by “Add the menu”): that many, not following the cart's persons.
+		var box = isSet && btn.closest('.cmm-fixed');
+		var persons = box && $('.cmm-fixed__persons input', box);
+		var own = persons ? Math.max(1, Math.round(Number(persons.value) || 1)) : 0;
+		var qty = own ? Math.max(min, own) : (pp ? Math.max(min, state.guests || 1) : Math.max(min, want));
+		state.items.push({ menu: menu, dish: dish, qty: qty, child: pp && !isSet ? state.children : 0, addons: [], pp: pp, sync: pp && !own, min: min });
 		changed();
 		toast('✓ ' + I.inCart);
 		bump();
@@ -501,6 +506,13 @@
 	document.addEventListener('click', function (e) {
 		var t = e.target;
 		if (!t.closest) { return; }
+		// − N + of a complex menu's persons.
+		var fq = t.closest('[data-fx-q]');
+		if (fq) {
+			var pin = fq.parentNode && $('input', fq.parentNode);
+			if (pin) { pin.value = Math.max(Number(pin.min) || 1, (Number(pin.value) || 1) + Number(fq.getAttribute('data-fx-q'))); }
+			return;
+		}
 		var b = t.closest('.cmm-add[data-menu], .cmm-add-set[data-menu]');
 		// In the dish window the click is passed on to the same button in the menu.
 		if (b && !b.closest('.cmm-dmodal')) { add(b); return; }

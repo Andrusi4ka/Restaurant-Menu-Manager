@@ -34,6 +34,66 @@
 		setTimeout(function () { t.remove(); }, 2300);
 	}
 
+	/* ================================================================ search field */
+
+	// The “×” and the number found (Settings → Appearance → Search). Returns
+	// what apply() calls after each search: show “×” and the number found in box.
+	function searchExtras(input, apply) {
+		var wrap = input && input.closest('.cmm-search');
+		if (!wrap) { return function () {}; }
+		var clear = $('.cmm-search__clear', wrap);
+		var count = $('.cmm-search__count', wrap);
+		function empty() {
+			input.value = '';
+			apply();
+		}
+		if (clear) {
+			clear.addEventListener('click', function () { empty(); input.focus(); });
+		}
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && input.value) { e.preventDefault(); empty(); }
+			// Enter: the results are there already; the phone's keyboard goes away.
+			if (e.key === 'Enter') { e.preventDefault(); apply(); input.blur(); }
+		});
+		// The search button: searches (as typing does) and hides the phone's keyboard;
+		// with an empty field it puts the cursor there.
+		var btn = $('.cmm-search__btn', wrap);
+		if (btn) {
+			btn.addEventListener('click', function () {
+				if (!input.value.trim()) { input.focus(); return; }
+				apply();
+				input.blur();
+			});
+			// In the field: the text stops before the button (and the “×” stands by it).
+			if (wrap.classList.contains('cmm-search--btn-inside')) {
+				var fit = function () {
+					var w = btn.offsetWidth;
+					if (!w) { return; }
+					input.style.paddingRight = (w + 12 + (clear ? 36 : 0)) + 'px';
+					if (clear) { clear.style.right = (w + 10) + 'px'; }
+				};
+				fit();
+				window.addEventListener('resize', fit);
+				if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
+			}
+		}
+		return function (box, searching) {
+			if (clear) { clear.hidden = !input.value; }
+			if (count) {
+				// Nothing found: “No dishes match …” says it already.
+				var n = searching ? $$('.cmm-dishes__item', box).filter(function (li) { return !li.closest('[hidden]'); }).length : 0;
+				count.hidden = !n;
+				$('b', count).textContent = String(n);
+			}
+		};
+	}
+
+	// “In all menus”: while searching, the chosen menu or category is set aside.
+	function searchesAll(input) {
+		var wrap = input && input.closest('.cmm-search');
+		return !!wrap && wrap.getAttribute('data-scope') !== 'menu';
+	}
+
 	/* ================================================================ browse */
 
 	function setupBrowse(root) {
@@ -43,14 +103,18 @@
 		var deepLink = false; // A category is being shown for a link (no scroll, the address is kept).
 		var diets = [];
 		var without = [];
+		var everywhere = searchesAll(search);
+		var shown = searchExtras(search, function () { apply(); });
 
 		function apply() {
 			var q = norm(search ? search.value : '');
 			var words = q ? q.split(/\s+/) : [];
 			var any = false;
+			var cat = words.length && everywhere ? '' : activeCat;
+			$$('.cmm-nav .cmm-chip', root).forEach(function (c) { c.classList.toggle('is-active', (c.getAttribute('data-cat') || '') === cat); });
 			$$('.cmm-cat', root).forEach(function (sec) {
 				var secVisible = false;
-				var catOk = !activeCat || sec.getAttribute('data-cat') === activeCat;
+				var catOk = !cat || sec.getAttribute('data-cat') === cat;
 				$$('.cmm-dish', sec).forEach(function (art) {
 					var key = art.getAttribute('data-search') || '';
 					var d = (art.getAttribute('data-diets') || '').split(' ');
@@ -69,6 +133,7 @@
 				if (secVisible) { any = true; }
 			});
 			if (noRes) { noRes.hidden = any; }
+			shown(root, words.length > 0);
 		}
 
 		if (search) {
@@ -83,7 +148,8 @@
 			chip.addEventListener('click', function (e) {
 				e.preventDefault();
 				activeCat = chip.getAttribute('data-cat') || '';
-				$$('.cmm-nav .cmm-chip', root).forEach(function (c) { c.classList.toggle('is-active', c === chip); });
+				// Searching in all categories: choosing one means browsing it, so the search is emptied.
+				if (search && search.value && everywhere && !deepLink) { search.value = ''; }
 				if (!deepLink) { clearHash(); }
 				apply();
 				var main = $('.cmm-main', root);
@@ -156,6 +222,7 @@
 	// dish opens it in a window.
 	var dishModal = null;
 	var dishModalFrom = null; // The original dish shown in the window.
+	var dishModalRoot = null; // The menu it is opened from.
 	var dishModalFocus = null;
 
 	function closeDishModal() {
@@ -173,10 +240,23 @@
 		$$('[data-cmm-b]', dishModal).forEach(function (b) {
 			var orig = $('[data-cmm-b="' + b.getAttribute('data-cmm-b') + '"]', dishModalFrom);
 			if (orig) {
-				b.className = orig.className;
+				b.className = orig.className.replace(' cmm-add--plus', '');
 				b.textContent = orig.textContent;
 			}
 		});
+		// In the cart already: no quantity (“Add” then shows the cart).
+		var add = $('.cmm-add', dishModal);
+		var qty = $('.cmm-dmodal__qty', dishModal);
+		if (qty && add) { qty.hidden = add.classList.contains('is-added'); }
+	}
+
+	// The dishes before and after in the same list (those shown now, not hidden by a search or filter).
+	function dishNeighbours(art) {
+		var list = art.closest('.cmm-dishes');
+		if (!list) { return [null, null]; }
+		var arts = $$('.cmm-dishes__item', list).filter(function (li) { return !li.closest('[hidden]'); }).map(function (li) { return $('.cmm-dish', li); });
+		var i = arts.indexOf(art);
+		return [i > 0 ? arts[i - 1] : null, i >= 0 && i < arts.length - 1 ? arts[i + 1] : null];
 	}
 
 	function openDishModal(root, art) {
@@ -186,28 +266,61 @@
 			dishModal.innerHTML = '<div class="cmm-dmodal__backdrop"></div>' +
 				'<div class="cmm-dmodal__box" role="dialog" aria-modal="true" tabindex="-1">' +
 				'<button type="button" class="cmm-dmodal__close">×</button>' +
-				'<div class="cmm-dmodal__body"></div></div>';
+				'<div class="cmm-dmodal__body"></div></div>' +
+				// ‹ › at the sides of the screen (in the window they would scroll away).
+				'<button type="button" class="cmm-dmodal__nav cmm-dmodal__nav--prev" data-dm-go="-1"><span aria-hidden="true">‹</span></button>' +
+				'<button type="button" class="cmm-dmodal__nav cmm-dmodal__nav--next" data-dm-go="1"><span aria-hidden="true">›</span></button>';
 			document.body.appendChild(dishModal);
 			dishModal.addEventListener('click', function (e) {
 				if (e.target.closest('.cmm-dmodal__close') || e.target.classList.contains('cmm-dmodal__backdrop')) {
 					closeDishModal();
 					return;
 				}
+				var go = e.target.closest('[data-dm-go]');
+				if (go) {
+					var to = dishModalFrom && dishNeighbours(dishModalFrom)[go.getAttribute('data-dm-go') === '-1' ? 0 : 1];
+					if (to) { openDishModal(dishModalRoot, to); }
+					return;
+				}
+				// − 1 +: the quantity “Add” puts in the cart.
+				var q = e.target.closest('[data-dm-q]');
+				if (q) {
+					var input = $('.cmm-dmodal__qty input', dishModal);
+					input.value = Math.max(Number(input.min) || 1, (Number(input.value) || 1) + Number(q.getAttribute('data-dm-q')));
+					return;
+				}
 				var b = e.target.closest('[data-cmm-b]');
 				var orig = b && dishModalFrom && $('[data-cmm-b="' + b.getAttribute('data-cmm-b') + '"]', dishModalFrom);
 				if (orig) {
+					var qin = b.classList.contains('cmm-add') && $('.cmm-dmodal__qty:not([hidden]) input', dishModal);
+					if (qin) { orig.setAttribute('data-qty', String(Math.max(1, Number(qin.value) || 1))); }
 					orig.click();
+					orig.removeAttribute('data-qty');
 					setTimeout(syncDishModal, 0);
 				}
 			});
 			document.addEventListener('keydown', function (e) {
-				if (e.key === 'Escape') { closeDishModal(); }
+				if (!dishModal || dishModal.hidden) { return; }
+				if (e.key === 'Escape') { closeDishModal(); return; }
+				// ← →: the dish before / after (not while typing a number).
+				if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(e.target.closest && e.target.closest('input'))) {
+					var nav = $('.cmm-dmodal__nav--' + (e.key === 'ArrowLeft' ? 'prev' : 'next'), dishModal);
+					if (nav && !nav.hidden) { nav.click(); }
+				}
 			});
 		}
-		// The window takes the design and colours of the menu it is opened from.
-		dishModal.className = 'cmm cmm-dmodal ' + Array.prototype.filter.call(root.classList, function (c) { return c.indexOf('cmm-design-') === 0; }).join(' ');
+		// The window takes the design, colours and its settings from the menu it is opened from.
+		dishModal.className = 'cmm cmm-dmodal ' + Array.prototype.filter.call(root.classList, function (c) { return c.indexOf('cmm-design-') === 0; }).join(' ') + ' ' + (root.getAttribute('data-dm-class') || '');
 		dishModal.setAttribute('style', root.getAttribute('style') || '');
-		$('.cmm-dmodal__close', dishModal).setAttribute('aria-label', root.getAttribute('data-close') || 'Close');
+		var closeBtn = $('.cmm-dmodal__close', dishModal);
+		closeBtn.setAttribute('aria-label', root.getAttribute('data-close') || 'Close');
+		// The “×” over the window (outside it) or in it.
+		var boxEl = $('.cmm-dmodal__box', dishModal);
+		if (dishModal.classList.contains('cmm-dmodal--close-out')) {
+			if (closeBtn.parentNode !== dishModal) { dishModal.appendChild(closeBtn); }
+		} else if (closeBtn.parentNode !== boxEl) {
+			boxEl.insertBefore(closeBtn, boxEl.firstChild);
+		}
 
 		$$('button', art).forEach(function (b, i) { b.setAttribute('data-cmm-b', String(i)); });
 		var copy = art.cloneNode(true);
@@ -219,20 +332,51 @@
 		$$('[id]', copy).forEach(function (x) { x.removeAttribute('id'); });
 		$$('.cmm-dish__name', copy).forEach(function (n) { n.removeAttribute('tabindex'); n.removeAttribute('role'); n.id = 'cmm-dmodal-title'; });
 		$$('img', copy).forEach(function (img) {
-			img.setAttribute('sizes', '(max-width: 640px) 100vw, 640px');
+			img.setAttribute('sizes', '(max-width: 640px) 100vw, 900px');
 			img.removeAttribute('loading');
 		});
+		// The round “+” of the card: a button under the text in the window.
+		var actions = $('.cmm-dish__actions', copy);
+		$$('.cmm-add--plus', copy).forEach(function (b) {
+			b.classList.remove('cmm-add--plus');
+			if (actions) { actions.appendChild(b); }
+		});
+		// − 1 + by “Add” (not for dishes counted per person: they follow the number of persons).
+		var add = $('.cmm-add', copy);
+		if (add && actions && root.getAttribute('data-dm-qty') === '1' && add.getAttribute('data-pp') !== '1') {
+			var min = Math.max(1, Math.ceil(Number(add.getAttribute('data-min')) || 1));
+			var label = root.getAttribute('data-qty-label') || 'Quantity';
+			var qty = document.createElement('div');
+			qty.className = 'cmm-stepper cmm-dmodal__qty';
+			qty.innerHTML = '<button type="button" class="cmm-step" data-dm-q="-1" aria-label="−">−</button>' +
+				'<input type="number" class="cmm-input" min="' + min + '" step="1" value="' + min + '" inputmode="numeric">' +
+				'<button type="button" class="cmm-step" data-dm-q="1" aria-label="+">+</button>';
+			$('input', qty).setAttribute('aria-label', label);
+			qty.hidden = add.classList.contains('is-added');
+			actions.insertBefore(qty, add);
+		}
 		var body = $('.cmm-dmodal__body', dishModal);
 		body.innerHTML = '';
 		body.appendChild(copy);
 		$('.cmm-dmodal__box', dishModal).setAttribute('aria-labelledby', 'cmm-dmodal-title');
 
+		// ‹ ›: shown when there is a dish there.
+		var near = dishNeighbours(art);
+		var arrows = root.getAttribute('data-dm-arrows') === '1';
+		[['prev', 0, 'data-prev'], ['next', 1, 'data-next']].forEach(function (n) {
+			var btn = $('.cmm-dmodal__nav--' + n[0], dishModal);
+			btn.hidden = !arrows || !near[n[1]];
+			btn.setAttribute('aria-label', root.getAttribute(n[2]) || '');
+		});
+
+		var wasOpen = !dishModal.hidden;
 		dishModalFrom = art;
-		dishModalFocus = document.activeElement;
+		dishModalRoot = root;
+		if (!wasOpen) { dishModalFocus = document.activeElement; }
 		dishModal.hidden = false;
 		document.documentElement.classList.add('cmm-noscroll');
 		$('.cmm-dmodal__box', dishModal).scrollTop = 0;
-		$('.cmm-dmodal__close', dishModal).focus();
+		if (!wasOpen) { $('.cmm-dmodal__close', dishModal).focus(); }
 	}
 
 	// Filters are not kept in the address: a “#…” there would make the browser
@@ -267,14 +411,45 @@
 				.observe(root, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 		}
 
-		function toggle(desc) {
+		// The whole description in the card: the card opens over the dishes under it
+		// (its place keeps its height, nothing moves), one at a time, as in WooCommerce.
+		function toggle(desc, close) {
 			var btn = desc.nextElementSibling;
-			var open = !desc.classList.contains('is-open');
+			var open = close ? false : !desc.classList.contains('is-open');
+			var item = desc.closest('.cmm-dishes__item');
+			if (open) {
+				$$('.cmm-dish__desc.is-open', root).forEach(function (d) { if (d !== desc) { toggle(d, true); } });
+				if (item) {
+					item.style.height = item.offsetHeight + 'px';
+					item.classList.add('is-expanded');
+				}
+			} else if (item) {
+				item.classList.remove('is-expanded');
+				item.style.height = '';
+			}
 			desc.classList.toggle('is-open', open);
 			desc.classList.toggle('is-cut', !open);
 			if (!btn.hasAttribute('data-more')) { btn.setAttribute('data-more', btn.textContent); }
 			btn.textContent = open ? btn.getAttribute('data-less') : btn.getAttribute('data-more');
 			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+		}
+		function closeAll() {
+			$$('.cmm-dish__desc.is-open', root).forEach(function (d) { toggle(d, true); });
+		}
+		if (!modal) {
+			// A click outside the open card, Escape, a new width: it closes.
+			document.addEventListener('click', function (e) {
+				var open = $('.cmm-dishes__item.is-expanded', root);
+				if (open && !open.contains(e.target)) { closeAll(); }
+			});
+			document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); } });
+			// Only a new width (a phone's address bar coming and going changes the height only).
+			var lastW = window.innerWidth;
+			window.addEventListener('resize', function () {
+				if (window.innerWidth === lastW) { return; }
+				lastW = window.innerWidth;
+				if ($('.cmm-dishes__item.is-expanded', root)) { closeAll(); }
+			});
 		}
 
 		if (modal) {
@@ -330,14 +505,26 @@
 		var activeMenu = '';
 		var diets = [];
 		var without = [];
+		var everywhere = searchesAll(search);
+		var shown = searchExtras(search, function () { apply(); });
+
+		function mark(id) {
+			chips.forEach(function (c) {
+				var on = (c.getAttribute('data-menu-filter') || '') === id;
+				c.classList.toggle('is-active', on);
+				c.setAttribute('aria-pressed', on ? 'true' : 'false');
+			});
+		}
 
 		function apply() {
 			var q = norm(search ? search.value : '');
 			var words = q ? q.split(/\s+/) : [];
 			var filtering = words.length || diets.length || without.length;
 			var any = false;
+			var cur = words.length && everywhere ? '' : activeMenu; // “In all menus”: “All” while searching.
+			mark(cur);
 			menus.forEach(function (menu) {
-				var menuOk = !activeMenu || menu.getAttribute('data-menu-id') === activeMenu;
+				var menuOk = !cur || menu.getAttribute('data-menu-id') === cur;
 				var menuAny = false;
 				$$('.cmm-cat', menu).forEach(function (cat) {
 					var catAny = false;
@@ -367,15 +554,13 @@
 				if (!menu.hidden) { any = true; }
 			});
 			if (noRes) { noRes.hidden = any; }
+			shown(box, words.length > 0);
 		}
 
 		function choose(id, push) {
 			activeMenu = id;
-			chips.forEach(function (c) {
-				var on = (c.getAttribute('data-menu-filter') || '') === id;
-				c.classList.toggle('is-active', on);
-				c.setAttribute('aria-pressed', on ? 'true' : 'false');
-			});
+			// Searching in all menus: choosing one means browsing it, so the search is emptied.
+			if (push && search && search.value && everywhere) { search.value = ''; }
 			if (push) { clearHash(); }
 			apply();
 		}

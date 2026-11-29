@@ -644,3 +644,292 @@ form.is-busy { cursor: progress; }
 .cmm-ratio-own__label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
 .cmm-ratio-own__inputs { display: inline-flex; align-items: center; gap: 6px; }
 .cmm-ratio-own__inputs input { width: 64px; }
+/* Settings → Appearance → Search */
+.cmm-searchset fieldset { border: 0; padding: 0; margin: 12px 0; }
+.cmm-searchset legend { font-weight: 600; margin-bottom: 6px; font-size: 15px; padding: 0; }
+.cmm-searchset__more { margin-top: 8px; }
+
+/* A setting with its own value on each screen: the label, then the computer /
+   tablet / phone icons at the end of its row (as in WP Swiper). */
+.cmm-resp__head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.cmm-resp__head label { margin: 0; font-weight: 600; font-size: 15px; }
+.cmm-devices { display: inline-flex; gap: 2px; margin-left: auto; }
+.cmm-admin .cmm-devices__btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: #a7aaad; cursor: pointer; box-shadow: none; }
+.cmm-devices__btn .dashicons { font-size: 18px; width: 18px; height: 18px; }
+.cmm-admin .cmm-devices__btn:hover { color: #50575e; background: #f0f0f1; }
+.cmm-admin .cmm-devices__btn.is-active { color: var(--cmm-a, #2271b1); background: #f0f6fc; }
+.cmm-devices__btn.has-value::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #00a32a; }
+.cmm-devices__btn:focus-visible { outline: 2px solid var(--cmm-a, #2271b1); outline-offset: 0; }
+.cmm-resp__row { display: flex; align-items: center; gap: 8px; }
+.cmm-admin .cmm-resp__row .cmm-dev-input { width: 120px; min-width: 0; }
+.cmm-resp__row .cmm-dev-input[hidden] { display: none; }
+.cmm-resp__unit { color: #646970; }
+.cmm-resprow > .cmm-resp { flex: 0 1 240px; }
+
+/* The menu pictures' box (as WP Banner's): the outer space, in it the frame
+   (sides by its sides, corners at its corners, drawn as they are), in it the
+   inner space, the picture in the middle; each layer its name and link. */
+.cmm-boxrow { gap: 28px; align-items: flex-start; }
+.cmm-boxfield { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.cmm-bm { max-width: 100%; overflow-x: auto; padding-bottom: 2px; }
+.cmm-bm__layer { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "head head head" "tl top tr" "left mid right" "bl bottom br"; gap: 8px; align-items: center; justify-items: center; padding: 10px; border-radius: 8px; }
+.cmm-bm__layer--margin { width: max-content; border: 1px solid #dcdcde; background: #f6f7f7; }
+.cmm-bm__layer--border { grid-area: mid; justify-self: stretch; background: #fff; }
+.cmm-bm__layer--padding { grid-area: mid; justify-self: stretch; border: 1px dashed #c3c4c7; background: #f0f0f1; }
+.cmm-bm__layer--border > :not(.cmm-bm__frame) { position: relative; z-index: 1; }
+.cmm-bm__frame { position: absolute; inset: 0; z-index: 0; box-sizing: border-box; border-radius: 8px; pointer-events: none; }
+.cmm-bm__head { grid-area: head; justify-self: stretch; display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.cmm-bm__label { margin-right: auto; color: #8c8f94; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.cmm-bm__part { display: flex; align-items: stretch; box-sizing: border-box; width: 74px; height: 34px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; overflow: hidden; }
+.cmm-bm__part:focus-within { border-color: var(--cmm-a, #2271b1); box-shadow: 0 0 0 1px var(--cmm-a, #2271b1); }
+.cmm-bm__part--tl, .cmm-bm__part--tr, .cmm-bm__part--br, .cmm-bm__part--bl { width: 88px; }
+.cmm-bm__part--top { grid-area: top; }
+.cmm-bm__part--right { grid-area: right; }
+.cmm-bm__part--bottom { grid-area: bottom; }
+.cmm-bm__part--left { grid-area: left; }
+.cmm-bm__part--tl { grid-area: tl; }
+.cmm-bm__part--tr { grid-area: tr; }
+.cmm-bm__part--br { grid-area: br; }
+.cmm-bm__part--bl { grid-area: bl; }
+.cmm-admin .cmm-bm__part input[type="number"] { flex: 1 1 auto; width: 0; min-width: 0; min-height: 0; margin: 0; padding: 0 2px; border: 0; border-radius: 0; box-shadow: none; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.cmm-admin .cmm-bm__part input[type="number"]::-webkit-inner-spin-button, .cmm-admin .cmm-bm__part input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.cmm-bm__part input[hidden] { display: none; }
+.cmm-bm__unit { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; padding: 0 4px; border-left: 1px solid #dcdcde; background: #f6f7f7; color: #646970; font-size: 11px; }
+.cmm-bm__pic { grid-area: mid; display: flex; align-items: center; justify-content: center; width: 64px; height: 44px; border-radius: 4px; background: #dcdcde; color: #fff; }
+.cmm-bm__pic .dashicons { font-size: 26px; width: 26px; height: 26px; }
+/* Unit of the corners: px | %. */
+.cmm-bm__units { display: inline-flex; border: 1px solid #dcdcde; border-radius: 999px; overflow: hidden; background: #fff; }
+.cmm-admin .cmm-bm__units button { min-height: 0; margin: 0; padding: 2px 8px; border: 0; background: none; color: #646970; font-size: 12px; line-height: 1.4; cursor: pointer; box-shadow: none; }
+.cmm-admin .cmm-bm__units button[aria-pressed="true"] { background: var(--cmm-a, #2271b1); color: #fff; }
+/* What a corner's number is: a small square with that corner rounded. */
+.cmm-quad__ico { flex: 0 0 auto; align-self: center; box-sizing: border-box; width: 14px; height: 14px; margin: 0 0 0 7px; border: 1px dashed #c3c4c7; }
+.cmm-quad__ico--tl { border-top: 2px solid #1d2327; border-left: 2px solid #1d2327; border-top-left-radius: 9px; }
+.cmm-quad__ico--tr { border-top: 2px solid #1d2327; border-right: 2px solid #1d2327; border-top-right-radius: 9px; }
+.cmm-quad__ico--br { border-bottom: 2px solid #1d2327; border-right: 2px solid #1d2327; border-bottom-right-radius: 9px; }
+.cmm-quad__ico--bl { border-bottom: 2px solid #1d2327; border-left: 2px solid #1d2327; border-bottom-left-radius: 9px; }
+/* Links: the four set together. */
+.cmm-admin .cmm-quad__link { display: inline-flex; align-items: center; gap: 3px; min-height: 0; margin: 0; padding: 2px 9px 2px 5px; border: 1px solid #dcdcde; border-radius: 999px; background: #fff; color: #646970; font-size: 12px; line-height: 1.4; white-space: nowrap; cursor: pointer; box-shadow: none; }
+.cmm-admin .cmm-quad__link--icon { width: 26px; height: 26px; padding: 0; justify-content: center; }
+.cmm-quad__link .dashicons { font-size: 15px; width: 15px; height: 15px; }
+.cmm-admin .cmm-quad__link:hover { border-color: var(--cmm-a, #2271b1); color: var(--cmm-a, #2271b1); }
+.cmm-admin .cmm-quad__link[aria-pressed="true"] { border-color: var(--cmm-a, #2271b1); background: #f0f6fc; color: var(--cmm-a, #2271b1); }
+.cmm-boxrow__color { padding-top: 2px; }
+.cmm-menus-allimg[hidden] { display: none; }
+.cmm-bm__links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cmm-bm__links input[type="hidden"] { display: none; }
+/* Each number's unit: px over %, by the number (as in WP Banner). */
+.cmm-bm__part { height: 38px; }
+.cmm-bm__uswitch { display: flex; flex: 0 0 26px; flex-direction: column; border-left: 1px solid #dcdcde; }
+.cmm-admin .cmm-bm__uswitch button { flex: 1 1 50%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: #fff; color: #a7aaad; font-size: 10px; font-weight: 600; line-height: 1; cursor: pointer; box-shadow: none; }
+.cmm-admin .cmm-bm__uswitch button + button { border-top: 1px solid #f0f0f1; }
+.cmm-admin .cmm-bm__uswitch button[aria-pressed="true"] { background: #f0f6fc; color: #1d2327; }
+.cmm-admin .cmm-bm__uswitch button:hover { color: var(--cmm-a, #2271b1); }
+.cmm-admin .cmm-bm__uswitch button:focus-visible { outline: 2px solid var(--cmm-a, #2271b1); outline-offset: -2px; }
+.cmm-bm__part--tl, .cmm-bm__part--tr, .cmm-bm__part--br, .cmm-bm__part--bl { width: 92px; }
+/* Shadow of the menu pictures: its fields. */
+.cmm-shadowset { margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid #f0f0f1; }
+.cmm-shadowset__more { margin-top: 10px; }
+.cmm-shadowset__more[hidden] { display: none; }
+.cmm-shadowset__fields { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.cmm-shadowset__nums { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.cmm-shadowset__fields .cmm-field { margin: 0 0 8px; }
+.cmm-admin .cmm-shadowset__num input[type="number"] { width: 100px; }
+
+/* One look for every checkbox of the plugin (as in the dish window): a 20 px
+   square, rounded a little, white tick on the main colour. Switches keep theirs. */
+.cmm-admin input[type="checkbox"]:not([role="switch"]) { -webkit-appearance: none; appearance: none; display: inline-grid; place-content: center; box-sizing: border-box; flex: 0 0 auto; width: 20px; height: 20px; min-width: 20px; margin: 0 8px 0 0; padding: 0; border: 1.5px solid #50575e; border-radius: 4px; background: #fff; box-shadow: none; transform: none; vertical-align: middle; cursor: pointer; }
+.cmm-admin input[type="checkbox"]:not([role="switch"])::before { content: ""; float: none; width: 10px; height: 5px; margin: -3px 0 0; border: solid #fff; border-width: 0 0 2px 2px; transform: rotate(-45deg); opacity: 0; }
+.cmm-admin input[type="checkbox"]:not([role="switch"]):checked { border-color: var(--cmm-a, #2271b1); background: var(--cmm-a, #2271b1); }
+.cmm-admin input[type="checkbox"]:not([role="switch"]):checked::before { opacity: 1; }
+.cmm-admin input[type="checkbox"]:not([role="switch"]):focus-visible { outline: 2px solid var(--cmm-a, #2271b1); outline-offset: 2px; box-shadow: none; }
+.cmm-admin input[type="checkbox"]:not([role="switch"]):disabled { opacity: .55; cursor: default; }
+.cmm-admin .cmm-check input[type="checkbox"]:not([role="switch"]) { margin: 0 2px 0 0; }
+/* Radio buttons in the same colours: a circle with a dot. */
+.cmm-admin input[type="radio"] { -webkit-appearance: none; appearance: none; display: inline-grid; place-content: center; box-sizing: border-box; flex: 0 0 auto; width: 20px; height: 20px; min-width: 20px; margin: 0 8px 0 0; padding: 0; border: 1.5px solid #50575e; border-radius: 50%; background: #fff; box-shadow: none; transform: none; vertical-align: middle; cursor: pointer; }
+.cmm-admin input[type="radio"]::before { content: ""; float: none; width: 10px; height: 10px; margin: 0; border-radius: 50%; background: var(--cmm-a, #2271b1); transform: scale(0); transition: transform .12s; }
+.cmm-admin input[type="radio"]:checked { border-color: var(--cmm-a, #2271b1); }
+.cmm-admin input[type="radio"]:checked::before { transform: scale(1); }
+.cmm-admin input[type="radio"]:focus-visible { outline: 2px solid var(--cmm-a, #2271b1); outline-offset: 2px; box-shadow: none; }
+/* Lists a little rounded. */
+.cmm-admin select { border-radius: 6px; }
+/* Settings: every on/off checkbox drawn as a switch (as “Show on the website”);
+   lists in the dish window keep their squares. No “position”: the hidden radios
+   of the layout pictures keep theirs. */
+.cmm-settings input[type="checkbox"]:not([role="switch"]) { display: inline-grid; place-content: center start; width: 40px; min-width: 40px; height: 24px; margin: 0 10px 0 0; border: 0; border-radius: 12px; background: #c3c4c7; transition: background-color .2s; }
+.cmm-settings input[type="checkbox"]:not([role="switch"])::before { width: 18px; height: 18px; margin: 0 0 0 3px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transform: none; opacity: 1; transition: transform .2s; }
+.cmm-settings input[type="checkbox"]:not([role="switch"]):hover { background: #a7aaad; }
+.cmm-settings input[type="checkbox"]:not([role="switch"]):checked { background: var(--cmm-a, #2271b1); }
+.cmm-settings input[type="checkbox"]:not([role="switch"]):checked:hover { background: var(--cmm-a-dark, #135e96); }
+.cmm-settings input[type="checkbox"]:not([role="switch"]):checked::before { transform: translateX(16px); }
+.cmm-settings input[type="checkbox"]:not([role="switch"]):focus-visible { outline: 3px solid #72aee6; outline-offset: 2px; }
+.cmm-settings .cmm-choice { display: flex; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .cmm-settings input[type="checkbox"]:not([role="switch"]), .cmm-settings input[type="checkbox"]:not([role="switch"])::before { transition: none; } }
+
+/* Groups inside a card: a small title and a line above. */
+.cmm-subgroup { margin: 18px 0 0; padding: 16px 0 0; border-top: 1px solid #f0f0f1; }
+.cmm-subgroup:first-child { margin-top: 10px; }
+.cmm-subgroup__title { margin: 0 0 10px; color: #50575e; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.cmm-shadowset { margin: 0; padding-top: 0; border-top: 0; }
+.cmm-resp__screenlabel { color: #8c8f94; font-size: 12px !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: .05em; }
+
+/* Tabs inside a settings section: the open one filled with the main colour,
+   standing on a line of the same colour; the others light grey. */
+.cmm-subtabs { gap: 6px; margin: 0 0 18px; border-bottom: 3px solid var(--cmm-a, #2271b1); }
+.cmm-subtabs__tab { margin: 0; padding: 10px 20px; border: 0; border-radius: 8px 8px 0 0; background: #e5e7eb; color: #3c434a; }
+.cmm-subtabs__tab:hover { background: #d5d9de; color: #1d2327; }
+.cmm-subtabs__tab[aria-selected="true"], .cmm-subtabs__tab[aria-selected="true"]:hover { border: 0; background: var(--cmm-a, #2271b1); color: #fff; font-weight: 600; }
+.cmm-subtabs__tab[aria-selected="true"]::after { content: none; }
+.cmm-subtabs__tab:focus-visible { outline: 2px solid var(--cmm-a, #2271b1); outline-offset: 2px; }
+
+/* Fields a little rounded, as the lists. */
+.cmm-admin input[type="text"], .cmm-admin input[type="number"], .cmm-admin input[type="email"], .cmm-admin input[type="url"], .cmm-admin input[type="search"], .cmm-admin input[type="tel"], .cmm-admin input[type="password"], .cmm-admin textarea { border-radius: 6px; }
+
+/* “Size and shape”: three equal columns, the labels on one line, the fields as wide as their column. */
+.cmm-sizegrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 28px; max-width: 860px; align-items: start; }
+.cmm-sizegrid > .cmm-field { margin: 0; }
+.cmm-sizegrid .cmm-resp__head, .cmm-sizegrid > .cmm-field > label { display: flex; align-items: center; min-height: 30px; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.cmm-admin .cmm-sizegrid .cmm-dev-input, .cmm-admin .cmm-sizegrid select { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
+.cmm-sizegrid .cmm-resp__row { position: relative; }
+.cmm-admin .cmm-sizegrid input.cmm-dev-input { padding-right: 38px; }
+.cmm-sizegrid .cmm-resp__unit { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); pointer-events: none; }
+.cmm-sizegrid .cmm-ratio-own { grid-column: auto; }
+@media (max-width: 960px) { .cmm-sizegrid { grid-template-columns: minmax(0, 1fr); max-width: 420px; } .cmm-sizegrid .cmm-ratio-own { grid-column: auto; } }
+
+/* Picture fields in Settings (as in the dish window): room for the × at the corner. */
+.cmm-settings .cmm-tilepicker { margin: 18px 18px 6px 0; }
+.cmm-settings .cmm-cartset__actions { align-items: flex-start; }
+h3.cmm-label-row { display: flex; align-items: center; gap: 6px; }
+/* Colours with their opacity: the swatch over a checkerboard. */
+.cmm-color-pick__swatch { background: repeating-conic-gradient(#d0d0d0 0 25%, #fff 0 50%) 0 0 / 10px 10px; } /* A see-through colour shows the checkerboard. */
+/* Colour fields: the colour fills the whole square; no code beside it. */
+.cmm-color-pick__swatch { padding: 0; overflow: hidden; }
+.cmm-color-pick__chip { border-radius: 0; }
+.cmm-color-pick__code { display: none; }
+/* Shadow: the numbers and the colour in one row, the colour as tall as the fields. */
+.cmm-shadowset__nums { align-items: flex-end; }
+.cmm-shadowset__nums .cmm-color-pick__swatch { height: 40px; }
+/* border-style and border-color by the box, one under the other (only with a border). */
+.cmm-borderlook { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
+.cmm-borderlook[hidden] { display: none; }
+.cmm-borderlook select { min-width: 160px; }
+
+/* normal / hover / active: which state's values the fields show (with the screen icons). */
+.cmm-states { display: inline-flex; margin-left: auto; border: 1px solid #dcdcde; border-radius: 999px; overflow: hidden; background: #fff; }
+.cmm-resp__head .cmm-states { margin-right: 6px; }
+.cmm-resp__head .cmm-states + .cmm-devices { margin-left: 0; }
+.cmm-admin .cmm-states__btn { min-height: 0; margin: 0; padding: 3px 12px; border: 0; border-radius: 0; background: none; color: #50575e; font-size: 12px; font-weight: 600; line-height: 1.5; cursor: pointer; box-shadow: none; }
+.cmm-admin .cmm-states__btn + .cmm-states__btn { border-left: 1px solid #dcdcde; }
+.cmm-admin .cmm-states__btn:hover { color: var(--cmm-a, #2271b1); }
+.cmm-admin .cmm-states__btn.is-active { background: var(--cmm-a, #2271b1); color: #fff; }
+.cmm-admin .cmm-states__btn:focus-visible { outline: 2px solid var(--cmm-a, #2271b1); outline-offset: -2px; }
+h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; font-size: 13px; font-weight: 400; }
+.cmm-stateonly[hidden], .cmm-shadow-own[hidden] { display: none; }
+/* hover / active: margin and padding are normal's (greyed, not editable). */
+.cmm-bm.is-other-state .cmm-bm__layer--margin > .cmm-bm__part, .cmm-bm.is-other-state .cmm-bm__layer--padding > .cmm-bm__part { opacity: .4; pointer-events: none; }
+/* Name & picture: the fields in one row. */
+.cmm-namepic { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 18px; }
+.cmm-namepic .cmm-field { margin: 0 0 8px; }
+.cmm-admin .cmm-namepic input[type="number"] { width: 110px; }
+.cmm-namepic .cmm-color-pick__swatch, .cmm-borderlook .cmm-color-pick__swatch { height: 40px; }
+
+/* Menu tabs (Settings → Appearance → Choosing a menu): the looks drawn small, a grid of 4, the numbers and selects as wide as the grid. */
+.cmm-sizegrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; }
+.cmm-admin .cmm-sizegrid > .cmm-field > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
+.cmm-menus-tabs { container-type: inline-size; }
+@container (max-width: 900px) { .cmm-sizegrid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; } }
+@media (max-width: 960px) { .cmm-sizegrid--4 { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
+.cmm-menus-tabs .cmm-tilepick { margin-bottom: 18px; }
+.cmm-tabdemo { display: flex; align-items: center; justify-content: center; gap: 4px; height: 56px; padding: 0 8px; overflow: hidden; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+.cmm-tabdemo > span { flex: 1 1 0; min-width: 0; max-width: 34px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border: 1px solid #c3c4c7; border-radius: 99px; background: #fff; }
+.cmm-tabdemo b { display: block; width: 100%; max-width: 14px; height: 4px; border-radius: 2px; background: #50575e; }
+.cmm-tabdemo > span.is-active { background: var(--cmm-a, #2271b1); border-color: var(--cmm-a, #2271b1); }
+.cmm-tabdemo > span.is-active b { background: #fff; }
+.cmm-tabdemo--buttons > span { border-radius: 3px; }
+.cmm-tabdemo--underline { gap: 12px; }
+.cmm-tabdemo--underline > span { padding: 0 1px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; }
+.cmm-tabdemo--underline > span.is-active { background: none; border-color: var(--cmm-a, #2271b1); }
+.cmm-tabdemo--underline > span.is-active b { background: var(--cmm-a, #2271b1); }
+.cmm-tabdemo--underline::before { content: none; }
+.cmm-tabdemo--segmented > span { border: 0; border-radius: 3px; background: none; }
+.cmm-tabdemo--segmented { gap: 2px; padding: 0 6px; background: #fff linear-gradient(#f0f0f1, #f0f0f1) center / calc(100% - 12px) 28px no-repeat; }
+.cmm-tabdemo--segmented > span.is-active { background: var(--cmm-a, #2271b1); }
+.cmm-tabdemo--underline > span { flex: 0 1 auto; }
+.cmm-tabdemo--underline > span b { width: 14px; }
+/* A tablet / phone list left “as the larger screen”: that screen's choice, greyed. */
+.cmm-admin select.cmm-dev-input.is-inherit { color: #8c8f94; }
+.cmm-admin select.cmm-dev-input.is-inherit option { color: #1d2327; }
+/* Settings → Appearance → Search: the rows of lists in the grid; the toggles and colours under them with some space. */
+.cmm-sizegrid--search { margin-bottom: 14px; }
+.cmm-searchset .cmm-sizegrid .cmm-field > label { min-height: 0; }
+/* Dish cards: Grid and List drawn small. */
+.cmm-dishview .cmm-tilepick__list { grid-template-columns: repeat(auto-fill, minmax(170px, 200px)); }
+.cmm-dishdemo { display: grid; gap: 6px; height: 100px; padding: 8px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+.cmm-dishdemo > i { display: flex; gap: 5px; min-width: 0; border-radius: 3px; background: #f0f0f1; overflow: hidden; }
+.cmm-dishdemo b { flex: none; background: #c3c4c7; }
+.cmm-dishdemo u { flex: 1; display: block; margin: 5px; text-decoration: none; background: linear-gradient(#50575e, #50575e) 0 0 / 70% 4px no-repeat, linear-gradient(#a7aaad, #a7aaad) 0 9px / 90% 3px no-repeat, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 0 100% / 30% 4px no-repeat; }
+.cmm-dishdemo--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cmm-dishdemo--grid > i { flex-direction: column; }
+.cmm-dishdemo--grid b { height: 42%; }
+.cmm-dishdemo--grid u { margin: 4px; }
+.cmm-dishdemo--list { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.cmm-dishdemo--list b { width: 22px; }
+.cmm-dishdemo--list u { margin: 4px 6px; background-size: 45% 4px, 70% 3px, 18% 4px; background-position: 0 0, 0 8px, 100% 0; }
+/* Dish cards → Content: the toggles one under another, the description's lines under its toggle. */
+.cmm-dishcontent__list { margin-bottom: 14px; }
+.cmm-dishcontent__sub { margin: -2px 0 10px 52px; }
+.cmm-dishcontent__sub .cmm-field { margin: 0; }
+/* Dish cards → Grid: the four styles drawn small (two cards each). */
+.cmm-gridstyles { margin-bottom: 18px; }
+.cmm-gsdemo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 100px; padding: 8px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+.cmm-gsdemo > i { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 4px; background: #f0f0f1; overflow: hidden; }
+.cmm-gsdemo b { flex: 0 0 48%; background: #c3c4c7; }
+.cmm-gsdemo u { flex: 1; display: block; margin: 5px; text-decoration: none; background: linear-gradient(#50575e, #50575e) 0 0 / 70% 4px no-repeat, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 0 9px / 35% 4px no-repeat, linear-gradient(#a7aaad, #a7aaad) 0 17px / 90% 3px no-repeat; }
+.cmm-gsdemo--overlay b { position: absolute; inset: 0; background: #8c8f94; }
+.cmm-gsdemo--overlay u { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; height: 40%; background: linear-gradient(#fff, #fff) 5px 6px / 60% 4px no-repeat, linear-gradient(#fff, #fff) 5px 14px / 30% 4px no-repeat, linear-gradient(transparent, rgba(0, 0, 0, .55)); }
+.cmm-gsdemo--minimal > i { background: none; }
+.cmm-gsdemo--minimal b { border-radius: 4px; }
+.cmm-gsdemo--minimal u { margin: 5px 0; }
+.cmm-gsdemo--horizontal { grid-template-columns: 1fr; }
+.cmm-gsdemo--horizontal > i { flex-direction: row; }
+.cmm-gsdemo--horizontal b { flex: 0 0 34px; margin: 4px; border-radius: 3px; }
+.cmm-gsdemo--horizontal u { margin: 6px 6px 6px 2px; }
+.cmm-dish-for .cmm-sizegrid + .cmm-choice { margin-top: 16px; }
+/* Dish cards → List: the four styles drawn small (three rows each). */
+.cmm-lsdemo { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 5px; height: 100px; padding: 8px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+.cmm-lsdemo > i { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 4px; border-radius: 3px; background: #f0f0f1; }
+.cmm-lsdemo b { flex: 0 0 18px; height: 18px; border-radius: 3px; background: #c3c4c7; }
+.cmm-lsdemo u { flex: 1; display: block; height: 10px; text-decoration: none; background: linear-gradient(#50575e, #50575e) 0 0 / 45% 4px no-repeat, linear-gradient(#a7aaad, #a7aaad) 0 7px / 70% 3px no-repeat, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 100% 0 / 16% 4px no-repeat; }
+.cmm-lsdemo--lines > i { padding: 0; border-radius: 0; background: none; border-bottom: 1px dotted #a7aaad; }
+.cmm-lsdemo--menu > i { padding: 0; background: none; }
+.cmm-lsdemo--menu b { display: none; }
+.cmm-lsdemo--menu u { background: linear-gradient(#50575e, #50575e) 0 0 / 34% 4px no-repeat, radial-gradient(circle, #a7aaad 1px, transparent 1.4px) 40% 1px / 5px 4px repeat-x, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 100% 0 / 16% 4px no-repeat, linear-gradient(#a7aaad, #a7aaad) 0 7px / 60% 3px no-repeat; background-size: 34% 4px, 46% 4px, 16% 4px, 60% 3px; background-position: 0 0, 45% 1px, 100% 0, 0 7px; }
+.cmm-lsdemo--compact { gap: 3px; }
+.cmm-lsdemo--compact b { flex-basis: 12px; height: 12px; }
+/* Own aspect-ratio: in the same row, to the right of the list, as high as it. */
+.cmm-sizegrid .cmm-ratio-own__label { display: flex; align-items: center; min-height: 30px; margin: 0 0 6px; }
+.cmm-sizegrid .cmm-ratio-own__inputs { display: flex; width: 100%; }
+.cmm-admin .cmm-sizegrid .cmm-ratio-own__inputs input { flex: 1 1 0; width: auto; min-width: 0; min-height: 42px; box-sizing: border-box; }
+/* Dish window: the four layouts drawn small (a page with the window on it); the width with its unit. */
+.cmm-dmdemo { position: relative; display: block; height: 100px; border: 1px solid #dcdcde; border-radius: 4px; background: #8c8f94; overflow: hidden; }
+.cmm-dmdemo > i { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; width: 46%; height: 78%; transform: translate(-50%, -50%); border-radius: 4px; background: #fff; overflow: hidden; }
+.cmm-dmdemo b { flex: 0 0 48%; background: #c3c4c7; }
+.cmm-dmdemo u { flex: 1; display: block; margin: 6px; text-decoration: none; background: linear-gradient(#50575e, #50575e) 0 0 / 60% 4px no-repeat, linear-gradient(#a7aaad, #a7aaad) 0 8px / 90% 3px no-repeat, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 0 100% / 40% 6px no-repeat; }
+.cmm-dmdemo--side > i { flex-direction: row; width: 78%; height: 66%; }
+.cmm-dmdemo--side b { flex-basis: 50%; }
+.cmm-dmdemo--panel > i { left: auto; right: 0; top: 0; width: 40%; height: 100%; transform: none; border-radius: 0; }
+.cmm-dmdemo--panel b { flex-basis: 36%; }
+.cmm-dmdemo--text > i { height: 56%; }
+.cmm-dmdemo--text b { display: none; }
+.cmm-admin .cmm-sizegrid .cmm-resp__row > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; padding-right: 38px; }
+/* Complex menu: the four layouts drawn small (title + price, three dishes, the button). */
+.cmm-fxdemo { display: flex; flex-direction: column; gap: 5px; height: 100px; padding: 8px 10px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+.cmm-fxdemo em { flex: none; height: 8px; background: linear-gradient(#50575e, #50575e) 0 0 / 45% 6px no-repeat, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 100% 0 / 22% 6px no-repeat; }
+.cmm-fxdemo i { flex: none; height: 9px; border-radius: 2px; background: linear-gradient(#a7aaad, #a7aaad) 0 2px / 60% 4px no-repeat; }
+.cmm-fxdemo s { flex: none; width: 40%; height: 10px; margin-top: auto; border-radius: 3px; background: var(--cmm-a, #2271b1); }
+.cmm-fxdemo--card { background: #f6f7f7; box-shadow: inset 0 0 0 2px #fff; }
+.cmm-fxdemo--card em { padding-bottom: 4px; border-bottom: 2px solid var(--cmm-a, #2271b1); }
+.cmm-fxdemo--card i { border-bottom: 1px dotted #a7aaad; }
+.cmm-fxdemo--courses i:nth-of-type(1), .cmm-fxdemo--courses i:nth-of-type(3) { height: 6px; background: linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 0 0 / 25% 3px no-repeat; }
+.cmm-fxdemo--compact { background: #f6f7f7; }
+.cmm-fxdemo--compact i { display: none; }
+.cmm-fxdemo--compact em::after { content: ""; display: block; height: 4px; margin-top: 14px; background: radial-gradient(circle, #a7aaad 1.5px, transparent 2px) 0 0 / 20% 4px repeat-x; }

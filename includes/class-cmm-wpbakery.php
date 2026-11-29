@@ -76,7 +76,7 @@ class CMM_WPBakery {
 						'type'       => 'dropdown',
 						'heading'    => __( 'Search', 'wp-catalog-commerce' ),
 						'param_name' => 'search',
-						'value'      => $yes_no,
+						'value'      => array_merge( array( __( 'Default (from settings)', 'wp-catalog-commerce' ) => '' ), $yes_no ),
 						'group'      => $group,
 					),
 					array(

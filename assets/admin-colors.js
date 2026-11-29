@@ -27,13 +27,35 @@
 		return /^#[0-9a-f]{6}$/.test(value) ? value : '';
 	}
 
-	function setColor($pick, hex) {
-		$pick.data('hex', hex);
-		$pick.find('.cmm-color-pick__chip').css('background-color', hex);
-		$pick.find('.cmm-color-pick__code').text(hex);
+	// "#rrggbb" or "rgba(r,g,b,a)" → { hex, a } (a: 0…1); '' when it is neither.
+	function parseColor(value) {
+		var hex = parseHex(value);
+		if (hex) { return { hex: hex, a: 1 }; }
+		var m = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(String(value || '').trim());
+		if (!m) { return null; }
+		return {
+			hex: '#' + [m[1], m[2], m[3]].map(function (c) { return ('0' + Math.min(255, Number(c)).toString(16)).slice(-2); }).join(''),
+			a: m[4] === undefined ? 1 : Math.max(0, Math.min(1, Number(m[4])))
+		};
+	}
+	// What the field keeps: "#rrggbb" when opaque, else "rgba(r,g,b,a)".
+	function colorValue(hex, a) {
+		a = Math.round(a * 100) / 100;
+		if (a >= 1) { return hex; }
+		return 'rgba(' + parseInt(hex.substr(1, 2), 16) + ',' + parseInt(hex.substr(3, 2), 16) + ',' + parseInt(hex.substr(5, 2), 16) + ',' + a + ')';
+	}
+
+	// The swatch shows the colour with its opacity (over a checkerboard, CSS),
+	// the code by it the colour and, when see-through, its %.
+	function setColor($pick, hex, a) {
+		if (a === undefined) { a = $pick.data('alpha') === undefined ? 1 : $pick.data('alpha'); }
+		$pick.data('hex', hex).data('alpha', a);
+		var value = colorValue(hex, a);
+		$pick.find('.cmm-color-pick__chip').css('background-color', value);
+		$pick.find('.cmm-color-pick__code').text(a < 1 ? hex + ' · ' + Math.round(a * 100) + '%' : hex);
 		var $input = $pick.find('.cmm-color-pick__value');
-		if ($input.val() !== hex) {
-			$input.val(hex).trigger('change');
+		if ($input.val() !== value) {
+			$input.val(value).trigger('change');
 		}
 	}
 
@@ -41,9 +63,10 @@
 	function pickrShow($pick) {
 		var pickr = $pick.data('pickr');
 		if (!pickr || !$pick.data('pickrReady')) { return; }
-		var shown = pickr.getColorRepresentation() || 'HEX';
+		var shown = pickr.getColorRepresentation() || 'HEXA';
+		var a = $pick.data('alpha') === undefined ? 1 : $pick.data('alpha');
 		$pick.data('pickrSync', true);
-		pickr.setColor($pick.data('hex'), true);
+		pickr.setColor($pick.data('hex') + ('0' + Math.round(a * 255).toString(16)).slice(-2), true); // #rrggbbaa
 		pickr.setColorRepresentation(shown);
 		$pick.data('pickrSync', false);
 		pickr.applyColor(true); // What Cancel goes back to.
@@ -55,7 +78,8 @@
 		var hex = '#' + [0, 1, 2].map(function (i) {
 			return ('0' + Math.max(0, Math.min(255, Math.round(rgba[i]))).toString(16)).slice(-2);
 		}).join('');
-		if (hex !== $pick.data('hex')) { setColor($pick, hex); }
+		var a = rgba[3] === undefined ? 1 : Math.round(rgba[3] * 100) / 100;
+		if (hex !== $pick.data('hex') || a !== $pick.data('alpha')) { setColor($pick, hex, a); }
 	}
 
 	function makePickr($pick) {
@@ -67,13 +91,13 @@
 			appClass: 'cmm-pcr',
 			position: 'bottom-start',
 			default: $pick.data('hex'),
-			defaultRepresentation: 'HEX',
-			lockOpacity: true,
+			defaultRepresentation: 'HEXA',
+			lockOpacity: false,
 			swatches: swatches,
 			i18n: $.extend({}, I, { 'btn:toggle': button.getAttribute('aria-label') }),
 			components: {
 				preview: false,
-				opacity: false,
+				opacity: true, // The opacity slider (as WP Swiper).
 				hue: true,
 				interaction: { hex: true, rgba: true, hsla: true, input: true, cancel: true }
 			}
@@ -94,7 +118,12 @@
 				.attr('aria-label', I.defaultLabel || '')
 				.appendTo($app.find('.pcr-interaction'))
 				.on('click', function () {
-					setColor($pick, parseHex($pick.attr('data-default')) || '#000000');
+					var d = parseColor($pick.attr('data-default')) || { hex: '#000000', a: 1 };
+					setColor($pick, d.hex, d.a);
+					// A field that may stay empty (“as normal”, “as the layout”): Default empties it.
+					if ($pick.attr('data-empty') === '1') {
+						$pick.find('.cmm-color-pick__value').val('').trigger('change');
+					}
 					pickrShow($pick);
 				});
 			// Eyedropper (Chrome, Edge, Opera): a colour from anywhere on the screen.
@@ -142,10 +171,10 @@
 	// Fields show their saved colour.
 	$(PICK).each(function () {
 		var $pick = $(this);
-		var hex = parseHex($pick.find('.cmm-color-pick__value').val()) || parseHex($pick.attr('data-default')) || '#000000';
+		var c = parseColor($pick.find('.cmm-color-pick__value').val()) || parseColor($pick.attr('data-default')) || { hex: '#000000', a: 1 };
 		$pick.find('.cmm-color-pick__swatch').attr('aria-expanded', 'false');
-		$pick.data('hex', hex);
-		$pick.find('.cmm-color-pick__chip').css('background-color', hex);
-		$pick.find('.cmm-color-pick__code').text(hex);
+		$pick.data('hex', c.hex).data('alpha', c.a);
+		$pick.find('.cmm-color-pick__chip').css('background-color', colorValue(c.hex, c.a));
+		$pick.find('.cmm-color-pick__code').text(c.a < 1 ? c.hex + ' · ' + Math.round(c.a * 100) + '%' : c.hex);
 	});
 })(jQuery);

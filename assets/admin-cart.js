@@ -35,19 +35,277 @@
 		if (saved && $tabs.filter('[data-sub="' + saved + '"]').length) { show(saved, false); }
 	}
 
+	/* Fields with a value on each screen (computer / tablet / phone icons by the
+	   label) and each state (normal / hover / active), and the box of the
+	   spaces, the frame and the corners. */
+	var DEVS = ['d', 't', 'm'];
+	var GROUPS = ['margin', 'border', 'padding', 'radius'];
+	var curDev = 'd';
+	var curState = 'normal';
+	// Switches with their own states (data-group: the search field's normal / focus).
+	var groupStates = {};
+	function stateOf(group) { return group ? (groupStates[group] || 'normal') : curState; }
+
+	// Groups of a box with a value for each state (its data-stated: the
+	// pictures' border and radius; the tabs' none).
+	function isStated($f, g) { return (' ' + ($f.attr('data-stated') || '') + ' ').indexOf(' ' + g + ' ') >= 0; }
+	function boxStates($f, g) { return isStated($f, g) ? ['normal', 'hover', 'active'] : ['normal']; }
+
+	// The input of a part on a screen in a state (margin, padding: normal's only).
+	function boxInput($f, g, part, dev, st) {
+		st = isStated($f, g) ? (st || curState) : 'normal';
+		return $f.find('.cmm-dev-input[data-group="' + g + '"][data-part="' + part + '"][data-dev="' + dev + '"][data-state="' + st + '"]');
+	}
+	// The number a part shows: its own, or the one it inherits (its placeholder).
+	function boxValue($f, g, part, dev, st) {
+		var $i = boxInput($f, g, part, dev, st);
+		var v = $i.val();
+		return Number(v !== '' ? v : ($i.attr('placeholder') || 0)) || 0;
+	}
+	function boxLinked($f, g) { return $f.find('.cmm-quad__linked[data-group="' + g + '"]').val() === '1'; }
+
+	function syncBox($f) {
+		var frame = $f.find('.cmm-bm__frame')[0];
+		GROUPS.forEach(function (g) {
+			var on = boxLinked($f, g);
+			var $link = $f.find('.cmm-quad__link[data-group="' + g + '"]');
+			var titles = $link.data('titles') || [];
+			$link.attr({ 'aria-pressed': on ? 'true' : 'false', title: titles[on ? 0 : 1] || '' });
+			boxStates($f, g).forEach(function (st) {
+				[0, 1, 2, 3].forEach(function (part) {
+					// hover / active corners on the computer, empty: normal's.
+					if (st !== 'normal' && g === 'radius') {
+						boxInput($f, g, part, 'd', st).attr('placeholder', String(boxValue($f, g, part, 'd', 'normal')));
+					}
+					// Tablet and phone: the larger screen's number greyed, while empty.
+					boxInput($f, g, part, 't', st).attr('placeholder', String(boxValue($f, g, part, 'd', st)));
+					boxInput($f, g, part, 'm', st).attr('placeholder', String(boxValue($f, g, part, 't', st)));
+				});
+			});
+		});
+		// The picture: the frame and the corners of the screen and the state shown
+		// (hover / active: the frame drawn over the picture, in the main colour).
+		var other = curState !== 'normal' && ['menus', 'tabs'].indexOf($f.data('prefix')) !== -1; // The search field, the dish cards: no hover / active here.
+		['Top', 'Right', 'Bottom', 'Left'].forEach(function (side, part) {
+			var w = boxValue($f, 'border', part, curDev);
+			frame.style['border' + side] = w ? Math.min(6, w) + 'px solid ' + (other ? 'var(--cmm-a, #2271b1)' : '#50575e') : '1px dashed #c3c4c7';
+			var r = boxValue($f, 'radius', part, curDev);
+			var pct = $f.find('.cmm-bm__uval[data-group="radius"][data-part="' + part + '"]').val() === '%';
+			frame.style['border' + ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'][part] + 'Radius'] = pct ? Math.min(50, r) + '%' : Math.min(30, r) + 'px';
+		});
+		$f.find('.cmm-bm').toggleClass('is-other-state', other);
+		// A dot on tablet / phone when that screen has its own numbers.
+		$f.find('.cmm-devices__btn').each(function () {
+			var d = $(this).data('dev');
+			var own = d !== 'd' && $f.find('.cmm-dev-input[data-dev="' + d + '"]').filter(function () { return this.value !== ''; }).length > 0;
+			$(this).toggleClass('has-value', own);
+		});
+	}
+
+	// What shows: the inputs of the screen and the state chosen (margin and
+	// padding: normal's, greyed in hover / active), the fields of the state.
+	function showFields() {
+		$('.cmm-devices__btn').each(function () {
+			var on = $(this).data('dev') === curDev;
+			$(this).toggleClass('is-active', on).attr('aria-pressed', on ? 'true' : 'false');
+		});
+		$('.cmm-states__btn').each(function () {
+			var on = $(this).data('state') === stateOf($(this).closest('.cmm-states').data('group'));
+			$(this).toggleClass('is-active', on).attr('aria-pressed', on ? 'true' : 'false');
+		});
+		$('.cmm-dev-input').each(function () {
+			var st = $(this).data('state');
+			var g = $(this).data('group');
+			var stateOk = !st || st === curState || (st === 'normal' && g && !isStated($(this).closest('.cmm-boxfield'), g));
+			this.hidden = !($(this).data('dev') === curDev && stateOk);
+		});
+		$('.cmm-stateonly').each(function () { this.hidden = $(this).data('state') !== stateOf($(this).data('group')); });
+		borderLook();
+		$('.cmm-boxfield').each(function () { syncBox($(this)); });
+	}
+
+	// border-style and border-color: in normal only with a border (above 0 on
+	// any screen); in hover / active always (the colour also paints the border).
+	function borderLook() {
+		var any = $('.cmm-boxfield[data-prefix="menus"] .cmm-dev-input[data-group="border"][data-state="normal"]').filter(function () { return Number(this.value) > 0; }).length > 0;
+		$('.cmm-borderlook').prop('hidden', curState === 'normal' && !any);
+	}
+
+	function setupDevices() {
+		$(document).on('click', '.cmm-devices__btn', function () { curDev = $(this).data('dev'); showFields(); });
+		$(document).on('click', '.cmm-states__btn', function () {
+			var group = $(this).closest('.cmm-states').data('group');
+			if (group) { groupStates[group] = $(this).data('state'); } else { curState = $(this).data('state'); }
+			showFields();
+		});
+		// Linked: a number typed is the four of its screen and state (sides or corners).
+		$(document).on('input change', '.cmm-boxfield .cmm-dev-input', function () {
+			var $f = $(this).closest('.cmm-boxfield');
+			var g = $(this).data('group');
+			if (boxLinked($f, g)) {
+				var v = this.value;
+				var dev = $(this).data('dev');
+				var st = $(this).data('state');
+				[0, 1, 2, 3].forEach(function (part) { boxInput($f, g, part, dev, st).val(v); });
+			}
+			if (g === 'border') { borderLook(); }
+			syncBox($f);
+		});
+		// Set together again: the first one's on all four of each screen and state.
+		$(document).on('click', '.cmm-quad__link', function () {
+			var $f = $(this).closest('.cmm-boxfield');
+			var g = $(this).data('group');
+			var on = !boxLinked($f, g);
+			if (on) {
+				boxStates($f, g).forEach(function (st) {
+					DEVS.forEach(function (dev) {
+						var v = boxInput($f, g, 0, dev, st).val();
+						[1, 2, 3].forEach(function (part) { boxInput($f, g, part, dev, st).val(v); });
+					});
+				});
+			}
+			$f.find('.cmm-quad__linked[data-group="' + g + '"]').val(on ? '1' : '0');
+			// Set together: the first one's unit on the four.
+			var $u0 = $f.find('.cmm-bm__uval[data-group="' + g + '"][data-part="0"]');
+			if (on && $u0.length) { $u0.closest('.cmm-bm__part').find('.cmm-bm__uswitch button[data-unit="' + $u0.val() + '"]').trigger('click'); }
+			syncBox($f);
+		});
+		// Each number's unit, px or % (corners: 50% = a circle or an oval), the same
+		// in every state: set together, the four take it; % at most 50.
+		$(document).on('click', '.cmm-bm__uswitch button', function () {
+			var $f = $(this).closest('.cmm-boxfield');
+			var $part = $(this).closest('.cmm-bm__part');
+			var g = $part.find('.cmm-bm__uval').data('group');
+			var unit = $(this).data('unit');
+			var $parts = boxLinked($f, g) ? $f.find('.cmm-bm__uval[data-group="' + g + '"]').closest('.cmm-bm__part') : $part;
+			$parts.each(function () {
+				$(this).find('.cmm-bm__uval').val(unit);
+				$(this).find('.cmm-bm__uswitch button').each(function () { $(this).attr('aria-pressed', $(this).data('unit') === unit ? 'true' : 'false'); });
+				$(this).find('.cmm-dev-input').each(function () {
+					var max = unit === '%' ? 50 : Number($(this).data('px-max'));
+					this.max = max;
+					if (this.value !== '' && Number(this.value) > max) { this.value = max; }
+				});
+			});
+			syncBox($f);
+		});
+		// hover / active shadow: its own numbers only for “Own”.
+		$(document).on('change', '.cmm-shadow-mode', function () {
+			$(this).closest('.cmm-stateonly').find('.cmm-shadow-own').prop('hidden', this.value !== 'own');
+		});
+		$('.cmm-boxfield').each(function () { syncBox($(this)); });
+	}
+
 	$(function () {
 		$('.cmm-subtabs[data-remember]').each(function () { subtabs($(this)); });
+		setupDevices();
 
-		// Settings → Appearance: a picture field (the picture of “All”).
-		$('.cmm-imgpick').each(function () {
-			var $p = $(this);
+		// Shadow (the menu pictures, the tabs): its fields only when it is on.
+		$('.cmm-shadow-on').on('change', function () {
+			$(this).closest('.cmm-shadowset').find('.cmm-shadowset__more').prop('hidden', !this.checked);
+		});
+
+		// A field that may be empty on each screen (the tabs' gap): the computer's
+		// greyed number is the look's, the tablet's the computer's, the phone's the tablet's.
+		function chainResp() {
+			$('.cmm-resp--chain').each(function () {
+				var $in = {};
+				DEVS.forEach(function (d) { $in[d] = $(this).find('.cmm-dev-input[data-dev="' + d + '"]'); }, this);
+				if ($in.d.is('select')) {
+					// A list: tablet / phone empty shows the larger screen's choice, greyed.
+					[['t', 'd'], ['m', 't']].forEach(function (p) {
+						var $s = $in[p[0]];
+						$s.find('.cmm-resp__inherit').text($in[p[1]].find('option:selected').text());
+						$s.toggleClass('is-inherit', $s.val() === '');
+					});
+					return;
+				}
+				// Each screen with its own standard (data-look): the larger screen's only when set there.
+				if ($in.d.is('[data-look]')) {
+					var prev = '';
+					DEVS.forEach(function (d) {
+						if ($in[d].val() !== '') { prev = $in[d].val(); return; }
+						$in[d].attr('placeholder', prev !== '' ? prev : String($in[d].data('look')));
+					});
+					return;
+				}
+				$in.t.attr('placeholder', $in.d.val() || $in.d.attr('placeholder') || '');
+				$in.m.attr('placeholder', $in.t.val() || $in.t.attr('placeholder') || '');
+			});
+		}
+		$(document).on('input change', '.cmm-resp--chain .cmm-dev-input', chainResp);
+		chainResp();
+
+		// Dish cards: the cards of the view chosen (grid / list); the card's empty
+		// numbers show that view's (a list as lines: its own); the list's gap 0 as lines.
+		function dishView() {
+			var view = $('.cmm-dish-view:checked').val() || 'list';
+			var ls = $('.cmm-list-style:checked').val() || 'cards';
+			$('.cmm-dish-for').each(function () { this.hidden = $(this).data('view') !== view; });
+			var gs = $('.cmm-grid-style:checked').val() || 'classic';
+			var key = view === 'grid' ? (gs === 'classic' ? 'grid' : 'grid_' + gs) : (ls === 'cards' ? 'list' : (ls === 'lines' ? 'lines' : 'list_' + ls));
+			var look = ($('.cmm-dishview').data('looks') || {})[key];
+			if (!look) { return; }
+			var $f = $('.cmm-boxfield[data-prefix="dish"]');
+			GROUPS.forEach(function (g) {
+				[0, 1, 2, 3].forEach(function (part) { boxInput($f, g, part, 'd', 'normal').attr('placeholder', String(look[g][part])); });
+			});
+			syncBox($f);
+			// The list style's standard picture size and gap (as cmm_list_looks()).
+			var small = ls === 'menu' || ls === 'compact';
+			var imgs = small ? { d: 64, t: 64, m: 56 } : { d: 120, t: 120, m: 84 };
+			DEVS.forEach(function (d) { $('#cmm-list-img-' + d).data('look', imgs[d]).attr('data-look', imgs[d]); });
+			$('#cmm-list-gap-d').attr('placeholder', ls === 'cards' ? '14' : (ls === 'compact' ? '8' : '0'));
+			chainResp();
+		}
+		$('.cmm-dish-view, .cmm-list-style, .cmm-grid-style').on('change', dishView);
+
+		// The look of the tabs: the numbers and colours left empty show the new look's.
+		function hexOf(c) {
+			var m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(String(c || ''));
+			if (!m) { return { hex: String(c || '#000000'), a: 1 }; }
+			return {
+				hex: '#' + [m[1], m[2], m[3]].map(function (n) { return ('0' + Number(n).toString(16)).slice(-2); }).join(''),
+				a: m[4] === undefined ? 1 : Number(m[4])
+			};
+		}
+		$('.cmm-tabs-style').on('change', function () {
+			var looks = $(this).closest('.cmm-menus-tabs').data('looks') || {};
+			var look = looks[this.value];
+			if (!look) { return; }
+			var $f = $('.cmm-boxfield[data-prefix="tabs"]');
+			GROUPS.forEach(function (g) {
+				[0, 1, 2, 3].forEach(function (part) { boxInput($f, g, part, 'd', 'normal').attr('placeholder', String(look[g][part])); });
+			});
+			syncBox($f);
+			$('#cmm-tabs-gap-d').attr('placeholder', String(look.gap));
+			chainResp();
+			$('.cmm-tabcolor').each(function () {
+				var col = look.colors[$(this).data('state')][$(this).data('key')];
+				var $pick = $(this).find('.cmm-color-pick').attr('data-default', col);
+				if ($pick.find('.cmm-color-pick__value').val() === '') {
+					var c = hexOf(col);
+					$pick.data('hex', c.hex).data('alpha', c.a);
+					$pick.find('.cmm-color-pick__chip').css('background-color', col);
+				}
+			});
+		});
+
+		// Picture fields as in the dish window (the picture of “All”, the cart
+		// icon's own picture): the square opens the media library, × removes it.
+		// “cmm:picked” tells others (the icon's preview) the new picture.
+		$('.cmm-tilepicker').each(function () {
+			var $t = $(this);
 			var frame = null;
 			function set(id, url) {
-				$p.find('.cmm-imgpick__id').val(id || 0);
-				$p.find('.cmm-imgpick__preview img').attr('src', url || '').prop('hidden', !url);
-				$p.find('.cmm-imgpick__remove').prop('hidden', !url);
+				$t.find('.cmm-tilepicker__id').val(id || 0);
+				$t.toggleClass('has-image', !!url);
+				var $prev = $t.find('.cmm-image-preview').empty();
+				if (url) { $('<img alt="">').attr('src', url).appendTo($prev); }
+				$t.find('.cmm-tile__btn').attr('aria-label', url ? (T.changePhoto || '') : (T.addPhoto || ''));
+				$t.trigger('cmm:picked', [id || 0, url || '']);
 			}
-			$p.on('click', '.cmm-imgpick__choose', function () {
+			$t.on('click', '[data-pick="choose"]', function () {
 				if (!window.wp || !window.wp.media) { return; }
 				if (!frame) {
 					frame = window.wp.media({ title: T.pickTitle, button: { text: T.button }, multiple: false, library: { type: 'image' } });
@@ -59,15 +317,60 @@
 				}
 				frame.open();
 			});
-			$p.on('click', '.cmm-imgpick__remove', function () { set(0, ''); });
+			$t.on('click', '[data-pick="remove"]', function () {
+				set(0, '');
+				$t.find('.cmm-tile__btn').trigger('focus');
+			});
 		});
-		// Own ratio of the menu pictures: width and height only for “Own”.
-		$('#cmm-menus-ratio').on('change', function () {
-			$('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
+		// Search: its settings only when it is shown; the alignment only for a narrow field.
+		$('#cmm-search-show').on('change', function () {
+			$('.cmm-searchset__more').prop('hidden', !this.checked);
 		});
-		// The picture of “All” only when the menus are pictures.
+		// Dish window: its settings only when it is on; a layout: its width and box numbers greyed.
+		$('#cmm-dm-on').on('change', function () {
+			$('.cmm-dm-more').prop('hidden', !this.checked);
+		});
+		$('.cmm-dm-layout').on('change', function () {
+			var $c = $(this).closest('.cmm-dmlayout');
+			var look = ($c.data('looks') || {})[this.value];
+			$('#cmm-dm-width').attr('placeholder', String(($c.data('widths') || {})[this.value] || ''));
+			if (!look) { return; }
+			var $f = $('.cmm-boxfield[data-prefix="dm"]');
+			GROUPS.forEach(function (g) {
+				[0, 1, 2, 3].forEach(function (part) { boxInput($f, g, part, 'd', 'normal').attr('placeholder', String(look[g][part])); });
+			});
+			syncBox($f);
+		});
+
+		// Complex menu: a layout's box numbers greyed.
+		$('.cmm-fx-layout').on('change', function () {
+			var look = ($(this).closest('.cmm-fxlayout').data('looks') || {})[this.value];
+			if (!look) { return; }
+			var $f = $('.cmm-boxfield[data-prefix="fx"]');
+			GROUPS.forEach(function (g) {
+				[0, 1, 2, 3].forEach(function (part) { boxInput($f, g, part, 'd', 'normal').attr('placeholder', String(look[g][part])); });
+			});
+			syncBox($f);
+		});
+
+		// Dish cards → Content: the description's lines only when it is shown.
+		$('#cmm-show-desc').on('change', function () {
+			$('.cmm-desc-more').prop('hidden', !this.checked);
+		});
+		$('#cmm-search-btn').on('change', function () {
+			$('.cmm-searchbtn__more').prop('hidden', !this.checked);
+		});
+		$('#cmm-search-width').on('change', function () {
+			$('.cmm-search-align').prop('hidden', this.value !== 'narrow');
+		});
+		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
+		$('#cmm-menus-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
+			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
+		});
+		// The cards of the pictures or of the tabs, as the menus are shown.
 		$('#cmm-menus-nav').on('change', function () {
 			$('.cmm-menus-allimg').prop('hidden', this.value !== 'images');
+			$('.cmm-menus-tabs').prop('hidden', this.value === 'images');
 		});
 
 		// “Goes to a page”: the choice of the page.
@@ -97,39 +400,15 @@
 
 		var $box = $('.cmm-cartset');
 		if (!$box.length) { return; }
-		var $id = $box.find('.cmm-cartset__id');
 		var $img = $box.find('.cmm-cartset__img');
 		var $std = $box.find('.cmm-cartset__std');
-		var $reset = $box.find('.cmm-cartset__reset');
 		var $preview = $box.find('.cmm-cartset__preview');
-		var frame = null;
 
-		function setPicture(id, url) {
-			$id.val(id || 0);
+		// Own picture chosen or removed (the tile above): the preview follows.
+		$box.on('cmm:picked', '.cmm-tilepicker', function (e, id, url) {
 			$img.attr('src', url || '').prop('hidden', !url);
 			$std.prop('hidden', !!url);
-			$reset.prop('hidden', !url);
-		}
-
-		$box.on('click', '.cmm-cartset__choose', function () {
-			if (!window.wp || !window.wp.media) { return; }
-			if (!frame) {
-				frame = window.wp.media({
-					title: T.title,
-					button: { text: T.button },
-					multiple: false,
-					library: { type: 'image' }
-				});
-				frame.on('select', function () {
-					var a = frame.state().get('selection').first().toJSON();
-					var s = a.sizes || {};
-					setPicture(a.id, (s.medium || s.full || a).url);
-				});
-			}
-			frame.open();
 		});
-
-		$box.on('click', '.cmm-cartset__reset', function () { setPicture(0, ''); });
 
 		function preview() {
 			var size = Math.max(14, Math.min(64, parseInt($('#cmm-cart-icon-size').val(), 10) || 22));
