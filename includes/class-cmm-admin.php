@@ -82,6 +82,7 @@ class CMM_Admin {
 				array(
 					'title'  => __( 'Picture for the cart icon', 'wp-catalog-commerce' ),
 					'button' => __( 'Use this picture', 'wp-catalog-commerce' ),
+					'pickTitle' => __( 'Choose a picture', 'wp-catalog-commerce' ),
 				)
 			);
 			// Pickr 1.9.1 (MIT) – the same colour picker as WP Swiper.
@@ -139,6 +140,9 @@ class CMM_Admin {
 					'exportUrl'   => wp_nonce_url( admin_url( 'admin-post.php?action=cmm_export' ), 'cmm_export' ),
 					'importUrl'   => admin_url( 'admin-post.php' ),
 					'importNonce' => wp_create_nonce( 'cmm_import' ),
+					// The data of the page given with it (no waiting for requests).
+					'initial'     => CMM_REST::admin_data_array(),
+					'menusFull'   => 'cmm-menus' === $page ? CMM_REST::menus_full() : null,
 					'editor'     => cmm_editor_tinymce(),
 					'i18n'       => self::js_strings(),
 				)
@@ -178,6 +182,7 @@ class CMM_Admin {
 			'allergenUrl'    => 'https://lovdata.no/dokument/SF/forskrift/2014-11-28-1497',
 			'allergenLink'   => __( 'Read on Lovdata', 'wp-catalog-commerce' ),
 			'newTab'         => __( '(opens in a new tab)', 'wp-catalog-commerce' ),
+			'menuImage'      => __( 'Picture of the menu (when the menus are shown as pictures)', 'wp-catalog-commerce' ),
 			'allergenHint'   => __( 'The 14 allergens required by EU Regulation 1169/2011.', 'wp-catalog-commerce' ),
 			'colTags'        => __( 'Labels', 'wp-catalog-commerce' ),
 			'colVisible'     => __( 'Visible', 'wp-catalog-commerce' ),
@@ -633,6 +638,7 @@ class CMM_Admin {
 						<tr><td><code>search="no" filters="no" nav="no"</code></td><td><?php esc_html_e( 'Hide search, filters or the category menu', 'wp-catalog-commerce' ); ?></td></tr>
 						<tr><td><code>order="no"</code></td><td><?php esc_html_e( 'Show the menu without ordering', 'wp-catalog-commerce' ); ?></td></tr>
 						<tr><td><code>print="yes"</code></td><td><?php esc_html_e( 'Show a print/PDF link to customers', 'wp-catalog-commerce' ); ?></td></tr>
+						<tr><td><code>menus="tabs"</code> / <code>menus="images"</code></td><td><?php esc_html_e( 'Several menus: choose a menu with tabs or with pictures', 'wp-catalog-commerce' ); ?></td></tr>
 						<tr><td><code>title="no"</code></td><td><?php esc_html_e( 'Hide the menu name', 'wp-catalog-commerce' ); ?></td></tr>
 					</tbody>
 				</table>
@@ -706,19 +712,44 @@ class CMM_Admin {
 				<select id="cmm-cart-click" name="s[cart_click]">
 					<option value="panel" <?php selected( 'panel', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart at the side of the page', 'wp-catalog-commerce' ); ?></option>
 					<option value="modal" <?php selected( 'modal', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart in a window', 'wp-catalog-commerce' ); ?></option>
+					<option value="page" <?php selected( 'page', $s['cart_click'] ); ?>><?php esc_html_e( 'Goes to a page', 'wp-catalog-commerce' ); ?></option>
 				</select>
 			</p>
+			<div class="cmm-cart-pagefield"<?php echo 'page' === $s['cart_click'] ? '' : ' hidden'; ?>>
+				<?php $tip = __( 'Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (below), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed.', 'wp-catalog-commerce' ); ?>
+				<p class="cmm-field"><span class="cmm-label-row"><label for="cmm-cart-page"><?php esc_html_e( 'Page', 'wp-catalog-commerce' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span>
+					<?php
+					wp_dropdown_pages(
+						array(
+							'name'              => 's[cart_page_id]',
+							'id'                => 'cmm-cart-page',
+							'selected'          => (int) $s['cart_page_id'],
+							'show_option_none'  => __( '— Choose a page —', 'wp-catalog-commerce' ),
+							'option_none_value' => '0',
+						)
+					);
+					?>
+				</p>
+				<?php if ( 'page' === $s['cart_click'] && ! CMM_Cart::cart_page_url() ) : ?>
+					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Choose a published page. Until then the cart opens at the side of the page.', 'wp-catalog-commerce' ); ?></p></div>
+				<?php endif; ?>
+			</div>
 		</div>
 
 		<div class="cmm-card">
 			<h3><?php esc_html_e( 'Look of the cart', 'wp-catalog-commerce' ); ?></h3>
-			<p class="cmm-field"><label for="cmm-cart-title"><?php esc_html_e( 'Name of the cart', 'wp-catalog-commerce' ); ?></label>
-				<input type="text" id="cmm-cart-title" name="s[cart_title]" value="<?php echo esc_attr( $s['cart_title'] ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'Your order', 'wp-catalog-commerce' ); ?>">
-			</p>
-			<p class="cmm-hint"><?php esc_html_e( 'The heading at the top of the cart. Empty: “Your order” in the language of the website.', 'wp-catalog-commerce' ); ?></p>
+			<p class="cmm-hint"><?php esc_html_e( 'The name of the cart and all its texts: Settings → Texts.', 'wp-catalog-commerce' ); ?></p>
 			<p class="cmm-field__label"><strong><?php esc_html_e( 'Show in the cart', 'wp-catalog-commerce' ); ?></strong></p>
 			<?php foreach ( CMM_Cart::parts() as $p => $label ) : ?>
-				<label class="cmm-choice"><input type="checkbox" name="s[cart_show_<?php echo esc_attr( $p ); ?>]" value="1" <?php checked( ! empty( $s[ 'cart_show_' . $p ] ) ); ?>> <?php echo esc_html( $label ); ?></label>
+				<?php if ( 'note' === $p ) : ?>
+					<?php $tip = __( 'Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it.', 'wp-catalog-commerce' ); ?>
+					<div class="cmm-choice-row">
+						<label class="cmm-choice"><input type="checkbox" name="s[cart_show_note]" value="1" <?php checked( ! empty( $s['cart_show_note'] ) ); ?>> <?php echo esc_html( $label ); ?></label>
+						<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
+					</div>
+				<?php else : ?>
+					<label class="cmm-choice"><input type="checkbox" name="s[cart_show_<?php echo esc_attr( $p ); ?>]" value="1" <?php checked( ! empty( $s[ 'cart_show_' . $p ] ) ); ?>> <?php echo esc_html( $label ); ?></label>
+				<?php endif; ?>
 			<?php endforeach; ?>
 		</div>
 
@@ -858,6 +889,60 @@ class CMM_Admin {
 				</table>
 			</details>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Texts: the texts the customers see, each with the standard
+	 * text of the website as the hint. Empty = the standard text.
+	 */
+	protected static function texts_section() {
+		$saved = CMM_Texts::saved();
+		// The standard texts as the customers see them: in the language of the website.
+		CMM_I18n::load( CMM_I18n::locale( 'site' ) );
+		$site = array();
+		foreach ( CMM_Texts::groups() as $g ) {
+			foreach ( $g[1] as $o ) {
+				$site[ $o ] = __( $o, 'wp-catalog-commerce' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the plugin's own texts.
+			}
+		}
+		CMM_I18n::load( CMM_I18n::locale( 'admin' ) );
+		?>
+		<input type="hidden" name="cmm_texts_sent" value="1">
+		<div class="cmm-card cmm-texts__intro">
+			<p><?php esc_html_e( 'The texts your customers see on the website. Write your own text, or leave the field empty for the standard one (shown in grey).', 'wp-catalog-commerce' ); ?></p>
+			<p class="cmm-field"><label for="cmm-texts-find" class="screen-reader-text"><?php esc_html_e( 'Find a text', 'wp-catalog-commerce' ); ?></label>
+				<input type="search" id="cmm-texts-find" class="regular-text cmm-texts__find" placeholder="<?php esc_attr_e( 'Find a text…', 'wp-catalog-commerce' ); ?>" autocomplete="off">
+			</p>
+			<p class="cmm-hint cmm-texts__none" hidden><?php esc_html_e( 'No text found.', 'wp-catalog-commerce' ); ?></p>
+		</div>
+		<?php foreach ( CMM_Texts::groups() as $gid => $g ) : ?>
+			<div class="cmm-card cmm-texts__group">
+				<h3><?php echo esc_html( $g[0] ); ?></h3>
+				<table class="form-table cmm-texts__table" role="presentation">
+					<tbody>
+						<?php
+						foreach ( $g[1] as $o ) :
+							$k     = CMM_Texts::key( $o );
+							$id    = 'cmm-text-' . $k;
+							$value = isset( $saved[ $k ] ) ? $saved[ $k ] : '';
+							$long  = strlen( $site[ $o ] ) > 50;
+							?>
+							<tr class="cmm-texts__row">
+								<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( __( $o, 'wp-catalog-commerce' ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText ?></label></th>
+								<td>
+									<?php if ( $long ) : ?>
+										<textarea id="<?php echo esc_attr( $id ); ?>" name="t[<?php echo esc_attr( $k ); ?>]" rows="2" class="large-text" placeholder="<?php echo esc_attr( $site[ $o ] ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
+									<?php else : ?>
+										<input type="text" id="<?php echo esc_attr( $id ); ?>" name="t[<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $value ); ?>" class="regular-text" placeholder="<?php echo esc_attr( $site[ $o ] ); ?>">
+									<?php endif; ?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		<?php endforeach; ?>
 		<?php
 	}
 
@@ -1342,6 +1427,7 @@ class CMM_Admin {
 			'colors'     => array( __( 'Colours and fonts', 'wp-catalog-commerce' ), 'dashicons-art', true ),
 			'prices'     => array( __( 'Prices', 'wp-catalog-commerce' ), 'dashicons-money-alt', true ),
 			'ordering'   => array( __( 'Ordering on the website', 'wp-catalog-commerce' ), 'dashicons-cart', true ),
+			'texts'      => array( __( 'Texts', 'wp-catalog-commerce' ), 'dashicons-editor-textcolor', true ),
 			'access'     => array( __( 'Access', 'wp-catalog-commerce' ), 'dashicons-groups', false ),
 			'import'     => array( __( 'Backup', 'wp-catalog-commerce' ), 'dashicons-database-import', false ),
 		);
@@ -1479,6 +1565,86 @@ class CMM_Admin {
 										</select>
 									</p>
 								</div>
+								<p class="cmm-field"><label for="cmm-menus-nav"><?php esc_html_e( 'Several menus on a page: choosing a menu', 'wp-catalog-commerce' ); ?></label>
+									<select id="cmm-menus-nav" name="s[menus_nav]">
+										<option value="tabs" <?php selected( 'tabs', $s['menus_nav'] ); ?>><?php esc_html_e( 'Tabs (buttons with the names)', 'wp-catalog-commerce' ); ?></option>
+										<option value="images" <?php selected( 'images', $s['menus_nav'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'wp-catalog-commerce' ); ?></option>
+									</select>
+								</p>
+								<?php
+								$all_id  = (int) $s['menus_all_img'];
+								$all_url = $all_id ? wp_get_attachment_image_url( $all_id, 'medium' ) : '';
+								?>
+								<fieldset class="cmm-field cmm-tilepick cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+									<legend><?php esc_html_e( 'Layout of the pictures', 'wp-catalog-commerce' ); ?></legend>
+									<div class="cmm-tilepick__list">
+										<?php foreach ( cmm_menu_tile_layouts() as $k => $label ) : ?>
+											<label class="cmm-tilepick__item">
+												<input type="radio" name="s[menus_tile]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $s['menus_tile'] ); ?>>
+												<span class="cmm-tilepick__demo cmm-tilepick__demo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><span class="cmm-tilepick__pic"></span><span class="cmm-tilepick__cap"><b></b><i></i></span></span>
+												<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
+											</label>
+										<?php endforeach; ?>
+									</div>
+									<label class="cmm-choice"><input type="checkbox" name="s[menus_tile_count]" value="1" <?php checked( ! empty( $s['menus_tile_count'] ) ); ?>> <?php esc_html_e( 'Show the number of dishes', 'wp-catalog-commerce' ); ?></label>
+									<table class="cmm-devtable">
+										<thead><tr><td></td>
+											<th scope="col"><span class="dashicons dashicons-desktop" aria-hidden="true"></span> <?php esc_html_e( 'Computer', 'wp-catalog-commerce' ); ?></th>
+											<th scope="col"><span class="dashicons dashicons-tablet" aria-hidden="true"></span> <?php esc_html_e( 'Tablet', 'wp-catalog-commerce' ); ?></th>
+											<th scope="col"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span> <?php esc_html_e( 'Phone', 'wp-catalog-commerce' ); ?></th>
+										</tr></thead>
+										<tbody>
+											<tr><th scope="row"><?php esc_html_e( 'Pictures in a row', 'wp-catalog-commerce' ); ?></th>
+												<?php foreach ( array( 'd', 't', 'm' ) as $dev ) : ?>
+													<td><select name="s[menus_cols][<?php echo esc_attr( $dev ); ?>]" aria-label="<?php esc_attr_e( 'Pictures in a row', 'wp-catalog-commerce' ); ?>"><?php for ( $i = 1; $i <= 6; $i++ ) : ?><option value="<?php echo (int) $i; ?>" <?php selected( $i, (int) $s['menus_cols'][ $dev ] ); ?>><?php echo (int) $i; ?></option><?php endfor; ?></select></td>
+												<?php endforeach; ?>
+											</tr>
+											<tr><th scope="row"><?php esc_html_e( 'Space between (px)', 'wp-catalog-commerce' ); ?></th>
+												<?php foreach ( array( 'd', 't', 'm' ) as $dev ) : ?>
+													<td><input type="number" name="s[menus_gap][<?php echo esc_attr( $dev ); ?>]" min="0" max="60" step="1" value="<?php echo (int) $s['menus_gap'][ $dev ]; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Space between (px)', 'wp-catalog-commerce' ); ?>"></td>
+												<?php endforeach; ?>
+											</tr>
+										</tbody>
+									</table>
+									<p class="cmm-hint"><?php esc_html_e( 'Tablet: screens up to 1024 px wide, phone: up to 600 px.', 'wp-catalog-commerce' ); ?></p>
+									<div class="cmm-row cmm-tileshape">
+										<p class="cmm-field"><label for="cmm-menus-ratio"><?php esc_html_e( 'Ratio of the picture', 'wp-catalog-commerce' ); ?></label>
+											<select id="cmm-menus-ratio" name="s[menus_ratio]">
+												<?php foreach ( cmm_menu_tile_ratios() as $k => $label ) : ?>
+													<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['menus_ratio'] ); ?>><?php echo esc_html( $label ); ?></option>
+												<?php endforeach; ?>
+											</select>
+										</p>
+										<p class="cmm-field cmm-ratio-own"<?php echo 'custom' === $s['menus_ratio'] ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php esc_html_e( 'Width : height', 'wp-catalog-commerce' ); ?></span>
+											<span class="cmm-ratio-own__inputs"><input type="number" name="s[menus_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'wp-catalog-commerce' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[menus_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'wp-catalog-commerce' ); ?>"></span>
+										</p>
+										<p class="cmm-field"><label for="cmm-menus-radius"><?php esc_html_e( 'Rounded corners (px)', 'wp-catalog-commerce' ); ?></label>
+											<input type="number" id="cmm-menus-radius" name="s[menus_radius]" min="0" max="40" step="1" value="<?php echo esc_attr( (string) $s['menus_radius'] ); ?>" placeholder="<?php echo esc_attr( (string) (int) $s['radius'] ); ?>" class="small-text">
+										</p>
+										<p class="cmm-field"><label for="cmm-menus-border"><?php esc_html_e( 'Frame (px)', 'wp-catalog-commerce' ); ?></label>
+											<input type="number" id="cmm-menus-border" name="s[menus_border]" min="0" max="6" step="1" value="<?php echo (int) $s['menus_border']; ?>" class="small-text">
+										</p>
+										<div class="cmm-field">
+											<label id="cmm-menus-border-color"><?php esc_html_e( 'Colour of the frame', 'wp-catalog-commerce' ); ?></label>
+											<span class="cmm-color-pick" data-default="#e5e5e5">
+												<input type="hidden" class="cmm-color-pick__value" name="s[menus_border_color]" value="<?php echo esc_attr( $s['menus_border_color'] ); ?>">
+												<button type="button" class="cmm-color-pick__swatch" aria-label="<?php esc_attr_e( 'Colour of the frame', 'wp-catalog-commerce' ); ?>"><span class="cmm-color-pick__chip" aria-hidden="true" style="background-color:<?php echo esc_attr( $s['menus_border_color'] ); ?>"></span></button>
+												<code class="cmm-color-pick__code"><?php echo esc_html( $s['menus_border_color'] ); ?></code>
+											</span>
+										</div>
+									</div>
+									<p class="cmm-hint"><?php esc_html_e( 'Corners empty: as in Colours and fonts. Frame 0: no frame. The chosen menu and the one under the mouse get a frame of the main colour.', 'wp-catalog-commerce' ); ?></p>
+								</fieldset>
+								<div class="cmm-field cmm-imgpick cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+									<span class="cmm-imgpick__label"><?php esc_html_e( 'Picture for “All”', 'wp-catalog-commerce' ); ?></span>
+									<div class="cmm-imgpick__row">
+										<span class="cmm-imgpick__preview"><img src="<?php echo esc_url( (string) $all_url ); ?>" alt=""<?php echo $all_url ? '' : ' hidden'; ?>></span>
+										<input type="hidden" name="s[menus_all_img]" value="<?php echo (int) ( $all_url ? $all_id : 0 ); ?>" class="cmm-imgpick__id">
+										<button type="button" class="cmm-btn cmm-imgpick__choose"><?php esc_html_e( 'Choose a picture', 'wp-catalog-commerce' ); ?></button>
+										<button type="button" class="cmm-btn cmm-imgpick__remove"<?php echo $all_url ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'wp-catalog-commerce' ); ?></button>
+									</div>
+									<p class="cmm-hint"><?php esc_html_e( 'Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name.', 'wp-catalog-commerce' ); ?></p>
+								</div>
 								<p class="cmm-hint"><?php esc_html_e( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General).', 'wp-catalog-commerce' ); ?></p>
 							</div>
 						</section>
@@ -1544,6 +1710,10 @@ class CMM_Admin {
 							<?php self::order_setup_section(); ?>
 						</section>
 
+						<?php self::panel_open( 'texts' ); ?>
+							<?php self::texts_section(); ?>
+						</section>
+
 						<?php self::panel_open( 'access' ); ?>
 							<div class="cmm-card">
 								<p><?php esc_html_e( 'Menu access only for an employee: Users → Add New, role “Menu manager”.', 'wp-catalog-commerce' ); ?></p>
@@ -1590,11 +1760,31 @@ class CMM_Admin {
 		$lines             = absint( isset( $in['desc_lines'] ) ? $in['desc_lines'] : 3 );
 		$out['desc_lines'] = $lines ? max( 2, min( 6, $lines ) ) : 0;
 		$out['dish_click'] = isset( $in['dish_click'] ) && 'modal' === $in['dish_click'] ? 'modal' : 'expand';
-		$out['cart_click']     = isset( $in['cart_click'] ) && 'modal' === $in['cart_click'] ? 'modal' : 'panel';
+		$out['menus_nav']  = isset( $in['menus_nav'] ) && 'images' === $in['menus_nav'] ? 'images' : 'tabs';
+		$all_img              = absint( isset( $in['menus_all_img'] ) ? $in['menus_all_img'] : 0 );
+		$out['menus_all_img'] = $all_img && wp_attachment_is_image( $all_img ) ? $all_img : 0;
+		$tile                 = isset( $in['menus_tile'] ) ? (string) $in['menus_tile'] : '';
+		$tile                 = 'band' === $tile ? 'above' : $tile;
+		$out['menus_tile']    = isset( cmm_menu_tile_layouts()[ $tile ] ) ? $tile : 'below';
+		$out['menus_tile_count'] = empty( $in['menus_tile_count'] ) ? 0 : 1;
+		$ratio                    = isset( $in['menus_ratio'] ) ? (string) $in['menus_ratio'] : 'auto';
+		$out['menus_ratio']       = isset( cmm_menu_tile_ratios()[ $ratio ] ) ? $ratio : 'auto';
+		$out['menus_ratio_w']     = max( 1, min( 50, absint( isset( $in['menus_ratio_w'] ) ? $in['menus_ratio_w'] : 4 ) ) );
+		$out['menus_ratio_h']     = max( 1, min( 50, absint( isset( $in['menus_ratio_h'] ) ? $in['menus_ratio_h'] : 3 ) ) );
+		$radius                   = isset( $in['menus_radius'] ) ? trim( (string) $in['menus_radius'] ) : '';
+		$out['menus_radius']      = '' === $radius ? '' : max( 0, min( 40, absint( $radius ) ) );
+		$out['menus_border']      = max( 0, min( 6, absint( isset( $in['menus_border'] ) ? $in['menus_border'] : 2 ) ) );
+		$bc                       = sanitize_hex_color( isset( $in['menus_border_color'] ) ? $in['menus_border_color'] : '' );
+		$out['menus_border_color'] = $bc ? $bc : '#e5e5e5';
+		foreach ( array( 'd' => array( 4, 16 ), 't' => array( 3, 14 ), 'm' => array( 2, 10 ) ) as $dev => $def ) {
+			$out['menus_cols'][ $dev ] = max( 1, min( 6, absint( isset( $in['menus_cols'][ $dev ] ) ? $in['menus_cols'][ $dev ] : $def[0] ) ) );
+			$out['menus_gap'][ $dev ]  = max( 0, min( 60, absint( isset( $in['menus_gap'][ $dev ] ) ? $in['menus_gap'][ $dev ] : $def[1] ) ) );
+		}
+		$out['cart_click']     = isset( $in['cart_click'] ) && in_array( $in['cart_click'], array( 'modal', 'page' ), true ) ? $in['cart_click'] : 'panel';
+		$out['cart_page_id']   = absint( isset( $in['cart_page_id'] ) ? $in['cart_page_id'] : 0 );
 		$form_id                = absint( isset( $in['order_form_id'] ) ? $in['order_form_id'] : 0 );
 		$out['order_form_id']    = CMM_WPForms::available() && isset( CMM_WPForms::forms()[ $form_id ] ) ? $form_id : 0;
 		$out['order_form_place'] = isset( $in['order_form_place'] ) && 'cart' === $in['order_form_place'] ? 'cart' : 'page';
-		$out['cart_title']     = sanitize_text_field( isset( $in['cart_title'] ) ? $in['cart_title'] : '' );
 		foreach ( array_keys( CMM_Cart::parts() ) as $p ) {
 			$out[ 'cart_show_' . $p ] = empty( $in[ 'cart_show_' . $p ] ) ? 0 : 1;
 		}
@@ -1615,6 +1805,10 @@ class CMM_Admin {
 		}
 		$msg = 'saved';
 		update_option( 'cmm_settings', $out );
+		// Settings → Texts.
+		if ( isset( $_POST['cmm_texts_sent'] ) ) {
+			CMM_Texts::save( isset( $_POST['t'] ) && is_array( $_POST['t'] ) ? wp_unslash( $_POST['t'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- CMM_Texts::save().
+		}
 
 		// The chosen order form needs a field for the order (WPForms puts only its
 		// own fields into the e-mail and the entries): add it when it is missing.

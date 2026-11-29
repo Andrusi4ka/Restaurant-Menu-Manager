@@ -120,7 +120,10 @@
 	/* ------------------------------------------------------------------ load */
 
 	function load() {
-		return api({ path: '/cmm/v1/admin/data' }).then(function (r) {
+		// The first time the data came with the page itself.
+		var first = C.initial;
+		C.initial = null;
+		return (first ? Promise.resolve(first) : api({ path: '/cmm/v1/admin/data' })).then(function (r) {
 			state.cats = r.categories;
 			state.dishes = r.dishes;
 			state.groups = r.price_groups;
@@ -1112,6 +1115,11 @@
 			showMenuWindow(null);
 			return;
 		}
+		// The menus came with the page: open at once (the page is reloaded after a save).
+		if (C.menusFull && C.menusFull[id]) {
+			showMenuWindow(JSON.parse(JSON.stringify(C.menusFull[id])));
+			return;
+		}
 		api({ path: '/cmm/v1/menus/' + id }).then(showMenuWindow).catch(function (e) {
 			window.alert(e && e.message ? e.message : T.menuNotFound);
 		});
@@ -1292,6 +1300,8 @@
 			box('cmm-mo-1', '',
 				field(T.menuName, '<input type="text" name="name" class="cmm-input-big" value="' + esc(m.name) + '" placeholder="' + esc(T.menuExample) + '" required>') +
 				menuParentField(m) +
+				// Shown when the menus are pictures on the website (Settings → Appearance).
+				field(T.menuImage, imageFieldHtml(m.image_id || 0, m.image_url || '')) +
 				field(T.menuIntro, ed.html)) +
 			// “Complex menu”: one set of dishes for a price per person (the dishes are
 			// one list on the website, without categories or own prices). Off: every
@@ -1336,6 +1346,7 @@
 		});
 		openDrawer(isNew ? T.newMenu : sprintf(T.editMenu, m.name), $body, 'wide');
 		bindMenuDishPicker($form);
+		bindImageField($form);
 
 		// Unsaved changes: “Export to Excel” would give the saved menu, not what
 		// is on the screen – so it waits until the menu is saved.
@@ -1392,6 +1403,7 @@
 			var data = {
 				name: val('name'),
 				description: editorValue(ed.id),
+				image_id: Number($form.find('[name="image_id"]').val()) || 0,
 				published: $form.find('[name="visible"]').is(':checked') ? 1 : 0,
 				parent_id: Number(val('parent_id')) || 0,
 				menu_type: $form.find('[name="complex"]').is(':checked') ? 'fixed' : 'alacarte',

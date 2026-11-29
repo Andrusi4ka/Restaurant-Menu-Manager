@@ -92,6 +92,7 @@ class CMM_Frontend {
 				'title'   => 'yes',
 				'order'   => 'yes',
 				'print'   => 'no',
+				'menus'   => '', // Several menus: 'tabs' | 'images' ('' = Settings → Appearance).
 				'has_children' => 'no', // Set by render_group(): no “no dishes yet” in a menu that holds menus.
 			),
 			$atts,
@@ -190,6 +191,69 @@ class CMM_Frontend {
 	}
 
 	/**
+	 * Several menus: the menus as pictures to choose one (Settings →
+	 * Appearance, or menus="images"), in one of the layouts of
+	 * cmm_menu_tile_layouts(). A menu without a picture shows the first letter
+	 * of its name; “All” its own picture or four small squares.
+	 *
+	 * @param array $top Menus of their own.
+	 */
+	public static function menu_tiles( $top ) {
+		$s      = cmm_settings();
+		$layout = 'band' === $s['menus_tile'] ? 'above' : $s['menus_tile']; // “band” was the earlier name.
+		$layout = isset( cmm_menu_tile_layouts()[ $layout ] ) ? $layout : 'below';
+		$count  = ! empty( $s['menus_tile_count'] );
+		$today  = cmm_now()->format( 'Y-m-d' );
+		$tile   = function ( $filter, $name, $pic, $n, $active ) use ( $count ) {
+			/* translators: %d: number of dishes */
+			$sub = $count ? '<span class="cmm-menutile__count">' . esc_html( sprintf( _n( '%d dish', '%d dishes', $n, 'wp-catalog-commerce' ), $n ) ) . '</span>' : '';
+			return '<button type="button" class="cmm-chip cmm-menutile' . ( $active ? ' is-active' : '' ) . '" data-menu-filter="' . esc_attr( $filter ) . '" aria-pressed="' . ( $active ? 'true' : 'false' ) . '">' .
+				$pic . '<span class="cmm-menutile__cap"><span class="cmm-menutile__name">' . esc_html( $name ) . '</span>' . $sub . '</span></button>';
+		};
+		$tiles = '';
+		$total = 0;
+		foreach ( $top as $m ) {
+			$name   = cmm_t( $m['name'], "menu_{$m['id']}_name" );
+			$n      = count( CMM_Quote::catalogue( $m, $today ) ); // Dishes shown now.
+			$total += $n;
+			$img    = ! empty( $m['settings']['image_id'] ) ? wp_get_attachment_image( (int) $m['settings']['image_id'], 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
+			$pic    = $img
+				? '<span class="cmm-menutile__img">' . $img . '</span>'
+				: '<span class="cmm-menutile__img is-empty" aria-hidden="true"><span class="cmm-menutile__letter">' . esc_html( mb_strtoupper( mb_substr( trim( $name ), 0, 1 ) ) ) . '</span></span>';
+			$tiles .= $tile( $m['id'], $name, $pic, $n, false );
+		}
+		// “All”: own picture (Settings → Appearance) or four small squares.
+		$all_id  = (int) $s['menus_all_img'];
+		$all_img = $all_id ? wp_get_attachment_image( $all_id, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
+		$all     = $all_img ? '<span class="cmm-menutile__img">' . $all_img . '</span>'
+			: '<span class="cmm-menutile__img is-all" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>';
+		$cols = (array) $s['menus_cols'];
+		$gap  = (array) $s['menus_gap'];
+		$vars = '';
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$vars .= '--cmm-cols-' . $dev . ':' . max( 1, min( 6, (int) ( isset( $cols[ $dev ] ) ? $cols[ $dev ] : 3 ) ) ) . ';--cmm-gap-' . $dev . ':' . max( 0, min( 60, (int) ( isset( $gap[ $dev ] ) ? $gap[ $dev ] : 14 ) ) ) . 'px;';
+		}
+		// Shape: own ratio (else the layout's own), corners, frame.
+		$ratio = isset( cmm_menu_tile_ratios()[ $s['menus_ratio'] ] ) && 'auto' !== $s['menus_ratio'] ? $s['menus_ratio'] : '';
+		if ( 'custom' === $ratio ) {
+			$ratio = max( 1, min( 50, (int) $s['menus_ratio_w'] ) ) . '/' . max( 1, min( 50, (int) $s['menus_ratio_h'] ) );
+		}
+		if ( '' !== $ratio ) {
+			$vars .= '--cmm-tile-ratio:' . str_replace( '/', ' / ', $ratio ) . ';';
+		}
+		if ( '' !== (string) $s['menus_radius'] ) {
+			$vars .= '--cmm-tile-radius:' . max( 0, min( 40, (int) $s['menus_radius'] ) ) . 'px;';
+		}
+		$vars .= '--cmm-tile-bw:' . max( 0, min( 6, (int) $s['menus_border'] ) ) . 'px;';
+		$bc    = sanitize_hex_color( (string) $s['menus_border_color'] );
+		if ( $bc ) {
+			$vars .= '--cmm-tile-bc:' . $bc . ';';
+		}
+		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--' . esc_attr( $layout ) . ( '' !== $ratio ? ' has-ratio' : '' ) . '" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '">' .
+			$tile( '', __( 'All', 'wp-catalog-commerce' ), $all, $total, true ) . $tiles . '</nav>';
+	}
+
+	/**
 	 * Menus with their menus inside. One menu without menus inside: as it is.
 	 * Otherwise one search and one set of filters for all at the top, buttons
 	 * “All · Breakfasts · Lunch …” when there are several menus (they wrap into
@@ -221,15 +285,21 @@ class CMM_Frontend {
 		);
 
 		$out  = '<div class="cmm cmm-multi cmm-design-' . esc_attr( cmm_design() ) . '" id="' . esc_attr( $uid ) . '" style="' . esc_attr( self::style_vars() ) . '">';
+		$as_images = 'images' === ( in_array( $atts['menus'], array( 'tabs', 'images' ), true ) ? $atts['menus'] : cmm_settings()['menus_nav'] );
+		if ( count( $top ) > 1 && $as_images ) {
+			$out .= self::menu_tiles( $top );
+		}
 		$out .= '<div class="cmm-tools">';
 		if ( 'yes' === $atts['search'] ) {
 			$out .= '<div class="cmm-search"><label class="cmm-sr" for="' . esc_attr( $uid ) . '-q">' . esc_html__( 'Search the menu', 'wp-catalog-commerce' ) . '</label>' .
 				'<input type="search" id="' . esc_attr( $uid ) . '-q" class="cmm-search__input" placeholder="' . esc_attr__( 'Search for dishes, ingredients or categories…', 'wp-catalog-commerce' ) . '" autocomplete="off"></div>';
 		}
-		if ( count( $top ) > 1 ) {
+		$as_images = 'images' === ( in_array( $atts['menus'], array( 'tabs', 'images' ), true ) ? $atts['menus'] : cmm_settings()['menus_nav'] );
+		if ( count( $top ) > 1 && ! $as_images ) {
 			$out .= '<nav class="cmm-nav cmm-nav--menus" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'wp-catalog-commerce' ) . '</button>';
 			foreach ( $top as $m ) {
-				$out .= '<a class="cmm-chip" data-menu-filter="' . esc_attr( $m['id'] ) . '" href="#meny-' . esc_attr( $m['id'] ) . '" aria-pressed="false">' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</a>';
+				// A button, not a “#” link: some themes (e.g. TheFox) scroll the page to every “#” link clicked.
+				$out .= '<button type="button" class="cmm-chip" data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false">' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</button>';
 			}
 			$out .= '</nav>';
 		}
@@ -473,7 +543,8 @@ class CMM_Frontend {
 				echo '<nav class="cmm-nav" aria-label="' . esc_attr__( 'Categories', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'wp-catalog-commerce' ) . '</button>';
 				foreach ( $sections as $sec ) {
 					$cid = (int) $sec['category']['id'];
-					echo '<a class="cmm-chip" data-cat="' . esc_attr( $cid ) . '" href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</a>';
+					// A button, not a “#” link (see the menus above); the address of the category is in data-href.
+					echo '<button type="button" class="cmm-chip" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</button>';
 				}
 				echo '</nav>';
 			}

@@ -90,6 +90,14 @@ class CMM_REST {
 	 * Everything the admin app needs.
 	 */
 	public static function admin_data() {
+		return rest_ensure_response( self::admin_data_array() );
+	}
+
+	/**
+	 * The same, as an array: also given with the admin page itself, so the
+	 * page does not wait for a request (CMM_Admin::assets()).
+	 */
+	public static function admin_data_array() {
 		$menus = CMM_DB::all_dish_menus();
 		$out   = array(
 			'categories'   => CMM_DB::category_tree(),
@@ -111,7 +119,22 @@ class CMM_REST {
 		foreach ( CMM_DB::dishes() as $d ) {
 			$out['dishes'][] = self::admin_dish( $d, $menus );
 		}
-		return rest_ensure_response( $out );
+		return $out;
+	}
+
+	/**
+	 * Every menu with its dishes, as menu_get() gives one: given with the
+	 * menus page, so a menu window opens without a request.
+	 *
+	 * @return array menu id => menu.
+	 */
+	public static function menus_full() {
+		$out = array();
+		foreach ( CMM_DB::menus() as $m ) {
+			$m['items']        = (object) CMM_DB::menu_items( $m['id'] );
+			$out[ $m['id'] ] = $m;
+		}
+		return (object) $out;
 	}
 
 	/**
@@ -328,6 +351,9 @@ class CMM_REST {
 	protected static function menu_save( $p, $id ) {
 		$old      = $id ? CMM_DB::menu( $id ) : null;
 		$settings = $old ? $old['settings'] : CMM_DB::default_menu_settings();
+		if ( isset( $p['image_id'] ) ) {
+			$settings['image_id'] = absint( $p['image_id'] );
+		}
 		$data = array(
 			'name'              => isset( $p['name'] ) ? $p['name'] : '',
 			'description'       => isset( $p['description'] ) ? $p['description'] : '',
@@ -370,6 +396,16 @@ class CMM_REST {
 		$p     = self::params( $req );
 		$order = CMM_Cart::quote( isset( $p['cart'] ) ? $p['cart'] : array() );
 		$out   = CMM_Cart::view( $order );
+		// The order form is on the page of the cart: it is filled while the cart
+		// changes (one draft, updated).
+		if ( ! empty( $p['inline'] ) ) {
+			$form = CMM_WPForms::order_form();
+			if ( $order['ok'] && $form && $form['field_id'] ) {
+				$out['token']   = CMM_Requests::save_draft( $order, isset( $p['token'] ) ? (string) $p['token'] : '' );
+				$out['summary'] = CMM_Cart::summary_text( $order );
+			}
+			return rest_ensure_response( $out );
+		}
 		if ( $order['ok'] && ! empty( $p['checkout'] ) ) {
 			$mode = CMM_WPForms::checkout_mode();
 			if ( '' === $mode ) {

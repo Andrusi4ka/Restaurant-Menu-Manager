@@ -159,6 +159,13 @@ class CMM_I18n {
 	}
 
 	/**
+	 * Texts are made for the website now (not for the admin screens).
+	 */
+	public static function is_site() {
+		return 'site' === self::$context;
+	}
+
+	/**
 	 * The plugin's admin REST routes (the dishes editor) speak the admin language.
 	 *
 	 * @param mixed           $result  Response so far.

@@ -658,6 +658,7 @@ class CMM_DB {
 			'children_enabled'  => 0,
 			'discounts'         => array(),
 			'upsell'            => 1,
+			'image_id'          => 0, // Picture of the menu (the menus as pictures on the website).
 		);
 	}
 
@@ -709,6 +710,8 @@ class CMM_DB {
 			'active_to'         => $row['active_to'] ? (string) $row['active_to'] : '',
 			// Only known keys: settings of removed features stay out of the way.
 			'settings'          => array_intersect_key( wp_parse_args( is_array( $settings ) ? $settings : array(), self::default_menu_settings() ), self::default_menu_settings() ),
+			'image_id'          => is_array( $settings ) && ! empty( $settings['image_id'] ) ? (int) $settings['image_id'] : 0,
+			'image_url'         => is_array( $settings ) && ! empty( $settings['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $settings['image_id'], 'medium' ) : '',
 			'updated_at'        => (string) $row['updated_at'],
 		);
 	}
@@ -725,6 +728,7 @@ class CMM_DB {
 		$out['min_order_amount']   = max( 0, (float) cmm_parse_decimal( isset( $s['min_order_amount'] ) ? $s['min_order_amount'] : 0 ) );
 		$out['children_enabled']   = empty( $s['children_enabled'] ) ? 0 : 1;
 		$out['upsell']             = empty( $s['upsell'] ) ? 0 : 1;
+		$out['image_id']           = cmm_image_id( isset( $s['image_id'] ) ? $s['image_id'] : 0 );
 
 		$discounts = array();
 		$raw       = isset( $s['discounts'] ) ? $s['discounts'] : array();

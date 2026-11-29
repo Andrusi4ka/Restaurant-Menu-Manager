@@ -342,7 +342,18 @@ class CMM_WPForms {
 	 */
 	public static function process_filter( $fields, $entry, $form_data ) {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WPForms verifies its own submission.
-		if ( empty( $_POST['cmm_token'] ) || ! self::is_order_form( $form_data['id'] ) ) {
+		if ( ! self::is_order_form( $form_data['id'] ) ) {
+			return $fields;
+		}
+		if ( empty( $_POST['cmm_token'] ) ) {
+			// The form on the page of the cart: without dishes it is not sent.
+			if ( ! empty( $_POST['cmm_inline'] ) ) {
+				self::$current = array(
+					'request' => null,
+					'quote'   => null,
+					'errors'  => array( __( 'You have not chosen any dishes yet.', 'wp-catalog-commerce' ) ),
+				);
+			}
 			return $fields;
 		}
 		// phpcs:enable

@@ -98,6 +98,7 @@ class CMM_Cart {
 					'children' => __( 'children', 'wp-catalog-commerce' ),
 					'adults'   => __( 'adults', 'wp-catalog-commerce' ),
 					'checking' => __( 'Checking the order…', 'wp-catalog-commerce' ),
+					'loading'  => __( 'Loading…', 'wp-catalog-commerce' ),
 					'error'    => __( 'Something went wrong. Please try again.', 'wp-catalog-commerce' ),
 					'perOrder' => __( 'per order', 'wp-catalog-commerce' ),
 					'dish1'    => __( 'dish', 'wp-catalog-commerce' ),
@@ -119,17 +120,39 @@ class CMM_Cart {
 		return array(
 			'img'  => __( 'Pictures of the dishes', 'wp-catalog-commerce' ),
 			'menu' => __( 'Menu names above the dishes', 'wp-catalog-commerce' ),
+			'desc' => __( 'Description of the dish (shortened to two lines)', 'wp-catalog-commerce' ),
 			'unit' => __( 'Price per unit (e.g. “pcs × 250 kr”)', 'wp-catalog-commerce' ),
-			'note' => __( 'Note under the button (“The price is an estimate…”)', 'wp-catalog-commerce' ),
+			'note' => __( 'Note under the button', 'wp-catalog-commerce' ),
+			'persons' => __( 'Number of persons (when off, every dish has its own quantity)', 'wp-catalog-commerce' ),
 		);
+	}
+
+	/**
+	 * The note under “Continue to order” (Settings, or the standard one).
+	 */
+	public static function note() {
+		return self::default_note(); // Own text: Settings → Texts.
+	}
+
+	/**
+	 * The standard note under the button (the order is not binding).
+	 */
+	public static function default_note() {
+		return __( 'The price is an estimate. We will contact you to confirm the order.', 'wp-catalog-commerce' );
+	}
+
+	/**
+	 * The cart asks for the number of persons (Settings → Ordering → Cart).
+	 */
+	public static function persons_on() {
+		return ! empty( cmm_settings()['cart_show_persons'] );
 	}
 
 	/**
 	 * Title of the cart (Settings, or “Your order”).
 	 */
 	public static function title() {
-		$t = trim( (string) cmm_settings()['cart_title'] );
-		return '' !== $t ? $t : __( 'Your order', 'wp-catalog-commerce' );
+		return __( 'Your order', 'wp-catalog-commerce' ); // Own text: Settings → Texts.
 	}
 
 	/**
@@ -187,7 +210,7 @@ class CMM_Cart {
 						<label for="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-drawer__guests-label" data-persons="<?php esc_attr_e( 'Number of persons', 'wp-catalog-commerce' ); ?>" data-adults="<?php esc_attr_e( 'Number of adults', 'wp-catalog-commerce' ); ?>"><?php esc_html_e( 'Number of persons', 'wp-catalog-commerce' ); ?></label>
 						<div class="cmm-stepper">
 							<button type="button" class="cmm-step" data-guests-step="-1" data-target="guests" aria-label="<?php esc_attr_e( 'Fewer', 'wp-catalog-commerce' ); ?>">−</button>
-							<input type="number" inputmode="numeric" min="0" step="1" id="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-input cmm-cart-guests" value="0">
+							<input type="number" inputmode="numeric" min="1" step="1" id="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-input cmm-cart-guests" value="1">
 							<button type="button" class="cmm-step" data-guests-step="1" data-target="guests" aria-label="<?php esc_attr_e( 'More', 'wp-catalog-commerce' ); ?>">+</button>
 						</div>
 					</div>
@@ -209,7 +232,7 @@ class CMM_Cart {
 				<?php if ( $checkout ) : ?>
 					<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--block cmm-checkout-btn"><?php esc_html_e( 'Continue to order', 'wp-catalog-commerce' ); ?></button>
 					<?php if ( cmm_settings()['cart_show_note'] ) : ?>
-						<p class="cmm-note"><?php esc_html_e( 'The price is an estimate. We will contact you to confirm the order.', 'wp-catalog-commerce' ); ?></p>
+						<p class="cmm-note"><?php echo esc_html( self::note() ); ?></p>
 					<?php endif; ?>
 				<?php elseif ( cmm_can_manage_settings() ) : ?>
 					<p class="cmm-note cmm-note--admin"><?php esc_html_e( 'Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website → Cart.', 'wp-catalog-commerce' ); ?></p>
@@ -388,6 +411,19 @@ class CMM_Cart {
 	}
 
 	/**
+	 * Address of the page the cart icon and button lead to (Settings: “Goes
+	 * to a page”), '' otherwise.
+	 */
+	public static function cart_page_url() {
+		$s  = cmm_settings();
+		$id = (int) $s['cart_page_id'];
+		if ( 'page' !== $s['cart_click'] || ! $id || 'publish' !== get_post_status( $id ) ) {
+			return '';
+		}
+		return (string) get_permalink( $id );
+	}
+
+	/**
 	 * Button (or link) that opens the cart: at the side of the page or in a window (Settings → Ordering).
 	 *
 	 * @param string $cls  Class.
@@ -398,6 +434,11 @@ class CMM_Cart {
 	 */
 	protected static function opener( $cls, $html, $more = '', $link = false, $vars = '' ) {
 		$style = ' style="' . esc_attr( CMM_Frontend::style_vars() . $vars ) . '"' . $more;
+		// Settings: “Goes to a page”. On that page itself cart.js scrolls to the cart instead.
+		$page = self::cart_page_url();
+		if ( '' !== $page ) {
+			return '<a class="' . esc_attr( $cls ) . '"' . $style . ' href="' . esc_url( $page ) . '" data-cmm-page>' . $html . '</a>';
+		}
 		if ( $link ) {
 			return '<a class="' . esc_attr( $cls ) . '"' . $style . ' href="#" role="button" data-cmm-open aria-haspopup="dialog">' . $html . '</a>';
 		}
@@ -464,6 +505,13 @@ class CMM_Cart {
 			'children' => min( 100000, absint( isset( $raw['children'] ) ? $raw['children'] : 0 ) ),
 			'items'    => array(),
 		);
+		// At least one person. Without the field (Settings) the cart is for one
+		// person: the dishes have their own quantities.
+		$out['guests'] = max( 1, $out['guests'] );
+		if ( ! self::persons_on() ) {
+			$out['guests']   = 1;
+			$out['children'] = 0;
+		}
 		$items = isset( $raw['items'] ) && is_array( $raw['items'] ) ? array_slice( $raw['items'], 0, 200 ) : array();
 		foreach ( $items as $it ) {
 			if ( ! is_array( $it ) ) {
@@ -694,7 +742,7 @@ class CMM_Cart {
 					$part['lines'][] = array( 'key' => $key, 'gone' => true, 'name' => $d ? cmm_t( $d['name'], "dish_{$d['id']}_name" ) : '' );
 					continue;
 				}
-				$view['needGuests'] = true;
+				$view['needGuests'] = self::persons_on();
 				$unit     = $d['eff_unit'];
 				$per      = in_array( $unit, array( 'person', 'portion' ), true );
 				$has_kid  = $kids && $per && null !== $d['eff_child'];
@@ -715,6 +763,8 @@ class CMM_Cart {
 					'key'        => $key,
 					'name'       => cmm_t( $d['name'], "dish_{$d['id']}_name" ),
 					'img'        => self::image( $d['image_id'] ),
+					// Plain text, only when it is shown (Settings).
+					'desc'       => empty( cmm_settings()['cart_show_desc'] ) ? '' : trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( cmm_t( $d['description'], "dish_{$d['id']}_description" ) ) ) ),
 					'qty'        => (float) $it['qty'],
 					'child'      => $has_kid ? (float) $it['child'] : 0,
 					'step'       => 'kg' === $unit ? 0.5 : 1,
@@ -733,11 +783,7 @@ class CMM_Cart {
 			$view['parts'][] = $part;
 		}
 
-		$view['totals'][] = array( __( 'Subtotal', 'wp-catalog-commerce' ), cmm_money( $order['subtotal'] ) );
-		if ( $order['discount'] > 0 ) {
-			$view['totals'][] = array( __( 'Discount', 'wp-catalog-commerce' ), '−' . cmm_money( $order['discount'] ) );
-		}
-		$view['totals'][] = array( __( 'Estimated total', 'wp-catalog-commerce' ), cmm_money( $order['total'] ) );
+		$view['totals'] = self::total_rows( $order );
 		return $view;
 	}
 
@@ -756,7 +802,7 @@ class CMM_Cart {
 				$kids   = $kids || $q['children'] > 0;
 			}
 		}
-		if ( ! $normal ) {
+		if ( ! $normal || ! self::persons_on() ) {
 			return '';
 		}
 		/* translators: 1: adults, 2: children */
@@ -769,8 +815,10 @@ class CMM_Cart {
 	 * @param array $order quote().
 	 */
 	protected static function total_rows( $order ) {
-		$rows = array( array( __( 'Subtotal', 'wp-catalog-commerce' ), cmm_money( $order['subtotal'] ) ) );
+		// “Subtotal” only when there is a discount: otherwise it is the same sum twice.
+		$rows = array();
 		if ( $order['discount'] > 0 ) {
+			$rows[] = array( __( 'Subtotal', 'wp-catalog-commerce' ), cmm_money( $order['subtotal'] ) );
 			$rows[] = array( __( 'Discount', 'wp-catalog-commerce' ), '−' . cmm_money( $order['discount'] ) );
 		}
 		$rows[] = array( __( 'Estimated total', 'wp-catalog-commerce' ), cmm_money( $order['total'] ) );

@@ -35,17 +35,36 @@ function cmm_default_settings() {
 		// Dish description in the card: lines shown (0 = all), click on a dish: 'expand' | 'modal'.
 		'desc_lines'        => 3,
 		'dish_click'        => 'expand',
+		// Several menus on a page: buttons to choose one as 'tabs' or 'images' (pictures).
+		'menus_nav'         => 'tabs',
+		'menus_all_img'     => 0, // Picture of “All” when the menus are pictures (0 = small squares).
+		'menus_tile'        => 'below', // Layout of the pictures: see cmm_menu_tile_layouts().
+		'menus_tile_count'  => 1,       // The number of dishes on the pictures.
+		// Pictures in a row and the space between them: computer, tablet, phone.
+		'menus_cols'        => array( 'd' => 4, 't' => 3, 'm' => 2 ),
+		'menus_gap'         => array( 'd' => 16, 't' => 14, 'm' => 10 ),
+		// Shape of the pictures: ratio of the picture ('auto' = as the layout), corners in px ('' = as Colours and fonts), frame.
+		'menus_ratio'       => 'auto',
+		'menus_ratio_w'     => 4, // For 'custom': width : height.
+		'menus_ratio_h'     => 3,
+		'menus_radius'      => '',
+		'menus_border'      => 2,
+		'menus_border_color' => '#e5e5e5',
 		// Cart: click on [cmm_cart_icon] / [cmm_cart_button] opens it at the side ('panel') or in a window ('modal').
-		'cart_click'        => 'panel',
+		'cart_click'        => 'panel', // panel | modal | page.
+		'cart_page_id'      => 0,       // For 'page': the page the cart icon and button lead to.
 		// Order form (WPForms id, 0 = none) and where it opens: 'page' (its own page) | 'cart' (second step in the cart).
 		'order_form_id'     => 0,
 		'order_form_place'  => 'page',
 		// Look of the cart: own title ('' = “Your order”), parts that can be turned off.
 		'cart_title'        => '',
+		'cart_note'         => '', // Note under “Continue to order” ('' = the standard one).
 		'cart_show_img'     => 1,
 		'cart_show_menu'    => 1,
 		'cart_show_unit'    => 1,
 		'cart_show_note'    => 1,
+		'cart_show_desc'    => 0, // Description of the dish under its name (off at first).
+		'cart_show_persons' => 1, // Off: no “Number of persons”, every dish has its own quantity.
 		// Cart icon: icon | text | both, own text ('' = “Cart”), own image (attachment id, 0 = the standard cart),
 		// size in px, next to it: count | total | both | none.
 		'cart_icon_view'    => 'icon',
@@ -56,6 +75,41 @@ function cmm_default_settings() {
 		// Language ('' = as in the system; see CMM_I18n).
 		'lang_admin'        => '',
 		'lang_site'         => '',
+	);
+}
+
+/**
+ * Layouts of the menus as pictures (Settings → Appearance).
+ *
+ * @return array key => label.
+ */
+function cmm_menu_tile_layouts() {
+	return array(
+		'below'   => __( 'Name under the picture', 'wp-catalog-commerce' ),
+		'bottom'  => __( 'Name on the picture, at the bottom', 'wp-catalog-commerce' ),
+		'overlay' => __( 'Darkened, name in the middle', 'wp-catalog-commerce' ),
+		'badge'   => __( 'Name in a coloured box', 'wp-catalog-commerce' ),
+		'pill'    => __( 'Darkened, name in a white pill', 'wp-catalog-commerce' ),
+		'above'   => __( 'Name above the picture', 'wp-catalog-commerce' ),
+	);
+}
+
+/**
+ * Ratios of the menu pictures (Settings → Appearance).
+ *
+ * @return array value (CSS aspect-ratio, 'auto' = as the layout) => label.
+ */
+function cmm_menu_tile_ratios() {
+	return array(
+		'auto' => __( 'As the layout', 'wp-catalog-commerce' ),
+		'1/1'  => __( 'Square 1:1', 'wp-catalog-commerce' ),
+		'4/3'  => __( 'Landscape 4:3', 'wp-catalog-commerce' ),
+		'3/2'  => __( 'Landscape 3:2', 'wp-catalog-commerce' ),
+		'16/9' => __( 'Wide 16:9', 'wp-catalog-commerce' ),
+		'4/5'  => __( 'Portrait 4:5', 'wp-catalog-commerce' ),
+		'3/4'  => __( 'Portrait 3:4', 'wp-catalog-commerce' ),
+		'2/3'  => __( 'Portrait 2:3', 'wp-catalog-commerce' ),
+		'custom' => __( 'Own (width : height)', 'wp-catalog-commerce' ),
 	);
 }
 

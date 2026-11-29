@@ -40,6 +40,7 @@
 		var search = $('.cmm-search__input', root);
 		var noRes = $('.cmm-noresults', root);
 		var activeCat = '';
+		var deepLink = false; // A category is being shown for a link (no scroll, the address is kept).
 		var diets = [];
 		var without = [];
 
@@ -83,13 +84,10 @@
 				e.preventDefault();
 				activeCat = chip.getAttribute('data-cat') || '';
 				$$('.cmm-nav .cmm-chip', root).forEach(function (c) { c.classList.toggle('is-active', c === chip); });
-				var href = chip.getAttribute('href');
-				if (href && window.history && window.history.replaceState) {
-					window.history.replaceState(null, '', href);
-				}
+				if (!deepLink) { clearHash(); }
 				apply();
 				var main = $('.cmm-main', root);
-				if (main && main.getBoundingClientRect().top < 0) {
+				if (!deepLink && main && main.getBoundingClientRect().top < 0) {
 					main.scrollIntoView({ behavior: 'smooth', block: 'start' });
 				}
 			});
@@ -132,17 +130,21 @@
 			});
 		});
 
-		// Deep link highlight.
+		// A link to a dish or a category (“Share”, the “#” next to a category):
+		// show that category, then one scroll to the target (the same place the
+		// browser jumps to, so it does not jump twice) and a short highlight.
 		if (location.hash) {
 			var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
 			if (target && root.contains(target)) {
 				target.classList.add('cmm-target');
-				setTimeout(function () { target.scrollIntoView({ block: 'center' }); }, 200);
-				setTimeout(function () { target.classList.remove('cmm-target'); }, 3500);
 				if (target.classList.contains('cmm-cat')) {
 					var chip = $('.cmm-nav .cmm-chip[data-cat="' + target.getAttribute('data-cat') + '"]', root);
+					deepLink = true;
 					if (chip) { chip.click(); }
+					deepLink = false;
 				}
+				setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 200);
+				setTimeout(function () { target.classList.remove('cmm-target'); }, 3500);
 			}
 		}
 	}
@@ -231,6 +233,14 @@
 		document.documentElement.classList.add('cmm-noscroll');
 		$('.cmm-dmodal__box', dishModal).scrollTop = 0;
 		$('.cmm-dmodal__close', dishModal).focus();
+	}
+
+	// Filters are not kept in the address: a “#…” there would make the browser
+	// jump to it after a reload. An old one is taken away.
+	function clearHash() {
+		if (location.hash && window.history && window.history.replaceState) {
+			window.history.replaceState(null, '', location.pathname + location.search);
+		}
 	}
 
 	function setupDishes(root) {
@@ -366,9 +376,7 @@
 				c.classList.toggle('is-active', on);
 				c.setAttribute('aria-pressed', on ? 'true' : 'false');
 			});
-			if (push && window.history && window.history.replaceState) {
-				window.history.replaceState(null, '', id ? '#meny-' + id : location.pathname + location.search);
-			}
+			if (push) { clearHash(); }
 			apply();
 		}
 

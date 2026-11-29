@@ -56,19 +56,66 @@
 	var showErrors = false; // Problems are shown after “Continue to order”.
 	var lastFocus = null;
 
+	// The order form on the page of the cart ([cmm_cart] and the form on one
+	// page): it is filled while the cart changes, “Continue to order” is not
+	// needed. (The form as the second step of the cart is not this one.)
+	var inlineForm = null;
+	if (pageView && C.form && C.form.id) {
+		inlineForm = $$('form[id="wpforms-form-' + C.form.id + '"]').filter(function (f) { return !f.closest('.cmm-orderstep'); })[0] || null;
+	}
+	if (inlineForm) {
+		pageView.classList.add('has-inline-form');
+		showErrors = true; // No button to click first: problems are shown at once.
+		var mark = document.createElement('input');
+		mark.type = 'hidden';
+		mark.name = 'cmm_inline'; // The server does not send this form without dishes.
+		mark.value = '1';
+		inlineForm.appendChild(mark);
+	}
+	// Give the form the order: the draft token and the order text (or nothing).
+	function fillInline(r) {
+		if (!inlineForm) { return; }
+		var tok = $('input[name="cmm_token"]', inlineForm);
+		var field = C.form.field ? $('[name="wpforms[fields][' + C.form.field + ']"]', inlineForm) : null;
+		var ok = !!(r && r.token);
+		state.token = ok ? r.token : state.token;
+		if (tok) { tok.value = ok ? r.token : ''; }
+		if (field) {
+			field.value = ok ? (r.summary || '') : '';
+			field.readOnly = true;
+		}
+	}
+
 	function load() {
 		var s = null;
 		try { s = JSON.parse(window.localStorage.getItem(C.storage) || 'null'); } catch (e) {}
 		state = {
-			guests: s && s.guests > 0 ? Math.round(s.guests) : 0,
+			guests: s && s.guests > 0 ? Math.round(s.guests) : 1, // At least one person.
 			children: s && s.children > 0 ? Math.round(s.children) : 0,
 			items: s && Array.isArray(s.items) ? s.items.filter(function (i) { return i && i.menu; }) : [],
-			total: s && s.total ? String(s.total) : ''
+			total: s && s.total ? String(s.total) : '',
+			token: s && s.token ? String(s.token) : '' // Draft for the order form on the cart page.
 		};
 	}
 	function save() {
 		try { window.localStorage.setItem(C.storage, JSON.stringify(state)); } catch (e) {}
 	}
+
+	// The last answer of the server, kept with the cart it was for: the cart is
+	// shown at once when opened, and checked again by the server meanwhile.
+	var VIEW = C.storage + '-view';
+	function cartKey() { return JSON.stringify(payload()); }
+	function saveView() {
+		try { window.localStorage.setItem(VIEW, JSON.stringify({ key: cartKey(), view: view })); } catch (e) {}
+	}
+	// The kept answer when it is for this cart (exact = only for exactly this cart).
+	function keptView(exact) {
+		var k = null;
+		try { k = JSON.parse(window.localStorage.getItem(VIEW) || 'null'); } catch (e) {}
+		if (!k || !k.view || !k.view.parts) { return null; }
+		return !exact || k.key === cartKey() ? k.view : null;
+	}
+	function viewIsFresh() { return !!view && !!keptView(true); }
 	function find(menu, dish) {
 		for (var i = 0; i < state.items.length; i++) {
 			if (state.items[i].menu === menu && state.items[i].dish === dish) { return state.items[i]; }
@@ -104,7 +151,7 @@
 			method: 'POST',
 			headers: headers,
 			credentials: 'same-origin',
-			body: JSON.stringify({ cart: payload(), checkout: checkout ? 1 : 0 })
+			body: JSON.stringify({ cart: payload(), checkout: checkout ? 1 : 0, inline: inlineForm && !checkout ? 1 : 0, token: state.token || '' })
 		}).then(function (r) { return r.json(); });
 	}
 
@@ -112,12 +159,14 @@
 		panes.forEach(function (p) { p.el.classList.toggle('is-busy', on); });
 	}
 
-	// Ask the server for the cart (a little later, so quick clicks make one request).
-	function refresh() {
+	// Ask the server for the cart (a little later, so quick clicks make one
+	// request; at once with now = true).
+	function refresh(now) {
 		clearTimeout(timer);
 		if (!state.items.length) {
 			view = null;
 			state.total = '';
+			fillInline(null);
 			save();
 			renderAll();
 			return;
@@ -131,12 +180,14 @@
 				if (!r || !r.parts) { return; }
 				view = r;
 				state.total = r.total;
+				fillInline(r);
 				save();
+				saveView();
 				renderAll();
 			}).catch(function () {
 				if (my === seq) { busy(false); }
 			});
-		}, 180);
+		}, now ? 0 : 180);
 	}
 
 	/* ---------------------------------------------------------------- showing */
@@ -209,6 +260,7 @@
 		}
 		var h = '<div class="cmm-line' + (l.set ? ' cmm-line--set' : '') + '" data-key="' + esc(l.key) + '">' + mediaHtml(l) + '<div class="cmm-line__body">' +
 			'<div class="cmm-line__top"><strong class="cmm-line__name">' + esc(l.name) + '</strong><span class="cmm-line__total">' + esc(l.total) + '</span></div>' +
+			(l.desc ? '<p class="cmm-line__desc">' + esc(l.desc) + '</p>' : '') +
 			'<div class="cmm-line__ctrl">' + stepper('cmm-line-qty', 'data-line-step', l.step, it.qty, l.qtyName) +
 			'<span class="cmm-line__unit">' + esc(l.qtyName) + (l.price ? '<span class="cmm-line__each"> × ' + esc(l.price) + '</span>' : '') + '</span>' + remove + '</div>';
 		if (l.hasChild) {
@@ -237,7 +289,12 @@
 			p.errors.innerHTML = '';
 			return;
 		}
-		if (!view) { return; } // Waiting for the server.
+		if (!view) { // Waiting for the server.
+			p.foot.hidden = true;
+			p.persons.hidden = true;
+			p.lines.innerHTML = '<p class="cmm-cart__loading" role="status"><span class="cmm-spinner" aria-hidden="true"></span>' + esc(I.loading) + '</p>';
+			return;
+		}
 
 		p.persons.hidden = !view.needGuests;
 		p.childrenRow.hidden = !view.needChildren;
@@ -352,8 +409,8 @@
 		drawer.hidden = false;
 		document.documentElement.classList.add('cmm-noscroll');
 		panel.focus();
-		renderPanes();
-		refresh(); // Prices could have changed since the cart was filled.
+		renderPanes(); // At once with the kept answer, or “Loading…”.
+		refresh(true); // Prices could have changed since: checked again.
 	}
 	function close() {
 		if (drawer.hidden) { return; }
@@ -388,7 +445,7 @@
 
 	// The number of persons; lines per person follow it until changed by hand.
 	function setGuests(n, isChild) {
-		n = Math.max(0, Math.round(Number(n) || 0));
+		n = Math.max(isChild ? 0 : 1, Math.round(Number(n) || 0)); // At least one person.
 		var prop = isChild ? 'children' : 'guests';
 		var old = state[prop];
 		state[prop] = n;
@@ -448,6 +505,7 @@
 		// In the dish window the click is passed on to the same button in the menu.
 		if (b && !b.closest('.cmm-dmodal')) { add(b); return; }
 		if (t.closest('[data-cmm-open]')) { e.preventDefault(); open(); return; }
+		if (t.closest('[data-cmm-page]') && pageView) { e.preventDefault(); open(); return; }
 		if (t.closest('.cmm-drawer__close') || t.classList.contains('cmm-drawer__backdrop')) { close(); return; }
 		if (t.closest('.cmm-orderstep__back')) { backToCart(); return; }
 
@@ -517,7 +575,7 @@
 	window.addEventListener('storage', function (e) {
 		if (e.key !== C.storage) { return; }
 		load();
-		view = null;
+		view = keptView(false);
 		renderAll();
 		if (!drawer.hidden || pageView) { refresh(); }
 	});
@@ -525,18 +583,27 @@
 	// Emptied after the order is sent (see CMM_WPForms).
 	window.CMMCart = {
 		clear: function () {
-			state = { guests: 0, children: 0, items: [], total: '' };
+			state = { guests: 1, children: 0, items: [], total: '', token: '' };
 			view = null;
 			showErrors = false;
 			save();
+			try { window.localStorage.removeItem(VIEW); } catch (e) {}
 			renderAll();
 		},
 		open: open
 	};
 
 	load();
+	view = state.items.length ? keptView(false) : null;
 	renderAll();
-	if (pageView) { refresh(); } // The cart is on this page: show it now.
+	if (pageView) {
+		refresh(true); // The cart is on this page: show it now.
+	} else if (state.items.length && !viewIsFresh()) {
+		// Something in the cart and no answer for it yet: ask the server while
+		// the visitor looks at the page, so the cart opens at once.
+		var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 600); };
+		idle(function () { refresh(true); });
+	}
 
 	// The form was sent without AJAX: the page came back with its thank-you
 	// message or its errors – show them in the cart again.

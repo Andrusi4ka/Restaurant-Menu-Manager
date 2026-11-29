@@ -21,9 +21,37 @@ class CMM_Requests {
 	}
 
 	/**
-	 * Store a checkout draft and return its token.
+	 * The draft of a visitor who fills the order form on the page of the cart:
+	 * the same draft (token) is updated while the cart changes; a new one when
+	 * there is none (or it was sent).
 	 *
-	 * @param array $quote The whole order (CMM_Cart::quote()).
+	 * @param array  $quote CMM_Cart::quote().
+	 * @param string $token Token of the draft so far.
+	 * @return string Token.
+	 */
+	public static function save_draft( $quote, $token = '' ) {
+		global $wpdb;
+		$old = $token ? self::by_token( $token ) : null;
+		if ( ! $old || 'draft' !== $old['status'] ) {
+			return self::create_draft( $quote );
+		}
+		$wpdb->update(
+			CMM_DB::t( 'requests' ),
+			array(
+				'cart'       => wp_json_encode( $quote['cart'] ),
+				'quote'      => wp_json_encode( $quote ),
+				'total'      => $quote['total'],
+				'updated_at' => CMM_DB::now(),
+			),
+			array( 'id' => $old['id'] )
+		);
+		return $old['token'];
+	}
+
+	/**
+	 * New draft.
+	 *
+	 * @param array $quote CMM_Cart::quote().
 	 */
 	public static function create_draft( $quote ) {
 		global $wpdb;

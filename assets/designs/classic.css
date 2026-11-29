@@ -187,7 +187,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-cartpane.is-busy .cmm-cart__totals, .cmm-cartpane.is-busy .cmm-line__total { opacity: .45; transition: opacity .2s; }
 /* Cart in a window (Settings: Click → Opens the cart in a window) */
 .cmm-drawer--modal { display: flex; align-items: center; justify-content: center; padding: 20px; }
-.cmm-drawer--modal .cmm-drawer__panel { position: relative; top: auto; right: auto; bottom: auto; max-width: 560px; max-height: calc(100vh - 40px); border-radius: var(--cmm-radius); box-shadow: 0 12px 40px rgba(0, 0, 0, .3); animation: cmm-dmodal-in .18s ease-out; }
+.cmm-drawer--modal .cmm-drawer__panel { position: relative; top: auto; right: auto; bottom: auto; max-width: 560px; max-height: calc(100vh - 40px); border-radius: var(--cmm-radius); overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); animation: cmm-dmodal-in .18s ease-out; }
 .cmm-drawer__panel .cmm-cartpane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .cmm-cartpane .cmm-drawer__foot[hidden], .cmm-cartpane [hidden] { display: none; }
 .cmm-note--admin { padding: 8px 10px; border-radius: 6px; background: #fff7e0; color: #6b4b00; font-size: .9em; }
@@ -260,6 +260,15 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-orderstep__sum { margin: 0; color: var(--cmm-muted); font-size: .92em; }
 .cmm-orderstep__sum:empty { display: none; }
 .cmm-orderstep .wpforms-container { margin: 0 !important; }
+/* Waiting for the first answer of the server */
+.cmm-cart__loading { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 28px 0; color: var(--cmm-muted); }
+.cmm-spinner { width: 18px; height: 18px; border: 2px solid var(--cmm-line); border-top-color: var(--cmm-accent); border-radius: 50%; animation: cmm-spin .7s linear infinite; }
+@keyframes cmm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cmm-spinner { animation-duration: 2s; } }
+/* Description of the dish in the cart: two lines at most */
+.cmm-line__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 4px 0 0; color: var(--cmm-muted); font-size: .86em; line-height: 1.4; }
+/* The order form is on the page of the cart: no “Continue to order” */
+.cmm-cartview.has-inline-form .cmm-checkout-btn { display: none; }
 /* Parts turned off in the settings */
 .cmm-cart--no-img .cmm-line__media, .cmm-cart--no-menu .cmm-cart__menu, .cmm-cart--no-unit .cmm-line__each { display: none; }
 @media (max-width: 400px) { .cmm-line__media { width: 52px; height: 52px; } }
@@ -341,3 +350,63 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-multi__subtitle { margin: 0 0 .35em; color: var(--cmm-text); font-family: var(--cmm-heading-font); font-size: 1.3em; line-height: 1.3; }
 .cmm-multi__sub .cmm-fixed-price { margin-top: 0; }
 @media (max-width: 600px) { .cmm-multi__sub { padding: 16px; } }
+
+/* Several menus: the menus as pictures (Settings → Appearance), in layouts */
+/* Pictures in a row and the space between: computer, tablet (up to 1024 px), phone (up to 600 px) – Settings → Appearance. */
+.cmm-menutiles { display: grid; grid-template-columns: repeat(var(--cmm-cols-d, 4), minmax(0, 1fr)); gap: var(--cmm-gap-d, 16px); margin: 0 0 24px; }
+@media (max-width: 1024px) { .cmm-menutiles { grid-template-columns: repeat(var(--cmm-cols-t, 3), minmax(0, 1fr)); gap: var(--cmm-gap-t, 14px); } }
+@media (max-width: 600px) { .cmm-menutiles { grid-template-columns: repeat(var(--cmm-cols-m, 2), minmax(0, 1fr)); gap: var(--cmm-gap-m, 10px); } }
+.cmm-chip.cmm-menutile { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 0; overflow: hidden; border: var(--cmm-tile-bw, 2px) solid var(--cmm-tile-bc, var(--cmm-line)); border-radius: var(--cmm-tile-radius, var(--cmm-radius)); background: var(--cmm-card); color: var(--cmm-text); white-space: normal; text-align: center; transition: border-color .2s, box-shadow .2s; }
+.cmm-chip.cmm-menutile:hover { border-color: var(--cmm-accent); box-shadow: 0 8px 20px rgba(0, 0, 0, .1); }
+/* The chosen one: a frame of the main colour (also when the frame is 0 in the settings). */
+.cmm-chip.cmm-menutile.is-active { border-color: var(--cmm-accent); }
+.cmm-chip.cmm-menutile.is-active::after { content: ""; position: absolute; inset: 0; z-index: 2; border: max(2px, var(--cmm-tile-bw, 2px)) solid var(--cmm-accent); border-radius: inherit; pointer-events: none; }
+.cmm-menutile__img { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cmm-card); }
+.cmm-menutile__img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.cmm-chip.cmm-menutile:hover .cmm-menutile__img img { transform: scale(1.05); }
+.cmm-menutile__img.is-empty, .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 14%, var(--cmm-bg)); color: var(--cmm-accent); }
+.cmm-menutile__letter { font-family: var(--cmm-heading-font, inherit); font-size: 48px; font-weight: 700; line-height: 1; }
+.cmm-menutile__cap { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; }
+.cmm-menutile__name { font-weight: 700; line-height: 1.25; }
+.cmm-menutile__count { font-size: .82em; opacity: .75; }
+.cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
+
+/* Layouts with the name on the picture: a taller picture, the caption over it. */
+.cmm-menutiles--bottom .cmm-menutile__img, .cmm-menutiles--overlay .cmm-menutile__img,
+.cmm-menutiles--badge .cmm-menutile__img, .cmm-menutiles--pill .cmm-menutile__img { aspect-ratio: 4 / 5; }
+.cmm-menutiles--bottom .cmm-menutile__cap, .cmm-menutiles--overlay .cmm-menutile__cap,
+.cmm-menutiles--badge .cmm-menutile__cap, .cmm-menutiles--pill .cmm-menutile__cap { position: absolute; left: 0; right: 0; color: #fff; }
+.cmm-menutiles--bottom .cmm-menutile__letter, .cmm-menutiles--overlay .cmm-menutile__letter,
+.cmm-menutiles--badge .cmm-menutile__letter, .cmm-menutiles--pill .cmm-menutile__letter { display: none; } /* The name is on the picture already. */
+.cmm-menutiles--bottom .cmm-menutile__img.is-all svg, .cmm-menutiles--overlay .cmm-menutile__img.is-all svg,
+.cmm-menutiles--badge .cmm-menutile__img.is-all svg, .cmm-menutiles--pill .cmm-menutile__img.is-all svg { opacity: .35; width: 56px; height: 56px; }
+/* A picture with no photo: darker colour, so the white name can be read. */
+.cmm-menutiles--bottom .cmm-menutile__img.is-empty, .cmm-menutiles--bottom .cmm-menutile__img.is-all,
+.cmm-menutiles--overlay .cmm-menutile__img.is-empty, .cmm-menutiles--overlay .cmm-menutile__img.is-all,
+.cmm-menutiles--pill .cmm-menutile__img.is-empty, .cmm-menutiles--pill .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 70%, #000); color: #fff; }
+.cmm-menutiles--badge .cmm-menutile__img.is-empty, .cmm-menutiles--badge .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 18%, var(--cmm-bg)); }
+
+/* Name at the bottom, left, on a soft shadow. */
+.cmm-menutiles--bottom .cmm-menutile__cap { bottom: 0; align-items: flex-start; padding: 40px 16px 14px; text-align: left; background: linear-gradient(transparent, rgba(0, 0, 0, .65)); }
+/* Darkened picture, name in the middle. */
+.cmm-menutiles--overlay .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile__img::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .4); transition: background .2s; }
+.cmm-menutiles--overlay .cmm-menutile:hover .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile:hover .cmm-menutile__img::after { background: rgba(0, 0, 0, .5); }
+.cmm-menutiles--overlay .cmm-menutile__cap, .cmm-menutiles--badge .cmm-menutile__cap, .cmm-menutiles--pill .cmm-menutile__cap { top: 0; bottom: 0; justify-content: center; z-index: 1; }
+.cmm-menutiles--overlay .cmm-menutile__name { font-size: 1.15em; text-transform: uppercase; letter-spacing: .04em; }
+/* Name in a box of the main colour. */
+.cmm-menutiles--badge .cmm-menutile__name { padding: 8px 16px; background: var(--cmm-accent); color: #fff; text-transform: uppercase; letter-spacing: .04em; }
+.cmm-menutiles--badge .cmm-menutile__count { padding: 2px 8px; background: rgba(0, 0, 0, .55); }
+/* Name in a white pill. */
+.cmm-menutiles--pill .cmm-menutile__name { padding: 8px 18px; border-radius: 999px; background: #fff; color: var(--cmm-text); text-transform: uppercase; letter-spacing: .04em; }
+.cmm-menutiles--pill .cmm-menutile__count { margin-top: 6px; }
+/* The active one keeps a readable name on the picture. */
+.cmm-menutiles--bottom .cmm-menutile.is-active .cmm-menutile__name, .cmm-menutiles--overlay .cmm-menutile.is-active .cmm-menutile__name { color: #fff; }
+.cmm-menutiles--badge .cmm-menutile.is-active .cmm-menutile__name { color: #fff; }
+.cmm-menutiles--pill .cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
+/* Own ratio of the pictures (Settings → Appearance) – stronger than the layouts. */
+.cmm-menutiles.has-ratio .cmm-menutile__img { aspect-ratio: var(--cmm-tile-ratio); }
+/* Name above the picture (looks like “name under the picture”, only on top). */
+.cmm-menutiles--above .cmm-menutile__cap { order: -1; }
+
+@media (max-width: 560px) { .cmm-menutile__letter { font-size: 36px; } .cmm-menutile__cap { padding: 10px; } .cmm-menutiles--bottom .cmm-menutile__cap { padding: 30px 10px 10px; } }
+@media print { .cmm-menutiles { display: none; } }
