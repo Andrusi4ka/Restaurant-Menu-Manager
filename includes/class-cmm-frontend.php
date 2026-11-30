@@ -215,7 +215,7 @@ class CMM_Frontend {
 	 * @return string
 	 */
 	protected static function group_attr( $atts ) {
-		if ( ! isset( $atts['group'] ) || null === $atts['group'] ) {
+		if ( ! isset( $atts['group'] ) ) {
 			return '';
 		}
 		return ' data-group="' . esc_attr( sanitize_key( (string) $atts['group'] ) ) . '"';
@@ -1563,7 +1563,7 @@ class CMM_Frontend {
 		$style = self::style_vars() . ( $lines ? '--cmm-desc-lines:' . $lines . ';' : '' ) . $view[1] . $dm[1];
 
 		ob_start();
-		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '"' . ( $ordering && ! empty( $s['cart_dm_button'] ) && CMM_Cart::active() ? ' data-dm-cart="' . esc_attr__( 'Cart', 'restaurant-menu-manager' ) . '"' : '' ) . ' data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '" style="' . esc_attr( $style ) . '">';
+		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '"' . ( $ordering && ! empty( $s['cart_dm_button'] ) && CMM_Cart::active() ? ' data-dm-cart="' . esc_attr__( 'Cart', 'restaurant-menu-manager' ) . '"' : '' ) . ' data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '" style="' . esc_attr( $style ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (group_attr() too).
 
 		if ( $preview && ( 'published' !== $menu['status'] || ! CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ) ) {
 			echo '<p class="cmm-preview-bar">' . esc_html__( 'Preview – only you as an administrator can see this menu now (draft or out of season).', 'restaurant-menu-manager' ) . '</p>';

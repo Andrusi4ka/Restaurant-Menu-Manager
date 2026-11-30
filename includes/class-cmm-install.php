@@ -249,11 +249,16 @@ class CMM_Install {
 		// Settings and version.
 		delete_option( 'cmm_settings' );
 		delete_option( 'cmm_db_version' );
-		delete_option( 'cmm_cart_page' );
+		delete_option( 'cmm_cart_page' ); // From before.
+		delete_option( 'cmm_texts' ); // Settings → Texts.
+		delete_option( 'cmm_last_bulk' ); // Prices → “Undo the last change”.
 
-		// Temporary data: the "check due prices" flag, per-user bulk price
-		// previews and import results (and their timeouts).
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_cmm\\_%' OR option_name LIKE '\\_transient\\_timeout\\_cmm\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// Temporary data: the "check due prices" flag, the drafts limit per visitor,
+		// import and restore results. Through delete_transient(), so the caches forget them too.
+		$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_cmm\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( $names as $name ) {
+			delete_transient( substr( $name, strlen( '_transient_' ) ) );
+		}
 		if ( function_exists( 'wp_cache_flush_group' ) ) {
 			wp_cache_flush_group( 'transient' );
 		}

@@ -89,26 +89,6 @@ class CMM_WPForms {
 	}
 
 	/**
-	 * Form exists.
-	 *
-	 * @param int $id Form id.
-	 */
-	public static function form_exists( $id ) {
-		$p = get_post( $id );
-		return $p && 'wpforms' === $p->post_type && 'publish' === $p->post_status;
-	}
-
-	/**
-	 * Fields of a form (decoded).
-	 *
-	 * @param int $id Form id.
-	 */
-	public static function form_fields( $id ) {
-		$data = self::form_data( $id );
-		return isset( $data['fields'] ) && is_array( $data['fields'] ) ? $data['fields'] : array();
-	}
-
-	/**
 	 * A form's data (decoded), empty when it is not a WPForms form.
 	 *
 	 * @param int $id Form id.
@@ -238,18 +218,6 @@ class CMM_WPForms {
 	}
 
 	/**
-	 * Address of the page with the order form, when ordering is on for the
-	 * menu and the form is set up.
-	 *
-	 * @param array $menu Menu.
-	 * @return string Page address, or '' when something is missing.
-	 */
-	public static function order_page_url( $menu ) {
-		$form = $menu['ordering'] && 'page' === self::checkout_mode() ? self::order_form() : null;
-		return $form ? (string) get_permalink( $form['page_id'] ) : '';
-	}
-
-	/**
 	 * Draft token sent with this request (address or re-sent form).
 	 */
 	protected static function request_token() {
@@ -330,7 +298,7 @@ class CMM_WPForms {
 		}
 		echo '<input type="hidden" name="cmm_token" value="' . esc_attr( self::request_token() ) . '">';
 		// AJAX forms: the cart in the browser is emptied after a successful send.
-		echo '<script>window.jQuery && jQuery(document).on("wpformsAjaxSubmitSuccess", function (e) { if (jQuery(e.target).find("input[name=cmm_token]").length) { try { localStorage.removeItem("' . CMM_Cart::STORAGE . '"); } catch (x) {} if (window.CMMCart) { window.CMMCart.clear(); } } });</script>';
+		echo '<script>window.jQuery && jQuery(document).on("wpformsAjaxSubmitSuccess", function (e) { if (jQuery(e.target).find("input[name=cmm_token]").length) { try { localStorage.removeItem(' . wp_json_encode( CMM_Cart::STORAGE ) . '); } catch (x) {} if (window.CMMCart) { window.CMMCart.clear(); } } });</script>';
 	}
 
 	/**
@@ -346,6 +314,12 @@ class CMM_WPForms {
 			return $fields;
 		}
 		if ( empty( $_POST['cmm_token'] ) ) {
+			// No order behind it: whatever was typed into the order field (it is only
+			// read-only in the browser) must not reach the shop as an order.
+			$fid = self::order_form()['field_id'];
+			if ( isset( $fields[ $fid ] ) ) {
+				$fields[ $fid ]['value'] = '';
+			}
 			// The form on the page of the cart: without dishes it is not sent.
 			if ( ! empty( $_POST['cmm_inline'] ) ) {
 				self::$current = array(
@@ -428,7 +402,7 @@ class CMM_WPForms {
 		if ( ! $c || $c['errors'] || ! $c['request'] ) {
 			return;
 		}
-		echo '<script>try { localStorage.removeItem("' . CMM_Cart::STORAGE . '"); } catch (x) {}</script>';
+		echo '<script>try { localStorage.removeItem(' . wp_json_encode( CMM_Cart::STORAGE ) . '); } catch (x) {}</script>';
 	}
 
 	/**

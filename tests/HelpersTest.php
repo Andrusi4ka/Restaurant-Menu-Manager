@@ -1,0 +1,318 @@
+<?php
+/**
+ * Helper functions (includes/helpers.php).
+ *
+ * @package CateringMenuManager
+ */
+
+class HelpersTest extends RMM_TestCase {
+
+	public function test_parse_decimal() {
+		$this->assertSame( 249.5, cmm_parse_decimal( '249,50' ) );
+		$this->assertSame( 1249.0, cmm_parse_decimal( '1 249' ) );
+		$this->assertSame( 99.0, cmm_parse_decimal( '99,-' ) );
+		$this->assertSame( 120.0, cmm_parse_decimal( '120 kr' ) );
+		$this->assertSame( 12.35, cmm_parse_decimal( 12.345 ) );
+		$this->assertSame( 7.0, cmm_parse_decimal( 7 ) );
+		$this->assertNull( cmm_parse_decimal( null ) );
+		$this->assertNull( cmm_parse_decimal( '' ) );
+		$this->assertNull( cmm_parse_decimal( 'abc' ) );
+		$this->assertNull( cmm_parse_decimal( array( 1 ) ) );
+		$this->assertNull( cmm_parse_decimal( INF ) );
+	}
+
+	public function test_parse_decimal_is_kept_inside_the_column() {
+		$this->assertSame( CMM_MAX_DECIMAL, cmm_parse_decimal( '1e20' ) );
+		$this->assertSame( -CMM_MAX_DECIMAL, cmm_parse_decimal( '-999999999999' ) );
+	}
+
+	public function test_parse_keys_and_ids() {
+		$this->assertSame( array( 'gluten', 'egg' ), cmm_parse_keys( 'gluten,egg,nope,gluten', cmm_allergens() ) );
+		$this->assertSame( array( 'vegan' ), cmm_parse_keys( array( 'VEGAN', 'x' ), cmm_diets() ) );
+		$this->assertSame( array( 3, 7 ), cmm_parse_ids( '3,7,0,-1,abc,3' ) );
+		$this->assertSame( array( 1, 2 ), cmm_parse_ids( array( '1', 2 ) ) );
+		$this->assertSame( array(), cmm_parse_ids( null ) );
+	}
+
+	public function test_parse_date_and_time() {
+		$this->assertSame( '2026-03-01', cmm_parse_date( '2026-03-01' ) );
+		$this->assertSame( '2026-03-01', cmm_parse_date( '1.3.2026' ) );
+		$this->assertNull( cmm_parse_date( '2026-02-30' ) );
+		$this->assertNull( cmm_parse_date( 'tomorrow' ) );
+		$this->assertSame( '09:05', cmm_parse_time( '9.05' ) );
+		$this->assertSame( '23:59', cmm_parse_time( '23:59' ) );
+		$this->assertSame( '', cmm_parse_time( '24:00' ) );
+		$this->assertSame( '', cmm_parse_time( 'noon' ) );
+	}
+
+	public function test_money_formats() {
+		$nb = "\u{00A0}";
+		$this->assertSame( '1' . $nb . '250' . $nb . 'kr', cmm_money( 1250 ) );
+		$this->assertSame( '12,50' . $nb . 'kr', cmm_money( 12.5 ) );
+		$this->settings( array( 'currency_position' => 'before', 'currency' => '€', 'decimals' => 2 ) );
+		$this->assertSame( '€' . $nb . '5,00', cmm_money( 5 ) );
+		$this->settings( array( 'currency_position' => 'dash', 'decimals' => 0 ) );
+		$this->assertSame( '5,-', cmm_money( 5 ) );
+	}
+
+	public function test_price_label() {
+		$this->assertSame( 'Price on request', cmm_price_label( 100, 'request' ) );
+		$this->assertSame( 'Price on request', cmm_price_label( null, 'person' ) );
+		$this->assertStringContainsString( 'from', cmm_price_label( 100, 'person', true ) );
+		$this->assertStringContainsString( 'per person', cmm_price_label( 100, 'person' ) );
+		$this->assertStringNotContainsString( 'per', cmm_price_label( 100, 'order' ) );
+		$this->assertSame( 'person', cmm_unit( 'nope' ) );
+		$this->assertSame( 'kg', cmm_unit( 'kg' ) );
+	}
+
+	public function test_sanitize_color() {
+		$this->assertSame( '#aabbcc', cmm_sanitize_color( '#ABC' ) );
+		$this->assertSame( '#112233', cmm_sanitize_color( ' #112233 ' ) );
+		$this->assertSame( 'rgba(255,0,0,0.5)', cmm_sanitize_color( 'rgba(300, 0, 0, .5)' ) );
+		$this->assertSame( '#ff0000', cmm_sanitize_color( 'rgb(255,0,0)' ) );
+		$this->assertSame( '', cmm_sanitize_color( 'red;background:url(x)' ) );
+		$this->assertSame( '', cmm_sanitize_color( array( '#fff' ) ) );
+	}
+
+	public function test_settings_follow_the_saved_option() {
+		$this->assertSame( 'kr', cmm_setting( 'currency' ) );
+		$this->settings( array( 'currency' => 'NOK' ) );
+		$this->assertSame( 'NOK', cmm_setting( 'currency' ) );
+		update_option( 'cmm_settings', 'broken' );
+		$this->assertSame( 'kr', cmm_setting( 'currency' ) );
+		$this->assertNull( cmm_setting( 'no_such_key' ) );
+		$this->assertSame( cmm_default_settings(), cmm_default_settings() );
+		$this->assertArrayHasKey( 'chips_style', cmm_default_settings() );
+		$this->assertSame( 0, cmm_default_settings()['req_price'] );
+	}
+
+	public function test_features_and_required_fields() {
+		$this->assertTrue( cmm_feature( 'allergens' ) );
+		$this->settings( array( 'feat_allergens' => 0 ) );
+		$this->assertFalse( cmm_feature( 'allergens' ) );
+		$this->assertTrue( cmm_feature( 'not_a_feature' ) );
+
+		$this->assertContains( 'price', cmm_required_keys() );
+		$this->assertContains( 'menu_dishes', cmm_required_keys() );
+		$this->assertNotContains( 'name', cmm_required_keys() );
+
+		$this->assertFalse( cmm_required( 'price' ) );
+		$this->settings( array( 'req_price' => 1, 'req_image' => 1, 'feat_image' => 0 ) );
+		$this->assertTrue( cmm_required( 'price' ) );
+		$this->assertFalse( cmm_required( 'image' ), 'A field turned off is never required.' );
+	}
+
+	public function test_missing_fields_of_a_dish() {
+		$this->settings( array( 'req_price' => 1, 'req_category' => 1, 'req_description' => 1, 'req_dish_menus' => 1 ) );
+		$this->assertSame( array( 'Price', 'Description' ), cmm_missing_fields( 'dish', array( 'name' => 'X', 'description' => '<p> </p>' ) ) );
+		$this->category();
+		$this->menu();
+		$miss = cmm_missing_fields( 'dish', array( 'name' => 'X' ) );
+		$this->assertContains( 'Category', $miss );
+		$this->assertContains( 'Menus in the dish window', $miss );
+		// Price on request or a price group: no price needed.
+		$this->assertNotContains( 'Price', cmm_missing_fields( 'dish', array( 'price_unit' => 'request' ) ) );
+		$this->assertNotContains( 'Price', cmm_missing_fields( 'dish', array( 'price_group_id' => 3 ) ) );
+	}
+
+	public function test_missing_fields_of_a_menu() {
+		$this->settings( array( 'req_menu_desc' => 1, 'req_menu_image' => 1, 'req_menu_dishes' => 1, 'req_menu_complex' => 1 ) );
+		$miss = cmm_missing_fields( 'menu', array( 'menu_type' => 'fixed' ) );
+		$this->assertSame( array( 'Short text', 'Picture', 'Dishes', 'Price per person' ), $miss );
+		$this->assertSame( array(), cmm_missing_fields( 'menu', array( 'description' => 'Hi', 'image_id' => 5, 'items' => array( 1 => null ), 'menu_type' => 'fixed', 'fixed_price' => '300' ) ) );
+	}
+
+	public function test_field_tables() {
+		$dish = wp_list_pluck( cmm_field_table( 'dish' ), 'key' );
+		$menu = wp_list_pluck( cmm_field_table( 'menu' ), 'key' );
+		$this->assertSame( 'name', $dish[0] );
+		$this->assertSame( 'menu_name', $menu[0] );
+		$this->assertContains( 'allergens', $dish );
+		$rows = array_column( cmm_field_table( 'dish' ), null, 'key' );
+		$this->assertSame( 'lock', $rows['name']['show'] );
+		$this->assertSame( 'feat', $rows['image']['show'] );
+		$this->assertNotSame( '', $rows['allergens']['note'] );
+	}
+
+	public function test_lists_of_choices() {
+		$this->assertCount( 14, cmm_allergens() );
+		$this->assertCount( 4, cmm_diets() );
+		$this->assertCount( 3, cmm_badges() );
+		$this->assertArrayHasKey( 'request', cmm_units() );
+		$this->assertArrayHasKey( 'cmm_menu', cmm_shortcodes() );
+		$this->assertNotEmpty( cmm_shortcode_options() );
+		$this->assertArrayHasKey( 'classic', cmm_designs() );
+		$this->assertSame( 'classic', cmm_design() );
+		$this->settings( array( 'design' => 'gone' ) );
+		$this->assertSame( 'classic', cmm_design() );
+		$this->assertArrayHasKey( 'name', cmm_search_fields() );
+		foreach ( array( 'cmm_menu_tile_layouts', 'cmm_menu_tile_ratios', 'cmm_dish_ratios', 'cmm_grid_styles', 'cmm_fx_layouts', 'cmm_list_styles', 'cmm_tab_styles', 'cmm_dm_layouts', 'cmm_fonts', 'cmm_type_elements' ) as $fn ) {
+			$this->assertNotEmpty( call_user_func( $fn ), $fn );
+		}
+	}
+
+	public function test_fonts() {
+		$this->assertSame( 'Georgia, "Times New Roman", serif', cmm_font_stack( 'f:georgia' ) );
+		$this->assertSame( '', cmm_font_stack( 'inherit' ) );
+		$this->assertSame( '', cmm_font_stack( 'f:gone' ) );
+		$this->assertSame( 'MyFont, serif', cmm_font_stack( 'MyFont, serif' ) );
+		$this->assertStringNotContainsString( ';', cmm_font_stack( 'Evil;}body{color:red' ) );
+
+		$catalog = cmm_google_catalog();
+		$this->assertArrayHasKey( 'Roboto', $catalog );
+		$s = cmm_settings();
+		$s['font_family']  = 'g:Roboto';
+		$s['heading_font'] = 'g:Lora';
+		$this->assertSame( '"Roboto", sans-serif', cmm_font_stack( 'g:Roboto', $s ) );
+		$url = cmm_google_fonts_url( $s );
+		$this->assertStringStartsWith( 'https://fonts.googleapis.com/css2?family=Roboto', $url );
+		$this->assertStringContainsString( 'family=Lora', $url );
+		$this->assertSame( '', cmm_google_fonts_url( cmm_settings() ) );
+		$this->assertNull( cmm_google_font( 'f:arial' ) );
+		$this->assertNull( cmm_google_font( 'g:No Such Font' ) );
+		$s['google_fonts'] = array( 'Saved' => array( 'r', '400' ) );
+		$this->assertSame( array( 'Saved', 'r', '400' ), cmm_google_font( 'g:Saved', $s ) );
+		$this->assertSame( 'A+B', cmm_google_family_param( array( 'A B', 's', '400' ) ) );
+		$this->assertSame( 'A:wght@100..900', cmm_google_family_param( array( 'A', 's', '100..900' ) ) );
+		$this->assertSame( 'A:wght@300;700', cmm_google_family_param( array( 'A', 's', '300,700' ) ) );
+	}
+
+	public function test_typography_css() {
+		$this->assertSame( '', cmm_type_css( cmm_settings() ) );
+		$s                     = cmm_settings();
+		$s['type_name_size']   = array( 'd' => '20', 't' => '', 'm' => '14' );
+		$s['type_name_weight'] = array( 'd' => '700', 't' => '', 'm' => '' );
+		$s['type_desc_line']   = array( 'd' => '9', 't' => '', 'm' => '' );
+		$s['type_price_font']  = 'heading';
+		$s['heading_font']     = 'f:georgia';
+		$css                   = cmm_type_css( $s );
+		$this->assertStringContainsString( 'font-size:20px', $css );
+		$this->assertStringContainsString( 'font-weight:700', $css );
+		$this->assertStringContainsString( 'line-height:3', $css, 'A line height is kept between 0.8 and 3.' );
+		$this->assertStringContainsString( '@media (max-width:600px){', $css );
+		$this->assertStringContainsString( 'Georgia', $css );
+		$this->assertSame( '', cmm_type_value( 'weight', '950' ) );
+		$this->assertSame( '80', cmm_type_value( 'size', '500' ) );
+		$this->assertSame( '', cmm_type_value( 'size', 'big' ) );
+	}
+
+	public function test_boxes_and_screens() {
+		$box = cmm_box_value( 5, 10 );
+		$this->assertSame( array( 5, 5, 5, 5 ), $box['d'] );
+		$this->assertSame( array( '', '', '', '' ), $box['t'] );
+		$box = cmm_box_value( array( 'd' => array( 99, 'x', '', -3 ) ), 10 );
+		$this->assertSame( array( 10, '', '', 0 ), $box['d'] );
+		$res = cmm_box_resolved( cmm_box_value( array( 'd' => array( 1, 2, 3, 4 ), 't' => array( '', 9, '', '' ) ), 50 ), 0 );
+		$this->assertSame( array( 1, 9, 3, 4 ), $res['m'] );
+		$this->assertSame( array( '%', 'px', 'px', 'px' ), cmm_box_units( array( '%', 'em' ) ) );
+		$this->assertSame( array( '%', '%', '%', '%' ), cmm_box_units( '%' ) );
+		$clamped = cmm_box_clamp( array( 'd' => array( 80, 80, '', 80 ) ), array( '%', 'px', '%', 'px' ), 50 );
+		$this->assertSame( array( 50, 80, '', 80 ), $clamped['d'] );
+		$this->assertSame( array( 'd' => 'a', 't' => 'a', 'm' => 'b' ), cmm_dev_chain( array( 'd' => 'a', 't' => '', 'm' => 'b' ) ) );
+		$this->assertSame( array( 'd' => 'x', 't' => '', 'm' => '' ), cmm_dev_values( 'x' ) );
+		$this->assertSame( array( '7', true ), cmm_dev_chain_look( array( 'd' => '7' ), array( 'd' => 1, 't' => 2, 'm' => 3 ) )['m'] );
+		$this->assertSame( array( '2', false ), cmm_dev_chain_look( '', array( 'd' => 1, 't' => 2, 'm' => 3 ) )['t'] );
+		$s = cmm_settings();
+		$this->assertCount( 3, cmm_menus_radius( $s ) );
+		$this->assertCount( 3, cmm_tab_box( $s, 'padding' ) );
+		$this->assertCount( 3, cmm_look_box( $s, 'search', 'radius', cmm_search_look() ) );
+	}
+
+	public function test_looks() {
+		$s = cmm_settings();
+		$this->assertSame( 'grid', cmm_dish_look_key( $s, 'grid' ) );
+		$s['grid_style'] = 'overlay';
+		$this->assertSame( 'grid_overlay', cmm_dish_look_key( $s, 'grid' ) );
+		$this->assertSame( 'list', cmm_dish_look_key( $s, 'list' ) );
+		$this->assertSame( 'lines', cmm_dish_look_key( $s, 'compact' ) );
+		$s['list_style'] = 'menu';
+		$this->assertSame( 'list_menu', cmm_dish_look_key( $s, 'list' ) );
+		$this->assertArrayHasKey( 'grid', cmm_dish_looks( $s ) );
+		$this->assertArrayHasKey( 'card', cmm_fx_looks( $s ) );
+		$this->assertArrayHasKey( 'panel', cmm_dm_looks( $s ) );
+		$this->assertSame( 'list', cmm_fx_layout( array( 'fx_layout' => 'x' ) ) );
+		$this->assertSame( 'side', cmm_dm_layout( array( 'dm_layout' => 'side' ) ) );
+		$this->assertSame( 64, cmm_list_looks( 'menu' )['img']['d'] );
+		$this->assertSame( '', cmm_dish_ratio_css( array( 'grid_ratio' => '' ), 'grid' ) );
+		$this->assertSame( '4 / 3', cmm_dish_ratio_css( array( 'grid_ratio' => '4/3' ), 'grid' ) );
+		$this->assertSame( '50 / 1', cmm_dish_ratio_css( array( 'grid_ratio' => 'custom', 'grid_ratio_w' => 99, 'grid_ratio_h' => 0 ), 'grid' ) );
+	}
+
+	public function test_shadows_and_tab_colours() {
+		$s = cmm_settings();
+		$css = cmm_shadow_css( $s, 'menus' );
+		$this->assertStringContainsString( '0px 8px 20px 0px', $css['normal'] );
+		$this->assertSame( $css['normal'], $css['hover'] );
+		$s['menus_shadow_mode_hover']  = 'none';
+		$s['menus_shadow_mode_active'] = 'own';
+		$s['menus_shadow_y_active']    = '2';
+		$s['menus_shadow_color_active'] = '#ff0000';
+		$css = cmm_shadow_css( $s, 'menus' );
+		$this->assertSame( 'none', $css['hover'] );
+		$this->assertSame( '0px 2px 20px 0px #ff0000', $css['active'] );
+		$s['menus_shadow'] = 0;
+		$this->assertSame( 'none', cmm_shadow_css( $s, 'menus' )['normal'] );
+		$s['menus_shadow_color']   = '#000000';
+		$s['menus_shadow_opacity'] = 10;
+		$this->assertSame( 'rgba(0,0,0,0.1)', cmm_shadow_color( $s ) );
+
+		$t = cmm_settings();
+		$colors = cmm_tab_colors( $t );
+		$this->assertSame( 'var(--cmm-accent)', $colors['active']['bg'] );
+		$t['tabs_bg_hover'] = '#123456';
+		$this->assertSame( '#123456', cmm_tab_colors( $t, false )['hover']['bg'] );
+		$t['tabs_style'] = 'underline';
+		$this->assertSame( 'transparent', cmm_tab_colors( $t )['normal']['bg'] );
+		$this->assertSame( 'underline', cmm_tab_style( $t )['key'] );
+		$t['tabs_style'] = 'gone';
+		$this->assertSame( 'pill', cmm_tab_style( $t )['key'] );
+
+		$c = cmm_settings();
+		$c['chips_style'] = 'buttons';
+		$this->assertSame( 'buttons', cmm_chips_view( $c )['tabs_style'] );
+	}
+
+	public function test_icons() {
+		$this->assertStringStartsWith( '<svg class="cmm-ico"', cmm_filter_icon( 'gluten' ) );
+		$this->assertSame( '', cmm_filter_icon( 'nope' ) );
+		$this->settings( array( 'icon_mode' => array( 'egg' => 'none', 'fisk' => 'own' ), 'icon_img' => array( 'fisk' => $this->image() ) ) );
+		$this->assertSame( '', cmm_filter_icon( 'egg' ) );
+		$this->assertStringContainsString( '<img class="cmm-ico cmm-ico--img"', cmm_filter_icon( 'fisk' ) );
+		$this->assertSame( '<span class="cmm-ilabel__text">Egg &amp; co</span>', cmm_icon_label( 'egg', 'Egg & co', 'both' ) );
+		$this->assertStringContainsString( 'cmm-sr', cmm_icon_label( 'gluten', 'Gluten', 'icon' ) );
+		$this->assertStringContainsString( 'cmm-ilabel__text', cmm_icon_label( 'gluten', 'Gluten', 'both' ) );
+		$this->assertCount( 18, cmm_icon_svgs() );
+	}
+
+	public function test_text_helpers() {
+		$this->assertSame( 'æøå soup', cmm_search_key( "  <b>ÆØÅ</b>\n Soup " ) );
+		$this->assertSame( '<p>Hi</p>x', cmm_kses_rich( ' <p>Hi</p><script>x</script> ' ) );
+		$this->assertStringContainsString( '<p>Line</p>', cmm_rich_html( 'Line' ) );
+		$this->assertSame( 'Hello', cmm_t( 'Hello', 'x' ) );
+		$this->assertSame( '', cmm_t( '', 'x' ) );
+		cmm_register_string( 'x', 'y' );
+		$this->assertMatchesRegularExpression( '/^\d+\.\d+\.\d+\.\d+$/', cmm_asset_ver( 'front.js' ) );
+		$this->assertSame( CMM_VERSION, cmm_asset_ver( 'no-such-file.js' ) );
+		$this->assertInstanceOf( DateTimeImmutable::class, cmm_now() );
+	}
+
+	public function test_capabilities() {
+		$this->assertFalse( cmm_can_manage() );
+		$this->as_manager();
+		$this->assertTrue( cmm_can_manage() );
+		$this->assertFalse( cmm_can_manage_settings() );
+		$this->as_admin();
+		$this->assertTrue( cmm_can_manage_settings() );
+	}
+
+	public function test_palette_and_editor() {
+		$palette = cmm_palette();
+		$this->assertSame( '#ffffff', end( $palette )['color'] );
+		$this->assertSame( count( $palette ), count( array_unique( wp_list_pluck( $palette, 'color' ) ) ) );
+		$js  = cmm_editor_tinymce();
+		$php = cmm_editor_tinymce( true );
+		$this->assertIsArray( $js['textcolor_map'] );
+		$this->assertIsString( $php['textcolor_map'] );
+		$this->assertStringContainsString( 'cmmmedia', $js['toolbar2'] );
+	}
+}

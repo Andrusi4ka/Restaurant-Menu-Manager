@@ -7,3 +7,10 @@ Thumbs.db
 # Build output
 *.zip
 /build/
+
+# Development tools (composer install, php tools/get-wp-tests.php)
+/tools/vendor/
+/tools/wp-tests-lib/
+/tools/coverage/
+/tools/coverage.xml
+.phpunit.result.cache

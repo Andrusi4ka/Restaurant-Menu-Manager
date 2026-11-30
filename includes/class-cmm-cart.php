@@ -26,6 +26,11 @@ class CMM_Cart {
 	const STORAGE = 'cmm-cart';
 
 	/**
+	 * Menus one cart can hold dishes of (more are left out).
+	 */
+	const MAX_MENUS = 20;
+
+	/**
 	 * Number of cart panes on the page (for unique ids).
 	 *
 	 * @var int
@@ -38,6 +43,13 @@ class CMM_Cart {
 	 * @var bool
 	 */
 	protected static $float_done = false;
+
+	/**
+	 * Whether a published menu takes orders (looked up once per request).
+	 *
+	 * @var bool|null
+	 */
+	protected static $active = null;
 
 	/**
 	 * Hooks.
@@ -55,17 +67,16 @@ class CMM_Cart {
 	 * The cart is on the website: a published menu takes orders.
 	 */
 	public static function active() {
-		static $on = null;
-		if ( null === $on ) {
-			$on = false;
+		if ( null === self::$active ) {
+			self::$active = false;
 			foreach ( CMM_DB::menus() as $m ) {
 				if ( $m['ordering'] && 'published' === $m['status'] ) {
-					$on = true;
+					self::$active = true;
 					break;
 				}
 			}
 		}
-		return $on;
+		return self::$active;
 	}
 
 	/**
@@ -530,6 +541,7 @@ class CMM_Cart {
 			$out['children'] = 0;
 		}
 		$items = isset( $raw['items'] ) && is_array( $raw['items'] ) ? array_slice( $raw['items'], 0, 200 ) : array();
+		$menus = array();
 		foreach ( $items as $it ) {
 			if ( ! is_array( $it ) ) {
 				continue;
@@ -539,6 +551,11 @@ class CMM_Cart {
 			if ( ! $menu ) {
 				continue;
 			}
+			// A cart holds dishes of a few menus: each menu costs a look at all its dishes.
+			if ( ! isset( $menus[ $menu ] ) && count( $menus ) >= self::MAX_MENUS ) {
+				continue;
+			}
+			$menus[ $menu ] = true;
 			$key = $menu . ':' . $dish;
 			$qty = max( 0, min( 100000, (float) cmm_parse_decimal( isset( $it['qty'] ) ? $it['qty'] : 0 ) ) );
 			if ( isset( $out['items'][ $key ] ) ) {
@@ -587,9 +604,6 @@ class CMM_Cart {
 				continue;
 			}
 			$q = CMM_Quote::quote( $menu, self::menu_cart( $menu, $cart, $items ) );
-			if ( null === $q ) {
-				continue;
-			}
 			$errors  = array_merge( $errors, $q['errors'] );
 			$parts[] = $q;
 		}
@@ -918,27 +932,12 @@ class CMM_Cart {
 	}
 
 	/**
-	 * A stored draft as a cart (drafts from before the shared cart held one menu).
+	 * A stored draft as a cart.
 	 *
 	 * @param array $request CMM_Requests::by_token().
+	 * @return array
 	 */
 	public static function from_request( $request ) {
-		$cart = $request['cart'];
-		if ( isset( $cart['items'] ) || ! $request['menu_id'] ) {
-			return $cart;
-		}
-		$menu  = CMM_DB::menu( $request['menu_id'] );
-		$items = array();
-		if ( $menu && 'fixed' === $menu['menu_type'] ) {
-			$items[] = array( 'menu' => $menu['id'], 'dish' => 0, 'qty' => isset( $cart['guests'] ) ? $cart['guests'] : 0, 'child' => isset( $cart['children'] ) ? $cart['children'] : 0 );
-		}
-		foreach ( isset( $cart['lines'] ) ? (array) $cart['lines'] : array() as $l ) {
-			$items[] = array_merge( (array) $l, array( 'menu' => $request['menu_id'] ) );
-		}
-		return array(
-			'guests'   => isset( $cart['guests'] ) ? $cart['guests'] : 0,
-			'children' => isset( $cart['children'] ) ? $cart['children'] : 0,
-			'items'    => $items,
-		);
+		return $request['cart'];
 	}
 }

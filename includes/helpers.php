@@ -8,9 +8,34 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Default plugin settings.
+ * The largest amount a price column (DECIMAL(10,2)) holds.
+ */
+const CMM_MAX_DECIMAL = 99999999.99;
+
+/**
+ * Default plugin settings (built once per request: cmm_settings() runs for
+ * every dish on a page).
+ *
+ * The keys depend on filters (cmm_type_elements …) a theme may add, so a
+ * list built before the theme was set up is built again once after it.
  */
 function cmm_default_settings() {
+	static $cache = null;
+	static $after_theme = false;
+	$theme_ready = (bool) did_action( 'after_setup_theme' );
+	if ( null === $cache || ( $theme_ready && ! $after_theme ) ) {
+		$cache       = cmm_build_default_settings();
+		$after_theme = $theme_ready;
+	}
+	return $cache;
+}
+
+/**
+ * The default settings, built (see cmm_default_settings()).
+ *
+ * @return array
+ */
+function cmm_build_default_settings() {
 	$d = array(
 		// Prices.
 		'currency'          => 'kr',
@@ -1101,8 +1126,19 @@ function cmm_design() {
  * Current settings merged with defaults.
  */
 function cmm_settings() {
-	$saved = get_option( 'cmm_settings', array() );
-	return wp_parse_args( is_array( $saved ) ? $saved : array(), cmm_default_settings() );
+	static $saved_was    = null;
+	static $defaults_was = null;
+	static $merged       = null;
+	$saved    = get_option( 'cmm_settings', array() );
+	$saved    = is_array( $saved ) ? $saved : array();
+	$defaults = cmm_default_settings();
+	// The same saved settings and defaults as last time: the same result.
+	if ( null === $merged || $saved !== $saved_was || $defaults !== $defaults_was ) {
+		$saved_was    = $saved;
+		$defaults_was = $defaults;
+		$merged       = wp_parse_args( $saved, $defaults );
+	}
+	return $merged;
 }
 
 /**
@@ -1262,7 +1298,10 @@ function cmm_parse_decimal( $value ) {
 		return null;
 	}
 	if ( is_int( $value ) || is_float( $value ) ) {
-		return (float) $value;
+		$value = (string) $value;
+	}
+	if ( ! is_scalar( $value ) ) {
+		return null;
 	}
 	$value = trim( (string) $value );
 	if ( '' === $value ) {
@@ -1273,7 +1312,8 @@ function cmm_parse_decimal( $value ) {
 	if ( ! is_numeric( $value ) ) {
 		return null;
 	}
-	return round( (float) $value, 2 );
+	// The price columns are DECIMAL(10,2): a larger number would not be saved at all.
+	return max( -CMM_MAX_DECIMAL, min( CMM_MAX_DECIMAL, round( (float) $value, 2 ) ) );
 }
 
 /**
@@ -1299,7 +1339,14 @@ function cmm_parse_ids( $value ) {
 	if ( is_string( $value ) ) {
 		$value = explode( ',', $value );
 	}
-	return array_values( array_unique( array_filter( array_map( 'absint', (array) $value ) ) ) );
+	$out = array();
+	foreach ( (array) $value as $v ) {
+		// A whole positive number only: absint() would turn "-5" into 5, another id.
+		if ( is_int( $v ) ? $v > 0 : ( is_string( $v ) && ctype_digit( trim( $v ) ) && (int) $v > 0 ) ) {
+			$out[] = (int) $v;
+		}
+	}
+	return array_values( array_unique( $out ) );
 }
 
 /**
@@ -1523,6 +1570,9 @@ function cmm_asset_ver( $file ) {
  * @return string
  */
 function cmm_sanitize_color( $value ) {
+	if ( ! is_scalar( $value ) ) {
+		return '';
+	}
 	$value = strtolower( trim( (string) $value ) );
 	$hex   = sanitize_hex_color( $value );
 	if ( $hex ) {

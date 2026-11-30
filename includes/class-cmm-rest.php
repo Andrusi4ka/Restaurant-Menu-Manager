@@ -132,7 +132,7 @@ class CMM_REST {
 	 * Every menu with its dishes, as menu_get() gives one: given with the
 	 * menus page, so a menu window opens without a request.
 	 *
-	 * @return array menu id => menu.
+	 * @return object menu id => menu (an object, so JSON keeps the ids as keys).
 	 */
 	public static function menus_full() {
 		$out = array();
@@ -153,6 +153,21 @@ class CMM_REST {
 		return is_array( $p ) ? $p : $req->get_body_params();
 	}
 
+	/**
+	 * “Not found” answer for a category, dish or menu id that does not exist.
+	 *
+	 * @param string $kind category | dish | menu.
+	 * @return WP_Error
+	 */
+	protected static function not_found( $kind ) {
+		$texts = array(
+			'category' => __( 'Category not found.', 'restaurant-menu-manager' ),
+			'dish'     => __( 'Dish not found.', 'restaurant-menu-manager' ),
+			'menu'     => __( 'Menu not found.', 'restaurant-menu-manager' ),
+		);
+		return new WP_Error( 'cmm_not_found', $texts[ $kind ], array( 'status' => 404 ) );
+	}
+
 	/* Categories ------------------------------------------------------- */
 
 	public static function category_create( WP_REST_Request $req ) {
@@ -163,7 +178,7 @@ class CMM_REST {
 	public static function category_update( WP_REST_Request $req ) {
 		$id = (int) $req['id'];
 		if ( ! CMM_DB::category( $id ) ) {
-			return new WP_Error( 'cmm_not_found', __( 'Category not found.', 'restaurant-menu-manager' ), array( 'status' => 404 ) );
+			return self::not_found( 'category' );
 		}
 		CMM_DB::save_category( self::params( $req ), $id );
 		return rest_ensure_response( array( 'category' => CMM_DB::category( $id ), 'categories' => CMM_DB::category_tree() ) );
@@ -219,7 +234,7 @@ class CMM_REST {
 	public static function dish_update( WP_REST_Request $req ) {
 		$id = (int) $req['id'];
 		if ( ! CMM_DB::dish( $id ) ) {
-			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'restaurant-menu-manager' ), array( 'status' => 404 ) );
+			return self::not_found( 'dish' );
 		}
 		$p  = self::params( $req );
 		$no = self::check_required( 'dish', $p );
@@ -265,7 +280,7 @@ class CMM_REST {
 	public static function dish_copy( WP_REST_Request $req ) {
 		$new = CMM_DB::copy_dish( (int) $req['id'] );
 		if ( ! $new ) {
-			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'restaurant-menu-manager' ), array( 'status' => 404 ) );
+			return self::not_found( 'dish' );
 		}
 		$menus = CMM_DB::all_dish_menus();
 		$all   = array();
@@ -464,7 +479,7 @@ class CMM_REST {
 	public static function menu_get( WP_REST_Request $req ) {
 		$menu = CMM_DB::menu( absint( $req['id'] ) );
 		if ( ! $menu ) {
-			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'restaurant-menu-manager' ), array( 'status' => 404 ) );
+			return self::not_found( 'menu' );
 		}
 		$menu['items'] = (object) CMM_DB::menu_items( $menu['id'] );
 		return rest_ensure_response( $menu );
@@ -477,7 +492,7 @@ class CMM_REST {
 	public static function menu_update( WP_REST_Request $req ) {
 		$id = absint( $req['id'] );
 		if ( ! CMM_DB::menu( $id ) ) {
-			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'restaurant-menu-manager' ), array( 'status' => 404 ) );
+			return self::not_found( 'menu' );
 		}
 		return self::menu_save( self::params( $req ), $id );
 	}
@@ -490,7 +505,7 @@ class CMM_REST {
 	public static function menu_delete( WP_REST_Request $req ) {
 		$id = absint( $req['id'] );
 		if ( ! CMM_DB::menu( $id ) ) {
-			return new WP_Error( 'cmm_not_found', __( 'Menu not found.', 'restaurant-menu-manager' ), array( 'status' => 404 ) );
+			return self::not_found( 'menu' );
 		}
 		CMM_DB::delete_menu( $id );
 		return rest_ensure_response( array( 'deleted' => $id ) );
@@ -563,7 +578,11 @@ class CMM_REST {
 		if ( ! empty( $p['inline'] ) ) {
 			$form = CMM_WPForms::order_form();
 			if ( $order['ok'] && $form && $form['field_id'] ) {
-				$out['token']   = CMM_Requests::save_draft( $order, isset( $p['token'] ) ? (string) $p['token'] : '' );
+				$token = CMM_Requests::save_draft( $order, isset( $p['token'] ) ? (string) $p['token'] : '' );
+				if ( '' === $token ) {
+					return self::too_many();
+				}
+				$out['token']   = $token;
 				$out['summary'] = CMM_Cart::summary_text( $order );
 			}
 			return rest_ensure_response( $out );
@@ -573,14 +592,29 @@ class CMM_REST {
 			if ( '' === $mode ) {
 				$out['ok']     = false;
 				$out['errors'] = array( __( 'Ordering is not set up yet. Please contact us directly.', 'restaurant-menu-manager' ) );
-			} elseif ( 'cart' === $mode ) {
+				return rest_ensure_response( $out );
+			}
+			$token = CMM_Requests::create_draft( $order );
+			if ( '' === $token ) {
+				return self::too_many();
+			}
+			if ( 'cart' === $mode ) {
 				// The form is the second step of the cart: it gets the token and the order text.
-				$out['token']   = CMM_Requests::create_draft( $order );
+				$out['token']   = $token;
 				$out['summary'] = CMM_Cart::summary_text( $order );
 			} else {
-				$out['redirect'] = add_query_arg( CMM_WPForms::TOKEN_PARAM, CMM_Requests::create_draft( $order ), CMM_Cart::order_page() );
+				$out['redirect'] = add_query_arg( CMM_WPForms::TOKEN_PARAM, $token, CMM_Cart::order_page() );
 			}
 		}
 		return rest_ensure_response( $out );
+	}
+
+	/**
+	 * Answer to a visitor who started too many orders in a short time.
+	 *
+	 * @return WP_Error
+	 */
+	protected static function too_many() {
+		return new WP_Error( 'cmm_too_many', __( 'Too many orders were started from your connection. Please wait a few minutes and try again.', 'restaurant-menu-manager' ), array( 'status' => 429 ) );
 	}
 }

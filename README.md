@@ -32,6 +32,28 @@ php tools/make-languages.php <path to a WordPress install>
 
 It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated ones), and compiles the `.mo` files. For a new language, copy the `.pot` to `restaurant-menu-manager-{locale}.po`, set the `Language` and `Plural-Forms` headers, translate and run the script: the language then appears in the settings.
 
+## Tests and code checks
+
+The tests run the plugin inside WordPress (the WordPress test suite) on a database of their own, `rmm_tests` by default – the suite empties it on every run, so never give it a site's database. Settings: `tests/wp-tests-config.php` (each value can come from the environment: `WP_CORE_DIR`, `RMM_TESTS_DB_NAME`, `RMM_TESTS_DB_USER`, `RMM_TESTS_DB_PASSWORD`, `RMM_TESTS_DB_HOST`).
+
+Once:
+
+```
+composer install                                    # PHPUnit, PHPCS, PHPStan → tools/vendor
+php tools/get-wp-tests.php <path to a WordPress install>   # the WordPress test library → tools/wp-tests-lib
+```
+
+Then:
+
+```
+tools/vendor/bin/phpunit                            # the tests
+php -d extension=pcov -d pcov.enabled=1 tools/vendor/bin/phpunit --coverage-text   # with coverage (PCOV or Xdebug)
+tools/vendor/bin/phpcs                              # security rules of WordPress (phpcs.xml.dist)
+tools/vendor/bin/phpstan analyse --memory-limit=2G  # static analysis (phpstan.neon.dist)
+```
+
+None of this is in the installable zip.
+
 ## Releasing
 
 1. Raise the version in `restaurant-menu-manager.php` (`Version:` and `CMM_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry.

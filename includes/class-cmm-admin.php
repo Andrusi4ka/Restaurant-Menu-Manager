@@ -15,7 +15,7 @@ class CMM_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		foreach ( array( 'menu_action', 'bulk_prices', 'cancel_schedule', 'save_group', 'delete_group', 'save_settings' ) as $a ) {
+		foreach ( array( 'menu_action', 'cancel_schedule', 'save_group', 'delete_group', 'save_settings' ) as $a ) {
 			add_action( 'admin_post_cmm_' . $a, array( __CLASS__, 'handle_' . $a ) );
 		}
 		add_filter( 'plugin_action_links_' . plugin_basename( CMM_FILE ), array( __CLASS__, 'action_links' ) );
@@ -256,13 +256,17 @@ class CMM_Admin {
 			'close'          => __( 'Close', 'restaurant-menu-manager' ),
 			'save'           => __( 'Save', 'restaurant-menu-manager' ),
 			'cancel'         => __( 'Cancel', 'restaurant-menu-manager' ),
+			/* translators: %s: dish name. */
 			'confirmDelete'  => __( 'Delete “%s”? This cannot be undone. You can hide the dish instead.', 'restaurant-menu-manager' ),
+			/* translators: %s: category name. */
 			'confirmDelCat'  => __( 'Delete the category “%s”? The dishes in it are not deleted, they move up one level.', 'restaurant-menu-manager' ),
 			'emptyList'      => __( 'No dishes here yet. Click “+ New dish” to add one.', 'restaurant-menu-manager' ),
 			'noResults'      => __( 'No dishes match your search.', 'restaurant-menu-manager' ),
+			/* translators: %s: the search words. */
 			'searchResults'  => __( 'Search results for “%s”', 'restaurant-menu-manager' ),
 			'dragHint'       => __( 'Drag ⠿ to change the order, or onto a category on the left to move the dish.', 'restaurant-menu-manager' ),
 			'priceGroup'     => __( 'Price group', 'restaurant-menu-manager' ),
+			/* translators: %s: price group name. */
 			'usesGroup'      => __( 'Uses price group: %s', 'restaurant-menu-manager' ),
 			'editDish'       => __( 'Edit dish', 'restaurant-menu-manager' ),
 			'editCat'        => __( 'Edit category', 'restaurant-menu-manager' ),
@@ -317,6 +321,7 @@ class CMM_Admin {
 			'preview'        => __( 'Preview menu', 'restaurant-menu-manager' ),
 			'groupNone'      => __( '— Own price —', 'restaurant-menu-manager' ),
 			'groupHelp'      => __( 'Dishes in a price group share one price. Groups are edited under “Prices”.', 'restaurant-menu-manager' ),
+			/* translators: %s: category name. */
 			'moved'          => __( 'The dish has been moved to “%s”.', 'restaurant-menu-manager' ),
 			'dishes'         => __( 'dishes', 'restaurant-menu-manager' ),
 			'hiddenTag'      => __( 'hidden', 'restaurant-menu-manager' ),
@@ -384,16 +389,12 @@ class CMM_Admin {
 			'saved'          => __( 'The changes are saved.', 'restaurant-menu-manager' ),
 			'deleted'        => __( 'Deleted.', 'restaurant-menu-manager' ),
 			'copied'         => __( 'The copy has been made. It is saved as a draft.', 'restaurant-menu-manager' ),
-			'applied'        => __( 'The prices have been changed.', 'restaurant-menu-manager' ),
-			'scheduled'      => __( 'The price change is scheduled and will happen automatically.', 'restaurant-menu-manager' ),
 			'cancelled'      => __( 'The scheduled change has been cancelled.', 'restaurant-menu-manager' ),
 			'invalid'        => __( 'Something is missing. Check the fields and try again.', 'restaurant-menu-manager' ),
-			'past'           => __( 'The time for a scheduled change must be in the future.', 'restaurant-menu-manager' ),
-			'nochange'       => __( 'No prices were changed.', 'restaurant-menu-manager' ),
 			'fieldadded'     => __( 'The settings are saved. The field “Order” has been added to the order form – you can rename or move it in WPForms.', 'restaurant-menu-manager' ),
 		);
 		if ( isset( $messages[ $msg ] ) ) {
-			$type = in_array( $msg, array( 'invalid', 'past', 'nochange' ), true ) ? 'error' : 'success';
+			$type = 'invalid' === $msg ? 'error' : 'success';
 			echo '<div class="notice notice-' . esc_attr( $type ) . ' is-dismissible cmm-notice"><p>' . esc_html( $messages[ $msg ] ) . '</p></div>';
 		}
 	}
@@ -848,7 +849,7 @@ class CMM_Admin {
 							'name'              => 's[cart_page_id]',
 							'id'                => 'cmm-cart-page',
 							'selected'          => (int) $s['cart_page_id'],
-							'show_option_none'  => __( '— Choose a page —', 'restaurant-menu-manager' ),
+							'show_option_none'  => __( '— Choose a page —', 'restaurant-menu-manager' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- an argument of wp_dropdown_pages(), which escapes it.
 							'option_none_value' => '0',
 						)
 					);
@@ -1169,8 +1170,8 @@ class CMM_Admin {
 	 */
 	public static function handle_menu_action() {
 		self::guard( 'cmm_menu_action' );
-		$id   = absint( isset( $_GET['menu'] ) ? $_GET['menu'] : 0 );
-		$do   = isset( $_GET['do'] ) ? sanitize_key( $_GET['do'] ) : '';
+		$id   = absint( isset( $_GET['menu'] ) ? $_GET['menu'] : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked in guard().
+		$do   = isset( $_GET['do'] ) ? sanitize_key( $_GET['do'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked in guard().
 		$list = admin_url( 'admin.php?page=cmm-menus' );
 		$menu = CMM_DB::menu( $id );
 		if ( ! $menu ) {
@@ -1424,87 +1425,15 @@ class CMM_Admin {
 		<?php
 	}
 
-	/**
-	 * Bulk price change: preview → apply/schedule.
-	 */
-	public static function handle_bulk_prices() {
-		self::guard( 'cmm_bulk_prices' );
-		$uid  = get_current_user_id();
-		$page = admin_url( 'admin.php?page=cmm-prices' );
-		$post = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-
-		if ( isset( $post['step'] ) && 'apply' === $post['step'] ) {
-			$p = get_transient( 'cmm_bulk_preview_' . $uid );
-			delete_transient( 'cmm_bulk_preview_' . $uid );
-			if ( ! is_array( $p ) ) {
-				self::back( $page, 'invalid' );
-			}
-			if ( $p['when'] ) {
-				CMM_Prices::schedule( $p['scope'], $p['mode'], $p['value'], $p['rounding'], $p['apply_child'], $p['when'], $p['note'] );
-				self::back( $page, 'scheduled' );
-			}
-			$count = CMM_Prices::apply( $p['scope'], $p['mode'], $p['value'], $p['rounding'], $p['apply_child'], 'bulk', $p['note'] );
-			self::back( $page, $count ? 'applied' : 'nochange' );
-		}
-
-		$scope_type = isset( $post['scope'] ) ? sanitize_key( $post['scope'] ) : 'all';
-		$scope      = array( 'type' => 'all', 'ids' => array() );
-		if ( 'category' === $scope_type ) {
-			$scope = array( 'type' => 'category', 'ids' => array( absint( $post['scope_category'] ) ) );
-		} elseif ( 'menu' === $scope_type ) {
-			$scope = array( 'type' => 'menu', 'ids' => array( absint( $post['scope_menu'] ) ) );
-		}
-		$value = cmm_parse_decimal( isset( $post['value'] ) ? $post['value'] : '' );
-		if ( null === $value ) {
-			self::back( $page, 'invalid' );
-		}
-		$direction = isset( $post['direction'] ) ? $post['direction'] : 'up';
-		$unit      = ( isset( $post['unit'] ) && 'amount' === $post['unit'] ) ? 'amount' : 'percent';
-		if ( 'set' === $direction ) {
-			$mode = 'set';
-		} else {
-			$mode  = $unit;
-			$value = 'down' === $direction ? -abs( $value ) : abs( $value );
-		}
-		$when = '';
-		if ( isset( $post['when'] ) && 'later' === $post['when'] ) {
-			$date = cmm_parse_date( isset( $post['date'] ) ? $post['date'] : '' );
-			$time = cmm_parse_time( isset( $post['time'] ) ? $post['time'] : '' );
-			if ( ! $date ) {
-				self::back( $page, 'invalid' );
-			}
-			$when = $date . ' ' . ( $time ? $time : '00:00' );
-			if ( strtotime( $when ) <= current_time( 'timestamp' ) ) {
-				self::back( $page, 'past' );
-			}
-		}
-		$rounding = isset( $post['rounding'] ) && array_key_exists( $post['rounding'], CMM_Prices::roundings() ) ? $post['rounding'] : 'none';
-		set_transient(
-			'cmm_bulk_preview_' . $uid,
-			array(
-				'scope'       => $scope,
-				'mode'        => $mode,
-				'value'       => $value,
-				'rounding'    => $rounding,
-				'apply_child' => ! empty( $post['apply_child'] ),
-				'when'        => $when,
-				'note'        => sanitize_text_field( isset( $post['note'] ) ? $post['note'] : '' ),
-			),
-			HOUR_IN_SECONDS
-		);
-		wp_safe_redirect( add_query_arg( 'preview', 1, $page ) );
-		exit;
-	}
-
 	public static function handle_cancel_schedule() {
 		self::guard( 'cmm_cancel_schedule' );
-		CMM_Prices::cancel( absint( isset( $_GET['id'] ) ? $_GET['id'] : 0 ) );
+		CMM_Prices::cancel( absint( isset( $_GET['id'] ) ? $_GET['id'] : 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked in guard().
 		self::back( admin_url( 'admin.php?page=cmm-prices' ), 'cancelled' );
 	}
 
 	public static function handle_save_group() {
 		self::guard( 'cmm_save_group' );
-		$post = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$post = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in guard(); CMM_DB::save_price_group() sanitizes.
 		if ( empty( $post['id'] ) && '' === trim( (string) ( isset( $post['name'] ) ? $post['name'] : '' ) ) ) {
 			self::back( admin_url( 'admin.php?page=cmm-prices' ), 'invalid' );
 		}
@@ -1514,7 +1443,7 @@ class CMM_Admin {
 
 	public static function handle_delete_group() {
 		self::guard( 'cmm_delete_group' );
-		CMM_DB::delete_price_group( absint( isset( $_GET['id'] ) ? $_GET['id'] : 0 ) );
+		CMM_DB::delete_price_group( absint( isset( $_GET['id'] ) ? $_GET['id'] : 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked in guard().
 		self::back( admin_url( 'admin.php?page=cmm-prices' ), 'deleted' );
 	}
 
@@ -2059,7 +1988,7 @@ class CMM_Admin {
 						<?php foreach ( $fields as $k => $fd ) : ?>
 							<?php $id = $id_p . '-' . $k; ?>
 							<p class="cmm-field cmm-shadowset__num"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $fd[0] ); ?></label>
-								<input type="number" id="<?php echo esc_attr( $id ); ?>" name="s[<?php echo esc_attr( $p . '_shadow_' . $k ); ?>]" min="<?php echo (int) $fd[1]; ?>" max="<?php echo (int) $fd[2]; ?>" step="1" value="<?php echo (int) $s[ $p . '_shadow_' . $k ]; ?>">
+								<input type="number" id="<?php echo esc_attr( $id ); ?>" name="s[<?php echo esc_attr( $p . '_shadow_' . $k ); ?>]" min="<?php echo (int) $fd[1]; ?>" max="<?php echo (int) $fd[2]; ?>" step="1" value="<?php echo intval( $s[ $p . '_shadow_' . $k ] ); ?>">
 							</p>
 						<?php endforeach; ?>
 						<div class="cmm-field cmm-shadowset__num">
@@ -2083,7 +2012,7 @@ class CMM_Admin {
 						<?php foreach ( $fields as $k => $fd ) : ?>
 							<?php $id = $id_p . '-' . $k . '-' . $st; ?>
 							<p class="cmm-field cmm-shadowset__num"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $fd[0] ); ?></label>
-								<input type="number" id="<?php echo esc_attr( $id ); ?>" name="s[<?php echo esc_attr( $p . '_shadow_' . $k . '_' . $st ); ?>]" min="<?php echo (int) $fd[1]; ?>" max="<?php echo (int) $fd[2]; ?>" step="1" value="<?php echo esc_attr( (string) $s[ $p . '_shadow_' . $k . '_' . $st ] ); ?>" placeholder="<?php echo (int) $s[ $p . '_shadow_' . $k ]; ?>">
+								<input type="number" id="<?php echo esc_attr( $id ); ?>" name="s[<?php echo esc_attr( $p . '_shadow_' . $k . '_' . $st ); ?>]" min="<?php echo (int) $fd[1]; ?>" max="<?php echo (int) $fd[2]; ?>" step="1" value="<?php echo esc_attr( (string) $s[ $p . '_shadow_' . $k . '_' . $st ] ); ?>" placeholder="<?php echo intval( $s[ $p . '_shadow_' . $k ] ); ?>">
 							</p>
 						<?php endforeach; ?>
 						<div class="cmm-field cmm-shadowset__num">
@@ -3200,33 +3129,6 @@ class CMM_Admin {
 		<?php
 	}
 
-	/**
-	 * Settings → Appearance: choice of the design of the menu on the website.
-	 *
-	 * @param array $s Settings.
-	 */
-	protected static function design_choices( $s ) {
-		$current = cmm_design();
-		?>
-		<div class="cmm-card">
-			<h3 id="cmm-design-title"><?php esc_html_e( 'Menu design', 'restaurant-menu-manager' ); ?></h3>
-			<div class="cmm-designs" role="radiogroup" aria-labelledby="cmm-design-title">
-				<?php foreach ( cmm_designs() as $key => $design ) : ?>
-					<label class="cmm-design">
-						<input type="radio" name="s[design]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $key, $current ); ?>>
-						<span class="cmm-design__mock cmm-design__mock--<?php echo esc_attr( $key ); ?>" aria-hidden="true" style="--mock-accent:<?php echo esc_attr( $s['accent_color'] ); ?>;--mock-card:<?php echo esc_attr( $s['card_color'] ); ?>;--mock-bg:<?php echo esc_attr( $s['bg_color'] ); ?>">
-							<i class="t"></i><i class="l"></i><i class="c"></i><i class="c"></i><i class="c"></i>
-						</span>
-						<span class="cmm-design__name"><?php echo esc_html( $design['name'] ); ?></span>
-						<span class="cmm-design__desc"><?php echo esc_html( $design['description'] ); ?></span>
-					</label>
-				<?php endforeach; ?>
-			</div>
-			<p class="cmm-hint"><?php esc_html_e( 'More designs will come. Colours and fonts apply to all of them.', 'restaurant-menu-manager' ); ?></p>
-		</div>
-		<?php
-	}
-
 	public static function page_settings() {
 		$s        = cmm_settings();
 		$defaults = cmm_default_settings();
@@ -3354,7 +3256,7 @@ class CMM_Admin {
 
 	public static function handle_save_settings() {
 		self::guard( 'cmm_save_settings', 'cmm_manage_settings' );
-		$in  = isset( $_POST['s'] ) && is_array( $_POST['s'] ) ? wp_unslash( $_POST['s'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$in  = isset( $_POST['s'] ) && is_array( $_POST['s'] ) ? wp_unslash( $_POST['s'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in guard(); every value is sanitized below.
 		$d   = cmm_default_settings();
 		$out = array();
 		foreach ( array( 'accent_color', 'text_color', 'muted_color', 'bg_color', 'card_color' ) as $k ) {
@@ -3781,8 +3683,8 @@ class CMM_Admin {
 		$msg = 'saved';
 		update_option( 'cmm_settings', $out );
 		// Settings → Texts.
-		if ( isset( $_POST['cmm_texts_sent'] ) ) {
-			CMM_Texts::save( isset( $_POST['t'] ) && is_array( $_POST['t'] ) ? wp_unslash( $_POST['t'] ) : array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- CMM_Texts::save().
+		if ( isset( $_POST['cmm_texts_sent'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+			CMM_Texts::save( isset( $_POST['t'] ) && is_array( $_POST['t'] ) ? wp_unslash( $_POST['t'] ) : array() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in guard(); CMM_Texts::save() sanitizes.
 		}
 
 		// The chosen order form needs a field for the order (WPForms puts only its
@@ -3794,7 +3696,7 @@ class CMM_Admin {
 		}
 
 		// Back to the section that was open.
-		$tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : '';
+		$tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
 		self::back( admin_url( 'admin.php?page=cmm-settings' ), $msg, isset( self::settings_tabs()[ $tab ] ) ? 'cmm-tab-' . $tab : '' );
 	}
 }

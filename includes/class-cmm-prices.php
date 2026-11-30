@@ -73,7 +73,7 @@ class CMM_Prices {
 	 * Undo the last bulk change: each price goes back to what it was – only
 	 * where it has not been changed again since.
 	 *
-	 * @return array [ restored, skipped ] or null (nothing to undo).
+	 * @return array|null [ restored, skipped ], or null (nothing to undo).
 	 */
 	public static function undo_last() {
 		$last = self::last_change();
@@ -294,7 +294,7 @@ class CMM_Prices {
 			default:
 				$new = round( $new, 2 );
 		}
-		return max( 0, (float) $new );
+		return max( 0.0, (float) $new );
 	}
 
 	/**

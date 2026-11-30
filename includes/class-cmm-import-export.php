@@ -65,10 +65,40 @@ class CMM_Import_Export {
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM for Excel.
 		foreach ( self::rows( $menu ? $menu['id'] : 0 ) as $row ) {
-			fputcsv( $out, $row, ';' );
+			fputcsv( $out, array_map( array( __CLASS__, 'csv_cell' ), $row ), ';' );
 		}
 		fclose( $out );
 		exit;
+	}
+
+	/**
+	 * A cell made safe for Excel: text starting with = + - @ (or a tab / line
+	 * break) would be run as a formula when the file is opened, so it gets an
+	 * apostrophe first (Excel shows the text as it is). Numbers stay numbers.
+	 *
+	 * @param mixed $value Cell.
+	 * @return string
+	 */
+	public static function csv_cell( $value ) {
+		$value = (string) $value;
+		if ( '' !== $value && false !== strpos( "=+-@\t\r", $value[0] ) && ! is_numeric( str_replace( ',', '.', $value ) ) ) {
+			return "'" . $value;
+		}
+		return $value;
+	}
+
+	/**
+	 * A cell of an imported file, with the apostrophe of csv_cell() taken off.
+	 *
+	 * @param string $value Cell.
+	 * @return string
+	 */
+	public static function csv_value( $value ) {
+		$value = trim( (string) $value );
+		if ( strlen( $value ) > 1 && "'" === $value[0] && false !== strpos( "=+-@", $value[1] ) ) {
+			return substr( $value, 1 );
+		}
+		return $value;
 	}
 
 	/**
@@ -368,7 +398,7 @@ class CMM_Import_Export {
 			}
 		);
 		$get     = static function ( $row, $key ) use ( $map ) {
-			return isset( $map[ $key ], $row[ $map[ $key ] ] ) ? trim( (string) $row[ $map[ $key ] ] ) : null;
+			return isset( $map[ $key ], $row[ $map[ $key ] ] ) ? self::csv_value( $row[ $map[ $key ] ] ) : null;
 		};
 
 		while ( ( $row = fgetcsv( $fh, 0, $delim ) ) !== false ) {

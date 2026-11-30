@@ -1,0 +1,13 @@
+includes:
+	- tools/vendor/szepeviktor/phpstan-wordpress/extension.neon
+parameters:
+	level: 5
+	paths:
+		- restaurant-menu-manager.php
+		- includes
+	bootstrapFiles:
+		- tests/phpstan-bootstrap.php
+	scanDirectories:
+		- vendor/plugin-update-checker
+	treatPhpDocTypesAsCertain: false
+	reportUnmatchedIgnoredErrors: false

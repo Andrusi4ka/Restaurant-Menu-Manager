@@ -1,0 +1,30 @@
+{
+	"name": "andrusi4ka/restaurant-menu-manager",
+	"description": "Development tools of the Restaurant Menu Manager WordPress plugin (tests, code checks). Not needed to run the plugin.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"phpunit/phpunit": "^9.6",
+		"yoast/phpunit-polyfills": "^3.0",
+		"squizlabs/php_codesniffer": "^3.10",
+		"wp-coding-standards/wpcs": "^3.1",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"phpstan/phpstan": "^1.12",
+		"szepeviktor/phpstan-wordpress": "^1.3"
+	},
+	"config": {
+		"vendor-dir": "tools/vendor",
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "7.4.33"
+		}
+	},
+	"scripts": {
+		"test": "phpunit",
+		"coverage": "phpunit --coverage-text --coverage-html tools/coverage",
+		"phpcs": "phpcs",
+		"phpstan": "phpstan analyse --memory-limit=1G"
+	}
+}

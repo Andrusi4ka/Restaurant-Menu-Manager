@@ -20,6 +20,17 @@ class CMM_DB {
 	}
 
 	/**
+	 * All ids of a table.
+	 *
+	 * @param string $name Short table name.
+	 * @return int[]
+	 */
+	public static function ids( $name ) {
+		global $wpdb;
+		return array_map( 'intval', (array) $wpdb->get_col( 'SELECT id FROM ' . self::t( $name ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
 	 * MySQL datetime "now" in site time.
 	 */
 	public static function now() {
@@ -97,7 +108,7 @@ class CMM_DB {
 		$set  = static function ( $col ) {
 			return "( $col IS NOT NULL AND $col <> '' )";
 		};
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- table names only.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- table names and fixed column names only.
 		$out = array(
 			'description'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'description' ) ),
 			'image'          => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE image_id > 0" ),
@@ -290,15 +301,33 @@ class CMM_DB {
 	 */
 	public static function reorder_categories( $items ) {
 		global $wpdb;
-		$i = 0;
-		foreach ( (array) $items as $item ) {
+		// The parents after this change: those sent, the others as saved.
+		$parents = array();
+		foreach ( self::categories() as $c ) {
+			$parents[ $c['id'] ] = $c['parent_id'];
+		}
+		$items = array_filter( (array) $items, 'is_array' );
+		foreach ( $items as $item ) {
 			$id = absint( isset( $item['id'] ) ? $item['id'] : 0 );
-			if ( ! $id ) {
+			if ( isset( $parents[ $id ] ) && isset( $item['parent_id'] ) ) {
+				$parents[ $id ] = absint( $item['parent_id'] );
+			}
+		}
+		$i = 0;
+		foreach ( $items as $item ) {
+			$id = absint( isset( $item['id'] ) ? $item['id'] : 0 );
+			if ( ! isset( $parents[ $id ] ) ) {
 				continue;
 			}
 			$row = array( 'sort_order' => ++$i );
 			if ( isset( $item['parent_id'] ) ) {
-				$row['parent_id'] = absint( $item['parent_id'] ) === $id ? 0 : absint( $item['parent_id'] );
+				$parent = $parents[ $id ];
+				// Two levels only (as save_category()): the parent must exist, not be the
+				// category itself and not be a subcategory.
+				if ( $parent === $id || ! isset( $parents[ $parent ] ) || $parents[ $parent ] ) {
+					$parent = 0;
+				}
+				$row['parent_id'] = $parent;
 			}
 			$wpdb->update( self::t( 'categories' ), $row, array( 'id' => $id ) );
 		}
@@ -411,9 +440,7 @@ class CMM_DB {
 	public static function sanitize_dish( $data ) {
 		$row = array();
 		$map = array(
-			'name'           => static function ( $v ) {
-				return sanitize_text_field( $v );
-			},
+			'name'           => 'sanitize_text_field',
 			'description'    => 'cmm_kses_rich',
 			'ingredients'    => 'sanitize_textarea_field',
 			'category_id'    => 'absint',
@@ -600,7 +627,7 @@ class CMM_DB {
 		}
 		// Reuse the existing sort slots of these dishes so other dishes keep their place.
 		$in    = implode( ',', $ids );
-		$slots = $wpdb->get_col( 'SELECT sort_order FROM ' . self::t( 'dishes' ) . " WHERE id IN ($in) ORDER BY sort_order ASC, id ASC" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$slots = $wpdb->get_col( 'SELECT sort_order FROM ' . self::t( 'dishes' ) . " WHERE id IN ($in) ORDER BY sort_order ASC, id ASC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- $in holds whole numbers only (cmm_parse_ids()).
 		$slots = array_map( 'intval', $slots );
 		// Ensure slots are unique.
 		for ( $i = 1, $n = count( $slots ); $i < $n; $i++ ) {
@@ -645,7 +672,8 @@ class CMM_DB {
 	 */
 	public static function set_dish_menus( $dish_id, $menu_ids ) {
 		global $wpdb;
-		$menu_ids = cmm_parse_ids( $menu_ids );
+		// Only menus that exist (an id typed into a request would leave a row of nothing).
+		$menu_ids = array_values( array_intersect( cmm_parse_ids( $menu_ids ), self::ids( 'menus' ) ) );
 		$current  = self::dish_menu_ids( $dish_id );
 		foreach ( array_diff( $current, $menu_ids ) as $m ) {
 			$wpdb->delete( self::t( 'menu_items' ), array( 'menu_id' => $m, 'dish_id' => $dish_id ) );
@@ -670,11 +698,10 @@ class CMM_DB {
 			$wpdb->delete( $table, array( 'menu_id' => $menu_id, 'dish_id' => $dish_id ) );
 			return;
 		}
-		$wpdb->query( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			null === $override
-				? $wpdb->prepare( "INSERT INTO $table (menu_id, dish_id, price_override) VALUES (%d, %d, NULL) ON DUPLICATE KEY UPDATE price_override = NULL", $menu_id, $dish_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				: $wpdb->prepare( "INSERT INTO $table (menu_id, dish_id, price_override) VALUES (%d, %d, %f) ON DUPLICATE KEY UPDATE price_override = %f", $menu_id, $dish_id, (float) $override, (float) $override ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		);
+		$sql = null === $override
+			? $wpdb->prepare( "INSERT INTO $table (menu_id, dish_id, price_override) VALUES (%d, %d, NULL) ON DUPLICATE KEY UPDATE price_override = NULL", $menu_id, $dish_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			: $wpdb->prepare( "INSERT INTO $table (menu_id, dish_id, price_override) VALUES (%d, %d, %f) ON DUPLICATE KEY UPDATE price_override = %f", $menu_id, $dish_id, (float) $override, (float) $override ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared above.
 	}
 
 	/**
@@ -872,7 +899,7 @@ class CMM_DB {
 		global $wpdb;
 		$row = array(
 			'name'              => sanitize_text_field( isset( $data['name'] ) ? $data['name'] : '' ),
-			'description'       => wp_kses_post( isset( $data['description'] ) ? $data['description'] : '' ),
+			'description'       => cmm_kses_rich( isset( $data['description'] ) ? $data['description'] : '' ),
 			'status'            => ( isset( $data['status'] ) && 'published' === $data['status'] ) ? 'published' : 'draft',
 			// A menu with menus inside it keeps its own prices (it can't become a complex menu).
 			'menu_type'         => ( isset( $data['menu_type'] ) && 'fixed' === $data['menu_type'] && ! self::has_child_menus( $id ) ) ? 'fixed' : 'alacarte',
@@ -1013,10 +1040,11 @@ class CMM_DB {
 	public static function set_menu_items( $menu_id, $items ) {
 		global $wpdb;
 		$wpdb->delete( self::t( 'menu_items' ), array( 'menu_id' => $menu_id ) );
+		$dishes = array_flip( self::ids( 'dishes' ) );
 		foreach ( (array) $items as $dish_id => $override ) {
 			$dish_id = absint( $dish_id );
-			if ( ! $dish_id ) {
-				continue;
+			if ( ! isset( $dishes[ $dish_id ] ) ) {
+				continue; // Not a dish (any more).
 			}
 			$wpdb->insert(
 				self::t( 'menu_items' ),

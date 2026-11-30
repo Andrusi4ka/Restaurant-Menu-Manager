@@ -4,7 +4,7 @@
 *.jpg binary
 *.mo binary
 
-# Not part of the installable plugin (left out of wp-catalog-commerce.zip by git archive).
+# Not part of the installable plugin (left out of restaurant-menu-manager.zip by git archive).
 /.github        export-ignore
 /.github/**     export-ignore
 /.gitattributes export-ignore
@@ -12,3 +12,10 @@
 /README.md      export-ignore
 /tools          export-ignore
 /tools/**       export-ignore
+/tests          export-ignore
+/tests/**       export-ignore
+/composer.json  export-ignore
+/composer.lock  export-ignore
+/phpunit.xml.dist  export-ignore
+/phpcs.xml.dist    export-ignore
+/phpstan.neon.dist export-ignore

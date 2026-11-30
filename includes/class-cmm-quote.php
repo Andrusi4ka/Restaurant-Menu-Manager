@@ -208,8 +208,8 @@ class CMM_Quote {
 			$errors[] = __( 'The menu is not published.', 'restaurant-menu-manager' );
 		}
 
-		$guests  = $cart['guests'];
-		$kids    = $children ? $cart['children'] : 0;
+		$guests  = (int) $cart['guests'];
+		$kids    = $children ? (int) $cart['children'] : 0;
 		$persons = $guests + $kids;
 
 		if ( $persons < 1 ) {
@@ -408,38 +408,6 @@ class CMM_Quote {
 	}
 
 	/**
-	 * Plain text order summary (for WPForms fields and plain e-mails).
-	 *
-	 * @param array $q Quote.
-	 */
-	public static function summary_text( $q ) {
-		$out   = array();
-		$out[] = sprintf( '%s: %s', __( 'Menu', 'restaurant-menu-manager' ), $q['menu_name'] );
-		$persons = (string) $q['guests'];
-		if ( $q['children'] ) {
-			/* translators: 1: adults, 2: children */
-			$persons = sprintf( __( '%1$d adults, %2$d children', 'restaurant-menu-manager' ), $q['guests'], $q['children'] );
-		}
-		$out[] = sprintf( '%s: %s', __( 'Number of persons', 'restaurant-menu-manager' ), $persons );
-		$out[] = '';
-
-		foreach ( self::rows( $q ) as $r ) {
-			$out[] = $r['label'] . ' — ' . $r['amount'];
-			foreach ( $r['sub'] as $sub ) {
-				$out[] = '   + ' . $sub;
-			}
-		}
-		$out[] = '';
-		foreach ( self::total_rows( $q ) as $r ) {
-			$out[] = $r[0] . ': ' . $r[1];
-		}
-		if ( $q['has_request_items'] ) {
-			$out[] = __( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' );
-		}
-		return implode( "\n", $out );
-	}
-
-	/**
 	 * Display rows for a quote.
 	 *
 	 * @param array $q Quote.
@@ -477,69 +445,5 @@ class CMM_Quote {
 			);
 		}
 		return $rows;
-	}
-
-	/**
-	 * Total rows [label, amount].
-	 *
-	 * @param array $q Quote.
-	 */
-	public static function total_rows( $q ) {
-		$rows = array( array( __( 'Subtotal', 'restaurant-menu-manager' ), cmm_money( $q['subtotal'] ) ) );
-		if ( $q['discount'] > 0 ) {
-			/* translators: %s: percent */
-			$rows[] = array( sprintf( __( 'Discount (%s %%)', 'restaurant-menu-manager' ), self::num( $q['discount_percent'] ) ), '−' . cmm_money( $q['discount'] ) );
-		}
-		$rows[] = array( __( 'Estimated total', 'restaurant-menu-manager' ), cmm_money( $q['total'] ) );
-		return $rows;
-	}
-
-	/**
-	 * HTML order summary (e-mails, admin, checkout).
-	 *
-	 * @param array $q Quote.
-	 */
-	public static function summary_html( $q ) {
-		$td  = 'style="padding:6px 8px;border-bottom:1px solid #e5e5e5;vertical-align:top;"';
-		$tdr = 'style="padding:6px 8px;border-bottom:1px solid #e5e5e5;text-align:right;white-space:nowrap;vertical-align:top;"';
-
-		$persons = (string) $q['guests'];
-		if ( $q['children'] ) {
-			/* translators: 1: adults, 2: children */
-			$persons = sprintf( __( '%1$d adults, %2$d children', 'restaurant-menu-manager' ), $q['guests'], $q['children'] );
-		}
-		$meta = array(
-			__( 'Menu', 'restaurant-menu-manager' )              => $q['menu_name'],
-			__( 'Number of persons', 'restaurant-menu-manager' ) => $persons,
-		);
-
-		$h = '<table class="cmm-summary-table" style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px;">';
-		foreach ( $meta as $k => $v ) {
-			if ( '' === (string) $v ) {
-				continue;
-			}
-			$h .= '<tr><th ' . $td . ' align="left">' . esc_html( $k ) . '</th><td ' . $td . '>' . esc_html( $v ) . '</td></tr>';
-		}
-		$h .= '</table>';
-
-		$h .= '<table class="cmm-summary-table" style="width:100%;border-collapse:collapse;font-size:14px;">';
-		foreach ( self::rows( $q ) as $r ) {
-			$label = esc_html( $r['label'] );
-			foreach ( $r['sub'] as $sub ) {
-				$label .= '<br><span style="color:#666;">+ ' . esc_html( $sub ) . '</span>';
-			}
-			$h .= '<tr><td ' . $td . '>' . $label . '</td><td ' . $tdr . '>' . esc_html( $r['amount'] ) . '</td></tr>';
-		}
-		$totals = self::total_rows( $q );
-		$last   = count( $totals ) - 1;
-		foreach ( $totals as $i => $r ) {
-			$style = $i === $last ? ' font-weight:bold;font-size:16px;' : '';
-			$h    .= '<tr><td style="padding:6px 8px;' . $style . '">' . esc_html( $r[0] ) . '</td><td style="padding:6px 8px;text-align:right;white-space:nowrap;' . $style . '">' . esc_html( $r[1] ) . '</td></tr>';
-		}
-		$h .= '</table>';
-		if ( $q['has_request_items'] ) {
-			$h .= '<p style="font-size:13px;color:#666;">' . esc_html__( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' ) . '</p>';
-		}
-		return $h;
 	}
 }

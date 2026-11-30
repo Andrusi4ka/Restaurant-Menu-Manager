@@ -49,12 +49,47 @@ class CMM_Requests {
 	}
 
 	/**
+	 * Drafts one visitor (IP address) may start in RATE_WINDOW seconds: anyone
+	 * can call the cart, so a script must not fill the table.
+	 */
+	const RATE_LIMIT = 30;
+
+	/**
+	 * See RATE_LIMIT.
+	 */
+	const RATE_WINDOW = 600;
+
+	/**
+	 * Whether this visitor may start one more draft now (and count it).
+	 * Logged-in staff are not counted.
+	 *
+	 * @return bool
+	 */
+	public static function may_create() {
+		if ( cmm_can_manage() ) {
+			return true;
+		}
+		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$key = 'cmm_rate_' . md5( $ip );
+		$n   = (int) get_transient( $key );
+		if ( $n >= (int) apply_filters( 'cmm_draft_rate_limit', self::RATE_LIMIT ) ) {
+			return false;
+		}
+		set_transient( $key, $n + 1, self::RATE_WINDOW );
+		return true;
+	}
+
+	/**
 	 * New draft.
 	 *
 	 * @param array $quote CMM_Cart::quote().
+	 * @return string Token ('' when this visitor started too many drafts).
 	 */
 	public static function create_draft( $quote ) {
 		global $wpdb;
+		if ( ! self::may_create() ) {
+			return '';
+		}
 		$token = wp_generate_password( 32, false, false );
 		$wpdb->insert(
 			CMM_DB::t( 'requests' ),

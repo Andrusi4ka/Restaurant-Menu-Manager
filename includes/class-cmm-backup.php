@@ -151,6 +151,13 @@ class CMM_Backup {
 				}
 			}
 		}
+		// The pictures of the menus (in their settings).
+		foreach ( $data['tables']['menus'] as $row ) {
+			$menu = json_decode( (string) $row['settings'], true );
+			if ( is_array( $menu ) && ! empty( $menu['image_id'] ) ) {
+				$ids[ (int) $menu['image_id'] ] = true;
+			}
+		}
 		foreach ( array_keys( $ids ) as $id ) {
 			$file = get_attached_file( $id );
 			if ( ! $file || ! is_readable( $file ) || ! wp_attachment_is_image( $id ) ) {
@@ -248,11 +255,7 @@ class CMM_Backup {
 
 		// 3. Settings (only the known ones).
 		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
-			$settings = array();
-			foreach ( array_intersect_key( $data['settings'], cmm_default_settings() ) as $k => $v ) {
-				$settings[ $k ] = is_scalar( $v ) ? ( is_string( $v ) ? sanitize_text_field( $v ) : $v ) : cmm_default_settings()[ $k ];
-			}
-			update_option( 'cmm_settings', $settings );
+			update_option( 'cmm_settings', self::clean_settings( $data['settings'] ) );
 		}
 
 		return array(
@@ -330,6 +333,54 @@ class CMM_Backup {
 	}
 
 	/**
+	 * The settings of a backup as they are saved: only the known ones, each of
+	 * the type of its default (a list stays a list); texts cleaned like typed
+	 * text. What is shown from them is checked again where it is used.
+	 *
+	 * @param array $in Settings from the file.
+	 * @return array
+	 */
+	public static function clean_settings( $in ) {
+		$out = array();
+		foreach ( cmm_default_settings() as $k => $default ) {
+			if ( ! array_key_exists( $k, $in ) ) {
+				continue;
+			}
+			$v = $in[ $k ];
+			if ( is_array( $default ) ) {
+				if ( is_array( $v ) ) {
+					$out[ $k ] = self::clean_list( $v );
+				}
+			} elseif ( is_scalar( $v ) ) {
+				$out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * A list setting (nested lists of numbers and words) cleaned.
+	 *
+	 * @param array $list List.
+	 * @param int   $depth How deep (lists of settings are 3 deep at most).
+	 * @return array
+	 */
+	protected static function clean_list( $list, $depth = 0 ) {
+		$out = array();
+		foreach ( $list as $k => $v ) {
+			$k = is_int( $k ) ? $k : sanitize_text_field( (string) $k );
+			if ( is_array( $v ) ) {
+				if ( $depth < 3 ) {
+					$out[ $k ] = self::clean_list( $v, $depth + 1 );
+				}
+			} elseif ( is_scalar( $v ) ) {
+				$out[ $k ] = is_string( $v ) ? sanitize_text_field( $v ) : $v;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Clean a row from the file before it is written (the file could have
 	 * been changed by hand): texts like in the editors, photo ids mapped.
 	 *
@@ -351,6 +402,17 @@ class CMM_Backup {
 		}
 		if ( isset( $row['ingredients'] ) ) {
 			$row['ingredients'] = sanitize_textarea_field( $row['ingredients'] );
+		}
+		if ( 'dishes' === $table && isset( $row['addons'] ) ) {
+			$row['addons'] = wp_json_encode( CMM_DB::sanitize_addons( (string) $row['addons'] ) );
+		}
+		if ( 'menus' === $table && isset( $row['settings'] ) ) {
+			$menu = json_decode( (string) $row['settings'], true );
+			$menu = CMM_DB::sanitize_menu_settings( is_array( $menu ) ? $menu : array() );
+			if ( ! empty( $menu['image_id'] ) ) {
+				$menu['image_id'] = isset( $map[ $menu['image_id'] ] ) ? $map[ $menu['image_id'] ] : 0;
+			}
+			$row['settings'] = wp_json_encode( $menu );
 		}
 		if ( array_key_exists( 'image_id', $row ) ) {
 			$old             = absint( $row['image_id'] );

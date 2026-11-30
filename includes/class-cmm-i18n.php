@@ -122,7 +122,7 @@ class CMM_I18n {
 			}
 		}
 		// NOOP for English: set, so WordPress does not load another file just in time.
-		$l10n[ self::DOMAIN ] = $texts ? $texts : new NOOP_Translations();
+		$l10n[ self::DOMAIN ] = $texts ? $texts : new NOOP_Translations(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- our own text domain only (see the comment above).
 		unset( $l10n_unloaded[ self::DOMAIN ] );
 	}
 
