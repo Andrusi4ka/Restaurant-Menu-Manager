@@ -1,5 +1,5 @@
 /**
- * WP Catalog Commerce – dishes & categories editor (spreadsheet-like).
+ * Restaurant Menu Manager – dishes & categories editor (spreadsheet-like).
  * Uses only WordPress-bundled libraries: jQuery UI sortable/droppable, wp.apiFetch, wp.media.
  */
 (function ($) {

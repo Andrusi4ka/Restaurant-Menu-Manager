@@ -25,12 +25,14 @@ class CMM_Backup {
 	/**
 	 * Format name and version written into backup.json.
 	 */
-	const FORMAT  = 'wp-catalog-commerce-backup';
+	const FORMAT  = 'restaurant-menu-manager-backup';
 
 	/**
-	 * Format name of backups made before the plugin was renamed (still restored).
+	 * Format names of backups made under the plugin's earlier names (still restored):
+	 * Catering Menu Manager, WP Catalog Commerce.
 	 */
-	const OLD_FORMAT = 'catering-menu-manager-backup';
+	const OLD_FORMAT  = 'catering-menu-manager-backup';
+	const OLD_FORMAT2 = 'wp-catalog-commerce-backup';
 	const VERSION = 1;
 
 	/**
@@ -92,16 +94,16 @@ class CMM_Backup {
 	 */
 	public static function export() {
 		if ( ! cmm_can_manage_settings() ) {
-			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
+			wp_die( esc_html__( 'You do not have access.', 'restaurant-menu-manager' ) );
 		}
 		check_admin_referer( 'cmm_backup_export' );
 		if ( ! self::available() ) {
-			wp_die( esc_html__( 'This server cannot make ZIP files (the PHP extension “zip” is missing).', 'wp-catalog-commerce' ) );
+			wp_die( esc_html__( 'This server cannot make ZIP files (the PHP extension “zip” is missing).', 'restaurant-menu-manager' ) );
 		}
 		$tmp = wp_tempnam( 'cmm-backup.zip' );
 		if ( ! self::build( $tmp ) ) {
 			wp_delete_file( $tmp );
-			wp_die( esc_html__( 'The backup file could not be made.', 'wp-catalog-commerce' ) );
+			wp_die( esc_html__( 'The backup file could not be made.', 'restaurant-menu-manager' ) );
 		}
 		nocache_headers();
 		header( 'Content-Type: application/zip' );
@@ -175,19 +177,19 @@ class CMM_Backup {
 	 */
 	public static function import() {
 		if ( ! cmm_can_manage_settings() ) {
-			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
+			wp_die( esc_html__( 'You do not have access.', 'restaurant-menu-manager' ) );
 		}
 		check_admin_referer( 'cmm_backup_import' );
 		if ( ! self::available() ) {
-			self::finish( array( 'error' => __( 'This server cannot read ZIP files (the PHP extension “zip” is missing).', 'wp-catalog-commerce' ) ) );
+			self::finish( array( 'error' => __( 'This server cannot read ZIP files (the PHP extension “zip” is missing).', 'restaurant-menu-manager' ) ) );
 		}
 		if ( empty( $_POST['cmm_confirm'] ) ) {
-			self::finish( array( 'error' => __( 'Tick the box to confirm that the current data will be replaced.', 'wp-catalog-commerce' ) ) );
+			self::finish( array( 'error' => __( 'Tick the box to confirm that the current data will be replaced.', 'restaurant-menu-manager' ) ) );
 		}
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$upload = isset( $_FILES['cmm_backup']['tmp_name'] ) ? $_FILES['cmm_backup']['tmp_name'] : '';
 		if ( ! $upload || ! is_uploaded_file( $upload ) ) {
-			self::finish( array( 'error' => __( 'Choose the backup file (ZIP) first. If you did, the file may be larger than the server allows.', 'wp-catalog-commerce' ) ) );
+			self::finish( array( 'error' => __( 'Choose the backup file (ZIP) first. If you did, the file may be larger than the server allows.', 'restaurant-menu-manager' ) ) );
 		}
 		self::finish( self::restore_file( $upload ) );
 	}
@@ -200,20 +202,20 @@ class CMM_Backup {
 	 */
 	public static function restore_file( $path ) {
 		global $wpdb;
-		$not_backup = array( 'error' => __( 'This is not a backup file of the menu. Choose a ZIP file made with “Download backup”.', 'wp-catalog-commerce' ) );
+		$not_backup = array( 'error' => __( 'This is not a backup file of the menu. Choose a ZIP file made with “Download backup”.', 'restaurant-menu-manager' ) );
 
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $path ) ) {
 			return $not_backup;
 		}
 		$data = json_decode( (string) $zip->getFromName( 'backup.json' ), true );
-		if ( ! is_array( $data ) || ! in_array( isset( $data['format'] ) ? $data['format'] : '', array( self::FORMAT, self::OLD_FORMAT ), true ) || empty( $data['tables'] ) || ! is_array( $data['tables'] ) ) {
+		if ( ! is_array( $data ) || ! in_array( isset( $data['format'] ) ? $data['format'] : '', array( self::FORMAT, self::OLD_FORMAT, self::OLD_FORMAT2 ), true ) || empty( $data['tables'] ) || ! is_array( $data['tables'] ) ) {
 			$zip->close();
 			return $not_backup;
 		}
 		if ( (int) $data['version'] > self::VERSION ) {
 			$zip->close();
-			return array( 'error' => __( 'The backup was made with a newer version of the plugin. Update the plugin first.', 'wp-catalog-commerce' ) );
+			return array( 'error' => __( 'The backup was made with a newer version of the plugin. Update the plugin first.', 'restaurant-menu-manager' ) );
 		}
 
 		// 1. Photos first (nothing in the database is changed yet).
@@ -237,7 +239,7 @@ class CMM_Backup {
 				$row = self::clean_row( $t, array_intersect_key( $row, $cols ), $map );
 				if ( false === $wpdb->insert( $table, $row ) ) {
 					$wpdb->query( 'ROLLBACK' );
-					return array( 'error' => __( 'The backup could not be restored. Nothing was changed.', 'wp-catalog-commerce' ) );
+					return array( 'error' => __( 'The backup could not be restored. Nothing was changed.', 'restaurant-menu-manager' ) );
 				}
 				++$counts[ $t ];
 			}

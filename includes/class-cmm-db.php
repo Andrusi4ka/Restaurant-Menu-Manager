@@ -146,7 +146,7 @@ class CMM_DB {
 			}
 		} else {
 			if ( empty( $row['name'] ) ) {
-				$row['name'] = __( 'New category', 'wp-catalog-commerce' );
+				$row['name'] = __( 'New category', 'restaurant-menu-manager' );
 				$row['slug'] = sanitize_title( $row['name'] );
 			}
 			if ( ! isset( $row['sort_order'] ) ) {
@@ -373,7 +373,7 @@ class CMM_DB {
 		global $wpdb;
 		$row = self::sanitize_dish( $data );
 		if ( empty( $row['name'] ) ) {
-			$row['name'] = __( 'New dish', 'wp-catalog-commerce' );
+			$row['name'] = __( 'New dish', 'restaurant-menu-manager' );
 			$row['slug'] = sanitize_title( $row['name'] );
 		}
 		if ( ! isset( $row['sort_order'] ) ) {
@@ -473,7 +473,7 @@ class CMM_DB {
 		$data = $d;
 		unset( $data['id'], $data['slug'], $data['updated_at'] );
 		/* translators: %s: dish name */
-		$data['name']       = sprintf( __( '%s (copy)', 'wp-catalog-commerce' ), $d['name'] );
+		$data['name']       = sprintf( __( '%s (copy)', 'restaurant-menu-manager' ), $d['name'] );
 		$data['sort_order'] = $d['sort_order'];
 		$new                = self::create_dish( $data );
 		// Place right after the original.
@@ -624,7 +624,7 @@ class CMM_DB {
 			'description' => sanitize_textarea_field( isset( $data['description'] ) ? $data['description'] : '' ),
 		);
 		if ( '' === $row['name'] ) {
-			$row['name'] = __( 'Price group', 'wp-catalog-commerce' );
+			$row['name'] = __( 'Price group', 'restaurant-menu-manager' );
 		}
 		if ( $id ) {
 			$wpdb->update( self::t( 'price_groups' ), $row, array( 'id' => $id ) );
@@ -781,7 +781,7 @@ class CMM_DB {
 			'updated_at'        => self::now(),
 		);
 		if ( '' === $row['name'] ) {
-			$row['name'] = __( 'New menu', 'wp-catalog-commerce' );
+			$row['name'] = __( 'New menu', 'restaurant-menu-manager' );
 		}
 		$row['slug'] = self::unique_menu_slug( sanitize_title( $row['name'] ), $id );
 
@@ -876,7 +876,7 @@ class CMM_DB {
 		}
 		$data           = $m;
 		/* translators: %s: menu name */
-		$data['name']   = sprintf( __( '%s (copy)', 'wp-catalog-commerce' ), $m['name'] );
+		$data['name']   = sprintf( __( '%s (copy)', 'restaurant-menu-manager' ), $m['name'] );
 		$data['status'] = 'draft';
 		$new            = self::save_menu( $data );
 		self::set_menu_items( $new, self::menu_items( $id ) );
@@ -971,7 +971,7 @@ class CMM_DB {
 		$rows = (array) $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		foreach ( $rows as &$r ) {
 			$u              = $r['user_id'] ? get_userdata( (int) $r['user_id'] ) : null;
-			$r['user_name'] = $u ? $u->display_name : __( 'System', 'wp-catalog-commerce' );
+			$r['user_name'] = $u ? $u->display_name : __( 'System', 'restaurant-menu-manager' );
 		}
 		return $rows;
 	}
@@ -983,10 +983,10 @@ class CMM_DB {
 	 */
 	public static function source_label( $source ) {
 		$labels = array(
-			'manual'   => __( 'Manual change', 'wp-catalog-commerce' ),
-			'bulk'     => __( 'Bulk change', 'wp-catalog-commerce' ),
-			'schedule' => __( 'Scheduled change', 'wp-catalog-commerce' ),
-			'import'   => __( 'Import', 'wp-catalog-commerce' ),
+			'manual'   => __( 'Manual change', 'restaurant-menu-manager' ),
+			'bulk'     => __( 'Bulk change', 'restaurant-menu-manager' ),
+			'schedule' => __( 'Scheduled change', 'restaurant-menu-manager' ),
+			'import'   => __( 'Import', 'restaurant-menu-manager' ),
 		);
 		return isset( $labels[ $source ] ) ? $labels[ $source ] : $source;
 	}

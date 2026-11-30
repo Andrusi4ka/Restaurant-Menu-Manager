@@ -1,5 +1,5 @@
 /**
- * WP Catalog Commerce – colour fields, the same picker as WP Swiper:
+ * Restaurant Menu Manager – colour fields, the same picker as WP Swiper:
  * a swatch that opens Pickr (colour, hue, the palette: the theme's colours,
  * black, white and greys; HEX / RGB / HSL; Cancel: back to the colour it had
  * when opened; Default; the eyedropper where the browser has one).
@@ -177,4 +177,208 @@
 		$pick.find('.cmm-color-pick__chip').css('background-color', colorValue(c.hex, c.a));
 		$pick.find('.cmm-color-pick__code').text(c.a < 1 ? c.hex + ' · ' + Math.round(c.a * 100) + '%' : c.hex);
 	});
+})(jQuery);
+
+/**
+ * Settings → Colours and fonts → Fonts.
+ * - “Own…” shows its field.
+ * - “Choose from Google Fonts…” opens a search in the whole catalogue
+ *   (assets/google-fonts.json: [family, category, weights, cyrillic], most used
+ *   first) by name; each name in its own font, loaded only
+ *   for the names on the screen and only their letters (Google's "text=").
+ *   The chosen font becomes the list's Google option "g:{family}".
+ * - The sample under the fonts shows the main / headings font and the base size.
+ */
+(function ($) {
+	'use strict';
+
+	var STEP = 60;
+	var loaded = {};
+	var catalog = null;
+	var generic = { r: 'serif', h: 'cursive', m: 'monospace' };
+
+	function loadCss(href) {
+		if (!loaded[href]) {
+			loaded[href] = true;
+			$('<link rel="stylesheet">').attr('href', href).appendTo('head');
+		}
+	}
+
+	// The same as cmm_google_family_param(): only weights the font has.
+	function familyParam(f) {
+		var p = f[0].replace(/[^A-Za-z0-9 -]/g, '').replace(/ /g, '+');
+		if (/^\d+\.\.\d+$/.test(f[2])) {
+			return p + ':wght@' + f[2];
+		}
+		if (/^\d+(,\d+)+$/.test(f[2]) || (/^\d+$/.test(f[2]) && '400' !== f[2])) {
+			return p + ':wght@' + f[2].replace(/,/g, ';'); // Several, or one other than 400.
+		}
+		return p;
+	}
+
+	// For a name in the list: one weight (400 if it has it) and only the name's letters.
+	function sampleHref(f) {
+		var w = f[2];
+		var range = /\.\./.test(w) ? w.split('..') : null;
+		var has400 = range ? (+range[0] <= 400 && +range[1] >= 400) : (',' + w + ',').indexOf(',400,') > -1;
+		var p = f[0].replace(/ /g, '+') + (has400 ? '' : ':wght@' + (range ? range[0] : w.split(',')[0]));
+		return 'https://fonts.googleapis.com/css2?family=' + p + '&text=' + encodeURIComponent(f[0]) + '&display=swap';
+	}
+
+	function stackOf(f) {
+		return '"' + f[0] + '", ' + (generic[f[1]] || 'sans-serif');
+	}
+
+	function getCatalog(url) {
+		if (!catalog) {
+			catalog = $.getJSON(url);
+		}
+		return catalog;
+	}
+
+	var observer = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+		entries.forEach(function (e) {
+			if (e.isIntersecting) {
+				var el = e.target;
+				observer.unobserve(el);
+				loadCss(el.getAttribute('data-sample'));
+				el.style.fontFamily = el.getAttribute('data-stack');
+			}
+		});
+	}, { rootMargin: '100px' }) : null;
+
+	function render($panel, more) {
+		var list = $panel.data('fonts') || [];
+		var q = $.trim($panel.find('.cmm-gfonts__q').val()).toLowerCase();
+		var found = list.filter(function (f) {
+			return !q || f[0].toLowerCase().indexOf(q) > -1;
+		});
+		var $box = $panel.find('.cmm-gfonts__list');
+		var from = more ? $box.children().length : 0;
+		if (!more) {
+			$box.empty().scrollTop(0);
+		}
+		found.slice(from, from + STEP).forEach(function (f) {
+			var btn = document.createElement('button');
+			btn.type = 'button';
+			btn.className = 'cmm-gfonts__item';
+			btn.textContent = f[0];
+			btn.setAttribute('data-family', f[0]);
+			btn.setAttribute('data-sample', sampleHref(f));
+			btn.setAttribute('data-stack', stackOf(f));
+			$box[0].appendChild(btn);
+			if (observer) {
+				observer.observe(btn);
+			}
+		});
+		$panel.data('found', found);
+		var $count = $panel.find('.cmm-gfonts__count');
+		$count.text(String($count.data('text') || '%d').replace('%d', found.length));
+	}
+
+	function preview() {
+		var $card = $('.cmm-typo');
+		if (!$card.length) {
+			return;
+		}
+		function stack(id) {
+			var $pick = $card.find(id).closest('.cmm-fontpick');
+			var $sel = $pick.find('.cmm-fontpick__list');
+			if ('__own' === $sel.val()) {
+				return $.trim($pick.find('.cmm-fontpick__own').val()) || '';
+			}
+			var $opt = $sel.find('option:selected');
+			if ($opt.attr('data-gparam')) {
+				loadCss('https://fonts.googleapis.com/css2?family=' + $opt.attr('data-gparam') + '&display=swap');
+			}
+			return $opt.attr('data-stack') || '';
+		}
+		var main = stack('#cmm-font-family');
+		var head = stack('#cmm-heading-font');
+		var size = parseInt($card.find('#cmm-font-size').val(), 10) || 16;
+		$card.find('.cmm-typo__pv-text').css({ fontFamily: main || 'inherit', fontSize: size + 'px' });
+		$card.find('.cmm-typo__pv-head').css({ fontFamily: head || main || 'inherit', fontSize: Math.round(size * 1.5) + 'px' });
+	}
+
+	// The list remembers its value, so “Choose from Google Fonts…” can go back to it.
+	$(function () {
+		$('.cmm-fontpick__list').each(function () {
+			$(this).data('prev', this.value);
+		});
+		preview();
+	});
+
+	$(document).on('change', '.cmm-fontpick__list', function () {
+		var $sel = $(this);
+		var $pick = $sel.closest('.cmm-fontpick');
+		var $panel = $pick.find('.cmm-gfonts');
+		if ('__google' === this.value) {
+			$sel.val($sel.data('prev'));
+			$panel.prop('hidden', false);
+			$panel.find('.cmm-gfonts__q').trigger('focus');
+			if (!$panel.data('fonts')) {
+				getCatalog($sel.closest('.cmm-typo').data('gfonts')).done(function (list) {
+					$panel.data('fonts', list);
+					render($panel, false);
+				});
+			}
+			return;
+		}
+		$sel.data('prev', this.value);
+		$pick.find('.cmm-fontpick__own').prop('hidden', '__own' !== this.value);
+		$panel.prop('hidden', true);
+		preview();
+	});
+
+	$(document).on('input', '.cmm-gfonts__q', function () {
+		render($(this).closest('.cmm-gfonts'), false);
+	});
+
+	$(document).on('keydown', '.cmm-gfonts__q', function (e) {
+		if ('Enter' === e.key) {
+			e.preventDefault(); // Not the settings form.
+			$(this).closest('.cmm-gfonts').find('.cmm-gfonts__item').first().trigger('focus');
+		}
+	});
+
+	$(document).on('keydown', '.cmm-gfonts', function (e) {
+		if ('Escape' === e.key) {
+			$(this).prop('hidden', true).closest('.cmm-fontpick').find('.cmm-fontpick__list').trigger('focus');
+		}
+	});
+
+	$(document).on('click', '.cmm-gfonts__close', function () {
+		$(this).closest('.cmm-gfonts').prop('hidden', true);
+	});
+
+	// More names when the list is scrolled near its end.
+	document.addEventListener('scroll', function (e) {
+		var box = e.target;
+		if (box.classList && box.classList.contains('cmm-gfonts__list') && box.scrollTop + box.clientHeight > box.scrollHeight - 200) {
+			var $panel = $(box).closest('.cmm-gfonts');
+			if ($(box).children().length < ($panel.data('found') || []).length) {
+				render($panel, true);
+			}
+		}
+	}, true);
+
+	$(document).on('click', '.cmm-gfonts__item', function () {
+		var family = this.getAttribute('data-family');
+		var $pick = $(this).closest('.cmm-fontpick');
+		var $sel = $pick.find('.cmm-fontpick__list');
+		var f = ($pick.find('.cmm-gfonts').data('fonts') || []).filter(function (x) { return x[0] === family; })[0];
+		if (!f) {
+			return;
+		}
+		var $group = $sel.find('.cmm-fontpick__gchosen');
+		$group.find('option').not('[value="__google"]').remove();
+		$('<option>').val('g:' + f[0]).text(f[0]).attr({ 'data-stack': stackOf(f), 'data-gparam': familyParam(f) }).prependTo($group);
+		$sel.val('g:' + f[0]).data('prev', 'g:' + f[0]);
+		$pick.find('.cmm-fontpick__own').prop('hidden', true);
+		$pick.find('.cmm-gfonts').prop('hidden', true);
+		$sel.trigger('focus');
+		preview();
+	});
+
+	$(document).on('input change', '.cmm-fontpick__own, #cmm-font-size', preview);
 })(jQuery);

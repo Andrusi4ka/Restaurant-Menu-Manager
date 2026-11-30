@@ -1,5 +1,5 @@
 /**
- * WP Catalog Commerce – one cart for the whole website.
+ * Restaurant Menu Manager – one cart for the whole website.
  *
  * The cart is kept in the browser (localStorage). “Add” on a dish (or “Add the
  * menu” on a complex menu) puts it in. It is shown in the side panel (opened by

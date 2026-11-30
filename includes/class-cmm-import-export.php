@@ -23,22 +23,22 @@ class CMM_Import_Export {
 	public static function columns() {
 		return array(
 			'id'             => 'ID',
-			'category'       => __( 'Category', 'wp-catalog-commerce' ),
-			'subcategory'    => __( 'Subcategory', 'wp-catalog-commerce' ),
-			'name'           => __( 'Name', 'wp-catalog-commerce' ),
-			'description'    => __( 'Description', 'wp-catalog-commerce' ),
-			'ingredients'    => __( 'Ingredients', 'wp-catalog-commerce' ),
-			'price'          => __( 'Price', 'wp-catalog-commerce' ),
-			'price_child'    => __( 'Child price', 'wp-catalog-commerce' ),
-			'price_unit'     => __( 'Price unit', 'wp-catalog-commerce' ),
-			'price_from'     => __( 'From price', 'wp-catalog-commerce' ),
-			'min_qty'        => __( 'Minimum', 'wp-catalog-commerce' ),
-			'allergens'      => __( 'Allergens', 'wp-catalog-commerce' ),
-			'tags'           => __( 'Labels', 'wp-catalog-commerce' ),
-			'is_hidden'      => __( 'Hidden', 'wp-catalog-commerce' ),
-			'available_from' => __( 'Season from', 'wp-catalog-commerce' ),
-			'available_to'   => __( 'Season to', 'wp-catalog-commerce' ),
-			'menus'          => __( 'Menus', 'wp-catalog-commerce' ),
+			'category'       => __( 'Category', 'restaurant-menu-manager' ),
+			'subcategory'    => __( 'Subcategory', 'restaurant-menu-manager' ),
+			'name'           => __( 'Name', 'restaurant-menu-manager' ),
+			'description'    => __( 'Description', 'restaurant-menu-manager' ),
+			'ingredients'    => __( 'Ingredients', 'restaurant-menu-manager' ),
+			'price'          => __( 'Price', 'restaurant-menu-manager' ),
+			'price_child'    => __( 'Child price', 'restaurant-menu-manager' ),
+			'price_unit'     => __( 'Price unit', 'restaurant-menu-manager' ),
+			'price_from'     => __( 'From price', 'restaurant-menu-manager' ),
+			'min_qty'        => __( 'Minimum', 'restaurant-menu-manager' ),
+			'allergens'      => __( 'Allergens', 'restaurant-menu-manager' ),
+			'tags'           => __( 'Labels', 'restaurant-menu-manager' ),
+			'is_hidden'      => __( 'Hidden', 'restaurant-menu-manager' ),
+			'available_from' => __( 'Season from', 'restaurant-menu-manager' ),
+			'available_to'   => __( 'Season to', 'restaurant-menu-manager' ),
+			'menus'          => __( 'Menus', 'restaurant-menu-manager' ),
 		);
 	}
 
@@ -51,7 +51,7 @@ class CMM_Import_Export {
 	 */
 	public static function export() {
 		if ( ! cmm_can_manage() ) {
-			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
+			wp_die( esc_html__( 'You do not have access.', 'restaurant-menu-manager' ) );
 		}
 		check_admin_referer( 'cmm_export' );
 		// One menu (the “Excel” button on a menu card), or all menus.
@@ -147,21 +147,21 @@ class CMM_Import_Export {
 	 */
 	public static function menu_column( $name ) {
 		/* translators: %s: menu name (column heading in the Excel file) */
-		return sprintf( __( 'Menu: %s', 'wp-catalog-commerce' ), $name );
+		return sprintf( __( 'Menu: %s', 'restaurant-menu-manager' ), $name );
 	}
 
 	/**
 	 * "yes" in a CSV cell (in the current language).
 	 */
 	public static function yes_word() {
-		return __( 'yes', 'wp-catalog-commerce' );
+		return __( 'yes', 'restaurant-menu-manager' );
 	}
 
 	/**
 	 * "no" in a CSV cell (in the current language).
 	 */
 	public static function no_word() {
-		return __( 'no', 'wp-catalog-commerce' );
+		return __( 'no', 'restaurant-menu-manager' );
 	}
 
 	/**
@@ -230,13 +230,13 @@ class CMM_Import_Export {
 	 */
 	public static function import() {
 		if ( ! cmm_can_manage() ) {
-			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
+			wp_die( esc_html__( 'You do not have access.', 'restaurant-menu-manager' ) );
 		}
 		check_admin_referer( 'cmm_import' );
 		$back = admin_url( 'admin.php?page=cmm-menus' ) . '#cmm-excel';
 
 		if ( empty( $_FILES['cmm_file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['cmm_file']['tmp_name'] ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			set_transient( 'cmm_import_result_' . get_current_user_id(), array( 'error' => __( 'Choose a CSV file first.', 'wp-catalog-commerce' ) ), 300 );
+			set_transient( 'cmm_import_result_' . get_current_user_id(), array( 'error' => __( 'Choose a CSV file first.', 'restaurant-menu-manager' ) ), 300 );
 			wp_safe_redirect( $back );
 			exit;
 		}
@@ -256,7 +256,7 @@ class CMM_Import_Export {
 	public static function import_file( $path, $mode = 'update' ) {
 		$raw = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		if ( false === $raw || '' === $raw ) {
-			return array( 'error' => __( 'The file is empty.', 'wp-catalog-commerce' ) );
+			return array( 'error' => __( 'The file is empty.', 'restaurant-menu-manager' ) );
 		}
 		$raw = preg_replace( '/^\xEF\xBB\xBF/', '', $raw );
 		if ( ! preg_match( '//u', $raw ) ) {
@@ -277,7 +277,7 @@ class CMM_Import_Export {
 
 		$header = fgetcsv( $fh, 0, $delim );
 		if ( ! $header ) {
-			return array( 'error' => __( 'No column headings were found in the file.', 'wp-catalog-commerce' ) );
+			return array( 'error' => __( 'No column headings were found in the file.', 'restaurant-menu-manager' ) );
 		}
 		$map = array();
 		// The headings may be in any of the plugin's languages (a file exported
@@ -291,7 +291,7 @@ class CMM_Import_Export {
 			}
 		}
 		if ( ! isset( $map['name'] ) ) {
-			return array( 'error' => __( 'The file must have a column called “Name”.', 'wp-catalog-commerce' ) );
+			return array( 'error' => __( 'The file must have a column called “Name”.', 'restaurant-menu-manager' ) );
 		}
 
 		$cats = CMM_DB::categories();

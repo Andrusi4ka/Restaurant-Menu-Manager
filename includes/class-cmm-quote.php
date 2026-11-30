@@ -202,10 +202,10 @@ class CMM_Quote {
 		$today    = cmm_now()->format( 'Y-m-d' );
 
 		if ( ! $menu['ordering'] ) {
-			$errors[] = __( 'Ordering is not enabled for this menu.', 'wp-catalog-commerce' );
+			$errors[] = __( 'Ordering is not enabled for this menu.', 'restaurant-menu-manager' );
 		}
 		if ( 'published' !== $menu['status'] && ! cmm_can_manage() ) {
-			$errors[] = __( 'The menu is not published.', 'wp-catalog-commerce' );
+			$errors[] = __( 'The menu is not published.', 'restaurant-menu-manager' );
 		}
 
 		$guests  = $cart['guests'];
@@ -213,10 +213,10 @@ class CMM_Quote {
 		$persons = $guests + $kids;
 
 		if ( $persons < 1 ) {
-			$errors[] = __( 'Enter the number of persons.', 'wp-catalog-commerce' );
+			$errors[] = __( 'Enter the number of persons.', 'restaurant-menu-manager' );
 		} elseif ( $fixed && $menu['min_persons'] && $persons < $menu['min_persons'] ) { // Complex menus only.
 			/* translators: %d: number of persons */
-			$errors[] = sprintf( __( 'The minimum number of persons for this menu is %d.', 'wp-catalog-commerce' ), $menu['min_persons'] );
+			$errors[] = sprintf( __( 'The minimum number of persons for this menu is %d.', 'restaurant-menu-manager' ), $menu['min_persons'] );
 		}
 
 		if ( ! self::menu_in_season( $menu, $today ) && ! cmm_can_manage() ) {
@@ -250,7 +250,7 @@ class CMM_Quote {
 		foreach ( $cart['lines'] as $line ) {
 			$id = $line['dish'];
 			if ( ! isset( $catalogue[ $id ] ) ) {
-				$errors[] = __( 'One of the dishes you chose is no longer available. Remove it and try again.', 'wp-catalog-commerce' );
+				$errors[] = __( 'One of the dishes you chose is no longer available. Remove it and try again.', 'restaurant-menu-manager' );
 				continue;
 			}
 			$d    = $catalogue[ $id ];
@@ -260,7 +260,7 @@ class CMM_Quote {
 			}
 			if ( ! $d['season_ok'] ) {
 				/* translators: %s: dish name */
-				$errors[] = sprintf( __( '“%s” is not available now.', 'wp-catalog-commerce' ), $name );
+				$errors[] = sprintf( __( '“%s” is not available now.', 'restaurant-menu-manager' ), $name );
 				continue;
 			}
 			$unit  = $d['eff_unit'];
@@ -280,7 +280,7 @@ class CMM_Quote {
 			if ( $d['min_qty'] && $total_qty < $d['min_qty'] ) {
 				$errors[] = sprintf(
 					/* translators: 1: dish name, 2: minimum quantity, 3: unit */
-					__( 'The minimum quantity for “%1$s” is %2$s %3$s.', 'wp-catalog-commerce' ),
+					__( 'The minimum quantity for “%1$s” is %2$s %3$s.', 'restaurant-menu-manager' ),
 					$name,
 					self::num( $d['min_qty'] ),
 					$units[ $unit ]['qty']
@@ -323,7 +323,7 @@ class CMM_Quote {
 		}
 
 		if ( ! $fixed && ! $lines ) {
-			$errors[] = __( 'You have not chosen any dishes yet.', 'wp-catalog-commerce' );
+			$errors[] = __( 'You have not chosen any dishes yet.', 'restaurant-menu-manager' );
 		}
 
 		$subtotal = round( $subtotal, 2 );
@@ -340,7 +340,7 @@ class CMM_Quote {
 		if ( $s['min_order_amount'] && $subtotal < $s['min_order_amount'] ) {
 			$errors[] = sprintf(
 				/* translators: 1: minimum amount, 2: current amount */
-				__( 'The minimum order amount is %1$s. You have chosen %2$s.', 'wp-catalog-commerce' ),
+				__( 'The minimum order amount is %1$s. You have chosen %2$s.', 'restaurant-menu-manager' ),
 				cmm_money( $s['min_order_amount'] ),
 				cmm_money( $subtotal )
 			);
@@ -397,14 +397,14 @@ class CMM_Quote {
 	public static function season_text( $menu ) {
 		if ( $menu['active_from'] && $menu['active_to'] ) {
 			/* translators: 1: from date, 2: to date */
-			return sprintf( __( 'The menu is available from %1$s to %2$s.', 'wp-catalog-commerce' ), self::format_date( $menu['active_from'] ), self::format_date( $menu['active_to'] ) );
+			return sprintf( __( 'The menu is available from %1$s to %2$s.', 'restaurant-menu-manager' ), self::format_date( $menu['active_from'] ), self::format_date( $menu['active_to'] ) );
 		}
 		if ( $menu['active_from'] ) {
 			/* translators: %s: date */
-			return sprintf( __( 'The menu is available from %s.', 'wp-catalog-commerce' ), self::format_date( $menu['active_from'] ) );
+			return sprintf( __( 'The menu is available from %s.', 'restaurant-menu-manager' ), self::format_date( $menu['active_from'] ) );
 		}
 		/* translators: %s: date */
-		return sprintf( __( 'The menu is available until and including %s.', 'wp-catalog-commerce' ), self::format_date( $menu['active_to'] ) );
+		return sprintf( __( 'The menu is available until and including %s.', 'restaurant-menu-manager' ), self::format_date( $menu['active_to'] ) );
 	}
 
 	/**
@@ -414,13 +414,13 @@ class CMM_Quote {
 	 */
 	public static function summary_text( $q ) {
 		$out   = array();
-		$out[] = sprintf( '%s: %s', __( 'Menu', 'wp-catalog-commerce' ), $q['menu_name'] );
+		$out[] = sprintf( '%s: %s', __( 'Menu', 'restaurant-menu-manager' ), $q['menu_name'] );
 		$persons = (string) $q['guests'];
 		if ( $q['children'] ) {
 			/* translators: 1: adults, 2: children */
-			$persons = sprintf( __( '%1$d adults, %2$d children', 'wp-catalog-commerce' ), $q['guests'], $q['children'] );
+			$persons = sprintf( __( '%1$d adults, %2$d children', 'restaurant-menu-manager' ), $q['guests'], $q['children'] );
 		}
-		$out[] = sprintf( '%s: %s', __( 'Number of persons', 'wp-catalog-commerce' ), $persons );
+		$out[] = sprintf( '%s: %s', __( 'Number of persons', 'restaurant-menu-manager' ), $persons );
 		$out[] = '';
 
 		foreach ( self::rows( $q ) as $r ) {
@@ -434,7 +434,7 @@ class CMM_Quote {
 			$out[] = $r[0] . ': ' . $r[1];
 		}
 		if ( $q['has_request_items'] ) {
-			$out[] = __( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' );
+			$out[] = __( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' );
 		}
 		return implode( "\n", $out );
 	}
@@ -448,13 +448,13 @@ class CMM_Quote {
 		$rows = array();
 		if ( $q['base'] ) {
 			$b    = $q['base'];
-			$desc = $b['qty'] . ' × ' . ( null === $b['price'] ? __( 'price on request', 'wp-catalog-commerce' ) : cmm_money( $b['price'] ) . ' ' . __( 'per person', 'wp-catalog-commerce' ) );
+			$desc = $b['qty'] . ' × ' . ( null === $b['price'] ? __( 'price on request', 'restaurant-menu-manager' ) : cmm_money( $b['price'] ) . ' ' . __( 'per person', 'restaurant-menu-manager' ) );
 			if ( $b['child'] ) {
-				$desc .= ', ' . $b['child'] . ' ' . __( 'children', 'wp-catalog-commerce' ) . ' × ' . cmm_money( (float) $b['price_child'] );
+				$desc .= ', ' . $b['child'] . ' ' . __( 'children', 'restaurant-menu-manager' ) . ' × ' . cmm_money( (float) $b['price_child'] );
 			}
 			$rows[] = array(
 				'label'  => $b['name'] . ' (' . $desc . ')',
-				'amount' => $b['on_request'] ? __( 'On request', 'wp-catalog-commerce' ) : cmm_money( $b['total'] ),
+				'amount' => $b['on_request'] ? __( 'On request', 'restaurant-menu-manager' ) : cmm_money( $b['total'] ),
 				'sub'    => array(),
 			);
 		}
@@ -464,7 +464,7 @@ class CMM_Quote {
 				$qty .= ' × ' . cmm_money( $l['price'] );
 			}
 			if ( $l['child'] ) {
-				$qty .= ', ' . self::num( $l['child'] ) . ' ' . __( 'children', 'wp-catalog-commerce' ) . ' × ' . cmm_money( (float) $l['price_child'] );
+				$qty .= ', ' . self::num( $l['child'] ) . ' ' . __( 'children', 'restaurant-menu-manager' ) . ' × ' . cmm_money( (float) $l['price_child'] );
 			}
 			$sub = array();
 			foreach ( $l['addons'] as $a ) {
@@ -472,7 +472,7 @@ class CMM_Quote {
 			}
 			$rows[] = array(
 				'label'  => $l['name'] . ' (' . $qty . ')',
-				'amount' => $l['on_request'] ? __( 'On request', 'wp-catalog-commerce' ) : cmm_money( $l['total'] ),
+				'amount' => $l['on_request'] ? __( 'On request', 'restaurant-menu-manager' ) : cmm_money( $l['total'] ),
 				'sub'    => $sub,
 			);
 		}
@@ -485,12 +485,12 @@ class CMM_Quote {
 	 * @param array $q Quote.
 	 */
 	public static function total_rows( $q ) {
-		$rows = array( array( __( 'Subtotal', 'wp-catalog-commerce' ), cmm_money( $q['subtotal'] ) ) );
+		$rows = array( array( __( 'Subtotal', 'restaurant-menu-manager' ), cmm_money( $q['subtotal'] ) ) );
 		if ( $q['discount'] > 0 ) {
 			/* translators: %s: percent */
-			$rows[] = array( sprintf( __( 'Discount (%s %%)', 'wp-catalog-commerce' ), self::num( $q['discount_percent'] ) ), '−' . cmm_money( $q['discount'] ) );
+			$rows[] = array( sprintf( __( 'Discount (%s %%)', 'restaurant-menu-manager' ), self::num( $q['discount_percent'] ) ), '−' . cmm_money( $q['discount'] ) );
 		}
-		$rows[] = array( __( 'Estimated total', 'wp-catalog-commerce' ), cmm_money( $q['total'] ) );
+		$rows[] = array( __( 'Estimated total', 'restaurant-menu-manager' ), cmm_money( $q['total'] ) );
 		return $rows;
 	}
 
@@ -506,11 +506,11 @@ class CMM_Quote {
 		$persons = (string) $q['guests'];
 		if ( $q['children'] ) {
 			/* translators: 1: adults, 2: children */
-			$persons = sprintf( __( '%1$d adults, %2$d children', 'wp-catalog-commerce' ), $q['guests'], $q['children'] );
+			$persons = sprintf( __( '%1$d adults, %2$d children', 'restaurant-menu-manager' ), $q['guests'], $q['children'] );
 		}
 		$meta = array(
-			__( 'Menu', 'wp-catalog-commerce' )              => $q['menu_name'],
-			__( 'Number of persons', 'wp-catalog-commerce' ) => $persons,
+			__( 'Menu', 'restaurant-menu-manager' )              => $q['menu_name'],
+			__( 'Number of persons', 'restaurant-menu-manager' ) => $persons,
 		);
 
 		$h = '<table class="cmm-summary-table" style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px;">';
@@ -538,7 +538,7 @@ class CMM_Quote {
 		}
 		$h .= '</table>';
 		if ( $q['has_request_items'] ) {
-			$h .= '<p style="font-size:13px;color:#666;">' . esc_html__( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' ) . '</p>';
+			$h .= '<p style="font-size:13px;color:#666;">' . esc_html__( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' ) . '</p>';
 		}
 		return $h;
 	}

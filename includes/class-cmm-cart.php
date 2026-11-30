@@ -90,22 +90,22 @@ class CMM_Cart {
 				'mode'    => CMM_WPForms::checkout_mode(),
 				'form'    => self::form_ids(),
 				'i18n'    => array(
-					'added'    => __( 'Added', 'wp-catalog-commerce' ),
-					'add'      => __( 'Add', 'wp-catalog-commerce' ),
-					'addMenu'  => __( 'Add the menu', 'wp-catalog-commerce' ),
-					'inCart'   => __( 'Added to the cart', 'wp-catalog-commerce' ),
-					'remove'   => __( 'Remove', 'wp-catalog-commerce' ),
-					'children' => __( 'children', 'wp-catalog-commerce' ),
-					'adults'   => __( 'adults', 'wp-catalog-commerce' ),
-					'checking' => __( 'Checking the order…', 'wp-catalog-commerce' ),
-					'loading'  => __( 'Loading…', 'wp-catalog-commerce' ),
-					'error'    => __( 'Something went wrong. Please try again.', 'wp-catalog-commerce' ),
-					'perOrder' => __( 'per order', 'wp-catalog-commerce' ),
-					'dish1'    => __( 'dish', 'wp-catalog-commerce' ),
-					'dishes'   => __( 'dishes', 'wp-catalog-commerce' ),
-					'gone'     => __( 'This dish is no longer available.', 'wp-catalog-commerce' ),
-					'set'      => __( 'Menu', 'wp-catalog-commerce' ),
-					'reload'   => __( 'Your order has been sent. The page is reloaded for a new order.', 'wp-catalog-commerce' ),
+					'added'    => __( 'Added', 'restaurant-menu-manager' ),
+					'add'      => __( 'Add', 'restaurant-menu-manager' ),
+					'addMenu'  => __( 'Add the menu', 'restaurant-menu-manager' ),
+					'inCart'   => __( 'Added to the cart', 'restaurant-menu-manager' ),
+					'remove'   => __( 'Remove', 'restaurant-menu-manager' ),
+					'children' => __( 'children', 'restaurant-menu-manager' ),
+					'adults'   => __( 'adults', 'restaurant-menu-manager' ),
+					'checking' => __( 'Checking the order…', 'restaurant-menu-manager' ),
+					'loading'  => __( 'Loading…', 'restaurant-menu-manager' ),
+					'error'    => __( 'Something went wrong. Please try again.', 'restaurant-menu-manager' ),
+					'perOrder' => __( 'per order', 'restaurant-menu-manager' ),
+					'dish1'    => __( 'dish', 'restaurant-menu-manager' ),
+					'dishes'   => __( 'dishes', 'restaurant-menu-manager' ),
+					'gone'     => __( 'This dish is no longer available.', 'restaurant-menu-manager' ),
+					'set'      => __( 'Menu', 'restaurant-menu-manager' ),
+					'reload'   => __( 'Your order has been sent. The page is reloaded for a new order.', 'restaurant-menu-manager' ),
 				),
 			)
 		);
@@ -118,12 +118,12 @@ class CMM_Cart {
 	 */
 	public static function parts() {
 		return array(
-			'img'  => __( 'Pictures of the dishes', 'wp-catalog-commerce' ),
-			'menu' => __( 'Menu names above the dishes', 'wp-catalog-commerce' ),
-			'desc' => __( 'Description of the dish (shortened to two lines)', 'wp-catalog-commerce' ),
-			'unit' => __( 'Price per unit (e.g. “pcs × 250 kr”)', 'wp-catalog-commerce' ),
-			'note' => __( 'Note under the button', 'wp-catalog-commerce' ),
-			'persons' => __( 'Number of persons (when off, every dish has its own quantity)', 'wp-catalog-commerce' ),
+			'img'  => __( 'Pictures of the dishes', 'restaurant-menu-manager' ),
+			'menu' => __( 'Menu names above the dishes', 'restaurant-menu-manager' ),
+			'desc' => __( 'Description of the dish (shortened to two lines)', 'restaurant-menu-manager' ),
+			'unit' => __( 'Price per unit (e.g. “pcs × 250 kr”)', 'restaurant-menu-manager' ),
+			'note' => __( 'Note under the button', 'restaurant-menu-manager' ),
+			'persons' => __( 'Number of persons (when off, every dish has its own quantity)', 'restaurant-menu-manager' ),
 		);
 	}
 
@@ -138,7 +138,7 @@ class CMM_Cart {
 	 * The standard note under the button (the order is not binding).
 	 */
 	public static function default_note() {
-		return __( 'The price is an estimate. We will contact you to confirm the order.', 'wp-catalog-commerce' );
+		return __( 'The price is an estimate. We will contact you to confirm the order.', 'restaurant-menu-manager' );
 	}
 
 	/**
@@ -152,7 +152,7 @@ class CMM_Cart {
 	 * Title of the cart (Settings, or “Your order”).
 	 */
 	public static function title() {
-		return __( 'Your order', 'wp-catalog-commerce' ); // Own text: Settings → Texts.
+		return __( 'Your order', 'restaurant-menu-manager' ); // Own text: Settings → Texts.
 	}
 
 	/**
@@ -185,7 +185,7 @@ class CMM_Cart {
 				<aside class="cmm-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cmm-drawer-title" tabindex="-1">
 					<div class="cmm-drawer__head">
 						<h2 class="cmm-drawer__title" id="cmm-drawer-title"><?php echo esc_html( self::title() ); ?></h2>
-						<button type="button" class="cmm-drawer__close" aria-label="<?php esc_attr_e( 'Close', 'wp-catalog-commerce' ); ?>">×</button>
+						<button type="button" class="cmm-drawer__close" aria-label="<?php esc_attr_e( 'Close', 'restaurant-menu-manager' ); ?>">×</button>
 					</div>
 					<?php self::pane(); ?>
 				</aside>
@@ -207,35 +207,35 @@ class CMM_Cart {
 			<div class="cmm-drawer__body">
 				<div class="cmm-drawer__persons" hidden>
 					<div class="cmm-field cmm-field--row">
-						<label for="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-drawer__guests-label" data-persons="<?php esc_attr_e( 'Number of persons', 'wp-catalog-commerce' ); ?>" data-adults="<?php esc_attr_e( 'Number of adults', 'wp-catalog-commerce' ); ?>"><?php esc_html_e( 'Number of persons', 'wp-catalog-commerce' ); ?></label>
+						<label for="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-drawer__guests-label" data-persons="<?php esc_attr_e( 'Number of persons', 'restaurant-menu-manager' ); ?>" data-adults="<?php esc_attr_e( 'Number of adults', 'restaurant-menu-manager' ); ?>"><?php esc_html_e( 'Number of persons', 'restaurant-menu-manager' ); ?></label>
 						<div class="cmm-stepper">
-							<button type="button" class="cmm-step" data-guests-step="-1" data-target="guests" aria-label="<?php esc_attr_e( 'Fewer', 'wp-catalog-commerce' ); ?>">−</button>
+							<button type="button" class="cmm-step" data-guests-step="-1" data-target="guests" aria-label="<?php esc_attr_e( 'Fewer', 'restaurant-menu-manager' ); ?>">−</button>
 							<input type="number" inputmode="numeric" min="1" step="1" id="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-input cmm-cart-guests" value="1">
-							<button type="button" class="cmm-step" data-guests-step="1" data-target="guests" aria-label="<?php esc_attr_e( 'More', 'wp-catalog-commerce' ); ?>">+</button>
+							<button type="button" class="cmm-step" data-guests-step="1" data-target="guests" aria-label="<?php esc_attr_e( 'More', 'restaurant-menu-manager' ); ?>">+</button>
 						</div>
 					</div>
 					<div class="cmm-field cmm-field--row cmm-drawer__children" hidden>
-						<label for="cmm-cart-children-<?php echo (int) $n; ?>"><?php esc_html_e( 'Number of children', 'wp-catalog-commerce' ); ?></label>
+						<label for="cmm-cart-children-<?php echo (int) $n; ?>"><?php esc_html_e( 'Number of children', 'restaurant-menu-manager' ); ?></label>
 						<div class="cmm-stepper">
-							<button type="button" class="cmm-step" data-guests-step="-1" data-target="children" aria-label="<?php esc_attr_e( 'Fewer', 'wp-catalog-commerce' ); ?>">−</button>
+							<button type="button" class="cmm-step" data-guests-step="-1" data-target="children" aria-label="<?php esc_attr_e( 'Fewer', 'restaurant-menu-manager' ); ?>">−</button>
 							<input type="number" inputmode="numeric" min="0" step="1" id="cmm-cart-children-<?php echo (int) $n; ?>" class="cmm-input cmm-cart-children" value="0">
-							<button type="button" class="cmm-step" data-guests-step="1" data-target="children" aria-label="<?php esc_attr_e( 'More', 'wp-catalog-commerce' ); ?>">+</button>
+							<button type="button" class="cmm-step" data-guests-step="1" data-target="children" aria-label="<?php esc_attr_e( 'More', 'restaurant-menu-manager' ); ?>">+</button>
 						</div>
 					</div>
 				</div>
 				<div class="cmm-cart__lines" aria-live="polite"></div>
-				<p class="cmm-cart__empty" hidden><?php esc_html_e( 'The cart is empty. Click “Add” on the dishes you want.', 'wp-catalog-commerce' ); ?></p>
+				<p class="cmm-cart__empty" hidden><?php esc_html_e( 'The cart is empty. Click “Add” on the dishes you want.', 'restaurant-menu-manager' ); ?></p>
 			</div>
 			<div class="cmm-drawer__foot" hidden>
 				<div class="cmm-cart__totals"></div>
 				<div class="cmm-cart__errors" role="alert"></div>
 				<?php if ( $checkout ) : ?>
-					<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--block cmm-checkout-btn"><?php esc_html_e( 'Continue to order', 'wp-catalog-commerce' ); ?></button>
+					<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--block cmm-checkout-btn"><?php esc_html_e( 'Continue to order', 'restaurant-menu-manager' ); ?></button>
 					<?php if ( cmm_settings()['cart_show_note'] ) : ?>
 						<p class="cmm-note"><?php echo esc_html( self::note() ); ?></p>
 					<?php endif; ?>
 				<?php elseif ( cmm_can_manage_settings() ) : ?>
-					<p class="cmm-note cmm-note--admin"><?php esc_html_e( 'Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website → Cart.', 'wp-catalog-commerce' ); ?></p>
+					<p class="cmm-note cmm-note--admin"><?php esc_html_e( 'Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website → Cart.', 'restaurant-menu-manager' ); ?></p>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -262,7 +262,7 @@ class CMM_Cart {
 		?>
 		<div class="cmm-orderstep" hidden>
 			<div class="cmm-orderstep__head">
-				<button type="button" class="cmm-orderstep__back">← <?php esc_html_e( 'Back to the cart', 'wp-catalog-commerce' ); ?></button>
+				<button type="button" class="cmm-orderstep__back">← <?php esc_html_e( 'Back to the cart', 'restaurant-menu-manager' ); ?></button>
 				<p class="cmm-orderstep__sum" aria-live="polite"></p>
 			</div>
 			<div class="cmm-orderstep__form">
@@ -296,9 +296,9 @@ class CMM_Cart {
 	 */
 	public static function icon_views() {
 		return array(
-			'icon' => __( 'Icon', 'wp-catalog-commerce' ),
-			'text' => __( 'Text (like a normal menu item)', 'wp-catalog-commerce' ),
-			'both' => __( 'Icon and text', 'wp-catalog-commerce' ),
+			'icon' => __( 'Icon', 'restaurant-menu-manager' ),
+			'text' => __( 'Text (like a normal menu item)', 'restaurant-menu-manager' ),
+			'both' => __( 'Icon and text', 'restaurant-menu-manager' ),
 		);
 	}
 
@@ -307,7 +307,7 @@ class CMM_Cart {
 	 */
 	public static function icon_text() {
 		$t = trim( (string) cmm_settings()['cart_icon_text'] );
-		return '' !== $t ? $t : __( 'Cart', 'wp-catalog-commerce' );
+		return '' !== $t ? $t : __( 'Cart', 'restaurant-menu-manager' );
 	}
 
 	/**
@@ -317,10 +317,10 @@ class CMM_Cart {
 	 */
 	public static function icon_shows() {
 		return array(
-			'count' => __( 'Number of dishes', 'wp-catalog-commerce' ),
-			'total' => __( 'Sum', 'wp-catalog-commerce' ),
-			'both'  => __( 'Number of dishes and sum', 'wp-catalog-commerce' ),
-			'none'  => __( 'Nothing, only the icon', 'wp-catalog-commerce' ),
+			'count' => __( 'Number of dishes', 'restaurant-menu-manager' ),
+			'total' => __( 'Sum', 'restaurant-menu-manager' ),
+			'both'  => __( 'Number of dishes and sum', 'restaurant-menu-manager' ),
+			'none'  => __( 'Nothing, only the icon', 'restaurant-menu-manager' ),
 		);
 	}
 
@@ -458,7 +458,7 @@ class CMM_Cart {
 		$atts  = shortcode_atts( array( 'float' => 'no' ), $atts, 'cmm_cart_button' );
 		$float = 'yes' === $atts['float'];
 		$html  = '<span class="cmm-fab__icon" aria-hidden="true">' . self::svg( 22 ) . '</span>'
-			. '<span class="cmm-fab__label">' . esc_html__( 'Cart', 'wp-catalog-commerce' ) . '</span>'
+			. '<span class="cmm-fab__label">' . esc_html__( 'Cart', 'restaurant-menu-manager' ) . '</span>'
 			. '<span class="cmm-fab__count"></span><span class="cmm-fab__total"></span>';
 		return self::opener( 'cmm-fab ' . ( $float ? 'cmm-fab--float' : 'cmm-fab--inline' ), $html, $float ? ' hidden' : '' );
 	}
@@ -566,7 +566,7 @@ class CMM_Cart {
 		foreach ( self::by_menu( $cart ) as $mid => $items ) {
 			$menu = CMM_DB::menu( $mid );
 			if ( ! $menu ) {
-				$errors[] = __( 'One of the dishes you chose is no longer available. Remove it and try again.', 'wp-catalog-commerce' );
+				$errors[] = __( 'One of the dishes you chose is no longer available. Remove it and try again.', 'restaurant-menu-manager' );
 				continue;
 			}
 			$q = CMM_Quote::quote( $menu, self::menu_cart( $menu, $cart, $items ) );
@@ -577,7 +577,7 @@ class CMM_Cart {
 			$parts[] = $q;
 		}
 		if ( ! $parts && ! $errors ) {
-			$errors[] = __( 'You have not chosen any dishes yet.', 'wp-catalog-commerce' );
+			$errors[] = __( 'You have not chosen any dishes yet.', 'restaurant-menu-manager' );
 		}
 		$order = array(
 			'ok'                => empty( $errors ),
@@ -682,7 +682,7 @@ class CMM_Cart {
 			'count'        => 0,
 			'total'        => cmm_money( $order['total'] ),
 			'totals'       => array(),
-			'note'         => $order['has_request_items'] ? __( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' ) : '',
+			'note'         => $order['has_request_items'] ? __( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' ) : '',
 		);
 		$quotes = array();
 		foreach ( $order['parts'] as $q ) {
@@ -724,14 +724,14 @@ class CMM_Cart {
 						'qty'        => (int) $it['qty'],
 						'child'      => $kids ? (int) $it['child'] : 0,
 						'step'       => 1,
-						'qtyName'    => $kids ? __( 'adults', 'wp-catalog-commerce' ) : __( 'persons', 'wp-catalog-commerce' ),
+						'qtyName'    => $kids ? __( 'adults', 'restaurant-menu-manager' ) : __( 'persons', 'restaurant-menu-manager' ),
 						'price'      => null === $price ? '' : cmm_money( $price ),
 						'hasChild'   => $kids,
 						'childPrice' => $kids && null !== $child ? cmm_money( $child ) : '',
-						'total'      => $q && $q['base'] ? ( $q['base']['on_request'] ? __( 'Price on request', 'wp-catalog-commerce' ) : cmm_money( $q['base']['total'] ) ) : '',
+						'total'      => $q && $q['base'] ? ( $q['base']['on_request'] ? __( 'Price on request', 'restaurant-menu-manager' ) : cmm_money( $q['base']['total'] ) ) : '',
 						'warn'       => $menu['min_persons'] && $it['qty'] + $it['child'] < $menu['min_persons']
 							/* translators: %d: persons */
-							? sprintf( __( 'Minimum %d persons.', 'wp-catalog-commerce' ), $menu['min_persons'] ) : '',
+							? sprintf( __( 'Minimum %d persons.', 'restaurant-menu-manager' ), $menu['min_persons'] ) : '',
 						'addons'     => array(),
 					);
 					$part['lines'][] = $line;
@@ -754,7 +754,7 @@ class CMM_Cart {
 					$addons[] = array(
 						'idx'   => $idx,
 						'name'  => $a['name'],
-						'price' => '+' . cmm_money( $a['price'] ) . ' ' . ( 'order' === $a['per'] ? __( 'per order', 'wp-catalog-commerce' ) : $units[ $unit ]['suffix'] ),
+						'price' => '+' . cmm_money( $a['price'] ) . ' ' . ( 'order' === $a['per'] ? __( 'per order', 'restaurant-menu-manager' ) : $units[ $unit ]['suffix'] ),
 						'on'    => in_array( $idx, $it['addons'], true ),
 					);
 				}
@@ -768,14 +768,14 @@ class CMM_Cart {
 					'qty'        => (float) $it['qty'],
 					'child'      => $has_kid ? (float) $it['child'] : 0,
 					'step'       => 'kg' === $unit ? 0.5 : 1,
-					'qtyName'    => $has_kid ? __( 'adults', 'wp-catalog-commerce' ) : $units[ $unit ]['qty'],
+					'qtyName'    => $has_kid ? __( 'adults', 'restaurant-menu-manager' ) : $units[ $unit ]['qty'],
 					'price'      => $request ? '' : cmm_money( $d['eff_price'] ),
 					'hasChild'   => $has_kid,
 					'childPrice' => $has_kid ? cmm_money( $d['eff_child'] ) : '',
-					'total'      => $request ? __( 'Price on request', 'wp-catalog-commerce' ) : ( $l ? cmm_money( $l['total'] ) : cmm_money( 0 ) ),
+					'total'      => $request ? __( 'Price on request', 'restaurant-menu-manager' ) : ( $l ? cmm_money( $l['total'] ) : cmm_money( 0 ) ),
 					'warn'       => $d['min_qty'] && $total_qty < $d['min_qty']
 						/* translators: %s: quantity with unit */
-						? sprintf( __( 'Minimum %s', 'wp-catalog-commerce' ), CMM_Quote::num( $d['min_qty'] ) . ' ' . $units[ $unit ]['qty'] ) : '',
+						? sprintf( __( 'Minimum %s', 'restaurant-menu-manager' ), CMM_Quote::num( $d['min_qty'] ) . ' ' . $units[ $unit ]['qty'] ) : '',
 					'addons'     => $addons,
 				);
 			}
@@ -806,7 +806,7 @@ class CMM_Cart {
 			return '';
 		}
 		/* translators: 1: adults, 2: children */
-		return $kids ? sprintf( __( '%1$d adults, %2$d children', 'wp-catalog-commerce' ), $order['guests'], $order['children'] ) : (string) $order['guests'];
+		return $kids ? sprintf( __( '%1$d adults, %2$d children', 'restaurant-menu-manager' ), $order['guests'], $order['children'] ) : (string) $order['guests'];
 	}
 
 	/**
@@ -818,10 +818,10 @@ class CMM_Cart {
 		// “Subtotal” only when there is a discount: otherwise it is the same sum twice.
 		$rows = array();
 		if ( $order['discount'] > 0 ) {
-			$rows[] = array( __( 'Subtotal', 'wp-catalog-commerce' ), cmm_money( $order['subtotal'] ) );
-			$rows[] = array( __( 'Discount', 'wp-catalog-commerce' ), '−' . cmm_money( $order['discount'] ) );
+			$rows[] = array( __( 'Subtotal', 'restaurant-menu-manager' ), cmm_money( $order['subtotal'] ) );
+			$rows[] = array( __( 'Discount', 'restaurant-menu-manager' ), '−' . cmm_money( $order['discount'] ) );
 		}
-		$rows[] = array( __( 'Estimated total', 'wp-catalog-commerce' ), cmm_money( $order['total'] ) );
+		$rows[] = array( __( 'Estimated total', 'restaurant-menu-manager' ), cmm_money( $order['total'] ) );
 		return $rows;
 	}
 
@@ -836,7 +836,7 @@ class CMM_Cart {
 		$out     = array();
 		$persons = self::persons_text( $order );
 		if ( '' !== $persons ) {
-			$out[] = sprintf( '%s: %s', __( 'Number of persons', 'wp-catalog-commerce' ), $persons );
+			$out[] = sprintf( '%s: %s', __( 'Number of persons', 'restaurant-menu-manager' ), $persons );
 		}
 		foreach ( $order['parts'] as $q ) {
 			$out[] = '';
@@ -855,7 +855,7 @@ class CMM_Cart {
 			$out[] = $r[0] . ': ' . $r[1];
 		}
 		if ( $order['has_request_items'] ) {
-			$out[] = __( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' );
+			$out[] = __( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' );
 		}
 		return trim( implode( "\n", $out ) );
 	}
@@ -872,7 +872,7 @@ class CMM_Cart {
 
 		$persons = self::persons_text( $order );
 		if ( '' !== $persons ) {
-			$h .= '<p style="font-size:14px;margin:0 0 10px;"><strong>' . esc_html__( 'Number of persons', 'wp-catalog-commerce' ) . ':</strong> ' . esc_html( $persons ) . '</p>';
+			$h .= '<p style="font-size:14px;margin:0 0 10px;"><strong>' . esc_html__( 'Number of persons', 'restaurant-menu-manager' ) . ':</strong> ' . esc_html( $persons ) . '</p>';
 		}
 		$h .= '<table class="cmm-summary-table" style="width:100%;border-collapse:collapse;font-size:14px;">';
 		foreach ( $order['parts'] as $q ) {
@@ -895,7 +895,7 @@ class CMM_Cart {
 		}
 		$h .= '</table>';
 		if ( $order['has_request_items'] ) {
-			$h .= '<p style="font-size:13px;color:#666;">' . esc_html__( 'Some choices have price on request and are not included in the total.', 'wp-catalog-commerce' ) . '</p>';
+			$h .= '<p style="font-size:13px;color:#666;">' . esc_html__( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' ) . '</p>';
 		}
 		return $h;
 	}

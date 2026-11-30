@@ -1,5 +1,5 @@
 /**
- * WP Catalog Commerce – Settings → Ordering on the website: the tabs
+ * Restaurant Menu Manager – Settings → Ordering on the website: the tabs
  * “Cart” and “Icon”, and the cart icon.
  * Own picture from the media library (or back to the standard icon), and a
  * preview that follows the size and “Next to the icon”.

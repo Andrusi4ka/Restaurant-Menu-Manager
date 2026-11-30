@@ -4,7 +4,7 @@
  * separately for the admin and for the website.
  *
  * The texts in the code are English; translations live in languages/
- * (wp-catalog-commerce-{locale}.mo). A translation file dropped into
+ * (restaurant-menu-manager-{locale}.mo). A translation file dropped into
  * wp-content/languages/plugins/ is used as well.
  *
  * Which language applies:
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CMM_I18n {
 
-	const DOMAIN = 'wp-catalog-commerce';
+	const DOMAIN = 'restaurant-menu-manager';
 
 	/**
 	 * Locale our text domain is loaded with (null: not yet).

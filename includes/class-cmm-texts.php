@@ -43,9 +43,9 @@ class CMM_Texts {
 	 */
 	public static function groups() {
 		$titles = array(
-			'cart'   => __( 'Cart', 'wp-catalog-commerce' ),
-			'dishes' => __( 'Dishes', 'wp-catalog-commerce' ),
-			'menu'   => __( 'Menu, search and filters', 'wp-catalog-commerce' ),
+			'cart'   => __( 'Cart', 'restaurant-menu-manager' ),
+			'dishes' => __( 'Dishes', 'restaurant-menu-manager' ),
+			'menu'   => __( 'Menu, search and filters', 'restaurant-menu-manager' ),
 		);
 		$out = array();
 		foreach ( self::lists() as $g => $list ) {

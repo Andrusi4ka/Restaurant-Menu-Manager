@@ -16,8 +16,6 @@ function cmm_default_settings() {
 		'currency'          => 'kr',
 		'currency_position' => 'after', // after | before | dash.
 		'decimals'          => 0,
-		// Business type (see cmm_business_types()).
-		'business'          => 'food',
 		// Design (see cmm_designs()).
 		'design'            => 'classic',
 		'accent_color'      => '#b5651d',
@@ -25,8 +23,9 @@ function cmm_default_settings() {
 		'muted_color'       => '#6b6b6b',
 		'bg_color'          => '#ffffff',
 		'card_color'        => '#faf7f2',
-		'font_family'       => 'inherit',
+		'font_family'       => 'inherit', // See cmm_font_stack().
 		'heading_font'      => 'inherit',
+		'google_fonts'      => array(), // The chosen Google fonts: family => [ category, weights ] (cmm_google_font()).
 		'font_size'         => 16,
 		'radius'            => 10,
 		'default_layout'    => 'list', // grid | list ('compact', from before: list, lines, no pictures).
@@ -378,7 +377,336 @@ function cmm_default_settings() {
 		// Language ('' = as in the system; see CMM_I18n).
 		'lang_admin'        => '',
 		'lang_site'         => '',
+	) + cmm_type_defaults();
+}
+
+/**
+ * The shortcodes (CMM_Frontend), for the help under Settings → General:
+ * tag => [ name, what it shows, menu ]. menu: 'optional' (without it: all
+ * menus), 'required', 'fixed' (a complex menu only), 'dish' (id = a dish) or
+ * '' (none). The parts on one page work together.
+ *
+ * @return array
+ */
+function cmm_shortcodes() {
+	return array(
+		'cmm_menu'       => array( __( 'Whole menu', 'restaurant-menu-manager' ), __( 'Name, search, categories, filters and dishes together. Without menu: all menus shown on the website.', 'restaurant-menu-manager' ), 'optional' ),
+		'cmm_dishes'     => array( __( 'Dishes', 'restaurant-menu-manager' ), __( 'Only the dish cards. Without menu: all menus, chosen with [cmm_menus].', 'restaurant-menu-manager' ), 'optional' ),
+		'cmm_categories' => array( __( 'Categories', 'restaurant-menu-manager' ), __( 'The category buttons of a menu.', 'restaurant-menu-manager' ), 'required' ),
+		'cmm_menu_price' => array( __( 'Price', 'restaurant-menu-manager' ), __( 'A complex menu’s price and “Add the menu”.', 'restaurant-menu-manager' ), 'fixed' ),
+		'cmm_search'     => array( __( 'Search', 'restaurant-menu-manager' ), __( 'The search field.', 'restaurant-menu-manager' ), '' ),
+		'cmm_filters'    => array( __( 'Filters', 'restaurant-menu-manager' ), __( 'The diet buttons and the allergy filter.', 'restaurant-menu-manager' ), '' ),
+		'cmm_menus'      => array( __( 'Choice of menu', 'restaurant-menu-manager' ), __( 'The menus to choose one, for [cmm_dishes] without menu.', 'restaurant-menu-manager' ), '' ),
+		'cmm_dish'       => array( __( 'One dish', 'restaurant-menu-manager' ), __( 'One dish card (id = the dish).', 'restaurant-menu-manager' ), 'dish' ),
 	);
+}
+
+/**
+ * The options of the shortcodes, for the help: [ option, the shortcodes it
+ * works in, what it does ].
+ *
+ * @return array
+ */
+function cmm_shortcode_options() {
+	$cards = array( 'cmm_menu', 'cmm_dishes', 'cmm_dish' );
+	$pick  = array( 'cmm_menu', 'cmm_dishes' );
+	$all   = array( 'cmm_dishes', 'cmm_dish', 'cmm_search', 'cmm_categories', 'cmm_filters', 'cmm_menus', 'cmm_menu_price', 'cmm_menu' );
+	return array(
+		array( 'layout="grid"', $cards, __( 'Cards with images in a grid', 'restaurant-menu-manager' ) ),
+		array( 'layout="list"', $cards, __( 'Classic list', 'restaurant-menu-manager' ) ),
+		array( 'layout="compact"', $cards, __( 'Compact list without images', 'restaurant-menu-manager' ) ),
+		array( 'images="no"', $cards, __( 'Hide images', 'restaurant-menu-manager' ) ),
+		array( 'order="no"', array( 'cmm_menu', 'cmm_dishes', 'cmm_dish', 'cmm_menu_price' ), __( 'Show the menu without ordering', 'restaurant-menu-manager' ) ),
+		array( 'category="5"', $pick, __( 'Only these categories (ids, comma-separated)', 'restaurant-menu-manager' ) ),
+		array( 'badge="popular"', $pick, __( 'Only dishes with this badge: popular, recommended or new', 'restaurant-menu-manager' ) ),
+		array( 'dish="3,7"', $pick, __( 'Only these dishes (ids)', 'restaurant-menu-manager' ) ),
+		array( 'limit="6"', $pick, __( 'At most this many dishes', 'restaurant-menu-manager' ) ),
+		array( 'price="no"', $pick, __( 'A complex menu without its price and “Add the menu” (show them with [cmm_menu_price])', 'restaurant-menu-manager' ) ),
+		array( 'search="no" filters="no" nav="no"', array( 'cmm_menu' ), __( 'Hide search, filters or the category menu', 'restaurant-menu-manager' ) ),
+		array( 'title="no"', array( 'cmm_menu' ), __( 'Hide the menu name', 'restaurant-menu-manager' ) ),
+		array( 'print="yes"', array( 'cmm_menu' ), __( 'Show a print/PDF link to customers', 'restaurant-menu-manager' ) ),
+		array( 'menus="tabs"', array( 'cmm_menu' ), __( 'Several menus: choose a menu with tabs or with pictures', 'restaurant-menu-manager' ) . ' (menus="images")' ),
+		array( 'view="tabs"', array( 'cmm_menus' ), __( 'Tabs or pictures', 'restaurant-menu-manager' ) . ' (view="images")' ),
+		array( 'layout="column"', array( 'cmm_categories' ), __( 'The buttons one under another (a sidebar)', 'restaurant-menu-manager' ) ),
+		array( 'group="lunch"', $all, __( 'Two separate menus on one page: the parts of each get the same group', 'restaurant-menu-manager' ) ),
+	);
+}
+
+/**
+ * Fonts on every computer (Settings → Colours and fonts → Fonts): key =>
+ * [ label, CSS font-family ]. Saved as "f:{key}". A Google font is saved as
+ * "g:{family}" (see cmm_google_catalog()); anything else saved is “inherit”
+ * or an own font-family.
+ *
+ * @return array
+ */
+function cmm_fonts() {
+	$fonts = array(
+		'system'    => array( __( 'System (as the device)', 'restaurant-menu-manager' ), 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' ),
+		'arial'     => array( 'Arial / Helvetica', 'Arial, Helvetica, sans-serif' ),
+		'verdana'   => array( 'Verdana', 'Verdana, Geneva, sans-serif' ),
+		'trebuchet' => array( 'Trebuchet MS', '"Trebuchet MS", Tahoma, sans-serif' ),
+		'georgia'   => array( 'Georgia', 'Georgia, "Times New Roman", serif' ),
+		'times'     => array( 'Times New Roman', '"Times New Roman", Times, serif' ),
+	);
+	return apply_filters( 'cmm_fonts', $fonts );
+}
+
+/**
+ * The Google Fonts catalogue (assets/google-fonts.json, made by
+ * tools/make-google-fonts.php): family => [ category, weights, cyrillic ].
+ * Read only in the admin (saving a font); the website uses what was saved.
+ *
+ * @return array
+ */
+function cmm_google_catalog() {
+	static $list = null;
+	if ( null === $list ) {
+		$list = array();
+		$raw  = json_decode( (string) file_get_contents( CMM_DIR . 'assets/google-fonts.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		foreach ( is_array( $raw ) ? $raw : array() as $f ) {
+			$list[ $f[0] ] = array( $f[1], $f[2], $f[3] );
+		}
+	}
+	return $list;
+}
+
+/**
+ * The Google font of a saved value "g:{family}": [ family, category, weights ]
+ * from what was saved with the settings (else from the catalogue), or null.
+ *
+ * @param string     $value Saved value.
+ * @param array|null $s     Settings.
+ * @return array|null
+ */
+function cmm_google_font( $value, $s = null ) {
+	$value = (string) $value;
+	if ( 0 !== strpos( $value, 'g:' ) ) {
+		return null;
+	}
+	$family = substr( $value, 2 );
+	$s      = $s ? $s : cmm_settings();
+	$saved  = isset( $s['google_fonts'] ) && is_array( $s['google_fonts'] ) ? $s['google_fonts'] : array();
+	if ( isset( $saved[ $family ] ) && is_array( $saved[ $family ] ) ) {
+		return array( $family, (string) $saved[ $family ][0], (string) $saved[ $family ][1] );
+	}
+	$all = cmm_google_catalog();
+	return isset( $all[ $family ] ) ? array( $family, $all[ $family ][0], $all[ $family ][1] ) : null;
+}
+
+/**
+ * The chosen font of the list ("f:{key}"), or null.
+ *
+ * @param string $value Saved value.
+ * @return array|null
+ */
+function cmm_font_preset( $value ) {
+	$fonts = cmm_fonts();
+	$key   = 0 === strpos( (string) $value, 'f:' ) ? substr( (string) $value, 2 ) : '';
+	return isset( $fonts[ $key ] ) ? $fonts[ $key ] : null;
+}
+
+/**
+ * CSS font-family of a saved font ('' = as the website).
+ *
+ * @param string     $value Saved value: "f:{key}", "g:{family}", "inherit" / '' or an own font-family.
+ * @param array|null $s     Settings.
+ * @return string
+ */
+function cmm_font_stack( $value, $s = null ) {
+	$preset = cmm_font_preset( $value );
+	if ( $preset ) {
+		return $preset[1];
+	}
+	$google = cmm_google_font( $value, $s );
+	if ( $google ) {
+		$generic = array( 'r' => 'serif', 'h' => 'cursive', 'm' => 'monospace' );
+		$family  = preg_replace( '/[^A-Za-z0-9 -]/', '', $google[0] );
+		return '"' . $family . '", ' . ( isset( $generic[ $google[1] ] ) ? $generic[ $google[1] ] : 'sans-serif' );
+	}
+	if ( 0 === strpos( (string) $value, 'f:' ) || 0 === strpos( (string) $value, 'g:' ) ) {
+		return ''; // A font no longer in the list: as the website.
+	}
+	$own = trim( preg_replace( '/[^A-Za-z0-9 ,\'"-]/', '', (string) $value ) );
+	return 'inherit' === strtolower( $own ) ? '' : $own;
+}
+
+/**
+ * “family=…” value of a Google font for fonts.googleapis.com/css2, asking only
+ * for weights the font has (any other makes Google answer an error).
+ * admin-colors.js builds the same for the preview.
+ *
+ * @param array $google [ family, category, weights ] (cmm_google_font()).
+ * @return string
+ */
+function cmm_google_family_param( $google ) {
+	$w     = (string) $google[2];
+	$param = str_replace( ' ', '+', preg_replace( '/[^A-Za-z0-9 -]/', '', $google[0] ) );
+	if ( preg_match( '/^\d+\.\.\d+$/', $w ) ) {
+		$param .= ':wght@' . $w;
+	} elseif ( preg_match( '/^\d+(,\d+)+$/', $w ) || ( ctype_digit( $w ) && '400' !== $w ) ) {
+		$param .= ':wght@' . str_replace( ',', ';', $w ); // Several, or one other than 400 (the one asked for without weights).
+	}
+	return $param;
+}
+
+/**
+ * Google Fonts stylesheet for the chosen fonts ('' = none of them is one).
+ *
+ * @param array|null $s Settings.
+ * @return string
+ */
+function cmm_google_fonts_url( $s = null ) {
+	$s        = $s ? $s : cmm_settings();
+	$families = array();
+	foreach ( array( 'font_family', 'heading_font' ) as $k ) {
+		$google = cmm_google_font( isset( $s[ $k ] ) ? $s[ $k ] : '', $s );
+		if ( ! $google ) {
+			continue;
+		}
+		$param              = cmm_google_family_param( $google );
+		$families[ $param ] = 'family=' . $param;
+	}
+	return $families ? 'https://fonts.googleapis.com/css2?' . implode( '&', $families ) . '&display=swap' : '';
+}
+
+/**
+ * Texts of the menu whose font can be set (Settings → Colours and fonts →
+ * Typography): key => [ label, CSS selectors ]. One line here adds the row in
+ * the settings and its CSS on the website.
+ *
+ * @return array
+ */
+function cmm_type_elements() {
+	$items = array(
+		'name'  => array( __( 'Dish name', 'restaurant-menu-manager' ), '.cmm .cmm-dish__name, .cmm-dmodal .cmm-dish__name' ),
+		'desc'  => array( __( 'Description', 'restaurant-menu-manager' ), '.cmm .cmm-dish__desc, .cmm-dmodal .cmm-dish__desc' ),
+		'price' => array( __( 'Price', 'restaurant-menu-manager' ), '.cmm .cmm-dish__price, .cmm-dmodal .cmm-dish__price' ),
+		'cat'   => array( __( 'Category name', 'restaurant-menu-manager' ), '.cmm .cmm-cat__title' ),
+	);
+	return apply_filters( 'cmm_type_elements', $items );
+}
+
+/**
+ * What can be set for each text. 'dev': a value on each screen.
+ *
+ * @return array prop => [ CSS property, on each screen ].
+ */
+function cmm_type_props() {
+	return array(
+		'font'      => array( 'font-family', false ), // '' | main | heading.
+		'size'      => array( 'font-size', true ),    // px.
+		'weight'    => array( 'font-weight', true ),
+		'transform' => array( 'text-transform', true ),
+		'line'      => array( 'line-height', true ),  // Number, e.g. 1.4.
+	);
+}
+
+/**
+ * Allowed values of the lists ('' = as now).
+ *
+ * @return array prop => [ values ].
+ */
+function cmm_type_choices() {
+	return array(
+		'font'      => array( 'main', 'heading' ),
+		'weight'    => array( '300', '400', '500', '600', '700', '800' ),
+		'transform' => array( 'none', 'uppercase', 'capitalize' ),
+	);
+}
+
+/**
+ * Settings keys of the typography, all empty (= as now): type_{element}_{prop}.
+ *
+ * @return array
+ */
+function cmm_type_defaults() {
+	$out = array();
+	foreach ( array_keys( cmm_type_elements() ) as $el ) {
+		foreach ( cmm_type_props() as $prop => $meta ) {
+			$out[ 'type_' . $el . '_' . $prop ] = $meta[1] ? array( 'd' => '', 't' => '', 'm' => '' ) : '';
+		}
+	}
+	return $out;
+}
+
+/**
+ * One typography value made safe for CSS ('' = not set).
+ *
+ * @param string $prop  Prop of cmm_type_props().
+ * @param string $value Saved value.
+ * @return string
+ */
+function cmm_type_value( $prop, $value ) {
+	$value   = trim( (string) $value );
+	$choices = cmm_type_choices();
+	if ( '' === $value ) {
+		return '';
+	}
+	if ( isset( $choices[ $prop ] ) ) {
+		return in_array( $value, $choices[ $prop ], true ) ? $value : '';
+	}
+	if ( ! is_numeric( $value ) ) {
+		return '';
+	}
+	if ( 'size' === $prop ) {
+		return (string) max( 8, min( 80, (int) round( (float) $value ) ) );
+	}
+	return (string) max( 0.8, min( 3, round( (float) $value, 2 ) ) ); // line.
+}
+
+/**
+ * CSS of the typography: only what is set; tablet (up to 1024 px) and phone
+ * (up to 600 px) only where they differ. Added after the design's stylesheet,
+ * so it wins over the design.
+ *
+ * @param array|null $s Settings.
+ * @return string
+ */
+function cmm_type_css( $s = null ) {
+	$s     = $s ? $s : cmm_settings();
+	$fonts = array( 'main' => 'var(--cmm-font, inherit)', 'heading' => 'var(--cmm-heading-font, inherit)' );
+	$rules = array( 'd' => '', 't' => '', 'm' => '' );
+	// A headings font of its own; “as on the website”: nothing, the theme's headings font stays.
+	$heading = cmm_font_stack( isset( $s['heading_font'] ) ? $s['heading_font'] : '', $s );
+	if ( '' !== $heading ) {
+		// The dish window is outside the menu (no variables there): the font itself.
+		$rules['d'] .= '.cmm h2,.cmm h3,.cmm h4,.cmm h5,.cmm-dmodal .cmm-dish__name{font-family:' . $heading . '}';
+	}
+	$fonts['main']    = cmm_font_stack( isset( $s['font_family'] ) ? $s['font_family'] : '', $s );
+	$fonts['main']    = '' !== $fonts['main'] ? $fonts['main'] : 'inherit';
+	$fonts['heading'] = $heading; // '' = the theme's: nothing written (see below).
+	foreach ( cmm_type_elements() as $el => $meta ) {
+		$decl = array( 'd' => '', 't' => '', 'm' => '' );
+		foreach ( cmm_type_props() as $prop => $p ) {
+			$key = 'type_' . $el . '_' . $prop;
+			$raw = isset( $s[ $key ] ) ? $s[ $key ] : '';
+			if ( ! $p[1] ) {
+				$v = cmm_type_value( $prop, is_scalar( $raw ) ? $raw : '' );
+				if ( '' !== $v && ( 'font' !== $prop || '' !== $fonts[ $v ] ) ) {
+					$decl['d'] .= $p[0] . ':' . ( 'font' === $prop ? $fonts[ $v ] : $v ) . ';';
+				}
+				continue;
+			}
+			foreach ( cmm_dev_values( $raw ) as $dev => $one ) {
+				$v = cmm_type_value( $prop, $one );
+				if ( '' !== $v ) {
+					$decl[ $dev ] .= $p[0] . ':' . $v . ( 'size' === $prop ? 'px' : '' ) . ';';
+					if ( 'line' === $prop ) {
+						$decl[ $dev ] .= '--cmm-type-lh:' . $v . ';'; // The cut description counts its lines with it.
+					}
+				}
+			}
+		}
+		foreach ( $decl as $dev => $d ) {
+			if ( '' !== $d ) {
+				$rules[ $dev ] .= $meta[1] . '{' . $d . '}';
+			}
+		}
+	}
+	return $rules['d'] .
+		( '' !== $rules['t'] ? '@media (max-width:1024px){' . $rules['t'] . '}' : '' ) .
+		( '' !== $rules['m'] ? '@media (max-width:600px){' . $rules['m'] . '}' : '' );
 }
 
 /**
@@ -390,12 +718,12 @@ function cmm_menu_tile_layouts() {
 	// In a logical order: the name beside the picture (under, above), then on it
 	// (at the bottom, in the middle on a darkened picture, in a white pill, in a coloured box).
 	return array(
-		'below'   => __( 'Name under the picture', 'wp-catalog-commerce' ),
-		'above'   => __( 'Name above the picture', 'wp-catalog-commerce' ),
-		'bottom'  => __( 'Name on the picture, at the bottom', 'wp-catalog-commerce' ),
-		'overlay' => __( 'Darkened, name in the middle', 'wp-catalog-commerce' ),
-		'pill'    => __( 'Darkened, name in a white pill', 'wp-catalog-commerce' ),
-		'badge'   => __( 'Name in a coloured box', 'wp-catalog-commerce' ),
+		'below'   => __( 'Name under the picture', 'restaurant-menu-manager' ),
+		'above'   => __( 'Name above the picture', 'restaurant-menu-manager' ),
+		'bottom'  => __( 'Name on the picture, at the bottom', 'restaurant-menu-manager' ),
+		'overlay' => __( 'Darkened, name in the middle', 'restaurant-menu-manager' ),
+		'pill'    => __( 'Darkened, name in a white pill', 'restaurant-menu-manager' ),
+		'badge'   => __( 'Name in a coloured box', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -406,50 +734,16 @@ function cmm_menu_tile_layouts() {
  */
 function cmm_menu_tile_ratios() {
 	return array(
-		'auto' => __( 'As the layout', 'wp-catalog-commerce' ),
-		'1/1'  => __( 'Square 1:1', 'wp-catalog-commerce' ),
-		'4/3'  => __( 'Landscape 4:3', 'wp-catalog-commerce' ),
-		'3/2'  => __( 'Landscape 3:2', 'wp-catalog-commerce' ),
-		'16/9' => __( 'Wide 16:9', 'wp-catalog-commerce' ),
-		'4/5'  => __( 'Portrait 4:5', 'wp-catalog-commerce' ),
-		'3/4'  => __( 'Portrait 3:4', 'wp-catalog-commerce' ),
-		'2/3'  => __( 'Portrait 2:3', 'wp-catalog-commerce' ),
-		'custom' => __( 'Own (width : height)', 'wp-catalog-commerce' ),
+		'auto' => __( 'As the layout', 'restaurant-menu-manager' ),
+		'1/1'  => __( 'Square 1:1', 'restaurant-menu-manager' ),
+		'4/3'  => __( 'Landscape 4:3', 'restaurant-menu-manager' ),
+		'3/2'  => __( 'Landscape 3:2', 'restaurant-menu-manager' ),
+		'16/9' => __( 'Wide 16:9', 'restaurant-menu-manager' ),
+		'4/5'  => __( 'Portrait 4:5', 'restaurant-menu-manager' ),
+		'3/4'  => __( 'Portrait 3:4', 'restaurant-menu-manager' ),
+		'2/3'  => __( 'Portrait 2:3', 'restaurant-menu-manager' ),
+		'custom' => __( 'Own (width : height)', 'restaurant-menu-manager' ),
 	);
-}
-
-/**
- * Business types (Settings → General). The plugin is made for food and
- * drink first; other types (shops, services …) are added here later and
- * will decide the words and fields the plugin uses (e.g. "dish" or
- * "product", allergens or not). For now the choice is only stored.
- *
- * @return array key => [ name, description ].
- */
-function cmm_business_types() {
-	$types = array(
-		'food' => array(
-			'name'        => __( 'Food and drink', 'wp-catalog-commerce' ),
-			'description' => __( 'Cafés, restaurants and catering: dishes and drinks, allergens, prices per person, piece or portion.', 'wp-catalog-commerce' ),
-		),
-	);
-	/**
-	 * Filters the business types.
-	 *
-	 * @param array $types key => [ name, description ].
-	 */
-	return apply_filters( 'cmm_business_types', $types );
-}
-
-/**
- * Key of the chosen business type (falls back to "food").
- *
- * @return string
- */
-function cmm_business_type() {
-	$types = cmm_business_types();
-	$key   = (string) cmm_setting( 'business' );
-	return isset( $types[ $key ] ) ? $key : 'food';
 }
 
 /**
@@ -464,8 +758,8 @@ function cmm_business_type() {
 function cmm_designs() {
 	$designs = array(
 		'classic' => array(
-			'name'        => __( 'Classic', 'wp-catalog-commerce' ),
-			'description' => __( 'Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top.', 'wp-catalog-commerce' ),
+			'name'        => __( 'Classic', 'restaurant-menu-manager' ),
+			'description' => __( 'Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top.', 'restaurant-menu-manager' ),
 			'file'        => 'designs/classic.css',
 		),
 	);
@@ -514,20 +808,20 @@ function cmm_setting( $key ) {
  */
 function cmm_allergens() {
 	return array(
-		'gluten'     => __( 'Gluten', 'wp-catalog-commerce' ),
-		'skalldyr'   => __( 'Crustaceans', 'wp-catalog-commerce' ),
-		'egg'        => __( 'Eggs', 'wp-catalog-commerce' ),
-		'fisk'       => __( 'Fish', 'wp-catalog-commerce' ),
-		'peanotter'  => __( 'Peanuts', 'wp-catalog-commerce' ),
-		'soya'       => __( 'Soy', 'wp-catalog-commerce' ),
-		'melk'       => __( 'Milk', 'wp-catalog-commerce' ),
-		'notter'     => __( 'Nuts', 'wp-catalog-commerce' ),
-		'selleri'    => __( 'Celery', 'wp-catalog-commerce' ),
-		'sennep'     => __( 'Mustard', 'wp-catalog-commerce' ),
-		'sesam'      => __( 'Sesame seeds', 'wp-catalog-commerce' ),
-		'sulfitt'    => __( 'Sulphur dioxide and sulphites', 'wp-catalog-commerce' ),
-		'lupin'      => __( 'Lupin', 'wp-catalog-commerce' ),
-		'blotdyr'    => __( 'Molluscs', 'wp-catalog-commerce' ),
+		'gluten'     => __( 'Gluten', 'restaurant-menu-manager' ),
+		'skalldyr'   => __( 'Crustaceans', 'restaurant-menu-manager' ),
+		'egg'        => __( 'Eggs', 'restaurant-menu-manager' ),
+		'fisk'       => __( 'Fish', 'restaurant-menu-manager' ),
+		'peanotter'  => __( 'Peanuts', 'restaurant-menu-manager' ),
+		'soya'       => __( 'Soy', 'restaurant-menu-manager' ),
+		'melk'       => __( 'Milk', 'restaurant-menu-manager' ),
+		'notter'     => __( 'Nuts', 'restaurant-menu-manager' ),
+		'selleri'    => __( 'Celery', 'restaurant-menu-manager' ),
+		'sennep'     => __( 'Mustard', 'restaurant-menu-manager' ),
+		'sesam'      => __( 'Sesame seeds', 'restaurant-menu-manager' ),
+		'sulfitt'    => __( 'Sulphur dioxide and sulphites', 'restaurant-menu-manager' ),
+		'lupin'      => __( 'Lupin', 'restaurant-menu-manager' ),
+		'blotdyr'    => __( 'Molluscs', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -536,10 +830,10 @@ function cmm_allergens() {
  */
 function cmm_diets() {
 	return array(
-		'vegetarian'  => __( 'Vegetarian', 'wp-catalog-commerce' ),
-		'vegan'       => __( 'Vegan', 'wp-catalog-commerce' ),
-		'glutenfree'  => __( 'Gluten-free', 'wp-catalog-commerce' ),
-		'lactosefree' => __( 'Lactose-free', 'wp-catalog-commerce' ),
+		'vegetarian'  => __( 'Vegetarian', 'restaurant-menu-manager' ),
+		'vegan'       => __( 'Vegan', 'restaurant-menu-manager' ),
+		'glutenfree'  => __( 'Gluten-free', 'restaurant-menu-manager' ),
+		'lactosefree' => __( 'Lactose-free', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -548,9 +842,9 @@ function cmm_diets() {
  */
 function cmm_badges() {
 	return array(
-		'popular'     => __( 'Popular', 'wp-catalog-commerce' ),
-		'recommended' => __( 'We recommend', 'wp-catalog-commerce' ),
-		'new'         => __( 'New', 'wp-catalog-commerce' ),
+		'popular'     => __( 'Popular', 'restaurant-menu-manager' ),
+		'recommended' => __( 'We recommend', 'restaurant-menu-manager' ),
+		'new'         => __( 'New', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -560,34 +854,34 @@ function cmm_badges() {
 function cmm_units() {
 	return array(
 		'person'  => array(
-			'label'  => __( 'Per person / cover', 'wp-catalog-commerce' ),
-			'suffix' => __( 'per person', 'wp-catalog-commerce' ),
-			'qty'    => __( 'persons', 'wp-catalog-commerce' ),
+			'label'  => __( 'Per person / cover', 'restaurant-menu-manager' ),
+			'suffix' => __( 'per person', 'restaurant-menu-manager' ),
+			'qty'    => __( 'persons', 'restaurant-menu-manager' ),
 		),
 		'piece'   => array(
-			'label'  => __( 'Per piece', 'wp-catalog-commerce' ),
-			'suffix' => __( 'per piece', 'wp-catalog-commerce' ),
-			'qty'    => __( 'pcs', 'wp-catalog-commerce' ),
+			'label'  => __( 'Per piece', 'restaurant-menu-manager' ),
+			'suffix' => __( 'per piece', 'restaurant-menu-manager' ),
+			'qty'    => __( 'pcs', 'restaurant-menu-manager' ),
 		),
 		'portion' => array(
-			'label'  => __( 'Per portion', 'wp-catalog-commerce' ),
-			'suffix' => __( 'per portion', 'wp-catalog-commerce' ),
-			'qty'    => __( 'portions', 'wp-catalog-commerce' ),
+			'label'  => __( 'Per portion', 'restaurant-menu-manager' ),
+			'suffix' => __( 'per portion', 'restaurant-menu-manager' ),
+			'qty'    => __( 'portions', 'restaurant-menu-manager' ),
 		),
 		'kg'      => array(
-			'label'  => __( 'Per kilo', 'wp-catalog-commerce' ),
-			'suffix' => __( 'per kg', 'wp-catalog-commerce' ),
-			'qty'    => __( 'kg', 'wp-catalog-commerce' ),
+			'label'  => __( 'Per kilo', 'restaurant-menu-manager' ),
+			'suffix' => __( 'per kg', 'restaurant-menu-manager' ),
+			'qty'    => __( 'kg', 'restaurant-menu-manager' ),
 		),
 		'order'   => array(
-			'label'  => __( 'Fixed price (per order)', 'wp-catalog-commerce' ),
+			'label'  => __( 'Fixed price (per order)', 'restaurant-menu-manager' ),
 			'suffix' => '',
-			'qty'    => __( 'pcs', 'wp-catalog-commerce' ),
+			'qty'    => __( 'pcs', 'restaurant-menu-manager' ),
 		),
 		'request' => array(
-			'label'  => __( 'Price on request', 'wp-catalog-commerce' ),
+			'label'  => __( 'Price on request', 'restaurant-menu-manager' ),
 			'suffix' => '',
-			'qty'    => __( 'pcs', 'wp-catalog-commerce' ),
+			'qty'    => __( 'pcs', 'restaurant-menu-manager' ),
 		),
 	);
 }
@@ -634,13 +928,13 @@ function cmm_money( $amount ) {
  */
 function cmm_price_label( $price, $unit, $from = false ) {
 	if ( 'request' === $unit || null === $price || '' === $price ) {
-		return __( 'Price on request', 'wp-catalog-commerce' );
+		return __( 'Price on request', 'restaurant-menu-manager' );
 	}
 	$units = cmm_units();
 	$label = cmm_money( $price );
 	if ( $from ) {
 		/* translators: %s: price */
-		$label = sprintf( __( 'from %s', 'wp-catalog-commerce' ), $label );
+		$label = sprintf( __( 'from %s', 'restaurant-menu-manager' ), $label );
 	}
 	$suffix = isset( $units[ $unit ] ) ? $units[ $unit ]['suffix'] : '';
 	return trim( $label . ( $suffix ? ' ' . $suffix : '' ) );
@@ -757,7 +1051,7 @@ function cmm_t( $value, $name ) {
 	if ( '' === (string) $value ) {
 		return $value;
 	}
-	return apply_filters( 'wpml_translate_single_string', $value, 'WP Catalog Commerce', $name );
+	return apply_filters( 'wpml_translate_single_string', $value, 'Restaurant Menu Manager', $name );
 }
 
 /**
@@ -768,7 +1062,7 @@ function cmm_t( $value, $name ) {
  */
 function cmm_register_string( $name, $value ) {
 	if ( '' !== (string) $value ) {
-		do_action( 'wpml_register_single_string', 'WP Catalog Commerce', $name, $value );
+		do_action( 'wpml_register_single_string', 'Restaurant Menu Manager', $name, $value );
 	}
 }
 
@@ -880,11 +1174,11 @@ function cmm_box_clamp( $box, $units, $max ) {
  */
 function cmm_search_fields() {
 	return array(
-		'name'        => __( 'Name of the dish', 'wp-catalog-commerce' ),
-		'ingredients' => __( 'Ingredients', 'wp-catalog-commerce' ),
-		'description' => __( 'Description', 'wp-catalog-commerce' ),
-		'category'    => __( 'Category', 'wp-catalog-commerce' ),
-		'allergens'   => __( 'Allergens', 'wp-catalog-commerce' ),
+		'name'        => __( 'Name of the dish', 'restaurant-menu-manager' ),
+		'ingredients' => __( 'Ingredients', 'restaurant-menu-manager' ),
+		'description' => __( 'Description', 'restaurant-menu-manager' ),
+		'category'    => __( 'Category', 'restaurant-menu-manager' ),
+		'allergens'   => __( 'Allergens', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -999,7 +1293,7 @@ function cmm_tab_styles() {
 	);
 	return array(
 		'pill'      => array(
-			'label'   => __( 'Pills', 'wp-catalog-commerce' ),
+			'label'   => __( 'Pills', 'restaurant-menu-manager' ),
 			'gap'     => 8,
 			'margin'  => array( 0, 0, 0, 0 ),
 			'border'  => array( 1, 1, 1, 1 ),
@@ -1008,7 +1302,7 @@ function cmm_tab_styles() {
 			'colors'  => $pill_colors,
 		),
 		'buttons'   => array(
-			'label'   => __( 'Buttons', 'wp-catalog-commerce' ),
+			'label'   => __( 'Buttons', 'restaurant-menu-manager' ),
 			'gap'     => 8,
 			'margin'  => array( 0, 0, 0, 0 ),
 			'border'  => array( 1, 1, 1, 1 ),
@@ -1017,7 +1311,7 @@ function cmm_tab_styles() {
 			'colors'  => $pill_colors,
 		),
 		'underline' => array(
-			'label'   => __( 'Underlined', 'wp-catalog-commerce' ),
+			'label'   => __( 'Underlined', 'restaurant-menu-manager' ),
 			'gap'     => 24,
 			'margin'  => array( 0, 0, 0, 0 ),
 			'border'  => array( 0, 0, 2, 0 ),
@@ -1030,7 +1324,7 @@ function cmm_tab_styles() {
 			),
 		),
 		'segmented' => array(
-			'label'   => __( 'Segmented', 'wp-catalog-commerce' ),
+			'label'   => __( 'Segmented', 'restaurant-menu-manager' ),
 			'gap'     => 4,
 			'margin'  => array( 0, 0, 0, 0 ),
 			'border'  => array( 0, 0, 0, 0 ),
@@ -1139,14 +1433,14 @@ function cmm_tab_box( $s, $g ) {
  */
 function cmm_dish_ratios() {
 	return array(
-		''     => __( 'As now (190 px high)', 'wp-catalog-commerce' ),
-		'1/1'  => __( 'Square 1:1', 'wp-catalog-commerce' ),
-		'4/3'  => __( 'Landscape 4:3', 'wp-catalog-commerce' ),
-		'3/2'  => __( 'Landscape 3:2', 'wp-catalog-commerce' ),
-		'16/9' => __( 'Wide 16:9', 'wp-catalog-commerce' ),
-		'4/5'  => __( 'Portrait 4:5', 'wp-catalog-commerce' ),
-		'3/4'  => __( 'Portrait 3:4', 'wp-catalog-commerce' ),
-		'custom' => __( 'Own (width : height)', 'wp-catalog-commerce' ),
+		''     => __( 'As now (190 px high)', 'restaurant-menu-manager' ),
+		'1/1'  => __( 'Square 1:1', 'restaurant-menu-manager' ),
+		'4/3'  => __( 'Landscape 4:3', 'restaurant-menu-manager' ),
+		'3/2'  => __( 'Landscape 3:2', 'restaurant-menu-manager' ),
+		'16/9' => __( 'Wide 16:9', 'restaurant-menu-manager' ),
+		'4/5'  => __( 'Portrait 4:5', 'restaurant-menu-manager' ),
+		'3/4'  => __( 'Portrait 3:4', 'restaurant-menu-manager' ),
+		'custom' => __( 'Own (width : height)', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -1197,10 +1491,10 @@ function cmm_dish_looks( $s ) {
  */
 function cmm_grid_styles() {
 	return array(
-		'classic'    => __( 'Classic', 'wp-catalog-commerce' ),
-		'overlay'    => __( 'Text over the photo', 'wp-catalog-commerce' ),
-		'minimal'    => __( 'Minimal', 'wp-catalog-commerce' ),
-		'horizontal' => __( 'Horizontal', 'wp-catalog-commerce' ),
+		'classic'    => __( 'Classic', 'restaurant-menu-manager' ),
+		'overlay'    => __( 'Text over the photo', 'restaurant-menu-manager' ),
+		'minimal'    => __( 'Minimal', 'restaurant-menu-manager' ),
+		'horizontal' => __( 'Horizontal', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -1226,10 +1520,10 @@ function cmm_dish_look_key( $s, $layout ) {
  */
 function cmm_fx_layouts() {
 	return array(
-		'list'    => __( 'List', 'wp-catalog-commerce' ),
-		'card'    => __( 'Set card', 'wp-catalog-commerce' ),
-		'courses' => __( 'By courses', 'wp-catalog-commerce' ),
-		'compact' => __( 'Compact', 'wp-catalog-commerce' ),
+		'list'    => __( 'List', 'restaurant-menu-manager' ),
+		'card'    => __( 'Set card', 'restaurant-menu-manager' ),
+		'courses' => __( 'By courses', 'restaurant-menu-manager' ),
+		'compact' => __( 'Compact', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -1267,10 +1561,10 @@ function cmm_fx_looks( $s ) {
  */
 function cmm_dm_layouts() {
 	return array(
-		'classic' => array( __( 'Classic', 'wp-catalog-commerce' ), 640 ),
-		'side'    => array( __( 'Photo at the side', 'wp-catalog-commerce' ), 900 ),
-		'panel'   => array( __( 'Side panel', 'wp-catalog-commerce' ), 460 ),
-		'text'    => array( __( 'Text only', 'wp-catalog-commerce' ), 520 ),
+		'classic' => array( __( 'Classic', 'restaurant-menu-manager' ), 640 ),
+		'side'    => array( __( 'Photo at the side', 'restaurant-menu-manager' ), 900 ),
+		'panel'   => array( __( 'Side panel', 'restaurant-menu-manager' ), 460 ),
+		'text'    => array( __( 'Text only', 'restaurant-menu-manager' ), 520 ),
 	);
 }
 
@@ -1312,10 +1606,10 @@ function cmm_dm_looks( $s ) {
  */
 function cmm_list_styles() {
 	return array(
-		'cards'   => __( 'Cards', 'wp-catalog-commerce' ),
-		'lines'   => __( 'Lines between the dishes', 'wp-catalog-commerce' ),
-		'menu'    => __( 'Restaurant menu', 'wp-catalog-commerce' ),
-		'compact' => __( 'Compact', 'wp-catalog-commerce' ),
+		'cards'   => __( 'Cards', 'restaurant-menu-manager' ),
+		'lines'   => __( 'Lines between the dishes', 'restaurant-menu-manager' ),
+		'menu'    => __( 'Restaurant menu', 'restaurant-menu-manager' ),
+		'compact' => __( 'Compact', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -1421,11 +1715,11 @@ function cmm_palette() {
 	if ( 'thefox' === get_template() ) {
 		$rd    = get_option( 'rd_data' );
 		$names = array(
-			'rd_content_hl_color'      => __( 'Theme accent colour', 'wp-catalog-commerce' ),
-			'rd_content_text_color'    => __( 'Theme text colour', 'wp-catalog-commerce' ),
-			'rd_title_color'           => __( 'Theme heading colour', 'wp-catalog-commerce' ),
-			'rd_content_grey_color'    => __( 'Theme light background', 'wp-catalog-commerce' ),
-			'rd_content_border_color'  => __( 'Theme border', 'wp-catalog-commerce' ),
+			'rd_content_hl_color'      => __( 'Theme accent colour', 'restaurant-menu-manager' ),
+			'rd_content_text_color'    => __( 'Theme text colour', 'restaurant-menu-manager' ),
+			'rd_title_color'           => __( 'Theme heading colour', 'restaurant-menu-manager' ),
+			'rd_content_grey_color'    => __( 'Theme light background', 'restaurant-menu-manager' ),
+			'rd_content_border_color'  => __( 'Theme border', 'restaurant-menu-manager' ),
 		);
 		foreach ( $names as $key => $name ) {
 			$colors[] = array(
@@ -1451,11 +1745,11 @@ function cmm_palette() {
 	$colors = array_merge(
 		$colors,
 		array(
-			array( 'color' => '#000000', 'name' => __( 'Black', 'wp-catalog-commerce' ) ),
-			array( 'color' => '#444444', 'name' => __( 'Dark grey', 'wp-catalog-commerce' ) ),
-			array( 'color' => '#888888', 'name' => __( 'Grey', 'wp-catalog-commerce' ) ),
-			array( 'color' => '#cccccc', 'name' => __( 'Light grey', 'wp-catalog-commerce' ) ),
-			array( 'color' => '#ffffff', 'name' => __( 'White', 'wp-catalog-commerce' ) ),
+			array( 'color' => '#000000', 'name' => __( 'Black', 'restaurant-menu-manager' ) ),
+			array( 'color' => '#444444', 'name' => __( 'Dark grey', 'restaurant-menu-manager' ) ),
+			array( 'color' => '#888888', 'name' => __( 'Grey', 'restaurant-menu-manager' ) ),
+			array( 'color' => '#cccccc', 'name' => __( 'Light grey', 'restaurant-menu-manager' ) ),
+			array( 'color' => '#ffffff', 'name' => __( 'White', 'restaurant-menu-manager' ) ),
 		)
 	);
 
@@ -1507,10 +1801,10 @@ function cmm_editor_tinymce( $for_php_editor = false ) {
 		'toolbar2'         => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,blockquote,hr,link,unlink,cmmmedia',
 		// "Insert image" in the toolbar (assets/tinymce-media.js) instead of the "Add Media" button above.
 		'external_plugins' => $for_php_editor ? wp_json_encode( array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ) ) : array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ),
-		'cmm_media_title'  => __( 'Insert image', 'wp-catalog-commerce' ),
+		'cmm_media_title'  => __( 'Insert image', 'restaurant-menu-manager' ),
 		'toolbar3'         => 'removeformat,charmap,undo,redo,fullscreen',
 		'toolbar4'         => '',
-		'block_formats'    => __( 'Paragraph', 'wp-catalog-commerce' ) . '=p;' . __( 'Heading 3', 'wp-catalog-commerce' ) . '=h3;' . __( 'Heading 4', 'wp-catalog-commerce' ) . '=h4;' . __( 'Heading 5', 'wp-catalog-commerce' ) . '=h5',
+		'block_formats'    => __( 'Paragraph', 'restaurant-menu-manager' ) . '=p;' . __( 'Heading 3', 'restaurant-menu-manager' ) . '=h3;' . __( 'Heading 4', 'restaurant-menu-manager' ) . '=h4;' . __( 'Heading 5', 'restaurant-menu-manager' ) . '=h5',
 		'fontsize_formats' => '12px 13px 14px 15px 16px 18px 20px 22px 24px 28px 32px',
 		// wp_editor() takes it as a JSON string; wp.editor.initialize() as an array.
 		'textcolor_map'    => $for_php_editor ? wp_json_encode( $map ) : $map,

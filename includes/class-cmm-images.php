@@ -85,7 +85,7 @@ class CMM_Images {
 		$info = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $file['tmp_name'] ) : @getimagesize( $file['tmp_name'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		$mime = is_array( $info ) && ! empty( $info['mime'] ) ? $info['mime'] : '';
 		if ( ! $mime || ! in_array( $mime, self::mimes(), true ) ) {
-			$file['error'] = __( 'This file is not an image in an allowed format (JPG, PNG, GIF, WebP or AVIF).', 'wp-catalog-commerce' );
+			$file['error'] = __( 'This file is not an image in an allowed format (JPG, PNG, GIF, WebP or AVIF).', 'restaurant-menu-manager' );
 		}
 		return $file;
 	}

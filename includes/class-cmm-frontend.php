@@ -29,6 +29,16 @@ class CMM_Frontend {
 	public static function init() {
 		add_shortcode( 'catalog_commerce', array( __CLASS__, 'shortcode' ) );
 		add_shortcode( 'catering_menu', array( __CLASS__, 'shortcode' ) ); // Old name, still works.
+		// The parts of a menu, each on its own (cmm_shortcodes()): put anywhere on a page,
+		// they work together (the same "group").
+		add_shortcode( 'cmm_menu', array( __CLASS__, 'shortcode_menu' ) );
+		add_shortcode( 'cmm_dishes', array( __CLASS__, 'shortcode_dishes' ) );
+		add_shortcode( 'cmm_dish', array( __CLASS__, 'shortcode_dish' ) );
+		add_shortcode( 'cmm_search', array( __CLASS__, 'shortcode_search' ) );
+		add_shortcode( 'cmm_categories', array( __CLASS__, 'shortcode_categories' ) );
+		add_shortcode( 'cmm_filters', array( __CLASS__, 'shortcode_filters' ) );
+		add_shortcode( 'cmm_menus', array( __CLASS__, 'shortcode_menus' ) );
+		add_shortcode( 'cmm_menu_price', array( __CLASS__, 'shortcode_menu_price' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'special_views' ), 1 );
 	}
@@ -39,15 +49,32 @@ class CMM_Frontend {
 	public static function register_assets() {
 		// The stylesheet of the chosen design (Settings → Appearance).
 		$design = cmm_designs()[ cmm_design() ];
+		// A Google font chosen under Colours and fonts: loaded with the design.
+		$deps  = array();
+		$gfont = cmm_google_fonts_url();
+		if ( '' !== $gfont ) {
+			wp_register_style( 'cmm-fonts', $gfont, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google's URL.
+			$deps[] = 'cmm-fonts';
+		}
 		if ( ! empty( $design['url'] ) ) {
-			wp_register_style( 'cmm-front', $design['url'], array(), CMM_VERSION );
+			wp_register_style( 'cmm-front', $design['url'], $deps, CMM_VERSION );
 		} else {
-			wp_register_style( 'cmm-front', CMM_URL . 'assets/' . $design['file'], array(), cmm_asset_ver( $design['file'] ) );
+			wp_register_style( 'cmm-front', CMM_URL . 'assets/' . $design['file'], $deps, cmm_asset_ver( $design['file'] ) );
+		}
+		// Settings → Colours and fonts → Typography: after the design, so it wins.
+		$type_css = cmm_type_css();
+		if ( '' !== $type_css ) {
+			wp_add_inline_style( 'cmm-front', $type_css );
 		}
 		wp_register_script( 'cmm-front', CMM_URL . 'assets/front.js', array(), cmm_asset_ver( 'front.js' ), true );
 		$post = get_post();
-		if ( $post && ( has_shortcode( (string) $post->post_content, 'catalog_commerce' ) || has_shortcode( (string) $post->post_content, 'catering_menu' ) ) ) {
-			wp_enqueue_style( 'cmm-front' );
+		if ( $post ) {
+			foreach ( array_merge( array( 'catalog_commerce', 'catering_menu' ), array_keys( cmm_shortcodes() ) ) as $tag ) {
+				if ( has_shortcode( (string) $post->post_content, $tag ) ) {
+					wp_enqueue_style( 'cmm-front' );
+					break;
+				}
+			}
 		}
 	}
 
@@ -65,8 +92,8 @@ class CMM_Frontend {
 			'--cmm-size'   => max( 12, min( 24, (int) $s['font_size'] ) ) . 'px',
 			'--cmm-radius' => max( 0, min( 30, (int) $s['radius'] ) ) . 'px',
 		);
-		$font    = trim( preg_replace( '/[^A-Za-z0-9 ,\'"-]/', '', (string) $s['font_family'] ) );
-		$heading = trim( preg_replace( '/[^A-Za-z0-9 ,\'"-]/', '', (string) $s['heading_font'] ) );
+		$font    = cmm_font_stack( $s['font_family'], $s );
+		$heading = cmm_font_stack( $s['heading_font'], $s );
 		if ( $font ) {
 			$vars['--cmm-font'] = $font;
 		}
@@ -99,8 +126,18 @@ class CMM_Frontend {
 				'title'   => 'yes',
 				'order'   => 'yes',
 				'print'   => 'no',
-				'menus'   => '', // Several menus: 'tabs' | 'images' ('' = Settings → Appearance).
+				'menus'   => '', // Several menus: 'tabs' | 'images' | 'none' ('' = Settings → Appearance).
 				'has_children' => 'no', // Set by render_group(): no “no dishes yet” in a menu that holds menus.
+				// Parts of the menu (see shortcode_dishes()).
+				'intro'    => 'yes', // The menu's description under its name.
+				'legend'   => 'yes', // “Do you have allergies? …” under the dishes.
+				'schema'   => 'yes', // The menu for search engines (JSON-LD).
+				'price'    => 'yes', // A complex menu's price and “Add the menu”.
+				'category' => '',    // Only these categories (ids, comma-separated; a top one with its sub-categories).
+				'badge'    => '',    // Only dishes with this badge (cmm_badges(): popular, recommended …).
+				'dish'     => '',    // Only these dishes (ids).
+				'limit'    => '',    // At most this many dishes.
+				'group'    => null,  // Works together with [cmm_search], [cmm_categories] … of this group.
 			),
 			$atts,
 			'catalog_commerce'
@@ -116,7 +153,7 @@ class CMM_Frontend {
 
 		$menu = CMM_DB::menu( $atts['id'] );
 		if ( ! $menu ) {
-			return cmm_can_manage() ? '<p class="cmm-admin-notice">' . esc_html__( 'WP Catalog Commerce: menu not found. Check the id in the shortcode.', 'wp-catalog-commerce' ) . '</p>' : '';
+			return cmm_can_manage() ? '<p class="cmm-admin-notice">' . esc_html__( 'Restaurant Menu Manager: menu not found. Check the id in the shortcode.', 'restaurant-menu-manager' ) . '</p>' : '';
 		}
 		$preview = cmm_can_manage();
 		$today   = cmm_now()->format( 'Y-m-d' );
@@ -139,6 +176,320 @@ class CMM_Frontend {
 			}
 		}
 		return self::render( $menu, $atts, $preview );
+	}
+
+	/* =====================================================================
+	 * The parts of a menu as shortcodes of their own (cmm_shortcodes()).
+	 * The dishes block ([cmm_dishes]) and the parts of the same "group" (by
+	 * default all on the page) work together: front.js takes the search,
+	 * category buttons, filters and menus from them as from its own.
+	 * ================================================================== */
+
+	/**
+	 * A shortcode attribute as text ('' = not given).
+	 *
+	 * @param array  $atts Attributes.
+	 * @param string $key  Name.
+	 * @return string
+	 */
+	protected static function att( $atts, $key ) {
+		return isset( $atts[ $key ] ) && is_scalar( $atts[ $key ] ) ? trim( (string) $atts[ $key ] ) : '';
+	}
+
+	/**
+	 * ' data-group="…"' for a block that works together with the parts (none: '').
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	protected static function group_attr( $atts ) {
+		if ( ! isset( $atts['group'] ) || null === $atts['group'] ) {
+			return '';
+		}
+		return ' data-group="' . esc_attr( sanitize_key( (string) $atts['group'] ) ) . '"';
+	}
+
+	/**
+	 * The opening of a part: the design's class and colours, so it looks as the menu.
+	 *
+	 * @param string $kind  search | categories | filters | menus | price.
+	 * @param array  $atts  Attributes (group).
+	 * @param string $class More classes.
+	 * @return string
+	 */
+	protected static function part_open( $kind, $atts, $class = '' ) {
+		wp_enqueue_style( 'cmm-front' );
+		wp_enqueue_script( 'cmm-front' );
+		$atts['group'] = self::att( $atts, 'group' );
+		return '<div class="cmm cmm-part cmm-part--' . esc_attr( $kind ) . ' cmm-design-' . esc_attr( cmm_design() ) . ( $class ? ' ' . esc_attr( $class ) : '' ) . '"' . self::group_attr( $atts ) . ' style="' . esc_attr( self::style_vars() ) . '">';
+	}
+
+	/**
+	 * A menu for a part: shown on the website (an administrator: any, as the preview).
+	 *
+	 * @param mixed $id Menu id.
+	 * @return array|null
+	 */
+	protected static function part_menu( $id ) {
+		$menu = absint( $id ) ? CMM_DB::menu( absint( $id ) ) : null;
+		if ( ! $menu ) {
+			return null;
+		}
+		if ( cmm_can_manage() ) {
+			return $menu;
+		}
+		return 'published' === $menu['status'] && CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ? $menu : null;
+	}
+
+	/**
+	 * For an administrator: what is wrong with a shortcode (visitors see nothing).
+	 *
+	 * @param string $text Message.
+	 * @return string
+	 */
+	protected static function part_notice( $text ) {
+		return cmm_can_manage() ? '<p class="cmm-admin-notice">Restaurant Menu Manager: ' . esc_html( $text ) . '</p>' : '';
+	}
+
+	/**
+	 * Only some of the dishes (category, badge, dish, limit of the shortcode).
+	 * A chosen sub-category becomes a section of its own.
+	 *
+	 * @param array $sections Sections of sections().
+	 * @param array $atts     Attributes.
+	 * @return array
+	 */
+	protected static function pick_sections( $sections, $atts ) {
+		$cats  = cmm_parse_ids( self::att( $atts, 'category' ) );
+		$dish  = cmm_parse_ids( self::att( $atts, 'dish' ) );
+		$badge = sanitize_key( self::att( $atts, 'badge' ) );
+		$limit = absint( self::att( $atts, 'limit' ) );
+		if ( ! $cats && ! $dish && '' === $badge && ! $limit ) {
+			return $sections;
+		}
+		if ( $cats ) {
+			$picked = array();
+			foreach ( $sections as $sec ) {
+				if ( in_array( (int) $sec['category']['id'], $cats, true ) ) {
+					$picked[] = $sec;
+					continue;
+				}
+				foreach ( $sec['children'] as $child ) {
+					if ( in_array( (int) $child['category']['id'], $cats, true ) ) {
+						$picked[] = array( 'category' => $child['category'], 'dishes' => $child['dishes'], 'children' => array() );
+					}
+				}
+			}
+			$sections = $picked;
+		}
+		$keep = static function ( $d ) use ( $dish, $badge ) {
+			return ( ! $dish || in_array( (int) $d['id'], $dish, true ) ) && ( '' === $badge || in_array( $badge, (array) $d['badges'], true ) );
+		};
+		$left = $limit ? $limit : PHP_INT_MAX;
+		$out  = array();
+		foreach ( $sections as $sec ) {
+			$sec['dishes'] = array_slice( array_values( array_filter( $sec['dishes'], $keep ) ), 0, $left );
+			$left         -= count( $sec['dishes'] );
+			$children      = array();
+			foreach ( $sec['children'] as $child ) {
+				$child['dishes'] = array_slice( array_values( array_filter( $child['dishes'], $keep ) ), 0, max( 0, $left ) );
+				$left           -= count( $child['dishes'] );
+				if ( $child['dishes'] ) {
+					$children[] = $child;
+				}
+			}
+			$sec['children'] = $children;
+			if ( $sec['dishes'] || $sec['children'] ) {
+				$out[] = $sec;
+			}
+			if ( $left <= 0 ) {
+				break;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * The menus as tabs (“All · Breakfast · Lunch …”), for several menus.
+	 *
+	 * @param array $top Menus.
+	 * @return string
+	 */
+	protected static function menu_tabs( $top ) {
+		$out = '<nav class="cmm-nav cmm-nav--menus ' . esc_attr( self::tabs_classes() ) . '" style="' . esc_attr( self::tabs_vars() ) . '" aria-label="' . esc_attr__( 'Menus', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
+		foreach ( $top as $m ) {
+			// A button, not a “#” link: some themes (e.g. TheFox) scroll the page to every “#” link clicked.
+			$out .= '<button type="button" class="cmm-chip" data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false">' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</button>';
+		}
+		return $out . '</nav>';
+	}
+
+	/**
+	 * [cmm_menu id="1"]: the whole menu, as [catalog_commerce] (menu="1" works too).
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_menu( $atts ) {
+		$atts = (array) $atts;
+		if ( ! isset( $atts['id'] ) && isset( $atts['menu'] ) ) {
+			$atts['id'] = $atts['menu'];
+		}
+		return self::shortcode( $atts );
+	}
+
+	/**
+	 * [cmm_dishes menu="1" category="5" badge="popular" dish="3,7" limit="6"
+	 * layout="grid" images="yes" order="yes" price="yes" group=""]: the dish
+	 * cards only. Without menu: all menus shown on the website, chosen with
+	 * [cmm_menus]. Search, categories and filters: [cmm_search],
+	 * [cmm_categories], [cmm_filters] (the same group).
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_dishes( $atts ) {
+		$atts  = (array) $atts;
+		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'badge', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print' ) ) );
+		return self::shortcode(
+			array_merge(
+				array(
+					'id'      => isset( $atts['menu'] ) ? $atts['menu'] : ( isset( $atts['id'] ) ? $atts['id'] : '' ),
+					'title'   => 'no',
+					'intro'   => 'no',
+					'search'  => 'no',
+					'filters' => 'no',
+					'nav'     => 'no',
+					'legend'  => 'no',
+					'menus'   => 'none',
+					'group'   => self::att( $atts, 'group' ),
+				),
+				$given
+			)
+		);
+	}
+
+	/**
+	 * [cmm_dish id="12" menu="1"]: one dish card. Without menu: the first
+	 * menu shown on the website that has the dish.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_dish( $atts ) {
+		$atts = (array) $atts;
+		$id   = absint( self::att( $atts, 'id' ) );
+		if ( ! $id ) {
+			return self::part_notice( __( 'give the dish: [cmm_dish id="…"].', 'restaurant-menu-manager' ) );
+		}
+		$menu = absint( self::att( $atts, 'menu' ) );
+		if ( ! $menu ) {
+			foreach ( self::visible_menus() as $m ) {
+				foreach ( CMM_Quote::catalogue( $m ) as $d ) {
+					if ( (int) $d['id'] === $id && $d['in_menu'] && $d['season_ok'] ) {
+						$menu = (int) $m['id'];
+						break 2;
+					}
+				}
+			}
+		}
+		if ( ! $menu ) {
+			return self::part_notice( __( 'the dish is in no menu shown on the website.', 'restaurant-menu-manager' ) );
+		}
+		unset( $atts['id'] );
+		return self::shortcode_dishes( array_merge( array( 'schema' => 'no' ), $atts, array( 'menu' => $menu, 'dish' => $id, 'category' => '', 'limit' => '' ) ) );
+	}
+
+	/**
+	 * [cmm_search group=""]: the search field (Settings → Appearance → Search).
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_search( $atts ) {
+		$atts = (array) $atts;
+		return self::part_open( 'search', $atts ) . self::search_html( 'cmm-part-' . ( ++self::$instance ) ) . '</div>';
+	}
+
+	/**
+	 * [cmm_filters group=""]: the diet buttons and the allergy filter.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_filters( $atts ) {
+		$atts = (array) $atts;
+		return self::part_open( 'filters', $atts ) . self::filters_html( cmm_diets(), cmm_allergens() ) . '</div>';
+	}
+
+	/**
+	 * [cmm_categories menu="1" layout="row|column" group=""]: the category
+	 * buttons of a menu (“All · Starters · Mains …”); column: one under
+	 * another, e.g. in a sidebar.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_categories( $atts ) {
+		$atts = (array) $atts;
+		$menu = self::part_menu( self::att( $atts, 'menu' ) ? self::att( $atts, 'menu' ) : self::att( $atts, 'id' ) );
+		if ( ! $menu ) {
+			return self::part_notice( __( 'give a menu shown on the website: [cmm_categories menu="…"].', 'restaurant-menu-manager' ) );
+		}
+		if ( 'fixed' === $menu['menu_type'] ) {
+			return ''; // A complex menu: one list, no categories to choose.
+		}
+		$sections = self::sections( $menu, CMM_Quote::catalogue( $menu ) );
+		$mid      = (int) $menu['id'];
+		$column   = 'column' === self::att( $atts, 'layout' );
+		$out      = self::part_open( 'categories', $atts, $column ? 'cmm-part--column' : '' );
+		$out     .= '<nav class="cmm-nav" aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
+		foreach ( $sections as $sec ) {
+			$cid  = (int) $sec['category']['id'];
+			$out .= '<button type="button" class="cmm-chip" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</button>';
+		}
+		return $out . '</nav></div>';
+	}
+
+	/**
+	 * [cmm_menus view="tabs|images" group=""]: the menus to choose one, for
+	 * [cmm_dishes] without menu (all menus).
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_menus( $atts ) {
+		$atts = (array) $atts;
+		$top  = array_values(
+			array_filter(
+				self::visible_menus(),
+				static function ( $m ) {
+					return ! $m['parent_id'];
+				}
+			)
+		);
+		if ( count( $top ) < 2 ) {
+			return self::part_notice( __( 'fewer than two menus are shown on the website: nothing to choose.', 'restaurant-menu-manager' ) );
+		}
+		$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
+		return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top ) : self::menu_tabs( $top ) ) . '</div>';
+	}
+
+	/**
+	 * [cmm_menu_price menu="1"]: a complex menu's price and “Add the menu”
+	 * (then [cmm_dishes menu="1" price="no"] for its dishes).
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_menu_price( $atts ) {
+		$atts = (array) $atts;
+		$menu = self::part_menu( self::att( $atts, 'menu' ) ? self::att( $atts, 'menu' ) : self::att( $atts, 'id' ) );
+		if ( ! $menu || 'fixed' !== $menu['menu_type'] ) {
+			return self::part_notice( __( 'give a complex menu (fixed price) shown on the website: [cmm_menu_price menu="…"].', 'restaurant-menu-manager' ) );
+		}
+		$ordering = $menu['ordering'] && 'no' !== self::att( $atts, 'order' ) && ( 'published' === $menu['status'] || cmm_can_manage() );
+		return self::part_open( 'price', $atts ) . self::fixed_block( $menu, cmm_settings(), $ordering ) . '</div>';
 	}
 
 	/**
@@ -195,7 +546,7 @@ class CMM_Frontend {
 			}
 		}
 		if ( ! $top ) {
-			return cmm_can_manage() ? '<p class="cmm-admin-notice">' . esc_html__( 'No menu is shown on the website now. Turn on “Show on the website” in a menu.', 'wp-catalog-commerce' ) . '</p>' : '';
+			return cmm_can_manage() ? '<p class="cmm-admin-notice">' . esc_html__( 'No menu is shown on the website now. Turn on “Show on the website” in a menu.', 'restaurant-menu-manager' ) . '</p>' : '';
 		}
 		return self::render_group( $top, $kids, $atts );
 	}
@@ -216,7 +567,7 @@ class CMM_Frontend {
 		$today  = cmm_now()->format( 'Y-m-d' );
 		$tile   = function ( $filter, $name, $pic, $n, $active ) use ( $count ) {
 			/* translators: %d: number of dishes */
-			$sub = $count ? '<span class="cmm-menutile__count">' . esc_html( sprintf( _n( '%d dish', '%d dishes', $n, 'wp-catalog-commerce' ), $n ) ) . '</span>' : '';
+			$sub = $count ? '<span class="cmm-menutile__count">' . esc_html( sprintf( _n( '%d dish', '%d dishes', $n, 'restaurant-menu-manager' ), $n ) ) . '</span>' : '';
 			return '<button type="button" class="cmm-chip cmm-menutile' . ( $active ? ' is-active' : '' ) . '" data-menu-filter="' . esc_attr( $filter ) . '" aria-pressed="' . ( $active ? 'true' : 'false' ) . '">' .
 				// __in: the picture and the name inside the inner space (Settings: inner space between the frame and the picture).
 				'<span class="cmm-menutile__in">' . $pic . '<span class="cmm-menutile__cap"><span class="cmm-menutile__name">' . esc_html( $name ) . '</span>' . $sub . '</span></span></button>';
@@ -360,8 +711,8 @@ class CMM_Frontend {
 		if ( $bc ) {
 			$vars .= '--cmm-tile-bc:' . $bc . ';';
 		}
-		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--' . esc_attr( $layout ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '">' .
-			$tile( '', __( 'All', 'wp-catalog-commerce' ), $all, $total, true ) . $tiles . '</nav>';
+		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--' . esc_attr( $layout ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '" aria-label="' . esc_attr__( 'Menus', 'restaurant-menu-manager' ) . '">' .
+			$tile( '', __( 'All', 'restaurant-menu-manager' ), $all, $total, true ) . $tiles . '</nav>';
 	}
 
 	/**
@@ -479,40 +830,44 @@ class CMM_Frontend {
 				'filters' => 'no',
 				'nav'     => 'no',
 				'title'   => 'no',
+				'schema'  => $atts['schema'],
+				'group'   => null, // The group is the whole block's (front.js: setupMulti()).
 			)
 		);
 
-		$out  = '<div class="cmm cmm-multi cmm-design-' . esc_attr( cmm_design() ) . '" id="' . esc_attr( $uid ) . '" style="' . esc_attr( self::style_vars() ) . '">';
+		$out  = '<div class="cmm cmm-multi cmm-design-' . esc_attr( cmm_design() ) . '" id="' . esc_attr( $uid ) . '"' . self::group_attr( $atts ) . ' style="' . esc_attr( self::style_vars() ) . '">';
 		$as_images = 'images' === ( in_array( $atts['menus'], array( 'tabs', 'images' ), true ) ? $atts['menus'] : cmm_settings()['menus_nav'] );
+		if ( 'none' === $atts['menus'] ) {
+			$top_nav = false; // [cmm_dishes]: the menus are chosen with [cmm_menus].
+		} else {
+			$top_nav = count( $top ) > 1;
+		}
 		$search    = 'yes' === $atts['search'] ? self::search_html( $uid ) : '';
 		$place     = $search ? self::search_place() : '';
 		// Above the pictures of the menus: outside the (sticky) tools, which come after the pictures.
-		if ( 'top' === $place && count( $top ) > 1 && $as_images ) {
+		if ( 'top' === $place && $top_nav && $as_images ) {
 			$out  .= '<div class="cmm-searchtop">' . $search . '</div>';
 			$place = '';
 		}
-		if ( count( $top ) > 1 && $as_images ) {
+		if ( $top_nav && $as_images ) {
 			$out .= self::menu_tiles( $top );
 		}
-		$out .= '<div class="cmm-tools">';
-		if ( 'top' === $place ) {
-			$out .= $search;
-		}
-		if ( count( $top ) > 1 && ! $as_images ) {
-			$out .= '<nav class="cmm-nav cmm-nav--menus ' . esc_attr( self::tabs_classes() ) . '" style="' . esc_attr( self::tabs_vars() ) . '" aria-label="' . esc_attr__( 'Menus', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'wp-catalog-commerce' ) . '</button>';
-			foreach ( $top as $m ) {
-				// A button, not a “#” link: some themes (e.g. TheFox) scroll the page to every “#” link clicked.
-				$out .= '<button type="button" class="cmm-chip" data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false">' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</button>';
-			}
-			$out .= '</nav>';
-		}
-		if ( 'below' === $place ) {
-			$out .= $search;
-		}
 		$filters = 'yes' === $atts['filters'] ? self::filters_html( cmm_diets(), cmm_allergens() ) : '';
-		$out    .= 'filters' === $place ? '<div class="cmm-searchrow">' . $search . $filters . '</div>' : $filters;
-		$out    .= 'dishes' === $place ? $search : ''; // Over the dishes: under the filters.
-		$out    .= '</div>';
+		if ( $search || $filters || ( $top_nav && ! $as_images ) ) {
+			$out .= '<div class="cmm-tools">';
+			if ( 'top' === $place ) {
+				$out .= $search;
+			}
+			if ( $top_nav && ! $as_images ) {
+				$out .= self::menu_tabs( $top );
+			}
+			if ( 'below' === $place ) {
+				$out .= $search;
+			}
+			$out .= 'filters' === $place ? '<div class="cmm-searchrow">' . $search . $filters . '</div>' : $filters;
+			$out .= 'dishes' === $place ? $search : ''; // Over the dishes: under the filters.
+			$out .= '</div>';
+		}
 
 		foreach ( $top as $m ) {
 			$mid      = (int) $m['id'];
@@ -532,7 +887,7 @@ class CMM_Frontend {
 			}
 			$out .= '</section>';
 		}
-		$out .= '<p class="cmm-noresults" hidden>' . esc_html__( 'No dishes match the search or filter.', 'wp-catalog-commerce' ) . '</p>';
+		$out .= '<p class="cmm-noresults" hidden>' . esc_html__( 'No dishes match the search or filter.', 'restaurant-menu-manager' ) . '</p>';
 		return $out . '</div>';
 	}
 
@@ -553,7 +908,7 @@ class CMM_Frontend {
 		if ( ! empty( $s['search_button'] ) ) {
 			$view  = in_array( $s['search_btn_view'], array( 'icon', 'text', 'both' ), true ) ? $s['search_btn_view'] : 'icon';
 			$place = 'outside' === $s['search_btn_place'] ? 'outside' : 'inside';
-			$label = __( 'Search', 'wp-catalog-commerce' );
+			$label = __( 'Search', 'restaurant-menu-manager' );
 			$icon  = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 			$btn   = '<button type="button" class="cmm-search__btn cmm-search__btn--' . $view . '"' . ( 'icon' === $view ? ' aria-label="' . esc_attr( $label ) . '"' : '' ) . '>' .
 				( 'text' !== $view ? $icon : '' ) . ( 'icon' !== $view ? '<span>' . esc_html( $label ) . '</span>' : '' ) . '</button>';
@@ -572,15 +927,15 @@ class CMM_Frontend {
 			( 'narrow' === $s['search_width'] && 'center' === $s['search_align'] ? ' cmm-search--center' : '' ) .
 			( $clear ? ' has-clear' : '' ) . ( $btn ? ' has-btn cmm-search--btn-' . $place : '' );
 		$out   = '<div class="' . esc_attr( $cls ) . '" data-scope="' . ( 'menu' === $s['search_scope'] ? 'menu' : 'all' ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' ) . '>' .
-			'<label class="cmm-sr" for="' . esc_attr( $uid ) . '-q">' . esc_html__( 'Search the menu', 'wp-catalog-commerce' ) . '</label>' .
+			'<label class="cmm-sr" for="' . esc_attr( $uid ) . '-q">' . esc_html__( 'Search the menu', 'restaurant-menu-manager' ) . '</label>' .
 			( 'outside' === $place ? '<span class="cmm-search__line">' : '' ) .
-			'<span class="cmm-search__box"><input type="search" id="' . esc_attr( $uid ) . '-q" class="cmm-search__input" placeholder="' . esc_attr__( 'Search for dishes, ingredients or categories…', 'wp-catalog-commerce' ) . '" autocomplete="off" enterkeyhint="search">';
+			'<span class="cmm-search__box"><input type="search" id="' . esc_attr( $uid ) . '-q" class="cmm-search__input" placeholder="' . esc_attr__( 'Search for dishes, ingredients or categories…', 'restaurant-menu-manager' ) . '" autocomplete="off" enterkeyhint="search">';
 		if ( $clear ) {
-			$out .= '<button type="button" class="cmm-search__clear" aria-label="' . esc_attr__( 'Clear the search', 'wp-catalog-commerce' ) . '" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>';
+			$out .= '<button type="button" class="cmm-search__clear" aria-label="' . esc_attr__( 'Clear the search', 'restaurant-menu-manager' ) . '" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>';
 		}
 		$out .= ( 'inside' === $place ? $btn : '' ) . '</span>' . ( 'outside' === $place ? $btn . '</span>' : '' );
 		if ( ! empty( $s['search_count'] ) ) {
-			$out .= '<p class="cmm-search__count" role="status" aria-live="polite" hidden>' . esc_html__( 'Dishes found:', 'wp-catalog-commerce' ) . ' <b></b></p>';
+			$out .= '<p class="cmm-search__count" role="status" aria-live="polite" hidden>' . esc_html__( 'Dishes found:', 'restaurant-menu-manager' ) . ' <b></b></p>';
 		}
 		return $out . '</div>';
 	}
@@ -806,11 +1161,11 @@ class CMM_Frontend {
 		$min  = (int) $menu['min_persons'];
 		$info = '<strong>' . esc_html( cmm_price_label( $menu['fixed_price'], 'person' ) ) . '</strong>';
 		if ( ! empty( $s['fx_show_child'] ) && $menu['settings']['children_enabled'] && null !== $menu['fixed_price_child'] ) {
-			$info .= ' · ' . esc_html__( 'Children:', 'wp-catalog-commerce' ) . ' ' . esc_html( cmm_money( $menu['fixed_price_child'] ) );
+			$info .= ' · ' . esc_html__( 'Children:', 'restaurant-menu-manager' ) . ' ' . esc_html( cmm_money( $menu['fixed_price_child'] ) );
 		}
 		if ( ! empty( $s['fx_show_min'] ) && $min ) {
 			/* translators: %d: persons */
-			$info .= ' · ' . esc_html( sprintf( __( 'minimum %d persons', 'wp-catalog-commerce' ), $min ) );
+			$info .= ' · ' . esc_html( sprintf( __( 'minimum %d persons', 'restaurant-menu-manager' ), $min ) );
 		}
 		$out = '<div class="cmm-fixed"><p class="cmm-fixed-price">' . $info . '</p>';
 		if ( $ordering ) {
@@ -818,10 +1173,10 @@ class CMM_Frontend {
 			// The number of persons the menu is added for (cart.js); empty: the persons of the cart.
 			if ( ! empty( $s['fx_persons'] ) ) {
 				$start = max( 1, $min );
-				$out  .= '<span class="cmm-fixed__persons"><span class="cmm-fixed__plabel">' . esc_html__( 'Persons', 'wp-catalog-commerce' ) . '</span><span class="cmm-stepper"><button type="button" class="cmm-step" data-fx-q="-1" aria-label="−">−</button><input type="number" class="cmm-input" min="' . esc_attr( $start ) . '" step="1" value="' . esc_attr( $start ) . '" inputmode="numeric" aria-label="' . esc_attr__( 'Persons', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-step" data-fx-q="1" aria-label="+">+</button></span></span>';
+				$out  .= '<span class="cmm-fixed__persons"><span class="cmm-fixed__plabel">' . esc_html__( 'Persons', 'restaurant-menu-manager' ) . '</span><span class="cmm-stepper"><button type="button" class="cmm-step" data-fx-q="-1" aria-label="−">−</button><input type="number" class="cmm-input" min="' . esc_attr( $start ) . '" step="1" value="' . esc_attr( $start ) . '" inputmode="numeric" aria-label="' . esc_attr__( 'Persons', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-step" data-fx-q="1" aria-label="+">+</button></span></span>';
 			}
 			// The whole complex menu goes into the cart as one line.
-			$out .= '<button type="button" class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( $min ) . '">' . esc_html__( 'Add the menu', 'wp-catalog-commerce' ) . '</button></p>';
+			$out .= '<button type="button" class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( $min ) . '">' . esc_html__( 'Add the menu', 'restaurant-menu-manager' ) . '</button></p>';
 		}
 		return $out . '</div>';
 	}
@@ -949,7 +1304,7 @@ class CMM_Frontend {
 		foreach ( $diets as $key => $label ) {
 			$out .= '<button type="button" class="cmm-chip cmm-chip--diet" data-diet="' . esc_attr( $key ) . '" aria-pressed="false">' . esc_html( $label ) . '</button>';
 		}
-		$out .= '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'wp-catalog-commerce' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'wp-catalog-commerce' ) . '</p><div class="cmm-allergen-filter__list">';
+		$out .= '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'restaurant-menu-manager' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'restaurant-menu-manager' ) . '</p><div class="cmm-allergen-filter__list">';
 		foreach ( $allergen as $key => $label ) {
 			$out .= '<label><input type="checkbox" value="' . esc_attr( $key ) . '"> ' . esc_html( $label ) . '</label>';
 		}
@@ -1054,7 +1409,7 @@ class CMM_Frontend {
 			$sections[] = array(
 				'category' => array(
 					'id'          => 0,
-					'name'        => __( 'Other', 'wp-catalog-commerce' ),
+					'name'        => __( 'Other', 'restaurant-menu-manager' ),
 					'slug'        => 'annet',
 					'description' => '',
 				),
@@ -1085,7 +1440,7 @@ class CMM_Frontend {
 		$fixed     = 'fixed' === $menu['menu_type'];
 		$show_px   = ! empty( $s['show_prices'] );
 		$catalogue = CMM_Quote::catalogue( $menu );
-		$sections  = self::sections( $menu, $catalogue );
+		$sections  = self::pick_sections( self::sections( $menu, $catalogue ), $atts );
 		// A complex menu: its own layout (Settings → Appearance → Complex menu); by courses: its categories kept.
 		$fx_layout = $fixed ? cmm_fx_layout( $s ) : '';
 		if ( $fixed && 'list' !== $fx_layout ) {
@@ -1143,31 +1498,34 @@ class CMM_Frontend {
 		$style = self::style_vars() . ( $lines ? '--cmm-desc-lines:' . $lines . ';' : '' ) . $view[1] . $dm[1];
 
 		ob_start();
-		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '" data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '" data-prev="' . esc_attr__( 'Previous dish', 'wp-catalog-commerce' ) . '" data-next="' . esc_attr__( 'Next dish', 'wp-catalog-commerce' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'wp-catalog-commerce' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'wp-catalog-commerce' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'wp-catalog-commerce' ) . '" style="' . esc_attr( $style ) . '">';
+		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '" data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '" style="' . esc_attr( $style ) . '">';
 
 		if ( $preview && ( 'published' !== $menu['status'] || ! CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ) ) {
-			echo '<p class="cmm-preview-bar">' . esc_html__( 'Preview – only you as an administrator can see this menu now (draft or out of season).', 'wp-catalog-commerce' ) . '</p>';
+			echo '<p class="cmm-preview-bar">' . esc_html__( 'Preview – only you as an administrator can see this menu now (draft or out of season).', 'restaurant-menu-manager' ) . '</p>';
 		}
 		if ( $preview && $menu['ordering'] && ! $form_ok ) {
-			echo '<p class="cmm-preview-bar">' . esc_html__( 'Ordering is on, but the order form is not set up yet.', 'wp-catalog-commerce' ) . '</p>';
+			echo '<p class="cmm-preview-bar">' . esc_html__( 'Ordering is on, but the order form is not set up yet.', 'restaurant-menu-manager' ) . '</p>';
 		}
 
-		// Header.
-		echo '<header class="cmm-header">';
-		if ( 'no' !== $atts['title'] ) {
-			echo '<h2 class="cmm-title">' . esc_html( cmm_t( $menu['name'], "menu_{$mid}_name" ) ) . '</h2>';
+		// Header (a part without title, description, price and print link: none).
+		$fixed_html = $fixed && 'no' !== self::att( $atts, 'price' ) ? self::fixed_block( $menu, $s, $ordering ) : '';
+		$intro      = $menu['description'] && 'no' !== self::att( $atts, 'intro' );
+		if ( 'no' !== $atts['title'] || $intro || ( $fixed_html && 'top' === $fx_place ) || 'yes' === $atts['print'] ) {
+			echo '<header class="cmm-header">';
+			if ( 'no' !== $atts['title'] ) {
+				echo '<h2 class="cmm-title">' . esc_html( cmm_t( $menu['name'], "menu_{$mid}_name" ) ) . '</h2>';
+			}
+			if ( $intro ) {
+				echo '<div class="cmm-intro">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
+			}
+			if ( $fixed_html && 'top' === $fx_place ) {
+				echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
+			}
+			if ( 'yes' === $atts['print'] ) {
+				echo '<p class="cmm-print-link"><a href="' . esc_url( add_query_arg( 'cmm_print', $mid, home_url( '/' ) ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Print / save as PDF', 'restaurant-menu-manager' ) . '</a></p>';
+			}
+			echo '</header>';
 		}
-		if ( $menu['description'] ) {
-			echo '<div class="cmm-intro">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
-		}
-		$fixed_html = $fixed ? self::fixed_block( $menu, $s, $ordering ) : '';
-		if ( $fixed_html && 'top' === $fx_place ) {
-			echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
-		}
-		if ( 'yes' === $atts['print'] ) {
-			echo '<p class="cmm-print-link"><a href="' . esc_url( add_query_arg( 'cmm_print', $mid, home_url( '/' ) ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Print / save as PDF', 'wp-catalog-commerce' ) . '</a></p>';
-		}
-		echo '</header>';
 
 		// Tools: search + filters + category navigation.
 		$search = 'yes' === $atts['search'] ? self::search_html( $uid ) : '';
@@ -1178,7 +1536,7 @@ class CMM_Frontend {
 				echo $search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html().
 			}
 			if ( 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed ) { // A complex menu by courses: no category buttons.
-				echo '<nav class="cmm-nav" aria-label="' . esc_attr__( 'Categories', 'wp-catalog-commerce' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'wp-catalog-commerce' ) . '</button>';
+				echo '<nav class="cmm-nav" aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
 				foreach ( $sections as $sec ) {
 					$cid = (int) $sec['category']['id'];
 					// A button, not a “#” link (see the menus above); the address of the category is in data-href.
@@ -1197,7 +1555,7 @@ class CMM_Frontend {
 
 		echo '<div class="cmm-body"><div class="cmm-main">';
 		if ( ! $sections && 'yes' !== $atts['has_children'] ) {
-			echo '<p class="cmm-empty">' . esc_html__( 'The menu has no dishes yet.', 'wp-catalog-commerce' ) . '</p>';
+			echo '<p class="cmm-empty">' . esc_html__( 'The menu has no dishes yet.', 'restaurant-menu-manager' ) . '</p>';
 		}
 		foreach ( $sections as $sec ) {
 			$cat = $sec['category'];
@@ -1206,7 +1564,7 @@ class CMM_Frontend {
 			echo '<section class="cmm-cat' . ( $flat ? ' cmm-cat--flat' : '' ) . '" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
 			if ( ! $flat ) {
 				self::category_image( $cat, $images, 'large' );
-				echo '<h3 class="cmm-cat__title">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'wp-catalog-commerce' ) . '">#</a></h3>';
+				echo '<h3 class="cmm-cat__title">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'restaurant-menu-manager' ) . '">#</a></h3>';
 				if ( ! empty( $cat['description'] ) ) {
 					echo '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
 				}
@@ -1226,10 +1584,12 @@ class CMM_Frontend {
 			}
 			echo '</section>';
 		}
-		echo '<p class="cmm-noresults" hidden>' . esc_html__( 'No dishes match the search or filter.', 'wp-catalog-commerce' ) . '</p>';
+		echo '<p class="cmm-noresults" hidden>' . esc_html__( 'No dishes match the search or filter.', 'restaurant-menu-manager' ) . '</p>';
 
 		// Allergen legend.
-		echo '<p class="cmm-legend">' . esc_html__( 'Do you have allergies? Let us know in the order and we will help you.', 'wp-catalog-commerce' ) . '</p>';
+		if ( 'no' !== self::att( $atts, 'legend' ) ) {
+			echo '<p class="cmm-legend">' . esc_html__( 'Do you have allergies? Let us know in the order and we will help you.', 'restaurant-menu-manager' ) . '</p>';
+		}
 		echo '</div>';
 
 		echo '</div>';
@@ -1239,7 +1599,9 @@ class CMM_Frontend {
 			echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 		}
 
-		echo '<script type="application/ld+json">' . wp_json_encode( self::json_ld( $menu, $sections, $fixed ) ) . '</script>';
+		if ( 'no' !== self::att( $atts, 'schema' ) ) {
+			echo '<script type="application/ld+json">' . wp_json_encode( self::json_ld( $menu, $sections, $fixed ) ) . '</script>';
+		}
 		echo '</div>';
 
 		return ob_get_clean();
@@ -1321,7 +1683,7 @@ class CMM_Frontend {
 
 			// “Add”: under the text, or a round “+” on the photo (Settings → Appearance → Dish cards → Grid).
 			$plus = self::$plus && $images && $d['image_id'] && $ordering && ! $fixed;
-			$add  = $ordering && ! $fixed ? '<button type="button" class="cmm-btn cmm-btn--primary cmm-add' . ( $plus ? ' cmm-add--plus' : '' ) . '" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'wp-catalog-commerce' ), $name ) ) . '">' . esc_html__( 'Add', 'wp-catalog-commerce' ) . '</button>' : '';
+			$add  = $ordering && ! $fixed ? '<button type="button" class="cmm-btn cmm-btn--primary cmm-add' . ( $plus ? ' cmm-add--plus' : '' ) . '" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html__( 'Add', 'restaurant-menu-manager' ) . '</button>' : '';
 			if ( $images && $d['image_id'] ) {
 				echo '<div class="cmm-dish__img">' . wp_get_attachment_image( $d['image_id'], 'medium', false, array( 'loading' => 'lazy', 'alt' => esc_attr( $name ) ) ) . ( $plus ? $add : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 			}
@@ -1345,13 +1707,13 @@ class CMM_Frontend {
 			if ( $desc ) {
 				echo '<div class="cmm-dish__desc">' . cmm_rich_html( $desc ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
 				// Shown by front.js only when the description is longer than the lines shown.
-				echo '<button type="button" class="cmm-more" hidden aria-expanded="false" data-less="' . esc_attr__( 'Show less', 'wp-catalog-commerce' ) . '">' . esc_html__( 'Read more', 'wp-catalog-commerce' ) . '</button>';
+				echo '<button type="button" class="cmm-more" hidden aria-expanded="false" data-less="' . esc_attr__( 'Show less', 'restaurant-menu-manager' ) . '">' . esc_html__( 'Read more', 'restaurant-menu-manager' ) . '</button>';
 			}
 			if ( $ingr ) {
-				echo '<p class="cmm-dish__ingr"><span>' . esc_html__( 'Ingredients:', 'wp-catalog-commerce' ) . '</span> ' . esc_html( $ingr ) . '</p>';
+				echo '<p class="cmm-dish__ingr"><span>' . esc_html__( 'Ingredients:', 'restaurant-menu-manager' ) . '</span> ' . esc_html( $ingr ) . '</p>';
 			}
 			if ( $d['allergens'] ) {
-				echo '<p class="cmm-dish__allergens"><span>' . esc_html__( 'Allergens:', 'wp-catalog-commerce' ) . '</span> ';
+				echo '<p class="cmm-dish__allergens"><span>' . esc_html__( 'Allergens:', 'restaurant-menu-manager' ) . '</span> ';
 				foreach ( $d['allergens'] as $a ) {
 					echo '<span class="cmm-allergen">' . esc_html( $allergen[ $a ] ) . '</span> ';
 				}
@@ -1360,14 +1722,14 @@ class CMM_Frontend {
 			$meta = array();
 			if ( $d['min_qty'] && ! $fixed ) {
 				/* translators: 1: number, 2: unit */
-				$meta[] = sprintf( __( 'Minimum %1$s %2$s', 'wp-catalog-commerce' ), CMM_Quote::num( $d['min_qty'] ), $units[ $d['eff_unit'] ]['qty'] );
+				$meta[] = sprintf( __( 'Minimum %1$s %2$s', 'restaurant-menu-manager' ), CMM_Quote::num( $d['min_qty'] ), $units[ $d['eff_unit'] ]['qty'] );
 			}
 			if ( $prices && $menu['settings']['children_enabled'] && null !== $d['eff_child'] ) {
 				/* translators: %s: price */
-				$meta[] = sprintf( __( 'Children: %s', 'wp-catalog-commerce' ), cmm_money( $d['eff_child'] ) );
+				$meta[] = sprintf( __( 'Children: %s', 'restaurant-menu-manager' ), cmm_money( $d['eff_child'] ) );
 			}
 			if ( $prices && $d['addons'] ) {
-				$meta[] = __( 'Add-ons available', 'wp-catalog-commerce' );
+				$meta[] = __( 'Add-ons available', 'restaurant-menu-manager' );
 			}
 			if ( $meta ) {
 				echo '<p class="cmm-dish__meta">' . esc_html( implode( ' · ', $meta ) ) . '</p>';
@@ -1470,11 +1832,11 @@ class CMM_Frontend {
 			}
 			$menu = CMM_DB::menu( absint( $_GET['cmm_preview'] ) );
 			if ( ! $menu ) {
-				wp_die( esc_html__( 'Menu not found.', 'wp-catalog-commerce' ) );
+				wp_die( esc_html__( 'Menu not found.', 'restaurant-menu-manager' ) );
 			}
 			nocache_headers();
 			add_filter( 'pre_get_document_title', static function () use ( $menu ) {
-				return __( 'Preview:', 'wp-catalog-commerce' ) . ' ' . $menu['name'];
+				return __( 'Preview:', 'restaurant-menu-manager' ) . ' ' . $menu['name'];
 			} );
 			get_header();
 			echo '<div class="cmm-preview-page" style="max-width:1200px;margin:30px auto;padding:0 16px;">';
@@ -1486,7 +1848,7 @@ class CMM_Frontend {
 		if ( isset( $_GET['cmm_print'] ) ) {
 			$menu = CMM_DB::menu( absint( $_GET['cmm_print'] ) );
 			if ( ! $menu || ( 'published' !== $menu['status'] && ! cmm_can_manage() ) ) {
-				wp_die( esc_html__( 'Menu not found.', 'wp-catalog-commerce' ) );
+				wp_die( esc_html__( 'Menu not found.', 'restaurant-menu-manager' ) );
 			}
 			self::print_view( $menu );
 			exit;
@@ -1532,7 +1894,7 @@ class CMM_Frontend {
 </style>
 </head>
 <body>
-<div class="bar"><button type="button" onclick="window.print()"><?php esc_html_e( 'Print / save as PDF', 'wp-catalog-commerce' ); ?></button></div>
+<div class="bar"><button type="button" onclick="window.print()"><?php esc_html_e( 'Print / save as PDF', 'restaurant-menu-manager' ); ?></button></div>
 <h1><?php echo esc_html( $name ); ?></h1>
 <p class="site"><?php echo esc_html( get_bloginfo( 'name' ) ); ?><?php echo $fixed ? ' · ' . esc_html( cmm_price_label( $menu['fixed_price'], 'person' ) ) : ''; ?></p>
 <?php if ( $menu['description'] ) : ?>
@@ -1545,7 +1907,7 @@ $print_dish = static function ( $d ) use ( $allergen, $diets, $show_px ) {
 		$extra[] = implode( ', ', array_intersect_key( $diets, array_flip( $d['diets'] ) ) );
 	}
 	if ( $d['allergens'] ) {
-		$extra[] = __( 'Allergens:', 'wp-catalog-commerce' ) . ' ' . implode( ', ', array_intersect_key( $allergen, array_flip( $d['allergens'] ) ) );
+		$extra[] = __( 'Allergens:', 'restaurant-menu-manager' ) . ' ' . implode( ', ', array_intersect_key( $allergen, array_flip( $d['allergens'] ) ) );
 	}
 	echo '<div class="d"><div><div class="n">' . esc_html( cmm_t( $d['name'], "dish_{$d['id']}_name" ) ) . '</div>';
 	if ( $d['description'] ) {

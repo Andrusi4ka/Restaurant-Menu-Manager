@@ -1,5 +1,5 @@
 /**
- * WP Catalog Commerce – front end (no dependencies).
+ * Restaurant Menu Manager – front end (no dependencies).
  * Search/filter/navigation for every menu, plus the optional order panel.
  * Prices shown here are estimates; the server recalculates everything.
  */
@@ -80,8 +80,10 @@
 		return function (box, searching) {
 			if (clear) { clear.hidden = !input.value; }
 			if (count) {
-				// Nothing found: “No dishes match …” says it already.
-				var n = searching ? $$('.cmm-dishes__item', box).filter(function (li) { return !li.closest('[hidden]'); }).length : 0;
+				// Nothing found: “No dishes match …” says it already. All dish blocks the field searches in.
+				var n = searching ? [].concat(box).reduce(function (sum, b) {
+					return sum + $$('.cmm-dishes__item', b).filter(function (li) { return !li.closest('[hidden]'); }).length;
+				}, 0) : 0;
 				count.hidden = !n;
 				$('b', count).textContent = String(n);
 			}
@@ -94,11 +96,62 @@
 		return !!wrap && wrap.getAttribute('data-scope') !== 'menu';
 	}
 
+	/* ================================================================ parts of a group */
+
+	// [cmm_dishes] and the parts [cmm_search], [cmm_categories], [cmm_filters],
+	// [cmm_menus] of the same group (data-group; by default all on the page)
+	// work together: a dish block takes their fields and buttons as its own.
+	function groupOf(el) {
+		return el.hasAttribute('data-group') ? el.getAttribute('data-group') : null;
+	}
+
+	// The parts of the block's group (a block without a group: none).
+	function groupParts(box) {
+		var g = groupOf(box);
+		return g === null ? [] : $$('.cmm-part').filter(function (p) { return p.getAttribute('data-group') === g; });
+	}
+
+	// The dish blocks of the group (for the number found and the one that scrolls).
+	function groupBoxes(box) {
+		var g = groupOf(box);
+		return g === null ? [box] : $$('.cmm[data-group]').filter(function (b) {
+			return !b.classList.contains('cmm-part') && b.getAttribute('data-group') === g;
+		});
+	}
+
+	// Finds in the block and in its parts.
+	function finder(box) {
+		var where = [box].concat(groupParts(box));
+		return {
+			one: function (sel) {
+				for (var i = 0; i < where.length; i++) {
+					var el = $(sel, where[i]);
+					if (el) { return el; }
+				}
+				return null;
+			},
+			all: function (sel) {
+				return where.reduce(function (list, w) { return list.concat($$(sel, w)); }, []);
+			}
+		};
+	}
+
+	// A diet button turns on / off once per click, also when several dish blocks listen to it.
+	function toggleDiet(chip, e) {
+		if (e.cmmDietDone) { return; }
+		e.cmmDietDone = true;
+		var on = chip.getAttribute('aria-pressed') !== 'true';
+		chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+		chip.classList.toggle('is-active', on);
+	}
+
 	/* ================================================================ browse */
 
 	function setupBrowse(root) {
-		var search = $('.cmm-search__input', root);
+		var f = finder(root);
+		var search = f.one('.cmm-search__input');
 		var noRes = $('.cmm-noresults', root);
+		var CHIPS = '.cmm-nav:not(.cmm-nav--menus) .cmm-chip';
 		var activeCat = '';
 		var deepLink = false; // A category is being shown for a link (no scroll, the address is kept).
 		var diets = [];
@@ -111,7 +164,7 @@
 			var words = q ? q.split(/\s+/) : [];
 			var any = false;
 			var cat = words.length && everywhere ? '' : activeCat;
-			$$('.cmm-nav .cmm-chip', root).forEach(function (c) { c.classList.toggle('is-active', (c.getAttribute('data-cat') || '') === cat); });
+			f.all(CHIPS).forEach(function (c) { c.classList.toggle('is-active', (c.getAttribute('data-cat') || '') === cat); });
 			$$('.cmm-cat', root).forEach(function (sec) {
 				var secVisible = false;
 				var catOk = !cat || sec.getAttribute('data-cat') === cat;
@@ -133,7 +186,7 @@
 				if (secVisible) { any = true; }
 			});
 			if (noRes) { noRes.hidden = any; }
-			shown(root, words.length > 0);
+			shown(groupBoxes(root), words.length > 0);
 		}
 
 		if (search) {
@@ -144,7 +197,7 @@
 			});
 		}
 
-		$$('.cmm-nav .cmm-chip', root).forEach(function (chip) {
+		f.all(CHIPS).forEach(function (chip) {
 			chip.addEventListener('click', function (e) {
 				e.preventDefault();
 				activeCat = chip.getAttribute('data-cat') || '';
@@ -152,29 +205,39 @@
 				if (search && search.value && everywhere && !deepLink) { search.value = ''; }
 				if (!deepLink) { clearHash(); }
 				apply();
+				// To the dishes when they are above (only the group's first block scrolls).
 				var main = $('.cmm-main', root);
-				if (!deepLink && main && main.getBoundingClientRect().top < 0) {
+				if (!deepLink && main && groupBoxes(root)[0] === root && main.getBoundingClientRect().top < 0) {
 					main.scrollIntoView({ behavior: 'smooth', block: 'start' });
 				}
 			});
 		});
 
-		$$('.cmm-chip--diet', root).forEach(function (chip) {
-			chip.addEventListener('click', function () {
-				var k = chip.getAttribute('data-diet');
-				var on = chip.getAttribute('aria-pressed') !== 'true';
-				chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-				chip.classList.toggle('is-active', on);
-				diets = on ? diets.concat([k]) : diets.filter(function (x) { return x !== k; });
+		// [cmm_menus] with dish blocks of single menus: only the chosen menu's block shows.
+		if (groupOf(root) !== null) {
+			groupParts(root).forEach(function (part) {
+				$$('.cmm-nav--menus .cmm-chip', part).forEach(function (chip) {
+					chip.addEventListener('click', function () {
+						var id = chip.getAttribute('data-menu-filter') || '';
+						root.hidden = !!id && id !== root.getAttribute('data-menu');
+					});
+				});
+			});
+		}
+
+		f.all('.cmm-chip--diet').forEach(function (chip) {
+			chip.addEventListener('click', function (e) {
+				toggleDiet(chip, e);
+				diets = f.all('.cmm-chip--diet[aria-pressed="true"]').map(function (x) { return x.getAttribute('data-diet'); })
+					.filter(function (k, i, all) { return all.indexOf(k) === i; });
 				apply();
 			});
 		});
 
-		$$('.cmm-allergen-filter input', root).forEach(function (cb) {
+		f.all('.cmm-allergen-filter input').forEach(function (cb) {
 			cb.addEventListener('change', function () {
-				without = $$('.cmm-allergen-filter input:checked', root).map(function (x) { return x.value; });
-				var sum = $('.cmm-allergen-filter summary', root);
-				if (sum) { sum.classList.toggle('is-active', without.length > 0); }
+				without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
+				f.all('.cmm-allergen-filter summary').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
 				apply();
 			});
 		});
@@ -204,7 +267,7 @@
 			if (target && root.contains(target)) {
 				target.classList.add('cmm-target');
 				if (target.classList.contains('cmm-cat')) {
-					var chip = $('.cmm-nav .cmm-chip[data-cat="' + target.getAttribute('data-cat') + '"]', root);
+					var chip = f.one('.cmm-nav:not(.cmm-nav--menus) .cmm-chip[data-cat="' + target.getAttribute('data-cat') + '"]');
 					deepLink = true;
 					if (chip) { chip.click(); }
 					deepLink = false;
@@ -498,10 +561,11 @@
 	function setupMulti(box) {
 		if (box.getAttribute('data-cmm-ready')) { return; }
 		box.setAttribute('data-cmm-ready', '1');
-		var search = $('.cmm-search__input', box);
+		var f = finder(box);
+		var search = f.one('.cmm-search__input');
 		var noRes = $(':scope > .cmm-noresults', box);
 		var menus = $$('.cmm-multi__menu', box);
-		var chips = $$('.cmm-nav--menus .cmm-chip', box);
+		var chips = f.all('.cmm-nav--menus .cmm-chip');
 		var activeMenu = '';
 		var diets = [];
 		var without = [];
@@ -554,7 +618,7 @@
 				if (!menu.hidden) { any = true; }
 			});
 			if (noRes) { noRes.hidden = any; }
-			shown(box, words.length > 0);
+			shown(groupBoxes(box), words.length > 0);
 		}
 
 		function choose(id, push) {
@@ -579,21 +643,18 @@
 				timer = setTimeout(apply, 120);
 			});
 		}
-		$$('.cmm-chip--diet', box).forEach(function (chip) {
-			chip.addEventListener('click', function () {
-				var k = chip.getAttribute('data-diet');
-				var on = chip.getAttribute('aria-pressed') !== 'true';
-				chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-				chip.classList.toggle('is-active', on);
-				diets = on ? diets.concat([k]) : diets.filter(function (x) { return x !== k; });
+		f.all('.cmm-chip--diet').forEach(function (chip) {
+			chip.addEventListener('click', function (e) {
+				toggleDiet(chip, e);
+				diets = f.all('.cmm-chip--diet[aria-pressed="true"]').map(function (x) { return x.getAttribute('data-diet'); })
+					.filter(function (k, i, all) { return all.indexOf(k) === i; });
 				apply();
 			});
 		});
-		$$('.cmm-allergen-filter input', box).forEach(function (cb) {
+		f.all('.cmm-allergen-filter input').forEach(function (cb) {
 			cb.addEventListener('change', function () {
-				without = $$('.cmm-allergen-filter input:checked', box).map(function (x) { return x.value; });
-				var sum = $('.cmm-allergen-filter summary', box);
-				if (sum) { sum.classList.toggle('is-active', without.length > 0); }
+				without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
+				f.all('.cmm-allergen-filter summary').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
 				apply();
 			});
 		});

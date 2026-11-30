@@ -1,4 +1,4 @@
-/* WP Catalog Commerce – admin. Large, clear controls for non-technical users. */
+/* Restaurant Menu Manager – admin. Large, clear controls for non-technical users. */
 .cmm-admin [hidden], .cmm-drawer[hidden], .cmm-popover[hidden] { display: none !important; }
 
 .cmm-admin { --cmm-a: #2271b1; --cmm-a-dark: #135e96; --cmm-line: #dcdcde; --cmm-soft: #f6f7f7; --cmm-ok: #00a32a; --cmm-bad: #d63638; font-size: 15px; }
@@ -446,6 +446,25 @@ form.is-busy { cursor: progress; }
 .cmm-shortcodes { margin: 4px 0 14px; }
 .cmm-shortcodes td { vertical-align: middle; font-size: 15px; }
 .cmm-shortcodes td:last-child { width: 1%; white-space: nowrap; }
+/* Settings → General: the shortcodes of each menu and for all menus, each with Copy. */
+.cmm-sc-head { margin: 18px 0 6px; font-size: 14px; }
+.cmm-shortcodes .cmm-sc-menu { width: 180px; font-weight: 600; }
+.cmm-shortcodes .cmm-sc-menu .cmm-hint { display: block; margin: 2px 0 0; font-weight: 400; font-size: 12px; }
+.cmm-shortcodes--menus td:last-child { width: auto; white-space: normal; }
+.cmm-shortcodes td:has(> .cmm-sc) { width: 1%; white-space: nowrap; }
+.cmm-shortcodes--menus td:has(> .cmm-sc) { width: auto; white-space: normal; }
+.cmm-sc { display: inline-flex; align-items: center; gap: 8px; margin: 3px 14px 3px 0; }
+.cmm-sc__label { min-width: 70px; color: #50575e; font-size: 13px; }
+.cmm-shortcodes--menus .cmm-sc__label { min-width: 0; }
+.cmm-sc code { white-space: nowrap; }
+.cmm-sc-options td { vertical-align: top; }
+.cmm-sc-options td:first-child, .cmm-sc-options td:nth-child(2) { white-space: nowrap; }
+.cmm-sc-ids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; max-width: 900px; }
+.cmm-sc-ids ul { margin: 0; columns: 2; column-gap: 24px; }
+.cmm-sc-ids li { margin: 0 0 4px; break-inside: avoid; }
+.cmm-sc-ids li.is-sub { padding-left: 16px; }
+.cmm-sc-ids h4 { margin: 8px 0; }
+@media (max-width: 782px) { .cmm-sc-ids { grid-template-columns: minmax(0, 1fr); } .cmm-sc-options td:first-child, .cmm-sc-options td:nth-child(2) { white-space: normal; } }
 .cmm-card .cmm-help { margin-top: 10px; }
 .cmm-card .cmm-help > summary { padding: 6px 0; }
 .cmm-card .cmm-help table { margin-top: 8px; }
@@ -836,6 +855,36 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-sizegrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; }
 .cmm-admin .cmm-sizegrid > .cmm-field > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
 .cmm-menus-tabs { container-type: inline-size; }
+/* Settings → Colours and fonts → Typography: a closed row per text, its five fields in one line. */
+.cmm-typo { container-type: inline-size; }
+.cmm-typo .cmm-typo__row { margin: 0; padding: 4px 0; border-top: 1px solid #f0f0f1; }
+.cmm-typo .cmm-typo__row:first-of-type { border-top: 0; }
+.cmm-typo .cmm-typo__row > summary { padding: 8px 0; }
+.cmm-typo .cmm-typo__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 1100px; margin: 6px 0 14px; }
+.cmm-typo .cmm-typo__grid select { width: 100%; min-height: 42px; }
+.cmm-typo .cmm-typo__fonts { max-width: 1100px; }
+.cmm-typo .cmm-fontpick select, .cmm-typo .cmm-fontpick input { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
+.cmm-typo .cmm-fontpick__own { margin-top: 8px; }
+/* Google Fonts: search in the whole catalogue under the list (admin-colors.js). */
+.cmm-gfonts { margin-top: 8px; padding: 10px; border: 1px solid #c3c4c7; border-radius: 6px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .08); }
+.cmm-gfonts__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cmm-typo .cmm-gfonts__bar .cmm-gfonts__q { flex: 1 1 160px; width: auto; min-height: 36px; }
+.cmm-gfonts__close { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: 4px; background: transparent; font-size: 22px; line-height: 1; cursor: pointer; }
+.cmm-gfonts__close:hover { background: #f0f0f1; }
+.cmm-gfonts__list { display: flex; flex-direction: column; max-height: 320px; overflow-y: auto; border-top: 1px solid #f0f0f1; }
+.cmm-gfonts__item { display: block; width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid #f6f7f7; background: transparent; color: #1d2327; font-size: 20px; line-height: 1.3; text-align: left; cursor: pointer; }
+.cmm-gfonts__item:hover, .cmm-gfonts__item:focus { background: #f0f6fc; outline: none; }
+.cmm-gfonts__item:focus-visible { box-shadow: inset 0 0 0 2px #2271b1; }
+.cmm-gfonts__count { margin: 6px 0 0; color: #646970; font-size: 12px; }
+.cmm-admin .cmm-typo__fonts .cmm-resp__row input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
+.cmm-typo__preview { display: flex; flex-direction: column; gap: 4px; max-width: 1100px; margin: 18px 0 8px; padding: 14px 18px; border: 1px dashed #c3c4c7; border-radius: 6px; background: #fff; color: #1d2327; }
+.cmm-typo__pv-head { font-weight: 700; line-height: 1.25; }
+.cmm-typo__pv-text { line-height: 1.5; }
+.cmm-typo .cmm-typo__sub { margin: 22px 0 6px; font-size: 15px; }
+.cmm-unitfield { display: inline-flex; align-items: center; gap: 6px; }
+@container (max-width: 900px) { .cmm-typo .cmm-typo__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; } }
+@media (max-width: 960px) { .cmm-typo .cmm-typo__grid { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
+.cmm-typo__set { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #f0f6fc; color: #2271b1; font-size: 12px; font-weight: 500; }
 @container (max-width: 900px) { .cmm-sizegrid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; } }
 @media (max-width: 960px) { .cmm-sizegrid--4 { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
 .cmm-menus-tabs .cmm-tilepick { margin-bottom: 18px; }

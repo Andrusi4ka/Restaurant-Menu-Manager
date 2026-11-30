@@ -1,6 +1,6 @@
-# Publishes a release with wp-catalog-commerce.zip for every "vX.Y.Z" tag.
+# Publishes a release with restaurant-menu-manager.zip for every "vX.Y.Z" tag.
 # Sites with the plugin then see the update under Plugins
-# (wp-catalog-commerce.php: cmm_updates()).
+# (restaurant-menu-manager.php: cmm_updates()).
 name: Release
 
 on:
@@ -22,8 +22,8 @@ jobs:
       - name: Check that the tag matches the plugin version
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          header=$(grep -m1 -oP '^\s*\*\s*Version:\s*\K\S+' wp-catalog-commerce.php)
-          constant=$(grep -m1 -oP "define\( 'CMM_VERSION', '\K[^']+" wp-catalog-commerce.php)
+          header=$(grep -m1 -oP '^\s*\*\s*Version:\s*\K\S+' restaurant-menu-manager.php)
+          constant=$(grep -m1 -oP "define\( 'CMM_VERSION', '\K[^']+" restaurant-menu-manager.php)
           stable=$(grep -m1 -oP '^Stable tag:\s*\K\S+' readme.txt)
           if [ "$tag" != "$header" ] || [ "$tag" != "$constant" ] || [ "$tag" != "$stable" ]; then
             echo "::error::Tag v$tag, Version $header, CMM_VERSION $constant and readme.txt Stable tag $stable must match."
@@ -36,14 +36,14 @@ jobs:
           find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
 
       # git archive leaves out what .gitattributes marks export-ignore.
-      - name: Build wp-catalog-commerce.zip
+      - name: Build restaurant-menu-manager.zip
         run: |
           mkdir build
-          git archive --format=tar --prefix=wp-catalog-commerce/ HEAD | tar -x -C build
+          git archive --format=tar --prefix=restaurant-menu-manager/ HEAD | tar -x -C build
           cd build
-          zip -qr ../wp-catalog-commerce.zip wp-catalog-commerce
+          zip -qr ../restaurant-menu-manager.zip restaurant-menu-manager
 
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
-          files: wp-catalog-commerce.zip
+          files: restaurant-menu-manager.zip
           generate_release_notes: true

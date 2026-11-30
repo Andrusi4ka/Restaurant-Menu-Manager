@@ -1,4 +1,4 @@
-/* WP Catalog Commerce – small helpers shared by all admin screens. */
+/* Restaurant Menu Manager – small helpers shared by all admin screens. */
 (function () {
 	'use strict';
 

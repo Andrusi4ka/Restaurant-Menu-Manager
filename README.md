@@ -1,14 +1,16 @@
-# WP Catalog Commerce
+# Restaurant Menu Manager
 
-WordPress plugin for catering businesses: dishes, menus, prices and allergens, with optional ordering through WPForms. No WooCommerce needed.
+WordPress plugin for restaurants, cafés and catering: dishes, menus, prices and allergens, with optional ordering through WPForms. No WooCommerce needed.
 
 By [Relevant AS](https://relevant.no).
 
 ## Install
 
-Download `wp-catalog-commerce.zip` from the [latest release](https://github.com/Andrusi4ka/Catering-Menu-Manager/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**.
+Download `restaurant-menu-manager.zip` from the [latest release](https://github.com/Andrusi4ka/Restaurant-Menu-Manager/releases/latest) and upload it under **Plugins → Add New → Upload Plugin**.
 
-Show a menu with the shortcode `[catalog_commerce id="1"]` (the old `[catering_menu]` still works).
+Show a menu with the shortcode `[catalog_commerce id="1"]` (also `[cmm_menu menu="1"]`; the old `[catering_menu]` still works).
+
+Its parts can also be put on a page one by one, e.g. the search in the header and the categories in a sidebar: `[cmm_dishes]`, `[cmm_dish]`, `[cmm_search]`, `[cmm_categories]`, `[cmm_filters]`, `[cmm_menus]`, `[cmm_menu_price]`. The parts on one page work together (another set on the same page: `group="name"`). Their options are listed under **Settings → General** (`cmm_shortcodes()` in `includes/helpers.php`).
 
 ## Updates
 
@@ -28,12 +30,12 @@ After changing or adding texts in the code, update the translation files:
 php tools/make-languages.php <path to a WordPress install>
 ```
 
-It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated ones), and compiles the `.mo` files. For a new language, copy the `.pot` to `wp-catalog-commerce-{locale}.po`, set the `Language` and `Plural-Forms` headers, translate and run the script: the language then appears in the settings.
+It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated ones), and compiles the `.mo` files. For a new language, copy the `.pot` to `restaurant-menu-manager-{locale}.po`, set the `Language` and `Plural-Forms` headers, translate and run the script: the language then appears in the settings.
 
 ## Releasing
 
-1. Raise the version in `wp-catalog-commerce.php` (`Version:` and `CMM_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry.
-2. Commit, then push a tag `vX.Y.Z`. The *Release* workflow checks that the versions match, builds `wp-catalog-commerce.zip` and publishes the release.
+1. Raise the version in `restaurant-menu-manager.php` (`Version:` and `CMM_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry.
+2. Commit, then push a tag `vX.Y.Z`. The *Release* workflow checks that the versions match, builds `restaurant-menu-manager.zip` and publishes the release.
 
 ## License
 

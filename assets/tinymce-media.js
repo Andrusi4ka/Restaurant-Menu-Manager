@@ -1,5 +1,5 @@
 /**
- * WP Catalog Commerce – TinyMCE plugin "cmmmedia": an "Insert image"
+ * Restaurant Menu Manager – TinyMCE plugin "cmmmedia": an "Insert image"
  * button in the editor's toolbar (instead of WordPress's "Add Media" button
  * above the editor). Opens the media library (images only) and inserts the
  * chosen image. The tooltip comes from the editor setting "cmm_media_title".

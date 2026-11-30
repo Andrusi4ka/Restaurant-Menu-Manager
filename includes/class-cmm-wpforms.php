@@ -197,7 +197,7 @@ class CMM_WPForms {
 		$fields = isset( $data['fields'] ) ? (array) $data['fields'] : array();
 		// The label in the language of the website (the customers see it), not of the admin.
 		CMM_I18n::load( CMM_I18n::locale( 'site' ) );
-		$label = __( 'Order', 'wp-catalog-commerce' );
+		$label = __( 'Order', 'restaurant-menu-manager' );
 		CMM_I18n::load( CMM_I18n::locale( is_admin() ? 'admin' : 'site' ) );
 		$next   = isset( $data['field_id'] ) ? (int) $data['field_id'] : 0;
 		$next   = max( $next, $fields ? max( array_map( 'intval', array_keys( $fields ) ) ) + 1 : 0 );
@@ -351,7 +351,7 @@ class CMM_WPForms {
 				self::$current = array(
 					'request' => null,
 					'quote'   => null,
-					'errors'  => array( __( 'You have not chosen any dishes yet.', 'wp-catalog-commerce' ) ),
+					'errors'  => array( __( 'You have not chosen any dishes yet.', 'restaurant-menu-manager' ) ),
 				);
 			}
 			return $fields;
@@ -362,7 +362,7 @@ class CMM_WPForms {
 		$quote   = null;
 
 		if ( ! $request || 'draft' !== $request['status'] ) {
-			$errors[] = __( 'We could not find your order. Go back to the menu and click “Continue to order” again.', 'wp-catalog-commerce' );
+			$errors[] = __( 'We could not find your order. Go back to the menu and click “Continue to order” again.', 'restaurant-menu-manager' );
 		} else {
 			$quote = CMM_Cart::quote( CMM_Cart::from_request( $request ) );
 			if ( ! $quote['ok'] ) {
@@ -437,7 +437,7 @@ class CMM_WPForms {
 	 * @param array $tags Tags.
 	 */
 	public static function smart_tags( $tags ) {
-		$tags[ self::TAG ] = __( 'Menu: order summary', 'wp-catalog-commerce' );
+		$tags[ self::TAG ] = __( 'Menu: order summary', 'restaurant-menu-manager' );
 		return $tags;
 	}
 

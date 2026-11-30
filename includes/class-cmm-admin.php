@@ -41,7 +41,7 @@ class CMM_Admin {
 	 * @param array $links Links.
 	 */
 	public static function action_links( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=cmm' ) ) . '">' . esc_html__( 'Open menu management', 'wp-catalog-commerce' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=cmm' ) ) . '">' . esc_html__( 'Open menu management', 'restaurant-menu-manager' ) . '</a>' );
 		return $links;
 	}
 
@@ -51,11 +51,11 @@ class CMM_Admin {
 	public static function menu() {
 		$cap = 'cmm_manage_menu';
 
-		add_menu_page( __( 'Menu Manager', 'wp-catalog-commerce' ), __( 'Menu Manager', 'wp-catalog-commerce' ), $cap, 'cmm', array( __CLASS__, 'page_dishes' ), 'dashicons-food', 26 );
-		add_submenu_page( 'cmm', __( 'Dishes and categories', 'wp-catalog-commerce' ), __( 'Dishes and categories', 'wp-catalog-commerce' ), $cap, 'cmm', array( __CLASS__, 'page_dishes' ) );
-		add_submenu_page( 'cmm', __( 'Menus', 'wp-catalog-commerce' ), __( 'Menus', 'wp-catalog-commerce' ), $cap, 'cmm-menus', array( __CLASS__, 'page_menus' ) );
-		add_submenu_page( 'cmm', __( 'Prices', 'wp-catalog-commerce' ), __( 'Prices', 'wp-catalog-commerce' ), $cap, 'cmm-prices', array( __CLASS__, 'page_prices' ) );
-		add_submenu_page( 'cmm', __( 'Settings', 'wp-catalog-commerce' ), __( 'Settings', 'wp-catalog-commerce' ), current_user_can( 'cmm_manage_settings' ) ? 'cmm_manage_settings' : 'manage_options', 'cmm-settings', array( __CLASS__, 'page_settings' ) );
+		add_menu_page( __( 'Menu Manager', 'restaurant-menu-manager' ), __( 'Menu Manager', 'restaurant-menu-manager' ), $cap, 'cmm', array( __CLASS__, 'page_dishes' ), 'dashicons-food', 26 );
+		add_submenu_page( 'cmm', __( 'Dishes and categories', 'restaurant-menu-manager' ), __( 'Dishes and categories', 'restaurant-menu-manager' ), $cap, 'cmm', array( __CLASS__, 'page_dishes' ) );
+		add_submenu_page( 'cmm', __( 'Menus', 'restaurant-menu-manager' ), __( 'Menus', 'restaurant-menu-manager' ), $cap, 'cmm-menus', array( __CLASS__, 'page_menus' ) );
+		add_submenu_page( 'cmm', __( 'Prices', 'restaurant-menu-manager' ), __( 'Prices', 'restaurant-menu-manager' ), $cap, 'cmm-prices', array( __CLASS__, 'page_prices' ) );
+		add_submenu_page( 'cmm', __( 'Settings', 'restaurant-menu-manager' ), __( 'Settings', 'restaurant-menu-manager' ), current_user_can( 'cmm_manage_settings' ) ? 'cmm_manage_settings' : 'manage_options', 'cmm-settings', array( __CLASS__, 'page_settings' ) );
 	}
 
 	/**
@@ -80,11 +80,11 @@ class CMM_Admin {
 				'cmm-admin-cart',
 				'CMM_CARTSET',
 				array(
-					'title'  => __( 'Picture for the cart icon', 'wp-catalog-commerce' ),
-					'button' => __( 'Use this picture', 'wp-catalog-commerce' ),
-					'pickTitle' => __( 'Choose a picture', 'wp-catalog-commerce' ),
-					'addPhoto'    => __( 'Add photo', 'wp-catalog-commerce' ),
-					'changePhoto' => __( 'Change photo', 'wp-catalog-commerce' ),
+					'title'  => __( 'Picture for the cart icon', 'restaurant-menu-manager' ),
+					'button' => __( 'Use this picture', 'restaurant-menu-manager' ),
+					'pickTitle' => __( 'Choose a picture', 'restaurant-menu-manager' ),
+					'addPhoto'    => __( 'Add photo', 'restaurant-menu-manager' ),
+					'changePhoto' => __( 'Change photo', 'restaurant-menu-manager' ),
 				)
 			);
 			// Pickr 1.9.1 (MIT) – the same colour picker as WP Swiper.
@@ -97,17 +97,17 @@ class CMM_Admin {
 				array(
 					'palette' => cmm_palette(),
 					'i18n'    => array(
-						'ui:dialog'       => __( 'Colour picker', 'wp-catalog-commerce' ),
-						'btn:toggle'      => __( 'Choose colour', 'wp-catalog-commerce' ),
-						'btn:swatch'      => __( 'Colour', 'wp-catalog-commerce' ),
-						'btn:cancel'      => __( 'Cancel', 'wp-catalog-commerce' ),
-						'aria:btn:cancel' => __( 'Back to the colour it had when opened', 'wp-catalog-commerce' ),
-						'aria:input'      => __( 'Colour code', 'wp-catalog-commerce' ),
-						'aria:palette'    => __( 'Colour and brightness', 'wp-catalog-commerce' ),
-						'aria:hue'        => __( 'Hue', 'wp-catalog-commerce' ),
-						'default'         => __( 'Default', 'wp-catalog-commerce' ),
-						'defaultLabel'    => __( 'Back to the default colour', 'wp-catalog-commerce' ),
-						'eyedropper'      => __( 'Pick a colour from the screen', 'wp-catalog-commerce' ),
+						'ui:dialog'       => __( 'Colour picker', 'restaurant-menu-manager' ),
+						'btn:toggle'      => __( 'Choose colour', 'restaurant-menu-manager' ),
+						'btn:swatch'      => __( 'Colour', 'restaurant-menu-manager' ),
+						'btn:cancel'      => __( 'Cancel', 'restaurant-menu-manager' ),
+						'aria:btn:cancel' => __( 'Back to the colour it had when opened', 'restaurant-menu-manager' ),
+						'aria:input'      => __( 'Colour code', 'restaurant-menu-manager' ),
+						'aria:palette'    => __( 'Colour and brightness', 'restaurant-menu-manager' ),
+						'aria:hue'        => __( 'Hue', 'restaurant-menu-manager' ),
+						'default'         => __( 'Default', 'restaurant-menu-manager' ),
+						'defaultLabel'    => __( 'Back to the default colour', 'restaurant-menu-manager' ),
+						'eyedropper'      => __( 'Pick a colour from the screen', 'restaurant-menu-manager' ),
 					),
 				)
 			);
@@ -157,147 +157,147 @@ class CMM_Admin {
 	 */
 	protected static function js_strings() {
 		return array(
-			'allDishes'      => __( 'All dishes', 'wp-catalog-commerce' ),
-			'noCategory'     => __( 'No category', 'wp-catalog-commerce' ),
-			'newCategory'    => __( 'New category', 'wp-catalog-commerce' ),
-			'newSubcategoryTitle' => __( 'New subcategory', 'wp-catalog-commerce' ),
-			'create'         => __( 'Create', 'wp-catalog-commerce' ),
-			'catExample'     => __( 'E.g. Coffee', 'wp-catalog-commerce' ),
-			'newSubcategory' => __( 'Subcategory', 'wp-catalog-commerce' ),
-			'editCategory'   => __( 'Edit', 'wp-catalog-commerce' ),
-			'newDish'        => __( 'New dish', 'wp-catalog-commerce' ),
-			'dishExample'    => __( 'E.g. Cappuccino', 'wp-catalog-commerce' ),
-			'newDishHint'    => __( 'Labels, recommendations and the rest can be added later under “Advanced settings”.', 'wp-catalog-commerce' ),
-			'diet'           => __( 'Diet', 'wp-catalog-commerce' ),
-			'ingredientsExample' => __( 'E.g. espresso, milk foam', 'wp-catalog-commerce' ),
-			'saving'         => __( 'Saving…', 'wp-catalog-commerce' ),
-			'saved'          => __( 'All changes are saved', 'wp-catalog-commerce' ),
-			'saveError'      => __( 'Could not save. Check your internet connection and try again.', 'wp-catalog-commerce' ),
-			'loading'        => __( 'Loading…', 'wp-catalog-commerce' ),
-			'colDrag'        => __( 'Move', 'wp-catalog-commerce' ),
-			'colImage'       => __( 'Image', 'wp-catalog-commerce' ),
-			'colName'        => __( 'Dish name', 'wp-catalog-commerce' ),
-			'colDesc'        => __( 'Description', 'wp-catalog-commerce' ),
-			'colPrice'       => __( 'Price (kr)', 'wp-catalog-commerce' ),
-			'colUnit'        => __( 'Price applies to', 'wp-catalog-commerce' ),
-			'colAllergens'   => __( 'Allergens', 'wp-catalog-commerce' ),
+			'allDishes'      => __( 'All dishes', 'restaurant-menu-manager' ),
+			'noCategory'     => __( 'No category', 'restaurant-menu-manager' ),
+			'newCategory'    => __( 'New category', 'restaurant-menu-manager' ),
+			'newSubcategoryTitle' => __( 'New subcategory', 'restaurant-menu-manager' ),
+			'create'         => __( 'Create', 'restaurant-menu-manager' ),
+			'catExample'     => __( 'E.g. Coffee', 'restaurant-menu-manager' ),
+			'newSubcategory' => __( 'Subcategory', 'restaurant-menu-manager' ),
+			'editCategory'   => __( 'Edit', 'restaurant-menu-manager' ),
+			'newDish'        => __( 'New dish', 'restaurant-menu-manager' ),
+			'dishExample'    => __( 'E.g. Cappuccino', 'restaurant-menu-manager' ),
+			'newDishHint'    => __( 'Labels, recommendations and the rest can be added later under “Advanced settings”.', 'restaurant-menu-manager' ),
+			'diet'           => __( 'Diet', 'restaurant-menu-manager' ),
+			'ingredientsExample' => __( 'E.g. espresso, milk foam', 'restaurant-menu-manager' ),
+			'saving'         => __( 'Saving…', 'restaurant-menu-manager' ),
+			'saved'          => __( 'All changes are saved', 'restaurant-menu-manager' ),
+			'saveError'      => __( 'Could not save. Check your internet connection and try again.', 'restaurant-menu-manager' ),
+			'loading'        => __( 'Loading…', 'restaurant-menu-manager' ),
+			'colDrag'        => __( 'Move', 'restaurant-menu-manager' ),
+			'colImage'       => __( 'Image', 'restaurant-menu-manager' ),
+			'colName'        => __( 'Dish name', 'restaurant-menu-manager' ),
+			'colDesc'        => __( 'Description', 'restaurant-menu-manager' ),
+			'colPrice'       => __( 'Price (kr)', 'restaurant-menu-manager' ),
+			'colUnit'        => __( 'Price applies to', 'restaurant-menu-manager' ),
+			'colAllergens'   => __( 'Allergens', 'restaurant-menu-manager' ),
 			'allergenUrl'    => 'https://lovdata.no/dokument/SF/forskrift/2014-11-28-1497',
-			'allergenLink'   => __( 'Read on Lovdata', 'wp-catalog-commerce' ),
-			'newTab'         => __( '(opens in a new tab)', 'wp-catalog-commerce' ),
-			'menuImage'      => __( 'Picture of the menu (when the menus are shown as pictures)', 'wp-catalog-commerce' ),
-			'allergenHint'   => __( 'The 14 allergens required by EU Regulation 1169/2011.', 'wp-catalog-commerce' ),
-			'colTags'        => __( 'Labels', 'wp-catalog-commerce' ),
-			'colVisible'     => __( 'Visible', 'wp-catalog-commerce' ),
-			'colActions'     => __( 'Actions', 'wp-catalog-commerce' ),
-			'visible'        => __( 'Visible', 'wp-catalog-commerce' ),
-			'hidden'         => __( 'Hidden', 'wp-catalog-commerce' ),
-			'copy'           => __( 'Clone', 'wp-catalog-commerce' ),
-			'delete'         => __( 'Delete', 'wp-catalog-commerce' ),
-			'none'           => __( 'None', 'wp-catalog-commerce' ),
-			'close'          => __( 'Close', 'wp-catalog-commerce' ),
-			'save'           => __( 'Save', 'wp-catalog-commerce' ),
-			'cancel'         => __( 'Cancel', 'wp-catalog-commerce' ),
-			'confirmDelete'  => __( 'Delete “%s”? This cannot be undone. You can hide the dish instead.', 'wp-catalog-commerce' ),
-			'confirmDelCat'  => __( 'Delete the category “%s”? The dishes in it are not deleted, they move up one level.', 'wp-catalog-commerce' ),
-			'emptyList'      => __( 'No dishes here yet. Click “+ New dish” to add one.', 'wp-catalog-commerce' ),
-			'noResults'      => __( 'No dishes match your search.', 'wp-catalog-commerce' ),
-			'searchResults'  => __( 'Search results for “%s”', 'wp-catalog-commerce' ),
-			'dragHint'       => __( 'Drag ⠿ to change the order, or onto a category on the left to move the dish.', 'wp-catalog-commerce' ),
-			'priceGroup'     => __( 'Price group', 'wp-catalog-commerce' ),
-			'usesGroup'      => __( 'Uses price group: %s', 'wp-catalog-commerce' ),
-			'editDish'       => __( 'Edit dish', 'wp-catalog-commerce' ),
-			'editCat'        => __( 'Edit category', 'wp-catalog-commerce' ),
-			'name'           => __( 'Name', 'wp-catalog-commerce' ),
-			'category'       => __( 'Category', 'wp-catalog-commerce' ),
-			'parent'         => __( 'Place inside another category', 'wp-catalog-commerce' ),
-			'topLevel'       => __( '— No, this is a main category —', 'wp-catalog-commerce' ),
-			'parentHasKids'  => __( 'A category with subcategories stays a main category.', 'wp-catalog-commerce' ),
-			'description'    => __( 'Description', 'wp-catalog-commerce' ),
-			'ingredients'    => __( 'Ingredients', 'wp-catalog-commerce' ),
-			'price'          => __( 'Price', 'wp-catalog-commerce' ),
-			'priceChild'     => __( 'Child price (optional)', 'wp-catalog-commerce' ),
-			'unit'           => __( 'Price applies to', 'wp-catalog-commerce' ),
-			'priceFrom'      => __( 'Show as “from” price', 'wp-catalog-commerce' ),
-			'minQty'         => __( 'Minimum quantity (e.g. at least 10 persons)', 'wp-catalog-commerce' ),
-			'image'          => __( 'Image', 'wp-catalog-commerce' ),
-			'chooseImage'    => __( 'Choose image', 'wp-catalog-commerce' ),
-			'removeImage'    => __( 'Remove image', 'wp-catalog-commerce' ),
-			'addPhoto'       => __( 'Add photo', 'wp-catalog-commerce' ),
-			'advanced'       => __( 'Advanced settings', 'wp-catalog-commerce' ),
-			'changeImage'    => __( 'Change photo', 'wp-catalog-commerce' ),
-			'season'         => __( 'Season (optional) – the dish is shown only in this period', 'wp-catalog-commerce' ),
-			'from'           => __( 'From', 'wp-catalog-commerce' ),
-			'to'             => __( 'To', 'wp-catalog-commerce' ),
-			'showOnSite'     => __( 'Show on the website', 'wp-catalog-commerce' ),
-			'addons'         => __( 'Add-ons and extras', 'wp-catalog-commerce' ),
-			'addonsHelp'     => __( 'The customer can tick these when the dish is chosen.', 'wp-catalog-commerce' ),
-			'addonName'      => __( 'Name (e.g. Extra sauce)', 'wp-catalog-commerce' ),
-			'addonPrice'     => __( 'Price', 'wp-catalog-commerce' ),
-			'perUnit'        => __( 'per person/piece', 'wp-catalog-commerce' ),
-			'perOrder'       => __( 'per order', 'wp-catalog-commerce' ),
-			'addAddon'       => __( 'Add add-on', 'wp-catalog-commerce' ),
-			'recommend'      => __( 'Recommend together with this one (upsell)', 'wp-catalog-commerce' ),
-			'recommendHelp'  => __( 'When the customer chooses this one, we suggest these dishes.', 'wp-catalog-commerce' ),
-			'recommendCat'   => __( 'Recommend when the customer chooses something from this category', 'wp-catalog-commerce' ),
-			'filter'         => __( 'Search…', 'wp-catalog-commerce' ),
-			'inMenus'        => __( 'Shown in these menus', 'wp-catalog-commerce' ),
-			'noMenus'        => __( 'You have no menus yet. Create one under “Menus”.', 'wp-catalog-commerce' ),
-			'history'        => __( 'Price history', 'wp-catalog-commerce' ),
-			'noHistory'      => __( 'No price changes recorded.', 'wp-catalog-commerce' ),
-			'schedule'       => __( 'Schedule a new price', 'wp-catalog-commerce' ),
-			'scheduleHelp'   => __( 'The price changes automatically on the chosen date and time.', 'wp-catalog-commerce' ),
-			'newPrice'       => __( 'New price', 'wp-catalog-commerce' ),
-			'date'           => __( 'Date', 'wp-catalog-commerce' ),
-			'time'           => __( 'Time', 'wp-catalog-commerce' ),
-			'planned'        => __( 'Scheduled changes', 'wp-catalog-commerce' ),
-			'who'            => __( 'Changed by', 'wp-catalog-commerce' ),
-			'old'            => __( 'Before', 'wp-catalog-commerce' ),
-			'new'            => __( 'After', 'wp-catalog-commerce' ),
-			'source'         => __( 'How', 'wp-catalog-commerce' ),
-			'scheduled'      => __( 'The price change is scheduled.', 'wp-catalog-commerce' ),
-			'preview'        => __( 'Preview menu', 'wp-catalog-commerce' ),
-			'groupNone'      => __( '— Own price —', 'wp-catalog-commerce' ),
-			'groupHelp'      => __( 'Dishes in a price group share one price. Groups are edited under “Prices”.', 'wp-catalog-commerce' ),
-			'moved'          => __( 'The dish has been moved to “%s”.', 'wp-catalog-commerce' ),
-			'dishes'         => __( 'dishes', 'wp-catalog-commerce' ),
-			'hiddenTag'      => __( 'hidden', 'wp-catalog-commerce' ),
+			'allergenLink'   => __( 'Read on Lovdata', 'restaurant-menu-manager' ),
+			'newTab'         => __( '(opens in a new tab)', 'restaurant-menu-manager' ),
+			'menuImage'      => __( 'Picture of the menu (when the menus are shown as pictures)', 'restaurant-menu-manager' ),
+			'allergenHint'   => __( 'The 14 allergens required by EU Regulation 1169/2011.', 'restaurant-menu-manager' ),
+			'colTags'        => __( 'Labels', 'restaurant-menu-manager' ),
+			'colVisible'     => __( 'Visible', 'restaurant-menu-manager' ),
+			'colActions'     => __( 'Actions', 'restaurant-menu-manager' ),
+			'visible'        => __( 'Visible', 'restaurant-menu-manager' ),
+			'hidden'         => __( 'Hidden', 'restaurant-menu-manager' ),
+			'copy'           => __( 'Clone', 'restaurant-menu-manager' ),
+			'delete'         => __( 'Delete', 'restaurant-menu-manager' ),
+			'none'           => __( 'None', 'restaurant-menu-manager' ),
+			'close'          => __( 'Close', 'restaurant-menu-manager' ),
+			'save'           => __( 'Save', 'restaurant-menu-manager' ),
+			'cancel'         => __( 'Cancel', 'restaurant-menu-manager' ),
+			'confirmDelete'  => __( 'Delete “%s”? This cannot be undone. You can hide the dish instead.', 'restaurant-menu-manager' ),
+			'confirmDelCat'  => __( 'Delete the category “%s”? The dishes in it are not deleted, they move up one level.', 'restaurant-menu-manager' ),
+			'emptyList'      => __( 'No dishes here yet. Click “+ New dish” to add one.', 'restaurant-menu-manager' ),
+			'noResults'      => __( 'No dishes match your search.', 'restaurant-menu-manager' ),
+			'searchResults'  => __( 'Search results for “%s”', 'restaurant-menu-manager' ),
+			'dragHint'       => __( 'Drag ⠿ to change the order, or onto a category on the left to move the dish.', 'restaurant-menu-manager' ),
+			'priceGroup'     => __( 'Price group', 'restaurant-menu-manager' ),
+			'usesGroup'      => __( 'Uses price group: %s', 'restaurant-menu-manager' ),
+			'editDish'       => __( 'Edit dish', 'restaurant-menu-manager' ),
+			'editCat'        => __( 'Edit category', 'restaurant-menu-manager' ),
+			'name'           => __( 'Name', 'restaurant-menu-manager' ),
+			'category'       => __( 'Category', 'restaurant-menu-manager' ),
+			'parent'         => __( 'Place inside another category', 'restaurant-menu-manager' ),
+			'topLevel'       => __( '— No, this is a main category —', 'restaurant-menu-manager' ),
+			'parentHasKids'  => __( 'A category with subcategories stays a main category.', 'restaurant-menu-manager' ),
+			'description'    => __( 'Description', 'restaurant-menu-manager' ),
+			'ingredients'    => __( 'Ingredients', 'restaurant-menu-manager' ),
+			'price'          => __( 'Price', 'restaurant-menu-manager' ),
+			'priceChild'     => __( 'Child price (optional)', 'restaurant-menu-manager' ),
+			'unit'           => __( 'Price applies to', 'restaurant-menu-manager' ),
+			'priceFrom'      => __( 'Show as “from” price', 'restaurant-menu-manager' ),
+			'minQty'         => __( 'Minimum quantity (e.g. at least 10 persons)', 'restaurant-menu-manager' ),
+			'image'          => __( 'Image', 'restaurant-menu-manager' ),
+			'chooseImage'    => __( 'Choose image', 'restaurant-menu-manager' ),
+			'removeImage'    => __( 'Remove image', 'restaurant-menu-manager' ),
+			'addPhoto'       => __( 'Add photo', 'restaurant-menu-manager' ),
+			'advanced'       => __( 'Advanced settings', 'restaurant-menu-manager' ),
+			'changeImage'    => __( 'Change photo', 'restaurant-menu-manager' ),
+			'season'         => __( 'Season (optional) – the dish is shown only in this period', 'restaurant-menu-manager' ),
+			'from'           => __( 'From', 'restaurant-menu-manager' ),
+			'to'             => __( 'To', 'restaurant-menu-manager' ),
+			'showOnSite'     => __( 'Show on the website', 'restaurant-menu-manager' ),
+			'addons'         => __( 'Add-ons and extras', 'restaurant-menu-manager' ),
+			'addonsHelp'     => __( 'The customer can tick these when the dish is chosen.', 'restaurant-menu-manager' ),
+			'addonName'      => __( 'Name (e.g. Extra sauce)', 'restaurant-menu-manager' ),
+			'addonPrice'     => __( 'Price', 'restaurant-menu-manager' ),
+			'perUnit'        => __( 'per person/piece', 'restaurant-menu-manager' ),
+			'perOrder'       => __( 'per order', 'restaurant-menu-manager' ),
+			'addAddon'       => __( 'Add add-on', 'restaurant-menu-manager' ),
+			'recommend'      => __( 'Recommend together with this one (upsell)', 'restaurant-menu-manager' ),
+			'recommendHelp'  => __( 'When the customer chooses this one, we suggest these dishes.', 'restaurant-menu-manager' ),
+			'recommendCat'   => __( 'Recommend when the customer chooses something from this category', 'restaurant-menu-manager' ),
+			'filter'         => __( 'Search…', 'restaurant-menu-manager' ),
+			'inMenus'        => __( 'Shown in these menus', 'restaurant-menu-manager' ),
+			'noMenus'        => __( 'You have no menus yet. Create one under “Menus”.', 'restaurant-menu-manager' ),
+			'history'        => __( 'Price history', 'restaurant-menu-manager' ),
+			'noHistory'      => __( 'No price changes recorded.', 'restaurant-menu-manager' ),
+			'schedule'       => __( 'Schedule a new price', 'restaurant-menu-manager' ),
+			'scheduleHelp'   => __( 'The price changes automatically on the chosen date and time.', 'restaurant-menu-manager' ),
+			'newPrice'       => __( 'New price', 'restaurant-menu-manager' ),
+			'date'           => __( 'Date', 'restaurant-menu-manager' ),
+			'time'           => __( 'Time', 'restaurant-menu-manager' ),
+			'planned'        => __( 'Scheduled changes', 'restaurant-menu-manager' ),
+			'who'            => __( 'Changed by', 'restaurant-menu-manager' ),
+			'old'            => __( 'Before', 'restaurant-menu-manager' ),
+			'new'            => __( 'After', 'restaurant-menu-manager' ),
+			'source'         => __( 'How', 'restaurant-menu-manager' ),
+			'scheduled'      => __( 'The price change is scheduled.', 'restaurant-menu-manager' ),
+			'preview'        => __( 'Preview menu', 'restaurant-menu-manager' ),
+			'groupNone'      => __( '— Own price —', 'restaurant-menu-manager' ),
+			'groupHelp'      => __( 'Dishes in a price group share one price. Groups are edited under “Prices”.', 'restaurant-menu-manager' ),
+			'moved'          => __( 'The dish has been moved to “%s”.', 'restaurant-menu-manager' ),
+			'dishes'         => __( 'dishes', 'restaurant-menu-manager' ),
+			'hiddenTag'      => __( 'hidden', 'restaurant-menu-manager' ),
 			// Menu window (menus page).
-			'newMenu'        => __( 'New menu', 'wp-catalog-commerce' ),
+			'newMenu'        => __( 'New menu', 'restaurant-menu-manager' ),
 			/* translators: %s: menu */
-			'editMenu'       => __( 'Edit menu: %s', 'wp-catalog-commerce' ),
-			'menuStatusHint' => __( 'When it is off, the menu is not shown on the website.', 'wp-catalog-commerce' ),
-			'menuName'       => __( 'Menu name', 'wp-catalog-commerce' ),
-			'menuExample'    => __( 'E.g. Confirmation menu', 'wp-catalog-commerce' ),
-			'menuIntro'      => __( 'Short text shown above the menu (optional)', 'wp-catalog-commerce' ),
-			'insideMenu'     => __( 'Show inside the menu', 'wp-catalog-commerce' ),
-			'ownMenu'        => __( '— No, a menu of its own —', 'wp-catalog-commerce' ),
-			'insideMenuHint' => __( 'E.g. complex breakfasts inside the menu “Breakfasts”: they are shown under its own dishes.', 'wp-catalog-commerce' ),
-			'insideMenuHasKids' => __( 'Other menus are shown inside this menu, so it stays a menu of its own.', 'wp-catalog-commerce' ),
-			'complexHasKids' => __( 'Other menus are shown inside this menu, so it cannot be a complex menu.', 'wp-catalog-commerce' ),
-			'complexMenu'    => __( 'Complex menu', 'wp-catalog-commerce' ),
-			'complexHint'    => __( 'One set of dishes for a price per person. On the website the dishes are one list, without categories and own prices.', 'wp-catalog-commerce' ),
-			'pricePerson'    => __( 'Price per person', 'wp-catalog-commerce' ),
-			'pricePerChild'  => __( 'Price per child (optional)', 'wp-catalog-commerce' ),
-			'minPersons'     => __( 'Minimum number of persons (0 = no limit)', 'wp-catalog-commerce' ),
-			'menuDishes'     => __( 'Which dishes are included?', 'wp-catalog-commerce' ),
-			'menuDishesHint' => __( 'Tick the dishes. An own price applies in this menu only.', 'wp-catalog-commerce' ),
-			'findDish'       => __( 'Find dish…', 'wp-catalog-commerce' ),
-			'noDishesYet'    => __( 'You have no dishes yet.', 'wp-catalog-commerce' ),
-			'addDishes'      => __( 'Add dishes', 'wp-catalog-commerce' ),
-			'ownPrice'       => __( 'Own price', 'wp-catalog-commerce' ),
-			'ownPriceLabel'  => __( 'Own price in this menu', 'wp-catalog-commerce' ),
-			'menuSeason'     => __( 'Season (optional)', 'wp-catalog-commerce' ),
-			'seasonHint'     => __( 'E.g. a Christmas menu. Leave empty to show it all year.', 'wp-catalog-commerce' ),
-			'fromDate'       => __( 'From date', 'wp-catalog-commerce' ),
-			'toDate'         => __( 'To date', 'wp-catalog-commerce' ),
-			'saveMenu'       => __( 'Save menu', 'wp-catalog-commerce' ),
-			'menuNotFound'   => __( 'Menu not found.', 'wp-catalog-commerce' ),
+			'editMenu'       => __( 'Edit menu: %s', 'restaurant-menu-manager' ),
+			'menuStatusHint' => __( 'When it is off, the menu is not shown on the website.', 'restaurant-menu-manager' ),
+			'menuName'       => __( 'Menu name', 'restaurant-menu-manager' ),
+			'menuExample'    => __( 'E.g. Confirmation menu', 'restaurant-menu-manager' ),
+			'menuIntro'      => __( 'Short text shown above the menu (optional)', 'restaurant-menu-manager' ),
+			'insideMenu'     => __( 'Show inside the menu', 'restaurant-menu-manager' ),
+			'ownMenu'        => __( '— No, a menu of its own —', 'restaurant-menu-manager' ),
+			'insideMenuHint' => __( 'E.g. complex breakfasts inside the menu “Breakfasts”: they are shown under its own dishes.', 'restaurant-menu-manager' ),
+			'insideMenuHasKids' => __( 'Other menus are shown inside this menu, so it stays a menu of its own.', 'restaurant-menu-manager' ),
+			'complexHasKids' => __( 'Other menus are shown inside this menu, so it cannot be a complex menu.', 'restaurant-menu-manager' ),
+			'complexMenu'    => __( 'Complex menu', 'restaurant-menu-manager' ),
+			'complexHint'    => __( 'One set of dishes for a price per person. On the website the dishes are one list, without categories and own prices.', 'restaurant-menu-manager' ),
+			'pricePerson'    => __( 'Price per person', 'restaurant-menu-manager' ),
+			'pricePerChild'  => __( 'Price per child (optional)', 'restaurant-menu-manager' ),
+			'minPersons'     => __( 'Minimum number of persons (0 = no limit)', 'restaurant-menu-manager' ),
+			'menuDishes'     => __( 'Which dishes are included?', 'restaurant-menu-manager' ),
+			'menuDishesHint' => __( 'Tick the dishes. An own price applies in this menu only.', 'restaurant-menu-manager' ),
+			'findDish'       => __( 'Find dish…', 'restaurant-menu-manager' ),
+			'noDishesYet'    => __( 'You have no dishes yet.', 'restaurant-menu-manager' ),
+			'addDishes'      => __( 'Add dishes', 'restaurant-menu-manager' ),
+			'ownPrice'       => __( 'Own price', 'restaurant-menu-manager' ),
+			'ownPriceLabel'  => __( 'Own price in this menu', 'restaurant-menu-manager' ),
+			'menuSeason'     => __( 'Season (optional)', 'restaurant-menu-manager' ),
+			'seasonHint'     => __( 'E.g. a Christmas menu. Leave empty to show it all year.', 'restaurant-menu-manager' ),
+			'fromDate'       => __( 'From date', 'restaurant-menu-manager' ),
+			'toDate'         => __( 'To date', 'restaurant-menu-manager' ),
+			'saveMenu'       => __( 'Save menu', 'restaurant-menu-manager' ),
+			'menuNotFound'   => __( 'Menu not found.', 'restaurant-menu-manager' ),
 			/* translators: %s: menu */
-			'confirmDelMenu' => __( 'Delete the menu “%s”? The dishes are not deleted.', 'wp-catalog-commerce' ),
-			'exportExcel'    => __( 'Export to Excel', 'wp-catalog-commerce' ),
-			'importExcel'    => __( 'Import from Excel', 'wp-catalog-commerce' ),
-			'saveFirst'      => __( 'Save the changes first', 'wp-catalog-commerce' ),
-			'loseChanges'    => __( 'The changes in the menu are not saved and will be lost. Continue?', 'wp-catalog-commerce' ),
+			'confirmDelMenu' => __( 'Delete the menu “%s”? The dishes are not deleted.', 'restaurant-menu-manager' ),
+			'exportExcel'    => __( 'Export to Excel', 'restaurant-menu-manager' ),
+			'importExcel'    => __( 'Import from Excel', 'restaurant-menu-manager' ),
+			'saveFirst'      => __( 'Save the changes first', 'restaurant-menu-manager' ),
+			'loseChanges'    => __( 'The changes in the menu are not saved and will be lost. Continue?', 'restaurant-menu-manager' ),
 		);
 	}
 
@@ -319,16 +319,16 @@ class CMM_Admin {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$msg      = isset( $_GET['cmm_msg'] ) ? sanitize_key( $_GET['cmm_msg'] ) : '';
 		$messages = array(
-			'saved'          => __( 'The changes are saved.', 'wp-catalog-commerce' ),
-			'deleted'        => __( 'Deleted.', 'wp-catalog-commerce' ),
-			'copied'         => __( 'The copy has been made. It is saved as a draft.', 'wp-catalog-commerce' ),
-			'applied'        => __( 'The prices have been changed.', 'wp-catalog-commerce' ),
-			'scheduled'      => __( 'The price change is scheduled and will happen automatically.', 'wp-catalog-commerce' ),
-			'cancelled'      => __( 'The scheduled change has been cancelled.', 'wp-catalog-commerce' ),
-			'invalid'        => __( 'Something is missing. Check the fields and try again.', 'wp-catalog-commerce' ),
-			'past'           => __( 'The time for a scheduled change must be in the future.', 'wp-catalog-commerce' ),
-			'nochange'       => __( 'No prices were changed.', 'wp-catalog-commerce' ),
-			'fieldadded'     => __( 'The settings are saved. The field “Order” has been added to the order form – you can rename or move it in WPForms.', 'wp-catalog-commerce' ),
+			'saved'          => __( 'The changes are saved.', 'restaurant-menu-manager' ),
+			'deleted'        => __( 'Deleted.', 'restaurant-menu-manager' ),
+			'copied'         => __( 'The copy has been made. It is saved as a draft.', 'restaurant-menu-manager' ),
+			'applied'        => __( 'The prices have been changed.', 'restaurant-menu-manager' ),
+			'scheduled'      => __( 'The price change is scheduled and will happen automatically.', 'restaurant-menu-manager' ),
+			'cancelled'      => __( 'The scheduled change has been cancelled.', 'restaurant-menu-manager' ),
+			'invalid'        => __( 'Something is missing. Check the fields and try again.', 'restaurant-menu-manager' ),
+			'past'           => __( 'The time for a scheduled change must be in the future.', 'restaurant-menu-manager' ),
+			'nochange'       => __( 'No prices were changed.', 'restaurant-menu-manager' ),
+			'fieldadded'     => __( 'The settings are saved. The field “Order” has been added to the order form – you can rename or move it in WPForms.', 'restaurant-menu-manager' ),
 		);
 		if ( isset( $messages[ $msg ] ) ) {
 			$type = in_array( $msg, array( 'invalid', 'past', 'nochange' ), true ) ? 'error' : 'success';
@@ -344,7 +344,7 @@ class CMM_Admin {
 	 */
 	protected static function guard( $action, $cap = 'cmm_manage_menu' ) {
 		if ( ! current_user_can( $cap ) && ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have access.', 'wp-catalog-commerce' ) );
+			wp_die( esc_html__( 'You do not have access.', 'restaurant-menu-manager' ) );
 		}
 		check_admin_referer( $action );
 	}
@@ -358,34 +358,34 @@ class CMM_Admin {
 		$start = ! CMM_DB::categories() && ! CMM_DB::dishes();
 		?>
 		<div class="wrap cmm-admin">
-			<h1 class="cmm-h1"><?php esc_html_e( 'Dishes and categories', 'wp-catalog-commerce' ); ?></h1>
+			<h1 class="cmm-h1"><?php esc_html_e( 'Dishes and categories', 'restaurant-menu-manager' ); ?></h1>
 			<div class="cmm-start" id="cmm-start"<?php echo $start ? '' : ' hidden'; ?>>
 				<span class="dashicons dashicons-food cmm-start__icon" aria-hidden="true"></span>
-				<h2><?php esc_html_e( 'Start with your first category', 'wp-catalog-commerce' ); ?></h2>
-				<p><?php esc_html_e( 'Categories are the sections of your menu, e.g. “Coffee” or “Breakfast”. Create the first one.', 'wp-catalog-commerce' ); ?></p>
-				<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--big" id="cmm-start-cat"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'Create a menu category', 'wp-catalog-commerce' ); ?></button>
+				<h2><?php esc_html_e( 'Start with your first category', 'restaurant-menu-manager' ); ?></h2>
+				<p><?php esc_html_e( 'Categories are the sections of your menu, e.g. “Coffee” or “Breakfast”. Create the first one.', 'restaurant-menu-manager' ); ?></p>
+				<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--big" id="cmm-start-cat"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'Create a menu category', 'restaurant-menu-manager' ); ?></button>
 			</div>
-			<p class="cmm-lead" id="cmm-lead"<?php echo $start ? ' hidden' : ''; ?>><?php esc_html_e( 'Click a dish to see and change all its details.', 'wp-catalog-commerce' ); ?></p>
+			<p class="cmm-lead" id="cmm-lead"<?php echo $start ? ' hidden' : ''; ?>><?php esc_html_e( 'Click a dish to see and change all its details.', 'restaurant-menu-manager' ); ?></p>
 			<div id="cmm-app" class="cmm-app"<?php echo $start ? ' hidden' : ''; ?>>
 				<div class="cmm-toolbar">
-					<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--big" id="cmm-add-dish"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New dish', 'wp-catalog-commerce' ); ?></button>
+					<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--big" id="cmm-add-dish"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New dish', 'restaurant-menu-manager' ); ?></button>
 					<span class="cmm-status" id="cmm-status" aria-live="polite"></span>
 					<form class="cmm-searchbox" id="cmm-search-form" role="search">
-						<label class="screen-reader-text" for="cmm-search"><?php esc_html_e( 'Search the whole menu', 'wp-catalog-commerce' ); ?></label>
-						<input type="search" id="cmm-search" class="cmm-search" placeholder="<?php esc_attr_e( 'Search the whole menu…', 'wp-catalog-commerce' ); ?>">
-						<button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big cmm-searchbox__btn"><span class="dashicons dashicons-search" aria-hidden="true"></span><?php esc_html_e( 'Search', 'wp-catalog-commerce' ); ?></button>
+						<label class="screen-reader-text" for="cmm-search"><?php esc_html_e( 'Search the whole menu', 'restaurant-menu-manager' ); ?></label>
+						<input type="search" id="cmm-search" class="cmm-search" placeholder="<?php esc_attr_e( 'Search the whole menu…', 'restaurant-menu-manager' ); ?>">
+						<button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big cmm-searchbox__btn"><span class="dashicons dashicons-search" aria-hidden="true"></span><?php esc_html_e( 'Search', 'restaurant-menu-manager' ); ?></button>
 					</form>
 				</div>
 				<div class="cmm-layout">
 					<aside class="cmm-cats">
-						<h2><?php esc_html_e( 'Categories', 'wp-catalog-commerce' ); ?></h2>
-						<div id="cmm-cat-tree" class="cmm-cat-tree"><?php esc_html_e( 'Loading…', 'wp-catalog-commerce' ); ?></div>
-						<button type="button" class="cmm-btn cmm-btn--block" id="cmm-add-cat"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New category', 'wp-catalog-commerce' ); ?></button>
+						<h2><?php esc_html_e( 'Categories', 'restaurant-menu-manager' ); ?></h2>
+						<div id="cmm-cat-tree" class="cmm-cat-tree"><?php esc_html_e( 'Loading…', 'restaurant-menu-manager' ); ?></div>
+						<button type="button" class="cmm-btn cmm-btn--block" id="cmm-add-cat"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New category', 'restaurant-menu-manager' ); ?></button>
 					</aside>
 					<main class="cmm-grid-wrap">
 						<div class="cmm-grid-head">
 							<h2 id="cmm-grid-title"></h2>
-							<button type="button" class="cmm-btn" id="cmm-edit-cat" hidden><?php esc_html_e( 'Edit category', 'wp-catalog-commerce' ); ?></button>
+							<button type="button" class="cmm-btn" id="cmm-edit-cat" hidden><?php esc_html_e( 'Edit category', 'restaurant-menu-manager' ); ?></button>
 						</div>
 						<div class="cmm-grid-scroll">
 							<table class="cmm-grid" id="cmm-grid">
@@ -423,24 +423,24 @@ class CMM_Admin {
 		}
 		?>
 		<div class="wrap cmm-admin">
-			<h1 class="cmm-h1"><?php esc_html_e( 'Menus', 'wp-catalog-commerce' ); ?></h1>
+			<h1 class="cmm-h1"><?php esc_html_e( 'Menus', 'restaurant-menu-manager' ); ?></h1>
 			<?php self::notice(); ?>
 			<?php if ( ! $menus ) : ?>
 				<?php // Nothing yet: one start block in the middle, like the first category on the dishes page. ?>
 				<div class="cmm-start">
 					<span class="dashicons dashicons-media-document cmm-start__icon" aria-hidden="true"></span>
-					<h2><?php esc_html_e( 'Create your first menu', 'wp-catalog-commerce' ); ?></h2>
-					<p><?php esc_html_e( 'A menu is what visitors see on your website. One dish can be in several menus.', 'wp-catalog-commerce' ); ?></p>
-					<a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus&action=new' ) ); ?>" data-menu-open="0"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New menu', 'wp-catalog-commerce' ); ?></a>
+					<h2><?php esc_html_e( 'Create your first menu', 'restaurant-menu-manager' ); ?></h2>
+					<p><?php esc_html_e( 'A menu is what visitors see on your website. One dish can be in several menus.', 'restaurant-menu-manager' ); ?></p>
+					<a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus&action=new' ) ); ?>" data-menu-open="0"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New menu', 'restaurant-menu-manager' ); ?></a>
 					<?php if ( ! CMM_DB::dishes() ) : ?>
 						<p class="cmm-start__note">
-							<?php esc_html_e( 'You have no dishes yet.', 'wp-catalog-commerce' ); ?>
-							<a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm' ) ); ?>"><?php esc_html_e( 'Add dishes first', 'wp-catalog-commerce' ); ?></a>
+							<?php esc_html_e( 'You have no dishes yet.', 'restaurant-menu-manager' ); ?>
+							<a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm' ) ); ?>"><?php esc_html_e( 'Add dishes first', 'restaurant-menu-manager' ); ?></a>
 						</p>
 					<?php endif; ?>
 				</div>
 			<?php else : ?>
-			<p><a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus&action=new' ) ); ?>" data-menu-open="0"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New menu', 'wp-catalog-commerce' ); ?></a></p>
+			<p><a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus&action=new' ) ); ?>" data-menu-open="0"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New menu', 'restaurant-menu-manager' ); ?></a></p>
 			<div class="cmm-menu-cards">
 				<?php foreach ( $menus as $m ) : ?>
 					<?php
@@ -455,17 +455,17 @@ class CMM_Admin {
 							<h2><?php echo esc_html( $m['name'] ); ?></h2>
 							<span class="cmm-menu-card__pills">
 								<?php if ( 'fixed' === $m['menu_type'] ) : ?>
-									<span class="cmm-pill cmm-pill--complex"><?php esc_html_e( 'Complex', 'wp-catalog-commerce' ); ?></span>
+									<span class="cmm-pill cmm-pill--complex"><?php esc_html_e( 'Complex', 'restaurant-menu-manager' ); ?></span>
 								<?php endif; ?>
-								<span class="cmm-pill cmm-pill--<?php echo esc_attr( $m['status'] ); ?>"><?php echo 'published' === $m['status'] ? esc_html__( 'Published', 'wp-catalog-commerce' ) : esc_html__( 'Draft', 'wp-catalog-commerce' ); ?></span>
+								<span class="cmm-pill cmm-pill--<?php echo esc_attr( $m['status'] ); ?>"><?php echo 'published' === $m['status'] ? esc_html__( 'Published', 'restaurant-menu-manager' ) : esc_html__( 'Draft', 'restaurant-menu-manager' ); ?></span>
 							</span>
 						</div>
 						<?php self::menu_thumbnail( $m ); ?>
 						<p class="cmm-menu-card__facts">
 							<?php
 							$facts = array(
-								sprintf( /* translators: %d: count */ _n( '%d dish', '%d dishes', $count, 'wp-catalog-commerce' ), $count ),
-								$m['ordering'] ? __( 'Ordering: on', 'wp-catalog-commerce' ) : __( 'Ordering: off', 'wp-catalog-commerce' ),
+								sprintf( /* translators: %d: count */ _n( '%d dish', '%d dishes', $count, 'restaurant-menu-manager' ), $count ),
+								$m['ordering'] ? __( 'Ordering: on', 'restaurant-menu-manager' ) : __( 'Ordering: off', 'restaurant-menu-manager' ),
 							);
 							if ( $m['active_from'] || $m['active_to'] ) {
 								$facts[] = CMM_Quote::season_text( $m );
@@ -473,20 +473,20 @@ class CMM_Admin {
 							// Menus inside menus (“Breakfasts” → “Classic breakfast”).
 							if ( $m['parent_id'] && isset( $names[ $m['parent_id'] ] ) ) {
 								/* translators: %s: menu name */
-								$facts[] = sprintf( __( 'Inside: %s', 'wp-catalog-commerce' ), $names[ $m['parent_id'] ] );
+								$facts[] = sprintf( __( 'Inside: %s', 'restaurant-menu-manager' ), $names[ $m['parent_id'] ] );
 							}
 							if ( ! empty( $kids[ $m['id'] ] ) ) {
 								/* translators: %s: menu names */
-								$facts[] = sprintf( __( 'Contains: %s', 'wp-catalog-commerce' ), implode( ', ', $kids[ $m['id'] ] ) );
+								$facts[] = sprintf( __( 'Contains: %s', 'restaurant-menu-manager' ), implode( ', ', $kids[ $m['id'] ] ) );
 							}
 							echo esc_html( implode( ' · ', $facts ) );
 							?>
 						</p>
 						<div class="cmm-menu-card__actions cmm-row-actions">
-							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( $act( 'copy' ) ); ?>"><?php esc_html_e( 'Clone', 'wp-catalog-commerce' ); ?></a>
-							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( $edit ); ?>" data-menu-open="<?php echo esc_attr( $m['id'] ); ?>"><?php esc_html_e( 'Edit', 'wp-catalog-commerce' ); ?></a>
-							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_export&menu=' . $m['id'] ), 'cmm_export' ) ); ?>" title="<?php esc_attr_e( 'Download this menu as a file for Excel', 'wp-catalog-commerce' ); ?>">Excel</a>
-							<a class="cmm-btn cmm-btn--small cmm-btn--danger" href="<?php echo esc_url( $act( 'delete' ) ); ?>" data-confirm="<?php echo esc_attr( sprintf( /* translators: %s: menu */ __( 'Delete the menu “%s”? The dishes are not deleted.', 'wp-catalog-commerce' ), $m['name'] ) ); ?>"><?php esc_html_e( 'Delete', 'wp-catalog-commerce' ); ?></a>
+							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( $act( 'copy' ) ); ?>"><?php esc_html_e( 'Clone', 'restaurant-menu-manager' ); ?></a>
+							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( $edit ); ?>" data-menu-open="<?php echo esc_attr( $m['id'] ); ?>"><?php esc_html_e( 'Edit', 'restaurant-menu-manager' ); ?></a>
+							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_export&menu=' . $m['id'] ), 'cmm_export' ) ); ?>" title="<?php esc_attr_e( 'Download this menu as a file for Excel', 'restaurant-menu-manager' ); ?>">Excel</a>
+							<a class="cmm-btn cmm-btn--small cmm-btn--danger" href="<?php echo esc_url( $act( 'delete' ) ); ?>" data-confirm="<?php echo esc_attr( sprintf( /* translators: %s: menu */ __( 'Delete the menu “%s”? The dishes are not deleted.', 'restaurant-menu-manager' ), $m['name'] ) ); ?>"><?php esc_html_e( 'Delete', 'restaurant-menu-manager' ); ?></a>
 						</div>
 					</div>
 				<?php endforeach; ?>
@@ -509,7 +509,7 @@ class CMM_Admin {
 			<div class="cmm-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cmm-drawer-title">
 				<div class="cmm-drawer__head">
 					<h2 id="cmm-drawer-title"></h2>
-					<button type="button" class="cmm-btn" data-close><span class="dashicons dashicons-no-alt" aria-hidden="true"></span><?php esc_html_e( 'Close', 'wp-catalog-commerce' ); ?></button>
+					<button type="button" class="cmm-btn" data-close><span class="dashicons dashicons-no-alt" aria-hidden="true"></span><?php esc_html_e( 'Close', 'restaurant-menu-manager' ); ?></button>
 				</div>
 				<div class="cmm-drawer__body"></div>
 			</div>
@@ -560,7 +560,7 @@ class CMM_Admin {
 			echo '<p class="cmm-thumb__fixed">' . esc_html( cmm_price_label( $menu['fixed_price'], 'person' ) ) . '</p>';
 		}
 		if ( ! $total ) {
-			echo '<p class="cmm-thumb__empty">' . esc_html__( 'No dishes in this menu yet. Click “Edit” to choose them.', 'wp-catalog-commerce' ) . '</p>';
+			echo '<p class="cmm-thumb__empty">' . esc_html__( 'No dishes in this menu yet. Click “Edit” to choose them.', 'restaurant-menu-manager' ) . '</p>';
 		}
 		$shown = 0;
 		foreach ( $groups as $g ) {
@@ -606,44 +606,103 @@ class CMM_Admin {
 	 * shortcode of each menu and the options for whoever builds the site.
 	 */
 	protected static function shortcode_help() {
-		$menus = CMM_DB::menus();
+		$menus  = CMM_DB::menus();
+		$codes  = cmm_shortcodes();
+		$dishes = CMM_DB::dishes();
+		$copy   = __( 'Copy', 'restaurant-menu-manager' );
+		// One shortcode with its name and a Copy button.
+		$chip = static function ( $label, $code ) use ( $copy ) {
+			return '<span class="cmm-sc"><span class="cmm-sc__label">' . esc_html( $label ) . '</span><code>' . esc_html( $code ) . '</code>' .
+				'<button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="' . esc_attr( $code ) . '">' . esc_html( $copy ) . '</button></span>';
+		};
 		?>
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'How do I show a menu on the website?', 'wp-catalog-commerce' ); ?></h3>
-			<p><?php esc_html_e( 'Paste the shortcode on the page where the menu should be (in WPBakery: a “Text Block”).', 'wp-catalog-commerce' ); ?></p>
+			<h3><?php esc_html_e( 'How do I show a menu on the website?', 'restaurant-menu-manager' ); ?></h3>
+			<p><?php esc_html_e( 'Paste the shortcode on the page where the menu should be (in WPBakery: a “Text Block”).', 'restaurant-menu-manager' ); ?> <?php esc_html_e( 'The whole menu is one shortcode; its parts can also go anywhere on a page (columns, sidebar) and work together: the search, category buttons and filters choose the dishes on the same page.', 'restaurant-menu-manager' ); ?></p>
 			<?php if ( $menus ) : ?>
-				<table class="widefat striped cmm-shortcodes">
+				<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes of each menu', 'restaurant-menu-manager' ); ?></h4>
+				<table class="widefat striped cmm-shortcodes cmm-shortcodes--menus">
 					<tbody>
 						<?php foreach ( $menus as $m ) : ?>
-							<?php $code = '[catalog_commerce id="' . (int) $m['id'] . '"]'; ?>
+							<?php $fixed = 'fixed' === $m['menu_type']; ?>
 							<tr>
-								<td><?php echo esc_html( $m['name'] ); ?></td>
-								<td><code><?php echo esc_html( $code ); ?></code></td>
-								<td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="<?php echo esc_attr( $code ); ?>"><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td>
+								<td class="cmm-sc-menu"><?php echo esc_html( $m['name'] ); ?><?php if ( $fixed ) : ?><span class="cmm-hint"><?php esc_html_e( 'Complex menu', 'restaurant-menu-manager' ); ?></span><?php endif; ?></td>
+								<td>
+									<?php
+									foreach ( $codes as $tag => $info ) {
+										$use = in_array( $info[2], array( 'optional', 'required' ), true ) || ( 'fixed' === $info[2] && $fixed );
+										if ( ! $use || ( 'cmm_categories' === $tag && $fixed ) ) {
+											continue; // A complex menu is one list: no category buttons.
+										}
+										echo $chip( $info[0], '[' . $tag . ' menu="' . (int) $m['id'] . '"]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip.
+									}
+									?>
+								</td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
 				</table>
 			<?php else : ?>
-				<p class="cmm-hint"><?php esc_html_e( 'You have no menus yet.', 'wp-catalog-commerce' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus' ) ); ?>"><?php esc_html_e( 'Create a menu', 'wp-catalog-commerce' ); ?></a></p>
+				<p class="cmm-hint"><?php esc_html_e( 'You have no menus yet.', 'restaurant-menu-manager' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus' ) ); ?>"><?php esc_html_e( 'Create a menu', 'restaurant-menu-manager' ); ?></a></p>
 			<?php endif; ?>
+
+			<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes for all menus', 'restaurant-menu-manager' ); ?></h4>
+			<table class="widefat striped cmm-shortcodes">
+				<tbody>
+					<?php foreach ( $codes as $tag => $info ) : ?>
+						<?php
+						if ( in_array( $info[2], array( 'required', 'fixed' ), true ) || ( 'dish' === $info[2] && ! $dishes ) ) {
+							continue;
+						}
+						$code = 'dish' === $info[2] ? '[' . $tag . ' id="' . (int) $dishes[0]['id'] . '"]' : '[' . $tag . ']';
+						$text = 'optional' === $info[2] ? __( 'All menus shown on the website', 'restaurant-menu-manager' ) . '. ' . $info[1] : $info[1];
+						?>
+						<tr>
+							<td><?php echo $chip( $info[0], $code ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
+							<td><?php echo esc_html( $text ); ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+
 			<details class="cmm-help">
-				<summary><?php esc_html_e( 'Extra options for the shortcode', 'wp-catalog-commerce' ); ?></summary>
-				<table class="widefat striped">
+				<summary><?php esc_html_e( 'Extra options for the shortcode', 'restaurant-menu-manager' ); ?></summary>
+				<p><?php esc_html_e( 'An option goes inside the shortcode, e.g.', 'restaurant-menu-manager' ); ?> <code>[cmm_dishes menu="1" layout="grid" limit="6"]</code></p>
+				<table class="widefat striped cmm-sc-options">
+					<thead><tr><th><?php esc_html_e( 'Option', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Works in', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'What it does', 'restaurant-menu-manager' ); ?></th></tr></thead>
 					<tbody>
-						<tr><td><code>[catalog_commerce]</code></td><td><?php esc_html_e( 'All menus shown on the website', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>[catalog_commerce id="1"]</code></td><td><?php esc_html_e( 'Default view', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>layout="grid"</code></td><td><?php esc_html_e( 'Cards with images in a grid', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>layout="list"</code></td><td><?php esc_html_e( 'Classic list', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>layout="compact"</code></td><td><?php esc_html_e( 'Compact list without images', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>images="no"</code></td><td><?php esc_html_e( 'Hide images', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>search="no" filters="no" nav="no"</code></td><td><?php esc_html_e( 'Hide search, filters or the category menu', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>order="no"</code></td><td><?php esc_html_e( 'Show the menu without ordering', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>print="yes"</code></td><td><?php esc_html_e( 'Show a print/PDF link to customers', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>menus="tabs"</code> / <code>menus="images"</code></td><td><?php esc_html_e( 'Several menus: choose a menu with tabs or with pictures', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>title="no"</code></td><td><?php esc_html_e( 'Hide the menu name', 'wp-catalog-commerce' ); ?></td></tr>
+						<?php foreach ( cmm_shortcode_options() as $opt ) : ?>
+							<tr>
+								<td><code><?php echo esc_html( $opt[0] ); ?></code></td>
+								<td><?php echo esc_html( implode( ' ', array_map( static function ( $t ) { return '[' . $t . ']'; }, $opt[1] ) ) ); ?></td>
+								<td><?php echo esc_html( $opt[2] ); ?></td>
+							</tr>
+						<?php endforeach; ?>
 					</tbody>
 				</table>
+			</details>
+
+			<details class="cmm-help">
+				<summary><?php esc_html_e( 'Ids of categories and dishes', 'restaurant-menu-manager' ); ?></summary>
+				<p><?php esc_html_e( 'For category="…", dish="…" and [cmm_dish id="…"].', 'restaurant-menu-manager' ); ?></p>
+				<div class="cmm-sc-ids">
+					<div>
+						<h4><?php esc_html_e( 'Categories', 'restaurant-menu-manager' ); ?></h4>
+						<ul>
+							<?php foreach ( CMM_DB::category_tree() as $c ) : ?>
+								<li<?php echo $c['depth'] ? ' class="is-sub"' : ''; ?>><code><?php echo (int) $c['id']; ?></code> <?php echo esc_html( $c['name'] ); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+					<div>
+						<h4><?php esc_html_e( 'Dishes', 'restaurant-menu-manager' ); ?></h4>
+						<ul>
+							<?php foreach ( $dishes as $d ) : ?>
+								<li><code><?php echo (int) $d['id']; ?></code> <?php echo esc_html( $d['name'] ); ?></li>
+							<?php endforeach; ?>
+						</ul>
+					</div>
+				</div>
 			</details>
 		</div>
 		<?php
@@ -658,7 +717,7 @@ class CMM_Admin {
 		return wp_kses(
 			sprintf(
 				/* translators: 1: form name, 2: link to the page */
-				__( 'Orders come in through the form “%1$s” on the page %2$s.', 'wp-catalog-commerce' ),
+				__( 'Orders come in through the form “%1$s” on the page %2$s.', 'restaurant-menu-manager' ),
 				esc_html( $form['title'] ),
 				'<a href="' . esc_url( get_permalink( $form['page_id'] ) ) . '" target="_blank">' . esc_html( get_the_title( $form['page_id'] ) ) . '</a>'
 			),
@@ -683,11 +742,11 @@ class CMM_Admin {
 	 */
 	protected static function order_setup_section() {
 		$tabs = array(
-			'cart' => __( 'Cart', 'wp-catalog-commerce' ),
-			'icon' => __( 'Icon', 'wp-catalog-commerce' ),
+			'cart' => __( 'Cart', 'restaurant-menu-manager' ),
+			'icon' => __( 'Icon', 'restaurant-menu-manager' ),
 		);
 		?>
-		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Ordering on the website', 'wp-catalog-commerce' ); ?>" data-remember="ordering">
+		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Ordering on the website', 'restaurant-menu-manager' ); ?>" data-remember="ordering">
 			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
 				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
 				<?php $first = false; endforeach; ?>
@@ -709,42 +768,42 @@ class CMM_Admin {
 		$form = CMM_WPForms::available() ? CMM_WPForms::order_form() : null;
 		?>
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'How the cart opens', 'wp-catalog-commerce' ); ?></h3>
-			<p class="cmm-field"><label for="cmm-cart-click"><?php esc_html_e( 'Click on the cart icon or button', 'wp-catalog-commerce' ); ?></label>
+			<h3><?php esc_html_e( 'How the cart opens', 'restaurant-menu-manager' ); ?></h3>
+			<p class="cmm-field"><label for="cmm-cart-click"><?php esc_html_e( 'Click on the cart icon or button', 'restaurant-menu-manager' ); ?></label>
 				<select id="cmm-cart-click" name="s[cart_click]">
-					<option value="panel" <?php selected( 'panel', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart at the side of the page', 'wp-catalog-commerce' ); ?></option>
-					<option value="modal" <?php selected( 'modal', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart in a window', 'wp-catalog-commerce' ); ?></option>
-					<option value="page" <?php selected( 'page', $s['cart_click'] ); ?>><?php esc_html_e( 'Goes to a page', 'wp-catalog-commerce' ); ?></option>
+					<option value="panel" <?php selected( 'panel', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart at the side of the page', 'restaurant-menu-manager' ); ?></option>
+					<option value="modal" <?php selected( 'modal', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart in a window', 'restaurant-menu-manager' ); ?></option>
+					<option value="page" <?php selected( 'page', $s['cart_click'] ); ?>><?php esc_html_e( 'Goes to a page', 'restaurant-menu-manager' ); ?></option>
 				</select>
 			</p>
 			<div class="cmm-cart-pagefield"<?php echo 'page' === $s['cart_click'] ? '' : ' hidden'; ?>>
-				<?php $tip = __( 'Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (below), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed.', 'wp-catalog-commerce' ); ?>
-				<p class="cmm-field"><span class="cmm-label-row"><label for="cmm-cart-page"><?php esc_html_e( 'Page', 'wp-catalog-commerce' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span>
+				<?php $tip = __( 'Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (below), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed.', 'restaurant-menu-manager' ); ?>
+				<p class="cmm-field"><span class="cmm-label-row"><label for="cmm-cart-page"><?php esc_html_e( 'Page', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span>
 					<?php
 					wp_dropdown_pages(
 						array(
 							'name'              => 's[cart_page_id]',
 							'id'                => 'cmm-cart-page',
 							'selected'          => (int) $s['cart_page_id'],
-							'show_option_none'  => __( '— Choose a page —', 'wp-catalog-commerce' ),
+							'show_option_none'  => __( '— Choose a page —', 'restaurant-menu-manager' ),
 							'option_none_value' => '0',
 						)
 					);
 					?>
 				</p>
 				<?php if ( 'page' === $s['cart_click'] && ! CMM_Cart::cart_page_url() ) : ?>
-					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Choose a published page. Until then the cart opens at the side of the page.', 'wp-catalog-commerce' ); ?></p></div>
+					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Choose a published page. Until then the cart opens at the side of the page.', 'restaurant-menu-manager' ); ?></p></div>
 				<?php endif; ?>
 			</div>
 		</div>
 
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'Look of the cart', 'wp-catalog-commerce' ); ?></h3>
-			<p class="cmm-hint"><?php esc_html_e( 'The name of the cart and all its texts: Settings → Texts.', 'wp-catalog-commerce' ); ?></p>
-			<p class="cmm-field__label"><strong><?php esc_html_e( 'Show in the cart', 'wp-catalog-commerce' ); ?></strong></p>
+			<h3><?php esc_html_e( 'Look of the cart', 'restaurant-menu-manager' ); ?></h3>
+			<p class="cmm-hint"><?php esc_html_e( 'The name of the cart and all its texts: Settings → Texts.', 'restaurant-menu-manager' ); ?></p>
+			<p class="cmm-field__label"><strong><?php esc_html_e( 'Show in the cart', 'restaurant-menu-manager' ); ?></strong></p>
 			<?php foreach ( CMM_Cart::parts() as $p => $label ) : ?>
 				<?php if ( 'note' === $p ) : ?>
-					<?php $tip = __( 'Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it.', 'wp-catalog-commerce' ); ?>
+					<?php $tip = __( 'Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it.', 'restaurant-menu-manager' ); ?>
 					<div class="cmm-choice-row">
 						<label class="cmm-choice"><input type="checkbox" name="s[cart_show_note]" value="1" <?php checked( ! empty( $s['cart_show_note'] ) ); ?>> <?php echo esc_html( $label ); ?></label>
 						<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
@@ -756,27 +815,27 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'The cart on a page', 'wp-catalog-commerce' ); ?></h3>
+			<h3><?php esc_html_e( 'The cart on a page', 'restaurant-menu-manager' ); ?></h3>
 			<table class="widefat striped cmm-shortcodes">
 				<tbody>
-					<tr><td><code>[cmm_cart]</code></td><td><?php esc_html_e( 'The whole cart in the place of the shortcode', 'wp-catalog-commerce' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart]"><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td></tr>
-					<tr><td><code>[cmm_cart_button]</code></td><td><?php esc_html_e( 'Button “Cart” with the number of dishes and the sum, in the place of the shortcode', 'wp-catalog-commerce' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart_button]"><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td></tr>
-					<tr><td><code>[cmm_cart_button float="yes"]</code></td><td><?php esc_html_e( 'The same button at the bottom of the screen; it appears when something is in the cart', 'wp-catalog-commerce' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy='[cmm_cart_button float="yes"]'><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td></tr>
+					<tr><td><code>[cmm_cart]</code></td><td><?php esc_html_e( 'The whole cart in the place of the shortcode', 'restaurant-menu-manager' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart]"><?php esc_html_e( 'Copy', 'restaurant-menu-manager' ); ?></button></td></tr>
+					<tr><td><code>[cmm_cart_button]</code></td><td><?php esc_html_e( 'Button “Cart” with the number of dishes and the sum, in the place of the shortcode', 'restaurant-menu-manager' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart_button]"><?php esc_html_e( 'Copy', 'restaurant-menu-manager' ); ?></button></td></tr>
+					<tr><td><code>[cmm_cart_button float="yes"]</code></td><td><?php esc_html_e( 'The same button at the bottom of the screen; it appears when something is in the cart', 'restaurant-menu-manager' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy='[cmm_cart_button float="yes"]'><?php esc_html_e( 'Copy', 'restaurant-menu-manager' ); ?></button></td></tr>
 				</tbody>
 			</table>
 		</div>
 
 		<div class="cmm-card cmm-orderset">
-			<h3><?php esc_html_e( 'Order form', 'wp-catalog-commerce' ); ?></h3>
-			<p class="cmm-hint"><?php esc_html_e( '“Continue to order” in the cart opens your order form with the chosen dishes already filled in.', 'wp-catalog-commerce' ); ?></p>
+			<h3><?php esc_html_e( 'Order form', 'restaurant-menu-manager' ); ?></h3>
+			<p class="cmm-hint"><?php esc_html_e( '“Continue to order” in the cart opens your order form with the chosen dishes already filled in.', 'restaurant-menu-manager' ); ?></p>
 			<?php if ( ! CMM_WPForms::available() ) : ?>
-				<div class="notice notice-warning inline"><p><?php esc_html_e( 'WPForms is not active. Activate WPForms to use ordering.', 'wp-catalog-commerce' ); ?></p></div>
+				<div class="notice notice-warning inline"><p><?php esc_html_e( 'WPForms is not active. Activate WPForms to use ordering.', 'restaurant-menu-manager' ); ?></p></div>
 			<?php else : ?>
 				<?php $forms = CMM_WPForms::forms(); ?>
 				<div class="cmm-row">
-					<p class="cmm-field"><label for="cmm-order-form"><?php esc_html_e( 'Order form', 'wp-catalog-commerce' ); ?></label>
+					<p class="cmm-field"><label for="cmm-order-form"><?php esc_html_e( 'Order form', 'restaurant-menu-manager' ); ?></label>
 						<select id="cmm-order-form" name="s[order_form_id]">
-							<option value="0"><?php esc_html_e( '— Choose a form —', 'wp-catalog-commerce' ); ?></option>
+							<option value="0"><?php esc_html_e( '— Choose a form —', 'restaurant-menu-manager' ); ?></option>
 							<?php foreach ( $forms as $fid => $title ) : ?>
 								<option value="<?php echo esc_attr( $fid ); ?>" <?php selected( (int) $fid, (int) $s['order_form_id'] ); ?>><?php echo esc_html( $title ); ?></option>
 							<?php endforeach; ?>
@@ -784,30 +843,30 @@ class CMM_Admin {
 					</p>
 				</div>
 				<fieldset class="cmm-field">
-					<legend><?php esc_html_e( 'Where the form opens', 'wp-catalog-commerce' ); ?></legend>
-					<label class="cmm-choice"><input type="radio" name="s[order_form_place]" value="page" <?php checked( 'cart' !== $s['order_form_place'] ); ?>> <?php esc_html_e( 'On its own page (the page where the form is placed)', 'wp-catalog-commerce' ); ?></label>
-					<label class="cmm-choice"><input type="radio" name="s[order_form_place]" value="cart" <?php checked( 'cart', $s['order_form_place'] ); ?>> <?php esc_html_e( 'In the cart, as a second step', 'wp-catalog-commerce' ); ?></label>
+					<legend><?php esc_html_e( 'Where the form opens', 'restaurant-menu-manager' ); ?></legend>
+					<label class="cmm-choice"><input type="radio" name="s[order_form_place]" value="page" <?php checked( 'cart' !== $s['order_form_place'] ); ?>> <?php esc_html_e( 'On its own page (the page where the form is placed)', 'restaurant-menu-manager' ); ?></label>
+					<label class="cmm-choice"><input type="radio" name="s[order_form_place]" value="cart" <?php checked( 'cart', $s['order_form_place'] ); ?>> <?php esc_html_e( 'In the cart, as a second step', 'restaurant-menu-manager' ); ?></label>
 				</fieldset>
 
 				<?php if ( ! $form ) : ?>
-					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Choose the order form and save. Until then customers cannot send the order.', 'wp-catalog-commerce' ); ?></p></div>
+					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Choose the order form and save. Until then customers cannot send the order.', 'restaurant-menu-manager' ); ?></p></div>
 				<?php elseif ( ! $form['field_id'] ) : ?>
 					<div class="notice notice-warning inline">
-						<p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'The form “%s” has no field for the order yet.', 'wp-catalog-commerce' ), $form['title'] ) ); ?></p>
-						<p><?php esc_html_e( 'Click “Save settings”: the field is added by itself. If it does not work, add a paragraph text field in WPForms with the smart tag “Menu: order summary” as its default value.', 'wp-catalog-commerce' ); ?></p>
+						<p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'The form “%s” has no field for the order yet.', 'restaurant-menu-manager' ), $form['title'] ) ); ?></p>
+						<p><?php esc_html_e( 'Click “Save settings”: the field is added by itself. If it does not work, add a paragraph text field in WPForms with the smart tag “Menu: order summary” as its default value.', 'restaurant-menu-manager' ); ?></p>
 					</div>
 				<?php elseif ( 'cart' === $s['order_form_place'] ) : ?>
-					<div class="notice notice-success inline"><p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'Ready: the form “%s” opens in the cart after “Continue to order”.', 'wp-catalog-commerce' ), $form['title'] ) ); ?></p></div>
+					<div class="notice notice-success inline"><p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'Ready: the form “%s” opens in the cart after “Continue to order”.', 'restaurant-menu-manager' ), $form['title'] ) ); ?></p></div>
 					<?php if ( ! $form['ajax'] ) : ?>
-						<p class="cmm-hint"><?php esc_html_e( 'Tip: turn on “Enable AJAX form submission” in the settings of the form in WPForms. Then the thank-you message appears in the cart without reloading the page.', 'wp-catalog-commerce' ); ?></p>
+						<p class="cmm-hint"><?php esc_html_e( 'Tip: turn on “Enable AJAX form submission” in the settings of the form in WPForms. Then the thank-you message appears in the cart without reloading the page.', 'restaurant-menu-manager' ); ?></p>
 					<?php endif; ?>
 				<?php elseif ( $form['page_id'] ) : ?>
 					<div class="notice notice-success inline"><p><?php echo self::order_form_text( $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses(). ?></p></div>
 				<?php else : ?>
-					<div class="notice notice-warning inline"><p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'The order form “%s” is not on a published page yet.', 'wp-catalog-commerce' ), $form['title'] ) ); ?></p></div>
+					<div class="notice notice-warning inline"><p><?php echo esc_html( sprintf( /* translators: %s: form name */ __( 'The order form “%s” is not on a published page yet.', 'restaurant-menu-manager' ), $form['title'] ) ); ?></p></div>
 				<?php endif; ?>
 				<?php if ( $form ) : ?>
-					<p class="cmm-hint"><?php esc_html_e( 'The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed.', 'wp-catalog-commerce' ); ?></p>
+					<p class="cmm-hint"><?php esc_html_e( 'The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed.', 'restaurant-menu-manager' ); ?></p>
 				<?php endif; ?>
 			<?php endif; ?>
 		</div>		<?php
@@ -826,13 +885,13 @@ class CMM_Admin {
 	protected static function image_tile( $name, $id, $url, $remove ) {
 		?>
 		<div class="cmm-tile cmm-tilepicker<?php echo $url ? ' has-image' : ''; ?>">
-			<button type="button" class="cmm-tile__btn" data-pick="choose" aria-label="<?php echo esc_attr( $url ? __( 'Change photo', 'wp-catalog-commerce' ) : __( 'Add photo', 'wp-catalog-commerce' ) ); ?>">
+			<button type="button" class="cmm-tile__btn" data-pick="choose" aria-label="<?php echo esc_attr( $url ? __( 'Change photo', 'restaurant-menu-manager' ) : __( 'Add photo', 'restaurant-menu-manager' ) ); ?>">
 				<span class="cmm-image-preview"><?php if ( $url ) : ?><img src="<?php echo esc_url( $url ); ?>" alt=""><?php endif; ?></span>
 				<span class="cmm-tile__empty" aria-hidden="true">
 					<span class="cmm-tile__icon"><span class="dashicons dashicons-camera"></span><span class="cmm-tile__plus">+</span></span>
-					<span class="cmm-tile__label"><?php esc_html_e( 'Add photo', 'wp-catalog-commerce' ); ?></span>
+					<span class="cmm-tile__label"><?php esc_html_e( 'Add photo', 'restaurant-menu-manager' ); ?></span>
 				</span>
-				<span class="cmm-tile__change" aria-hidden="true"><?php esc_html_e( 'Change photo', 'wp-catalog-commerce' ); ?></span>
+				<span class="cmm-tile__change" aria-hidden="true"><?php esc_html_e( 'Change photo', 'restaurant-menu-manager' ); ?></span>
 			</button>
 			<button type="button" class="cmm-tile__remove" data-pick="remove" aria-label="<?php echo esc_attr( $remove ); ?>" title="<?php echo esc_attr( $remove ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>
 			<input type="hidden" class="cmm-tilepicker__id" name="<?php echo esc_attr( $name ); ?>" value="<?php echo (int) ( $url ? $id : 0 ); ?>">
@@ -850,7 +909,7 @@ class CMM_Admin {
 		$size = (int) $s['cart_icon_size'];
 		?>
 		<div class="cmm-card cmm-cartset">
-			<h3><?php esc_html_e( 'How the icon looks', 'wp-catalog-commerce' ); ?></h3>
+			<h3><?php esc_html_e( 'How the icon looks', 'restaurant-menu-manager' ); ?></h3>
 			<div class="cmm-cartset__icon">
 				<div class="cmm-cartset__preview" style="--cmm-icon:<?php echo (int) $size; ?>px" aria-hidden="true">
 					<span class="cmm-cartset__pic">
@@ -863,27 +922,27 @@ class CMM_Admin {
 					<span class="cmm-cartset__total">1 250 kr</span>
 				</div>
 				<div class="cmm-cartset__actions">
-					<?php self::image_tile( 's[cart_icon_img]', $img, (string) $url, __( 'Back to the standard icon', 'wp-catalog-commerce' ) ); ?>
-					<p class="cmm-hint"><?php esc_html_e( 'A square PNG with a transparent background works best.', 'wp-catalog-commerce' ); ?></p>
+					<?php self::image_tile( 's[cart_icon_img]', $img, (string) $url, __( 'Back to the standard icon', 'restaurant-menu-manager' ) ); ?>
+					<p class="cmm-hint"><?php esc_html_e( 'A square PNG with a transparent background works best.', 'restaurant-menu-manager' ); ?></p>
 				</div>
 			</div>
 			<div class="cmm-row">
-				<p class="cmm-field"><label for="cmm-cart-icon-view"><?php esc_html_e( 'What to show', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-cart-icon-view"><?php esc_html_e( 'What to show', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-cart-icon-view" name="s[cart_icon_view]">
 						<?php foreach ( CMM_Cart::icon_views() as $k => $label ) : ?>
 							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['cart_icon_view'] ); ?>><?php echo esc_html( $label ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</p>
-				<p class="cmm-field cmm-cartset__textfield"><label for="cmm-cart-icon-text"><?php esc_html_e( 'Text', 'wp-catalog-commerce' ); ?></label>
-					<input type="text" id="cmm-cart-icon-text" name="s[cart_icon_text]" value="<?php echo esc_attr( $s['cart_icon_text'] ); ?>" placeholder="<?php esc_attr_e( 'Cart', 'wp-catalog-commerce' ); ?>" data-default="<?php esc_attr_e( 'Cart', 'wp-catalog-commerce' ); ?>">
+				<p class="cmm-field cmm-cartset__textfield"><label for="cmm-cart-icon-text"><?php esc_html_e( 'Text', 'restaurant-menu-manager' ); ?></label>
+					<input type="text" id="cmm-cart-icon-text" name="s[cart_icon_text]" value="<?php echo esc_attr( $s['cart_icon_text'] ); ?>" placeholder="<?php esc_attr_e( 'Cart', 'restaurant-menu-manager' ); ?>" data-default="<?php esc_attr_e( 'Cart', 'restaurant-menu-manager' ); ?>">
 				</p>
 			</div>
 			<div class="cmm-row">
-				<p class="cmm-field cmm-cartset__sizefield"><label for="cmm-cart-icon-size"><?php esc_html_e( 'Size (px)', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field cmm-cartset__sizefield"><label for="cmm-cart-icon-size"><?php esc_html_e( 'Size (px)', 'restaurant-menu-manager' ); ?></label>
 					<input type="number" id="cmm-cart-icon-size" name="s[cart_icon_size]" min="14" max="64" step="1" value="<?php echo (int) $size; ?>" class="small-text">
 				</p>
-				<p class="cmm-field"><label for="cmm-cart-icon-show"><?php esc_html_e( 'Next to the icon or text', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-cart-icon-show"><?php esc_html_e( 'Next to the icon or text', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-cart-icon-show" name="s[cart_icon_show]">
 						<?php foreach ( CMM_Cart::icon_shows() as $k => $label ) : ?>
 							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['cart_icon_show'] ); ?>><?php echo esc_html( $label ); ?></option>
@@ -894,24 +953,24 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'Where to show it', 'wp-catalog-commerce' ); ?></h3>
+			<h3><?php esc_html_e( 'Where to show it', 'restaurant-menu-manager' ); ?></h3>
 			<table class="widefat striped cmm-shortcodes">
 				<tbody>
-					<tr><td><code>[cmm_cart_icon]</code></td><td><?php esc_html_e( 'The cart icon or text as set above, anywhere', 'wp-catalog-commerce' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart_icon]"><?php esc_html_e( 'Copy', 'wp-catalog-commerce' ); ?></button></td></tr>
+					<tr><td><code>[cmm_cart_icon]</code></td><td><?php esc_html_e( 'The cart icon or text as set above, anywhere', 'restaurant-menu-manager' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart_icon]"><?php esc_html_e( 'Copy', 'restaurant-menu-manager' ); ?></button></td></tr>
 				</tbody>
 			</table>
-			<p><strong><?php esc_html_e( 'Cart in the menu of the website (Appearance → Menus)', 'wp-catalog-commerce' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Cart in the menu of the website (Appearance → Menus)', 'restaurant-menu-manager' ); ?></strong></p>
 			<ul class="cmm-steps">
-				<li><?php esc_html_e( 'Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #).', 'wp-catalog-commerce' ); ?></li>
-				<li><?php esc_html_e( 'With “What to show: Text” it looks like a normal menu item.', 'wp-catalog-commerce' ); ?></li>
+				<li><?php esc_html_e( 'Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #).', 'restaurant-menu-manager' ); ?></li>
+				<li><?php esc_html_e( 'With “What to show: Text” it looks like a normal menu item.', 'restaurant-menu-manager' ); ?></li>
 			</ul>
 			<details class="cmm-help">
-				<summary><?php esc_html_e( 'Only for one icon', 'wp-catalog-commerce' ); ?></summary>
+				<summary><?php esc_html_e( 'Only for one icon', 'restaurant-menu-manager' ); ?></summary>
 				<table class="widefat striped">
 					<tbody>
-						<tr><td><code>view="icon|text|both" text="Kurv"</code></td><td><?php esc_html_e( 'Only for this icon: icon, text or both, and its text', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>show="count|total|both|none"</code></td><td><?php esc_html_e( 'Only for this icon: what is shown next to it', 'wp-catalog-commerce' ); ?></td></tr>
-						<tr><td><code>size="28"</code></td><td><?php esc_html_e( 'Only for this icon: size in px', 'wp-catalog-commerce' ); ?></td></tr>
+						<tr><td><code>view="icon|text|both" text="Kurv"</code></td><td><?php esc_html_e( 'Only for this icon: icon, text or both, and its text', 'restaurant-menu-manager' ); ?></td></tr>
+						<tr><td><code>show="count|total|both|none"</code></td><td><?php esc_html_e( 'Only for this icon: what is shown next to it', 'restaurant-menu-manager' ); ?></td></tr>
+						<tr><td><code>size="28"</code></td><td><?php esc_html_e( 'Only for this icon: size in px', 'restaurant-menu-manager' ); ?></td></tr>
 					</tbody>
 				</table>
 			</details>
@@ -930,18 +989,18 @@ class CMM_Admin {
 		$site = array();
 		foreach ( CMM_Texts::groups() as $g ) {
 			foreach ( $g[1] as $o ) {
-				$site[ $o ] = __( $o, 'wp-catalog-commerce' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the plugin's own texts.
+				$site[ $o ] = __( $o, 'restaurant-menu-manager' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the plugin's own texts.
 			}
 		}
 		CMM_I18n::load( CMM_I18n::locale( 'admin' ) );
 		?>
 		<input type="hidden" name="cmm_texts_sent" value="1">
 		<div class="cmm-card cmm-texts__intro">
-			<p><?php esc_html_e( 'The texts your customers see on the website. Write your own text, or leave the field empty for the standard one (shown in grey).', 'wp-catalog-commerce' ); ?></p>
-			<p class="cmm-field"><label for="cmm-texts-find" class="screen-reader-text"><?php esc_html_e( 'Find a text', 'wp-catalog-commerce' ); ?></label>
-				<input type="search" id="cmm-texts-find" class="regular-text cmm-texts__find" placeholder="<?php esc_attr_e( 'Find a text…', 'wp-catalog-commerce' ); ?>" autocomplete="off">
+			<p><?php esc_html_e( 'The texts your customers see on the website. Write your own text, or leave the field empty for the standard one (shown in grey).', 'restaurant-menu-manager' ); ?></p>
+			<p class="cmm-field"><label for="cmm-texts-find" class="screen-reader-text"><?php esc_html_e( 'Find a text', 'restaurant-menu-manager' ); ?></label>
+				<input type="search" id="cmm-texts-find" class="regular-text cmm-texts__find" placeholder="<?php esc_attr_e( 'Find a text…', 'restaurant-menu-manager' ); ?>" autocomplete="off">
 			</p>
-			<p class="cmm-hint cmm-texts__none" hidden><?php esc_html_e( 'No text found.', 'wp-catalog-commerce' ); ?></p>
+			<p class="cmm-hint cmm-texts__none" hidden><?php esc_html_e( 'No text found.', 'restaurant-menu-manager' ); ?></p>
 		</div>
 		<?php foreach ( CMM_Texts::groups() as $gid => $g ) : ?>
 			<div class="cmm-card cmm-texts__group">
@@ -956,7 +1015,7 @@ class CMM_Admin {
 							$long  = strlen( $site[ $o ] ) > 50;
 							?>
 							<tr class="cmm-texts__row">
-								<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( __( $o, 'wp-catalog-commerce' ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText ?></label></th>
+								<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( __( $o, 'restaurant-menu-manager' ) ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText ?></label></th>
 								<td>
 									<?php if ( $long ) : ?>
 										<textarea id="<?php echo esc_attr( $id ); ?>" name="t[<?php echo esc_attr( $k ); ?>]" rows="2" class="large-text" placeholder="<?php echo esc_attr( $site[ $o ] ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
@@ -1020,31 +1079,31 @@ class CMM_Admin {
 		$now          = cmm_now();
 		?>
 		<div class="wrap cmm-admin">
-			<h1 class="cmm-h1"><?php esc_html_e( 'Prices', 'wp-catalog-commerce' ); ?></h1>
+			<h1 class="cmm-h1"><?php esc_html_e( 'Prices', 'restaurant-menu-manager' ); ?></h1>
 			<?php self::notice(); ?>
 
 			<?php if ( $show_preview ) : ?>
 				<?php $rows = CMM_Prices::preview( $pending['scope'], $pending['mode'], $pending['value'], $pending['rounding'], $pending['apply_child'] ); ?>
 				<div class="cmm-card cmm-card--highlight">
-					<h2><?php esc_html_e( 'Check the change before you confirm', 'wp-catalog-commerce' ); ?></h2>
+					<h2><?php esc_html_e( 'Check the change before you confirm', 'restaurant-menu-manager' ); ?></h2>
 					<p class="cmm-lead">
 						<?php echo esc_html( CMM_Prices::scope_label( $pending['scope'] ) . ' · ' . CMM_Prices::describe( $pending ) . ' · ' . CMM_Prices::roundings()[ $pending['rounding'] ] ); ?>
 						<?php if ( $pending['when'] ) : ?>
-							<br><strong><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'Happens automatically: %s', 'wp-catalog-commerce' ), mysql2date( 'd.m.Y H:i', $pending['when'] . ':00' ) ) ); ?></strong>
+							<br><strong><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'Happens automatically: %s', 'restaurant-menu-manager' ), mysql2date( 'd.m.Y H:i', $pending['when'] . ':00' ) ) ); ?></strong>
 						<?php else : ?>
-							<br><strong><?php esc_html_e( 'Happens as soon as you confirm.', 'wp-catalog-commerce' ); ?></strong>
+							<br><strong><?php esc_html_e( 'Happens as soon as you confirm.', 'restaurant-menu-manager' ); ?></strong>
 						<?php endif; ?>
 					</p>
 					<?php if ( ! $rows ) : ?>
-						<p><?php esc_html_e( 'No dishes with a price were found in the selection.', 'wp-catalog-commerce' ); ?></p>
+						<p><?php esc_html_e( 'No dishes with a price were found in the selection.', 'restaurant-menu-manager' ); ?></p>
 					<?php else : ?>
 						<div class="cmm-table-scroll">
 						<table class="widefat striped cmm-table">
-							<thead><tr><th><?php esc_html_e( 'Dish', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Price now', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'New price', 'wp-catalog-commerce' ); ?></th><?php if ( $pending['apply_child'] ) : ?><th><?php esc_html_e( 'Child price now', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'New child price', 'wp-catalog-commerce' ); ?></th><?php endif; ?></tr></thead>
+							<thead><tr><th><?php esc_html_e( 'Dish', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price now', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'New price', 'restaurant-menu-manager' ); ?></th><?php if ( $pending['apply_child'] ) : ?><th><?php esc_html_e( 'Child price now', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'New child price', 'restaurant-menu-manager' ); ?></th><?php endif; ?></tr></thead>
 							<tbody>
 							<?php foreach ( $rows as $r ) : ?>
 								<tr>
-									<td><?php echo esc_html( $r['name'] ); ?><?php echo $r['group'] ? ' <em>(' . esc_html__( 'uses a price group – not changed here', 'wp-catalog-commerce' ) . ')</em>' : ''; ?></td>
+									<td><?php echo esc_html( $r['name'] ); ?><?php echo $r['group'] ? ' <em>(' . esc_html__( 'uses a price group – not changed here', 'restaurant-menu-manager' ) . ')</em>' : ''; ?></td>
 									<td><?php echo null === $r['old'] ? '–' : esc_html( cmm_money( $r['old'] ) ); ?></td>
 									<td><strong><?php echo null === $r['new'] ? '–' : esc_html( cmm_money( $r['new'] ) ); ?></strong></td>
 									<?php if ( $pending['apply_child'] ) : ?>
@@ -1062,31 +1121,31 @@ class CMM_Admin {
 						<input type="hidden" name="action" value="cmm_bulk_prices">
 						<input type="hidden" name="step" value="apply">
 						<?php if ( $rows ) : ?>
-							<button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php echo $pending['when'] ? esc_html__( 'Confirm and schedule', 'wp-catalog-commerce' ) : esc_html__( 'Confirm and change the prices now', 'wp-catalog-commerce' ); ?></button>
+							<button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php echo $pending['when'] ? esc_html__( 'Confirm and schedule', 'restaurant-menu-manager' ) : esc_html__( 'Confirm and change the prices now', 'restaurant-menu-manager' ); ?></button>
 						<?php endif; ?>
-						<a class="cmm-btn cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-prices' ) ); ?>"><?php esc_html_e( 'Cancel', 'wp-catalog-commerce' ); ?></a>
+						<a class="cmm-btn cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-prices' ) ); ?>"><?php esc_html_e( 'Cancel', 'restaurant-menu-manager' ); ?></a>
 					</form>
 				</div>
 			<?php endif; ?>
 
 			<div class="cmm-card">
-				<h2><?php esc_html_e( 'Change many prices at once', 'wp-catalog-commerce' ); ?></h2>
+				<h2><?php esc_html_e( 'Change many prices at once', 'restaurant-menu-manager' ); ?></h2>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cmm-form">
 					<?php wp_nonce_field( 'cmm_bulk_prices' ); ?>
 					<input type="hidden" name="action" value="cmm_bulk_prices">
 					<input type="hidden" name="step" value="preview">
 
 					<fieldset class="cmm-field">
-						<legend><span class="cmm-step-no">1</span> <?php esc_html_e( 'Which dishes?', 'wp-catalog-commerce' ); ?></legend>
-						<label class="cmm-choice"><input type="radio" name="scope" value="all" checked> <?php esc_html_e( 'All dishes', 'wp-catalog-commerce' ); ?></label>
-						<label class="cmm-choice"><input type="radio" name="scope" value="category"> <?php esc_html_e( 'Dishes in the category', 'wp-catalog-commerce' ); ?>
+						<legend><span class="cmm-step-no">1</span> <?php esc_html_e( 'Which dishes?', 'restaurant-menu-manager' ); ?></legend>
+						<label class="cmm-choice"><input type="radio" name="scope" value="all" checked> <?php esc_html_e( 'All dishes', 'restaurant-menu-manager' ); ?></label>
+						<label class="cmm-choice"><input type="radio" name="scope" value="category"> <?php esc_html_e( 'Dishes in the category', 'restaurant-menu-manager' ); ?>
 							<select name="scope_category">
 								<?php foreach ( $tree as $c ) : ?>
 									<option value="<?php echo esc_attr( $c['id'] ); ?>"><?php echo esc_html( str_repeat( '— ', $c['depth'] ) . $c['name'] ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</label>
-						<label class="cmm-choice"><input type="radio" name="scope" value="menu"> <?php esc_html_e( 'Dishes in the menu', 'wp-catalog-commerce' ); ?>
+						<label class="cmm-choice"><input type="radio" name="scope" value="menu"> <?php esc_html_e( 'Dishes in the menu', 'restaurant-menu-manager' ); ?>
 							<select name="scope_menu">
 								<?php foreach ( $menus as $m ) : ?>
 									<option value="<?php echo esc_attr( $m['id'] ); ?>"><?php echo esc_html( $m['name'] ); ?></option>
@@ -1096,54 +1155,54 @@ class CMM_Admin {
 					</fieldset>
 
 					<fieldset class="cmm-field">
-						<legend><span class="cmm-step-no">2</span> <?php esc_html_e( 'How much?', 'wp-catalog-commerce' ); ?></legend>
+						<legend><span class="cmm-step-no">2</span> <?php esc_html_e( 'How much?', 'restaurant-menu-manager' ); ?></legend>
 						<div class="cmm-inline">
 							<select name="direction">
-								<option value="up"><?php esc_html_e( 'Raise prices by', 'wp-catalog-commerce' ); ?></option>
-								<option value="down"><?php esc_html_e( 'Lower prices by', 'wp-catalog-commerce' ); ?></option>
-								<option value="set"><?php esc_html_e( 'Set the price to', 'wp-catalog-commerce' ); ?></option>
+								<option value="up"><?php esc_html_e( 'Raise prices by', 'restaurant-menu-manager' ); ?></option>
+								<option value="down"><?php esc_html_e( 'Lower prices by', 'restaurant-menu-manager' ); ?></option>
+								<option value="set"><?php esc_html_e( 'Set the price to', 'restaurant-menu-manager' ); ?></option>
 							</select>
 							<input type="text" inputmode="decimal" name="value" class="small-text cmm-input-big" required placeholder="10">
 							<select name="unit">
-								<option value="percent"><?php esc_html_e( 'percent (%)', 'wp-catalog-commerce' ); ?></option>
-								<option value="amount"><?php esc_html_e( 'kroner (kr)', 'wp-catalog-commerce' ); ?></option>
+								<option value="percent"><?php esc_html_e( 'percent (%)', 'restaurant-menu-manager' ); ?></option>
+								<option value="amount"><?php esc_html_e( 'kroner (kr)', 'restaurant-menu-manager' ); ?></option>
 							</select>
 						</div>
-						<p class="cmm-field"><label><?php esc_html_e( 'Rounding', 'wp-catalog-commerce' ); ?></label>
+						<p class="cmm-field"><label><?php esc_html_e( 'Rounding', 'restaurant-menu-manager' ); ?></label>
 							<select name="rounding">
 								<?php foreach ( CMM_Prices::roundings() as $k => $label ) : ?>
 									<option value="<?php echo esc_attr( $k ); ?>" <?php selected( 'whole', $k ); ?>><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</p>
-						<label class="cmm-choice"><input type="checkbox" name="apply_child" value="1" checked> <?php esc_html_e( 'Also change child prices', 'wp-catalog-commerce' ); ?></label>
+						<label class="cmm-choice"><input type="checkbox" name="apply_child" value="1" checked> <?php esc_html_e( 'Also change child prices', 'restaurant-menu-manager' ); ?></label>
 					</fieldset>
 
 					<fieldset class="cmm-field">
-						<legend><span class="cmm-step-no">3</span> <?php esc_html_e( 'When?', 'wp-catalog-commerce' ); ?></legend>
-						<label class="cmm-choice"><input type="radio" name="when" value="now" checked data-toggle="cmm-when" data-show="0"> <?php esc_html_e( 'Right away', 'wp-catalog-commerce' ); ?></label>
-						<label class="cmm-choice"><input type="radio" name="when" value="later" data-toggle="cmm-when" data-show="1"> <?php esc_html_e( 'Schedule for a specific date and time', 'wp-catalog-commerce' ); ?></label>
+						<legend><span class="cmm-step-no">3</span> <?php esc_html_e( 'When?', 'restaurant-menu-manager' ); ?></legend>
+						<label class="cmm-choice"><input type="radio" name="when" value="now" checked data-toggle="cmm-when" data-show="0"> <?php esc_html_e( 'Right away', 'restaurant-menu-manager' ); ?></label>
+						<label class="cmm-choice"><input type="radio" name="when" value="later" data-toggle="cmm-when" data-show="1"> <?php esc_html_e( 'Schedule for a specific date and time', 'restaurant-menu-manager' ); ?></label>
 						<div class="cmm-row" id="cmm-when" hidden>
-							<p class="cmm-field"><label><?php esc_html_e( 'Date', 'wp-catalog-commerce' ); ?></label><input type="date" name="date" min="<?php echo esc_attr( $now->format( 'Y-m-d' ) ); ?>" value="<?php echo esc_attr( $now->modify( '+1 day' )->format( 'Y-m-d' ) ); ?>"></p>
-							<p class="cmm-field"><label><?php esc_html_e( 'Time', 'wp-catalog-commerce' ); ?></label><input type="time" name="time" value="00:00"></p>
+							<p class="cmm-field"><label><?php esc_html_e( 'Date', 'restaurant-menu-manager' ); ?></label><input type="date" name="date" min="<?php echo esc_attr( $now->format( 'Y-m-d' ) ); ?>" value="<?php echo esc_attr( $now->modify( '+1 day' )->format( 'Y-m-d' ) ); ?>"></p>
+							<p class="cmm-field"><label><?php esc_html_e( 'Time', 'restaurant-menu-manager' ); ?></label><input type="time" name="time" value="00:00"></p>
 						</div>
-						<p class="cmm-field"><label><?php esc_html_e( 'Note (shown in the price history, optional)', 'wp-catalog-commerce' ); ?></label><input type="text" name="note" class="regular-text" placeholder="<?php esc_attr_e( 'E.g. Price adjustment 2027', 'wp-catalog-commerce' ); ?>"></p>
+						<p class="cmm-field"><label><?php esc_html_e( 'Note (shown in the price history, optional)', 'restaurant-menu-manager' ); ?></label><input type="text" name="note" class="regular-text" placeholder="<?php esc_attr_e( 'E.g. Price adjustment 2027', 'restaurant-menu-manager' ); ?>"></p>
 					</fieldset>
 
-					<p><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Show which prices will change', 'wp-catalog-commerce' ); ?></button></p>
-					<p class="cmm-hint"><?php esc_html_e( 'Nothing changes until you have reviewed and confirmed.', 'wp-catalog-commerce' ); ?></p>
+					<p><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Show which prices will change', 'restaurant-menu-manager' ); ?></button></p>
+					<p class="cmm-hint"><?php esc_html_e( 'Nothing changes until you have reviewed and confirmed.', 'restaurant-menu-manager' ); ?></p>
 				</form>
 			</div>
 
 			<div class="cmm-card">
-				<h2><?php esc_html_e( 'Scheduled price changes', 'wp-catalog-commerce' ); ?></h2>
+				<h2><?php esc_html_e( 'Scheduled price changes', 'restaurant-menu-manager' ); ?></h2>
 				<?php $planned = CMM_Prices::scheduled( 'pending' ); ?>
 				<?php if ( ! $planned ) : ?>
-					<p><?php esc_html_e( 'No scheduled changes.', 'wp-catalog-commerce' ); ?></p>
+					<p><?php esc_html_e( 'No scheduled changes.', 'restaurant-menu-manager' ); ?></p>
 				<?php else : ?>
 					<div class="cmm-table-scroll">
 					<table class="widefat striped cmm-table">
-						<thead><tr><th><?php esc_html_e( 'When', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'What', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Change', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Scheduled by', 'wp-catalog-commerce' ); ?></th><th></th></tr></thead>
+						<thead><tr><th><?php esc_html_e( 'When', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'What', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Change', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Scheduled by', 'restaurant-menu-manager' ); ?></th><th></th></tr></thead>
 						<tbody>
 						<?php foreach ( $planned as $p ) : ?>
 							<?php
@@ -1155,7 +1214,7 @@ class CMM_Admin {
 								<td><?php echo esc_html( CMM_Prices::scope_label( is_array( $scope ) ? $scope : array() ) ); ?><?php echo $p['note'] ? '<br><em>' . esc_html( $p['note'] ) . '</em>' : ''; ?></td>
 								<td><?php echo esc_html( CMM_Prices::describe( $p ) ); ?></td>
 								<td><?php echo esc_html( $u ? $u->display_name : '' ); ?></td>
-								<td><a class="cmm-btn cmm-btn--danger cmm-btn--small" data-confirm="<?php esc_attr_e( 'Cancel this scheduled change?', 'wp-catalog-commerce' ); ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_cancel_schedule&id=' . $p['id'] ), 'cmm_cancel_schedule' ) ); ?>"><?php esc_html_e( 'Cancel', 'wp-catalog-commerce' ); ?></a></td>
+								<td><a class="cmm-btn cmm-btn--danger cmm-btn--small" data-confirm="<?php esc_attr_e( 'Cancel this scheduled change?', 'restaurant-menu-manager' ); ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_cancel_schedule&id=' . $p['id'] ), 'cmm_cancel_schedule' ) ); ?>"><?php esc_html_e( 'Cancel', 'restaurant-menu-manager' ); ?></a></td>
 							</tr>
 						<?php endforeach; ?>
 						</tbody>
@@ -1165,11 +1224,11 @@ class CMM_Admin {
 			</div>
 
 			<div class="cmm-card">
-				<h2><?php esc_html_e( 'Shared price groups', 'wp-catalog-commerce' ); ?></h2>
-				<p class="cmm-hint"><?php esc_html_e( 'Several dishes with one price, e.g. “Small dishes – 89 kr”. A change here applies to all of them. The group is chosen in the dish window under “Advanced settings”.', 'wp-catalog-commerce' ); ?></p>
+				<h2><?php esc_html_e( 'Shared price groups', 'restaurant-menu-manager' ); ?></h2>
+				<p class="cmm-hint"><?php esc_html_e( 'Several dishes with one price, e.g. “Small dishes – 89 kr”. A change here applies to all of them. The group is chosen in the dish window under “Advanced settings”.', 'restaurant-menu-manager' ); ?></p>
 				<div class="cmm-table-scroll">
 				<table class="widefat cmm-table cmm-groups">
-					<thead><tr><th><?php esc_html_e( 'Name', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Price', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Child price', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Price applies to', 'wp-catalog-commerce' ); ?></th><th></th></tr></thead>
+					<thead><tr><th><?php esc_html_e( 'Name', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Child price', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price applies to', 'restaurant-menu-manager' ); ?></th><th></th></tr></thead>
 					<tbody>
 					<?php foreach ( array_merge( array_values( $groups ), array( array( 'id' => 0, 'name' => '', 'price' => null, 'price_child' => null, 'price_unit' => 'piece' ) ) ) as $g ) : ?>
 						<tr>
@@ -1178,17 +1237,17 @@ class CMM_Admin {
 									<?php wp_nonce_field( 'cmm_save_group' ); ?>
 									<input type="hidden" name="action" value="cmm_save_group">
 									<input type="hidden" name="id" value="<?php echo esc_attr( $g['id'] ); ?>">
-									<input type="text" name="name" value="<?php echo esc_attr( $g['name'] ); ?>" placeholder="<?php esc_attr_e( 'New price group…', 'wp-catalog-commerce' ); ?>" aria-label="<?php esc_attr_e( 'Name', 'wp-catalog-commerce' ); ?>">
-									<input type="text" inputmode="decimal" name="price" value="<?php echo esc_attr( null === $g['price'] ? '' : CMM_Quote::num( $g['price'] ) ); ?>" placeholder="<?php esc_attr_e( 'Price', 'wp-catalog-commerce' ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Price', 'wp-catalog-commerce' ); ?>">
-									<input type="text" inputmode="decimal" name="price_child" value="<?php echo esc_attr( null === $g['price_child'] ? '' : CMM_Quote::num( $g['price_child'] ) ); ?>" placeholder="<?php esc_attr_e( 'Child', 'wp-catalog-commerce' ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Child price', 'wp-catalog-commerce' ); ?>">
-									<select name="price_unit" aria-label="<?php esc_attr_e( 'Price applies to', 'wp-catalog-commerce' ); ?>">
+									<input type="text" name="name" value="<?php echo esc_attr( $g['name'] ); ?>" placeholder="<?php esc_attr_e( 'New price group…', 'restaurant-menu-manager' ); ?>" aria-label="<?php esc_attr_e( 'Name', 'restaurant-menu-manager' ); ?>">
+									<input type="text" inputmode="decimal" name="price" value="<?php echo esc_attr( null === $g['price'] ? '' : CMM_Quote::num( $g['price'] ) ); ?>" placeholder="<?php esc_attr_e( 'Price', 'restaurant-menu-manager' ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Price', 'restaurant-menu-manager' ); ?>">
+									<input type="text" inputmode="decimal" name="price_child" value="<?php echo esc_attr( null === $g['price_child'] ? '' : CMM_Quote::num( $g['price_child'] ) ); ?>" placeholder="<?php esc_attr_e( 'Child', 'restaurant-menu-manager' ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Child price', 'restaurant-menu-manager' ); ?>">
+									<select name="price_unit" aria-label="<?php esc_attr_e( 'Price applies to', 'restaurant-menu-manager' ); ?>">
 										<?php foreach ( $units as $k => $u ) : ?>
 											<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $g['price_unit'] ); ?>><?php echo esc_html( $u['label'] ); ?></option>
 										<?php endforeach; ?>
 									</select>
-									<button type="submit" class="cmm-btn cmm-btn--primary"><?php echo $g['id'] ? esc_html__( 'Save', 'wp-catalog-commerce' ) : '<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' . esc_html__( 'Add', 'wp-catalog-commerce' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed icon markup. ?></button>
+									<button type="submit" class="cmm-btn cmm-btn--primary"><?php echo $g['id'] ? esc_html__( 'Save', 'restaurant-menu-manager' ) : '<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' . esc_html__( 'Add', 'restaurant-menu-manager' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed icon markup. ?></button>
 									<?php if ( $g['id'] ) : ?>
-										<a class="cmm-btn cmm-btn--danger" data-confirm="<?php esc_attr_e( 'Delete the price group? The dishes get their own price back.', 'wp-catalog-commerce' ); ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_delete_group&id=' . $g['id'] ), 'cmm_delete_group' ) ); ?>"><?php esc_html_e( 'Delete', 'wp-catalog-commerce' ); ?></a>
+										<a class="cmm-btn cmm-btn--danger" data-confirm="<?php esc_attr_e( 'Delete the price group? The dishes get their own price back.', 'restaurant-menu-manager' ); ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_delete_group&id=' . $g['id'] ), 'cmm_delete_group' ) ); ?>"><?php esc_html_e( 'Delete', 'restaurant-menu-manager' ); ?></a>
 									<?php endif; ?>
 								</form>
 							</td>
@@ -1200,20 +1259,20 @@ class CMM_Admin {
 			</div>
 
 			<div class="cmm-card">
-				<h2><?php esc_html_e( 'Price history', 'wp-catalog-commerce' ); ?></h2>
+				<h2><?php esc_html_e( 'Price history', 'restaurant-menu-manager' ); ?></h2>
 				<?php $history = CMM_DB::price_history( 0, 200 ); ?>
 				<?php if ( ! $history ) : ?>
-					<p><?php esc_html_e( 'No price changes recorded yet.', 'wp-catalog-commerce' ); ?></p>
+					<p><?php esc_html_e( 'No price changes recorded yet.', 'restaurant-menu-manager' ); ?></p>
 				<?php else : ?>
 					<div class="cmm-table-scroll">
 					<table class="widefat striped cmm-table">
-						<thead><tr><th><?php esc_html_e( 'Date', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Dish', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Price', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Before', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'After', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'Changed by', 'wp-catalog-commerce' ); ?></th><th><?php esc_html_e( 'How', 'wp-catalog-commerce' ); ?></th></tr></thead>
+						<thead><tr><th><?php esc_html_e( 'Date', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Dish', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Before', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'After', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Changed by', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'How', 'restaurant-menu-manager' ); ?></th></tr></thead>
 						<tbody>
 						<?php foreach ( $history as $h ) : ?>
 							<tr>
 								<td><?php echo esc_html( mysql2date( 'd.m.Y H:i', $h['created_at'] ) ); ?></td>
-								<td><?php echo esc_html( $h['dish_name'] ? $h['dish_name'] : __( '(deleted dish)', 'wp-catalog-commerce' ) ); ?></td>
-								<td><?php echo 'price_child' === $h['field'] ? esc_html__( 'Child price', 'wp-catalog-commerce' ) : esc_html__( 'Price', 'wp-catalog-commerce' ); ?></td>
+								<td><?php echo esc_html( $h['dish_name'] ? $h['dish_name'] : __( '(deleted dish)', 'restaurant-menu-manager' ) ); ?></td>
+								<td><?php echo 'price_child' === $h['field'] ? esc_html__( 'Child price', 'restaurant-menu-manager' ) : esc_html__( 'Price', 'restaurant-menu-manager' ); ?></td>
 								<td><?php echo null === $h['old_value'] ? '–' : esc_html( cmm_money( $h['old_value'] ) ); ?></td>
 								<td><strong><?php echo null === $h['new_value'] ? '–' : esc_html( cmm_money( $h['new_value'] ) ); ?></strong></td>
 								<td><?php echo esc_html( $h['user_name'] ); ?></td>
@@ -1343,38 +1402,38 @@ class CMM_Admin {
 				<?php if ( ! empty( $result['error'] ) ) : ?>
 					<div class="notice notice-error"><p><?php echo esc_html( $result['error'] ); ?></p></div>
 				<?php else : ?>
-					<div class="notice notice-success"><p><?php echo esc_html( sprintf( /* translators: 1: created, 2: updated */ __( 'Import finished: %1$d new dishes, %2$d updated.', 'wp-catalog-commerce' ), $result['created'], $result['updated'] ) ); ?></p></div>
+					<div class="notice notice-success"><p><?php echo esc_html( sprintf( /* translators: 1: created, 2: updated */ __( 'Import finished: %1$d new dishes, %2$d updated.', 'restaurant-menu-manager' ), $result['created'], $result['updated'] ) ); ?></p></div>
 				<?php endif; ?>
 			<?php endif; ?>
-			<h2 class="cmm-section-title" id="cmm-excel"><?php esc_html_e( 'Menu in Excel', 'wp-catalog-commerce' ); ?></h2>
-			<p class="cmm-hint"><?php esc_html_e( 'For changing many dishes and prices at once in Excel.', 'wp-catalog-commerce' ); ?></p>
+			<h2 class="cmm-section-title" id="cmm-excel"><?php esc_html_e( 'Menu in Excel', 'restaurant-menu-manager' ); ?></h2>
+			<p class="cmm-hint"><?php esc_html_e( 'For changing many dishes and prices at once in Excel.', 'restaurant-menu-manager' ); ?></p>
 			<div class="cmm-excel">
 				<div class="cmm-card">
 					<ol class="cmm-steps">
-						<li><?php esc_html_e( 'Click “Excel” on a menu card and open the file in Excel.', 'wp-catalog-commerce' ); ?></li>
-						<li><?php esc_html_e( 'Change or add rows. Keep the column headings.', 'wp-catalog-commerce' ); ?></li>
-						<li><?php esc_html_e( 'Save as “CSV UTF-8” and upload it here.', 'wp-catalog-commerce' ); ?></li>
+						<li><?php esc_html_e( 'Click “Excel” on a menu card and open the file in Excel.', 'restaurant-menu-manager' ); ?></li>
+						<li><?php esc_html_e( 'Change or add rows. Keep the column headings.', 'restaurant-menu-manager' ); ?></li>
+						<li><?php esc_html_e( 'Save as “CSV UTF-8” and upload it here.', 'restaurant-menu-manager' ); ?></li>
 					</ol>
 					<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<?php wp_nonce_field( 'cmm_import' ); ?>
 						<input type="hidden" name="action" value="cmm_import">
 						<p><input type="file" name="cmm_file" accept=".csv,text/csv" required></p>
-						<label class="cmm-choice"><input type="radio" name="cmm_mode" value="update" checked> <?php esc_html_e( 'Update existing dishes and add new ones', 'wp-catalog-commerce' ); ?></label>
-						<label class="cmm-choice"><input type="radio" name="cmm_mode" value="add"> <?php esc_html_e( 'Just add all rows as new dishes', 'wp-catalog-commerce' ); ?></label>
-						<p><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Start import', 'wp-catalog-commerce' ); ?></button></p>
+						<label class="cmm-choice"><input type="radio" name="cmm_mode" value="update" checked> <?php esc_html_e( 'Update existing dishes and add new ones', 'restaurant-menu-manager' ); ?></label>
+						<label class="cmm-choice"><input type="radio" name="cmm_mode" value="add"> <?php esc_html_e( 'Just add all rows as new dishes', 'restaurant-menu-manager' ); ?></label>
+						<p><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Start import', 'restaurant-menu-manager' ); ?></button></p>
 					</form>
-					<p class="cmm-hint"><?php esc_html_e( 'The dishes go into the right menu by themselves (the “Menu: …” column). Price changes go into the price history. Missing categories and menus are created.', 'wp-catalog-commerce' ); ?></p>
+					<p class="cmm-hint"><?php esc_html_e( 'The dishes go into the right menu by themselves (the “Menu: …” column). Price changes go into the price history. Missing categories and menus are created.', 'restaurant-menu-manager' ); ?></p>
 				</div>
 				<?php // The columns of the file next to the import (open: there is room for it). ?>
 				<details class="cmm-card cmm-help" open>
-				<summary><?php esc_html_e( 'Columns in the file', 'wp-catalog-commerce' ); ?></summary>
+				<summary><?php esc_html_e( 'Columns in the file', 'restaurant-menu-manager' ); ?></summary>
 				<ul>
-					<li><strong>ID</strong> – <?php esc_html_e( 'leave empty for new dishes', 'wp-catalog-commerce' ); ?></li>
-					<li><strong><?php esc_html_e( 'Price unit', 'wp-catalog-commerce' ); ?></strong> – <?php echo esc_html( implode( ', ', wp_list_pluck( cmm_units(), 'label' ) ) ); ?></li>
-					<li><strong><?php esc_html_e( 'Allergens', 'wp-catalog-commerce' ); ?></strong> – <?php echo esc_html( implode( ', ', cmm_allergens() ) ); ?></li>
-					<li><strong><?php esc_html_e( 'Labels', 'wp-catalog-commerce' ); ?></strong> – <?php echo esc_html( implode( ', ', array_merge( cmm_diets(), cmm_badges() ) ) ); ?></li>
-					<li><strong><?php esc_html_e( 'From price / Hidden', 'wp-catalog-commerce' ); ?></strong> – <?php echo esc_html( CMM_Import_Export::yes_word() . ' / ' . CMM_Import_Export::no_word() ); ?></li>
-					<li><strong><?php echo esc_html( CMM_Import_Export::menu_column( '…' ) ); ?></strong> – <?php echo esc_html( sprintf( /* translators: %s: the word for yes */ __( 'one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu.', 'wp-catalog-commerce' ), CMM_Import_Export::yes_word() ) ); ?></li>
+					<li><strong>ID</strong> – <?php esc_html_e( 'leave empty for new dishes', 'restaurant-menu-manager' ); ?></li>
+					<li><strong><?php esc_html_e( 'Price unit', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( implode( ', ', wp_list_pluck( cmm_units(), 'label' ) ) ); ?></li>
+					<li><strong><?php esc_html_e( 'Allergens', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( implode( ', ', cmm_allergens() ) ); ?></li>
+					<li><strong><?php esc_html_e( 'Labels', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( implode( ', ', array_merge( cmm_diets(), cmm_badges() ) ) ); ?></li>
+					<li><strong><?php esc_html_e( 'From price / Hidden', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( CMM_Import_Export::yes_word() . ' / ' . CMM_Import_Export::no_word() ); ?></li>
+					<li><strong><?php echo esc_html( CMM_Import_Export::menu_column( '…' ) ); ?></strong> – <?php echo esc_html( sprintf( /* translators: %s: the word for yes */ __( 'one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu.', 'restaurant-menu-manager' ), CMM_Import_Export::yes_word() ) ); ?></li>
 				</ul>
 				</details>
 			</div>
@@ -1387,8 +1446,8 @@ class CMM_Admin {
 	protected static function backup_section() {
 		$result = CMM_Backup::take_result();
 		?>
-		<h2 class="cmm-section-title" id="cmm-backup"><?php esc_html_e( 'Full backup (with photos)', 'wp-catalog-commerce' ); ?></h2>
-		<p class="cmm-hint"><?php esc_html_e( 'Everything in one ZIP file, photos included. For a copy before big changes or to move the menu to another website.', 'wp-catalog-commerce' ); ?></p>
+		<h2 class="cmm-section-title" id="cmm-backup"><?php esc_html_e( 'Full backup (with photos)', 'restaurant-menu-manager' ); ?></h2>
+		<p class="cmm-hint"><?php esc_html_e( 'Everything in one ZIP file, photos included. For a copy before big changes or to move the menu to another website.', 'restaurant-menu-manager' ); ?></p>
 		<?php if ( $result ) : ?>
 			<?php if ( ! empty( $result['error'] ) ) : ?>
 				<div class="notice notice-error inline"><p><?php echo esc_html( $result['error'] ); ?></p></div>
@@ -1398,7 +1457,7 @@ class CMM_Admin {
 					echo esc_html(
 						sprintf(
 							/* translators: 1: categories, 2: dishes, 3: menus, 4: photos */
-							__( 'The backup has been restored: %1$d categories, %2$d dishes, %3$d menus, %4$d photos.', 'wp-catalog-commerce' ),
+							__( 'The backup has been restored: %1$d categories, %2$d dishes, %3$d menus, %4$d photos.', 'restaurant-menu-manager' ),
 							$result['categories'],
 							$result['dishes'],
 							$result['menus'],
@@ -1407,31 +1466,31 @@ class CMM_Admin {
 					);
 					if ( $result['failed'] ) {
 						/* translators: %d: number of photos */
-						echo ' ' . esc_html( sprintf( _n( '%d photo could not be added.', '%d photos could not be added.', $result['failed'], 'wp-catalog-commerce' ), $result['failed'] ) );
+						echo ' ' . esc_html( sprintf( _n( '%d photo could not be added.', '%d photos could not be added.', $result['failed'], 'restaurant-menu-manager' ), $result['failed'] ) );
 					}
 					?>
 				</p></div>
 			<?php endif; ?>
 		<?php endif; ?>
 		<?php if ( ! CMM_Backup::available() ) : ?>
-			<div class="notice notice-warning inline"><p><?php esc_html_e( 'This server cannot make ZIP files (the PHP extension “zip” is missing).', 'wp-catalog-commerce' ); ?></p></div>
+			<div class="notice notice-warning inline"><p><?php esc_html_e( 'This server cannot make ZIP files (the PHP extension “zip” is missing).', 'restaurant-menu-manager' ); ?></p></div>
 		<?php else : ?>
 			<div class="cmm-row cmm-row--top">
 				<div class="cmm-card">
-					<h2><?php esc_html_e( 'Download a backup', 'wp-catalog-commerce' ); ?></h2>
-					<p><?php esc_html_e( 'Only this plugin can open the file.', 'wp-catalog-commerce' ); ?></p>
-					<p><a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_backup_export' ), 'cmm_backup_export' ) ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Download backup (ZIP)', 'wp-catalog-commerce' ); ?></a></p>
+					<h2><?php esc_html_e( 'Download a backup', 'restaurant-menu-manager' ); ?></h2>
+					<p><?php esc_html_e( 'Only this plugin can open the file.', 'restaurant-menu-manager' ); ?></p>
+					<p><a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_backup_export' ), 'cmm_backup_export' ) ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Download backup (ZIP)', 'restaurant-menu-manager' ); ?></a></p>
 				</div>
 				<div class="cmm-card">
-					<h2><?php esc_html_e( 'Restore from a backup', 'wp-catalog-commerce' ); ?></h2>
-					<div class="notice notice-warning inline"><p><strong><?php esc_html_e( 'All dishes, categories, menus and price groups on this website are replaced with the ones in the file.', 'wp-catalog-commerce' ); ?></strong> <?php esc_html_e( 'Download a backup of the current menu first if you may need it.', 'wp-catalog-commerce' ); ?></p></div>
+					<h2><?php esc_html_e( 'Restore from a backup', 'restaurant-menu-manager' ); ?></h2>
+					<div class="notice notice-warning inline"><p><strong><?php esc_html_e( 'All dishes, categories, menus and price groups on this website are replaced with the ones in the file.', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'Download a backup of the current menu first if you may need it.', 'restaurant-menu-manager' ); ?></p></div>
 					<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<?php wp_nonce_field( 'cmm_backup_import' ); ?>
 						<input type="hidden" name="action" value="cmm_backup_import">
 						<p><input type="file" name="cmm_backup" accept=".zip,application/zip" required></p>
-						<p class="cmm-hint"><?php echo esc_html( sprintf( /* translators: %s: file size */ __( 'Largest file this server accepts: %s.', 'wp-catalog-commerce' ), size_format( wp_max_upload_size() ) ) ); ?></p>
-						<label class="cmm-choice"><input type="checkbox" name="cmm_confirm" value="1" required> <?php esc_html_e( 'I understand that the current menu data will be replaced', 'wp-catalog-commerce' ); ?></label>
-						<p><button type="submit" class="cmm-btn cmm-btn--danger cmm-btn--big" data-confirm="<?php esc_attr_e( 'Replace all dishes, categories and menus with the ones in the backup?', 'wp-catalog-commerce' ); ?>"><?php esc_html_e( 'Restore', 'wp-catalog-commerce' ); ?></button></p>
+						<p class="cmm-hint"><?php echo esc_html( sprintf( /* translators: %s: file size */ __( 'Largest file this server accepts: %s.', 'restaurant-menu-manager' ), size_format( wp_max_upload_size() ) ) ); ?></p>
+						<label class="cmm-choice"><input type="checkbox" name="cmm_confirm" value="1" required> <?php esc_html_e( 'I understand that the current menu data will be replaced', 'restaurant-menu-manager' ); ?></label>
+						<p><button type="submit" class="cmm-btn cmm-btn--danger cmm-btn--big" data-confirm="<?php esc_attr_e( 'Replace all dishes, categories and menus with the ones in the backup?', 'restaurant-menu-manager' ); ?>"><?php esc_html_e( 'Restore', 'restaurant-menu-manager' ); ?></button></p>
 					</form>
 				</div>
 			</div>
@@ -1449,14 +1508,14 @@ class CMM_Admin {
 	 */
 	protected static function settings_tabs() {
 		return array(
-			'general'    => array( __( 'General', 'wp-catalog-commerce' ), 'dashicons-admin-generic', true ),
-			'design'     => array( __( 'Appearance', 'wp-catalog-commerce' ), 'dashicons-layout', true ),
-			'colors'     => array( __( 'Colours and fonts', 'wp-catalog-commerce' ), 'dashicons-art', true ),
-			'prices'     => array( __( 'Prices', 'wp-catalog-commerce' ), 'dashicons-money-alt', true ),
-			'ordering'   => array( __( 'Ordering on the website', 'wp-catalog-commerce' ), 'dashicons-cart', true ),
-			'texts'      => array( __( 'Texts', 'wp-catalog-commerce' ), 'dashicons-editor-textcolor', true ),
-			'access'     => array( __( 'Access', 'wp-catalog-commerce' ), 'dashicons-groups', false ),
-			'import'     => array( __( 'Backup', 'wp-catalog-commerce' ), 'dashicons-database-import', false ),
+			'general'    => array( __( 'General', 'restaurant-menu-manager' ), 'dashicons-admin-generic', true ),
+			'design'     => array( __( 'Appearance', 'restaurant-menu-manager' ), 'dashicons-layout', true ),
+			'colors'     => array( __( 'Colours and fonts', 'restaurant-menu-manager' ), 'dashicons-art', true ),
+			'prices'     => array( __( 'Prices', 'restaurant-menu-manager' ), 'dashicons-money-alt', true ),
+			'ordering'   => array( __( 'Ordering on the website', 'restaurant-menu-manager' ), 'dashicons-cart', true ),
+			'texts'      => array( __( 'Texts', 'restaurant-menu-manager' ), 'dashicons-editor-textcolor', true ),
+			'access'     => array( __( 'Access', 'restaurant-menu-manager' ), 'dashicons-groups', false ),
+			'import'     => array( __( 'Backup', 'restaurant-menu-manager' ), 'dashicons-database-import', false ),
 		);
 	}
 
@@ -1478,9 +1537,9 @@ class CMM_Admin {
 	 */
 	protected static function devices() {
 		return array(
-			'd' => array( __( 'Computer', 'wp-catalog-commerce' ), __( 'Computer (wider than 1024 px)', 'wp-catalog-commerce' ), 'dashicons-desktop' ),
-			't' => array( __( 'Tablet', 'wp-catalog-commerce' ), __( 'Tablet (up to 1024 px)', 'wp-catalog-commerce' ), 'dashicons-tablet' ),
-			'm' => array( __( 'Phone', 'wp-catalog-commerce' ), __( 'Phone (up to 600 px)', 'wp-catalog-commerce' ), 'dashicons-smartphone' ),
+			'd' => array( __( 'Computer', 'restaurant-menu-manager' ), __( 'Computer (wider than 1024 px)', 'restaurant-menu-manager' ), 'dashicons-desktop' ),
+			't' => array( __( 'Tablet', 'restaurant-menu-manager' ), __( 'Tablet (up to 1024 px)', 'restaurant-menu-manager' ), 'dashicons-tablet' ),
+			'm' => array( __( 'Phone', 'restaurant-menu-manager' ), __( 'Phone (up to 600 px)', 'restaurant-menu-manager' ), 'dashicons-smartphone' ),
 		);
 	}
 
@@ -1491,7 +1550,7 @@ class CMM_Admin {
 	 */
 	protected static function device_switch() {
 		?>
-		<span class="cmm-devices" role="group" aria-label="<?php esc_attr_e( 'Screen', 'wp-catalog-commerce' ); ?>">
+		<span class="cmm-devices" role="group" aria-label="<?php esc_attr_e( 'Screen', 'restaurant-menu-manager' ); ?>">
 			<?php foreach ( self::devices() as $dev => $meta ) : ?>
 				<button type="button" class="cmm-devices__btn<?php echo 'd' === $dev ? ' is-active' : ''; ?>" data-dev="<?php echo esc_attr( $dev ); ?>" aria-pressed="<?php echo 'd' === $dev ? 'true' : 'false'; ?>" title="<?php echo esc_attr( $meta[1] ); ?>" aria-label="<?php echo esc_attr( $meta[1] ); ?>"><span class="dashicons <?php echo esc_attr( $meta[2] ); ?>" aria-hidden="true"></span></button>
 			<?php endforeach; ?>
@@ -1560,12 +1619,117 @@ class CMM_Admin {
 	}
 
 	/**
+	 * A font: a list (as the website, fonts on every computer, the chosen
+	 * Google font), “Google Fonts…” opening a search in the whole catalogue
+	 * (admin-colors.js), and “Own…” with a field for any font-family the
+	 * website already loads.
+	 *
+	 * @param string $key   Settings key.
+	 * @param string $label Its name.
+	 * @param string $value Saved value (see cmm_font_stack()).
+	 */
+	protected static function font_field( $key, $label, $value ) {
+		$id     = 'cmm-' . str_replace( '_', '-', $key );
+		$value  = (string) $value;
+		$preset = cmm_font_preset( $value );
+		$google = cmm_google_font( $value );
+		$own    = ! $preset && ! $google && '' !== cmm_font_stack( $value );
+		?>
+		<div class="cmm-field cmm-fontpick">
+			<div class="cmm-resp__head"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></div>
+			<select id="<?php echo esc_attr( $id ); ?>" class="cmm-fontpick__list" name="s[<?php echo esc_attr( $key ); ?>]">
+				<option value="inherit" data-stack="" <?php selected( ! $preset && ! $google && ! $own ); ?>><?php esc_html_e( 'As on the website', 'restaurant-menu-manager' ); ?></option>
+				<optgroup label="<?php esc_attr_e( 'On every computer', 'restaurant-menu-manager' ); ?>">
+					<?php foreach ( cmm_fonts() as $k => $f ) : ?>
+						<option value="<?php echo esc_attr( 'f:' . $k ); ?>" data-stack="<?php echo esc_attr( $f[1] ); ?>" <?php selected( 'f:' . $k, $value ); ?>><?php echo esc_html( $f[0] ); ?></option>
+					<?php endforeach; ?>
+				</optgroup>
+				<optgroup class="cmm-fontpick__gchosen" label="Google Fonts">
+					<?php if ( $google ) : ?>
+						<option value="<?php echo esc_attr( $value ); ?>" data-stack="<?php echo esc_attr( cmm_font_stack( $value ) ); ?>" data-gparam="<?php echo esc_attr( cmm_google_family_param( $google ) ); ?>" selected><?php echo esc_html( $google[0] ); ?></option>
+					<?php endif; ?>
+					<option value="__google"><?php esc_html_e( 'Choose from Google Fonts…', 'restaurant-menu-manager' ); ?></option>
+				</optgroup>
+				<option value="__own" <?php selected( $own ); ?>><?php esc_html_e( 'Own…', 'restaurant-menu-manager' ); ?></option>
+			</select>
+			<div class="cmm-gfonts" hidden>
+				<div class="cmm-gfonts__bar">
+					<input type="search" class="cmm-gfonts__q" placeholder="<?php esc_attr_e( 'Search by name…', 'restaurant-menu-manager' ); ?>" aria-label="<?php esc_attr_e( 'Search by name…', 'restaurant-menu-manager' ); ?>">
+					<button type="button" class="cmm-gfonts__close" aria-label="<?php esc_attr_e( 'Close', 'restaurant-menu-manager' ); ?>">×</button>
+				</div>
+				<div class="cmm-gfonts__list" aria-label="Google Fonts"></div>
+				<?php /* translators: %d: number of fonts. */ ?>
+				<p class="cmm-gfonts__count" data-text="<?php esc_attr_e( 'Fonts found: %d', 'restaurant-menu-manager' ); ?>"></p>
+			</div>
+			<input type="text" class="cmm-fontpick__own" name="s[<?php echo esc_attr( $key ); ?>_own]" value="<?php echo esc_attr( $own ? $value : '' ); ?>" placeholder="&quot;Font name&quot;, sans-serif" aria-label="<?php echo esc_attr( $label . ' – ' . __( 'Own…', 'restaurant-menu-manager' ) ); ?>"<?php echo $own ? '' : ' hidden'; ?>>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Colours and fonts → Typography: one closed row per text of
+	 * cmm_type_elements(); empty fields: as now (the design's).
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function typography_card( $s ) {
+		$as_now = __( 'As now', 'restaurant-menu-manager' );
+		$tip    = __( 'Empty: as now (as the design). The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px); empty on a tablet or phone: as on the larger screen. The fonts themselves are chosen above.', 'restaurant-menu-manager' );
+		$gtip   = __( 'Fonts marked “Google” are loaded from Google’s servers when the menu is shown. Under GDPR this may need to be mentioned in the privacy policy / cookie consent. The others are on every computer and need nothing.', 'restaurant-menu-manager' );
+		?>
+		<div class="cmm-card cmm-typo" data-gfonts="<?php echo esc_url( CMM_URL . 'assets/google-fonts.json?ver=' . cmm_asset_ver( 'google-fonts.json' ) ); ?>">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Fonts', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $gtip ); ?>" data-tip="<?php echo esc_attr( $gtip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-sizegrid cmm-typo__fonts">
+				<?php self::font_field( 'font_family', __( 'Main font', 'restaurant-menu-manager' ), $s['font_family'] ); ?>
+				<?php self::font_field( 'heading_font', __( 'Headings font', 'restaurant-menu-manager' ), $s['heading_font'] ); ?>
+				<div class="cmm-field">
+					<div class="cmm-resp__head"><label for="cmm-font-size"><?php esc_html_e( 'Base size (all texts grow with it)', 'restaurant-menu-manager' ); ?></label></div>
+					<div class="cmm-resp__row"><input type="number" id="cmm-font-size" min="12" max="24" name="s[font_size]" value="<?php echo esc_attr( $s['font_size'] ); ?>"><span class="cmm-resp__unit" aria-hidden="true">px</span></div>
+				</div>
+			</div>
+			<div class="cmm-typo__preview" aria-hidden="true">
+				<span class="cmm-typo__pv-head"><?php esc_html_e( 'Starters', 'restaurant-menu-manager' ); ?></span>
+				<span class="cmm-typo__pv-text"><?php esc_html_e( 'Creamy soup with fresh herbs and homemade bread.', 'restaurant-menu-manager' ); ?> 1234567890</span>
+			</div>
+			<h4 class="cmm-label-row cmm-typo__sub"><?php echo esc_html( 'Typography' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h4>
+			<?php foreach ( cmm_type_elements() as $el => $meta ) : ?>
+				<?php
+				$k   = 'type_' . $el . '_';
+				$set = '' !== cmm_type_value( 'font', isset( $s[ $k . 'font' ] ) && is_scalar( $s[ $k . 'font' ] ) ? $s[ $k . 'font' ] : '' );
+				foreach ( array( 'size', 'weight', 'transform', 'line' ) as $prop ) {
+					$set = $set || '' !== implode( '', cmm_dev_values( isset( $s[ $k . $prop ] ) ? $s[ $k . $prop ] : '' ) );
+				}
+				$id = 'cmm-type-' . $el . '-font';
+				?>
+				<details class="cmm-help cmm-typo__row"<?php echo $set ? ' open' : ''; ?>>
+					<summary><?php echo esc_html( $meta[0] ); ?><?php if ( $set ) : ?> <span class="cmm-typo__set"><?php esc_html_e( 'changed', 'restaurant-menu-manager' ); ?></span><?php endif; ?></summary>
+					<div class="cmm-sizegrid cmm-sizegrid--4 cmm-typo__grid">
+						<div class="cmm-field">
+							<div class="cmm-resp__head"><label for="<?php echo esc_attr( $id ); ?>">Font-family</label></div>
+							<select id="<?php echo esc_attr( $id ); ?>" name="s[<?php echo esc_attr( $k . 'font' ); ?>]">
+								<option value="" <?php selected( '', (string) $s[ $k . 'font' ] ); ?>><?php echo esc_html( $as_now ); ?></option>
+								<option value="main" <?php selected( 'main', (string) $s[ $k . 'font' ] ); ?>><?php esc_html_e( 'Main font', 'restaurant-menu-manager' ); ?></option>
+								<option value="heading" <?php selected( 'heading', (string) $s[ $k . 'font' ] ); ?>><?php esc_html_e( 'Headings font', 'restaurant-menu-manager' ); ?></option>
+							</select>
+						</div>
+						<?php self::device_field( $k . 'size', 'Font-size', $s[ $k . 'size' ], array( 'min' => 8, 'max' => 80, 'unit' => 'px', 'chain' => '' ) ); ?>
+						<?php self::device_field( $k . 'weight', 'Font-weight', $s[ $k . 'weight' ], array( 'choices' => array( '' => $as_now, '300' => '300', '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800' ), 'labels' => true, 'chain' => '' ) ); ?>
+						<?php self::device_field( $k . 'transform', 'Text-transform', $s[ $k . 'transform' ], array( 'choices' => array( '' => $as_now, 'none' => 'none', 'uppercase' => 'uppercase', 'capitalize' => 'capitalize' ), 'labels' => true, 'chain' => '' ) ); ?>
+						<?php self::device_field( $k . 'line', 'Line-height', $s[ $k . 'line' ], array( 'min' => 0.8, 'max' => 3, 'step' => 0.05, 'chain' => '' ) ); ?>
+					</div>
+				</details>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	/**
 	 * normal / hover / active: which state's values the fields show
 	 * (admin-cart.js: all such switches together, as the screen icons).
 	 */
 	protected static function state_switch( $states = array( 'normal', 'hover', 'active' ), $group = '' ) {
 		?>
-		<span class="cmm-states" role="group" aria-label="<?php esc_attr_e( 'State', 'wp-catalog-commerce' ); ?>"<?php echo $group ? ' data-group="' . esc_attr( $group ) . '"' : ''; ?>>
+		<span class="cmm-states" role="group" aria-label="<?php esc_attr_e( 'State', 'restaurant-menu-manager' ); ?>"<?php echo $group ? ' data-group="' . esc_attr( $group ) . '"' : ''; ?>>
 			<?php foreach ( $states as $st ) : ?>
 				<button type="button" class="cmm-states__btn<?php echo 'normal' === $st ? ' is-active' : ''; ?>" data-state="<?php echo esc_attr( $st ); ?>" aria-pressed="<?php echo 'normal' === $st ? 'true' : 'false'; ?>"><?php echo esc_html( $st ); ?></button>
 			<?php endforeach; ?>
@@ -1600,8 +1764,8 @@ class CMM_Admin {
 	 * @return array group => definition.
 	 */
 	protected static function frame_groups( $s, $p = 'menus' ) {
-		$sides = array( __( 'Top', 'wp-catalog-commerce' ), __( 'Right', 'wp-catalog-commerce' ), __( 'Bottom', 'wp-catalog-commerce' ), __( 'Left', 'wp-catalog-commerce' ) );
-		$both  = array( __( 'The sides are set together: click to set each on its own', 'wp-catalog-commerce' ), __( 'Each side on its own: click to set them together', 'wp-catalog-commerce' ) );
+		$sides = array( __( 'Top', 'restaurant-menu-manager' ), __( 'Right', 'restaurant-menu-manager' ), __( 'Bottom', 'restaurant-menu-manager' ), __( 'Left', 'restaurant-menu-manager' ) );
+		$both  = array( __( 'The sides are set together: click to set each on its own', 'restaurant-menu-manager' ), __( 'Each side on its own: click to set them together', 'restaurant-menu-manager' ) );
 		return array(
 			'margin'  => array( 'key' => $p . '_margin', 'max' => 60, 'empty' => '0', 'units' => true, 'places' => array( 'top', 'right', 'bottom', 'left' ), 'names' => $sides, 'what' => 'Margin', 'titles' => $both ),
 			'border'  => array( 'key' => $p . '_border', 'max' => 6, 'empty' => '0', 'units' => false, 'places' => array( 'top', 'right', 'bottom', 'left' ), 'names' => $sides, 'what' => 'Border', 'titles' => $both ),
@@ -1612,9 +1776,9 @@ class CMM_Admin {
 				'empty'  => '0',
 				'units'  => true,
 				'places' => array( 'tl', 'tr', 'br', 'bl' ),
-				'names'  => array( __( 'Top left', 'wp-catalog-commerce' ), __( 'Top right', 'wp-catalog-commerce' ), __( 'Bottom right', 'wp-catalog-commerce' ), __( 'Bottom left', 'wp-catalog-commerce' ) ),
+				'names'  => array( __( 'Top left', 'restaurant-menu-manager' ), __( 'Top right', 'restaurant-menu-manager' ), __( 'Bottom right', 'restaurant-menu-manager' ), __( 'Bottom left', 'restaurant-menu-manager' ) ),
 				'what'   => 'Border-radius',
-				'titles' => array( __( 'The corners are set together: click to set each on its own', 'wp-catalog-commerce' ), __( 'Each corner on its own: click to set them together', 'wp-catalog-commerce' ) ),
+				'titles' => array( __( 'The corners are set together: click to set each on its own', 'restaurant-menu-manager' ), __( 'Each corner on its own: click to set them together', 'restaurant-menu-manager' ) ),
 			),
 		);
 	}
@@ -1653,7 +1817,7 @@ class CMM_Admin {
 			<?php endforeach; ?>
 			<?php if ( $grp['units'] ) : ?>
 				<?php // px or %, one above the other by the number (as in WP Banner); the same for every state. ?>
-				<span class="cmm-bm__uswitch" role="group" aria-label="<?php echo esc_attr( __( 'Unit', 'wp-catalog-commerce' ) . ' – ' . $grp['what'] . ' – ' . $grp['names'][ $i ] ); ?>">
+				<span class="cmm-bm__uswitch" role="group" aria-label="<?php echo esc_attr( __( 'Unit', 'restaurant-menu-manager' ) . ' – ' . $grp['what'] . ' – ' . $grp['names'][ $i ] ); ?>">
 					<?php foreach ( array( 'px', '%' ) as $u ) : ?>
 						<button type="button" data-unit="<?php echo esc_attr( $u ); ?>" aria-pressed="<?php echo $u === $unit ? 'true' : 'false'; ?>"><?php echo esc_html( $u ); ?></button>
 					<?php endforeach; ?>
@@ -1704,7 +1868,7 @@ class CMM_Admin {
 		?>
 		<div class="cmm-field cmm-resp cmm-boxfield" data-prefix="<?php echo esc_attr( $p ); ?>" data-stated="<?php echo esc_attr( implode( ' ', $stated ) ); ?>">
 			<div class="cmm-resp__head">
-				<label for="cmm-<?php echo esc_attr( $p ); ?>-margin-d-0" class="screen-reader-text"><?php esc_html_e( 'Screen', 'wp-catalog-commerce' ); ?></label>
+				<label for="cmm-<?php echo esc_attr( $p ); ?>-margin-d-0" class="screen-reader-text"><?php esc_html_e( 'Screen', 'restaurant-menu-manager' ); ?></label>
 				<?php if ( $stated ) { self::state_switch(); } ?>
 				<?php self::device_switch(); ?>
 			</div>
@@ -1727,7 +1891,7 @@ class CMM_Admin {
 				</div>
 			</div>
 			<?php // The links (the four set together) under the box, from the outside in. ?>
-			<div class="cmm-bm__links" role="group" aria-label="<?php esc_attr_e( 'Set the four together', 'wp-catalog-commerce' ); ?>">
+			<div class="cmm-bm__links" role="group" aria-label="<?php esc_attr_e( 'Set the four together', 'restaurant-menu-manager' ); ?>">
 				<?php foreach ( array( 'margin', 'border', 'radius', 'padding' ) as $g ) { self::frame_link( $g, $gr[ $g ], $s, $gr[ $g ]['what'] ); } ?>
 			</div>
 		</div>
@@ -1775,9 +1939,9 @@ class CMM_Admin {
 				<div class="cmm-stateonly" data-state="<?php echo esc_attr( $st ); ?>"<?php echo $grp; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?> hidden>
 					<p class="cmm-field"><label for="<?php echo esc_attr( $id_p . '-mode-' . $st ); ?>">Box-shadow</label>
 						<select id="<?php echo esc_attr( $id_p . '-mode-' . $st ); ?>" class="cmm-shadow-mode" name="s[<?php echo esc_attr( $p . '_shadow_mode_' . $st ); ?>]">
-							<option value="" <?php selected( '', $mode ); ?>><?php esc_html_e( 'As normal', 'wp-catalog-commerce' ); ?></option>
-							<option value="own" <?php selected( 'own', $mode ); ?>><?php esc_html_e( 'Own', 'wp-catalog-commerce' ); ?></option>
-							<option value="none" <?php selected( 'none', $mode ); ?>><?php esc_html_e( 'None', 'wp-catalog-commerce' ); ?></option>
+							<option value="" <?php selected( '', $mode ); ?>><?php esc_html_e( 'As normal', 'restaurant-menu-manager' ); ?></option>
+							<option value="own" <?php selected( 'own', $mode ); ?>><?php esc_html_e( 'Own', 'restaurant-menu-manager' ); ?></option>
+							<option value="none" <?php selected( 'none', $mode ); ?>><?php esc_html_e( 'None', 'restaurant-menu-manager' ); ?></option>
 						</select>
 					</p>
 					<div class="cmm-shadowset__nums cmm-shadow-own"<?php echo 'own' === $mode ? '' : ' hidden'; ?>>
@@ -1823,12 +1987,12 @@ class CMM_Admin {
 		}
 		$colors = cmm_tab_colors( array_merge( $s, array_fill_keys( array( 'tabs_bg', 'tabs_color', 'tabs_bcolor', 'tabs_bg_hover', 'tabs_color_hover', 'tabs_bcolor_hover', 'tabs_bg_active', 'tabs_color_active', 'tabs_bcolor_active' ), '' ) ), false );
 		$gap    = (array) $s['tabs_gap'];
-		$tip    = __( 'The look sets the numbers and colours that stay empty (greyed). Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap).', 'wp-catalog-commerce' );
+		$tip    = __( 'The look sets the numbers and colours that stay empty (greyed). Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap).', 'restaurant-menu-manager' );
 		?>
 		<div class="cmm-card cmm-menus-tabs" data-looks="<?php echo esc_attr( wp_json_encode( $looks ) ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Look of the tabs', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Look of the tabs', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick">
-				<legend class="screen-reader-text"><?php esc_html_e( 'Look of the tabs', 'wp-catalog-commerce' ); ?></legend>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Look of the tabs', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( cmm_tab_styles() as $k => $def ) : ?>
 						<label class="cmm-tilepick__item">
@@ -1847,11 +2011,11 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'Empty: as now (font-size 0.92 of the text, font-weight 600).', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Empty: as now (font-size 0.92 of the text, font-weight 600).', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Typography' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
 				<?php self::device_field( 'tabs_font_size', 'Font-size', $s['tabs_font_size'], array( 'min' => 10, 'max' => 40, 'unit' => 'px', 'chain' => '' ) ); ?>
-				<?php self::device_field( 'tabs_font_weight', 'Font-weight', $s['tabs_font_weight'], array( 'choices' => array( '' => __( 'As now', 'wp-catalog-commerce' ), '300' => '300', '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'tabs_font_weight', 'Font-weight', $s['tabs_font_weight'], array( 'choices' => array( '' => __( 'As now', 'restaurant-menu-manager' ), '300' => '300', '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800' ), 'labels' => true, 'chain' => '' ) ); ?>
 				<?php self::device_field( 'tabs_transform', 'Text-transform', $s['tabs_transform'], array( 'choices' => array( 'none' => 'none', 'uppercase' => 'uppercase', 'capitalize' => 'capitalize' ), 'labels' => true, 'chain' => '' ) ); ?>
 				<?php self::device_field( 'tabs_letter', 'Letter-spacing', $s['tabs_letter'], array( 'min' => -2, 'max' => 10, 'step' => 0.1, 'unit' => 'px', 'chain' => '0' ) ); ?>
 			</div>
@@ -1859,8 +2023,8 @@ class CMM_Admin {
 
 		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php
-			$tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state.', 'wp-catalog-commerce' ) . ' ' .
-				__( 'padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval.', 'wp-catalog-commerce' );
+			$tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state.', 'restaurant-menu-manager' ) . ' ' .
+				__( 'padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval.', 'restaurant-menu-manager' );
 			?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-row cmm-boxrow">
@@ -1878,7 +2042,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'Empty: as the look (the colour shown). Default in the colour window empties the field.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Empty: as the look (the colour shown). Default in the colour window empties the field.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<?php foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) : ?>
 				<div class="cmm-stateonly cmm-namepic" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
@@ -1893,7 +2057,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<?php self::shadow_fields( $s, 'tabs' ); ?>
 		</div>
@@ -1922,13 +2086,13 @@ class CMM_Admin {
 		$lstyle = cmm_list_style( $s, 'compact' === $s['default_layout'] ? 'compact' : 'list' );
 		$lines  = 'lines' === $lstyle || 'menu' === $lstyle; // No box of their own.
 		$llook  = cmm_list_looks( $lstyle );
-		$tip   = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General); that page then takes the settings of its view from here.', 'wp-catalog-commerce' );
+		$tip   = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General); that page then takes the settings of its view from here.', 'restaurant-menu-manager' );
 		?>
 		<input type="hidden" name="s[design]" value="<?php echo esc_attr( cmm_design() ); ?>">
 		<div class="cmm-card cmm-dishview" data-looks="<?php echo esc_attr( wp_json_encode( cmm_dish_looks( $s ) ) ); ?>">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Card view', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Card view', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick">
-				<legend class="screen-reader-text"><?php esc_html_e( 'Card view', 'wp-catalog-commerce' ); ?></legend>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Card view', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( array( 'grid' => 'Grid', 'list' => 'List' ) as $k => $label ) : ?>
 						<label class="cmm-tilepick__item">
@@ -1942,10 +2106,10 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card cmm-dish-for" data-view="grid"<?php echo 'grid' === $view ? '' : ' hidden'; ?>>
-			<?php $tip = __( 'Columns “Auto”: as many cards as fit, each at least 250 px wide (on a phone one). Empty: as on the larger screen. Aspect-ratio: the shape of the pictures.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Columns “Auto”: as many cards as fit, each at least 250 px wide (on a phone one). Empty: as on the larger screen. Aspect-ratio: the shape of the pictures.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Grid' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
-				<legend class="screen-reader-text"><?php esc_html_e( 'Style', 'wp-catalog-commerce' ); ?></legend>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Style', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( cmm_grid_styles() as $k => $label ) : ?>
 						<label class="cmm-tilepick__item">
@@ -1967,24 +2131,24 @@ class CMM_Admin {
 					</select>
 				</p>
 				<p class="cmm-field cmm-ratio-own"<?php echo 'custom' === $s['grid_ratio'] ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php echo esc_html( 'Width : height' ); ?></span>
-					<span class="cmm-ratio-own__inputs"><input type="number" name="s[grid_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['grid_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'wp-catalog-commerce' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[grid_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['grid_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'wp-catalog-commerce' ); ?>"></span>
+					<span class="cmm-ratio-own__inputs"><input type="number" name="s[grid_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['grid_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'restaurant-menu-manager' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[grid_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['grid_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'restaurant-menu-manager' ); ?>"></span>
 				</p>
-				<p class="cmm-field"><label for="cmm-grid-price"><?php esc_html_e( 'Price', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-grid-price"><?php esc_html_e( 'Price', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-grid-price" name="s[grid_price]">
-						<option value="name" <?php selected( 'name', $s['grid_price'] ); ?>><?php esc_html_e( 'Under the name', 'wp-catalog-commerce' ); ?></option>
-						<option value="image" <?php selected( 'image', $s['grid_price'] ); ?>><?php esc_html_e( 'On the picture', 'wp-catalog-commerce' ); ?></option>
+						<option value="name" <?php selected( 'name', $s['grid_price'] ); ?>><?php esc_html_e( 'Under the name', 'restaurant-menu-manager' ); ?></option>
+						<option value="image" <?php selected( 'image', $s['grid_price'] ); ?>><?php esc_html_e( 'On the picture', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
 			</div>
-			<label class="cmm-choice"><input type="checkbox" name="s[grid_plus]" value="1" <?php checked( ! empty( $s['grid_plus'] ) ); ?>> <?php esc_html_e( 'Round “+” on the photo instead of the “Add” button', 'wp-catalog-commerce' ); ?></label>
-			<label class="cmm-choice"><input type="checkbox" name="s[grid_lift]" value="1" <?php checked( ! empty( $s['grid_lift'] ) ); ?>> <?php esc_html_e( 'The card rises a little under the mouse', 'wp-catalog-commerce' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[grid_plus]" value="1" <?php checked( ! empty( $s['grid_plus'] ) ); ?>> <?php esc_html_e( 'Round “+” on the photo instead of the “Add” button', 'restaurant-menu-manager' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[grid_lift]" value="1" <?php checked( ! empty( $s['grid_lift'] ) ); ?>> <?php esc_html_e( 'The card rises a little under the mouse', 'restaurant-menu-manager' ); ?></label>
 		</div>
 
 		<div class="cmm-card cmm-dish-for" data-view="list"<?php echo 'list' === $view ? '' : ' hidden'; ?>>
-			<?php $tip = __( 'Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Picture size: its width and height (empty: as the style; on a tablet or phone: as on the larger screen). Columns: the list in more columns.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Picture size: its width and height (empty: as the style; on a tablet or phone: as on the larger screen). Columns: the list in more columns.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'List' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
-				<legend class="screen-reader-text"><?php esc_html_e( 'Style', 'wp-catalog-commerce' ); ?></legend>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Style', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( cmm_list_styles() as $k => $label ) : ?>
 						<label class="cmm-tilepick__item">
@@ -1996,28 +2160,28 @@ class CMM_Admin {
 				</div>
 			</fieldset>
 			<div class="cmm-sizegrid">
-				<p class="cmm-field"><label for="cmm-list-img-pos"><?php esc_html_e( 'Picture', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-list-img-pos"><?php esc_html_e( 'Picture', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-list-img-pos" name="s[list_img_pos]">
-						<option value="left" <?php selected( 'left', $s['list_img_pos'] ); ?>><?php esc_html_e( 'Left', 'wp-catalog-commerce' ); ?></option>
-						<option value="right" <?php selected( 'right', $s['list_img_pos'] ); ?>><?php esc_html_e( 'Right', 'wp-catalog-commerce' ); ?></option>
+						<option value="left" <?php selected( 'left', $s['list_img_pos'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
+						<option value="right" <?php selected( 'right', $s['list_img_pos'] ); ?>><?php esc_html_e( 'Right', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
-				<p class="cmm-field"><label for="cmm-list-price"><?php esc_html_e( 'Price', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-list-price"><?php esc_html_e( 'Price', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-list-price" name="s[list_price]">
-						<option value="right" <?php selected( 'right', $s['list_price'] ); ?>><?php esc_html_e( 'Right', 'wp-catalog-commerce' ); ?></option>
-						<option value="name" <?php selected( 'name', $s['list_price'] ); ?>><?php esc_html_e( 'Under the name', 'wp-catalog-commerce' ); ?></option>
+						<option value="right" <?php selected( 'right', $s['list_price'] ); ?>><?php esc_html_e( 'Right', 'restaurant-menu-manager' ); ?></option>
+						<option value="name" <?php selected( 'name', $s['list_price'] ); ?>><?php esc_html_e( 'Under the name', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
 				<?php self::device_field( 'list_cols', 'Columns', $s['list_cols'], array( 'choices' => array( '' => '1', '2' => '2', '3' => '3' ), 'labels' => true, 'chain' => '' ) ); ?>
-				<?php self::device_field( 'list_img', __( 'Picture size', 'wp-catalog-commerce' ), $s['list_img'], array( 'min' => 40, 'max' => 300, 'unit' => 'px', 'chain' => (string) $llook['img']['d'], 'looks' => $llook['img'] ) ); ?>
+				<?php self::device_field( 'list_img', __( 'Picture size', 'restaurant-menu-manager' ), $s['list_img'], array( 'min' => 40, 'max' => 300, 'unit' => 'px', 'chain' => (string) $llook['img']['d'], 'looks' => $llook['img'] ) ); ?>
 				<?php self::device_field( 'list_gap', 'Gap', $s['list_gap'], array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => (string) $llook['gap']['d'] ) ); ?>
 			</div>
-			<label class="cmm-choice"><input type="checkbox" name="s[list_plus]" value="1" <?php checked( ! empty( $s['list_plus'] ) ); ?>> <?php esc_html_e( 'Round “+” on the photo instead of the “Add” button', 'wp-catalog-commerce' ); ?></label>
-			<label class="cmm-choice"><input type="checkbox" name="s[list_lift]" value="1" <?php checked( ! empty( $s['list_lift'] ) ); ?>> <?php esc_html_e( 'The card rises a little under the mouse', 'wp-catalog-commerce' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[list_plus]" value="1" <?php checked( ! empty( $s['list_plus'] ) ); ?>> <?php esc_html_e( 'Round “+” on the photo instead of the “Add” button', 'restaurant-menu-manager' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[list_lift]" value="1" <?php checked( ! empty( $s['list_lift'] ) ); ?>> <?php esc_html_e( 'The card rises a little under the mouse', 'restaurant-menu-manager' ); ?></label>
 		</div>
 
 		<div class="cmm-card">
-			<?php $tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-row cmm-boxrow">
 				<?php self::frame_field( $s, 'dish' ); ?>
@@ -2034,7 +2198,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
-			<?php $tip = __( 'Empty: as now (the colour shown); hover empty: as normal.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Empty: as now (the colour shown); hover empty: as normal.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'hover' ), 'dish' ); ?></span></h3>
 			<?php
 			$now = array(
@@ -2056,7 +2220,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
-			<?php $tip = __( 'Off: as now. hover: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Off: as now. hover: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'hover' ), 'dish' ); ?></span></h3>
 			<?php self::shadow_fields( $s, 'dish', array( 'hover' ), 'dish' ); ?>
 		</div>
@@ -2077,18 +2241,18 @@ class CMM_Admin {
 		foreach ( cmm_dm_layouts() as $k => $def ) {
 			$widths[ $k ] = $def[1];
 		}
-		$tip = __( 'Off: a click on a dish shows its whole description in the card. On: the dish opens in a window. What the cards leave out (Dish cards → Content of the cards) the window can still show.', 'wp-catalog-commerce' );
+		$tip = __( 'Off: a click on a dish shows its whole description in the card. On: the dish opens in a window. What the cards leave out (Dish cards → Content of the cards) the window can still show.', 'restaurant-menu-manager' );
 		?>
 		<div class="cmm-card">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Dish window', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<label class="cmm-choice"><input type="checkbox" id="cmm-dm-on" name="s[dish_click]" value="modal" <?php checked( $on ); ?>> <?php esc_html_e( 'A click on a dish opens it in a window', 'wp-catalog-commerce' ); ?></label>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Dish window', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<label class="cmm-choice"><input type="checkbox" id="cmm-dm-on" name="s[dish_click]" value="modal" <?php checked( $on ); ?>> <?php esc_html_e( 'A click on a dish opens it in a window', 'restaurant-menu-manager' ); ?></label>
 		</div>
 
 		<div class="cmm-card cmm-dm-more cmm-dmlayout" data-looks="<?php echo esc_attr( wp_json_encode( cmm_dm_looks( $s ) ) ); ?>" data-widths="<?php echo esc_attr( wp_json_encode( $widths ) ); ?>"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s.', 'wp-catalog-commerce' ); ?>
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Layout', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php $tip = __( 'Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s.', 'restaurant-menu-manager' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Layout', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
-				<legend class="screen-reader-text"><?php esc_html_e( 'Layout', 'wp-catalog-commerce' ); ?></legend>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Layout', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( cmm_dm_layouts() as $k => $def ) : ?>
 						<label class="cmm-tilepick__item">
@@ -2106,30 +2270,30 @@ class CMM_Admin {
 				<p class="cmm-field"><label for="cmm-dm-ratio"><?php echo esc_html( 'Aspect-ratio' ); ?></label>
 					<select id="cmm-dm-ratio" name="s[dm_ratio]">
 						<?php foreach ( cmm_dish_ratios() as $k => $label ) : ?>
-							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, (string) $s['dm_ratio'] ); ?>><?php echo esc_html( '' === $k ? __( 'As now', 'wp-catalog-commerce' ) : $label ); ?></option>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, (string) $s['dm_ratio'] ); ?>><?php echo esc_html( '' === $k ? __( 'As now', 'restaurant-menu-manager' ) : $label ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</p>
 				<p class="cmm-field cmm-ratio-own"<?php echo 'custom' === $s['dm_ratio'] ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php echo esc_html( 'Width : height' ); ?></span>
-					<span class="cmm-ratio-own__inputs"><input type="number" name="s[dm_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['dm_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'wp-catalog-commerce' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[dm_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['dm_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'wp-catalog-commerce' ); ?>"></span>
+					<span class="cmm-ratio-own__inputs"><input type="number" name="s[dm_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['dm_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'restaurant-menu-manager' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[dm_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['dm_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'restaurant-menu-manager' ); ?>"></span>
 				</p>
-				<p class="cmm-field"><label for="cmm-dm-close"><?php esc_html_e( 'Button “×”', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-dm-close"><?php esc_html_e( 'Button “×”', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-dm-close" name="s[dm_close]">
-						<option value="inside" <?php selected( 'inside', $s['dm_close'] ); ?>><?php esc_html_e( 'In the window', 'wp-catalog-commerce' ); ?></option>
-						<option value="outside" <?php selected( 'outside', $s['dm_close'] ); ?>><?php esc_html_e( 'Over the window', 'wp-catalog-commerce' ); ?></option>
+						<option value="inside" <?php selected( 'inside', $s['dm_close'] ); ?>><?php esc_html_e( 'In the window', 'restaurant-menu-manager' ); ?></option>
+						<option value="outside" <?php selected( 'outside', $s['dm_close'] ); ?>><?php esc_html_e( 'Over the window', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
-				<p class="cmm-field"><label for="cmm-dm-phone"><?php esc_html_e( 'On a phone', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-dm-phone"><?php esc_html_e( 'On a phone', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-dm-phone" name="s[dm_phone]">
-						<option value="sheet" <?php selected( 'sheet', $s['dm_phone'] ); ?>><?php esc_html_e( 'From the bottom', 'wp-catalog-commerce' ); ?></option>
-						<option value="full" <?php selected( 'full', $s['dm_phone'] ); ?>><?php esc_html_e( 'The whole screen', 'wp-catalog-commerce' ); ?></option>
+						<option value="sheet" <?php selected( 'sheet', $s['dm_phone'] ); ?>><?php esc_html_e( 'From the bottom', 'restaurant-menu-manager' ); ?></option>
+						<option value="full" <?php selected( 'full', $s['dm_phone'] ); ?>><?php esc_html_e( 'The whole screen', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
 			</div>
 		</div>
 
 		<div class="cmm-card cmm-dm-more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-row cmm-boxrow">
 				<?php self::frame_field( $s, 'dm' ); ?>
@@ -2146,20 +2310,20 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card cmm-dm-more cmm-dishcontent"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'What the window shows (the description always whole). Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). Arrows: ‹ › to the dish before or after in the same list, also with the ← → keys.', 'wp-catalog-commerce' ); ?>
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the window', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php $tip = __( 'What the window shows (the description always whole). Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). Arrows: ‹ › to the dish before or after in the same list, also with the ← → keys.', 'restaurant-menu-manager' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the window', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-dishcontent__list">
 				<?php
 				$parts = array(
-					'dm_show_images'    => __( 'Photo', 'wp-catalog-commerce' ),
-					'dm_show_prices'    => __( 'Price', 'wp-catalog-commerce' ),
-					'dm_show_badges'    => __( 'Markers (Popular, New, Vegan …)', 'wp-catalog-commerce' ),
-					'dm_show_desc'      => __( 'Description', 'wp-catalog-commerce' ),
-					'dm_show_ingr'      => __( 'Ingredients', 'wp-catalog-commerce' ),
-					'dm_show_allergens' => __( 'Allergens', 'wp-catalog-commerce' ),
-					'dm_show_add'       => __( 'Button “Add” (to the cart)', 'wp-catalog-commerce' ),
-					'dm_qty'            => __( 'Quantity (− 1 +) by “Add”', 'wp-catalog-commerce' ),
-					'dm_arrows'         => __( 'Arrows to the dish before and after', 'wp-catalog-commerce' ),
+					'dm_show_images'    => __( 'Photo', 'restaurant-menu-manager' ),
+					'dm_show_prices'    => __( 'Price', 'restaurant-menu-manager' ),
+					'dm_show_badges'    => __( 'Markers (Popular, New, Vegan …)', 'restaurant-menu-manager' ),
+					'dm_show_desc'      => __( 'Description', 'restaurant-menu-manager' ),
+					'dm_show_ingr'      => __( 'Ingredients', 'restaurant-menu-manager' ),
+					'dm_show_allergens' => __( 'Allergens', 'restaurant-menu-manager' ),
+					'dm_show_add'       => __( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ),
+					'dm_qty'            => __( 'Quantity (− 1 +) by “Add”', 'restaurant-menu-manager' ),
+					'dm_arrows'         => __( 'Arrows to the dish before and after', 'restaurant-menu-manager' ),
 				);
 				?>
 				<?php foreach ( $parts as $k => $label ) : ?>
@@ -2169,7 +2333,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card cmm-dm-more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'Empty: as now (the colour shown). Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Empty: as now (the colour shown). Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-namepic">
 				<?php
@@ -2193,7 +2357,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card cmm-dm-more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'The window’s shadow; on by default, as now.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'The window’s shadow; on by default, as now.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<?php self::shadow_fields( $s, 'dm', array(), 'dm' ); ?>
 		</div>
@@ -2208,12 +2372,12 @@ class CMM_Admin {
 	 */
 	protected static function fx_cards( $s ) {
 		$layout = cmm_fx_layout( $s );
-		$tip    = __( 'A complex menu (Menus → the menu → Complex) is ordered as a whole: a price per person, its dishes without their own prices. List: as now. Set card: the whole menu in one card. By courses: its categories as courses (Starter, Main, Dessert). Compact: the dishes in one line, names only.', 'wp-catalog-commerce' );
+		$tip    = __( 'A complex menu (Menus → the menu → Complex) is ordered as a whole: a price per person, its dishes without their own prices. List: as now. Set card: the whole menu in one card. By courses: its categories as courses (Starter, Main, Dessert). Compact: the dishes in one line, names only.', 'restaurant-menu-manager' );
 		?>
 		<div class="cmm-card cmm-fxlayout" data-looks="<?php echo esc_attr( wp_json_encode( cmm_fx_looks( $s ) ) ); ?>">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Layout', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Layout', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
-				<legend class="screen-reader-text"><?php esc_html_e( 'Layout', 'wp-catalog-commerce' ); ?></legend>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Layout', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( cmm_fx_layouts() as $k => $label ) : ?>
 						<label class="cmm-tilepick__item">
@@ -2227,35 +2391,35 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card cmm-dishcontent">
-			<?php $tip = __( 'The price per person and “Add the menu”: above the dishes, under them, or sticking to the bottom of the screen while the menu is in view. Persons: − N + by the button, the menu goes into the cart for that many (without it: for the persons of the cart).', 'wp-catalog-commerce' ); ?>
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Price and ordering', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php $tip = __( 'The price per person and “Add the menu”: above the dishes, under them, or sticking to the bottom of the screen while the menu is in view. Persons: − N + by the button, the menu goes into the cart for that many (without it: for the persons of the cart).', 'restaurant-menu-manager' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Price and ordering', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-sizegrid cmm-sizegrid--search">
-				<p class="cmm-field"><label for="cmm-fx-place"><?php esc_html_e( 'Place', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-fx-place"><?php esc_html_e( 'Place', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-fx-place" name="s[fx_place]">
-						<option value="top" <?php selected( 'top', $s['fx_place'] ); ?>><?php esc_html_e( 'Above the dishes', 'wp-catalog-commerce' ); ?></option>
-						<option value="bottom" <?php selected( 'bottom', $s['fx_place'] ); ?>><?php esc_html_e( 'Under the dishes', 'wp-catalog-commerce' ); ?></option>
-						<option value="sticky" <?php selected( 'sticky', $s['fx_place'] ); ?>><?php esc_html_e( 'At the bottom of the screen (sticky)', 'wp-catalog-commerce' ); ?></option>
+						<option value="top" <?php selected( 'top', $s['fx_place'] ); ?>><?php esc_html_e( 'Above the dishes', 'restaurant-menu-manager' ); ?></option>
+						<option value="bottom" <?php selected( 'bottom', $s['fx_place'] ); ?>><?php esc_html_e( 'Under the dishes', 'restaurant-menu-manager' ); ?></option>
+						<option value="sticky" <?php selected( 'sticky', $s['fx_place'] ); ?>><?php esc_html_e( 'At the bottom of the screen (sticky)', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
 			</div>
 			<div class="cmm-dishcontent__list">
-				<label class="cmm-choice"><input type="checkbox" name="s[fx_persons]" value="1" <?php checked( ! empty( $s['fx_persons'] ) ); ?>> <?php esc_html_e( 'Choice of persons (− N +) by “Add the menu”', 'wp-catalog-commerce' ); ?></label>
-				<label class="cmm-choice"><input type="checkbox" name="s[fx_show_min]" value="1" <?php checked( ! empty( $s['fx_show_min'] ) ); ?>> <?php esc_html_e( '“minimum N persons”', 'wp-catalog-commerce' ); ?></label>
-				<label class="cmm-choice"><input type="checkbox" name="s[fx_show_child]" value="1" <?php checked( ! empty( $s['fx_show_child'] ) ); ?>> <?php esc_html_e( 'The price for children', 'wp-catalog-commerce' ); ?></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[fx_persons]" value="1" <?php checked( ! empty( $s['fx_persons'] ) ); ?>> <?php esc_html_e( 'Choice of persons (− N +) by “Add the menu”', 'restaurant-menu-manager' ); ?></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[fx_show_min]" value="1" <?php checked( ! empty( $s['fx_show_min'] ) ); ?>> <?php esc_html_e( '“minimum N persons”', 'restaurant-menu-manager' ); ?></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[fx_show_child]" value="1" <?php checked( ! empty( $s['fx_show_child'] ) ); ?>> <?php esc_html_e( 'The price for children', 'restaurant-menu-manager' ); ?></label>
 			</div>
 		</div>
 
 		<div class="cmm-card cmm-dishcontent">
-			<?php $tip = __( 'What the dishes of a complex menu show (their own settings, not the dish cards’). Compact shows the names only.', 'wp-catalog-commerce' ); ?>
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the dishes', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php $tip = __( 'What the dishes of a complex menu show (their own settings, not the dish cards’). Compact shows the names only.', 'restaurant-menu-manager' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the dishes', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-dishcontent__list">
 				<?php
 				$parts = array(
-					'fx_show_images'    => __( 'Photo', 'wp-catalog-commerce' ),
-					'fx_show_badges'    => __( 'Markers (Popular, New, Vegan …)', 'wp-catalog-commerce' ),
-					'fx_show_desc'      => __( 'Description', 'wp-catalog-commerce' ),
-					'fx_show_ingr'      => __( 'Ingredients', 'wp-catalog-commerce' ),
-					'fx_show_allergens' => __( 'Allergens', 'wp-catalog-commerce' ),
+					'fx_show_images'    => __( 'Photo', 'restaurant-menu-manager' ),
+					'fx_show_badges'    => __( 'Markers (Popular, New, Vegan …)', 'restaurant-menu-manager' ),
+					'fx_show_desc'      => __( 'Description', 'restaurant-menu-manager' ),
+					'fx_show_ingr'      => __( 'Ingredients', 'restaurant-menu-manager' ),
+					'fx_show_allergens' => __( 'Allergens', 'restaurant-menu-manager' ),
 				);
 				?>
 				<?php foreach ( $parts as $k => $label ) : ?>
@@ -2265,7 +2429,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
-			<?php $tip = __( 'Of the whole complex menu (the set card, the compact box). The icons choose the screen; empty on the computer: as now (the greyed number, it follows the layout); on a tablet or phone: as on the larger screen.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Of the whole complex menu (the set card, the compact box). The icons choose the screen; empty on the computer: as now (the greyed number, it follows the layout); on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-row cmm-boxrow">
 				<?php self::frame_field( $s, 'fx' ); ?>
@@ -2282,7 +2446,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
-			<?php $tip = __( 'Empty: as now (the colour shown).', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'Empty: as now (the colour shown).', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-namepic">
 				<?php
@@ -2302,7 +2466,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
-			<?php $tip = __( 'The shadow of the whole complex menu; off by default.', 'wp-catalog-commerce' ); ?>
+			<?php $tip = __( 'The shadow of the whole complex menu; off by default.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<?php self::shadow_fields( $s, 'fx', array(), 'fx' ); ?>
 		</div>
@@ -2317,14 +2481,14 @@ class CMM_Admin {
 	 */
 	protected static function design_section( $s ) {
 		$tabs = array(
-			'menus'  => __( 'Choosing a menu', 'wp-catalog-commerce' ),
-			'search' => __( 'Search', 'wp-catalog-commerce' ),
-			'dishes' => __( 'Dish cards', 'wp-catalog-commerce' ),
-			'window' => __( 'Dish window', 'wp-catalog-commerce' ),
-			'fixed'  => __( 'Complex menu', 'wp-catalog-commerce' ),
+			'menus'  => __( 'Choosing a menu', 'restaurant-menu-manager' ),
+			'search' => __( 'Search', 'restaurant-menu-manager' ),
+			'dishes' => __( 'Dish cards', 'restaurant-menu-manager' ),
+			'window' => __( 'Dish window', 'restaurant-menu-manager' ),
+			'fixed'  => __( 'Complex menu', 'restaurant-menu-manager' ),
 		);
 		?>
-		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Appearance', 'wp-catalog-commerce' ); ?>" data-remember="design">
+		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Appearance', 'restaurant-menu-manager' ); ?>" data-remember="design">
 			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
 				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
 				<?php $first = false; endforeach; ?>
@@ -2332,12 +2496,12 @@ class CMM_Admin {
 
 		<div class="cmm-subpanel" id="cmm-subpanel-menus" role="tabpanel" aria-labelledby="cmm-sub-menus" data-sub="menus">
 			<div class="cmm-card">
-				<?php $tip = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General).', 'wp-catalog-commerce' ); ?>
-				<h3 class="cmm-label-row"><?php esc_html_e( 'Several menus on a page', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-				<p class="cmm-field"><label for="cmm-menus-nav" class="screen-reader-text"><?php esc_html_e( 'Several menus on a page: choosing a menu', 'wp-catalog-commerce' ); ?></label>
+				<?php $tip = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General).', 'restaurant-menu-manager' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Several menus on a page', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<p class="cmm-field"><label for="cmm-menus-nav" class="screen-reader-text"><?php esc_html_e( 'Several menus on a page: choosing a menu', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-menus-nav" name="s[menus_nav]">
-						<option value="tabs" <?php selected( 'tabs', $s['menus_nav'] ); ?>><?php esc_html_e( 'Tabs (buttons with the names)', 'wp-catalog-commerce' ); ?></option>
-						<option value="images" <?php selected( 'images', $s['menus_nav'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'wp-catalog-commerce' ); ?></option>
+						<option value="tabs" <?php selected( 'tabs', $s['menus_nav'] ); ?>><?php esc_html_e( 'Tabs (buttons with the names)', 'restaurant-menu-manager' ); ?></option>
+						<option value="images" <?php selected( 'images', $s['menus_nav'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
 			</div>
@@ -2347,9 +2511,9 @@ class CMM_Admin {
 			$all_url = $all_id ? wp_get_attachment_image_url( $all_id, 'medium' ) : '';
 			?>
 			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
-				<h3><?php esc_html_e( 'Layout of the pictures', 'wp-catalog-commerce' ); ?></h3>
+				<h3><?php esc_html_e( 'Layout of the pictures', 'restaurant-menu-manager' ); ?></h3>
 				<fieldset class="cmm-field cmm-tilepick">
-					<legend class="screen-reader-text"><?php esc_html_e( 'Layout of the pictures', 'wp-catalog-commerce' ); ?></legend>
+					<legend class="screen-reader-text"><?php esc_html_e( 'Layout of the pictures', 'restaurant-menu-manager' ); ?></legend>
 					<div class="cmm-tilepick__list">
 						<?php foreach ( cmm_menu_tile_layouts() as $k => $label ) : ?>
 							<label class="cmm-tilepick__item">
@@ -2359,13 +2523,13 @@ class CMM_Admin {
 							</label>
 						<?php endforeach; ?>
 					</div>
-					<label class="cmm-choice"><input type="checkbox" name="s[menus_tile_count]" value="1" <?php checked( ! empty( $s['menus_tile_count'] ) ); ?>> <?php esc_html_e( 'Show the number of dishes', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[menus_tile_count]" value="1" <?php checked( ! empty( $s['menus_tile_count'] ) ); ?>> <?php esc_html_e( 'Show the number of dishes', 'restaurant-menu-manager' ); ?></label>
 				</fieldset>
 
 			</div>
 
 			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
-				<h3><?php esc_html_e( 'Size and shape', 'wp-catalog-commerce' ); ?></h3>
+				<h3><?php esc_html_e( 'Size and shape', 'restaurant-menu-manager' ); ?></h3>
 				<div class="cmm-sizegrid cmm-sizegrid--4">
 					<?php self::device_field( 'menus_cols', 'Columns', (array) $s['menus_cols'], array( 'choices' => range( 1, 6 ) ) ); ?>
 					<?php self::device_field( 'menus_gap', 'Gap', (array) $s['menus_gap'], array( 'min' => 0, 'max' => 60, 'unit' => 'px' ) ); ?>
@@ -2377,7 +2541,7 @@ class CMM_Admin {
 						</select>
 					</p>
 					<p class="cmm-field cmm-ratio-own"<?php echo 'custom' === $s['menus_ratio'] ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php echo esc_html( 'Width : height' ); ?></span>
-						<span class="cmm-ratio-own__inputs"><input type="number" name="s[menus_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'wp-catalog-commerce' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[menus_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'wp-catalog-commerce' ); ?>"></span>
+						<span class="cmm-ratio-own__inputs"><input type="number" name="s[menus_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'restaurant-menu-manager' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[menus_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['menus_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'restaurant-menu-manager' ); ?>"></span>
 					</p>
 				</div>
 
@@ -2385,9 +2549,9 @@ class CMM_Admin {
 
 			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
 				<?php
-				$tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour.', 'wp-catalog-commerce' ) . ' ' .
-					__( 'Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval.', 'wp-catalog-commerce' ) . ' ' .
-					__( 'hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state.', 'wp-catalog-commerce' );
+				$tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour.', 'restaurant-menu-manager' ) . ' ' .
+					__( 'Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval.', 'restaurant-menu-manager' ) . ' ' .
+					__( 'hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state.', 'restaurant-menu-manager' );
 				// A border on any screen: its style and colour are shown (admin-cart.js keeps it so).
 				$has_border = false;
 				foreach ( cmm_box_value( $s['menus_border'], 6 ) as $parts ) {
@@ -2406,7 +2570,7 @@ class CMM_Admin {
 								<p class="cmm-field"><label for="cmm-menus-border-style<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>">Border-style</label>
 									<select id="cmm-menus-border-style<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>" name="s[menus_border_style<?php echo esc_attr( $sfx ); ?>]">
 										<?php if ( 'normal' !== $st ) : ?>
-											<option value="" <?php selected( '', $s[ 'menus_border_style' . $sfx ] ); ?>><?php esc_html_e( 'As normal', 'wp-catalog-commerce' ); ?></option>
+											<option value="" <?php selected( '', $s[ 'menus_border_style' . $sfx ] ); ?>><?php esc_html_e( 'As normal', 'restaurant-menu-manager' ); ?></option>
 										<?php endif; ?>
 										<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
 											<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, $s[ 'menus_border_style' . $sfx ] ); ?>><?php echo esc_html( $bs ); ?></option>
@@ -2425,13 +2589,13 @@ class CMM_Admin {
 			</div>
 
 			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
-				<?php $tip = __( 'hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'wp-catalog-commerce' ); ?>
+				<?php $tip = __( 'hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'restaurant-menu-manager' ); ?>
 				<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 				<?php self::shadow_fields( $s, 'menus' ); ?>
 			</div>
 
 			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
-				<?php $tip = __( 'Empty: as the layout (normal) or as normal (hover, active). color: the name. overlay: how dark the picture is, only for the “darkened” layouts. scale: the picture bigger or smaller (1 = as it is; hover by default 1.05).', 'wp-catalog-commerce' ); ?>
+				<?php $tip = __( 'Empty: as the layout (normal) or as normal (hover, active). color: the name. overlay: how dark the picture is, only for the “darkened” layouts. scale: the picture bigger or smaller (1 = as it is; hover by default 1.05).', 'restaurant-menu-manager' ); ?>
 				<h3 class="cmm-label-row"><?php echo esc_html( 'Name & picture' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 				<?php
 				$ph = array(
@@ -2458,9 +2622,9 @@ class CMM_Admin {
 			</div>
 
 			<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
-				<?php $tip = __( 'Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name.', 'wp-catalog-commerce' ); ?>
-				<h3 class="cmm-label-row"><?php esc_html_e( 'Picture for “All”', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-				<?php self::image_tile( 's[menus_all_img]', $all_id, (string) $all_url, __( 'Remove image', 'wp-catalog-commerce' ) ); ?>
+				<?php $tip = __( 'Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name.', 'restaurant-menu-manager' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Picture for “All”', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<?php self::image_tile( 's[menus_all_img]', $all_id, (string) $all_url, __( 'Remove image', 'restaurant-menu-manager' ) ); ?>
 			</div>
 		</div>
 
@@ -2471,27 +2635,27 @@ class CMM_Admin {
 		<div class="cmm-subpanel" id="cmm-subpanel-dishes" role="tabpanel" aria-labelledby="cmm-sub-dishes" data-sub="dishes" hidden>
 			<?php self::dish_cards( $s ); ?>
 			<div class="cmm-card cmm-dishcontent">
-				<?php $tip = __( 'What the dish cards show, for all menus. What is off here is still in the dish window (Click on a dish: Open the dish in a window). Photos: on a single page they can be changed with the shortcode options (Settings → General).', 'wp-catalog-commerce' ); ?>
-				<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the cards', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<?php $tip = __( 'What the dish cards show, for all menus. What is off here is still in the dish window (Click on a dish: Open the dish in a window). Photos: on a single page they can be changed with the shortcode options (Settings → General).', 'restaurant-menu-manager' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the cards', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 				<div class="cmm-dishcontent__list">
-					<label class="cmm-choice"><input type="checkbox" name="s[show_images]" value="1" <?php checked( $s['show_images'] ); ?>> <?php esc_html_e( 'Photo', 'wp-catalog-commerce' ); ?></label>
-					<label class="cmm-choice"><input type="checkbox" name="s[show_prices]" value="1" <?php checked( $s['show_prices'] ); ?>> <?php esc_html_e( 'Price', 'wp-catalog-commerce' ); ?></label>
-					<label class="cmm-choice"><input type="checkbox" name="s[show_badges]" value="1" <?php checked( ! empty( $s['show_badges'] ) ); ?>> <?php esc_html_e( 'Markers (Popular, New, Vegan …)', 'wp-catalog-commerce' ); ?></label>
-					<label class="cmm-choice"><input type="checkbox" id="cmm-show-desc" name="s[show_desc]" value="1" <?php checked( ! empty( $s['show_desc'] ) ); ?>> <?php esc_html_e( 'Description', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_images]" value="1" <?php checked( $s['show_images'] ); ?>> <?php esc_html_e( 'Photo', 'restaurant-menu-manager' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_prices]" value="1" <?php checked( $s['show_prices'] ); ?>> <?php esc_html_e( 'Price', 'restaurant-menu-manager' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_badges]" value="1" <?php checked( ! empty( $s['show_badges'] ) ); ?>> <?php esc_html_e( 'Markers (Popular, New, Vegan …)', 'restaurant-menu-manager' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" id="cmm-show-desc" name="s[show_desc]" value="1" <?php checked( ! empty( $s['show_desc'] ) ); ?>> <?php esc_html_e( 'Description', 'restaurant-menu-manager' ); ?></label>
 					<div class="cmm-dishcontent__sub cmm-desc-more"<?php echo empty( $s['show_desc'] ) ? ' hidden' : ''; ?>>
-						<p class="cmm-field"><label for="cmm-desc-lines" class="screen-reader-text"><?php esc_html_e( 'Description in the card', 'wp-catalog-commerce' ); ?></label>
+						<p class="cmm-field"><label for="cmm-desc-lines" class="screen-reader-text"><?php esc_html_e( 'Description in the card', 'restaurant-menu-manager' ); ?></label>
 							<select id="cmm-desc-lines" name="s[desc_lines]">
 								<?php foreach ( array( 2, 3, 4, 5, 6 ) as $n ) : ?>
 									<?php /* translators: %d: number of lines */ ?>
-									<option value="<?php echo esc_attr( $n ); ?>" <?php selected( $n, (int) $s['desc_lines'] ); ?>><?php echo esc_html( sprintf( _n( 'Shortened to %d line', 'Shortened to %d lines', $n, 'wp-catalog-commerce' ), $n ) ); ?></option>
+									<option value="<?php echo esc_attr( $n ); ?>" <?php selected( $n, (int) $s['desc_lines'] ); ?>><?php echo esc_html( sprintf( _n( 'Shortened to %d line', 'Shortened to %d lines', $n, 'restaurant-menu-manager' ), $n ) ); ?></option>
 								<?php endforeach; ?>
-								<option value="0" <?php selected( 0, (int) $s['desc_lines'] ); ?>><?php esc_html_e( 'Whole description', 'wp-catalog-commerce' ); ?></option>
+								<option value="0" <?php selected( 0, (int) $s['desc_lines'] ); ?>><?php esc_html_e( 'Whole description', 'restaurant-menu-manager' ); ?></option>
 							</select>
 						</p>
 					</div>
-					<label class="cmm-choice"><input type="checkbox" name="s[show_ingr]" value="1" <?php checked( ! empty( $s['show_ingr'] ) ); ?>> <?php esc_html_e( 'Ingredients', 'wp-catalog-commerce' ); ?></label>
-					<label class="cmm-choice"><input type="checkbox" name="s[show_allergens]" value="1" <?php checked( ! empty( $s['show_allergens'] ) ); ?>> <?php esc_html_e( 'Allergens', 'wp-catalog-commerce' ); ?></label>
-					<label class="cmm-choice"><input type="checkbox" name="s[show_add]" value="1" <?php checked( ! empty( $s['show_add'] ) ); ?>> <?php esc_html_e( 'Button “Add” (to the cart)', 'wp-catalog-commerce' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_ingr]" value="1" <?php checked( ! empty( $s['show_ingr'] ) ); ?>> <?php esc_html_e( 'Ingredients', 'restaurant-menu-manager' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_allergens]" value="1" <?php checked( ! empty( $s['show_allergens'] ) ); ?>> <?php esc_html_e( 'Allergens', 'restaurant-menu-manager' ); ?></label>
+					<label class="cmm-choice"><input type="checkbox" name="s[show_add]" value="1" <?php checked( ! empty( $s['show_add'] ) ); ?>> <?php esc_html_e( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ); ?></label>
 				</div>
 			</div>
 		</div>
@@ -2515,58 +2679,58 @@ class CMM_Admin {
 		$more = empty( $s['search_show'] ) ? ' hidden' : '';
 		?>
 			<div class="cmm-card cmm-searchset">
-				<h3><?php esc_html_e( 'Search', 'wp-catalog-commerce' ); ?></h3>
-				<label class="cmm-choice"><input type="checkbox" id="cmm-search-show" name="s[search_show]" value="1" <?php checked( ! empty( $s['search_show'] ) ); ?>> <?php esc_html_e( 'Show the search field', 'wp-catalog-commerce' ); ?></label>
+				<h3><?php esc_html_e( 'Search', 'restaurant-menu-manager' ); ?></h3>
+				<label class="cmm-choice"><input type="checkbox" id="cmm-search-show" name="s[search_show]" value="1" <?php checked( ! empty( $s['search_show'] ) ); ?>> <?php esc_html_e( 'Show the search field', 'restaurant-menu-manager' ); ?></label>
 			</div>
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-				<?php $tip = __( 'The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off.', 'wp-catalog-commerce' ); ?>
-				<h3 class="cmm-label-row"><?php esc_html_e( 'What is searched', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<?php $tip = __( 'The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off.', 'restaurant-menu-manager' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'What is searched', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 				<fieldset class="cmm-field">
-					<legend><?php esc_html_e( 'Look for the words in', 'wp-catalog-commerce' ); ?></legend>
+					<legend><?php esc_html_e( 'Look for the words in', 'restaurant-menu-manager' ); ?></legend>
 					<?php foreach ( cmm_search_fields() as $k => $label ) : ?>
 						<label class="cmm-choice"><input type="checkbox" name="s[search_in][]" value="<?php echo esc_attr( $k ); ?>" <?php checked( 'name' === $k || in_array( $k, (array) $s['search_in'], true ) ); ?><?php disabled( 'name', $k ); ?>> <?php echo esc_html( $label ); ?></label>
 					<?php endforeach; ?>
 				</fieldset>
-				<p class="cmm-field"><label for="cmm-search-scope"><?php esc_html_e( 'Where to search', 'wp-catalog-commerce' ); ?></label>
+				<p class="cmm-field"><label for="cmm-search-scope"><?php esc_html_e( 'Where to search', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-search-scope" name="s[search_scope]">
-						<option value="all" <?php selected( 'all', $s['search_scope'] ); ?>><?php esc_html_e( 'In all menus (the chosen menu is set aside while searching)', 'wp-catalog-commerce' ); ?></option>
-						<option value="menu" <?php selected( 'menu', $s['search_scope'] ); ?>><?php esc_html_e( 'Only in the chosen menu or category', 'wp-catalog-commerce' ); ?></option>
+						<option value="all" <?php selected( 'all', $s['search_scope'] ); ?>><?php esc_html_e( 'In all menus (the chosen menu is set aside while searching)', 'restaurant-menu-manager' ); ?></option>
+						<option value="menu" <?php selected( 'menu', $s['search_scope'] ); ?>><?php esc_html_e( 'Only in the chosen menu or category', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
 			</div>
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-				<?php $tip = __( 'The text in the field and “Dishes found:” can be changed in Settings → Texts.', 'wp-catalog-commerce' ); ?>
-				<h3 class="cmm-label-row"><?php esc_html_e( 'The field', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<?php $tip = __( 'The text in the field and “Dishes found:” can be changed in Settings → Texts.', 'restaurant-menu-manager' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'The field', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 				<div class="cmm-sizegrid cmm-sizegrid--search">
-					<p class="cmm-field"><label for="cmm-search-place"><?php esc_html_e( 'Place of the field', 'wp-catalog-commerce' ); ?></label>
+					<p class="cmm-field"><label for="cmm-search-place"><?php esc_html_e( 'Place of the field', 'restaurant-menu-manager' ); ?></label>
 						<select id="cmm-search-place" name="s[search_place]">
-							<option value="top" <?php selected( 'top', $s['search_place'] ); ?>><?php esc_html_e( 'Above the choice of menu and categories', 'wp-catalog-commerce' ); ?></option>
-							<option value="below" <?php selected( 'below', $s['search_place'] ); ?>><?php esc_html_e( 'Under the choice of menu and categories', 'wp-catalog-commerce' ); ?></option>
-							<option value="filters" <?php selected( 'filters', $s['search_place'] ); ?>><?php esc_html_e( 'In one row with the filters', 'wp-catalog-commerce' ); ?></option>
-							<option value="dishes" <?php selected( 'dishes', $s['search_place'] ); ?>><?php esc_html_e( 'Over the dishes (under the filters)', 'wp-catalog-commerce' ); ?></option>
+							<option value="top" <?php selected( 'top', $s['search_place'] ); ?>><?php esc_html_e( 'Above the choice of menu and categories', 'restaurant-menu-manager' ); ?></option>
+							<option value="below" <?php selected( 'below', $s['search_place'] ); ?>><?php esc_html_e( 'Under the choice of menu and categories', 'restaurant-menu-manager' ); ?></option>
+							<option value="filters" <?php selected( 'filters', $s['search_place'] ); ?>><?php esc_html_e( 'In one row with the filters', 'restaurant-menu-manager' ); ?></option>
+							<option value="dishes" <?php selected( 'dishes', $s['search_place'] ); ?>><?php esc_html_e( 'Over the dishes (under the filters)', 'restaurant-menu-manager' ); ?></option>
 						</select>
 					</p>
-					<p class="cmm-field"><label for="cmm-search-width"><?php esc_html_e( 'Width of the field', 'wp-catalog-commerce' ); ?></label>
+					<p class="cmm-field"><label for="cmm-search-width"><?php esc_html_e( 'Width of the field', 'restaurant-menu-manager' ); ?></label>
 						<select id="cmm-search-width" name="s[search_width]">
-							<option value="full" <?php selected( 'full', $s['search_width'] ); ?>><?php esc_html_e( 'Whole width', 'wp-catalog-commerce' ); ?></option>
-							<option value="narrow" <?php selected( 'narrow', $s['search_width'] ); ?>><?php esc_html_e( 'Narrow', 'wp-catalog-commerce' ); ?></option>
+							<option value="full" <?php selected( 'full', $s['search_width'] ); ?>><?php esc_html_e( 'Whole width', 'restaurant-menu-manager' ); ?></option>
+							<option value="narrow" <?php selected( 'narrow', $s['search_width'] ); ?>><?php esc_html_e( 'Narrow', 'restaurant-menu-manager' ); ?></option>
 						</select>
 					</p>
-					<p class="cmm-field cmm-search-align"<?php echo 'narrow' === $s['search_width'] ? '' : ' hidden'; ?>><label for="cmm-search-align"><?php esc_html_e( 'Alignment', 'wp-catalog-commerce' ); ?></label>
+					<p class="cmm-field cmm-search-align"<?php echo 'narrow' === $s['search_width'] ? '' : ' hidden'; ?>><label for="cmm-search-align"><?php esc_html_e( 'Alignment', 'restaurant-menu-manager' ); ?></label>
 						<select id="cmm-search-align" name="s[search_align]">
-							<option value="left" <?php selected( 'left', $s['search_align'] ); ?>><?php esc_html_e( 'Left', 'wp-catalog-commerce' ); ?></option>
-							<option value="center" <?php selected( 'center', $s['search_align'] ); ?>><?php esc_html_e( 'Centre', 'wp-catalog-commerce' ); ?></option>
+							<option value="left" <?php selected( 'left', $s['search_align'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
+							<option value="center" <?php selected( 'center', $s['search_align'] ); ?>><?php esc_html_e( 'Centre', 'restaurant-menu-manager' ); ?></option>
 						</select>
 					</p>
 				</div>
-				<label class="cmm-choice"><input type="checkbox" name="s[search_clear]" value="1" <?php checked( ! empty( $s['search_clear'] ) ); ?>> <?php esc_html_e( 'Button “×” to empty the field', 'wp-catalog-commerce' ); ?></label>
-				<label class="cmm-choice"><input type="checkbox" name="s[search_count]" value="1" <?php checked( ! empty( $s['search_count'] ) ); ?>> <?php esc_html_e( 'Show how many dishes were found', 'wp-catalog-commerce' ); ?></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[search_clear]" value="1" <?php checked( ! empty( $s['search_clear'] ) ); ?>> <?php esc_html_e( 'Button “×” to empty the field', 'restaurant-menu-manager' ); ?></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[search_count]" value="1" <?php checked( ! empty( $s['search_count'] ) ); ?>> <?php esc_html_e( 'Show how many dishes were found', 'restaurant-menu-manager' ); ?></label>
 			</div>
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-				<?php $tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field.', 'wp-catalog-commerce' ); ?>
+				<?php $tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field.', 'restaurant-menu-manager' ); ?>
 				<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 				<div class="cmm-row cmm-boxrow">
 					<?php self::frame_field( $s, 'search' ); ?>
@@ -2583,7 +2747,7 @@ class CMM_Admin {
 			</div>
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-				<?php $tip = __( 'focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour.', 'wp-catalog-commerce' ); ?>
+				<?php $tip = __( 'focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour.', 'restaurant-menu-manager' ); ?>
 				<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'focus' ), 'search' ); ?></span></h3>
 				<?php $now = array( 'bg' => '#ffffff', 'color' => (string) $s['text_color'], 'bcolor' => 'rgba(0,0,0,0.1)' ); ?>
 				<?php foreach ( array( 'normal' => '', 'focus' => '_focus' ) as $st => $sfx ) : ?>
@@ -2604,22 +2768,22 @@ class CMM_Admin {
 			</div>
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-				<?php $tip = __( 'The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Colours empty: the main colour and white; hover empty: a little darker.', 'wp-catalog-commerce' ); ?>
-				<h3 class="cmm-label-row"><?php esc_html_e( 'Search button', 'wp-catalog-commerce' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-				<label class="cmm-choice"><input type="checkbox" id="cmm-search-btn" name="s[search_button]" value="1" <?php checked( ! empty( $s['search_button'] ) ); ?>> <?php esc_html_e( 'Show a search button', 'wp-catalog-commerce' ); ?></label>
+				<?php $tip = __( 'The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Colours empty: the main colour and white; hover empty: a little darker.', 'restaurant-menu-manager' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Search button', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<label class="cmm-choice"><input type="checkbox" id="cmm-search-btn" name="s[search_button]" value="1" <?php checked( ! empty( $s['search_button'] ) ); ?>> <?php esc_html_e( 'Show a search button', 'restaurant-menu-manager' ); ?></label>
 				<div class="cmm-searchbtn__more"<?php echo empty( $s['search_button'] ) ? ' hidden' : ''; ?>>
 					<div class="cmm-sizegrid cmm-sizegrid--search">
-						<p class="cmm-field"><label for="cmm-search-btn-view"><?php esc_html_e( 'Look', 'wp-catalog-commerce' ); ?></label>
+						<p class="cmm-field"><label for="cmm-search-btn-view"><?php esc_html_e( 'Look', 'restaurant-menu-manager' ); ?></label>
 							<select id="cmm-search-btn-view" name="s[search_btn_view]">
-								<option value="icon" <?php selected( 'icon', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Icon', 'wp-catalog-commerce' ); ?></option>
-								<option value="text" <?php selected( 'text', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Text', 'wp-catalog-commerce' ); ?></option>
-								<option value="both" <?php selected( 'both', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Icon and text', 'wp-catalog-commerce' ); ?></option>
+								<option value="icon" <?php selected( 'icon', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Icon', 'restaurant-menu-manager' ); ?></option>
+								<option value="text" <?php selected( 'text', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Text', 'restaurant-menu-manager' ); ?></option>
+								<option value="both" <?php selected( 'both', $s['search_btn_view'] ); ?>><?php esc_html_e( 'Icon and text', 'restaurant-menu-manager' ); ?></option>
 							</select>
 						</p>
-						<p class="cmm-field"><label for="cmm-search-btn-place"><?php esc_html_e( 'Place', 'wp-catalog-commerce' ); ?></label>
+						<p class="cmm-field"><label for="cmm-search-btn-place"><?php esc_html_e( 'Place', 'restaurant-menu-manager' ); ?></label>
 							<select id="cmm-search-btn-place" name="s[search_btn_place]">
-								<option value="inside" <?php selected( 'inside', $s['search_btn_place'] ); ?>><?php esc_html_e( 'In the field, on the right', 'wp-catalog-commerce' ); ?></option>
-								<option value="outside" <?php selected( 'outside', $s['search_btn_place'] ); ?>><?php esc_html_e( 'Next to the field', 'wp-catalog-commerce' ); ?></option>
+								<option value="inside" <?php selected( 'inside', $s['search_btn_place'] ); ?>><?php esc_html_e( 'In the field, on the right', 'restaurant-menu-manager' ); ?></option>
+								<option value="outside" <?php selected( 'outside', $s['search_btn_place'] ); ?>><?php esc_html_e( 'Next to the field', 'restaurant-menu-manager' ); ?></option>
 							</select>
 						</p>
 					</div>
@@ -2653,7 +2817,7 @@ class CMM_Admin {
 		$current = cmm_design();
 		?>
 		<div class="cmm-card">
-			<h3 id="cmm-design-title"><?php esc_html_e( 'Menu design', 'wp-catalog-commerce' ); ?></h3>
+			<h3 id="cmm-design-title"><?php esc_html_e( 'Menu design', 'restaurant-menu-manager' ); ?></h3>
 			<div class="cmm-designs" role="radiogroup" aria-labelledby="cmm-design-title">
 				<?php foreach ( cmm_designs() as $key => $design ) : ?>
 					<label class="cmm-design">
@@ -2666,7 +2830,7 @@ class CMM_Admin {
 					</label>
 				<?php endforeach; ?>
 			</div>
-			<p class="cmm-hint"><?php esc_html_e( 'More designs will come. Colours and fonts apply to all of them.', 'wp-catalog-commerce' ); ?></p>
+			<p class="cmm-hint"><?php esc_html_e( 'More designs will come. Colours and fonts apply to all of them.', 'restaurant-menu-manager' ); ?></p>
 		</div>
 		<?php
 	}
@@ -2677,10 +2841,10 @@ class CMM_Admin {
 		$users    = get_users( array( 'role' => 'cmm_menu_manager' ) );
 		?>
 		<div class="wrap cmm-admin">
-			<h1 class="cmm-h1"><?php esc_html_e( 'Settings', 'wp-catalog-commerce' ); ?></h1>
+			<h1 class="cmm-h1"><?php esc_html_e( 'Settings', 'restaurant-menu-manager' ); ?></h1>
 			<?php self::notice(); ?>
 			<div class="cmm-settings">
-				<nav class="cmm-settings__nav" aria-label="<?php esc_attr_e( 'Settings sections', 'wp-catalog-commerce' ); ?>">
+				<nav class="cmm-settings__nav" aria-label="<?php esc_attr_e( 'Settings sections', 'restaurant-menu-manager' ); ?>">
 					<?php foreach ( self::settings_tabs() as $key => $tab ) : ?>
 						<a class="cmm-settings__link" href="#cmm-tab-<?php echo esc_attr( $key ); ?>" data-tab="<?php echo esc_attr( $key ); ?>"><span class="dashicons <?php echo esc_attr( $tab[1] ); ?>" aria-hidden="true"></span><?php echo esc_html( $tab[0] ); ?></a>
 					<?php endforeach; ?>
@@ -2694,36 +2858,18 @@ class CMM_Admin {
 
 						<?php self::panel_open( 'general' ); ?>
 							<div class="cmm-card">
-								<h3><?php esc_html_e( 'Business type', 'wp-catalog-commerce' ); ?></h3>
-								<?php
-								$types   = cmm_business_types();
-								$current = cmm_business_type();
-								?>
-								<p class="cmm-field"><label for="cmm-business" class="screen-reader-text"><?php esc_html_e( 'Business type', 'wp-catalog-commerce' ); ?></label>
-									<select id="cmm-business" name="s[business]" aria-describedby="cmm-business-desc">
-										<?php foreach ( $types as $key => $type ) : ?>
-											<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $key, $current ); ?>><?php echo esc_html( $type['name'] ); ?></option>
-										<?php endforeach; ?>
-									</select>
-								</p>
-								<p class="cmm-hint" id="cmm-business-desc"><?php echo esc_html( $types[ $current ]['description'] ); ?></p>
-								<?php if ( count( $types ) < 2 ) : ?>
-									<p class="cmm-hint"><?php esc_html_e( 'More business types will be added later.', 'wp-catalog-commerce' ); ?></p>
-								<?php endif; ?>
-							</div>
-							<div class="cmm-card">
-								<h3><?php esc_html_e( 'Language', 'wp-catalog-commerce' ); ?></h3>
+								<h3><?php esc_html_e( 'Language', 'restaurant-menu-manager' ); ?></h3>
 								<div class="cmm-row">
 									<?php
 									$langs = array(
-										'lang_admin' => __( 'Language in the admin', 'wp-catalog-commerce' ),
-										'lang_site'  => __( 'Language on the website', 'wp-catalog-commerce' ),
+										'lang_admin' => __( 'Language in the admin', 'restaurant-menu-manager' ),
+										'lang_site'  => __( 'Language on the website', 'restaurant-menu-manager' ),
 									);
 									foreach ( $langs as $k => $label ) :
 										?>
 										<p class="cmm-field"><label for="cmm-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></label>
 											<select id="cmm-<?php echo esc_attr( $k ); ?>" name="s[<?php echo esc_attr( $k ); ?>]">
-												<option value="" <?php selected( '', $s[ $k ] ); ?>><?php esc_html_e( 'As in the system', 'wp-catalog-commerce' ); ?></option>
+												<option value="" <?php selected( '', $s[ $k ] ); ?>><?php esc_html_e( 'As in the system', 'restaurant-menu-manager' ); ?></option>
 												<?php foreach ( CMM_I18n::languages() as $locale => $name ) : ?>
 													<option value="<?php echo esc_attr( $locale ); ?>" lang="<?php echo esc_attr( str_replace( '_', '-', $locale ) ); ?>" <?php selected( $locale, $s[ $k ] ); ?>><?php echo esc_html( $name ); ?></option>
 												<?php endforeach; ?>
@@ -2741,15 +2887,15 @@ class CMM_Admin {
 
 						<?php self::panel_open( 'colors' ); ?>
 							<div class="cmm-card">
-								<h3><?php esc_html_e( 'Colours', 'wp-catalog-commerce' ); ?></h3>
+								<h3><?php esc_html_e( 'Colours and shape', 'restaurant-menu-manager' ); ?></h3>
 								<div class="cmm-row">
 									<?php
 									$colors = array(
-										'accent_color' => __( 'Main colour (buttons, headings)', 'wp-catalog-commerce' ),
-										'text_color'   => __( 'Text colour', 'wp-catalog-commerce' ),
-										'muted_color'  => __( 'Muted text', 'wp-catalog-commerce' ),
-										'bg_color'     => __( 'Background', 'wp-catalog-commerce' ),
-										'card_color'   => __( 'Card background', 'wp-catalog-commerce' ),
+										'accent_color' => __( 'Main colour (buttons, headings)', 'restaurant-menu-manager' ),
+										'text_color'   => __( 'Text colour', 'restaurant-menu-manager' ),
+										'muted_color'  => __( 'Muted text', 'restaurant-menu-manager' ),
+										'bg_color'     => __( 'Background', 'restaurant-menu-manager' ),
+										'card_color'   => __( 'Card background', 'restaurant-menu-manager' ),
 									);
 									foreach ( $colors as $k => $label ) :
 										?>
@@ -2763,33 +2909,27 @@ class CMM_Admin {
 										</div>
 									<?php endforeach; ?>
 								</div>
-							</div>
-							<div class="cmm-card">
-								<h3><?php esc_html_e( 'Fonts and sizes', 'wp-catalog-commerce' ); ?></h3>
 								<div class="cmm-row">
-									<p class="cmm-field"><label for="cmm-font-family"><?php echo esc_html( 'Font-family (' . __( 'empty or “inherit” = as the website', 'wp-catalog-commerce' ) . ')' ); ?></label><input type="text" id="cmm-font-family" name="s[font_family]" value="<?php echo esc_attr( $s['font_family'] ); ?>" placeholder="inherit"></p>
-									<p class="cmm-field"><label for="cmm-heading-font"><?php echo esc_html( 'Font-family (headings)' ); ?></label><input type="text" id="cmm-heading-font" name="s[heading_font]" value="<?php echo esc_attr( $s['heading_font'] ); ?>" placeholder="inherit"></p>
-								</div>
-								<div class="cmm-row">
-									<p class="cmm-field"><label for="cmm-font-size"><?php echo esc_html( 'Font-size (px)' ); ?></label><input type="number" id="cmm-font-size" min="12" max="24" name="s[font_size]" value="<?php echo esc_attr( $s['font_size'] ); ?>" class="small-text"></p>
-									<p class="cmm-field"><label for="cmm-radius"><?php echo esc_html( 'Border-radius (px)' ); ?></label><input type="number" id="cmm-radius" min="0" max="30" name="s[radius]" value="<?php echo esc_attr( $s['radius'] ); ?>" class="small-text"></p>
+									<?php $tip = __( 'For buttons, the cart, category pictures and other boxes. Dish cards, tabs, menu pictures and the dish window have their own corners under Appearance; empty there: this value.', 'restaurant-menu-manager' ); ?>
+									<p class="cmm-field"><label for="cmm-radius" class="cmm-label-row"><?php esc_html_e( 'Rounded corners by default', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label><span class="cmm-unitfield"><input type="number" id="cmm-radius" min="0" max="30" name="s[radius]" value="<?php echo esc_attr( $s['radius'] ); ?>" class="small-text"> px</span></p>
 								</div>
 							</div>
+							<?php self::typography_card( $s ); ?>
 						</section>
 
 						<?php self::panel_open( 'prices' ); ?>
 							<div class="cmm-card">
-								<h3><?php esc_html_e( 'Currency', 'wp-catalog-commerce' ); ?></h3>
+								<h3><?php esc_html_e( 'Currency', 'restaurant-menu-manager' ); ?></h3>
 								<div class="cmm-row">
-									<p class="cmm-field"><label for="cmm-currency"><?php esc_html_e( 'Currency', 'wp-catalog-commerce' ); ?></label><input type="text" id="cmm-currency" name="s[currency]" value="<?php echo esc_attr( $s['currency'] ); ?>" class="small-text"></p>
-									<p class="cmm-field"><label for="cmm-currency-position"><?php esc_html_e( 'Display', 'wp-catalog-commerce' ); ?></label>
+									<p class="cmm-field"><label for="cmm-currency"><?php esc_html_e( 'Currency', 'restaurant-menu-manager' ); ?></label><input type="text" id="cmm-currency" name="s[currency]" value="<?php echo esc_attr( $s['currency'] ); ?>" class="small-text"></p>
+									<p class="cmm-field"><label for="cmm-currency-position"><?php esc_html_e( 'Display', 'restaurant-menu-manager' ); ?></label>
 										<select id="cmm-currency-position" name="s[currency_position]">
 											<option value="after" <?php selected( 'after', $s['currency_position'] ); ?>>249 kr</option>
 											<option value="before" <?php selected( 'before', $s['currency_position'] ); ?>>kr 249</option>
 											<option value="dash" <?php selected( 'dash', $s['currency_position'] ); ?>>249,-</option>
 										</select>
 									</p>
-									<p class="cmm-field"><label for="cmm-decimals"><?php esc_html_e( 'Decimals', 'wp-catalog-commerce' ); ?></label>
+									<p class="cmm-field"><label for="cmm-decimals"><?php esc_html_e( 'Decimals', 'restaurant-menu-manager' ); ?></label>
 										<select id="cmm-decimals" name="s[decimals]"><option value="0" <?php selected( 0, (int) $s['decimals'] ); ?>>0</option><option value="2" <?php selected( 2, (int) $s['decimals'] ); ?>>2</option></select>
 									</p>
 								</div>
@@ -2806,15 +2946,15 @@ class CMM_Admin {
 
 						<?php self::panel_open( 'access' ); ?>
 							<div class="cmm-card">
-								<p><?php esc_html_e( 'Menu access only for an employee: Users → Add New, role “Menu manager”.', 'wp-catalog-commerce' ); ?></p>
+								<p><?php esc_html_e( 'Menu access only for an employee: Users → Add New, role “Menu manager”.', 'restaurant-menu-manager' ); ?></p>
 								<?php if ( $users ) : ?>
-									<p><strong><?php esc_html_e( 'Menu managers now:', 'wp-catalog-commerce' ); ?></strong> <?php echo esc_html( implode( ', ', wp_list_pluck( $users, 'display_name' ) ) ); ?></p>
+									<p><strong><?php esc_html_e( 'Menu managers now:', 'restaurant-menu-manager' ); ?></strong> <?php echo esc_html( implode( ', ', wp_list_pluck( $users, 'display_name' ) ) ); ?></p>
 								<?php endif; ?>
-								<p><a class="cmm-btn" href="<?php echo esc_url( admin_url( 'user-new.php' ) ); ?>"><?php esc_html_e( 'Add user', 'wp-catalog-commerce' ); ?></a></p>
+								<p><a class="cmm-btn" href="<?php echo esc_url( admin_url( 'user-new.php' ) ); ?>"><?php esc_html_e( 'Add user', 'restaurant-menu-manager' ); ?></a></p>
 							</div>
 						</section>
 
-						<div class="cmm-savebar"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Save settings', 'wp-catalog-commerce' ); ?></button></div>
+						<div class="cmm-savebar"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Save settings', 'restaurant-menu-manager' ); ?></button></div>
 					</form>
 
 					<?php self::panel_open( 'import' ); ?>
@@ -2835,14 +2975,48 @@ class CMM_Admin {
 			$c         = cmm_sanitize_color( isset( $in[ $k ] ) ? $in[ $k ] : '' );
 			$out[ $k ] = $c ? $c : $d[ $k ];
 		}
-		foreach ( array( 'font_family', 'heading_font', 'currency' ) as $k ) {
-			$out[ $k ] = sanitize_text_field( isset( $in[ $k ] ) ? $in[ $k ] : '' );
+		$out['currency'] = sanitize_text_field( isset( $in['currency'] ) ? $in['currency'] : '' );
+		// Fonts: "f:{key}" of cmm_fonts(), "g:{family}" of the Google catalogue
+		// (its category and weights kept for the website), “Own…” (its field) or as the website.
+		$out['google_fonts'] = array();
+		$catalog             = cmm_google_catalog();
+		foreach ( array( 'font_family', 'heading_font' ) as $k ) {
+			$v = isset( $in[ $k ] ) && is_scalar( $in[ $k ] ) ? (string) $in[ $k ] : 'inherit';
+			if ( 0 === strpos( $v, 'g:' ) ) {
+				$family = substr( $v, 2 );
+				if ( isset( $catalog[ $family ] ) ) {
+					$out[ $k ]                        = $v;
+					$out['google_fonts'][ $family ] = array( $catalog[ $family ][0], $catalog[ $family ][1] );
+				} else {
+					$out[ $k ] = 'inherit';
+				}
+				continue;
+			}
+			if ( '__own' === $v ) {
+				$v = cmm_font_stack( sanitize_text_field( isset( $in[ $k . '_own' ] ) && is_scalar( $in[ $k . '_own' ] ) ? $in[ $k . '_own' ] : '' ) );
+			} elseif ( ! cmm_font_preset( $v ) ) {
+				$v = cmm_font_stack( sanitize_text_field( $v ) ); // An old own value sent as it was.
+			}
+			$out[ $k ] = '' !== $v ? $v : 'inherit';
 		}
 		$out['currency']          = $out['currency'] ? $out['currency'] : 'kr';
 		$out['currency_position'] = in_array( isset( $in['currency_position'] ) ? $in['currency_position'] : '', array( 'after', 'before', 'dash' ), true ) ? $in['currency_position'] : 'after';
 		$out['decimals']          = 2 === (int) ( isset( $in['decimals'] ) ? $in['decimals'] : 0 ) ? 2 : 0;
 		$out['font_size']         = max( 12, min( 24, absint( isset( $in['font_size'] ) ? $in['font_size'] : 16 ) ) );
 		$out['radius']            = max( 0, min( 30, absint( isset( $in['radius'] ) ? $in['radius'] : 10 ) ) );
+		// Typography: anything not allowed stays empty (= as now).
+		foreach ( array_keys( cmm_type_elements() ) as $el ) {
+			foreach ( cmm_type_props() as $prop => $meta ) {
+				$key = 'type_' . $el . '_' . $prop;
+				if ( ! $meta[1] ) {
+					$out[ $key ] = cmm_type_value( $prop, isset( $in[ $key ] ) && is_scalar( $in[ $key ] ) ? $in[ $key ] : '' );
+					continue;
+				}
+				foreach ( cmm_dev_values( isset( $in[ $key ] ) ? $in[ $key ] : '' ) as $dev => $one ) {
+					$out[ $key ][ $dev ] = cmm_type_value( $prop, $one );
+				}
+			}
+		}
 		foreach ( array( 'show_images', 'show_prices', 'show_desc', 'show_ingr', 'show_allergens', 'show_badges', 'show_add' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
@@ -3167,8 +3341,6 @@ class CMM_Admin {
 		$out['cart_icon_img']  = $img && wp_attachment_is_image( $img ) ? $img : 0;
 		$out['cart_icon_size'] = max( 14, min( 64, absint( isset( $in['cart_icon_size'] ) ? $in['cart_icon_size'] : 22 ) ) );
 		$out['cart_icon_show'] = isset( $in['cart_icon_show'] ) && isset( CMM_Cart::icon_shows()[ $in['cart_icon_show'] ] ) ? $in['cart_icon_show'] : 'count';
-		$business        = isset( $in['business'] ) ? (string) $in['business'] : '';
-		$out['business'] = isset( cmm_business_types()[ $business ] ) ? $business : 'food';
 		$design        = isset( $in['design'] ) ? (string) $in['design'] : '';
 		$out['design'] = isset( cmm_designs()[ $design ] ) ? $design : 'classic';
 		$languages     = CMM_I18n::languages();
