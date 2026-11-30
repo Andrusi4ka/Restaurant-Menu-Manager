@@ -369,6 +369,8 @@ function cmm_default_settings() {
 		// Cart: click on [cmm_cart_icon] / [cmm_cart_button] opens it at the side ('panel') or in a window ('modal').
 		'cart_click'        => 'panel', // panel | modal | page.
 		'cart_page_id'      => 0,       // For 'page': the page the cart icon and button lead to.
+		'cart_float'        => 1,       // The floating cart button on pages with a menu (shown when something is in the cart).
+		'cart_dm_button'    => 1,       // A “Cart” button in the dish window, by “Add”.
 		// Order form (WPForms id, 0 = none) and where it opens: 'page' (its own page) | 'cart' (second step in the cart).
 		'order_form_id'     => 0,
 		'order_form_place'  => 'page',
@@ -395,6 +397,10 @@ function cmm_default_settings() {
 	// Features (Settings → General → Features): all on.
 	foreach ( array_keys( cmm_features() ) as $k ) {
 		$d[ 'feat_' . $k ] = 1;
+	}
+	// Required fields: none.
+	foreach ( cmm_required_keys() as $k ) {
+		$d[ 'req_' . $k ] = 0;
 	}
 	// The category and filter buttons' own look (chips_…): the same settings as the menu tabs'.
 	foreach ( $d as $k => $v ) {
@@ -606,7 +612,16 @@ function cmm_google_fonts_url( $s = null ) {
  */
 function cmm_features() {
 	return array(
-		'price_from'     => array( __( 'Price “from”', 'restaurant-menu-manager' ), 'dish', __( 'The price is shown as “from 99 kr”.', 'restaurant-menu-manager' ) ),
+		// The base fields of a dish and a menu (Settings → General → Dish fields / Menu fields).
+		'description'    => array( __( 'Description', 'restaurant-menu-manager' ), 'dish', __( 'The text about the dish.', 'restaurant-menu-manager' ) ),
+		'image'          => array( __( 'Photo', 'restaurant-menu-manager' ), 'dish', __( 'A picture of the dish.', 'restaurant-menu-manager' ) ),
+		'ingredients'    => array( __( 'Ingredients', 'restaurant-menu-manager' ), 'dish', __( 'What the dish is made of.', 'restaurant-menu-manager' ) ),
+		'diets'          => array( __( 'Diets', 'restaurant-menu-manager' ), 'dish', __( 'Vegetarian, vegan, gluten-free, lactose-free – and their filter buttons.', 'restaurant-menu-manager' ) ),
+		'allergens'      => array( __( 'Allergens', 'restaurant-menu-manager' ), 'dish', __( 'The 14 allergens – and the allergy filter.', 'restaurant-menu-manager' ) ),
+		'menu_desc'      => array( __( 'Short text', 'restaurant-menu-manager' ), 'menu', __( 'The text over the dishes of the menu.', 'restaurant-menu-manager' ) ),
+		'menu_image'     => array( __( 'Picture', 'restaurant-menu-manager' ), 'menu', __( 'Shown when the menus are pictures on the website.', 'restaurant-menu-manager' ) ),
+		// More.
+		'price_from'     => array( __( 'Price “from”', 'restaurant-menu-manager' ), 'dish',__( 'The price is shown as “from 99 kr”.', 'restaurant-menu-manager' ) ),
 		'price_child'    => array( __( 'Price for children', 'restaurant-menu-manager' ), 'dish', __( 'A second price for children.', 'restaurant-menu-manager' ) ),
 		'min_qty'        => array( __( 'Minimum quantity', 'restaurant-menu-manager' ), 'dish', __( 'The least a customer can order of a dish.', 'restaurant-menu-manager' ) ),
 		'price_groups'   => array( __( 'Price groups', 'restaurant-menu-manager' ), 'dish', __( 'Several dishes with one price, changed in one place.', 'restaurant-menu-manager' ) ),
@@ -632,6 +647,137 @@ function cmm_features() {
 function cmm_feature( $key ) {
 	$s = cmm_settings();
 	return ! isset( $s[ 'feat_' . $key ] ) || ! empty( $s[ 'feat_' . $key ] );
+}
+
+/**
+ * The rows of Settings → General → Dish fields / Menu fields, in order: the
+ * features of cmm_features() and the fields that are always there.
+ *
+ * Each row: key, name, what it is, section (base | more), show (lock = always,
+ * feat = a switch: feat_<key>), req (lock = always, opt = can be made required:
+ * req_<key>, '' = no), note (a warning, or '').
+ *
+ * @param string $group dish | menu.
+ * @return array
+ */
+function cmm_field_table( $group ) {
+	$f    = cmm_features();
+	$rows = array();
+	$add  = static function ( $key, $section, $req, $name = '', $what = '', $note = '' ) use ( $f, &$rows ) {
+		$feat   = isset( $f[ $key ] );
+		$rows[] = array(
+			'key'     => $key,
+			'name'    => $feat ? $f[ $key ][0] : $name,
+			'what'    => $feat ? $f[ $key ][2] : $what,
+			'section' => $section,
+			'show'    => $feat ? 'feat' : 'lock',
+			'req'     => $req,
+			'note'    => $note,
+		);
+	};
+	if ( 'menu' === $group ) {
+		$add( 'menu_name', 'base', 'lock', __( 'Name', 'restaurant-menu-manager' ), __( 'The name of the menu.', 'restaurant-menu-manager' ) );
+		$add( 'menu_desc', 'base', 'opt' );
+		$add( 'menu_image', 'base', 'opt' );
+		$add( 'menu_dishes', 'base', 'opt', __( 'Dishes', 'restaurant-menu-manager' ), __( 'Required: at least one dish in the menu.', 'restaurant-menu-manager' ) );
+		$add( 'menu_nested', 'more', '' );
+		$add( 'menu_complex', 'more', 'opt', '', '', __( 'Required: a complex menu needs its price per person.', 'restaurant-menu-manager' ) );
+		$add( 'menu_season', 'more', '' );
+		return $rows;
+	}
+	$add( 'name', 'base', 'lock', __( 'Name', 'restaurant-menu-manager' ), __( 'The name of the dish.', 'restaurant-menu-manager' ) );
+	$add( 'category', 'base', 'opt', __( 'Category', 'restaurant-menu-manager' ), __( 'Where the dish is in the menu.', 'restaurant-menu-manager' ) );
+	$add( 'price', 'base', 'opt', __( 'Price', 'restaurant-menu-manager' ), __( 'Required: not for “price on request” or a price group.', 'restaurant-menu-manager' ) );
+	$add( 'description', 'base', 'opt' );
+	$add( 'image', 'base', 'opt' );
+	$add( 'ingredients', 'base', 'opt' );
+	$add( 'diets', 'base', '' );
+	$add( 'allergens', 'base', '', '', '', __( 'In Norway guests must be told about allergens in food. Turn this off only if you tell them in another way.', 'restaurant-menu-manager' ) );
+	$add( 'price_from', 'more', '' );
+	$add( 'price_child', 'more', 'opt' );
+	$add( 'min_qty', 'more', 'opt' );
+	$add( 'price_groups', 'more', '' );
+	$add( 'badges', 'more', '' );
+	$add( 'dish_season', 'more', '' );
+	$add( 'addons', 'more', '' );
+	$add( 'recommend', 'more', '' );
+	$add( 'dish_menus', 'more', 'opt', '', '', __( 'Required: at least one menu.', 'restaurant-menu-manager' ) );
+	$add( 'price_schedule', 'more', '' );
+	return $rows;
+}
+
+/**
+ * The fields that can be made required (req_<key>).
+ *
+ * @return string[]
+ */
+function cmm_required_keys() {
+	$out = array();
+	foreach ( array( 'dish', 'menu' ) as $g ) {
+		foreach ( cmm_field_table( $g ) as $r ) {
+			if ( 'opt' === $r['req'] ) {
+				$out[] = $r['key'];
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Whether a field must be filled in (its feature on, if it has one).
+ *
+ * @param string $key Key of cmm_required_keys().
+ * @return bool
+ */
+function cmm_required( $key ) {
+	$s = cmm_settings();
+	if ( empty( $s[ 'req_' . $key ] ) ) {
+		return false;
+	}
+	$f = cmm_features();
+	return ! isset( $f[ $key ] ) || cmm_feature( $key );
+}
+
+/**
+ * Required fields left empty in what the dish or menu window sends
+ * (Settings → General → Dish fields / Menu fields).
+ *
+ * @param string $kind dish | menu.
+ * @param array  $p    The data of the window.
+ * @return string[] The names of the empty fields.
+ */
+function cmm_missing_fields( $kind, $p ) {
+	$empty = static function ( $k ) use ( $p ) {
+		return ! isset( $p[ $k ] ) || '' === trim( wp_strip_all_tags( is_scalar( $p[ $k ] ) ? (string) $p[ $k ] : '' ) );
+	};
+	$names = array();
+	foreach ( cmm_field_table( $kind ) as $r ) {
+		$names[ $r['key'] ] = $r['name'];
+	}
+	$names['menu_complex'] = __( 'Price per person', 'restaurant-menu-manager' ); // What is empty there.
+	$miss = array();
+	$need = static function ( $key, $is_empty ) use ( &$miss, $names ) {
+		if ( $is_empty && cmm_required( $key ) ) {
+			$miss[] = $names[ $key ];
+		}
+	};
+	if ( 'menu' === $kind ) {
+		$need( 'menu_desc', $empty( 'description' ) );
+		$need( 'menu_image', empty( $p['image_id'] ) );
+		$need( 'menu_dishes', empty( $p['items'] ) || ! is_array( $p['items'] ) );
+		$need( 'menu_complex', isset( $p['menu_type'] ) && 'fixed' === $p['menu_type'] && $empty( 'fixed_price' ) );
+		return $miss;
+	}
+	$group = cmm_feature( 'price_groups' ) && ! empty( $p['price_group_id'] );
+	$need( 'category', empty( $p['category_id'] ) && CMM_DB::categories() );
+	$need( 'price', $empty( 'price' ) && ! $group && ( ! isset( $p['price_unit'] ) || 'request' !== $p['price_unit'] ) );
+	$need( 'description', $empty( 'description' ) );
+	$need( 'image', empty( $p['image_id'] ) );
+	$need( 'ingredients', $empty( 'ingredients' ) );
+	$need( 'price_child', $empty( 'price_child' ) );
+	$need( 'min_qty', $empty( 'min_qty' ) );
+	$need( 'dish_menus', empty( $p['menu_ids'] ) && CMM_DB::menus() );
+	return $miss;
 }
 
 /**

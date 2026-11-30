@@ -388,6 +388,11 @@
 					closeDishModal();
 					return;
 				}
+				// “Cart”: the window closes, the cart opens (the click goes on to cart.js).
+				if (e.target.closest('.cmm-dmodal__cart')) {
+					closeDishModal();
+					return;
+				}
 				var go = e.target.closest('[data-dm-go]');
 				if (go) {
 					var to = dishModalFrom && dishNeighbours(dishModalFrom)[go.getAttribute('data-dm-go') === '-1' ? 0 : 1];
@@ -466,6 +471,17 @@
 			$('input', qty).setAttribute('aria-label', label);
 			qty.hidden = add.classList.contains('is-added');
 			actions.insertBefore(qty, add);
+		}
+		// “Cart” by “Add” (Settings → Ordering → Cart): opens the cart (cart.js: [data-cmm-open]).
+		var cartLabel = root.getAttribute('data-dm-cart');
+		if (cartLabel && actions) {
+			var cartBtn = document.createElement('button');
+			cartBtn.type = 'button';
+			cartBtn.className = 'cmm-btn cmm-dmodal__cart';
+			cartBtn.setAttribute('data-cmm-open', '');
+			cartBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></svg>';
+			cartBtn.appendChild(document.createTextNode(cartLabel));
+			actions.appendChild(cartBtn);
 		}
 		var body = $('.cmm-dmodal__body', dishModal);
 		body.innerHTML = '';

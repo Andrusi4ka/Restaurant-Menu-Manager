@@ -361,8 +361,27 @@
 	// The table only shows values; they are changed in the dish window
 	// (a click anywhere on the row's cells opens it), so a price can't be
 	// changed by accident.
+	// The required fields (Settings → General → Dish fields) a saved dish has empty: their names.
+	function dishMissing(d) {
+		var blank = function (v) { return v === null || v === undefined || String(v).trim() === ''; };
+		var byGroup = on('price_groups') && d.price_group_id > 0;
+		var list = [
+			['category', state.cats.length > 0 && !d.category_id, T.category],
+			['price', blank(d.price) && !byGroup && d.price_unit !== 'request', T.price],
+			['description', !plain(d.description), T.description],
+			['image', !d.image_id, T.image],
+			['ingredients', blank(d.ingredients), T.ingredients],
+			['price_child', blank(d.price_child), T.priceChild],
+			['min_qty', blank(d.min_qty), T.minQty],
+			['dish_menus', state.menus.length > 0 && !(d.menu_ids && d.menu_ids.length), T.inMenus]
+		];
+		return list.filter(function (x) { return x[1] && need(x[0]); }).map(function (x) { return x[2]; });
+	}
+
 	function rowHtml(d, showCat) {
 		var g = d.price_group_id ? groupById(d.price_group_id) : null;
+		var miss = dishMissing(d);
+		var flag = miss.length ? '<span class="cmm-req-flag" title="' + esc(sprintf(T.fillIn, miss.join(', '))) + '" aria-label="' + esc(sprintf(T.fillIn, miss.join(', '))) + '">⚠</span>' : '';
 		var img = d.image_url
 			? '<img src="' + esc(d.image_url) + '" alt="">'
 			: '<span class="cmm-img__plus">+</span>';
@@ -380,7 +399,7 @@
 			(canSort() ? '<td class="cmm-col-drag"><span class="cmm-handle" title="' + esc(T.dragHint) + '">⠿</span></td>' : '') +
 			'<td class="cmm-col-img cmm-open-cell"><span class="cmm-img">' + img + '</span></td>' +
 			// The name is the keyboard way in (Tab → Enter); the other cells open the window on a click.
-			'<td class="cmm-col-name cmm-open-cell"><button type="button" class="cmm-name-link" data-act="open" aria-label="' + esc(T.editDish + ': ' + d.name) + '">' + esc(d.name) + '</button>' +
+			'<td class="cmm-col-name cmm-open-cell"><button type="button" class="cmm-name-link" data-act="open" aria-label="' + esc(T.editDish + ': ' + d.name) + '">' + esc(d.name) + '</button>' + flag +
 			(showCat ? '<small class="cmm-muted">' + esc(catPath(d.category_id)) + '</small>' : '') + '</td>' +
 			'<td class="cmm-col-desc cmm-open-cell"><span class="cmm-desc-text">' +
 			(plain(d.description) ? esc(plain(d.description)) : '<span class="cmm-muted">—</span>') + '</span></td>' +
@@ -573,21 +592,14 @@
 					field(T.unit, '<select name="price_unit">' + options(C.units, unit) + '</select>') +
 				'</div>' +
 			'</div>' +
-			'<div class="cmm-box cmm-area-desc">' +
-				field(T.description, ed.html) +
-			'</div>' +
+			featBox(['description'], field(T.description, ed.html), 'cmm-area-desc') +
 			'</div><div class="cmm-dish-new__col">' +
-			'<div class="cmm-box cmm-area-photo">' +
-				field(T.image, imageFieldHtml(d ? d.image_id : 0, d ? d.image_url : '')) +
-			'</div>' +
-			'<div class="cmm-box cmm-area-ingr">' +
-				field(T.ingredients, '<textarea name="ingredients" rows="2" placeholder="' + esc(T.ingredientsExample) + '">' + esc(d ? d.ingredients : '') + '</textarea>') +
-			'</div>' +
-			'<div class="cmm-box cmm-box--allergens cmm-area-allergens">' +
+			featBox(['image'], field(T.image, imageFieldHtml(d ? d.image_id : 0, d ? d.image_url : '')), 'cmm-area-photo') +
+			featBox(['ingredients'], field(T.ingredients, '<textarea name="ingredients" rows="2" placeholder="' + esc(T.ingredientsExample) + '">' + esc(d ? d.ingredients : '') + '</textarea>'), 'cmm-area-ingr') +
+			featBox(['diets', 'allergens'],
 				// Diets belong to the dish; badges like “Popular” are under “Advanced”.
-				field(T.diet, checks('diets', C.diets, d && d.diets, 'cmm-checks--diets')) +
-				field(T.colAllergens, checks('allergens', C.allergens, d && d.allergens) + allergenHintHtml()) +
-			'</div>' +
+				feat('diets', field(T.diet, checks('diets', C.diets, d && d.diets, 'cmm-checks--diets'))) +
+				feat('allergens', field(T.colAllergens, checks('allergens', C.allergens, d && d.allergens) + allergenHintHtml())), 'cmm-box--allergens cmm-area-allergens') +
 			'</div></div>' +
 
 			// Across the whole width, closed unless in use: everything else about the dish.
@@ -655,6 +667,19 @@
 		});
 		openDrawer(isNew ? T.newDish : T.editDish + ': ' + d.name, $body, 'wide');
 		bindImageField($form);
+		var dishFields = function () {
+			return [
+				['category', $form.find('[name="category_id"]'), T.category],
+				['price', $form.find('[name="price"]'), T.price],
+				['description', $form.find('#' + ed.id), T.description],
+				['image', $form.find('[name="image_id"]'), T.image],
+				['ingredients', $form.find('[name="ingredients"]'), T.ingredients],
+				['price_child', $form.find('[name="price_child"]'), T.priceChild],
+				['min_qty', $form.find('[name="min_qty"]'), T.minQty],
+				['dish_menus', $form.find('[name="menus"]'), T.inMenus]
+			];
+		};
+		markRequired(dishFields());
 		$form.on('change', '[data-switch="advanced"]', function () {
 			$body.filter('.cmm-advanced').add($form.find('.cmm-advanced')).prop('hidden', !this.checked);
 		});
@@ -723,6 +748,21 @@
 			};
 			// Only when the list is shown (a hidden list must not clear saved ones).
 			if ($form.find('.cmm-picker[data-name="recommend"]').length) { data.recommend_ids = pickerValue($form, 'recommend'); }
+			// Required fields (Settings → General → Dish fields); the server checks them again (full).
+			var blank = function (v) { return String(v === null || v === undefined ? '' : v).trim() === ''; };
+			var byGroup = on('price_groups') && data.price_group_id > 0;
+			var empty = {
+				category: $cat.length > 0 && !data.category_id,
+				price: blank(data.price) && !byGroup && data.price_unit !== 'request',
+				description: !plain(data.description),
+				image: !data.image_id,
+				ingredients: blank(data.ingredients),
+				price_child: blank(data.price_child),
+				min_qty: blank(data.min_qty),
+				dish_menus: state.menus.length > 0 && !data.menu_ids.length
+			};
+			if (!checkRequired($form, $body.filter('.cmm-drawer__save'), dishFields().map(function (x) { return [empty[x[0]], x[0], x[1], x[2]]; }))) { return; }
+			data.full = 1;
 			if (!isNew) {
 				busy($form, saveDish(id, data, { refresh: false })).then(function () {
 					closeDrawer();
@@ -828,9 +868,40 @@
 		return on(key) ? html : '<div class="cmm-feat-off" hidden>' + html + '</div>';
 	}
 	// A box of fields of some features: hidden as a whole when all of them are off.
-	function featBox(keys, inner) {
+	function featBox(keys, inner, cls) {
 		var any = keys.some(on);
-		return '<div class="cmm-box"' + (any ? '' : ' hidden') + '>' + inner + '</div>';
+		return '<div class="cmm-box' + (cls ? ' ' + cls : '') + '"' + (any ? '' : ' hidden') + '>' + inner + '</div>';
+	}
+	// Settings → General → Dish fields / Menu fields: must this field be filled in (C.req)?
+	function need(key) {
+		return !!(C.req && C.req[key]);
+	}
+	/**
+	 * Before saving a window: the required fields left empty get a red frame and
+	 * are listed over the buttons; returns false then. list: [ [empty?, key, $field, label] ].
+	 */
+	function checkRequired($form, $bar, list) {
+		$form.find('.is-invalid').removeClass('is-invalid');
+		$bar.prev('.cmm-req-msg').remove();
+		var miss = [], $first = null;
+		list.forEach(function (x) {
+			if (!x[0] || !need(x[1])) { return; }
+			miss.push(x[3]);
+			var $f = x[2].first().closest('.cmm-inline-field, .cmm-field, .cmm-box').addClass('is-invalid');
+			if (!$first) { $first = $f; }
+		});
+		if (!miss.length) { return true; }
+		// A field under the closed “Advanced”: open it.
+		if ($first.closest('.cmm-advanced').prop('hidden')) { $form.find('[data-switch="advanced"]').prop('checked', true).trigger('change'); }
+		$('<p class="cmm-req-msg" role="alert"></p>').text(sprintf(T.fillIn, miss.join(', '))).insertBefore($bar);
+		$first[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+		return false;
+	}
+	// The required fields get a red star (their field or box).
+	function markRequired(list) {
+		list.forEach(function (x) {
+			if (need(x[0])) { x[1].first().closest('.cmm-inline-field, .cmm-field, .cmm-box').addClass('is-required'); }
+		});
 	}
 
 	function switchHtml(key, label, on) {
@@ -1319,8 +1390,8 @@
 				field(T.menuName, '<input type="text" name="name" class="cmm-input-big" value="' + esc(m.name) + '" placeholder="' + esc(T.menuExample) + '" required>') +
 				feat('menu_nested', menuParentField(m)) +
 				// Shown when the menus are pictures on the website (Settings → Appearance).
-				field(T.menuImage, imageFieldHtml(m.image_id || 0, m.image_url || '')) +
-				field(T.menuIntro, ed.html)) +
+				feat('menu_image', field(T.menuImage, imageFieldHtml(m.image_id || 0, m.image_url || ''))) +
+				feat('menu_desc', field(need('menu_desc') ? T.menuIntroReq : T.menuIntro, ed.html))) +
 			// “Complex menu”: one set of dishes for a price per person (the dishes are
 			// one list on the website, without categories or own prices). Off: every
 			// dish has its own price and the dishes are grouped by category.
@@ -1365,6 +1436,15 @@
 		openDrawer(isNew ? T.newMenu : sprintf(T.editMenu, m.name), $body, 'wide');
 		bindMenuDishPicker($form);
 		bindImageField($form);
+		var menuFields = function () {
+			return [
+				['menu_desc', $form.find('#' + ed.id), T.menuIntroReq],
+				['menu_image', $form.find('[name="image_id"]'), T.menuImage],
+				['menu_dishes', $form.find('.cmm-mo-3'), T.menuDishes],
+				['menu_complex', $form.find('[name="fixed_price"]'), T.pricePerson]
+			];
+		};
+		markRequired(menuFields());
 
 		// Unsaved changes: “Export to Excel” would give the saved menu, not what
 		// is on the screen – so it waits until the menu is saved.
@@ -1430,8 +1510,17 @@
 				min_persons: val('min_persons'),
 				active_from: val('active_from'),
 				active_to: val('active_to'),
-				items: items
+				items: items,
+				full: 1
 			};
+			// Required fields (Settings → General → Menu fields); the server checks them again.
+			var empty = {
+				menu_desc: !plain(data.description),
+				menu_image: !data.image_id,
+				menu_dishes: !Object.keys(items).length,
+				menu_complex: data.menu_type === 'fixed' && String(data.fixed_price || '').trim() === ''
+			};
+			if (!checkRequired($form, $body.filter('.cmm-drawer__save'), menuFields().map(function (x) { return [empty[x[0]], x[0], x[1], x[2]]; }))) { return; }
 			busy($form, req(isNew ? '/menus' : '/menus/' + m.id, data)).then(function () {
 				// The cards are drawn by PHP: back to the list, fresh.
 				window.location.href = C.menusUrl + '&cmm_msg=saved';

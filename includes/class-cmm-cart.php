@@ -33,6 +33,13 @@ class CMM_Cart {
 	protected static $panes = 0;
 
 	/**
+	 * A floating cart button is on the page already.
+	 *
+	 * @var bool
+	 */
+	protected static $float_done = false;
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -88,12 +95,15 @@ class CMM_Cart {
 				'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				'storage' => self::STORAGE,
 				'mode'    => CMM_WPForms::checkout_mode(),
+				// “Goes to a page” (Settings → Ordering → Cart): the cart buttons lead there.
+				'page'    => self::cart_page_url(),
 				'form'    => self::form_ids(),
 				'i18n'    => array(
 					'added'    => __( 'Added', 'restaurant-menu-manager' ),
 					'add'      => __( 'Add', 'restaurant-menu-manager' ),
 					'addMenu'  => __( 'Add the menu', 'restaurant-menu-manager' ),
 					'inCart'   => __( 'Added to the cart', 'restaurant-menu-manager' ),
+					'openCart' => __( 'Open the cart', 'restaurant-menu-manager' ),
 					'remove'   => __( 'Remove', 'restaurant-menu-manager' ),
 					'children' => __( 'children', 'restaurant-menu-manager' ),
 					'adults'   => __( 'adults', 'restaurant-menu-manager' ),
@@ -177,6 +187,10 @@ class CMM_Cart {
 	public static function footer() {
 		if ( ! self::active() ) {
 			return;
+		}
+		// The floating cart button on a page with a menu (Settings → Ordering → Cart), unless [cmm_cart_button float="yes"] is there already.
+		if ( ! self::$float_done && ! empty( cmm_settings()['cart_float'] ) && CMM_Frontend::rendered() ) {
+			echo self::shortcode_button( array( 'float' => 'yes' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in opener().
 		}
 		?>
 		<div <?php echo self::wrap_attrs( 'cmm-cartbox' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped. ?>>
@@ -457,6 +471,9 @@ class CMM_Cart {
 		}
 		$atts  = shortcode_atts( array( 'float' => 'no' ), $atts, 'cmm_cart_button' );
 		$float = 'yes' === $atts['float'];
+		if ( $float ) {
+			self::$float_done = true; // One floating button on a page.
+		}
 		$html  = '<span class="cmm-fab__icon" aria-hidden="true">' . self::svg( 22 ) . '</span>'
 			. '<span class="cmm-fab__label">' . esc_html__( 'Cart', 'restaurant-menu-manager' ) . '</span>'
 			. '<span class="cmm-fab__count"></span><span class="cmm-fab__total"></span>';

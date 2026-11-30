@@ -180,10 +180,35 @@ class CMM_REST {
 		return rest_ensure_response( array( 'categories' => CMM_DB::category_tree() ) );
 	}
 
+	/**
+	 * The required fields (Settings → General → Dish fields / Menu fields):
+	 * checked when the whole window is sent (full = 1), not for a change of
+	 * one value (paste from Excel, the order, the visibility).
+	 *
+	 * @param string $kind dish | menu.
+	 * @param array  $p    Params.
+	 * @return WP_Error|null
+	 */
+	protected static function check_required( $kind, $p ) {
+		if ( empty( $p['full'] ) ) {
+			return null;
+		}
+		$miss = cmm_missing_fields( $kind, $p );
+		if ( ! $miss ) {
+			return null;
+		}
+		/* translators: %s: names of the fields, comma-separated. */
+		return new WP_Error( 'cmm_required', sprintf( __( 'Fill in: %s', 'restaurant-menu-manager' ), implode( ', ', $miss ) ), array( 'status' => 400, 'fields' => $miss ) );
+	}
+
 	/* Dishes ----------------------------------------------------------- */
 
 	public static function dish_create( WP_REST_Request $req ) {
 		$p  = self::params( $req );
+		$no = self::check_required( 'dish', $p );
+		if ( $no ) {
+			return $no;
+		}
 		$id = CMM_DB::create_dish( $p );
 		if ( isset( $p['menu_ids'] ) ) {
 			CMM_DB::set_dish_menus( $id, $p['menu_ids'] );
@@ -196,7 +221,11 @@ class CMM_REST {
 		if ( ! CMM_DB::dish( $id ) ) {
 			return new WP_Error( 'cmm_not_found', __( 'Dish not found.', 'restaurant-menu-manager' ), array( 'status' => 404 ) );
 		}
-		$p = self::params( $req );
+		$p  = self::params( $req );
+		$no = self::check_required( 'dish', $p );
+		if ( $no ) {
+			return $no;
+		}
 		CMM_DB::update_dish( $id, $p );
 		if ( isset( $p['menu_ids'] ) ) {
 			CMM_DB::set_dish_menus( $id, $p['menu_ids'] );
@@ -478,6 +507,10 @@ class CMM_REST {
 	 * @param int   $id Menu id (0 = new).
 	 */
 	protected static function menu_save( $p, $id ) {
+		$no = self::check_required( 'menu', $p );
+		if ( $no ) {
+			return $no;
+		}
 		$old      = $id ? CMM_DB::menu( $id ) : null;
 		$settings = $old ? $old['settings'] : CMM_DB::default_menu_settings();
 		if ( isset( $p['image_id'] ) ) {

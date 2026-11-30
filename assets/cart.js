@@ -339,7 +339,8 @@
 	}
 
 	var toastTimer;
-	function toast(msg) {
+	// withOpen: “Open the cart” by the message (it stays a little longer).
+	function toast(msg, withOpen) {
 		var t = $('.cmm-toast', box);
 		if (!t) {
 			t = document.createElement('div');
@@ -348,9 +349,18 @@
 			box.appendChild(t);
 		}
 		t.textContent = msg;
+		if (withOpen) {
+			var b = document.createElement('button');
+			b.type = 'button';
+			b.className = 'cmm-toast__open';
+			b.setAttribute('data-cmm-open', '');
+			b.textContent = I.openCart;
+			t.appendChild(b);
+		}
+		t.classList.toggle('has-open', !!withOpen);
 		t.classList.remove('is-out');
 		clearTimeout(toastTimer);
-		toastTimer = setTimeout(function () { t.classList.add('is-out'); }, 1800);
+		toastTimer = setTimeout(function () { t.classList.add('is-out'); }, withOpen ? 3500 : 1800);
 	}
 
 	function bump() {
@@ -444,7 +454,7 @@
 		var qty = own ? Math.max(min, own) : (pp ? Math.max(min, state.guests || 1) : Math.max(min, want));
 		state.items.push({ menu: menu, dish: dish, qty: qty, child: pp && !isSet ? state.children : 0, addons: [], pp: pp, sync: pp && !own, min: min });
 		changed();
-		toast('✓ ' + I.inCart);
+		toast('✓ ' + I.inCart, true);
 		bump();
 	}
 
@@ -516,7 +526,15 @@
 		var b = t.closest('.cmm-add[data-menu], .cmm-add-set[data-menu]');
 		// In the dish window the click is passed on to the same button in the menu.
 		if (b && !b.closest('.cmm-dmodal')) { add(b); return; }
-		if (t.closest('[data-cmm-open]')) { e.preventDefault(); open(); return; }
+		if (t.closest('[data-cmm-open]')) {
+			e.preventDefault();
+			// “Goes to a page”: there (on that page itself: to the cart on it).
+			if (C.page && !pageView) { window.location.href = C.page; return; }
+			var tt = t.closest('.cmm-toast');
+			if (tt) { tt.classList.add('is-out'); }
+			open();
+			return;
+		}
 		if (t.closest('[data-cmm-page]') && pageView) { e.preventDefault(); open(); return; }
 		if (t.closest('.cmm-drawer__close') || t.classList.contains('cmm-drawer__backdrop')) { close(); return; }
 		if (t.closest('.cmm-orderstep__back')) { backToCart(); return; }

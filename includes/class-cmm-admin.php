@@ -191,6 +191,8 @@ class CMM_Admin {
 					'currencyBefore' => 'before' === $s['currency_position'],
 					// Settings → General → Features: off – its fields hidden in the windows (their values kept).
 					'feat'       => array_map( 'cmm_feature', array_combine( array_keys( cmm_features() ), array_keys( cmm_features() ) ) ),
+					// Settings → General → Dish fields / Menu fields: must be filled in (checked again by the server).
+					'req'        => array_map( 'cmm_required', array_combine( cmm_required_keys(), cmm_required_keys() ) ),
 					'page'       => $page,
 					'previewUrl' => add_query_arg( 'cmm_preview', '__ID__', home_url( '/' ) ),
 					'menusUrl'   => admin_url( 'admin.php?page=cmm-menus' ),
@@ -326,6 +328,9 @@ class CMM_Admin {
 			'menuName'       => __( 'Menu name', 'restaurant-menu-manager' ),
 			'menuExample'    => __( 'E.g. Confirmation menu', 'restaurant-menu-manager' ),
 			'menuIntro'      => __( 'Short text shown above the menu (optional)', 'restaurant-menu-manager' ),
+			'menuIntroReq'   => __( 'Short text shown above the menu', 'restaurant-menu-manager' ),
+			/* translators: %s: names of the fields, comma-separated. */
+			'fillIn'         => __( 'Fill in: %s', 'restaurant-menu-manager' ),
 			'insideMenu'     => __( 'Show inside the menu', 'restaurant-menu-manager' ),
 			'ownMenu'        => __( '— No, a menu of its own —', 'restaurant-menu-manager' ),
 			'insideMenuHint' => __( 'E.g. complex breakfasts inside the menu “Breakfasts”: they are shown under its own dishes.', 'restaurant-menu-manager' ),
@@ -856,6 +861,13 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
+			<h3><?php esc_html_e( 'Cart buttons', 'restaurant-menu-manager' ); ?></h3>
+			<p class="cmm-hint"><?php esc_html_e( 'Besides the cart icon in the menu of the website. After “Add” a short message also offers “Open the cart”.', 'restaurant-menu-manager' ); ?></p>
+			<label class="cmm-choice"><input type="checkbox" name="s[cart_float]" value="1" <?php checked( ! empty( $s['cart_float'] ) ); ?>> <?php esc_html_e( 'A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)', 'restaurant-menu-manager' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[cart_dm_button]" value="1" <?php checked( ! empty( $s['cart_dm_button'] ) ); ?>> <?php esc_html_e( 'A “Cart” button in the dish window, by “Add”', 'restaurant-menu-manager' ); ?></label>
+		</div>
+
+		<div class="cmm-card">
 			<h3><?php esc_html_e( 'Look of the cart', 'restaurant-menu-manager' ); ?></h3>
 			<p class="cmm-hint"><?php esc_html_e( 'The name of the cart and all its texts: Settings → Texts.', 'restaurant-menu-manager' ); ?></p>
 			<p class="cmm-field__label"><strong><?php esc_html_e( 'Show in the cart', 'restaurant-menu-manager' ); ?></strong></p>
@@ -885,6 +897,8 @@ class CMM_Admin {
 
 		<div class="cmm-card cmm-orderset">
 			<h3><?php esc_html_e( 'Order form', 'restaurant-menu-manager' ); ?></h3>
+			<div class="cmm-orderset__grid">
+			<div class="cmm-orderset__main">
 			<p class="cmm-hint"><?php esc_html_e( '“Continue to order” in the cart opens your order form with the chosen dishes already filled in.', 'restaurant-menu-manager' ); ?></p>
 			<?php if ( ! CMM_WPForms::available() ) : ?>
 				<div class="notice notice-warning inline"><p><?php esc_html_e( 'WPForms is not active. Activate WPForms to use ordering.', 'restaurant-menu-manager' ); ?></p></div>
@@ -927,7 +941,67 @@ class CMM_Admin {
 					<p class="cmm-hint"><?php esc_html_e( 'The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed.', 'restaurant-menu-manager' ); ?></p>
 				<?php endif; ?>
 			<?php endif; ?>
+			</div>
+			<?php self::order_form_howto( $form, $s ); ?>
+			</div>
 		</div>		<?php
+	}
+
+	/**
+	 * Settings → Ordering → Cart → Order form: how to connect a WPForms form,
+	 * step by step, each step ticked when it is done.
+	 *
+	 * @param array|null $form CMM_WPForms::order_form().
+	 * @param array      $s    Settings.
+	 */
+	protected static function order_form_howto( $form, $s ) {
+		$tag   = __( 'Menu: order summary', 'restaurant-menu-manager' );
+		$cart  = 'cart' === $s['order_form_place'];
+		$steps = array(
+			array(
+				__( 'Create the form in WPForms', 'restaurant-menu-manager' ),
+				__( 'WPForms → Add New. Add the fields you need: name, phone, e-mail, date and time, delivery or pick-up, a message. Add a “Paragraph Text” field named “Order” for the list of dishes.', 'restaurant-menu-manager' ),
+				(bool) $form,
+			),
+			array(
+				__( 'Choose the form here', 'restaurant-menu-manager' ),
+				__( 'Choose it under “Order form”, choose where it opens and click “Save settings”.', 'restaurant-menu-manager' ),
+				(bool) $form,
+			),
+			array(
+				__( 'Give the “Order” field the smart tag', 'restaurant-menu-manager' ),
+				/* translators: %s: name of the smart tag. */
+				sprintf( __( 'In WPForms open the field → Advanced → Default Value → Show Smart Tags → “%s”. If the form has no such field, saving here adds it by itself. Put the same smart tag (or {all_fields}) into the message of the e-mail under Settings → Notifications.', 'restaurant-menu-manager' ), $tag ),
+				$form && $form['field_id'],
+			),
+			array(
+				__( 'Put the form on a page', 'restaurant-menu-manager' ),
+				$cart ? __( 'Not needed: the form opens in the cart. Tip: turn on “Enable AJAX form submission” in the form’s settings in WPForms.', 'restaurant-menu-manager' ) : __( 'Add the form to a page (in WPBakery or the block editor: the WPForms element) and publish the page.', 'restaurant-menu-manager' ),
+				$form && ( $cart || $form['page_id'] ),
+			),
+			array(
+				__( 'Test it', 'restaurant-menu-manager' ),
+				__( 'On the website put a dish in the cart and click “Continue to order”: the “Order” field shows the dishes. Send the form and check the e-mail and WPForms → Entries.', 'restaurant-menu-manager' ),
+				null,
+			),
+		);
+		?>
+		<aside class="cmm-howto" aria-labelledby="cmm-howto-title">
+			<h4 id="cmm-howto-title"><span class="dashicons dashicons-welcome-learn-more" aria-hidden="true"></span> <?php esc_html_e( 'How to connect WPForms', 'restaurant-menu-manager' ); ?></h4>
+			<ol class="cmm-howto__steps">
+				<?php foreach ( $steps as $i => $st ) : ?>
+					<li class="cmm-howto__step<?php echo $st[2] ? ' is-done' : ''; ?>">
+						<span class="cmm-howto__no" aria-hidden="true"><?php echo $st[2] ? '✓' : (int) ( $i + 1 ); ?></span>
+						<div>
+							<strong><?php echo esc_html( sprintf( /* translators: 1: number, 2: what to do. */ __( 'Step %1$d. %2$s', 'restaurant-menu-manager' ), $i + 1, $st[0] ) ); ?></strong>
+							<?php if ( $st[2] ) : ?><span class="screen-reader-text"> (<?php esc_html_e( 'done', 'restaurant-menu-manager' ); ?>)</span><?php endif; ?>
+							<p><?php echo esc_html( $st[1] ); ?></p>
+						</div>
+					</li>
+				<?php endforeach; ?>
+			</ol>
+		</aside>
+		<?php
 	}
 
 	/**
@@ -2578,39 +2652,80 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → General → Dish features / Menu features: the parts of the
-	 * dish or menu windows that can be turned off, each with how much it is in use now.
+	 * Settings → General → Dish fields / Menu fields: one table – whether a
+	 * field is in the windows and on the website (Show) and whether a dish or
+	 * menu can be saved without it (Required) – each with how much it is in use.
 	 *
 	 * @param array  $s     Settings.
 	 * @param string $group dish | menu.
 	 */
 	protected static function features_card( $s, $group = 'dish' ) {
 		$usage = CMM_DB::feature_usage();
-		$tip   = __( 'Off: its fields are hidden in the dish and menu windows and the website acts as if they were empty. Nothing is deleted: turned on again, everything is as it was.', 'restaurant-menu-manager' );
-		$title = 'menu' === $group ? __( 'Menu features', 'restaurant-menu-manager' ) : __( 'Dish features', 'restaurant-menu-manager' );
+		$tip   = __( 'Show off: the field is hidden in the windows and the website acts as if it were empty. Nothing is deleted: turned on again, everything is as it was. Required: the window can’t be saved while the field is empty (paste from Excel is not checked).', 'restaurant-menu-manager' );
+		$title = 'menu' === $group ? __( 'Menu fields', 'restaurant-menu-manager' ) : __( 'Dish fields', 'restaurant-menu-manager' );
+		$lock  = static function ( $label ) {
+			return '<span class="cmm-fields__lock dashicons dashicons-lock" title="' . esc_attr( $label ) . '"></span><span class="screen-reader-text">' . esc_html( $label ) . '</span>';
+		};
+		$sections = array(
+			'base' => __( 'Main', 'restaurant-menu-manager' ),
+			'more' => 'menu' === $group ? __( 'More', 'restaurant-menu-manager' ) : __( 'Advanced', 'restaurant-menu-manager' ),
+		);
+		$last = '';
 		?>
 		<div class="cmm-card cmm-features">
 			<h3 class="cmm-label-row"><?php echo esc_html( $title ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<p class="cmm-hint"><?php esc_html_e( 'Turn off what you don’t use: the windows get shorter.', 'restaurant-menu-manager' ); ?></p>
-			<div class="cmm-features__list">
-				<?php foreach ( cmm_features() as $k => $f ) : ?>
+			<p class="cmm-hint"><?php esc_html_e( 'Turn off what you don’t use: the windows get shorter. Tick “Required” for what must never be empty.', 'restaurant-menu-manager' ); ?></p>
+			<table class="cmm-fields">
+				<thead><tr>
+					<th scope="col"><?php esc_html_e( 'Field', 'restaurant-menu-manager' ); ?></th>
+					<th scope="col" class="cmm-fields__c"><?php esc_html_e( 'Show', 'restaurant-menu-manager' ); ?></th>
+					<th scope="col" class="cmm-fields__c"><?php esc_html_e( 'Required', 'restaurant-menu-manager' ); ?></th>
+				</tr></thead>
+				<tbody>
+				<?php foreach ( cmm_field_table( $group ) as $r ) : ?>
 					<?php
-					if ( $group !== $f[1] ) {
-						continue;
+					$k = $r['key'];
+					if ( $r['section'] !== $last ) {
+						$last = $r['section'];
+						echo '<tr class="cmm-fields__section"><th colspan="3" scope="rowgroup">' . esc_html( $sections[ $last ] ) . '</th></tr>';
 					}
-					$n  = isset( $usage[ $k ] ) ? (int) $usage[ $k ] : 0;
-					$on = ! isset( $s[ 'feat_' . $k ] ) || ! empty( $s[ 'feat_' . $k ] );
+					$on  = 'lock' === $r['show'] || ! isset( $s[ 'feat_' . $k ] ) || ! empty( $s[ 'feat_' . $k ] );
+					$n   = isset( $usage[ $k ] ) ? (int) $usage[ $k ] : 0;
+					$id  = 'cmm-fld-' . $k;
 					?>
-					<label class="cmm-feature">
-						<input type="checkbox" name="s[feat_<?php echo esc_attr( $k ); ?>]" value="1" <?php checked( $on ); ?>>
-						<span class="cmm-feature__text"><span class="cmm-feature__name"><?php echo esc_html( $f[0] ); ?></span><span class="cmm-feature__what"><?php echo esc_html( $f[2] ); ?></span></span>
-						<?php if ( $n ) : ?>
-							<?php /* translators: %d: how many dishes, menus or categories use it. */ ?>
-							<span class="cmm-feature__used"><?php echo esc_html( sprintf( __( 'In use: %d', 'restaurant-menu-manager' ), $n ) ); ?></span>
-						<?php endif; ?>
-					</label>
+					<tr class="cmm-fields__row<?php echo $on ? '' : ' is-off'; ?>">
+						<td>
+							<label class="cmm-fields__name"<?php echo 'feat' === $r['show'] ? ' for="' . esc_attr( $id ) . '"' : ''; ?>><?php echo esc_html( $r['name'] ); ?></label>
+							<?php if ( $n ) : ?>
+								<?php /* translators: %d: how many dishes, menus or categories use it. */ ?>
+								<span class="cmm-feature__used"><?php echo esc_html( sprintf( __( 'In use: %d', 'restaurant-menu-manager' ), $n ) ); ?></span>
+							<?php endif; ?>
+							<span class="cmm-fields__what"><?php echo esc_html( $r['what'] ); ?></span>
+							<?php if ( $r['note'] ) : ?>
+								<span class="cmm-fields__note<?php echo 'allergens' === $k ? ' is-warn' : ''; ?>"><?php echo esc_html( $r['note'] ); ?></span>
+							<?php endif; ?>
+						</td>
+						<td class="cmm-fields__c">
+							<?php if ( 'lock' === $r['show'] ) : ?>
+								<?php echo $lock( __( 'Always shown', 'restaurant-menu-manager' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $lock. ?>
+							<?php else : ?>
+								<input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="s[feat_<?php echo esc_attr( $k ); ?>]" value="1" data-fld-show <?php checked( $on ); ?>>
+							<?php endif; ?>
+						</td>
+						<td class="cmm-fields__c">
+							<?php if ( 'lock' === $r['req'] ) : ?>
+								<?php echo $lock( __( 'Always required', 'restaurant-menu-manager' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $lock. ?>
+							<?php elseif ( 'opt' === $r['req'] ) : ?>
+								<?php /* translators: %s: name of a field. */ ?>
+								<input type="checkbox" name="s[req_<?php echo esc_attr( $k ); ?>]" value="1" aria-label="<?php echo esc_attr( sprintf( __( 'Required: %s', 'restaurant-menu-manager' ), $r['name'] ) ); ?>" <?php checked( ! empty( $s[ 'req_' . $k ] ) ); ?>>
+							<?php else : ?>
+								<span class="cmm-muted" aria-hidden="true">—</span>
+							<?php endif; ?>
+						</td>
+					</tr>
 				<?php endforeach; ?>
-			</div>
+				</tbody>
+			</table>
 		</div>
 		<?php
 	}
@@ -3138,8 +3253,8 @@ class CMM_Admin {
 							// In tabs like Appearance (admin-cart.js: subtabs(); the chosen one is remembered).
 							$gtabs = array(
 								'shortcodes'    => __( 'Shortcodes', 'restaurant-menu-manager' ),
-								'features_dish' => __( 'Dish features', 'restaurant-menu-manager' ),
-								'features_menu' => __( 'Menu features', 'restaurant-menu-manager' ),
+								'features_dish' => __( 'Dish fields', 'restaurant-menu-manager' ),
+								'features_menu' => __( 'Menu fields', 'restaurant-menu-manager' ),
 								'language'      => __( 'Language', 'restaurant-menu-manager' ),
 							);
 							?>
@@ -3465,6 +3580,9 @@ class CMM_Admin {
 		foreach ( array_keys( cmm_features() ) as $k ) {
 			$out[ 'feat_' . $k ] = empty( $in[ 'feat_' . $k ] ) ? 0 : 1;
 		}
+		foreach ( cmm_required_keys() as $k ) {
+			$out[ 'req_' . $k ] = empty( $in[ 'req_' . $k ] ) ? 0 : 1;
+		}
 		// Icons: how they show, size, colour; for each diet and allergen built-in / own picture / none.
 		$out['icon_show']  = isset( $in['icon_show'] ) && in_array( $in['icon_show'], array( 'both', 'icon', 'text' ), true ) ? $in['icon_show'] : 'both';
 		$out['icon_cards'] = isset( $in['icon_cards'] ) && in_array( $in['icon_cards'], array( 'both', 'icon', 'text' ), true ) ? $in['icon_cards'] : 'text';
@@ -3638,6 +3756,8 @@ class CMM_Admin {
 			$out[ 'search_btn_' . $k ] = cmm_sanitize_color( isset( $in[ 'search_btn_' . $k ] ) ? $in[ 'search_btn_' . $k ] : '' );
 		}
 		$out['cart_click']     = isset( $in['cart_click'] ) && in_array( $in['cart_click'], array( 'modal', 'page' ), true ) ? $in['cart_click'] : 'panel';
+		$out['cart_float']     = empty( $in['cart_float'] ) ? 0 : 1;
+		$out['cart_dm_button'] = empty( $in['cart_dm_button'] ) ? 0 : 1;
 		$out['cart_page_id']   = absint( isset( $in['cart_page_id'] ) ? $in['cart_page_id'] : 0 );
 		$form_id                = absint( isset( $in['order_form_id'] ) ? $in['order_form_id'] : 0 );
 		$out['order_form_id']    = CMM_WPForms::available() && isset( CMM_WPForms::forms()[ $form_id ] ) ? $form_id : 0;

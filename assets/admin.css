@@ -1064,3 +1064,43 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-pl-row.is-dirty td { background: #fcf9e8; }
 .cmm-pl-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; margin: 12px -18px -18px; padding: 12px 18px; background: #fff; border-top: 1px solid #dcdcde; }
 @media (max-width: 1100px) { .cmm-pricebox { grid-template-columns: minmax(0, 1fr); } .cmm-pc-preview { position: static; } }
+
+/* Settings → Ordering → Cart → Order form: the settings on the left, how to connect WPForms on the right. */
+.cmm-orderset__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 24px; align-items: start; }
+.cmm-howto { padding: 16px 18px; border: 1px solid #c5d9ed; border-radius: 8px; background: #f0f6fc; }
+.cmm-howto h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 15px; color: #1d2327; }
+.cmm-howto h4 .dashicons { color: #2271b1; }
+.cmm-howto__steps { margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.cmm-howto__step { display: flex; gap: 12px; margin: 0 0 14px; }
+.cmm-howto__step:last-child { margin-bottom: 0; }
+.cmm-howto__no { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #2271b1; color: #fff; font-weight: 700; font-size: 13px; }
+.cmm-howto__step.is-done .cmm-howto__no { background: #00a32a; }
+.cmm-howto__step strong { display: block; margin: 3px 0 2px; font-size: 14px; }
+.cmm-howto__step p { margin: 0; color: #50575e; font-size: 13px; line-height: 1.5; }
+@media (max-width: 1100px) { .cmm-orderset__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Settings → General → Dish fields / Menu fields */
+.cmm-fields { width: 100%; max-width: 820px; border-collapse: collapse; }
+.cmm-fields th, .cmm-fields td { padding: 9px 10px; border-bottom: 1px solid #f0f0f1; text-align: left; vertical-align: top; }
+.cmm-fields thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: #646970; border-bottom: 1px solid #dcdcde; }
+.cmm-fields .cmm-fields__c { width: 110px; text-align: center; vertical-align: middle; }
+.cmm-fields__c input[type="checkbox"] { transform: scale(1.25); margin: 0; }
+.cmm-fields__section th { padding-top: 18px; background: none; font-size: 13px; font-weight: 600; color: #1d2327; border-bottom: 1px solid #dcdcde; }
+.cmm-fields__name { font-weight: 600; font-size: 15px; margin-right: 6px; }
+.cmm-fields__what, .cmm-fields__note { display: block; color: #646970; font-size: 13px; margin-top: 2px; }
+.cmm-fields__note.is-warn { color: #996800; }
+.cmm-fields__note.is-warn::before { content: "⚠ "; }
+.cmm-fields__lock { color: #8c8f94; }
+.cmm-fields__row.is-off .cmm-fields__name, .cmm-fields__row.is-off .cmm-fields__what { opacity: .55; }
+.cmm-fields__row.is-off td:last-child input { opacity: .35; }
+.cmm-fields .cmm-feature__used { vertical-align: 2px; }
+@media (max-width: 600px) {
+	.cmm-fields .cmm-fields__c { width: 64px; padding-left: 4px; padding-right: 4px; }
+	.cmm-fields thead th { font-size: 11px; }
+}
+
+/* Required fields in the dish and menu windows */
+.cmm-field.is-required > label::after, .cmm-field.is-required > legend::after, .cmm-box.is-required > h3::after, .cmm-inline-field.is-required > span::after { content: " *"; color: #d63638; }
+.cmm-field.is-invalid, .cmm-box.is-invalid, .cmm-inline-field.is-invalid { outline: 2px solid #d63638; outline-offset: 4px; border-radius: 4px; }
+.cmm-req-msg { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid #d63638; background: #fcf0f1; color: #8a2424; }
+.cmm-req-flag { display: inline-block; margin-left: 6px; color: #d63638; cursor: help; }

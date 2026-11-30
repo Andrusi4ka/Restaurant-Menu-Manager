@@ -99,6 +99,13 @@ class CMM_DB {
 		};
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- table names only.
 		$out = array(
+			'description'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'description' ) ),
+			'image'          => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE image_id > 0" ),
+			'ingredients'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'ingredients' ) ),
+			'diets'          => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'diets' ) ),
+			'allergens'      => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'allergens' ) ),
+			'menu_desc'      => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE " . $set( 'description' ) ),
+			'menu_image'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE settings REGEXP '\"image_id\":[1-9]'" ),
 			'price_from'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_from = 1" ),
 			'price_child'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_child IS NOT NULL" ),
 			'min_qty'        => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE min_qty IS NOT NULL" ),
@@ -139,6 +146,11 @@ class CMM_DB {
 		}
 		if ( 'dish' === $kind ) {
 			$off = array(
+				'description'  => array( 'description' => '' ),
+				'image'        => array( 'image_id' => 0 ),
+				'ingredients'  => array( 'ingredients' => '' ),
+				'diets'        => array( 'diets' => array() ),
+				'allergens'    => array( 'allergens' => array() ),
 				'price_from'   => array( 'price_from' => 0 ),
 				'price_child'  => array( 'price_child' => null ),
 				'min_qty'      => array( 'min_qty' => null ),
@@ -150,6 +162,8 @@ class CMM_DB {
 			);
 		} else {
 			$off = array(
+				'menu_desc'    => array( 'description' => '' ),
+				'menu_image'   => array( 'image_id' => 0, 'image_url' => '' ),
 				'menu_nested'  => array( 'parent_id' => 0 ),
 				'menu_complex' => array( 'menu_type' => 'alacarte' ),
 				'menu_season'  => array( 'active_from' => '', 'active_to' => '' ),
@@ -159,6 +173,9 @@ class CMM_DB {
 			if ( ! cmm_feature( $feature ) ) {
 				$row = array_merge( $row, $empty );
 			}
+		}
+		if ( 'menu' === $kind && ! cmm_feature( 'menu_image' ) && isset( $row['settings'] ) ) {
+			$row['settings']['image_id'] = 0; // The menus as pictures read it from here.
 		}
 		return $row;
 	}

@@ -439,4 +439,9 @@
 		$box.on('input change', '#cmm-cart-icon-size, #cmm-cart-icon-show, #cmm-cart-icon-view, #cmm-cart-icon-text', preview);
 		preview();
 	});
+
+	// Settings → General → Dish fields / Menu fields: a field not shown is greyed out (its “Required” waits, kept).
+	$(document).on('change', '.cmm-fields [data-fld-show]', function () {
+		$(this).closest('tr').toggleClass('is-off', !this.checked);
+	});
 })(jQuery);
