@@ -61,7 +61,6 @@ class CMM_I18n {
 	public static function languages() {
 		$names = array(
 			'en_US' => 'English',
-			'uk'    => 'Українська',
 			'nb_NO' => 'Norsk bokmål',
 		);
 		$out   = array( 'en_US' => 'English' );
@@ -99,7 +98,7 @@ class CMM_I18n {
 	 *
 	 * Not load_textdomain(): since WordPress 6.5 that also makes the locale
 	 * the current one of WordPress's translation controller, so choosing
-	 * Ukrainian for the plugin would switch the texts of WordPress itself, and
+	 * Norwegian for the plugin would switch the texts of WordPress itself, and
 	 * the next load of another plugin switches ours back. Our own MO object in
 	 * $l10n is used by __() & co. whatever language the rest of the site is in.
 	 *

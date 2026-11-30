@@ -22,7 +22,7 @@ The look of the menu on the website is chosen under **Settings → Appearance**.
 
 ## Languages
 
-The texts in the code are English. Translations are in `languages/`: Ukrainian (`uk`) and Norwegian Bokmål (`nb_NO`). Under **Settings → Language** the admin and the website each get "As in the system" (the user's profile language in the admin, the site language on the website) or a fixed language.
+The texts in the code are English. Translations are in `languages/`: Norwegian Bokmål (`nb_NO`). Under **Settings → Language** the admin and the website each get "As in the system" (the user's profile language in the admin, the site language on the website) or a fixed language.
 
 After changing or adding texts in the code, update the translation files:
 

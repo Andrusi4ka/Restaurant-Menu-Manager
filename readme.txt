@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ Restaurant Menu Manager adds a "Menu Manager" menu to the admin where a catering
 * Optional ordering per menu: the guest picks dishes, number of persons and add-ons and sees an estimated total. "Continue to order" opens the page with the shop's own WPForms form, where the list of dishes is filled in; date, delivery and contact details are fields of that form. The shop receives the order by the form's e-mail. Set-up, once: in WPForms give a field (e.g. Paragraph Text "Order") the smart tag {cmm_order_summary} ("Menu: order summary") as its default value and put the form on a page – the plugin finds the form and the page itself.
 * Prices are checked again on the server when the form is sent.
 * A "Menu manager" role for staff who should only manage the menu (uploads limited to real images).
-* English, Ukrainian and Norwegian (Bokmål); the language of the admin and of the website can each be chosen under Settings. Ready for more translations (text domain `restaurant-menu-manager`) and WPML String Translation.
+* English and Norwegian (Bokmål); the language of the admin and of the website can each be chosen under Settings. Ready for more translations (text domain `restaurant-menu-manager`) and WPML String Translation.
 
 == Installation ==
 
@@ -40,6 +40,9 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.2.1 =
+* Languages: English and Norwegian (Bokmål); the Ukrainian translation is removed.
 
 = 1.2.0 =
 * New name: Restaurant Menu Manager (made for restaurants, cafés and catering).
