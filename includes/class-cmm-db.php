@@ -83,12 +83,95 @@ class CMM_DB {
 	}
 
 	/**
+	 * How many dishes / menus use each feature of cmm_features() (Settings →
+	 * General → Features: shown by its switch).
+	 *
+	 * @return array key => count.
+	 */
+	public static function feature_usage() {
+		global $wpdb;
+		$d    = self::t( 'dishes' );
+		$c    = self::t( 'categories' );
+		$m    = self::t( 'menus' );
+		$s    = self::t( 'price_schedule' );
+		$set  = static function ( $col ) {
+			return "( $col IS NOT NULL AND $col <> '' )";
+		};
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- table names only.
+		$out = array(
+			'price_from'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_from = 1" ),
+			'price_child'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_child IS NOT NULL" ),
+			'min_qty'        => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE min_qty IS NOT NULL" ),
+			'price_groups'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_group_id > 0" ),
+			'badges'         => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'badges' ) ),
+			'dish_season'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE available_from IS NOT NULL OR available_to IS NOT NULL" ),
+			'addons'         => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'addons' ) . " AND addons <> '[]'" ),
+			'recommend'      => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'recommend_ids' ) ) + (int) $wpdb->get_var( "SELECT COUNT(*) FROM $c WHERE " . $set( 'recommend_ids' ) ),
+			'price_schedule' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $s WHERE status = 'pending'" ),
+			'dish_menus'     => (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT dish_id) FROM ' . self::t( 'menu_items' ) ),
+			'menu_nested'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE parent_id > 0" ),
+			'menu_complex'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE menu_type = 'fixed'" ),
+			'menu_season'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE active_from IS NOT NULL OR active_to IS NOT NULL" ),
+		);
+		// phpcs:enable
+		return $out;
+	}
+
+	/**
+	 * What the website sees of a category, dish or menu: a feature turned off
+	 * under Settings → General → Features acts as if it were empty (a price
+	 * “from”, labels, a season …). The admin – the windows, Excel, backups –
+	 * sees everything, so nothing is lost and turning it on again brings it back.
+	 *
+	 * @param string $kind category | dish | menu.
+	 * @param array  $row  Prepared row.
+	 * @return array
+	 */
+	protected static function site_view( $kind, $row ) {
+		if ( ! CMM_I18n::is_site() ) {
+			return $row;
+		}
+		if ( 'category' === $kind ) {
+			if ( ! cmm_feature( 'recommend' ) ) {
+				$row['recommend_ids'] = array();
+			}
+			return $row;
+		}
+		if ( 'dish' === $kind ) {
+			$off = array(
+				'price_from'   => array( 'price_from' => 0 ),
+				'price_child'  => array( 'price_child' => null ),
+				'min_qty'      => array( 'min_qty' => null ),
+				'price_groups' => array( 'price_group_id' => 0 ),
+				'badges'       => array( 'badges' => array() ),
+				'dish_season'  => array( 'available_from' => '', 'available_to' => '' ),
+				'addons'       => array( 'addons' => array() ),
+				'recommend'    => array( 'recommend_ids' => array() ),
+			);
+		} else {
+			$off = array(
+				'menu_nested'  => array( 'parent_id' => 0 ),
+				'menu_complex' => array( 'menu_type' => 'alacarte' ),
+				'menu_season'  => array( 'active_from' => '', 'active_to' => '' ),
+			);
+		}
+		foreach ( $off as $feature => $empty ) {
+			if ( ! cmm_feature( $feature ) ) {
+				$row = array_merge( $row, $empty );
+			}
+		}
+		return $row;
+	}
+
+	/**
 	 * Normalize category row.
 	 *
 	 * @param array $row Row.
 	 */
 	public static function prepare_category( $row ) {
-		return array(
+		return self::site_view(
+			'category',
+			array(
 			'id'            => (int) $row['id'],
 			'parent_id'     => (int) $row['parent_id'],
 			'name'          => (string) $row['name'],
@@ -99,6 +182,7 @@ class CMM_DB {
 			'recommend_ids' => cmm_parse_ids( $row['recommend_ids'] ),
 			'is_hidden'     => (int) $row['is_hidden'],
 			'sort_order'    => (int) $row['sort_order'],
+			)
 		);
 	}
 
@@ -249,7 +333,9 @@ class CMM_DB {
 	 */
 	public static function prepare_dish( $row ) {
 		$addons = json_decode( (string) $row['addons'], true );
-		return array(
+		return self::site_view(
+			'dish',
+			array(
 			'id'             => (int) $row['id'],
 			'category_id'    => (int) $row['category_id'],
 			'name'           => (string) $row['name'],
@@ -273,6 +359,7 @@ class CMM_DB {
 			'recommend_ids'  => cmm_parse_ids( $row['recommend_ids'] ),
 			'sort_order'     => (int) $row['sort_order'],
 			'updated_at'     => (string) $row['updated_at'],
+			)
 		);
 	}
 
@@ -693,7 +780,9 @@ class CMM_DB {
 	 */
 	public static function prepare_menu( $row ) {
 		$settings = json_decode( (string) $row['settings'], true );
-		return array(
+		return self::site_view(
+			'menu',
+			array(
 			'id'                => (int) $row['id'],
 			'parent_id'         => isset( $row['parent_id'] ) ? (int) $row['parent_id'] : 0,
 			'name'              => (string) $row['name'],
@@ -713,6 +802,7 @@ class CMM_DB {
 			'image_id'          => is_array( $settings ) && ! empty( $settings['image_id'] ) ? (int) $settings['image_id'] : 0,
 			'image_url'         => is_array( $settings ) && ! empty( $settings['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $settings['image_id'], 'medium' ) : '',
 			'updated_at'        => (string) $row['updated_at'],
+			)
 		);
 	}
 
@@ -987,6 +1077,7 @@ class CMM_DB {
 			'bulk'     => __( 'Bulk change', 'restaurant-menu-manager' ),
 			'schedule' => __( 'Scheduled change', 'restaurant-menu-manager' ),
 			'import'   => __( 'Import', 'restaurant-menu-manager' ),
+			'undo'     => __( 'Bulk change undone', 'restaurant-menu-manager' ),
 		);
 		return isset( $labels[ $source ] ) ? $labels[ $source ] : $source;
 	}

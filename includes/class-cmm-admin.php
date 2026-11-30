@@ -113,6 +113,61 @@ class CMM_Admin {
 			);
 		}
 
+		// Prices: the change shown while it is set, all prices at once, undo (admin-prices.js).
+		if ( 'cmm-prices' === $page ) {
+			$s = cmm_settings();
+			wp_enqueue_script( 'cmm-admin-prices', CMM_URL . 'assets/admin-prices.js', array( 'wp-api-fetch' ), cmm_asset_ver( 'admin-prices.js' ), true );
+			wp_localize_script(
+				'cmm-admin-prices',
+				'CMM_PRICES',
+				array(
+					'data'     => CMM_REST::prices_data_array(),
+					'cats'     => array_map(
+						static function ( $c ) {
+							return array( 'id' => $c['id'], 'name' => $c['name'], 'depth' => $c['depth'] );
+						},
+						CMM_DB::category_tree()
+					),
+					'money'    => array(
+						'currency' => $s['currency'],
+						'position' => $s['currency_position'],
+						'decimals' => (int) $s['decimals'],
+					),
+					'child'    => cmm_feature( 'price_child' ),
+					'i18n'     => array(
+						'dish'        => __( 'Dish', 'restaurant-menu-manager' ),
+						'now'         => __( 'Price now', 'restaurant-menu-manager' ),
+						'new'         => __( 'New price', 'restaurant-menu-manager' ),
+						'childNow'    => __( 'Child now', 'restaurant-menu-manager' ),
+						'childNew'    => __( 'New child price', 'restaurant-menu-manager' ),
+						'price'       => __( 'Price', 'restaurant-menu-manager' ),
+						'child'       => __( 'Child price', 'restaurant-menu-manager' ),
+						'unit'        => __( 'Price applies to', 'restaurant-menu-manager' ),
+						'all'         => __( 'All', 'restaurant-menu-manager' ),
+						'include'     => __( 'Change this one', 'restaurant-menu-manager' ),
+						/* translators: %s: name of the price group. */
+						'fromGroup'   => __( 'The price comes from the group “%s”', 'restaurant-menu-manager' ),
+						'groupRow'    => __( 'Price group', 'restaurant-menu-manager' ),
+						'typed'       => __( 'Typed by hand', 'restaurant-menu-manager' ),
+						'noRows'      => __( 'No dishes with a price were found in the selection.', 'restaurant-menu-manager' ),
+						'enterValue'  => __( 'Enter how much, and the new prices show here at once.', 'restaurant-menu-manager' ),
+						/* translators: %d: number of prices. */
+						'sum'         => __( 'Prices that change: %d', 'restaurant-menu-manager' ),
+						'applyNow'    => __( 'Change the prices now', 'restaurant-menu-manager' ),
+						/* translators: %d: number of prices. */
+						'confirmNow'  => __( 'Change %d prices now?', 'restaurant-menu-manager' ),
+						/* translators: 1: what was changed, 2: date and time. */
+						'last'        => __( 'Last change: %1$s (%2$s)', 'restaurant-menu-manager' ),
+						'confirmUndo' => __( 'Put the prices back as they were before this change?', 'restaurant-menu-manager' ),
+						'unsaved'     => __( 'The prices you changed are not saved yet.', 'restaurant-menu-manager' ),
+						'noMatch'     => __( 'Nothing found.', 'restaurant-menu-manager' ),
+						'other'       => __( 'Other', 'restaurant-menu-manager' ),
+						'onRequest'   => __( 'Price on request', 'restaurant-menu-manager' ),
+					),
+				)
+			);
+		}
+
 		// Dishes page and menus page: the same app (dish, category and menu windows).
 		if ( 'cmm' === $page || 'cmm-menus' === $page ) {
 			wp_enqueue_media();
@@ -134,6 +189,8 @@ class CMM_Admin {
 					),
 					'currency'   => $s['currency'],
 					'currencyBefore' => 'before' === $s['currency_position'],
+					// Settings → General → Features: off – its fields hidden in the windows (their values kept).
+					'feat'       => array_map( 'cmm_feature', array_combine( array_keys( cmm_features() ), array_keys( cmm_features() ) ) ),
 					'page'       => $page,
 					'previewUrl' => add_query_arg( 'cmm_preview', '__ID__', home_url( '/' ) ),
 					'menusUrl'   => admin_url( 'admin.php?page=cmm-menus' ),
@@ -1068,133 +1125,130 @@ class CMM_Admin {
 	 * Prices
 	 * =================================================================== */
 
-	public static function page_prices() {
-		$uid     = get_current_user_id();
-		$pending = get_transient( 'cmm_bulk_preview_' . $uid );
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$show_preview = isset( $_GET['preview'] ) && is_array( $pending );
-		$tree         = CMM_DB::category_tree();
-		$menus        = CMM_DB::menus();
-		$groups       = CMM_DB::price_groups();
-		$units        = cmm_units();
-		$now          = cmm_now();
+	/**
+	 * Prices: the tabs, “Change prices” (the change shown while it is set,
+	 * dishes left out or typed by hand, then made or planned; the last change
+	 * can be undone) and “All prices” (every price in one list). The tables
+	 * are drawn by admin-prices.js.
+	 */
+	protected static function prices_tabs() {
+		$s        = cmm_settings();
+		$child    = cmm_feature( 'price_child' );
+		$schedule = cmm_feature( 'price_schedule' );
+		$groups   = cmm_feature( 'price_groups' ) && CMM_DB::price_groups();
+		$tabs     = array(
+			'change'  => __( 'Change prices', 'restaurant-menu-manager' ),
+			'list'    => __( 'All prices', 'restaurant-menu-manager' ),
+			'planned' => $schedule ? __( 'Scheduled', 'restaurant-menu-manager' ) : '',
+			'groups'  => cmm_feature( 'price_groups' ) ? __( 'Price groups', 'restaurant-menu-manager' ) : '',
+			'history' => $schedule ? __( 'Price history', 'restaurant-menu-manager' ) : '',
+		);
 		?>
-		<div class="wrap cmm-admin">
-			<h1 class="cmm-h1"><?php esc_html_e( 'Prices', 'restaurant-menu-manager' ); ?></h1>
-			<?php self::notice(); ?>
+		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Prices', 'restaurant-menu-manager' ); ?>" data-remember="prices">
+			<?php $first = true; foreach ( array_filter( $tabs ) as $key => $label ) : ?>
+				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-ptab-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-psub-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+				<?php $first = false; endforeach; ?>
+		</div>
 
-			<?php if ( $show_preview ) : ?>
-				<?php $rows = CMM_Prices::preview( $pending['scope'], $pending['mode'], $pending['value'], $pending['rounding'], $pending['apply_child'] ); ?>
-				<div class="cmm-card cmm-card--highlight">
-					<h2><?php esc_html_e( 'Check the change before you confirm', 'restaurant-menu-manager' ); ?></h2>
-					<p class="cmm-lead">
-						<?php echo esc_html( CMM_Prices::scope_label( $pending['scope'] ) . ' · ' . CMM_Prices::describe( $pending ) . ' · ' . CMM_Prices::roundings()[ $pending['rounding'] ] ); ?>
-						<?php if ( $pending['when'] ) : ?>
-							<br><strong><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'Happens automatically: %s', 'restaurant-menu-manager' ), mysql2date( 'd.m.Y H:i', $pending['when'] . ':00' ) ) ); ?></strong>
-						<?php else : ?>
-							<br><strong><?php esc_html_e( 'Happens as soon as you confirm.', 'restaurant-menu-manager' ); ?></strong>
-						<?php endif; ?>
-					</p>
-					<?php if ( ! $rows ) : ?>
-						<p><?php esc_html_e( 'No dishes with a price were found in the selection.', 'restaurant-menu-manager' ); ?></p>
-					<?php else : ?>
-						<div class="cmm-table-scroll">
-						<table class="widefat striped cmm-table">
-							<thead><tr><th><?php esc_html_e( 'Dish', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price now', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'New price', 'restaurant-menu-manager' ); ?></th><?php if ( $pending['apply_child'] ) : ?><th><?php esc_html_e( 'Child price now', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'New child price', 'restaurant-menu-manager' ); ?></th><?php endif; ?></tr></thead>
-							<tbody>
-							<?php foreach ( $rows as $r ) : ?>
-								<tr>
-									<td><?php echo esc_html( $r['name'] ); ?><?php echo $r['group'] ? ' <em>(' . esc_html__( 'uses a price group – not changed here', 'restaurant-menu-manager' ) . ')</em>' : ''; ?></td>
-									<td><?php echo null === $r['old'] ? '–' : esc_html( cmm_money( $r['old'] ) ); ?></td>
-									<td><strong><?php echo null === $r['new'] ? '–' : esc_html( cmm_money( $r['new'] ) ); ?></strong></td>
-									<?php if ( $pending['apply_child'] ) : ?>
-										<td><?php echo null === $r['old_child'] ? '–' : esc_html( cmm_money( $r['old_child'] ) ); ?></td>
-										<td><?php echo null === $r['new_child'] ? '–' : esc_html( cmm_money( $r['new_child'] ) ); ?></td>
-									<?php endif; ?>
-								</tr>
-							<?php endforeach; ?>
-							</tbody>
-						</table>
-						</div>
-					<?php endif; ?>
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cmm-actions">
-						<?php wp_nonce_field( 'cmm_bulk_prices' ); ?>
-						<input type="hidden" name="action" value="cmm_bulk_prices">
-						<input type="hidden" name="step" value="apply">
-						<?php if ( $rows ) : ?>
-							<button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php echo $pending['when'] ? esc_html__( 'Confirm and schedule', 'restaurant-menu-manager' ) : esc_html__( 'Confirm and change the prices now', 'restaurant-menu-manager' ); ?></button>
-						<?php endif; ?>
-						<a class="cmm-btn cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-prices' ) ); ?>"><?php esc_html_e( 'Cancel', 'restaurant-menu-manager' ); ?></a>
-					</form>
-				</div>
-			<?php endif; ?>
-
-			<div class="cmm-card">
-				<h2><?php esc_html_e( 'Change many prices at once', 'restaurant-menu-manager' ); ?></h2>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cmm-form">
-					<?php wp_nonce_field( 'cmm_bulk_prices' ); ?>
-					<input type="hidden" name="action" value="cmm_bulk_prices">
-					<input type="hidden" name="step" value="preview">
-
+		<div class="cmm-subpanel" id="cmm-psub-change" role="tabpanel" aria-labelledby="cmm-ptab-change">
+			<div class="cmm-card cmm-pc-last" id="cmm-pc-last" hidden>
+				<span class="dashicons dashicons-backup" aria-hidden="true"></span>
+				<span class="cmm-pc-last__text"></span>
+				<button type="button" class="cmm-btn" id="cmm-pc-undo"><?php esc_html_e( 'Undo this change', 'restaurant-menu-manager' ); ?></button>
+			</div>
+			<div class="cmm-pricebox">
+				<form class="cmm-card cmm-form cmm-pc-form" id="cmm-pc-form" autocomplete="off">
 					<fieldset class="cmm-field">
 						<legend><span class="cmm-step-no">1</span> <?php esc_html_e( 'Which dishes?', 'restaurant-menu-manager' ); ?></legend>
-						<label class="cmm-choice"><input type="radio" name="scope" value="all" checked> <?php esc_html_e( 'All dishes', 'restaurant-menu-manager' ); ?></label>
-						<label class="cmm-choice"><input type="radio" name="scope" value="category"> <?php esc_html_e( 'Dishes in the category', 'restaurant-menu-manager' ); ?>
-							<select name="scope_category">
-								<?php foreach ( $tree as $c ) : ?>
-									<option value="<?php echo esc_attr( $c['id'] ); ?>"><?php echo esc_html( str_repeat( '— ', $c['depth'] ) . $c['name'] ); ?></option>
+						<label class="cmm-choice"><input type="radio" name="pick" value="0" checked> <?php esc_html_e( 'All dishes', 'restaurant-menu-manager' ); ?></label>
+						<label class="cmm-choice"><input type="radio" name="pick" value="1"> <?php esc_html_e( 'Only in some categories or menus', 'restaurant-menu-manager' ); ?></label>
+						<div class="cmm-pc-pick" id="cmm-pc-pick" hidden>
+							<div class="cmm-pc-pick__col">
+								<h4><?php esc_html_e( 'Categories', 'restaurant-menu-manager' ); ?></h4>
+								<?php foreach ( CMM_DB::category_tree() as $c ) : ?>
+									<label class="cmm-choice<?php echo $c['depth'] ? ' is-sub' : ''; ?>"><input type="checkbox" name="cats" value="<?php echo (int) $c['id']; ?>"> <?php echo esc_html( $c['name'] ); ?></label>
 								<?php endforeach; ?>
-							</select>
-						</label>
-						<label class="cmm-choice"><input type="radio" name="scope" value="menu"> <?php esc_html_e( 'Dishes in the menu', 'restaurant-menu-manager' ); ?>
-							<select name="scope_menu">
-								<?php foreach ( $menus as $m ) : ?>
-									<option value="<?php echo esc_attr( $m['id'] ); ?>"><?php echo esc_html( $m['name'] ); ?></option>
+							</div>
+							<div class="cmm-pc-pick__col">
+								<h4><?php esc_html_e( 'Menus', 'restaurant-menu-manager' ); ?></h4>
+								<?php foreach ( CMM_DB::menus() as $m ) : ?>
+									<label class="cmm-choice"><input type="checkbox" name="menus" value="<?php echo (int) $m['id']; ?>"> <?php echo esc_html( $m['name'] ); ?></label>
 								<?php endforeach; ?>
-							</select>
-						</label>
+							</div>
+						</div>
 					</fieldset>
 
 					<fieldset class="cmm-field">
 						<legend><span class="cmm-step-no">2</span> <?php esc_html_e( 'How much?', 'restaurant-menu-manager' ); ?></legend>
 						<div class="cmm-inline">
-							<select name="direction">
+							<select name="direction" aria-label="<?php esc_attr_e( 'How', 'restaurant-menu-manager' ); ?>">
 								<option value="up"><?php esc_html_e( 'Raise prices by', 'restaurant-menu-manager' ); ?></option>
 								<option value="down"><?php esc_html_e( 'Lower prices by', 'restaurant-menu-manager' ); ?></option>
 								<option value="set"><?php esc_html_e( 'Set the price to', 'restaurant-menu-manager' ); ?></option>
 							</select>
-							<input type="text" inputmode="decimal" name="value" class="small-text cmm-input-big" required placeholder="10">
-							<select name="unit">
+							<input type="text" inputmode="decimal" name="value" class="small-text cmm-input-big" placeholder="10" aria-label="<?php esc_attr_e( 'How much?', 'restaurant-menu-manager' ); ?>">
+							<select name="unit" aria-label="<?php esc_attr_e( 'Unit', 'restaurant-menu-manager' ); ?>">
 								<option value="percent"><?php esc_html_e( 'percent (%)', 'restaurant-menu-manager' ); ?></option>
-								<option value="amount"><?php esc_html_e( 'kroner (kr)', 'restaurant-menu-manager' ); ?></option>
+								<?php /* translators: %s: the currency, e.g. kr. */ ?>
+								<option value="amount"><?php echo esc_html( sprintf( __( 'amount (%s)', 'restaurant-menu-manager' ), $s['currency'] ) ); ?></option>
 							</select>
 						</div>
-						<p class="cmm-field"><label><?php esc_html_e( 'Rounding', 'restaurant-menu-manager' ); ?></label>
-							<select name="rounding">
+						<p class="cmm-field"><label for="cmm-pc-rounding"><?php esc_html_e( 'Rounding', 'restaurant-menu-manager' ); ?></label>
+							<select id="cmm-pc-rounding" name="rounding">
 								<?php foreach ( CMM_Prices::roundings() as $k => $label ) : ?>
 									<option value="<?php echo esc_attr( $k ); ?>" <?php selected( 'whole', $k ); ?>><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</p>
-						<label class="cmm-choice"><input type="checkbox" name="apply_child" value="1" checked> <?php esc_html_e( 'Also change child prices', 'restaurant-menu-manager' ); ?></label>
+						<?php if ( $child ) : ?>
+							<label class="cmm-choice"><input type="checkbox" name="apply_child" value="1" checked> <?php esc_html_e( 'Also change child prices', 'restaurant-menu-manager' ); ?></label>
+						<?php endif; ?>
+						<?php if ( $groups ) : ?>
+							<label class="cmm-choice"><input type="checkbox" name="groups" value="1"> <?php esc_html_e( 'Also change the prices of their price groups', 'restaurant-menu-manager' ); ?></label>
+						<?php endif; ?>
 					</fieldset>
-
-					<fieldset class="cmm-field">
-						<legend><span class="cmm-step-no">3</span> <?php esc_html_e( 'When?', 'restaurant-menu-manager' ); ?></legend>
-						<label class="cmm-choice"><input type="radio" name="when" value="now" checked data-toggle="cmm-when" data-show="0"> <?php esc_html_e( 'Right away', 'restaurant-menu-manager' ); ?></label>
-						<label class="cmm-choice"><input type="radio" name="when" value="later" data-toggle="cmm-when" data-show="1"> <?php esc_html_e( 'Schedule for a specific date and time', 'restaurant-menu-manager' ); ?></label>
-						<div class="cmm-row" id="cmm-when" hidden>
-							<p class="cmm-field"><label><?php esc_html_e( 'Date', 'restaurant-menu-manager' ); ?></label><input type="date" name="date" min="<?php echo esc_attr( $now->format( 'Y-m-d' ) ); ?>" value="<?php echo esc_attr( $now->modify( '+1 day' )->format( 'Y-m-d' ) ); ?>"></p>
-							<p class="cmm-field"><label><?php esc_html_e( 'Time', 'restaurant-menu-manager' ); ?></label><input type="time" name="time" value="00:00"></p>
-						</div>
-						<p class="cmm-field"><label><?php esc_html_e( 'Note (shown in the price history, optional)', 'restaurant-menu-manager' ); ?></label><input type="text" name="note" class="regular-text" placeholder="<?php esc_attr_e( 'E.g. Price adjustment 2027', 'restaurant-menu-manager' ); ?>"></p>
-					</fieldset>
-
-					<p><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Show which prices will change', 'restaurant-menu-manager' ); ?></button></p>
-					<p class="cmm-hint"><?php esc_html_e( 'Nothing changes until you have reviewed and confirmed.', 'restaurant-menu-manager' ); ?></p>
 				</form>
-			</div>
 
+				<div class="cmm-card cmm-pc-preview" aria-live="polite">
+					<h2><?php esc_html_e( 'What changes', 'restaurant-menu-manager' ); ?></h2>
+					<p class="cmm-pc-label cmm-hint"></p>
+					<div class="cmm-pc-table" id="cmm-pc-table"><p class="cmm-hint"><?php esc_html_e( 'Enter how much, and the new prices show here at once.', 'restaurant-menu-manager' ); ?></p></div>
+					<div class="cmm-pc-foot">
+						<span class="cmm-pc-sum" id="cmm-pc-sum"></span>
+						<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--big" id="cmm-pc-apply" disabled><?php esc_html_e( 'Change the prices now', 'restaurant-menu-manager' ); ?></button>
+					</div>
+					<p class="cmm-pc-msg" id="cmm-pc-msg" role="status"></p>
+				</div>
+			</div>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-psub-list" role="tabpanel" aria-labelledby="cmm-ptab-list" hidden>
+			<div class="cmm-card cmm-pl">
+				<h2><?php esc_html_e( 'All prices', 'restaurant-menu-manager' ); ?></h2>
+				<p class="cmm-hint"><?php esc_html_e( 'Change any prices here and save them together. Every change goes into the price history.', 'restaurant-menu-manager' ); ?></p>
+				<p class="cmm-field cmm-pl-search"><label for="cmm-pl-q" class="screen-reader-text"><?php esc_html_e( 'Search by name…', 'restaurant-menu-manager' ); ?></label><input type="search" id="cmm-pl-q" placeholder="<?php esc_attr_e( 'Search by name…', 'restaurant-menu-manager' ); ?>"></p>
+				<div class="cmm-pl-table" id="cmm-pl-table"></div>
+				<div class="cmm-pl-bar">
+					<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--big" id="cmm-pl-save" disabled><?php esc_html_e( 'Save prices', 'restaurant-menu-manager' ); ?></button>
+					<span class="cmm-pc-msg" id="cmm-pl-msg" role="status"></span>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	public static function page_prices() {
+		$groups = CMM_DB::price_groups();
+		$units  = cmm_units();
+		$child  = cmm_feature( 'price_child' ); // Off: the child price kept (a hidden field), not shown.
+		?>
+		<div class="wrap cmm-admin">
+			<h1 class="cmm-h1"><?php esc_html_e( 'Prices', 'restaurant-menu-manager' ); ?></h1>
+			<?php self::notice(); ?>
+
+			<?php self::prices_tabs(); ?>
+
+			<div class="cmm-subpanel" id="cmm-psub-planned" role="tabpanel" aria-labelledby="cmm-ptab-planned" hidden>
 			<div class="cmm-card">
 				<h2><?php esc_html_e( 'Scheduled price changes', 'restaurant-menu-manager' ); ?></h2>
 				<?php $planned = CMM_Prices::scheduled( 'pending' ); ?>
@@ -1224,12 +1278,15 @@ class CMM_Admin {
 				<?php endif; ?>
 			</div>
 
+			</div>
+
+			<div class="cmm-subpanel" id="cmm-psub-groups" role="tabpanel" aria-labelledby="cmm-ptab-groups" hidden>
 			<div class="cmm-card">
 				<h2><?php esc_html_e( 'Shared price groups', 'restaurant-menu-manager' ); ?></h2>
 				<p class="cmm-hint"><?php esc_html_e( 'Several dishes with one price, e.g. “Small dishes – 89 kr”. A change here applies to all of them. The group is chosen in the dish window under “Advanced settings”.', 'restaurant-menu-manager' ); ?></p>
 				<div class="cmm-table-scroll">
 				<table class="widefat cmm-table cmm-groups">
-					<thead><tr><th><?php esc_html_e( 'Name', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Child price', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price applies to', 'restaurant-menu-manager' ); ?></th><th></th></tr></thead>
+					<thead><tr><th><?php esc_html_e( 'Name', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price', 'restaurant-menu-manager' ); ?></th><?php if ( $child ) : ?><th><?php esc_html_e( 'Child price', 'restaurant-menu-manager' ); ?></th><?php endif; ?><th><?php esc_html_e( 'Price applies to', 'restaurant-menu-manager' ); ?></th><th></th></tr></thead>
 					<tbody>
 					<?php foreach ( array_merge( array_values( $groups ), array( array( 'id' => 0, 'name' => '', 'price' => null, 'price_child' => null, 'price_unit' => 'piece' ) ) ) as $g ) : ?>
 						<tr>
@@ -1240,7 +1297,7 @@ class CMM_Admin {
 									<input type="hidden" name="id" value="<?php echo esc_attr( $g['id'] ); ?>">
 									<input type="text" name="name" value="<?php echo esc_attr( $g['name'] ); ?>" placeholder="<?php esc_attr_e( 'New price group…', 'restaurant-menu-manager' ); ?>" aria-label="<?php esc_attr_e( 'Name', 'restaurant-menu-manager' ); ?>">
 									<input type="text" inputmode="decimal" name="price" value="<?php echo esc_attr( null === $g['price'] ? '' : CMM_Quote::num( $g['price'] ) ); ?>" placeholder="<?php esc_attr_e( 'Price', 'restaurant-menu-manager' ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Price', 'restaurant-menu-manager' ); ?>">
-									<input type="text" inputmode="decimal" name="price_child" value="<?php echo esc_attr( null === $g['price_child'] ? '' : CMM_Quote::num( $g['price_child'] ) ); ?>" placeholder="<?php esc_attr_e( 'Child', 'restaurant-menu-manager' ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Child price', 'restaurant-menu-manager' ); ?>">
+									<input type="<?php echo $child ? 'text' : 'hidden'; ?>" inputmode="decimal" name="price_child" value="<?php echo esc_attr( null === $g['price_child'] ? '' : CMM_Quote::num( $g['price_child'] ) ); ?>" placeholder="<?php esc_attr_e( 'Child', 'restaurant-menu-manager' ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Child price', 'restaurant-menu-manager' ); ?>">
 									<select name="price_unit" aria-label="<?php esc_attr_e( 'Price applies to', 'restaurant-menu-manager' ); ?>">
 										<?php foreach ( $units as $k => $u ) : ?>
 											<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $g['price_unit'] ); ?>><?php echo esc_html( $u['label'] ); ?></option>
@@ -1259,6 +1316,9 @@ class CMM_Admin {
 				</div>
 			</div>
 
+			</div>
+
+			<div class="cmm-subpanel" id="cmm-psub-history" role="tabpanel" aria-labelledby="cmm-ptab-history" hidden>
 			<div class="cmm-card">
 				<h2><?php esc_html_e( 'Price history', 'restaurant-menu-manager' ); ?></h2>
 				<?php $history = CMM_DB::price_history( 0, 200 ); ?>
@@ -1284,6 +1344,7 @@ class CMM_Admin {
 					</table>
 					</div>
 				<?php endif; ?>
+			</div>
 			</div>
 		</div>
 		<?php
@@ -1511,7 +1572,6 @@ class CMM_Admin {
 		return array(
 			'general'    => array( __( 'General', 'restaurant-menu-manager' ), 'dashicons-admin-generic', true ),
 			'design'     => array( __( 'Appearance', 'restaurant-menu-manager' ), 'dashicons-layout', true ),
-			'colors'     => array( __( 'Colours and fonts', 'restaurant-menu-manager' ), 'dashicons-art', true ),
 			'prices'     => array( __( 'Prices', 'restaurant-menu-manager' ), 'dashicons-money-alt', true ),
 			'ordering'   => array( __( 'Ordering on the website', 'restaurant-menu-manager' ), 'dashicons-cart', true ),
 			'texts'      => array( __( 'Texts', 'restaurant-menu-manager' ), 'dashicons-editor-textcolor', true ),
@@ -1668,7 +1728,7 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → Colours and fonts → Typography: one closed row per text of
+	 * Settings → Appearance → Fonts → Typography: one closed row per text of
 	 * cmm_type_elements(); empty fields: as now (the design's).
 	 *
 	 * @param array $s Settings.
@@ -2478,6 +2538,84 @@ class CMM_Admin {
 	}
 
 	/**
+	 * Settings → Appearance → Colours and shape: the five colours of the menu
+	 * and the default rounded corners.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function colors_card( $s ) {
+		$defaults = cmm_default_settings();
+		?>
+		<div class="cmm-card">
+			<h3><?php esc_html_e( 'Colours and shape', 'restaurant-menu-manager' ); ?></h3>
+			<div class="cmm-row">
+				<?php
+				$colors = array(
+					'accent_color' => __( 'Main colour (buttons, headings)', 'restaurant-menu-manager' ),
+					'text_color'   => __( 'Text colour', 'restaurant-menu-manager' ),
+					'muted_color'  => __( 'Muted text', 'restaurant-menu-manager' ),
+					'bg_color'     => __( 'Background', 'restaurant-menu-manager' ),
+					'card_color'   => __( 'Card background', 'restaurant-menu-manager' ),
+				);
+				foreach ( $colors as $k => $label ) :
+					?>
+					<div class="cmm-field">
+						<label id="cmm-color-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></label>
+						<span class="cmm-color-pick" data-default="<?php echo esc_attr( $defaults[ $k ] ); ?>">
+							<input type="hidden" class="cmm-color-pick__value" name="s[<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $s[ $k ] ); ?>">
+							<button type="button" class="cmm-color-pick__swatch" aria-label="<?php echo esc_attr( $label ); ?>"><span class="cmm-color-pick__chip" aria-hidden="true" style="background-color:<?php echo esc_attr( $s[ $k ] ); ?>"></span></button>
+							<code class="cmm-color-pick__code"><?php echo esc_html( $s[ $k ] ); ?></code>
+						</span>
+					</div>
+				<?php endforeach; ?>
+			</div>
+			<div class="cmm-row">
+				<?php $tip = __( 'For buttons, the cart, category pictures and other boxes. Dish cards, tabs, menu pictures and the dish window have their own corners under Appearance; empty there: this value.', 'restaurant-menu-manager' ); ?>
+				<p class="cmm-field"><label for="cmm-radius" class="cmm-label-row"><?php esc_html_e( 'Rounded corners by default', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label><span class="cmm-unitfield"><input type="number" id="cmm-radius" min="0" max="30" name="s[radius]" value="<?php echo esc_attr( $s['radius'] ); ?>" class="small-text"> px</span></p>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → General → Dish features / Menu features: the parts of the
+	 * dish or menu windows that can be turned off, each with how much it is in use now.
+	 *
+	 * @param array  $s     Settings.
+	 * @param string $group dish | menu.
+	 */
+	protected static function features_card( $s, $group = 'dish' ) {
+		$usage = CMM_DB::feature_usage();
+		$tip   = __( 'Off: its fields are hidden in the dish and menu windows and the website acts as if they were empty. Nothing is deleted: turned on again, everything is as it was.', 'restaurant-menu-manager' );
+		$title = 'menu' === $group ? __( 'Menu features', 'restaurant-menu-manager' ) : __( 'Dish features', 'restaurant-menu-manager' );
+		?>
+		<div class="cmm-card cmm-features">
+			<h3 class="cmm-label-row"><?php echo esc_html( $title ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<p class="cmm-hint"><?php esc_html_e( 'Turn off what you don’t use: the windows get shorter.', 'restaurant-menu-manager' ); ?></p>
+			<div class="cmm-features__list">
+				<?php foreach ( cmm_features() as $k => $f ) : ?>
+					<?php
+					if ( $group !== $f[1] ) {
+						continue;
+					}
+					$n  = isset( $usage[ $k ] ) ? (int) $usage[ $k ] : 0;
+					$on = ! isset( $s[ 'feat_' . $k ] ) || ! empty( $s[ 'feat_' . $k ] );
+					?>
+					<label class="cmm-feature">
+						<input type="checkbox" name="s[feat_<?php echo esc_attr( $k ); ?>]" value="1" <?php checked( $on ); ?>>
+						<span class="cmm-feature__text"><span class="cmm-feature__name"><?php echo esc_html( $f[0] ); ?></span><span class="cmm-feature__what"><?php echo esc_html( $f[2] ); ?></span></span>
+						<?php if ( $n ) : ?>
+							<?php /* translators: %d: how many dishes, menus or categories use it. */ ?>
+							<span class="cmm-feature__used"><?php echo esc_html( sprintf( __( 'In use: %d', 'restaurant-menu-manager' ), $n ) ); ?></span>
+						<?php endif; ?>
+					</label>
+				<?php endforeach; ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Settings → Appearance → Filters and categories: which filters the
 	 * website shows, and the look of the category and filter buttons.
 	 *
@@ -2604,6 +2742,9 @@ class CMM_Admin {
 	 */
 	protected static function design_section( $s ) {
 		$tabs = array(
+			// The base of the whole look first, then in the order the customers meet them.
+			'colors' => __( 'Colours and shape', 'restaurant-menu-manager' ),
+			'fonts'  => __( 'Fonts', 'restaurant-menu-manager' ),
 			'menus'  => __( 'Choosing a menu', 'restaurant-menu-manager' ),
 			'search'  => __( 'Search', 'restaurant-menu-manager' ),
 			'filters' => __( 'Filters and categories', 'restaurant-menu-manager' ),
@@ -2618,7 +2759,15 @@ class CMM_Admin {
 				<?php $first = false; endforeach; ?>
 		</div>
 
-		<div class="cmm-subpanel" id="cmm-subpanel-menus" role="tabpanel" aria-labelledby="cmm-sub-menus" data-sub="menus">
+		<div class="cmm-subpanel" id="cmm-subpanel-colors" role="tabpanel" aria-labelledby="cmm-sub-colors" data-sub="colors">
+			<?php self::colors_card( $s ); ?>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-fonts" role="tabpanel" aria-labelledby="cmm-sub-fonts" data-sub="fonts" hidden>
+			<?php self::typography_card( $s ); ?>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-menus" role="tabpanel" aria-labelledby="cmm-sub-menus" data-sub="menus" hidden>
 			<div class="cmm-card">
 				<?php $tip = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General).', 'restaurant-menu-manager' ); ?>
 				<h3 class="cmm-label-row"><?php esc_html_e( 'Several menus on a page', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
@@ -2985,6 +3134,32 @@ class CMM_Admin {
 						<input type="hidden" name="tab" value="general">
 
 						<?php self::panel_open( 'general' ); ?>
+							<?php
+							// In tabs like Appearance (admin-cart.js: subtabs(); the chosen one is remembered).
+							$gtabs = array(
+								'shortcodes'    => __( 'Shortcodes', 'restaurant-menu-manager' ),
+								'features_dish' => __( 'Dish features', 'restaurant-menu-manager' ),
+								'features_menu' => __( 'Menu features', 'restaurant-menu-manager' ),
+								'language'      => __( 'Language', 'restaurant-menu-manager' ),
+							);
+							?>
+							<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'General', 'restaurant-menu-manager' ); ?>" data-remember="general">
+								<?php $first = true; foreach ( $gtabs as $key => $label ) : ?>
+									<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-gsub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-gsubpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+									<?php $first = false; endforeach; ?>
+							</div>
+
+							<div class="cmm-subpanel" id="cmm-gsubpanel-shortcodes" role="tabpanel" aria-labelledby="cmm-gsub-shortcodes" data-sub="shortcodes">
+								<?php self::shortcode_help(); ?>
+							</div>
+
+							<?php foreach ( array( 'dish', 'menu' ) as $fgroup ) : ?>
+								<div class="cmm-subpanel" id="cmm-gsubpanel-features_<?php echo esc_attr( $fgroup ); ?>" role="tabpanel" aria-labelledby="cmm-gsub-features_<?php echo esc_attr( $fgroup ); ?>" data-sub="features_<?php echo esc_attr( $fgroup ); ?>" hidden>
+									<?php self::features_card( $s, $fgroup ); ?>
+								</div>
+							<?php endforeach; ?>
+
+							<div class="cmm-subpanel" id="cmm-gsubpanel-language" role="tabpanel" aria-labelledby="cmm-gsub-language" data-sub="language" hidden>
 							<div class="cmm-card">
 								<h3><?php esc_html_e( 'Language', 'restaurant-menu-manager' ); ?></h3>
 								<div class="cmm-row">
@@ -3006,43 +3181,11 @@ class CMM_Admin {
 									<?php endforeach; ?>
 								</div>
 							</div>
-							<?php self::shortcode_help(); ?>
+							</div>
 						</section>
 
 						<?php self::panel_open( 'design' ); ?>
 							<?php self::design_section( $s ); ?>
-						</section>
-
-						<?php self::panel_open( 'colors' ); ?>
-							<div class="cmm-card">
-								<h3><?php esc_html_e( 'Colours and shape', 'restaurant-menu-manager' ); ?></h3>
-								<div class="cmm-row">
-									<?php
-									$colors = array(
-										'accent_color' => __( 'Main colour (buttons, headings)', 'restaurant-menu-manager' ),
-										'text_color'   => __( 'Text colour', 'restaurant-menu-manager' ),
-										'muted_color'  => __( 'Muted text', 'restaurant-menu-manager' ),
-										'bg_color'     => __( 'Background', 'restaurant-menu-manager' ),
-										'card_color'   => __( 'Card background', 'restaurant-menu-manager' ),
-									);
-									foreach ( $colors as $k => $label ) :
-										?>
-										<div class="cmm-field">
-											<label id="cmm-color-<?php echo esc_attr( $k ); ?>"><?php echo esc_html( $label ); ?></label>
-											<span class="cmm-color-pick" data-default="<?php echo esc_attr( $defaults[ $k ] ); ?>">
-												<input type="hidden" class="cmm-color-pick__value" name="s[<?php echo esc_attr( $k ); ?>]" value="<?php echo esc_attr( $s[ $k ] ); ?>">
-												<button type="button" class="cmm-color-pick__swatch" aria-label="<?php echo esc_attr( $label ); ?>"><span class="cmm-color-pick__chip" aria-hidden="true" style="background-color:<?php echo esc_attr( $s[ $k ] ); ?>"></span></button>
-												<code class="cmm-color-pick__code"><?php echo esc_html( $s[ $k ] ); ?></code>
-											</span>
-										</div>
-									<?php endforeach; ?>
-								</div>
-								<div class="cmm-row">
-									<?php $tip = __( 'For buttons, the cart, category pictures and other boxes. Dish cards, tabs, menu pictures and the dish window have their own corners under Appearance; empty there: this value.', 'restaurant-menu-manager' ); ?>
-									<p class="cmm-field"><label for="cmm-radius" class="cmm-label-row"><?php esc_html_e( 'Rounded corners by default', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label><span class="cmm-unitfield"><input type="number" id="cmm-radius" min="0" max="30" name="s[radius]" value="<?php echo esc_attr( $s['radius'] ); ?>" class="small-text"> px</span></p>
-								</div>
-							</div>
-							<?php self::typography_card( $s ); ?>
 						</section>
 
 						<?php self::panel_open( 'prices' ); ?>
@@ -3318,6 +3461,10 @@ class CMM_Admin {
 			$out['chips_mode'] = 'own';
 		}
 		$out['allergen_view'] = isset( $in['allergen_view'] ) && 'chips' === $in['allergen_view'] ? 'chips' : 'list';
+		// Features (Settings → General): on / off.
+		foreach ( array_keys( cmm_features() ) as $k ) {
+			$out[ 'feat_' . $k ] = empty( $in[ 'feat_' . $k ] ) ? 0 : 1;
+		}
 		// Icons: how they show, size, colour; for each diet and allergen built-in / own picture / none.
 		$out['icon_show']  = isset( $in['icon_show'] ) && in_array( $in['icon_show'], array( 'both', 'icon', 'text' ), true ) ? $in['icon_show'] : 'both';
 		$out['icon_cards'] = isset( $in['icon_cards'] ) && in_array( $in['icon_cards'], array( 'both', 'icon', 'text' ), true ) ? $in['icon_cards'] : 'text';

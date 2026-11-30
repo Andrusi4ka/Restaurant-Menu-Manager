@@ -646,7 +646,7 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-tilepick__demo--overlay .cmm-tilepick__cap b { background: #fff; }
 .cmm-tilepick__demo--overlay .cmm-tilepick__cap i { background: rgba(255, 255, 255, .7); }
 /* A dark box with the name. */
-.cmm-tilepick__demo--badge .cmm-tilepick__cap b { width: 54%; height: 16px; border-radius: 0; background: #1d2327 linear-gradient(#fff, #fff) center / 60% 4px no-repeat; }
+.cmm-tilepick__demo--badge .cmm-tilepick__cap b { width: 54%; height: 16px; border-radius: 0; background: var(--cmm-a, #2271b1) linear-gradient(#fff, #fff) center / 60% 4px no-repeat; } /* “Coloured”: the admin's own blue, the same on every website. */
 .cmm-tilepick__demo--badge .cmm-tilepick__cap i { display: none; }
 /* A white pill with the name. */
 .cmm-tilepick__demo--pill .cmm-tilepick__cap b { width: 56%; height: 16px; border-radius: 99px; background: #fff linear-gradient(#1d2327, #1d2327) center / 58% 4px no-repeat; }
@@ -859,7 +859,7 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-sizegrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; }
 .cmm-admin .cmm-sizegrid > .cmm-field > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
 .cmm-menus-tabs { container-type: inline-size; }
-/* Settings → Colours and fonts → Typography: a closed row per text, its five fields in one line. */
+/* Settings → Appearance → Fonts → Typography: a closed row per text, its five fields in one line. */
 .cmm-typo { container-type: inline-size; }
 .cmm-typo .cmm-typo__row { margin: 0; padding: 4px 0; border-top: 1px solid #f0f0f1; }
 .cmm-typo .cmm-typo__row:first-of-type { border-top: 0; }
@@ -1016,3 +1016,51 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-iconrow .cmm-tile__remove .dashicons { font-size: 14px; width: 14px; height: 14px; }
 @media (max-width: 782px) { .cmm-icons__list { grid-template-columns: minmax(0, 1fr); } }
 .cmm-iconrow .cmm-tile__icon .dashicons { width: 20px; height: 20px; font-size: 20px; }
+
+/* Settings → General → Dish features / Menu features: a switch per feature with what it is and how much it is in use. */
+.cmm-features__list { max-width: 720px; }
+.cmm-feature { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f0f1; cursor: pointer; }
+.cmm-feature input { margin-top: 3px; transform: scale(1.25); }
+.cmm-feature__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.cmm-feature__name { font-weight: 600; font-size: 15px; }
+.cmm-feature__what { color: #646970; font-size: 13px; }
+.cmm-feature__used { flex: none; padding: 2px 9px; border-radius: 999px; background: #f0f6fc; color: #2271b1; font-size: 12px; white-space: nowrap; }
+
+
+/* Prices → Change prices: the form and the change side by side (one under the other on narrow screens). */
+.cmm-pricebox { display: grid; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.cmm-pricebox > .cmm-card { margin: 0; }
+.cmm-pc-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; margin: 6px 0 4px 26px; max-height: 320px; overflow: auto; }
+.cmm-pc-pick h4 { margin: 6px 0; font-size: 13px; color: #50575e; }
+.cmm-pc-pick .cmm-choice { padding: 4px 0; font-size: 14px; }
+.cmm-pc-pick .cmm-choice.is-sub { padding-left: 18px; }
+.cmm-pc-preview { position: sticky; top: 46px; }
+.cmm-pc-label { margin-top: -6px; }
+.cmm-pc-table { max-height: 60vh; overflow: auto; transition: opacity .15s; }
+.cmm-pc-table.is-busy { opacity: .55; }
+.cmm-pc-rows td { vertical-align: middle; }
+.cmm-pc-rows .cmm-pc-check { width: 28px; }
+.cmm-pc-rows input.cmm-pc-own { width: 96px; min-height: 34px; }
+.cmm-pc-cat, .cmm-pc-note { display: block; color: #646970; font-size: 12px; }
+.cmm-pc-note { color: #996800; }
+.cmm-pc-rows tr.is-off td:not(.cmm-pc-check) { opacity: .45; text-decoration: line-through; }
+.cmm-pc-rows tr.is-off input.cmm-pc-own { pointer-events: none; }
+.cmm-pc-rows tr.is-same:not(.is-off) td:not(.cmm-pc-check) { color: #8c8f94; }
+.cmm-pc-rows tr.is-typed input.cmm-pc-own { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.cmm-pc-rows tr.is-group td { background: #f6f7f7; }
+.cmm-pc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.cmm-pc-sum { font-weight: 600; }
+.cmm-pc-msg { margin: 10px 0 0; font-weight: 600; color: #1a7f37; }
+.cmm-pc-msg:empty { display: none; }
+.cmm-pc-last { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 18px; border-left: 4px solid #2271b1; }
+.cmm-pc-last .dashicons { color: #2271b1; }
+.cmm-pc-last__text { flex: 1 1 280px; }
+/* Prices → All prices: by category, a price field for each dish; changed rows marked until saved. */
+.cmm-pl-search input { width: 100%; max-width: 360px; }
+.cmm-pl-rows td, .cmm-pl-rows th { vertical-align: middle; }
+.cmm-pl-rows input.cmm-pl-in { width: 110px; min-height: 34px; }
+.cmm-pl-head th { padding-top: 14px; background: #f6f7f7; font-size: 14px; }
+.cmm-pl-head th.is-sub { padding-left: 28px; font-weight: 500; }
+.cmm-pl-row.is-dirty td { background: #fcf9e8; }
+.cmm-pl-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 14px; margin: 12px -18px -18px; padding: 12px 18px; background: #fff; border-top: 1px solid #dcdcde; }
+@media (max-width: 1100px) { .cmm-pricebox { grid-template-columns: minmax(0, 1fr); } .cmm-pc-preview { position: static; } }

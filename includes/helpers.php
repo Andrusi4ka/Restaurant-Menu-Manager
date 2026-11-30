@@ -198,11 +198,11 @@ function cmm_default_settings() {
 		// Pictures in a row and the space between them: computer, tablet, phone.
 		'menus_cols'        => array( 'd' => 4, 't' => 3, 'm' => 2 ),
 		'menus_gap'         => array( 'd' => 16, 't' => 14, 'm' => 10 ),
-		// Shape of the pictures: ratio of the picture ('auto' = as the layout), corners in px ('' = as Colours and fonts), frame.
+		// Shape of the pictures: ratio of the picture ('auto' = as the layout), corners in px ('' = as Appearance → Colours and shape), frame.
 		'menus_ratio'       => 'auto',
 		'menus_ratio_w'     => 4, // For 'custom': width : height.
 		'menus_ratio_h'     => 3,
-		// Corners and frame per screen, see cmm_box_value(). Corners of the computer empty: as Colours and fonts.
+		// Corners and frame per screen, see cmm_box_value(). Corners of the computer empty: as Appearance → Colours and shape.
 		'menus_radius'      => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 		'menus_radius_link' => 1, // The four corners set together.
 		'menus_border'      => array( 'd' => array( 2, 2, 2, 2 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -392,6 +392,10 @@ function cmm_default_settings() {
 		'lang_admin'        => '',
 		'lang_site'         => '',
 	) + cmm_type_defaults();
+	// Features (Settings → General → Features): all on.
+	foreach ( array_keys( cmm_features() ) as $k ) {
+		$d[ 'feat_' . $k ] = 1;
+	}
 	// The category and filter buttons' own look (chips_…): the same settings as the menu tabs'.
 	foreach ( $d as $k => $v ) {
 		if ( 0 === strpos( $k, 'tabs_' ) ) {
@@ -454,7 +458,7 @@ function cmm_shortcode_options() {
 }
 
 /**
- * Fonts on every computer (Settings → Colours and fonts → Fonts): key =>
+ * Fonts on every computer (Settings → Appearance → Fonts): key =>
  * [ label, CSS font-family ]. Saved as "f:{key}". A Google font is saved as
  * "g:{family}" (see cmm_google_catalog()); anything else saved is “inherit”
  * or an own font-family.
@@ -592,6 +596,45 @@ function cmm_google_fonts_url( $s = null ) {
 }
 
 /**
+ * Features that can be turned off (Settings → General → Features), so their
+ * fields are not in the way of those who don't need them: key => [ name,
+ * group (dish | menu), what it is ]. Off: the fields are hidden in the
+ * windows (their values kept), the website acts as if they were empty
+ * (CMM_DB::site_view()); turned on again, everything is as it was.
+ *
+ * @return array
+ */
+function cmm_features() {
+	return array(
+		'price_from'     => array( __( 'Price “from”', 'restaurant-menu-manager' ), 'dish', __( 'The price is shown as “from 99 kr”.', 'restaurant-menu-manager' ) ),
+		'price_child'    => array( __( 'Price for children', 'restaurant-menu-manager' ), 'dish', __( 'A second price for children.', 'restaurant-menu-manager' ) ),
+		'min_qty'        => array( __( 'Minimum quantity', 'restaurant-menu-manager' ), 'dish', __( 'The least a customer can order of a dish.', 'restaurant-menu-manager' ) ),
+		'price_groups'   => array( __( 'Price groups', 'restaurant-menu-manager' ), 'dish', __( 'Several dishes with one price, changed in one place.', 'restaurant-menu-manager' ) ),
+		'badges'         => array( __( 'Labels', 'restaurant-menu-manager' ), 'dish', __( 'Popular, We recommend, New.', 'restaurant-menu-manager' ) ),
+		'dish_season'    => array( __( 'Season of a dish', 'restaurant-menu-manager' ), 'dish', __( 'A dish shown only in a period.', 'restaurant-menu-manager' ) ),
+		'addons'         => array( __( 'Add-ons', 'restaurant-menu-manager' ), 'dish', __( 'Extras a customer can choose with a dish.', 'restaurant-menu-manager' ) ),
+		'recommend'      => array( __( 'Recommendations', 'restaurant-menu-manager' ), 'dish', __( '“With this we suggest …” for dishes and categories.', 'restaurant-menu-manager' ) ),
+		'price_schedule' => array( __( 'Planned prices and price history', 'restaurant-menu-manager' ), 'dish', __( 'A new price from a date, and the earlier prices.', 'restaurant-menu-manager' ) ),
+		// Only the dish window: the dishes are put in menus in the menu window too; nothing changes on the website.
+		'dish_menus'     => array( __( 'Menus in the dish window', 'restaurant-menu-manager' ), 'dish', __( 'Choose the menus of a dish in its window (it can always be done in the menu window).', 'restaurant-menu-manager' ) ),
+		'menu_nested'    => array( __( 'Menus inside menus', 'restaurant-menu-manager' ), 'menu', __( 'A menu shown inside another menu.', 'restaurant-menu-manager' ) ),
+		'menu_complex'   => array( __( 'Complex menus', 'restaurant-menu-manager' ), 'menu', __( 'A set of dishes for a price per person.', 'restaurant-menu-manager' ) ),
+		'menu_season'    => array( __( 'Season of a menu', 'restaurant-menu-manager' ), 'menu', __( 'A menu shown only in a period.', 'restaurant-menu-manager' ) ),
+	);
+}
+
+/**
+ * Whether a feature of cmm_features() is on.
+ *
+ * @param string $key Key.
+ * @return bool
+ */
+function cmm_feature( $key ) {
+	$s = cmm_settings();
+	return ! isset( $s[ 'feat_' . $key ] ) || ! empty( $s[ 'feat_' . $key ] );
+}
+
+/**
  * Built-in icons of the diets and allergens (24 × 24, lines in the colour of
  * the text): key => the inside of the <svg>. Own pictures and “no icon”:
  * Settings → Appearance → Filters and categories → Icons.
@@ -694,7 +737,7 @@ function cmm_chips_view( $s = null ) {
 }
 
 /**
- * Texts of the menu whose font can be set (Settings → Colours and fonts →
+ * Texts of the menu whose font can be set (Settings → Appearance → Fonts →
  * Typography): key => [ label, CSS selectors ]. One line here adds the row in
  * the settings and its CSS on the website.
  *

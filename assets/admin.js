@@ -522,10 +522,15 @@
 		if (!C.units[unit]) { unit = Object.keys(C.units)[0]; }
 		var has = function (list, k) { return !!(list && list.indexOf(k) !== -1); };
 		var hasRecs = !!(d && d.recommend_ids && d.recommend_ids.length);
-		// “Advanced” opens by itself when something in it is in use.
-		var advanced = !!(d && (hasRecs || d.badges.length || d.price_from || d.price_child !== null ||
-			d.min_qty !== null || d.price_group_id || d.available_from || d.available_to || (d.addons && d.addons.length)));
+		// “Advanced” opens by itself when something in it is in use (of the features turned on).
+		var advanced = !!(d && ((on('recommend') && hasRecs) || (on('badges') && d.badges.length) || (on('price_from') && d.price_from) ||
+			(on('price_child') && d.price_child !== null) || (on('min_qty') && d.min_qty !== null) || (on('price_groups') && d.price_group_id) ||
+			(on('dish_season') && (d.available_from || d.available_to)) || (on('addons') && d.addons && d.addons.length)));
 		var canRecommend = hasRecs || state.dishes.some(function (x) { return x.id !== id; });
+		// Anything to show under “Advanced” (of the features turned on)?
+		var advAny = ['price_from', 'price_child', 'min_qty', 'price_groups', 'badges', 'dish_season', 'addons', 'dish_menus'].some(on) ||
+			(canRecommend && on('recommend')) || (!isNew && on('price_schedule'));
+		advanced = advanced && advAny;
 		var formId = 'cmm-dish-form-' + (++editorSeq);
 
 		var options = function (list, selected) {
@@ -586,39 +591,38 @@
 			'</div></div>' +
 
 			// Across the whole width, closed unless in use: everything else about the dish.
-			switchHtml('advanced', T.advanced, advanced) +
+			// Every feature in it turned off (Settings → General): no switch, the block stays
+			// closed (its hidden fields keep their values when saving).
+			(advAny ? switchHtml('advanced', T.advanced, advanced) : '') +
 			'<div class="cmm-advanced"' + (advanced ? '' : ' hidden') + '>' +
 				'<div class="cmm-adv-grid">' +
-					'<div class="cmm-box">' +
-						'<label class="cmm-check"><input type="checkbox" name="price_from" value="1"' + (d && d.price_from ? ' checked' : '') + '> ' + esc(T.priceFrom) + '</label>' +
+					featBox(['price_from', 'price_child', 'min_qty', 'price_groups'],
+						feat('price_from', '<label class="cmm-check"><input type="checkbox" name="price_from" value="1"' + (d && d.price_from ? ' checked' : '') + '> ' + esc(T.priceFrom) + '</label>') +
 						'<div class="cmm-row">' +
-							field(T.priceChild, moneyInput('price_child', d ? fmt(d.price_child) : '', T.priceChild)) +
-							field(T.minQty, '<input type="text" inputmode="decimal" name="min_qty" value="' + esc(d ? fmt(d.min_qty) : '') + '">') +
+							feat('price_child', field(T.priceChild, moneyInput('price_child', d ? fmt(d.price_child) : '', T.priceChild))) +
+							feat('min_qty', field(T.minQty, '<input type="text" inputmode="decimal" name="min_qty" value="' + esc(d ? fmt(d.min_qty) : '') + '">')) +
 						'</div>' +
-						field(T.priceGroup, '<select name="price_group_id">' + groupOpts + '</select>', T.groupHelp) +
-					'</div>' +
-					'<div class="cmm-box">' +
-						field(T.colTags, checks('badges', C.badges, d && d.badges)) +
-						'<fieldset class="cmm-field"><legend>' + esc(T.season) + '</legend><div class="cmm-row">' +
+						feat('price_groups', field(T.priceGroup, '<select name="price_group_id">' + groupOpts + '</select>', T.groupHelp))) +
+					featBox(['badges', 'dish_season'],
+						feat('badges', field(T.colTags, checks('badges', C.badges, d && d.badges))) +
+						feat('dish_season', '<fieldset class="cmm-field"><legend>' + esc(T.season) + '</legend><div class="cmm-row">' +
 							field(T.from, '<input type="date" name="available_from" value="' + esc(d ? d.available_from || '' : '') + '">') +
 							field(T.to, '<input type="date" name="available_to" value="' + esc(d ? d.available_to || '' : '') + '">') +
-						'</div></fieldset>' +
-					'</div>' +
+						'</div></fieldset>')) +
 				'</div>' +
-				'<div class="cmm-box">' +
+				featBox(['addons'],
 					'<fieldset class="cmm-field"><legend>' + esc(T.addons) + '</legend><p class="cmm-hint">' + esc(T.addonsHelp) + '</p>' +
 					'<div class="cmm-addons">' + ((d && d.addons) || []).map(addonRow).join('') + '</div>' +
-					'<button type="button" class="cmm-btn" data-addon="add"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' + esc(T.addAddon) + '</button></fieldset>' +
-				'</div>' +
+					'<button type="button" class="cmm-btn" data-addon="add"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' + esc(T.addAddon) + '</button></fieldset>') +
 				'<div class="cmm-adv-grid">' +
-					(canRecommend ? '<div class="cmm-box">' + field(T.recommend, dishPicker('recommend', d ? d.recommend_ids : [], id), T.recommendHelp) + '</div>' : '') +
-					'<div class="cmm-box">' + field(T.inMenus, state.menus.length ? checks('menus', menuList, menuIds) : '<p class="cmm-hint">' + esc(T.noMenus) + '</p>') + '</div>' +
+					(canRecommend ? featBox(['recommend'], field(T.recommend, dishPicker('recommend', d ? d.recommend_ids : [], id), T.recommendHelp)) : '') +
+					featBox(['dish_menus'], field(T.inMenus, state.menus.length ? checks('menus', menuList, menuIds) : '<p class="cmm-hint">' + esc(T.noMenus) + '</p>')) +
 				'</div>' +
 			'</div>' +
 			'</form>' +
 
-			// Editing only, outside the dish form (a form can't hold another form).
-			(isNew ? '' :
+			// Editing only, outside the dish form (a form can't hold another form). Planned prices off: none.
+			(isNew || !on('price_schedule') ? '' :
 				'<div class="cmm-advanced cmm-adv-grid"' + (advanced ? '' : ' hidden') + '>' +
 					'<div class="cmm-box"><h3>' + esc(T.schedule) + '</h3><p class="cmm-hint">' + esc(T.scheduleHelp) + '</p>' +
 					'<form class="cmm-schedule-form cmm-row">' +
@@ -660,7 +664,7 @@
 		$form.on('click', '.cmm-addon__del', function () {
 			$(this).closest('.cmm-addon').remove();
 		});
-		if (!isNew) { loadHistory(id, $body); }
+		if (!isNew && on('price_schedule')) { loadHistory(id, $body); }
 
 		// The description editor grows so the left column ends where the right
 		// one does (two columns only; never below 150 px).
@@ -813,6 +817,20 @@
 	function visibleSwitchHtml(on) {
 		return '<label class="cmm-switch cmm-switch--visible"><input type="checkbox" role="switch" name="visible" value="1"' + (on ? ' checked' : '') + '>' +
 			'<span class="cmm-switch__track" aria-hidden="true"></span><span class="cmm-switch__label">' + esc(T.showOnSite) + '</span></label>';
+	}
+
+	// Settings → General → Features: is a feature on (C.feat; unknown: on).
+	function on(key) {
+		return !(C.feat && C.feat[key] === false);
+	}
+	// A field of a feature: as it is when on; off – hidden but kept in the form, so saving keeps its value.
+	function feat(key, html) {
+		return on(key) ? html : '<div class="cmm-feat-off" hidden>' + html + '</div>';
+	}
+	// A box of fields of some features: hidden as a whole when all of them are off.
+	function featBox(keys, inner) {
+		var any = keys.some(on);
+		return '<div class="cmm-box"' + (any ? '' : ' hidden') + '>' + inner + '</div>';
 	}
 
 	function switchHtml(key, label, on) {
@@ -1020,8 +1038,8 @@
 				field(T.description, catEd.html) +
 			'</div>' +
 			// Rarely needed: behind the “Advanced” switch – open when something in it is in use.
-			// Nothing to recommend: no switch either (it would open an empty block).
-			(canRecommend ?
+			// Nothing to recommend, or recommendations off (Settings → General → Features): no switch either.
+			(canRecommend && on('recommend') ?
 				switchHtml('advanced', T.advanced, advanced) +
 				'<div class="cmm-advanced"' + (advanced ? '' : ' hidden') + '>' +
 					'<div class="cmm-box">' + field(T.recommendCat, dishPicker('recommend', c.recommend_ids, 0), T.recommendHelp) + '</div>' +
@@ -1299,14 +1317,14 @@
 			'<div class="cmm-dish-new__grid"><div class="cmm-dish-new__col">' +
 			box('cmm-mo-1', '',
 				field(T.menuName, '<input type="text" name="name" class="cmm-input-big" value="' + esc(m.name) + '" placeholder="' + esc(T.menuExample) + '" required>') +
-				menuParentField(m) +
+				feat('menu_nested', menuParentField(m)) +
 				// Shown when the menus are pictures on the website (Settings → Appearance).
 				field(T.menuImage, imageFieldHtml(m.image_id || 0, m.image_url || '')) +
 				field(T.menuIntro, ed.html)) +
 			// “Complex menu”: one set of dishes for a price per person (the dishes are
 			// one list on the website, without categories or own prices). Off: every
 			// dish has its own price and the dishes are grouped by category.
-			box('cmm-mo-2', '',
+			feat('menu_complex', box('cmm-mo-2', '',
 				'<label class="cmm-switch cmm-switch--visible"><input type="checkbox" role="switch" name="complex" value="1" data-toggle="cmm-menu-fixed"' + (fixed ? ' checked' : '') + (hasMenusInside ? ' disabled' : '') + '>' +
 					'<span class="cmm-switch__track" aria-hidden="true"></span><span class="cmm-switch__label">' + esc(T.complexMenu) + '</span></label>' +
 				'<p class="cmm-hint cmm-switch__hint">' + esc(hasMenusInside ? T.complexHasKids : T.complexHint) + '</p>' +
@@ -1314,13 +1332,13 @@
 					'<label class="cmm-inline-field"><span>' + esc(T.pricePerson) + '</span>' + moneyInput('fixed_price', fmt(m.fixed_price), T.pricePerson) + '</label>' +
 					'<label class="cmm-inline-field"><span>' + esc(T.pricePerChild) + '</span>' + moneyInput('fixed_price_child', fmt(m.fixed_price_child), T.pricePerChild) + '</label>' +
 					'<label class="cmm-inline-field"><span>' + esc(T.minPersons) + '</span><input type="number" min="0" step="1" name="min_persons" class="small-text" value="' + esc(m.min_persons || 0) + '"></label>' +
-				'</div>') +
-			box('cmm-mo-4', T.menuSeason,
+				'</div>')) +
+			feat('menu_season', box('cmm-mo-4', T.menuSeason,
 				'<p class="cmm-hint">' + esc(T.seasonHint) + '</p>' +
 				'<div class="cmm-row">' +
 					field(T.fromDate, '<input type="date" name="active_from" value="' + esc(m.active_from || '') + '">') +
 					field(T.toDate, '<input type="date" name="active_to" value="' + esc(m.active_to || '') + '">') +
-				'</div>') +
+				'</div>')) +
 			'</div><div class="cmm-dish-new__col">' +
 			box('cmm-mo-3', T.menuDishes, '<p class="cmm-hint">' + esc(T.menuDishesHint) + '</p>' + menuDishPicker(m.items || {})) +
 			'</div></div>' +

@@ -180,7 +180,7 @@
 })(jQuery);
 
 /**
- * Settings → Colours and fonts → Fonts.
+ * Settings → Appearance → Fonts.
  * - “Own…” shows its field.
  * - “Choose from Google Fonts…” opens a search in the whole catalogue
  *   (assets/google-fonts.json: [family, category, weights, cyrillic], most used

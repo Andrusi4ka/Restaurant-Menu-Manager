@@ -49,7 +49,7 @@ class CMM_Frontend {
 	public static function register_assets() {
 		// The stylesheet of the chosen design (Settings → Appearance).
 		$design = cmm_designs()[ cmm_design() ];
-		// A Google font chosen under Colours and fonts: loaded with the design.
+		// A Google font chosen under Appearance → Fonts: loaded with the design.
 		$deps  = array();
 		$gfont = cmm_google_fonts_url();
 		if ( '' !== $gfont ) {
@@ -61,7 +61,7 @@ class CMM_Frontend {
 		} else {
 			wp_register_style( 'cmm-front', CMM_URL . 'assets/' . $design['file'], $deps, cmm_asset_ver( $design['file'] ) );
 		}
-		// Settings → Colours and fonts → Typography: after the design, so it wins.
+		// Settings → Appearance → Fonts → Typography: after the design, so it wins.
 		$type_css = cmm_type_css();
 		if ( '' !== $type_css ) {
 			wp_add_inline_style( 'cmm-front', $type_css );

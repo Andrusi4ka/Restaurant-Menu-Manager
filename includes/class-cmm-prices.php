@@ -33,24 +33,150 @@ class CMM_Prices {
 	 * Rounding options.
 	 */
 	public static function roundings() {
+		// In the currency of the settings (kr, ₴, € …), whole numbers.
+		$m = static function ( $n ) {
+			$s = cmm_settings();
+			return 'before' === $s['currency_position'] ? $s['currency'] . "\u{00A0}" . $n : $n . "\u{00A0}" . $s['currency'];
+		};
 		return array(
 			'none'  => __( 'No rounding', 'restaurant-menu-manager' ),
-			'whole' => __( 'To the nearest whole krone', 'restaurant-menu-manager' ),
-			'five'  => __( 'To the nearest 5 kr', 'restaurant-menu-manager' ),
-			'ten'   => __( 'To the nearest 10 kr', 'restaurant-menu-manager' ),
+			/* translators: %s: 1 in the currency, e.g. "1 kr". */
+			'whole' => sprintf( __( 'To whole numbers (%s)', 'restaurant-menu-manager' ), $m( 1 ) ),
+			/* translators: %s: an amount in the currency, e.g. "5 kr". */
+			'five'  => sprintf( __( 'To the nearest %s', 'restaurant-menu-manager' ), $m( 5 ) ),
+			/* translators: %s: an amount in the currency, e.g. "10 kr". */
+			'ten'   => sprintf( __( 'To the nearest %s', 'restaurant-menu-manager' ), $m( 10 ) ),
 			'nine'  => __( 'Ends in 9 (e.g. 249)', 'restaurant-menu-manager' ),
+		);
+	}
+
+	/**
+	 * How long the last bulk change can be undone.
+	 */
+	const UNDO_DAYS = 7;
+
+	/**
+	 * The last bulk change that can still be undone (Prices → “Undo the last
+	 * change”), or null: [ at, user, note, label, items: [ [kind, id, field, old, new] ] ].
+	 *
+	 * @return array|null
+	 */
+	public static function last_change() {
+		$last = get_option( 'cmm_last_bulk' );
+		if ( ! is_array( $last ) || empty( $last['items'] ) || (int) $last['at'] < time() - self::UNDO_DAYS * DAY_IN_SECONDS ) {
+			return null;
+		}
+		return $last;
+	}
+
+	/**
+	 * Undo the last bulk change: each price goes back to what it was – only
+	 * where it has not been changed again since.
+	 *
+	 * @return array [ restored, skipped ] or null (nothing to undo).
+	 */
+	public static function undo_last() {
+		$last = self::last_change();
+		if ( ! $last ) {
+			return null;
+		}
+		$restored = 0;
+		$skipped  = 0;
+		$groups   = CMM_DB::price_groups();
+		$note     = __( 'Undone', 'restaurant-menu-manager' ) . ( $last['note'] ? ': ' . $last['note'] : '' );
+		foreach ( $last['items'] as $it ) {
+			list( $kind, $id, $field, $old, $new ) = $it;
+			if ( 'group' === $kind ) {
+				$now = isset( $groups[ $id ] ) ? $groups[ $id ][ $field ] : false;
+			} else {
+				$d   = CMM_DB::dish( $id );
+				$now = $d ? $d[ $field ] : false;
+			}
+			$same = false !== $now && ( ( null === $now && null === $new ) || ( null !== $now && null !== $new && abs( (float) $now - (float) $new ) < 0.001 ) );
+			if ( ! $same ) {
+				++$skipped; // Changed again since (or gone): left as it is now.
+				continue;
+			}
+			if ( 'group' === $kind ) {
+				CMM_DB::save_price_group( array_merge( $groups[ $id ], array( $field => $old ) ), $id );
+				$groups[ $id ][ $field ] = $old;
+			} else {
+				CMM_DB::update_dish( $id, array( $field => $old ), 'undo', $note );
+			}
+			++$restored;
+		}
+		delete_option( 'cmm_last_bulk' );
+		return array( $restored, $skipped );
+	}
+
+	/**
+	 * A change from the Prices page (REST): which dishes, how much, rounding,
+	 * child prices, the price groups. Made right away.
+	 *
+	 * @param array $p Parameters.
+	 * @return array|WP_Error [ scope, mode, value, rounding, apply_child ].
+	 */
+	public static function from_params( $p ) {
+		$value = cmm_parse_decimal( isset( $p['value'] ) ? $p['value'] : '' );
+		if ( null === $value ) {
+			return new WP_Error( 'cmm_invalid', __( 'Enter how much.', 'restaurant-menu-manager' ), array( 'status' => 400 ) );
+		}
+		$direction = isset( $p['direction'] ) ? (string) $p['direction'] : 'up';
+		$unit      = isset( $p['unit'] ) && 'amount' === $p['unit'] ? 'amount' : 'percent';
+		if ( 'set' === $direction ) {
+			$mode = 'set';
+		} else {
+			$mode  = $unit;
+			$value = 'down' === $direction ? -abs( $value ) : abs( $value );
+		}
+		$own = array();
+		foreach ( isset( $p['overrides'] ) && is_array( $p['overrides'] ) ? $p['overrides'] : array() as $id => $o ) {
+			if ( absint( $id ) && is_array( $o ) ) {
+				$own[ absint( $id ) ] = array_intersect_key( array_map( 'strval', array_filter( $o, 'is_scalar' ) ), array_flip( array( 'price', 'price_child' ) ) );
+			}
+		}
+		$all   = empty( $p['pick'] );
+		$scope = array(
+			'type'      => 'pick',
+			'cats'      => $all ? array() : cmm_parse_ids( isset( $p['cats'] ) ? (array) $p['cats'] : array() ),
+			'menus'     => $all ? array() : cmm_parse_ids( isset( $p['menus'] ) ? (array) $p['menus'] : array() ),
+			'exclude'   => cmm_parse_ids( isset( $p['exclude'] ) ? (array) $p['exclude'] : array() ),
+			'overrides' => $own,
+			'groups'    => ! empty( $p['groups'] ) && cmm_feature( 'price_groups' ) ? 1 : 0,
+		);
+		return array(
+			'scope'       => $scope,
+			'mode'        => $mode,
+			'value'       => $value,
+			'rounding'    => isset( $p['rounding'] ) && array_key_exists( $p['rounding'], self::roundings() ) ? $p['rounding'] : 'none',
+			'apply_child' => ! empty( $p['apply_child'] ) && cmm_feature( 'price_child' ),
 		);
 	}
 
 	/**
 	 * Dish ids for a scope.
 	 *
-	 * @param array $scope [type => all|category|menu|dishes, ids => []].
+	 * @param array $scope [type => all|category|menu|dishes, ids => []], or
+	 *                     [type => pick, cats => [], menus => [], exclude => []]:
+	 *                     the dishes of these categories (with their
+	 *                     sub-categories) and menus (none: all dishes), less the excluded.
 	 */
 	public static function scope_dish_ids( $scope ) {
 		$type = isset( $scope['type'] ) ? $scope['type'] : 'all';
 		$ids  = cmm_parse_ids( isset( $scope['ids'] ) ? $scope['ids'] : array() );
 		$all  = CMM_DB::dishes();
+		if ( 'pick' === $type ) {
+			$cats  = cmm_parse_ids( isset( $scope['cats'] ) ? $scope['cats'] : array() );
+			$menus = cmm_parse_ids( isset( $scope['menus'] ) ? $scope['menus'] : array() );
+			$out   = $cats || $menus ? array() : array_values( wp_list_pluck( $all, 'id' ) );
+			if ( $cats ) {
+				$out = array_merge( $out, self::scope_dish_ids( array( 'type' => 'category', 'ids' => $cats ) ) );
+			}
+			if ( $menus ) {
+				$out = array_merge( $out, self::scope_dish_ids( array( 'type' => 'menu', 'ids' => $menus ) ) );
+			}
+			return array_values( array_diff( array_unique( $out ), cmm_parse_ids( isset( $scope['exclude'] ) ? $scope['exclude'] : array() ) ) );
+		}
 		switch ( $type ) {
 			case 'category':
 				$cats = $ids;
@@ -84,6 +210,28 @@ class CMM_Prices {
 		$type = isset( $scope['type'] ) ? $scope['type'] : 'all';
 		$ids  = cmm_parse_ids( isset( $scope['ids'] ) ? $scope['ids'] : array() );
 		$names = array();
+		if ( 'pick' === $type ) {
+			$parts = array();
+			foreach ( cmm_parse_ids( isset( $scope['cats'] ) ? $scope['cats'] : array() ) as $id ) {
+				$c       = CMM_DB::category( $id );
+				$names[] = $c ? $c['name'] : '#' . $id;
+			}
+			if ( $names ) {
+				$parts[] = __( 'Categories', 'restaurant-menu-manager' ) . ': ' . implode( ', ', $names );
+			}
+			$names = array();
+			foreach ( cmm_parse_ids( isset( $scope['menus'] ) ? $scope['menus'] : array() ) as $id ) {
+				$m       = CMM_DB::menu( $id );
+				$names[] = $m ? $m['name'] : '#' . $id;
+			}
+			if ( $names ) {
+				$parts[] = __( 'Menus', 'restaurant-menu-manager' ) . ': ' . implode( ', ', $names );
+			}
+			$label = $parts ? implode( ' · ', $parts ) : __( 'All dishes', 'restaurant-menu-manager' );
+			$ex    = count( cmm_parse_ids( isset( $scope['exclude'] ) ? $scope['exclude'] : array() ) );
+			/* translators: %d: number of dishes left out. */
+			return $ex ? $label . ' · ' . sprintf( _n( 'except %d dish', 'except %d dishes', $ex, 'restaurant-menu-manager' ), $ex ) : $label;
+		}
 		if ( 'category' === $type ) {
 			foreach ( $ids as $id ) {
 				$c       = CMM_DB::category( $id );
@@ -161,20 +309,66 @@ class CMM_Prices {
 	public static function preview( $scope, $mode, $value, $rounding, $apply_child = true ) {
 		$rows = array();
 		$ids  = self::scope_dish_ids( $scope );
+		// Child prices turned off (Settings → General → Dish features): they stay as they are.
+		$apply_child = $apply_child && cmm_feature( 'price_child' );
+		// Prices typed by hand in the preview: [ dish id => [ price, price_child ] ].
+		$own    = isset( $scope['overrides'] ) && is_array( $scope['overrides'] ) ? $scope['overrides'] : array();
+		$typed  = static function ( $id, $field ) use ( $own ) {
+			if ( ! isset( $own[ $id ][ $field ] ) || '' === (string) $own[ $id ][ $field ] ) {
+				return null;
+			}
+			$v = cmm_parse_decimal( $own[ $id ][ $field ] );
+			return null === $v ? null : max( 0, round( $v, 2 ) );
+		};
+		$groups = cmm_feature( 'price_groups' ) ? CMM_DB::price_groups() : array();
+		$used   = array();
+		$cats   = array();
+		foreach ( CMM_DB::categories() as $c ) {
+			$cats[ $c['id'] ] = $c['name'];
+		}
 		foreach ( CMM_DB::dishes() as $d ) {
 			if ( ! in_array( $d['id'], $ids, true ) || 'request' === $d['price_unit'] ) {
 				continue;
 			}
-			$rows[] = array(
+			$gid = isset( $groups[ $d['price_group_id'] ] ) ? (int) $d['price_group_id'] : 0;
+			if ( $gid ) {
+				$used[ $gid ] = true;
+			}
+			$new       = self::new_price( $d['price'], $mode, $value, $rounding );
+			// A fixed "set" price only applies to the adult price.
+			$new_child = ( $apply_child && 'set' !== $mode ) ? self::new_price( $d['price_child'], $mode, $value, $rounding ) : $d['price_child'];
+			$t_price   = $typed( $d['id'], 'price' );
+			$t_child   = $apply_child ? $typed( $d['id'], 'price_child' ) : null;
+			$rows[]    = array(
+				'kind'      => 'dish',
 				'id'        => $d['id'],
 				'name'      => $d['name'],
-				'group'     => (bool) $d['price_group_id'],
+				'category'  => isset( $cats[ $d['category_id'] ] ) ? $cats[ $d['category_id'] ] : '',
+				'group'     => $gid ? $groups[ $gid ]['name'] : '',
 				'old'       => $d['price'],
-				'new'       => self::new_price( $d['price'], $mode, $value, $rounding ),
+				'new'       => null === $t_price ? $new : $t_price,
 				'old_child' => $d['price_child'],
-				// A fixed "set" price only applies to the adult price.
-				'new_child' => ( $apply_child && 'set' !== $mode ) ? self::new_price( $d['price_child'], $mode, $value, $rounding ) : $d['price_child'],
+				'new_child' => null === $t_child ? $new_child : $t_child,
+				'typed'     => null !== $t_price || null !== $t_child,
 			);
+		}
+		// The price groups of these dishes, when asked (their dishes take the group's price).
+		if ( ! empty( $scope['groups'] ) ) {
+			foreach ( array_keys( $used ) as $gid ) {
+				$g      = $groups[ $gid ];
+				$rows[] = array(
+					'kind'      => 'group',
+					'id'        => $gid,
+					'name'      => $g['name'],
+					'category'  => __( 'Price group', 'restaurant-menu-manager' ),
+					'group'     => '',
+					'old'       => $g['price'],
+					'new'       => self::new_price( $g['price'], $mode, $value, $rounding ),
+					'old_child' => $g['price_child'],
+					'new_child' => ( $apply_child && 'set' !== $mode ) ? self::new_price( $g['price_child'], $mode, $value, $rounding ) : $g['price_child'],
+					'typed'     => false,
+				);
+			}
 		}
 		return $rows;
 	}
@@ -192,19 +386,48 @@ class CMM_Prices {
 	 * @return int Changed dishes.
 	 */
 	public static function apply( $scope, $mode, $value, $rounding, $apply_child, $source = 'bulk', $note = '' ) {
-		$count = 0;
+		$count       = 0;
+		$items       = array(); // For “Undo the last change”.
+		$apply_child = $apply_child && cmm_feature( 'price_child' );
+		$groups      = CMM_DB::price_groups();
+		$same        = static function ( $a, $b ) {
+			return ( null === $a && null === $b ) || ( null !== $a && null !== $b && abs( (float) $a - (float) $b ) < 0.001 );
+		};
 		foreach ( self::preview( $scope, $mode, $value, $rounding, $apply_child ) as $r ) {
 			$data = array();
-			if ( $r['new'] !== $r['old'] ) {
+			if ( null !== $r['new'] && ! $same( $r['new'], $r['old'] ) ) {
 				$data['price'] = $r['new'];
 			}
-			if ( $apply_child && $r['new_child'] !== $r['old_child'] && null !== $r['new_child'] ) {
+			if ( $apply_child && null !== $r['new_child'] && ! $same( $r['new_child'], $r['old_child'] ) ) {
 				$data['price_child'] = $r['new_child'];
 			}
-			if ( $data ) {
-				CMM_DB::update_dish( $r['id'], $data, $source, $note );
-				++$count;
+			if ( ! $data ) {
+				continue;
 			}
+			foreach ( $data as $field => $new ) {
+				$items[] = array( $r['kind'], (int) $r['id'], $field, 'price' === $field ? $r['old'] : $r['old_child'], $new );
+			}
+			if ( 'group' === $r['kind'] ) {
+				if ( isset( $groups[ $r['id'] ] ) ) {
+					CMM_DB::save_price_group( array_merge( $groups[ $r['id'] ], $data ), $r['id'] );
+				}
+			} else {
+				CMM_DB::update_dish( $r['id'], $data, $source, $note );
+			}
+			++$count;
+		}
+		if ( $items ) {
+			update_option(
+				'cmm_last_bulk',
+				array(
+					'at'    => time(),
+					'user'  => get_current_user_id(),
+					'note'  => (string) $note,
+					'label' => self::scope_label( $scope ) . ' · ' . self::describe( array( 'mode' => $mode, 'value' => $value ) ),
+					'items' => $items,
+				),
+				false
+			);
 		}
 		return $count;
 	}
@@ -245,6 +468,10 @@ class CMM_Prices {
 	 */
 	public static function run_due() {
 		global $wpdb;
+		// Planned prices turned off (Settings → General → Features): they wait; on again, the due ones run.
+		if ( ! cmm_feature( 'price_schedule' ) ) {
+			return;
+		}
 		$t    = CMM_DB::t( 'price_schedule' );
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE status = 'pending' AND run_at <= %s ORDER BY run_at ASC", current_time( 'mysql', true ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		foreach ( (array) $rows as $r ) {
