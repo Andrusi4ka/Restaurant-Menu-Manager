@@ -119,6 +119,8 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'cmm-fields', $html );
 		$this->assertStringContainsString( 'name="s[accent_color]"', $html );
 		$this->assertStringNotContainsString( 'phpcs', $html, 'No code comments in the page.' );
+		$this->assertStringContainsString( 'name="s[title_line]"', $html );
+		$this->assertStringContainsString( 'name="s[title_line_color]"', $html );
 
 		// Other choices show other parts of the page.
 		$this->settings(
@@ -187,6 +189,8 @@ class AdminTest extends RMM_TestCase {
 			'lang_admin'         => 'xx_XX',
 			'order_form_place'   => 'cart',
 			'cart_icon_size'     => '500',
+			'title_line'         => 'thick',
+			'title_line_color'   => 'url(x)',
 		);
 		$_POST['tab']            = 'design';
 		$_POST['cmm_texts_sent'] = 1;
@@ -222,6 +226,8 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( 0, $s['feat_allergens'] );
 		$this->assertSame( 1, $s['req_price'] );
 		$this->assertSame( '', $s['lang_admin'] );
+		$this->assertSame( 'thick', $s['title_line'] );
+		$this->assertSame( '', $s['title_line_color'] );
 		$this->assertSame( array( CMM_Texts::key( 'Add' ) => 'Buy' ), CMM_Texts::saved() );
 	}
 

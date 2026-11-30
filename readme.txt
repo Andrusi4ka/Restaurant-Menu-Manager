@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,9 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.2.3 =
+* Settings → Appearance → Fonts: the line under the headings of the categories and menus – as the design, none, thin or thick, and its colour.
 
 = 1.2.2 =
 * Security: cells of the Excel file can no longer run as formulas; the order field of the order form can only hold a real order; a visitor can start at most 30 orders in 10 minutes; a restored backup is cleaned like typed data.

@@ -1783,6 +1783,20 @@ class CMM_Admin {
 					</div>
 				</details>
 			<?php endforeach; ?>
+			<div class="cmm-sizegrid cmm-typo__line">
+				<div class="cmm-field">
+					<div class="cmm-resp__head"><label for="cmm-title-line"><?php esc_html_e( 'Line under the headings', 'restaurant-menu-manager' ); ?></label></div>
+					<select id="cmm-title-line" name="s[title_line]">
+						<?php foreach ( cmm_title_lines() as $v => $line ) : ?>
+							<option value="<?php echo esc_attr( $v ); ?>" <?php selected( $v, (string) $s['title_line'] ); ?>><?php echo esc_html( $line[0] ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</div>
+				<div class="cmm-field">
+					<div class="cmm-resp__head"><span><?php esc_html_e( 'Colour of the line', 'restaurant-menu-manager' ); ?></span></div>
+					<?php self::color_pick( 's[title_line_color]', (string) $s['title_line_color'], (string) $s['accent_color'], __( 'Colour of the line', 'restaurant-menu-manager' ), true ); ?>
+				</div>
+			</div>
 		</div>
 		<?php
 	}
@@ -3305,6 +3319,10 @@ class CMM_Admin {
 				}
 			}
 		}
+		// The line under the headings: one of cmm_title_lines(), its colour ('' = the main colour).
+		$line                    = isset( $in['title_line'] ) && is_string( $in['title_line'] ) ? $in['title_line'] : '';
+		$out['title_line']       = isset( cmm_title_lines()[ $line ] ) ? $line : '';
+		$out['title_line_color'] = cmm_sanitize_color( isset( $in['title_line_color'] ) ? $in['title_line_color'] : '' );
 		foreach ( array( 'show_images', 'show_prices', 'show_desc', 'show_ingr', 'show_allergens', 'show_badges', 'show_add' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}

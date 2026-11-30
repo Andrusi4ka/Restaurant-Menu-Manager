@@ -52,6 +52,8 @@ function cmm_build_default_settings() {
 		'heading_font'      => 'inherit',
 		'google_fonts'      => array(), // The chosen Google fonts: family => [ category, weights ] (cmm_google_font()).
 		'font_size'         => 16,
+		'title_line'        => '', // The line under the headings of the categories and menus: see cmm_title_lines().
+		'title_line_color'  => '', // '' = the main colour.
 		'radius'            => 10,
 		'default_layout'    => 'list', // grid | list ('compact', from before: list, lines, no pictures).
 		// Dish cards as a grid (Settings → Appearance → Dish cards); empty: as now.
@@ -993,6 +995,41 @@ function cmm_type_value( $prop, $value ) {
 }
 
 /**
+ * The line under the headings of the categories and menus (Settings →
+ * Appearance → Fonts): value => [ label, width in px ].
+ *
+ * @return array
+ */
+function cmm_title_lines() {
+	return array(
+		''      => array( __( 'As the design', 'restaurant-menu-manager' ), 2 ),
+		'none'  => array( __( 'No line', 'restaurant-menu-manager' ), 0 ),
+		'thin'  => array( __( 'Thin', 'restaurant-menu-manager' ), 1 ),
+		'thick' => array( __( 'Thick', 'restaurant-menu-manager' ), 3 ),
+	);
+}
+
+/**
+ * CSS of the line under the headings ('' = as the design).
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function cmm_title_line_css( $s ) {
+	$lines = cmm_title_lines();
+	$line  = isset( $s['title_line'] ) && is_string( $s['title_line'] ) && isset( $lines[ $s['title_line'] ] ) ? $s['title_line'] : '';
+	$color = cmm_sanitize_color( isset( $s['title_line_color'] ) ? $s['title_line_color'] : '' );
+	if ( '' === $line && '' === $color ) {
+		return '';
+	}
+	$sel = '.cmm .cmm-cat__title,.cmm .cmm-multi__title';
+	if ( 'none' === $line ) {
+		return $sel . '{border-bottom:0;padding-bottom:0}';
+	}
+	return $sel . '{border-bottom:' . $lines[ $line ][1] . 'px solid ' . ( $color ? $color : 'var(--cmm-accent)' ) . '}';
+}
+
+/**
  * CSS of the typography: only what is set; tablet (up to 1024 px) and phone
  * (up to 600 px) only where they differ. Added after the design's stylesheet,
  * so it wins over the design.
@@ -1041,7 +1078,7 @@ function cmm_type_css( $s = null ) {
 			}
 		}
 	}
-	return $rules['d'] .
+	return cmm_title_line_css( $s ) . $rules['d'] .
 		( '' !== $rules['t'] ? '@media (max-width:1024px){' . $rules['t'] . '}' : '' ) .
 		( '' !== $rules['m'] ? '@media (max-width:600px){' . $rules['m'] . '}' : '' );
 }

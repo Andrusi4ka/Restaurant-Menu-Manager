@@ -177,6 +177,23 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( 'A:wght@300;700', cmm_google_family_param( array( 'A', 's', '300,700' ) ) );
 	}
 
+	public function test_line_under_the_headings() {
+		$s = cmm_settings();
+		$this->assertSame( '', cmm_title_line_css( $s ), 'As the design: nothing.' );
+		$s['title_line'] = 'none';
+		$this->assertSame( '.cmm .cmm-cat__title,.cmm .cmm-multi__title{border-bottom:0;padding-bottom:0}', cmm_title_line_css( $s ) );
+		$s['title_line'] = 'thin';
+		$this->assertStringContainsString( 'border-bottom:1px solid var(--cmm-accent)', cmm_title_line_css( $s ) );
+		$s['title_line']       = '';
+		$s['title_line_color'] = '#123456';
+		$this->assertStringContainsString( 'border-bottom:2px solid #123456', cmm_title_line_css( $s ) );
+		$s['title_line']       = 'thick;}body{';
+		$s['title_line_color'] = 'red;}';
+		$this->assertSame( '', cmm_title_line_css( $s ), 'Unknown values: as the design.' );
+		$this->settings( array( 'title_line' => 'none' ) );
+		$this->assertStringStartsWith( '.cmm .cmm-cat__title', cmm_type_css() );
+	}
+
 	public function test_typography_css() {
 		$this->assertSame( '', cmm_type_css( cmm_settings() ) );
 		$s                     = cmm_settings();
