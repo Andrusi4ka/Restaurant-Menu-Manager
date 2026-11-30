@@ -687,20 +687,20 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutiles.has-nc .cmm-chip.cmm-menutile .cmm-menutile__name { color: var(--cmm-tile-nc); }
 .cmm-menutiles.has-nca .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-tile-nca); }
 .cmm-menutiles.has-nch .cmm-chip.cmm-menutile:hover .cmm-menutile__name { color: var(--cmm-tile-nch); }
-/* The menus as tabs (Settings → Appearance → Choosing a menu): the look (pills, buttons, underlined, segmented); on each screen
+/* The menus as tabs (Settings → Appearance → Choosing a menu) – and the category and filter buttons when they are set “As the menu tabs”: the look (pills, buttons, underlined, segmented); on each screen
    (computer, tablet up to 1024 px, phone up to 600 px) where they stand, scroll or wrap, gap, margin, border, padding, corners, the text; each state's colours and shadow. */
-.cmm-nav--menus.cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-d); --cmm-tab-m: var(--cmm-tab-m-d); --cmm-tab-bw: var(--cmm-tab-bw-d); --cmm-tab-p: var(--cmm-tab-p-d); --cmm-tab-r: var(--cmm-tab-r-d); --cmm-tab-jc: var(--cmm-tab-jc-d); --cmm-tab-fx: var(--cmm-tab-fx-d); --cmm-tab-sw: var(--cmm-tab-sw-d); --cmm-tab-ml: var(--cmm-tab-ml-d); --cmm-tab-mr: var(--cmm-tab-mr-d); --cmm-tab-wr: var(--cmm-tab-wr-d); --cmm-tab-ox: var(--cmm-tab-ox-d); --cmm-tab-fs: var(--cmm-tab-fs-d); --cmm-tab-fw: var(--cmm-tab-fw-d); --cmm-tab-tt: var(--cmm-tab-tt-d); --cmm-tab-ls: var(--cmm-tab-ls-d); gap: var(--cmm-tab-gap, 8px); justify-content: var(--cmm-tab-jc, flex-start); flex-wrap: var(--cmm-tab-wr, nowrap); overflow-x: var(--cmm-tab-ox, auto); }
-@media (max-width: 1024px) { .cmm-nav--menus.cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-t); --cmm-tab-m: var(--cmm-tab-m-t); --cmm-tab-bw: var(--cmm-tab-bw-t); --cmm-tab-p: var(--cmm-tab-p-t); --cmm-tab-r: var(--cmm-tab-r-t); --cmm-tab-jc: var(--cmm-tab-jc-t); --cmm-tab-fx: var(--cmm-tab-fx-t); --cmm-tab-sw: var(--cmm-tab-sw-t); --cmm-tab-ml: var(--cmm-tab-ml-t); --cmm-tab-mr: var(--cmm-tab-mr-t); --cmm-tab-wr: var(--cmm-tab-wr-t); --cmm-tab-ox: var(--cmm-tab-ox-t); --cmm-tab-fs: var(--cmm-tab-fs-t); --cmm-tab-fw: var(--cmm-tab-fw-t); --cmm-tab-tt: var(--cmm-tab-tt-t); --cmm-tab-ls: var(--cmm-tab-ls-t); } }
-@media (max-width: 600px) { .cmm-nav--menus.cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-m); --cmm-tab-m: var(--cmm-tab-m-m); --cmm-tab-bw: var(--cmm-tab-bw-m); --cmm-tab-p: var(--cmm-tab-p-m); --cmm-tab-r: var(--cmm-tab-r-m); --cmm-tab-jc: var(--cmm-tab-jc-m); --cmm-tab-fx: var(--cmm-tab-fx-m); --cmm-tab-sw: var(--cmm-tab-sw-m); --cmm-tab-ml: var(--cmm-tab-ml-m); --cmm-tab-mr: var(--cmm-tab-mr-m); --cmm-tab-wr: var(--cmm-tab-wr-m); --cmm-tab-ox: var(--cmm-tab-ox-m); --cmm-tab-fs: var(--cmm-tab-fs-m); --cmm-tab-fw: var(--cmm-tab-fw-m); --cmm-tab-tt: var(--cmm-tab-tt-m); --cmm-tab-ls: var(--cmm-tab-ls-m); } }
-.cmm-nav--menus.cmm-tabs .cmm-chip { flex: var(--cmm-tab-fx, none); justify-content: center; margin: var(--cmm-tab-m, 0); padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-radius: var(--cmm-tab-r, 999px); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); box-shadow: var(--cmm-tab-sh, none); transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
-.cmm-nav--menus.cmm-tabs .cmm-chip:hover { border-color: var(--cmm-tab-hbc); background: var(--cmm-tab-hbg); color: var(--cmm-tab-hc); box-shadow: var(--cmm-tab-shh, none); }
-.cmm-nav--menus.cmm-tabs .cmm-chip.is-active { border-color: var(--cmm-tab-abc); background: var(--cmm-tab-abg); color: var(--cmm-tab-ac); box-shadow: var(--cmm-tab-sha, none); }
+.cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-d); --cmm-tab-m: var(--cmm-tab-m-d); --cmm-tab-bw: var(--cmm-tab-bw-d); --cmm-tab-p: var(--cmm-tab-p-d); --cmm-tab-r: var(--cmm-tab-r-d); --cmm-tab-jc: var(--cmm-tab-jc-d); --cmm-tab-fx: var(--cmm-tab-fx-d); --cmm-tab-sw: var(--cmm-tab-sw-d); --cmm-tab-ml: var(--cmm-tab-ml-d); --cmm-tab-mr: var(--cmm-tab-mr-d); --cmm-tab-wr: var(--cmm-tab-wr-d); --cmm-tab-ox: var(--cmm-tab-ox-d); --cmm-tab-fs: var(--cmm-tab-fs-d); --cmm-tab-fw: var(--cmm-tab-fw-d); --cmm-tab-tt: var(--cmm-tab-tt-d); --cmm-tab-ls: var(--cmm-tab-ls-d); gap: var(--cmm-tab-gap, 8px); justify-content: var(--cmm-tab-jc, flex-start); flex-wrap: var(--cmm-tab-wr, nowrap); overflow-x: var(--cmm-tab-ox, auto); }
+@media (max-width: 1024px) { .cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-t); --cmm-tab-m: var(--cmm-tab-m-t); --cmm-tab-bw: var(--cmm-tab-bw-t); --cmm-tab-p: var(--cmm-tab-p-t); --cmm-tab-r: var(--cmm-tab-r-t); --cmm-tab-jc: var(--cmm-tab-jc-t); --cmm-tab-fx: var(--cmm-tab-fx-t); --cmm-tab-sw: var(--cmm-tab-sw-t); --cmm-tab-ml: var(--cmm-tab-ml-t); --cmm-tab-mr: var(--cmm-tab-mr-t); --cmm-tab-wr: var(--cmm-tab-wr-t); --cmm-tab-ox: var(--cmm-tab-ox-t); --cmm-tab-fs: var(--cmm-tab-fs-t); --cmm-tab-fw: var(--cmm-tab-fw-t); --cmm-tab-tt: var(--cmm-tab-tt-t); --cmm-tab-ls: var(--cmm-tab-ls-t); } }
+@media (max-width: 600px) { .cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-m); --cmm-tab-m: var(--cmm-tab-m-m); --cmm-tab-bw: var(--cmm-tab-bw-m); --cmm-tab-p: var(--cmm-tab-p-m); --cmm-tab-r: var(--cmm-tab-r-m); --cmm-tab-jc: var(--cmm-tab-jc-m); --cmm-tab-fx: var(--cmm-tab-fx-m); --cmm-tab-sw: var(--cmm-tab-sw-m); --cmm-tab-ml: var(--cmm-tab-ml-m); --cmm-tab-mr: var(--cmm-tab-mr-m); --cmm-tab-wr: var(--cmm-tab-wr-m); --cmm-tab-ox: var(--cmm-tab-ox-m); --cmm-tab-fs: var(--cmm-tab-fs-m); --cmm-tab-fw: var(--cmm-tab-fw-m); --cmm-tab-tt: var(--cmm-tab-tt-m); --cmm-tab-ls: var(--cmm-tab-ls-m); } }
+.cmm-tabs .cmm-chip { flex: var(--cmm-tab-fx, none); justify-content: center; margin: var(--cmm-tab-m, 0); padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-radius: var(--cmm-tab-r, 999px); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); box-shadow: var(--cmm-tab-sh, none); transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+.cmm-tabs .cmm-chip:hover { border-color: var(--cmm-tab-hbc); background: var(--cmm-tab-hbg); color: var(--cmm-tab-hc); box-shadow: var(--cmm-tab-shh, none); }
+.cmm-tabs .cmm-chip.is-active { border-color: var(--cmm-tab-abc); background: var(--cmm-tab-abg); color: var(--cmm-tab-ac); box-shadow: var(--cmm-tab-sha, none); }
 /* Underlined: a thin line under the row, the tabs' own line over it. */
-.cmm-nav--menus.cmm-tabs--underline { padding-bottom: 0; box-shadow: inset 0 -1px 0 var(--cmm-line); }
-.cmm-nav--menus.cmm-tabs--underline .cmm-chip { min-height: 0; }
+.cmm-tabs.cmm-tabs--underline { padding-bottom: 0; box-shadow: inset 0 -1px 0 var(--cmm-line); }
+.cmm-tabs.cmm-tabs--underline .cmm-chip { min-height: 0; }
 /* Segmented: the tabs in one soft box, as large as they are, placed by its margins (stretch: the whole row). */
-.cmm-nav--menus.cmm-tabs--segmented { width: var(--cmm-tab-sw, fit-content); max-width: 100%; margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); padding: 4px; background: var(--cmm-card); border-radius: calc(var(--cmm-radius) * .8 + 4px); }
-.cmm-nav--menus.cmm-tabs--segmented .cmm-chip { min-height: 36px; }
+.cmm-tabs.cmm-tabs--segmented { width: var(--cmm-tab-sw, fit-content); max-width: 100%; margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); padding: 4px; background: var(--cmm-card); border-radius: calc(var(--cmm-radius) * .8 + 4px); }
+.cmm-tabs.cmm-tabs--segmented .cmm-chip { min-height: 36px; }
 
 /* Parts of a menu as shortcodes of their own ([cmm_search], [cmm_categories], [cmm_filters], [cmm_menus], [cmm_menu_price]):
    no background of their own, a space under them; categories one under another for a sidebar. */
@@ -708,3 +708,35 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-part--categories.cmm-part--column .cmm-nav { flex-direction: column; align-items: stretch; overflow: visible; }
 .cmm-part--categories.cmm-part--column .cmm-chip { justify-content: flex-start; border-radius: var(--cmm-radius); }
 .cmm-part--price .cmm-fixed { padding: 16px 20px; border: 1px solid var(--cmm-line); border-radius: var(--cmm-radius); background: var(--cmm-card); }
+
+/* Filters “As the menu tabs”: they still wrap into more rows; no box of their own (segmented); the allergy filter's button as a tab. */
+.cmm-filters.cmm-tabs { flex-wrap: wrap; overflow: visible; }
+.cmm-filters.cmm-tabs--segmented { width: auto; margin: 0; padding: 0; background: none; border-radius: 0; }
+.cmm-filters.cmm-tabs--underline { box-shadow: none; }
+.cmm-filters.cmm-tabs .cmm-allergen-filter summary { padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); border-radius: var(--cmm-tab-r, 999px); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); }
+/* “Clear filters”: a quiet link-like button while a filter is on. */
+.cmm-filters__clear { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 4px; border: 0; background: none; color: var(--cmm-accent); font: inherit; font-size: .92em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cmm-filters__clear:hover { text-decoration-thickness: 2px; }
+
+/* Icons of the diets and allergens (Settings → Appearance → Filters and categories → Icons): size and colour from the settings. */
+.cmm-ico { flex: none; width: var(--cmm-ico, 18px); height: var(--cmm-ico, 18px); color: var(--cmm-ico-c, currentColor); vertical-align: -.2em; }
+img.cmm-ico { object-fit: contain; border-radius: 0; }
+.cmm-ico + .cmm-ilabel__text { margin-left: .4em; }
+.cmm-chip--diet { gap: 0; }
+.cmm-filters--icons-icon .cmm-chip--diet { padding-left: 11px; padding-right: 11px; }
+/* The allergy filter as buttons: each allergen a button (its tick hidden); on: the dishes with it are hidden. */
+.cmm-allergen-filter--chips { flex-basis: 100%; }
+.cmm-allergen-filter--chips > p { margin: 2px 0 8px; }
+.cmm-allergen-filter--chips .cmm-allergen-filter__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmm-allergen-filter--chips .cmm-allergen-filter__list label.cmm-chip { position: relative; gap: 0; padding: 6px 14px; font-size: .92em; cursor: pointer; }
+.cmm-filters--icons-icon .cmm-allergen-filter--chips .cmm-allergen-filter__list label.cmm-chip { padding-left: 11px; padding-right: 11px; }
+.cmm-chip--allergen input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.cmm-chip--allergen:has(input:focus-visible) { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
+.cmm-chip--allergen:has(input:checked) { background: var(--cmm-accent); border-color: var(--cmm-accent); color: #fff; }
+.cmm-chip--allergen:has(input:checked) .cmm-ilabel__text { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.cmm-tabs .cmm-chip--allergen:has(input:checked) { border-color: var(--cmm-tab-abc); background: var(--cmm-tab-abg); color: var(--cmm-tab-ac); box-shadow: var(--cmm-tab-sha, none); }
+/* On the dish cards and in the dish window: the diets and allergens with their icons. */
+.cmm-badge.has-ico { display: inline-flex; align-items: center; gap: 0; }
+.cmm-badge.has-ico .cmm-ico { width: 1.25em; height: 1.25em; }
+.cmm-dish__allergens.has-ico .cmm-allergen { display: inline-flex; align-items: center; padding: 1px 6px; }
+.cmm-dish__allergens.has-ico .cmm-ico { width: 1.15em; height: 1.15em; }

@@ -85,7 +85,7 @@
 		});
 		// The picture: the frame and the corners of the screen and the state shown
 		// (hover / active: the frame drawn over the picture, in the main colour).
-		var other = curState !== 'normal' && ['menus', 'tabs'].indexOf($f.data('prefix')) !== -1; // The search field, the dish cards: no hover / active here.
+		var other = curState !== 'normal' && ['menus', 'tabs', 'chips'].indexOf($f.data('prefix')) !== -1; // The search field, the dish cards: no hover / active here.
 		['Top', 'Right', 'Bottom', 'Left'].forEach(function (side, part) {
 			var w = boxValue($f, 'border', part, curDev);
 			frame.style['border' + side] = w ? Math.min(6, w) + 'px solid ' + (other ? 'var(--cmm-a, #2271b1)' : '#50575e') : '1px dashed #c3c4c7';
@@ -269,18 +269,20 @@
 				a: m[4] === undefined ? 1 : Number(m[4])
 			};
 		}
+		// The menu tabs (tabs) or the category and filter buttons' own look (chips): the same cards.
 		$('.cmm-tabs-style').on('change', function () {
-			var looks = $(this).closest('.cmm-menus-tabs').data('looks') || {};
+			var p = $(this).data('p') || 'tabs';
+			var looks = $(this).closest('[data-looks]').data('looks') || {};
 			var look = looks[this.value];
 			if (!look) { return; }
-			var $f = $('.cmm-boxfield[data-prefix="tabs"]');
+			var $f = $('.cmm-boxfield[data-prefix="' + p + '"]');
 			GROUPS.forEach(function (g) {
 				[0, 1, 2, 3].forEach(function (part) { boxInput($f, g, part, 'd', 'normal').attr('placeholder', String(look[g][part])); });
 			});
 			syncBox($f);
-			$('#cmm-tabs-gap-d').attr('placeholder', String(look.gap));
+			$('#cmm-' + p + '-gap-d').attr('placeholder', String(look.gap));
 			chainResp();
-			$('.cmm-tabcolor').each(function () {
+			$('.cmm-tabcolor[data-p="' + p + '"]').each(function () {
 				var col = look.colors[$(this).data('state')][$(this).data('key')];
 				var $pick = $(this).find('.cmm-color-pick').attr('data-default', col);
 				if ($pick.find('.cmm-color-pick__value').val() === '') {
@@ -366,6 +368,13 @@
 		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
 		$('#cmm-menus-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
 			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
+		});
+		// Filters and categories: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
+		$('#cmm-chips-mode').on('change', function () {
+			$('#cmm-chips-own').prop('hidden', this.value !== 'own');
+		});
+		$('.cmm-icon-mode').on('change', function () {
+			$(this).closest('.cmm-iconrow').find('.cmm-iconrow__pic').prop('hidden', this.value !== 'own');
 		});
 		// The cards of the pictures or of the tabs, as the menus are shown.
 		$('#cmm-menus-nav').on('change', function () {

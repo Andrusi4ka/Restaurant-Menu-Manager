@@ -445,18 +445,22 @@ form.is-busy { cursor: progress; }
 /* Settings → General: shortcodes of the menus */
 .cmm-shortcodes { margin: 4px 0 14px; }
 .cmm-shortcodes td { vertical-align: middle; font-size: 15px; }
-.cmm-shortcodes td:last-child { width: 1%; white-space: nowrap; }
-/* Settings → General: the shortcodes of each menu and for all menus, each with Copy. */
+.cmm-shortcodes td:last-child:has(> .cmm-btn) { width: 1%; white-space: nowrap; }
+/* Settings → General: the shortcodes of each menu and for all menus (a click on one copies it). */
 .cmm-sc-head { margin: 18px 0 6px; font-size: 14px; }
 .cmm-shortcodes .cmm-sc-menu { width: 180px; font-weight: 600; }
 .cmm-shortcodes .cmm-sc-menu .cmm-hint { display: block; margin: 2px 0 0; font-weight: 400; font-size: 12px; }
-.cmm-shortcodes--menus td:last-child { width: auto; white-space: normal; }
 .cmm-shortcodes td:has(> .cmm-sc) { width: 1%; white-space: nowrap; }
 .cmm-shortcodes--menus td:has(> .cmm-sc) { width: auto; white-space: normal; }
 .cmm-sc { display: inline-flex; align-items: center; gap: 8px; margin: 3px 14px 3px 0; }
 .cmm-sc__label { min-width: 70px; color: #50575e; font-size: 13px; }
 .cmm-shortcodes--menus .cmm-sc__label { min-width: 0; }
 .cmm-sc code { white-space: nowrap; }
+/* A click on a shortcode copies it: a pointer, a light hover, “✓” for a moment. */
+code.cmm-copy { position: relative; cursor: pointer; border-radius: 3px; transition: background-color .15s; }
+code.cmm-copy:hover, code.cmm-copy:focus-visible { background: #dbe9f6; outline: none; }
+code.cmm-copy.is-copied { background: #d7f0dd; }
+code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f37; font-weight: 700; }
 .cmm-sc-options td { vertical-align: top; }
 .cmm-sc-options td:first-child, .cmm-sc-options td:nth-child(2) { white-space: nowrap; }
 .cmm-sc-ids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; max-width: 900px; }
@@ -982,3 +986,33 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-fxdemo--compact { background: #f6f7f7; }
 .cmm-fxdemo--compact i { display: none; }
 .cmm-fxdemo--compact em::after { content: ""; display: block; height: 4px; margin-top: 14px; background: radial-gradient(circle, #a7aaad 1.5px, transparent 2px) 0 0 / 20% 4px repeat-x; }
+
+/* Settings → Appearance → Filters and categories: the switches. */
+.cmm-filtset > .cmm-choice { display: flex; margin: 6px 0; font-weight: 600; }
+.cmm-filtset__more { margin-top: 14px; padding-top: 12px; border-top: 1px solid #f0f0f1; }
+.cmm-filtset__more .cmm-choice { display: flex; margin: 6px 0; }
+.cmm-filtset__view { margin: 14px 0 0; max-width: 420px; }
+.cmm-filtset__view select { width: 100%; }
+.cmm-chipsmode { align-items: flex-end; gap: 12px 20px; }
+.cmm-chipsmode .cmm-field { margin-bottom: 0; }
+.cmm-chipsmode .cmm-btn .dashicons { font-size: 17px; width: 17px; height: 17px; vertical-align: -3px; }
+
+/* Icons: one row per diet / allergen – its built-in icon, name, choice, own picture (a small square). */
+.cmm-icons .cmm-sizegrid { margin-bottom: 8px; }
+.cmm-icons .cmm-sizegrid select, .cmm-icons .cmm-sizegrid input[type="number"] { box-sizing: border-box; width: 100%; min-height: 42px; }
+.cmm-icons__head { margin: 20px 0 8px; font-size: 14px; }
+.cmm-icons__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 6px 28px; max-width: 1100px; }
+.cmm-iconrow { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; border-bottom: 1px solid #f0f0f1; }
+.cmm-iconrow__ico { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 6px; background: #f6f7f7; color: #1d2327; }
+.cmm-iconrow__ico svg { width: 22px; height: 22px; }
+.cmm-iconrow__name { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.cmm-iconrow select { flex: none; width: 150px; }
+.cmm-iconrow__pic { flex: none; }
+.cmm-settings .cmm-iconrow .cmm-tilepicker { margin: 0; }
+.cmm-iconrow .cmm-tile { width: 42px; height: 42px; }
+.cmm-iconrow .cmm-tile__label, .cmm-iconrow .cmm-tile__change, .cmm-iconrow .cmm-tile__plus { display: none !important; }
+.cmm-iconrow .cmm-tile .cmm-image-preview img { object-fit: contain; padding: 4px; box-sizing: border-box; background: #fff; }
+.cmm-iconrow .cmm-tile__remove { width: 18px; height: 18px; top: -6px; right: -6px; }
+.cmm-iconrow .cmm-tile__remove .dashicons { font-size: 14px; width: 14px; height: 14px; }
+@media (max-width: 782px) { .cmm-icons__list { grid-template-columns: minmax(0, 1fr); } }
+.cmm-iconrow .cmm-tile__icon .dashicons { width: 20px; height: 20px; font-size: 20px; }

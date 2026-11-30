@@ -91,6 +91,9 @@ class CMM_Frontend {
 			'--cmm-card'   => cmm_sanitize_color( $s['card_color'] ),
 			'--cmm-size'   => max( 12, min( 24, (int) $s['font_size'] ) ) . 'px',
 			'--cmm-radius' => max( 0, min( 30, (int) $s['radius'] ) ) . 'px',
+			// Icons of the diets and allergens: size and colour ('' = the text's).
+			'--cmm-ico'    => max( 10, min( 48, (int) $s['icon_size'] ) ) . 'px',
+			'--cmm-ico-c'  => cmm_sanitize_color( $s['icon_color'] ),
 		);
 		$font    = cmm_font_stack( $s['font_family'], $s );
 		$heading = cmm_font_stack( $s['heading_font'], $s );
@@ -419,7 +422,8 @@ class CMM_Frontend {
 	 */
 	public static function shortcode_filters( $atts ) {
 		$atts = (array) $atts;
-		return self::part_open( 'filters', $atts ) . self::filters_html( cmm_diets(), cmm_allergens() ) . '</div>';
+		$filters = self::filters_html( cmm_diets(), cmm_allergens() );
+		return '' === $filters ? self::part_notice( __( 'the filters are turned off (Settings → Appearance → Filters and categories).', 'restaurant-menu-manager' ) ) : self::part_open( 'filters', $atts ) . $filters . '</div>';
 	}
 
 	/**
@@ -442,13 +446,7 @@ class CMM_Frontend {
 		$sections = self::sections( $menu, CMM_Quote::catalogue( $menu ) );
 		$mid      = (int) $menu['id'];
 		$column   = 'column' === self::att( $atts, 'layout' );
-		$out      = self::part_open( 'categories', $atts, $column ? 'cmm-part--column' : '' );
-		$out     .= '<nav class="cmm-nav" aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
-		foreach ( $sections as $sec ) {
-			$cid  = (int) $sec['category']['id'];
-			$out .= '<button type="button" class="cmm-chip" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</button>';
-		}
-		return $out . '</nav></div>';
+		return self::part_open( 'categories', $atts, $column ? 'cmm-part--column' : '' ) . self::category_nav( $mid, $sections ) . '</div>';
 	}
 
 	/**
@@ -720,8 +718,8 @@ class CMM_Frontend {
 	 *
 	 * @return string
 	 */
-	protected static function tabs_classes() {
-		return 'cmm-tabs cmm-tabs--' . cmm_tab_style( cmm_settings() )['key'];
+	protected static function tabs_classes( $s = null ) {
+		return 'cmm-tabs cmm-tabs--' . cmm_tab_style( $s ? $s : cmm_settings() )['key'];
 	}
 
 	/**
@@ -731,8 +729,8 @@ class CMM_Frontend {
 	 *
 	 * @return string
 	 */
-	protected static function tabs_vars() {
-		$s     = cmm_settings();
+	protected static function tabs_vars( $s = null ) {
+		$s     = $s ? $s : cmm_settings(); // cmm_chips_view(): the category and filter buttons' own look.
 		$look  = cmm_tab_style( $s );
 		$vars  = '';
 		$gap   = (array) $s['tabs_gap'];
@@ -1293,22 +1291,79 @@ class CMM_Frontend {
 	}
 
 	/**
-	 * Diet buttons and the allergy filter.
+	 * Classes and style attribute of a row of category or filter buttons:
+	 * their own look (Settings → Appearance → Filters and categories, the
+	 * chips_… settings – the same kinds as the menu tabs'); otherwise as the design.
+	 *
+	 * @return array [ classes, ' style="…"' or '' ].
+	 */
+	protected static function chips_look() {
+		$s = cmm_settings();
+		if ( 'own' !== $s['chips_mode'] ) {
+			return array( '', '' );
+		}
+		$view = cmm_chips_view( $s );
+		return array( ' ' . self::tabs_classes( $view ), ' style="' . esc_attr( self::tabs_vars( $view ) ) . '"' );
+	}
+
+	/**
+	 * The category buttons of a menu (“All · Starters · Mains …”).
+	 *
+	 * @param int   $mid      Menu id.
+	 * @param array $sections Sections of sections().
+	 * @return string
+	 */
+	protected static function category_nav( $mid, $sections ) {
+		$look = self::chips_look();
+		$out  = '<nav class="cmm-nav' . esc_attr( $look[0] ) . '"' . $look[1] . ' aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
+		foreach ( $sections as $sec ) {
+			$cid = (int) $sec['category']['id'];
+			// A button, not a “#” link (some themes scroll to every “#” link); the address of the category is in data-href.
+			$out .= '<button type="button" class="cmm-chip" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</button>';
+		}
+		return $out . '</nav>';
+	}
+
+	/**
+	 * Diet buttons and the allergy filter, as set under Settings → Appearance →
+	 * Filters and categories: which of them, buttons nothing matches hidden
+	 * (front.js), “Clear filters”. Nothing to show: ''.
 	 *
 	 * @param array $diets    key => label.
 	 * @param array $allergen key => label.
 	 * @return string
 	 */
 	protected static function filters_html( $diets, $allergen ) {
-		$out = '<div class="cmm-filters">';
+		$s        = cmm_settings();
+		$diets    = empty( $s['filter_diets'] ) ? array() : $diets;
+		$allergen = empty( $s['filter_allergens'] ) ? array() : $allergen;
+		if ( ! $diets && ! $allergen ) {
+			return '';
+		}
+		$look  = self::chips_look();
+		$show  = in_array( $s['icon_show'], array( 'both', 'icon', 'text' ), true ) ? $s['icon_show'] : 'both';
+		$chips = 'chips' === $s['allergen_view'];
+		$out   = '<div class="cmm-filters cmm-filters--icons-' . esc_attr( $show ) . esc_attr( $look[0] ) . '"' . $look[1] . ( empty( $s['filter_hide_empty'] ) ? '' : ' data-hide-empty="1"' ) . '>';
 		foreach ( $diets as $key => $label ) {
-			$out .= '<button type="button" class="cmm-chip cmm-chip--diet" data-diet="' . esc_attr( $key ) . '" aria-pressed="false">' . esc_html( $label ) . '</button>';
+			// The icon only: the name as a tip and for screen readers.
+			$out .= '<button type="button" class="cmm-chip cmm-chip--diet" data-diet="' . esc_attr( $key ) . '" aria-pressed="false"' . ( 'icon' === $show ? ' title="' . esc_attr( $label ) . '"' : '' ) . '>' . cmm_icon_label( $key, $label, $show ) . '</button>';
 		}
-		$out .= '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'restaurant-menu-manager' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'restaurant-menu-manager' ) . '</p><div class="cmm-allergen-filter__list">';
-		foreach ( $allergen as $key => $label ) {
-			$out .= '<label><input type="checkbox" value="' . esc_attr( $key ) . '"> ' . esc_html( $label ) . '</label>';
+		if ( $allergen ) {
+			// A ticked allergen hides the dishes with it (front.js); as buttons: each tick is a button.
+			$items = '';
+			foreach ( $allergen as $key => $label ) {
+				$items .= '<label' . ( $chips ? ' class="cmm-chip cmm-chip--allergen"' . ( 'icon' === $show ? ' title="' . esc_attr( $label ) . '"' : '' ) : '' ) . '><input type="checkbox" value="' . esc_attr( $key ) . '"> ' . cmm_icon_label( $key, $label, $chips ? $show : ( 'icon' === $show ? 'both' : $show ) ) . '</label>';
+			}
+			if ( $chips ) {
+				$out .= '<div class="cmm-allergen-filter cmm-allergen-filter--chips"><p>' . esc_html__( 'Hide dishes that contain:', 'restaurant-menu-manager' ) . '</p><div class="cmm-allergen-filter__list">' . $items . '</div></div>';
+			} else {
+				$out .= '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'restaurant-menu-manager' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'restaurant-menu-manager' ) . '</p><div class="cmm-allergen-filter__list">' . $items . '</div></details>';
+			}
 		}
-		return $out . '</div></details></div>';
+		if ( ! empty( $s['filter_clear'] ) ) {
+			$out .= '<button type="button" class="cmm-filters__clear" hidden>' . esc_html__( 'Clear filters', 'restaurant-menu-manager' ) . '</button>';
+		}
+		return $out . '</div>';
 	}
 
 	/**
@@ -1528,26 +1583,20 @@ class CMM_Frontend {
 		}
 
 		// Tools: search + filters + category navigation.
-		$search = 'yes' === $atts['search'] ? self::search_html( $uid ) : '';
-		$place  = $search ? self::search_place() : '';
-		if ( $search || 'yes' === $atts['filters'] || ( 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed ) ) {
+		$search  = 'yes' === $atts['search'] ? self::search_html( $uid ) : '';
+		$place   = $search ? self::search_place() : '';
+		$filters = 'yes' === $atts['filters'] ? self::filters_html( $diets, $allergen ) : '';
+		if ( $search || $filters || ( 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed ) ) {
 			echo '<div class="cmm-tools">';
 			if ( 'top' === $place ) {
 				echo $search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html().
 			}
 			if ( 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed ) { // A complex menu by courses: no category buttons.
-				echo '<nav class="cmm-nav" aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
-				foreach ( $sections as $sec ) {
-					$cid = (int) $sec['category']['id'];
-					// A button, not a “#” link (see the menus above); the address of the category is in data-href.
-					echo '<button type="button" class="cmm-chip" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</button>';
-				}
-				echo '</nav>';
+				echo self::category_nav( $mid, $sections ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in category_nav().
 			}
 			if ( 'below' === $place ) {
 				echo $search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html().
 			}
-			$filters = 'yes' === $atts['filters'] ? self::filters_html( $diets, $allergen ) : '';
 			echo 'filters' === $place ? '<div class="cmm-searchrow">' . $search . $filters . '</div>' : $filters; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html() / filters_html().
 			echo 'dishes' === $place ? $search : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html(). Over the dishes: under the filters.
 			echo '</div>';
@@ -1657,6 +1706,8 @@ class CMM_Frontend {
 		$h        = 'h' . $hlevel;
 		$catname  = cmm_search_key( cmm_t( $top['name'], "category_{$top['id']}_name" ) );
 		$look     = array_flip( (array) cmm_settings()['search_in'] ); // Where the search looks.
+		$card_ico = cmm_settings()['icon_cards'];
+		$card_ico = in_array( $card_ico, array( 'both', 'icon' ), true ) ? $card_ico : 'text';
 
 		echo '<ul class="cmm-dishes">';
 		foreach ( $dishes as $d ) {
@@ -1699,7 +1750,8 @@ class CMM_Frontend {
 				$tags .= '<span class="cmm-badge cmm-badge--' . esc_attr( $b ) . '">' . esc_html( $badges[ $b ] ) . '</span>';
 			}
 			foreach ( $d['diets'] as $k ) {
-				$tags .= '<span class="cmm-badge cmm-badge--diet cmm-badge--' . esc_attr( $k ) . '">' . esc_html( $diets[ $k ] ) . '</span>';
+				// With its icon as set (Settings → Appearance → Filters and categories → Icons).
+				$tags .= '<span class="cmm-badge cmm-badge--diet cmm-badge--' . esc_attr( $k ) . ( 'text' === $card_ico ? '' : ' has-ico' ) . '"' . ( 'icon' === $card_ico ? ' title="' . esc_attr( $diets[ $k ] ) . '"' : '' ) . '>' . cmm_icon_label( $k, $diets[ $k ], $card_ico ) . '</span>';
 			}
 			if ( $tags ) {
 				echo '<div class="cmm-dish__badges">' . $tags . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -1713,9 +1765,9 @@ class CMM_Frontend {
 				echo '<p class="cmm-dish__ingr"><span>' . esc_html__( 'Ingredients:', 'restaurant-menu-manager' ) . '</span> ' . esc_html( $ingr ) . '</p>';
 			}
 			if ( $d['allergens'] ) {
-				echo '<p class="cmm-dish__allergens"><span>' . esc_html__( 'Allergens:', 'restaurant-menu-manager' ) . '</span> ';
+				echo '<p class="cmm-dish__allergens' . ( 'text' === $card_ico ? '' : ' has-ico' ) . '"><span>' . esc_html__( 'Allergens:', 'restaurant-menu-manager' ) . '</span> ';
 				foreach ( $d['allergens'] as $a ) {
-					echo '<span class="cmm-allergen">' . esc_html( $allergen[ $a ] ) . '</span> ';
+					echo '<span class="cmm-allergen"' . ( 'icon' === $card_ico ? ' title="' . esc_attr( $allergen[ $a ] ) . '"' : '' ) . '>' . cmm_icon_label( $a, $allergen[ $a ], $card_ico ) . '</span> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cmm_icon_label().
 				}
 				echo '</p>';
 			}

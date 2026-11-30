@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  * Default plugin settings.
  */
 function cmm_default_settings() {
-	return array(
+	$d = array(
 		// Prices.
 		'currency'          => 'kr',
 		'currency_position' => 'after', // after | before | dash.
@@ -314,6 +314,20 @@ function cmm_default_settings() {
 		'tabs_shadow_blur_active'   => '',
 		'tabs_shadow_spread_active' => '',
 		'tabs_shadow_color_active'  => '',
+		// Filters and categories (Settings → Appearance → Filters and categories).
+		'filter_diets'         => 1,
+		'filter_allergens'     => 1,
+		'filter_hide_empty'    => 1, // No button nothing in the menu matches (front.js).
+		'filter_clear'         => 1, // “Clear filters” while one is on.
+		'allergen_view'        => 'list', // list: a button opening the ticks | chips: a button for each allergen.
+		// Icons of the diets and allergens (cmm_filter_icon()).
+		'icon_show'            => 'both', // On the filter buttons: both | icon | text.
+		'icon_cards'           => 'text', // On the dish cards and in the dish window: text | both | icon.
+		'icon_size'            => 18,     // px.
+		'icon_color'           => '',     // '' = the colour of the text.
+		'icon_mode'            => array(), // key => '' (built-in) | own | none.
+		'icon_img'             => array(), // key => attachment id of an own picture.
+		'chips_mode'           => 'design', // design: as the design | own: the chips_… settings (cmm_chips_view()).
 		// Search (Settings → Appearance → Search).
 		'search_show'       => 1,
 		'search_in'         => array( 'name', 'ingredients', 'category', 'allergens' ), // See cmm_search_fields().
@@ -378,6 +392,13 @@ function cmm_default_settings() {
 		'lang_admin'        => '',
 		'lang_site'         => '',
 	) + cmm_type_defaults();
+	// The category and filter buttons' own look (chips_…): the same settings as the menu tabs'.
+	foreach ( $d as $k => $v ) {
+		if ( 0 === strpos( $k, 'tabs_' ) ) {
+			$d[ 'chips_' . substr( $k, 5 ) ] = $v;
+		}
+	}
+	return $d;
 }
 
 /**
@@ -568,6 +589,108 @@ function cmm_google_fonts_url( $s = null ) {
 		$families[ $param ] = 'family=' . $param;
 	}
 	return $families ? 'https://fonts.googleapis.com/css2?' . implode( '&', $families ) . '&display=swap' : '';
+}
+
+/**
+ * Built-in icons of the diets and allergens (24 × 24, lines in the colour of
+ * the text): key => the inside of the <svg>. Own pictures and “no icon”:
+ * Settings → Appearance → Filters and categories → Icons.
+ *
+ * @return array
+ */
+function cmm_icon_svgs() {
+	$wheat = '<path d="M12 21V8"/><path d="M12 8c-2.2-.8-3.4-2.6-3.4-4.8 2.2.8 3.4 2.6 3.4 4.8z"/><path d="M12 8c2.2-.8 3.4-2.6 3.4-4.8-2.2.8-3.4 2.6-3.4 4.8z"/><path d="M12 13c-2.2-.8-3.4-2.6-3.4-4.8 2.2.8 3.4 2.6 3.4 4.8z"/><path d="M12 13c2.2-.8 3.4-2.6 3.4-4.8-2.2.8-3.4 2.6-3.4 4.8z"/><path d="M12 18c-2.2-.8-3.4-2.6-3.4-4.8 2.2.8 3.4 2.6 3.4 4.8z"/><path d="M12 18c2.2-.8 3.4-2.6 3.4-4.8-2.2.8-3.4 2.6-3.4 4.8z"/>';
+	$slash = '<path d="M4 4l16 16"/>';
+	$icons = array(
+		// Diets.
+		'vegetarian'  => '<path d="M5.5 18.5l8.2-8.2a2.6 2.6 0 0 0-3.7-3.7L4 20l1.5-1.5z"/><path d="M8 11l2 2M10.5 8.5l1.5 1.5"/><path d="M14 6.5c.3-1.6 1.4-2.8 3-3.2M15.2 8.2c1.4-.9 3-1 4.3-.3M14.6 7.1L19 4"/>',
+		'vegan'       => '<path d="M5 19c0-8.3 5.7-14 14-14 0 8.3-5.7 14-14 14z"/><path d="M5 19l8.5-8.5"/>',
+		'glutenfree'  => $wheat . $slash,
+		'lactosefree' => '<path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/>' . $slash,
+		// Allergens (the 14 of the EU).
+		'gluten'      => $wheat,
+		'skalldyr'    => '<path d="M18 5.5c-6 0-11 4-11 9.2A4.3 4.3 0 0 0 11.3 19H14"/><path d="M10.5 8.8l2.2 3M14 7l1.2 3.2M17.5 6.2l.3 3.3"/><path d="M14 19l3.5 2M14 19l3.5-2"/><path d="M18 5.5l3-2.5M18 5.5l3.5.5"/>',
+		'egg'         => '<path d="M12 3c3.6 0 6.2 6 6.2 10.2a6.2 6.2 0 0 1-12.4 0C5.8 9 8.4 3 12 3z"/>',
+		'fisk'        => '<path d="M5 12c3-4 6.2-5.2 9-5.2 3.8 0 5.8 3 6.8 5.2-1 2.2-3 5.2-6.8 5.2-2.8 0-6-1.2-9-5.2z"/><path d="M5 12L2 8.5v7z"/><circle cx="16.5" cy="11" r=".9" fill="currentColor" stroke="none"/>',
+		'peanotter'   => '<path d="M9.2 3.5a4.2 4.2 0 0 0-2.3 7.4c.6.5.8 1.3.5 2a4.2 4.2 0 1 0 7.8 3.1c.3-.7 1-1.1 1.8-1.1a4.2 4.2 0 1 0-3.4-7.1c-.6.5-1.4.5-2 0a4.2 4.2 0 0 0-2.4-4.3z"/><path d="M9 7.5h.01M11 15.5h.01M15 11h.01"/>',
+		'soya'        => '<path d="M5 16.5c0-6.3 5.2-11.5 11.5-11.5C18 5 19 6 19 7.5 19 13.8 13.8 19 7.5 19 6 19 5 18 5 16.5z"/><circle cx="9" cy="15" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="15" cy="9" r="1.6"/>',
+		'melk'        => '<path d="M8.5 8L10 4h4l1.5 4v12h-7z"/><path d="M8.5 8h7"/><path d="M8.5 13h7"/>',
+		'notter'      => '<path d="M4.5 10.5c0-3.2 3.4-5.5 7.5-5.5s7.5 2.3 7.5 5.5z"/><path d="M6 10.5c0 5 2.8 9.5 6 9.5s6-4.5 6-9.5"/><path d="M12 5V3"/>',
+		'selleri'     => '<path d="M8 21c0-6 .8-11 2.2-15M12 21V5M16 21c0-6-.8-11-2.2-15"/><path d="M10.2 6C9.5 4 7.6 3.1 6 3.8M13.8 6c.7-2 2.6-2.9 4.2-2.2M12 5c0-1.2.4-2.2 1.2-3"/>',
+		'sennep'      => '<path d="M10 3h4v3l2 3v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9l2-3z"/><path d="M8 12.5h8M8 16.5h8"/>',
+		'sesam'       => '<ellipse cx="8" cy="9" rx="2" ry="3.2" transform="rotate(-30 8 9)"/><ellipse cx="15.5" cy="8" rx="2" ry="3.2" transform="rotate(25 15.5 8)"/><ellipse cx="11.5" cy="16" rx="2" ry="3.2" transform="rotate(-5 11.5 16)"/>',
+		'sulfitt'     => '<path d="M7.5 3h9c0 5.5-1.8 8.5-4.5 8.5S7.5 8.5 7.5 3z"/><path d="M8 7h8"/><path d="M12 11.5V19M8.5 21h7"/>',
+		'lupin'       => '<path d="M12 21V11"/><circle cx="12" cy="4" r="1.6"/><circle cx="10" cy="7" r="1.6"/><circle cx="14" cy="7" r="1.6"/><circle cx="10" cy="10.2" r="1.6"/><circle cx="14" cy="10.2" r="1.6"/><path d="M12 17c-3 0-5.2-1-6.2-3.2 3 0 5.2 1 6.2 3.2zM12 17c3 0 5.2-1 6.2-3.2-3 0-5.2 1-6.2 3.2z"/>',
+		'blotdyr'     => '<path d="M4 13a8 8 0 0 1 16 0l-3 6H7z"/><path d="M12 5.2V19M8.3 6.6L10 19M15.7 6.6L14 19"/>',
+	);
+	return apply_filters( 'cmm_icon_svgs', $icons );
+}
+
+/**
+ * The icon of a diet or allergen as set under Settings → Appearance →
+ * Filters and categories → Icons: built-in, own picture or none ('').
+ *
+ * @param string     $key Diet or allergen key.
+ * @param array|null $s   Settings.
+ * @return string HTML.
+ */
+function cmm_filter_icon( $key, $s = null ) {
+	$s    = $s ? $s : cmm_settings();
+	$mode = isset( $s['icon_mode'][ $key ] ) ? (string) $s['icon_mode'][ $key ] : '';
+	if ( 'none' === $mode ) {
+		return '';
+	}
+	if ( 'own' === $mode ) {
+		$id  = isset( $s['icon_img'][ $key ] ) ? absint( $s['icon_img'][ $key ] ) : 0;
+		$url = $id ? wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
+		if ( $url ) {
+			return '<img class="cmm-ico cmm-ico--img" src="' . esc_url( $url ) . '" alt="" aria-hidden="true">';
+		}
+	}
+	$svgs = cmm_icon_svgs();
+	if ( ! isset( $svgs[ $key ] ) ) {
+		return '';
+	}
+	return '<svg class="cmm-ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' . $svgs[ $key ] . '</svg>';
+}
+
+/**
+ * A diet or allergen with its icon: icon and text, the icon only (its name
+ * for screen readers and as a tip) or the text only.
+ *
+ * @param string $key   Key.
+ * @param string $label Name.
+ * @param string $show  both | icon | text.
+ * @return string HTML.
+ */
+function cmm_icon_label( $key, $label, $show ) {
+	$icon = 'text' === $show ? '' : cmm_filter_icon( $key );
+	if ( '' === $icon ) {
+		return '<span class="cmm-ilabel__text">' . esc_html( $label ) . '</span>';
+	}
+	if ( 'icon' === $show ) {
+		return $icon . '<span class="cmm-sr">' . esc_html( $label ) . '</span>';
+	}
+	return $icon . '<span class="cmm-ilabel__text">' . esc_html( $label ) . '</span>';
+}
+
+/**
+ * The category and filter buttons' own look (Settings → Appearance → Filters
+ * and categories) as the menu tabs' settings: chips_… in the place of tabs_…,
+ * so the tabs' code (cmm_tab_style(), cmm_tab_colors(), the CSS variables,
+ * the settings cards) serves them as well.
+ *
+ * @param array|null $s Settings.
+ * @return array
+ */
+function cmm_chips_view( $s = null ) {
+	$s = $s ? $s : cmm_settings();
+	foreach ( $s as $k => $v ) {
+		if ( 0 === strpos( $k, 'chips_' ) && 'chips_mode' !== $k ) {
+			$s[ 'tabs_' . substr( $k, 6 ) ] = $v;
+		}
+	}
+	return $s;
 }
 
 /**

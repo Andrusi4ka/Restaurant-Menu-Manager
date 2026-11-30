@@ -13,6 +13,12 @@
 			e.preventDefault();
 			var text = copyEl.getAttribute('data-copy');
 			var done = function () {
+				// A shortcode copied by a click on it: a short mark, its text stays.
+				if (copyEl.tagName === 'CODE') {
+					copyEl.classList.add('is-copied');
+					setTimeout(function () { copyEl.classList.remove('is-copied'); }, 1500);
+					return;
+				}
 				var old = copyEl.textContent;
 				copyEl.textContent = '✓';
 				setTimeout(function () { copyEl.textContent = old; }, 1500);
@@ -22,6 +28,14 @@
 			} else {
 				window.prompt('', text);
 			}
+		}
+	});
+
+	// A shortcode to copy: Enter or Space as a click.
+	document.addEventListener('keydown', function (e) {
+		if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('code.cmm-copy')) {
+			e.preventDefault();
+			e.target.click();
 		}
 	});
 

@@ -609,16 +609,17 @@ class CMM_Admin {
 		$menus  = CMM_DB::menus();
 		$codes  = cmm_shortcodes();
 		$dishes = CMM_DB::dishes();
-		$copy   = __( 'Copy', 'restaurant-menu-manager' );
-		// One shortcode with its name and a Copy button.
+		$copy   = __( 'Click to copy', 'restaurant-menu-manager' );
+		// One shortcode with its name; a click on the code copies it (admin-common.js).
 		$chip = static function ( $label, $code ) use ( $copy ) {
-			return '<span class="cmm-sc"><span class="cmm-sc__label">' . esc_html( $label ) . '</span><code>' . esc_html( $code ) . '</code>' .
-				'<button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="' . esc_attr( $code ) . '">' . esc_html( $copy ) . '</button></span>';
+			return '<span class="cmm-sc"><span class="cmm-sc__label">' . esc_html( $label ) . '</span>' .
+				'<code class="cmm-copy" role="button" tabindex="0" data-copy="' . esc_attr( $code ) . '" title="' . esc_attr( $copy ) . '">' . esc_html( $code ) . '</code></span>';
 		};
 		?>
 		<div class="cmm-card">
 			<h3><?php esc_html_e( 'How do I show a menu on the website?', 'restaurant-menu-manager' ); ?></h3>
 			<p><?php esc_html_e( 'Paste the shortcode on the page where the menu should be (in WPBakery: a “Text Block”).', 'restaurant-menu-manager' ); ?> <?php esc_html_e( 'The whole menu is one shortcode; its parts can also go anywhere on a page (columns, sidebar) and work together: the search, category buttons and filters choose the dishes on the same page.', 'restaurant-menu-manager' ); ?></p>
+			<p class="cmm-hint"><?php esc_html_e( 'Click a shortcode to copy it.', 'restaurant-menu-manager' ); ?></p>
 			<?php if ( $menus ) : ?>
 				<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes of each menu', 'restaurant-menu-manager' ); ?></h4>
 				<table class="widefat striped cmm-shortcodes cmm-shortcodes--menus">
@@ -1860,7 +1861,7 @@ class CMM_Admin {
 		$stated = 'menus' === $p ? array( 'border', 'radius' ) : array();
 		if ( 'menus' !== $p ) {
 			// Empty on the computer: the look's / as now (its numbers greyed).
-			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : cmm_search_look() ) ) );
+			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( 'chips' === $p ? cmm_tab_style( cmm_chips_view( $s ) ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : cmm_search_look() ) ) ) );
 			foreach ( $gr as $g => $grp ) {
 				$gr[ $g ]['ph'] = $look[ $g ];
 			}
@@ -1968,12 +1969,15 @@ class CMM_Admin {
 	 *
 	 * @param array $s Settings.
 	 */
-	protected static function tabs_cards( $s ) {
-		$hide   = 'images' === $s['menus_nav'] ? ' hidden' : '';
-		$look   = cmm_tab_style( $s );
+	protected static function tabs_cards( $s, $p = 'tabs' ) {
+		// chips: the category and filter buttons' own look, the same kinds of settings (cmm_chips_view()).
+		$v      = 'chips' === $p ? cmm_chips_view( $s ) : $s;
+		$hide   = 'tabs' === $p && 'images' === $s['menus_nav'] ? ' hidden' : '';
+		$card   = 'tabs' === $p ? 'cmm-menus-tabs' : 'cmm-chips-card';
+		$look   = cmm_tab_style( $v );
 		// What each look sets, for the greyed numbers and colours when one is chosen (admin-cart.js).
 		$looks  = array();
-		$keep   = $s;
+		$keep   = $v;
 		foreach ( cmm_tab_styles() as $k => $def ) {
 			$keep['tabs_style'] = $k;
 			$looks[ $k ]        = array(
@@ -1985,18 +1989,18 @@ class CMM_Admin {
 				'colors'  => cmm_tab_colors( array_merge( $keep, array_fill_keys( array( 'tabs_bg', 'tabs_color', 'tabs_bcolor', 'tabs_bg_hover', 'tabs_color_hover', 'tabs_bcolor_hover', 'tabs_bg_active', 'tabs_color_active', 'tabs_bcolor_active' ), '' ) ), false ),
 			);
 		}
-		$colors = cmm_tab_colors( array_merge( $s, array_fill_keys( array( 'tabs_bg', 'tabs_color', 'tabs_bcolor', 'tabs_bg_hover', 'tabs_color_hover', 'tabs_bcolor_hover', 'tabs_bg_active', 'tabs_color_active', 'tabs_bcolor_active' ), '' ) ), false );
-		$gap    = (array) $s['tabs_gap'];
+		$colors = cmm_tab_colors( array_merge( $v, array_fill_keys( array( 'tabs_bg', 'tabs_color', 'tabs_bcolor', 'tabs_bg_hover', 'tabs_color_hover', 'tabs_bcolor_hover', 'tabs_bg_active', 'tabs_color_active', 'tabs_bcolor_active' ), '' ) ), false );
+		$gap    = (array) $s[ $p . '_gap' ];
 		$tip    = __( 'The look sets the numbers and colours that stay empty (greyed). Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap).', 'restaurant-menu-manager' );
 		?>
-		<div class="cmm-card cmm-menus-tabs" data-looks="<?php echo esc_attr( wp_json_encode( $looks ) ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Look of the tabs', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+		<div class="cmm-card <?php echo esc_attr( $card ); ?>" data-p="<?php echo esc_attr( $p ); ?>" data-looks="<?php echo esc_attr( wp_json_encode( $looks ) ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<h3 class="cmm-label-row"><?php echo esc_html( 'tabs' === $p ? __( 'Look of the tabs', 'restaurant-menu-manager' ) : __( 'Look of the buttons', 'restaurant-menu-manager' ) ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick">
 				<legend class="screen-reader-text"><?php esc_html_e( 'Look of the tabs', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( cmm_tab_styles() as $k => $def ) : ?>
 						<label class="cmm-tilepick__item">
-							<input type="radio" class="cmm-tabs-style" name="s[tabs_style]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $look['key'] ); ?>>
+							<input type="radio" class="cmm-tabs-style" data-p="<?php echo esc_attr( $p ); ?>" name="s[<?php echo esc_attr( $p ); ?>_style]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $look['key'] ); ?>>
 							<span class="cmm-tabdemo cmm-tabdemo--<?php echo esc_attr( $k ); ?>" aria-hidden="true"><span class="is-active"><b></b></span><span><b></b></span><span><b></b></span></span>
 							<span class="cmm-tilepick__label"><?php echo esc_html( $def['label'] ); ?></span>
 						</label>
@@ -2004,36 +2008,36 @@ class CMM_Admin {
 				</div>
 			</fieldset>
 			<div class="cmm-sizegrid">
-				<?php self::device_field( 'tabs_align', 'Justify-content', $s['tabs_align'], array( 'choices' => array( 'start' => 'start', 'center' => 'center', 'end' => 'end', 'stretch' => 'stretch' ), 'labels' => true, 'chain' => '' ) ); ?>
-				<?php self::device_field( 'tabs_wrap', 'Flex-wrap', $s['tabs_wrap'], array( 'choices' => array( 'scroll' => 'nowrap', 'wrap' => 'wrap' ), 'labels' => true, 'chain' => '' ) ); ?>
-				<?php self::device_field( 'tabs_gap', 'Gap', $gap, array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => (string) $look['gap'] ) ); ?>
+				<?php self::device_field( $p . '_align', 'Justify-content', $s[ $p . '_align' ], array( 'choices' => array( 'start' => 'start', 'center' => 'center', 'end' => 'end', 'stretch' => 'stretch' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . '_wrap', 'Flex-wrap', $s[ $p . '_wrap' ], array( 'choices' => array( 'scroll' => 'nowrap', 'wrap' => 'wrap' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . '_gap', 'Gap', $gap, array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => (string) $look['gap'] ) ); ?>
 			</div>
 		</div>
 
-		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+		<div class="cmm-card <?php echo esc_attr( $card ); ?>" data-p="<?php echo esc_attr( $p ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php $tip = __( 'Empty: as now (font-size 0.92 of the text, font-weight 600).', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Typography' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php self::device_field( 'tabs_font_size', 'Font-size', $s['tabs_font_size'], array( 'min' => 10, 'max' => 40, 'unit' => 'px', 'chain' => '' ) ); ?>
-				<?php self::device_field( 'tabs_font_weight', 'Font-weight', $s['tabs_font_weight'], array( 'choices' => array( '' => __( 'As now', 'restaurant-menu-manager' ), '300' => '300', '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800' ), 'labels' => true, 'chain' => '' ) ); ?>
-				<?php self::device_field( 'tabs_transform', 'Text-transform', $s['tabs_transform'], array( 'choices' => array( 'none' => 'none', 'uppercase' => 'uppercase', 'capitalize' => 'capitalize' ), 'labels' => true, 'chain' => '' ) ); ?>
-				<?php self::device_field( 'tabs_letter', 'Letter-spacing', $s['tabs_letter'], array( 'min' => -2, 'max' => 10, 'step' => 0.1, 'unit' => 'px', 'chain' => '0' ) ); ?>
+				<?php self::device_field( $p . '_font_size', 'Font-size', $s[ $p . '_font_size' ], array( 'min' => 10, 'max' => 40, 'unit' => 'px', 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . '_font_weight', 'Font-weight', $s[ $p . '_font_weight' ], array( 'choices' => array( '' => __( 'As now', 'restaurant-menu-manager' ), '300' => '300', '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . '_transform', 'Text-transform', $s[ $p . '_transform' ], array( 'choices' => array( 'none' => 'none', 'uppercase' => 'uppercase', 'capitalize' => 'capitalize' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . '_letter', 'Letter-spacing', $s[ $p . '_letter' ], array( 'min' => -2, 'max' => 10, 'step' => 0.1, 'unit' => 'px', 'chain' => '0' ) ); ?>
 			</div>
 		</div>
 
-		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+		<div class="cmm-card <?php echo esc_attr( $card ); ?>" data-p="<?php echo esc_attr( $p ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php
 			$tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state.', 'restaurant-menu-manager' ) . ' ' .
 				__( 'padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval.', 'restaurant-menu-manager' );
 			?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-row cmm-boxrow">
-				<?php self::frame_field( $s, 'tabs' ); ?>
+				<?php self::frame_field( $s, $p ); ?>
 				<div>
-					<p class="cmm-field"><label for="cmm-tabs-border-style">Border-style</label>
-						<select id="cmm-tabs-border-style" name="s[tabs_border_style]">
+					<p class="cmm-field"><label for="cmm-<?php echo esc_attr( $p ); ?>-border-style">Border-style</label>
+						<select id="cmm-<?php echo esc_attr( $p ); ?>-border-style" name="s[<?php echo esc_attr( $p ); ?>_border_style]">
 							<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
-								<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['tabs_border_style'] ? 'solid' : $s['tabs_border_style'] ); ?>><?php echo esc_html( $bs ); ?></option>
+								<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s[ $p . '_border_style' ] ? 'solid' : $s[ $p . '_border_style' ] ); ?>><?php echo esc_html( $bs ); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</p>
@@ -2041,25 +2045,25 @@ class CMM_Admin {
 			</div>
 		</div>
 
-		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+		<div class="cmm-card <?php echo esc_attr( $card ); ?>" data-p="<?php echo esc_attr( $p ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php $tip = __( 'Empty: as the look (the colour shown). Default in the colour window empties the field.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<?php foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) : ?>
 				<div class="cmm-stateonly cmm-namepic" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
 					<?php foreach ( array( 'bg' => 'Background', 'color' => 'Color', 'bcolor' => 'Border-color' ) as $k => $label ) : ?>
-						<div class="cmm-field cmm-tabcolor" data-state="<?php echo esc_attr( $st ); ?>" data-key="<?php echo esc_attr( $k ); ?>">
+						<div class="cmm-field cmm-tabcolor" data-p="<?php echo esc_attr( $p ); ?>" data-state="<?php echo esc_attr( $st ); ?>" data-key="<?php echo esc_attr( $k ); ?>">
 							<label><?php echo esc_html( $label ); ?></label>
-							<?php self::color_pick( 's[tabs_' . $k . $sfx . ']', (string) $s[ 'tabs_' . $k . $sfx ], $colors[ $st ][ $k ], $label, true ); ?>
+							<?php self::color_pick( 's[' . $p . '_' . $k . $sfx . ']', (string) $s[ $p . '_' . $k . $sfx ], $colors[ $st ][ $k ], $label, true ); ?>
 						</div>
 					<?php endforeach; ?>
 				</div>
 			<?php endforeach; ?>
 		</div>
 
-		<div class="cmm-card cmm-menus-tabs"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+		<div class="cmm-card <?php echo esc_attr( $card ); ?>" data-p="<?php echo esc_attr( $p ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php $tip = __( 'hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
-			<?php self::shadow_fields( $s, 'tabs' ); ?>
+			<?php self::shadow_fields( $s, $p ); ?>
 		</div>
 		<?php
 	}
@@ -2474,16 +2478,136 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → Appearance in three tabs, in the order the customers meet
-	 * them: choosing a menu, the search, the dish cards.
+	 * Settings → Appearance → Filters and categories: which filters the
+	 * website shows, and the look of the category and filter buttons.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function filters_cards( $s ) {
+		$tip_empty = __( 'E.g. no vegan dish in the menu: no “Vegan” button. An allergen no dish contains is left out of the allergy filter.', 'restaurant-menu-manager' );
+		$tip_look  = __( 'Own look: the category, diet and allergen buttons get their own look, colours, text, spaces and shadow – the same settings as the menu tabs, but their own. “Copy from the menu tabs” starts from the tabs’ look.', 'restaurant-menu-manager' );
+		?>
+		<div class="cmm-card cmm-filtset">
+			<h3><?php esc_html_e( 'What the filters show', 'restaurant-menu-manager' ); ?></h3>
+			<label class="cmm-choice"><input type="checkbox" name="s[filter_diets]" value="1" <?php checked( ! empty( $s['filter_diets'] ) ); ?>> <?php esc_html_e( 'Diet buttons', 'restaurant-menu-manager' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[filter_allergens]" value="1" <?php checked( ! empty( $s['filter_allergens'] ) ); ?>> <?php esc_html_e( 'Allergy filter', 'restaurant-menu-manager' ); ?></label>
+			<div class="cmm-filtset__more">
+				<label class="cmm-choice cmm-label-row"><input type="checkbox" name="s[filter_hide_empty]" value="1" <?php checked( ! empty( $s['filter_hide_empty'] ) ); ?>> <?php esc_html_e( 'Hide buttons nothing in the menu matches', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_empty ); ?>" data-tip="<?php echo esc_attr( $tip_empty ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label>
+				<label class="cmm-choice"><input type="checkbox" name="s[filter_clear]" value="1" <?php checked( ! empty( $s['filter_clear'] ) ); ?>> <?php esc_html_e( 'A “Clear filters” button while a filter is on', 'restaurant-menu-manager' ); ?></label>
+			</div>
+			<p class="cmm-field cmm-filtset__view"><label for="cmm-allergen-view"><?php esc_html_e( 'Allergy filter', 'restaurant-menu-manager' ); ?></label>
+				<select id="cmm-allergen-view" name="s[allergen_view]">
+					<option value="list" <?php selected( 'list', $s['allergen_view'] ); ?>><?php esc_html_e( 'A button that opens a list to tick', 'restaurant-menu-manager' ); ?></option>
+					<option value="chips" <?php selected( 'chips', $s['allergen_view'] ); ?>><?php esc_html_e( 'A button for each allergen', 'restaurant-menu-manager' ); ?></option>
+				</select>
+			</p>
+		</div>
+
+		<?php self::icons_card( $s ); ?>
+
+		<div class="cmm-card">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Look of the category and filter buttons', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_look ); ?>" data-tip="<?php echo esc_attr( $tip_look ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-row cmm-chipsmode">
+				<p class="cmm-field"><label for="cmm-chips-mode" class="screen-reader-text"><?php esc_html_e( 'Look of the category and filter buttons', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-chips-mode" name="s[chips_mode]" data-toggle-own="cmm-chips-own">
+						<option value="design" <?php selected( 'design', $s['chips_mode'] ); ?>><?php esc_html_e( 'As the design (round buttons)', 'restaurant-menu-manager' ); ?></option>
+						<option value="own" <?php selected( 'own', $s['chips_mode'] ); ?>><?php esc_html_e( 'Own look (set below)', 'restaurant-menu-manager' ); ?></option>
+					</select>
+				</p>
+				<?php // Saves the settings with the menu tabs' look copied in (handle_save_settings()). ?>
+				<p class="cmm-field"><button type="submit" name="chips_copy" value="1" class="cmm-btn" data-confirm="<?php esc_attr_e( 'Copy the look of the menu tabs to the category and filter buttons? Their own settings are replaced and the settings are saved.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> <?php esc_html_e( 'Copy from the menu tabs', 'restaurant-menu-manager' ); ?></button></p>
+			</div>
+		</div>
+		<div id="cmm-chips-own"<?php echo 'own' === $s['chips_mode'] ? '' : ' hidden'; ?>>
+			<?php self::tabs_cards( $s, 'chips' ); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance → Filters and categories → Icons: how the diets and
+	 * allergens show their icons (filter buttons, dish cards), their size and
+	 * colour, and for each one the built-in icon, an own picture or none.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function icons_card( $s ) {
+		$show_opts = array(
+			'both' => __( 'Icon and text', 'restaurant-menu-manager' ),
+			'icon' => __( 'Icon only (the name as a tip)', 'restaurant-menu-manager' ),
+			'text' => __( 'Text only', 'restaurant-menu-manager' ),
+		);
+		$tip = __( 'The built-in icons take the colour of the button or text. An own picture: a small square picture (PNG or SVG with a transparent background looks best).', 'restaurant-menu-manager' );
+		?>
+		<div class="cmm-card cmm-icons">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Icons', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<p class="cmm-field"><label for="cmm-icon-show"><?php esc_html_e( 'On the filter buttons', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-icon-show" name="s[icon_show]">
+						<?php foreach ( $show_opts as $k => $label ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['icon_show'] ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+				<p class="cmm-field"><label for="cmm-icon-cards"><?php esc_html_e( 'On the dish cards', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-icon-cards" name="s[icon_cards]">
+						<?php foreach ( $show_opts as $k => $label ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['icon_cards'] ); ?>><?php echo esc_html( 'text' === $k ? __( 'Text only (as before)', 'restaurant-menu-manager' ) : $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+				<div class="cmm-field"><div class="cmm-resp__head"><label for="cmm-icon-size"><?php esc_html_e( 'Size of the icons', 'restaurant-menu-manager' ); ?></label></div>
+					<div class="cmm-resp__row"><input type="number" id="cmm-icon-size" name="s[icon_size]" min="10" max="48" value="<?php echo esc_attr( (string) $s['icon_size'] ); ?>"><span class="cmm-resp__unit" aria-hidden="true">px</span></div>
+				</div>
+				<div class="cmm-field"><label><?php esc_html_e( 'Colour of the icons', 'restaurant-menu-manager' ); ?></label>
+					<?php self::color_pick( 's[icon_color]', (string) $s['icon_color'], '#222222', __( 'Colour of the icons', 'restaurant-menu-manager' ), true ); ?>
+				</div>
+			</div>
+			<?php
+			$groups = array(
+				__( 'Diets', 'restaurant-menu-manager' )     => cmm_diets(),
+				__( 'Allergens', 'restaurant-menu-manager' ) => cmm_allergens(),
+			);
+			foreach ( $groups as $title => $items ) :
+				?>
+				<h4 class="cmm-icons__head"><?php echo esc_html( $title ); ?></h4>
+				<div class="cmm-icons__list">
+					<?php foreach ( $items as $key => $label ) : ?>
+						<?php
+						$mode = isset( $s['icon_mode'][ $key ] ) ? (string) $s['icon_mode'][ $key ] : '';
+						$img  = isset( $s['icon_img'][ $key ] ) ? absint( $s['icon_img'][ $key ] ) : 0;
+						$url  = $img ? (string) wp_get_attachment_image_url( $img, 'thumbnail' ) : '';
+						$id   = 'cmm-icon-' . $key;
+						?>
+						<div class="cmm-iconrow">
+							<span class="cmm-iconrow__ico" aria-hidden="true"><?php echo cmm_filter_icon( $key, array( 'icon_mode' => array(), 'icon_img' => array() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built-in SVG. ?></span>
+							<label class="cmm-iconrow__name" for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label>
+							<select id="<?php echo esc_attr( $id ); ?>" class="cmm-icon-mode" name="s[icon_mode][<?php echo esc_attr( $key ); ?>]">
+								<option value="" <?php selected( '', $mode ); ?>><?php esc_html_e( 'Built-in icon', 'restaurant-menu-manager' ); ?></option>
+								<option value="own" <?php selected( 'own', $mode ); ?>><?php esc_html_e( 'Own picture', 'restaurant-menu-manager' ); ?></option>
+								<option value="none" <?php selected( 'none', $mode ); ?>><?php esc_html_e( 'No icon', 'restaurant-menu-manager' ); ?></option>
+							</select>
+							<span class="cmm-iconrow__pic"<?php echo 'own' === $mode ? '' : ' hidden'; ?>><?php self::image_tile( 's[icon_img][' . $key . ']', $img, $url, __( 'Remove picture', 'restaurant-menu-manager' ) ); ?></span>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance in tabs, in the order the customers meet them:
+	 * choosing a menu, the search, filters and categories, the dish cards …
 	 *
 	 * @param array $s Settings.
 	 */
 	protected static function design_section( $s ) {
 		$tabs = array(
 			'menus'  => __( 'Choosing a menu', 'restaurant-menu-manager' ),
-			'search' => __( 'Search', 'restaurant-menu-manager' ),
-			'dishes' => __( 'Dish cards', 'restaurant-menu-manager' ),
+			'search'  => __( 'Search', 'restaurant-menu-manager' ),
+			'filters' => __( 'Filters and categories', 'restaurant-menu-manager' ),
+			'dishes'  => __( 'Dish cards', 'restaurant-menu-manager' ),
 			'window' => __( 'Dish window', 'restaurant-menu-manager' ),
 			'fixed'  => __( 'Complex menu', 'restaurant-menu-manager' ),
 		);
@@ -2630,6 +2754,10 @@ class CMM_Admin {
 
 		<div class="cmm-subpanel" id="cmm-subpanel-search" role="tabpanel" aria-labelledby="cmm-sub-search" data-sub="search" hidden>
 			<?php self::search_card( $s ); ?>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-filters" role="tabpanel" aria-labelledby="cmm-sub-filters" data-sub="filters" hidden>
+			<?php self::filters_cards( $s ); ?>
 		</div>
 
 		<div class="cmm-subpanel" id="cmm-subpanel-dishes" role="tabpanel" aria-labelledby="cmm-sub-dishes" data-sub="dishes" hidden>
@@ -3116,61 +3244,96 @@ class CMM_Admin {
 			$out['menus_cols'][ $dev ] = max( 1, min( 6, absint( isset( $in['menus_cols'][ $dev ] ) ? $in['menus_cols'][ $dev ] : $def[0] ) ) );
 			$out['menus_gap'][ $dev ]  = max( 0, min( 60, absint( isset( $in['menus_gap'][ $dev ] ) ? $in['menus_gap'][ $dev ] : $def[1] ) ) );
 		}
-		// The menus as tabs: empty numbers and colours stay empty (= as the look, cmm_tab_styles()).
-		$out['tabs_style'] = isset( $in['tabs_style'] ) && isset( cmm_tab_styles()[ $in['tabs_style'] ] ) ? $in['tabs_style'] : 'pill';
-		// On each screen; tablet and phone empty: as the larger screen.
-		$lists = array(
-			'tabs_align'       => array( 'start', 'center', 'end', 'stretch' ),
-			'tabs_wrap'        => array( 'scroll', 'wrap' ),
-			'tabs_font_weight' => array( '300', '400', '500', '600', '700', '800' ),
-			'tabs_transform'   => array( 'none', 'uppercase', 'capitalize' ),
-		);
-		$first = array( 'tabs_align' => 'start', 'tabs_wrap' => 'scroll', 'tabs_font_weight' => '', 'tabs_transform' => 'none' );
-		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			foreach ( $lists as $k => $ok ) {
-				$v                 = isset( $in[ $k ][ $dev ] ) ? (string) $in[ $k ][ $dev ] : '';
-				$out[ $k ][ $dev ] = in_array( $v, $ok, true ) ? $v : ( 'd' === $dev ? $first[ $k ] : '' );
+		// The menus as tabs (tabs_…) and the category and filter buttons' own look (chips_…, the same kinds):
+		// empty numbers and colours stay empty (= as the look, cmm_tab_styles()).
+		foreach ( array( 'tabs', 'chips' ) as $tp ) {
+			$out[$tp . '_style'] = isset( $in[$tp . '_style'] ) && isset( cmm_tab_styles()[ $in[$tp . '_style'] ] ) ? $in[$tp . '_style'] : 'pill';
+			// On each screen; tablet and phone empty: as the larger screen.
+			$lists = array(
+				$tp . '_align'       => array( 'start', 'center', 'end', 'stretch' ),
+				$tp . '_wrap'        => array( 'scroll', 'wrap' ),
+				$tp . '_font_weight' => array( '300', '400', '500', '600', '700', '800' ),
+				$tp . '_transform'   => array( 'none', 'uppercase', 'capitalize' ),
+			);
+			$first = array( $tp . '_align' => 'start', $tp . '_wrap' => 'scroll', $tp . '_font_weight' => '', $tp . '_transform' => 'none' );
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				foreach ( $lists as $k => $ok ) {
+					$v                 = isset( $in[ $k ][ $dev ] ) ? (string) $in[ $k ][ $dev ] : '';
+					$out[ $k ][ $dev ] = in_array( $v, $ok, true ) ? $v : ( 'd' === $dev ? $first[ $k ] : '' );
+				}
+				$out[$tp . '_gap'][ $dev ]       = $num( isset( $in[$tp . '_gap'][ $dev ] ) ? $in[$tp . '_gap'][ $dev ] : '', 0, 60 );
+				$out[$tp . '_font_size'][ $dev ] = $num( isset( $in[$tp . '_font_size'][ $dev ] ) ? $in[$tp . '_font_size'][ $dev ] : '', 10, 40 );
+				$out[$tp . '_letter'][ $dev ]    = $num( isset( $in[$tp . '_letter'][ $dev ] ) ? $in[$tp . '_letter'][ $dev ] : '', -2, 10, true );
 			}
-			$out['tabs_gap'][ $dev ]       = $num( isset( $in['tabs_gap'][ $dev ] ) ? $in['tabs_gap'][ $dev ] : '', 0, 60 );
-			$out['tabs_font_size'][ $dev ] = $num( isset( $in['tabs_font_size'][ $dev ] ) ? $in['tabs_font_size'][ $dev ] : '', 10, 40 );
-			$out['tabs_letter'][ $dev ]    = $num( isset( $in['tabs_letter'][ $dev ] ) ? $in['tabs_letter'][ $dev ] : '', -2, 10, true );
-		}
-		foreach ( array( 'tabs_margin' => array( 60, true ), 'tabs_border' => array( 6, false ), 'tabs_padding' => array( 40, true ), 'tabs_radius' => array( 100, true ), 'search_margin' => array( 60, true ), 'search_border' => array( 6, false ), 'search_padding' => array( 40, true ), 'search_radius' => array( 100, true ) ) as $k => $def ) {
-			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
-			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
-			if ( $out[ $k . '_link' ] ) {
-				$units = array_fill( 0, 4, $units[0] );
+			foreach ( array( $tp . '_margin' => array( 60, true ), $tp . '_border' => array( 6, false ), $tp . '_padding' => array( 40, true ), $tp . '_radius' => array( 100, true ), 'search_margin' => array( 60, true ), 'search_border' => array( 6, false ), 'search_padding' => array( 40, true ), 'search_radius' => array( 100, true ) ) as $k => $def ) {
+				$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+				$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+				if ( $out[ $k . '_link' ] ) {
+					$units = array_fill( 0, 4, $units[0] );
+				}
+				if ( $def[1] ) {
+					$out[ $k . '_unit' ] = $units;
+				}
+				$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+				if ( $out[ $k . '_link' ] ) {
+					foreach ( $box as $dev => $parts ) {
+						$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+					}
+				}
+				$out[ $k ] = $box;
 			}
-			if ( $def[1] ) {
-				$out[ $k . '_unit' ] = $units;
-			}
-			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
-			if ( $out[ $k . '_link' ] ) {
-				foreach ( $box as $dev => $parts ) {
-					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+			$out[$tp . '_border_style'] = isset( $in[$tp . '_border_style'] ) && in_array( $in[$tp . '_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in[$tp . '_border_style'] : '';
+			foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+				foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
+					$out[ $tp . '_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ $tp . '_' . $k . $sfx ] ) ? $in[ $tp . '_' . $k . $sfx ] : '' );
 				}
 			}
-			$out[ $k ] = $box;
-		}
-		$out['tabs_border_style'] = isset( $in['tabs_border_style'] ) && in_array( $in['tabs_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['tabs_border_style'] : '';
-		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
-			foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
-				$out[ 'tabs_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ 'tabs_' . $k . $sfx ] ) ? $in[ 'tabs_' . $k . $sfx ] : '' );
+			$out[$tp . '_shadow'] = empty( $in[$tp . '_shadow'] ) ? 0 : 1;
+			foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 4 ), 'blur' => array( 0, 100, 12 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+				$v                            = isset( $in[ $tp . '_shadow_' . $k ] ) ? $in[ $tp . '_shadow_' . $k ] : '';
+				$out[ $tp . '_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+				foreach ( array( 'hover', 'active' ) as $st ) {
+					$out[ $tp . '_shadow_' . $k . '_' . $st ] = $num( isset( $in[ $tp . '_shadow_' . $k . '_' . $st ] ) ? $in[ $tp . '_shadow_' . $k . '_' . $st ] : '', $lim[0], $lim[1] );
+				}
 			}
-		}
-		$out['tabs_shadow'] = empty( $in['tabs_shadow'] ) ? 0 : 1;
-		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 4 ), 'blur' => array( 0, 100, 12 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
-			$v                            = isset( $in[ 'tabs_shadow_' . $k ] ) ? $in[ 'tabs_shadow_' . $k ] : '';
-			$out[ 'tabs_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+			$tsc                      = cmm_sanitize_color( isset( $in[$tp . '_shadow_color'] ) ? $in[$tp . '_shadow_color'] : '' );
+			$out[$tp . '_shadow_color'] = $tsc ? $tsc : 'rgba(0,0,0,0.1)';
 			foreach ( array( 'hover', 'active' ) as $st ) {
-				$out[ 'tabs_shadow_' . $k . '_' . $st ] = $num( isset( $in[ 'tabs_shadow_' . $k . '_' . $st ] ) ? $in[ 'tabs_shadow_' . $k . '_' . $st ] : '', $lim[0], $lim[1] );
+				$out[ $tp . '_shadow_mode_' . $st ]  = isset( $in[ $tp . '_shadow_mode_' . $st ] ) && in_array( $in[ $tp . '_shadow_mode_' . $st ], array( 'own', 'none' ), true ) ? $in[ $tp . '_shadow_mode_' . $st ] : '';
+				$out[ $tp . '_shadow_color_' . $st ] = cmm_sanitize_color( isset( $in[ $tp . '_shadow_color_' . $st ] ) ? $in[ $tp . '_shadow_color_' . $st ] : '' );
 			}
 		}
-		$tsc                      = cmm_sanitize_color( isset( $in['tabs_shadow_color'] ) ? $in['tabs_shadow_color'] : '' );
-		$out['tabs_shadow_color'] = $tsc ? $tsc : 'rgba(0,0,0,0.1)';
-		foreach ( array( 'hover', 'active' ) as $st ) {
-			$out[ 'tabs_shadow_mode_' . $st ]  = isset( $in[ 'tabs_shadow_mode_' . $st ] ) && in_array( $in[ 'tabs_shadow_mode_' . $st ], array( 'own', 'none' ), true ) ? $in[ 'tabs_shadow_mode_' . $st ] : '';
-			$out[ 'tabs_shadow_color_' . $st ] = cmm_sanitize_color( isset( $in[ 'tabs_shadow_color_' . $st ] ) ? $in[ 'tabs_shadow_color_' . $st ] : '' );
+		// Filters and categories: on / off, the buttons' look.
+		foreach ( array( 'filter_diets', 'filter_allergens', 'filter_hide_empty', 'filter_clear' ) as $k ) {
+			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
+		}
+		$out['chips_mode'] = isset( $in['chips_mode'] ) && 'own' === $in['chips_mode'] ? 'own' : 'design';
+		// “Copy from the menu tabs”: the buttons' own look starts as the tabs' (and is on).
+		if ( ! empty( $_POST['chips_copy'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+			foreach ( $out as $k => $v ) {
+				if ( 0 === strpos( $k, 'tabs_' ) ) {
+					$out[ 'chips_' . substr( $k, 5 ) ] = $v;
+				}
+			}
+			$out['chips_mode'] = 'own';
+		}
+		$out['allergen_view'] = isset( $in['allergen_view'] ) && 'chips' === $in['allergen_view'] ? 'chips' : 'list';
+		// Icons: how they show, size, colour; for each diet and allergen built-in / own picture / none.
+		$out['icon_show']  = isset( $in['icon_show'] ) && in_array( $in['icon_show'], array( 'both', 'icon', 'text' ), true ) ? $in['icon_show'] : 'both';
+		$out['icon_cards'] = isset( $in['icon_cards'] ) && in_array( $in['icon_cards'], array( 'both', 'icon', 'text' ), true ) ? $in['icon_cards'] : 'text';
+		$out['icon_size']  = max( 10, min( 48, absint( isset( $in['icon_size'] ) ? $in['icon_size'] : 18 ) ) );
+		$out['icon_color'] = cmm_sanitize_color( isset( $in['icon_color'] ) ? $in['icon_color'] : '' );
+		$out['icon_mode']  = array();
+		$out['icon_img']   = array();
+		foreach ( array_keys( cmm_diets() + cmm_allergens() ) as $k ) {
+			$mode = isset( $in['icon_mode'][ $k ] ) ? (string) $in['icon_mode'][ $k ] : '';
+			if ( in_array( $mode, array( 'own', 'none' ), true ) ) {
+				$out['icon_mode'][ $k ] = $mode;
+			}
+			$img = isset( $in['icon_img'][ $k ] ) ? absint( $in['icon_img'][ $k ] ) : 0;
+			if ( $img && wp_attachment_is_image( $img ) ) {
+				$out['icon_img'][ $k ] = $img;
+			}
 		}
 		$out['search_show']  = empty( $in['search_show'] ) ? 0 : 1;
 		$out['search_in']    = array_values( array_unique( array_merge( array( 'name' ), array_intersect( array_map( 'strval', (array) ( isset( $in['search_in'] ) ? $in['search_in'] : array() ) ), array_keys( cmm_search_fields() ) ) ) ) );

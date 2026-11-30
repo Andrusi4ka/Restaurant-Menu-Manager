@@ -145,6 +145,44 @@
 		chip.classList.toggle('is-active', on);
 	}
 
+	// Filters with data-hide-empty: a diet button no dish has, an allergen no dish
+	// contains – hidden (in the dish blocks the filters work for).
+	function pruneFilters(f, boxes) {
+		var rows = f.all('.cmm-filters[data-hide-empty]');
+		if (!rows.length) { return; }
+		var diets = {};
+		var allergens = {};
+		boxes.forEach(function (box) {
+			$$('.cmm-dish', box).forEach(function (art) {
+				(art.getAttribute('data-diets') || '').split(' ').forEach(function (k) { if (k) { diets[k] = true; } });
+				(art.getAttribute('data-allergens') || '').split(' ').forEach(function (k) { if (k) { allergens[k] = true; } });
+			});
+		});
+		rows.forEach(function (row) {
+			$$('.cmm-chip--diet', row).forEach(function (chip) { chip.hidden = !diets[chip.getAttribute('data-diet')]; });
+			var labels = $$('.cmm-allergen-filter__list label', row);
+			labels.forEach(function (label) { label.hidden = !allergens[$('input', label).value]; });
+			var details = $('.cmm-allergen-filter', row);
+			if (details) { details.hidden = !labels.some(function (l) { return !l.hidden; }); }
+			row.hidden = !$$('.cmm-chip--diet, .cmm-allergen-filter', row).some(function (el) { return !el.hidden; });
+		});
+	}
+
+	// “Clear filters”: every diet button off, every allergen unticked.
+	function clearFilters(f) {
+		f.all('.cmm-chip--diet[aria-pressed="true"]').forEach(function (chip) {
+			chip.setAttribute('aria-pressed', 'false');
+			chip.classList.remove('is-active');
+		});
+		f.all('.cmm-allergen-filter input:checked').forEach(function (cb) { cb.checked = false; });
+		f.all('.cmm-allergen-filter summary').forEach(function (sum) { sum.classList.remove('is-active'); });
+	}
+
+	// The “Clear filters” buttons show while a filter is on.
+	function showClear(f, on) {
+		f.all('.cmm-filters__clear').forEach(function (b) { b.hidden = !on; });
+	}
+
 	/* ================================================================ browse */
 
 	function setupBrowse(root) {
@@ -187,6 +225,7 @@
 			});
 			if (noRes) { noRes.hidden = any; }
 			shown(groupBoxes(root), words.length > 0);
+			showClear(f, diets.length > 0 || without.length > 0);
 		}
 
 		if (search) {
@@ -238,6 +277,16 @@
 			cb.addEventListener('change', function () {
 				without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
 				f.all('.cmm-allergen-filter summary').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
+				apply();
+			});
+		});
+
+		pruneFilters(f, groupBoxes(root));
+		f.all('.cmm-filters__clear').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				clearFilters(f);
+				diets = [];
+				without = [];
 				apply();
 			});
 		});
@@ -619,6 +668,7 @@
 			});
 			if (noRes) { noRes.hidden = any; }
 			shown(groupBoxes(box), words.length > 0);
+			showClear(f, diets.length > 0 || without.length > 0);
 		}
 
 		function choose(id, push) {
@@ -655,6 +705,16 @@
 			cb.addEventListener('change', function () {
 				without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
 				f.all('.cmm-allergen-filter summary').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
+				apply();
+			});
+		});
+
+		pruneFilters(f, groupBoxes(box));
+		f.all('.cmm-filters__clear').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				clearFilters(f);
+				diets = [];
+				without = [];
 				apply();
 			});
 		});
