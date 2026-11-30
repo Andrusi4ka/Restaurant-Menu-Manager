@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,16 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.2.0 =
+* New name: Restaurant Menu Manager (made for restaurants, cafés and catering).
+* Shortcodes for each part: `[cmm_menu]`, `[cmm_dishes]`, `[cmm_dish]`, `[cmm_search]`, `[cmm_categories]`, `[cmm_filters]`, `[cmm_menus]`, `[cmm_menu_price]`; parts work together through `group`.
+* Settings: General and Appearance in tabs; colours and fonts under Appearance; Google Fonts picker; typography of dish name, description, price and category.
+* Filters and categories: diet and allergen buttons, icons for each diet and allergen, allergen buttons, own look of the buttons.
+* Dish fields / Menu fields: turn off what you don't use (the windows get shorter, nothing is deleted) and choose which fields are required; dishes with empty required fields are marked in the table.
+* Prices page rebuilt: change many prices with a live preview, leave dishes out or type own prices, undo the last change (7 days); all prices in one list.
+* Cart: floating cart button, "Cart" button in the dish window, "Open the cart" after adding.
+* Order form: step-by-step how-to for WPForms.
 
 = 1.1.0 =
 * Languages: the texts of the code are English; Ukrainian and Norwegian translations; Settings → General: language of the admin and of the website ("as in the system" or a fixed one).
