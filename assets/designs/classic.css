@@ -555,9 +555,18 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-dish__desc hr, .cmm-cat__desc hr { border: 0; border-top: 1px solid var(--cmm-line); margin: .6em 0; }
 
 /* Category image (above the heading) */
-.cmm-cat__img { margin: 0 0 .8em; }
-.cmm-cat__img img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; border-radius: var(--cmm-radius); }
+/* The picture of a category (above its dishes, [cmm_category]): its box on each screen, proportions, border colour and
+   shadow from Settings → Appearance → Filters and categories → Picture of a category (CMM_Frontend::catimg_vars()). */
+.cmm { --cmm-ci-m: var(--cmm-ci-m-d, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-d, 0); --cmm-ci-p: var(--cmm-ci-p-d, 0); --cmm-ci-r: var(--cmm-ci-r-d, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-d, var(--cmm-radius)); }
+@media (max-width: 1024px) { .cmm { --cmm-ci-m: var(--cmm-ci-m-t, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-t, 0); --cmm-ci-p: var(--cmm-ci-p-t, 0); --cmm-ci-r: var(--cmm-ci-r-t, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-t, var(--cmm-radius)); } }
+@media (max-width: 600px) { .cmm { --cmm-ci-m: var(--cmm-ci-m-m, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-m, 0); --cmm-ci-p: var(--cmm-ci-p-m, 0); --cmm-ci-r: var(--cmm-ci-r-m, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-m, var(--cmm-radius)); } }
+.cmm-cat__img { margin: var(--cmm-ci-m); padding: var(--cmm-ci-p); border: 0 solid var(--cmm-ci-bc, var(--cmm-line)); border-width: var(--cmm-ci-bw); border-radius: var(--cmm-ci-r); box-shadow: var(--cmm-ci-sh, none); overflow: hidden; }
+.cmm-cat__img img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; border-radius: var(--cmm-ci-ri); }
 .cmm-subcat .cmm-cat__img img { max-height: 180px; }
+/* Its own proportions: cut to them, whatever its height. On its own ([cmm_category]): as large as its place. */
+.cmm-cat__img.has-ratio img { aspect-ratio: var(--cmm-ci-ratio); max-height: none; }
+.cmm-part--category-image .cmm-cat__img img { max-height: none; }
+.cmm.cmm-part--category { margin-bottom: 0; }
 
 /* Several menus on one page ([catalog_commerce] without id): shared search and filters,
    buttons “All · Breakfast · Lunch …”, the menus one under another with their titles. */

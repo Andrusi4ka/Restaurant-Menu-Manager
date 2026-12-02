@@ -455,6 +455,8 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-sc-table { max-width: 1100px; }
 .cmm-sc-table th { font-weight: 600; }
 .cmm-sc-table .cmm-sc__label:empty { display: none; }
+.cmm-sc-table .cmm-sc-codes .cmm-sc { display: flex; margin: 2px 0; }
+.cmm-sc-table .cmm-sc-codes .cmm-sc__label { min-width: 54px; }
 .cmm-sc-table .cmm-sc { margin: 0; }
 .cmm-sc-table .cmm-sc-num { width: 1%; text-align: right; white-space: nowrap; }
 .cmm-sc-table tr.is-sub .cmm-sc-name { padding-left: 28px; }

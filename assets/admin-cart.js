@@ -369,7 +369,7 @@
 			$('.cmm-search-align').prop('hidden', this.value !== 'narrow');
 		});
 		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
-		$('#cmm-menus-ratio, #cmm-cats-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
+		$('#cmm-menus-ratio, #cmm-cats-ratio, #cmm-catimg-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
 			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
 		});
 		// Filters and categories: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.

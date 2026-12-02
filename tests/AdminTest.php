@@ -66,8 +66,12 @@ class AdminTest extends RMM_TestCase {
 		// Categories: each of a menu that has its dishes, with its shortcode (a category with its sub-categories' dishes).
 		$this->assertSame( 1, preg_match( '/<table class="[^"]*cmm-sc-table" id="cmm-sc-cats">(.*?)<\/table>/s', $html, $cats ) );
 		// With the category's picture (none: an empty square).
-		$this->assertMatchesRegularExpression( '/<td class="cmm-sc-name"><img [^>]*class="cmm-sc-thumb"[^>]*>Mains<\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">2<\/td>\s*<td>.*?data-copy="\[cmm_dishes menu=&quot;' . $menu . '&quot; category=&quot;' . $top . '&quot;\]"/s', $cats[1] );
+		$this->assertMatchesRegularExpression( '/<td class="cmm-sc-name"><img [^>]*class="cmm-sc-thumb"[^>]*>Mains<\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">2<\/td>\s*<td class="cmm-sc-codes">.*?data-copy="\[cmm_dishes menu=&quot;' . $menu . '&quot; category=&quot;' . $top . '&quot;\]"/s', $cats[1] );
 		$this->assertMatchesRegularExpression( '/<tr class="is-sub">\s*<td class="cmm-sc-name"><span class="cmm-sc-thumb is-empty" aria-hidden="true"><\/span>Fish<\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">1<\/td>/', $cats[1] );
+		// [cmm_category …]: its picture (only with one) and its name.
+		$this->assertStringContainsString( 'data-copy="[cmm_category id=&quot;' . $top . '&quot;]"', $cats[1] );
+		$this->assertStringNotContainsString( 'data-copy="[cmm_category id=&quot;' . $sub . '&quot;]"', $cats[1] );
+		$this->assertStringContainsString( 'data-copy="[cmm_category id=&quot;' . $sub . '&quot; show=&quot;name&quot;]"', $cats[1] );
 		$this->assertStringNotContainsString( 'Nothing here', $cats[1] );
 		$this->assertStringNotContainsString( 'menu=&quot;' . $fixed . '&quot;', $cats[1], 'A complex menu has no categories.' );
 
@@ -299,6 +303,39 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'd' => '90', 't' => '', 'm' => '' ), $s['cat_offset'], 'One number: the computer\'s.' );
 		$s = $save( array( 'cat_mode' => array( 'anchor' ), 'cat_offset' => array( 'd' => array( 1 ) ) ) );
 		$this->assertSame( array( 'filter', array( 'd' => '', 't' => '', 'm' => '' ) ), array( $s['cat_mode'], $s['cat_offset'] ) );
+	}
+
+	public function test_picture_of_a_category_settings() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( '<select id="cmm-catimg-ratio" name="s[catimg_ratio]">', $html );
+		$this->assertStringContainsString( 'data-prefix="catimg"', $html );
+		$this->assertStringContainsString( 'name="s[catimg_shadow]"', $html );
+		$this->assertStringContainsString( 'name="s[catimg_border_color]"', $html );
+
+		$_POST['s']           = array(
+			'catimg_ratio'        => '1/1',
+			'catimg_ratio_w'      => '99',
+			'catimg_radius'       => array( 'd' => array( '40', '500', '40', 'x' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+			'catimg_radius_link'  => '',
+			'catimg_border'       => array( 'd' => array( '9', '', '', '' ) ),
+			'catimg_border_link'  => '1',
+			'catimg_border_color' => 'red;}',
+			'catimg_shadow'       => '1',
+			'catimg_shadow_blur'  => '999',
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( '1/1', $s['catimg_ratio'] );
+		$this->assertSame( 50, $s['catimg_ratio_w'] );
+		$this->assertSame( array( 40, 100, 40, 0 ), array_map( 'intval', $s['catimg_radius']['d'] ), 'Corners at most 100.' );
+		$this->assertSame( array( 6, 6, 6, 6 ), array_map( 'intval', $s['catimg_border']['d'] ), 'A border at most 6, the four together.' );
+		$this->assertSame( '', $s['catimg_border_color'] );
+		$this->assertSame( array( 1, 100 ), array( $s['catimg_shadow'], $s['catimg_shadow_blur'] ) );
+
+		$_POST['s'] = array( 'catimg_ratio' => 'nope' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$this->assertSame( 'auto', get_option( 'cmm_settings' )['catimg_ratio'] );
 	}
 
 	public function test_category_pictures_settings() {

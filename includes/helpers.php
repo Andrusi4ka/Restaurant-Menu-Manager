@@ -356,6 +356,30 @@ function cmm_build_default_settings() {
 		// The category buttons as buttons or pictures (pictures: the cats_… settings, as the menu pictures'),
 		// the pictures in a grid or in one row scrolling sideways (per screen), and the photo above each
 		// category left out when it is on the button already.
+		// The picture of a category (above its dishes and [cmm_category]): its proportions ('auto' = as the
+		// picture; see cmm_menu_tile_ratios()), margin, border, padding, corners on each screen (empty: as
+		// now, see cmm_catimg_look()), the border's colour ('' = the line colour), a shadow.
+		'catimg_ratio'         => 'auto',
+		'catimg_ratio_w'       => 4,
+		'catimg_ratio_h'       => 3,
+		'catimg_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catimg_margin_link'   => 0,
+		'catimg_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catimg_border_link'   => 1,
+		'catimg_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catimg_padding_link'  => 1,
+		'catimg_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catimg_radius_link'   => 1,
+		'catimg_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'catimg_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'catimg_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'catimg_border_color'  => '',
+		'catimg_shadow'        => 0,
+		'catimg_shadow_x'      => 0,
+		'catimg_shadow_y'      => 8,
+		'catimg_shadow_blur'   => 20,
+		'catimg_shadow_spread' => 0,
+		'catimg_shadow_color'  => 'rgba(0,0,0,0.15)',
 		'cat_view'             => 'buttons',
 		'cats_row'             => array( 'd' => 'grid', 't' => '', 'm' => '' ),
 		'cats_hide_img'        => 0,
@@ -515,6 +539,7 @@ function cmm_shortcodes() {
 		'cmm_filters'    => array( __( 'Filters', 'restaurant-menu-manager' ), __( 'The diet buttons and the allergy filter.', 'restaurant-menu-manager' ), '' ),
 		'cmm_menus'      => array( __( 'Choice of menu', 'restaurant-menu-manager' ), __( 'The menus to choose one, for [cmm_dishes] without menu.', 'restaurant-menu-manager' ), '' ),
 		'cmm_dish'       => array( __( 'One dish', 'restaurant-menu-manager' ), __( 'One dish card (id = the dish).', 'restaurant-menu-manager' ), 'dish' ),
+		'cmm_category'   => array( __( 'One category', 'restaurant-menu-manager' ), __( 'The picture of a category (id = the category), as set under Appearance; show="name" or show="description": its name or description.', 'restaurant-menu-manager' ), 'category' ),
 	);
 }
 
@@ -543,6 +568,7 @@ function cmm_shortcode_options() {
 		array( 'title="no"', array( 'cmm_menu' ), __( 'Hide the menu name', 'restaurant-menu-manager' ) ),
 		array( 'heading="no"', $cards, __( 'Hide the names of the categories (e.g. your own heading next to the dishes)', 'restaurant-menu-manager' ) ),
 		array( 'cat_image="no"', $cards, __( 'Hide the picture above each category', 'restaurant-menu-manager' ) ),
+		array( 'show="name"', array( 'cmm_category' ), __( 'The name of the category instead of its picture (show="description": its description)', 'restaurant-menu-manager' ) ),
 		array( 'print="yes"', array( 'cmm_menu' ), __( 'Show a print/PDF link to customers', 'restaurant-menu-manager' ) ),
 		array( 'menus="tabs"', array( 'cmm_menu' ), __( 'Several menus: choose a menu with tabs or with pictures', 'restaurant-menu-manager' ) . ' (menus="images")' ),
 		array( 'view="tabs"', array( 'cmm_menus' ), __( 'Tabs or pictures', 'restaurant-menu-manager' ) . ' (view="images")' ),
@@ -2177,6 +2203,43 @@ function cmm_search_look() {
 		'padding' => array( 12, 16, 12, 16 ),
 		'radius'  => array( 100, 100, 100, 100 ),
 	);
+}
+
+/**
+ * What the picture of a category has now (its box, empty settings take it):
+ * a space under it, no frame, no inner space, the corners of Settings →
+ * Appearance → Colours and shape.
+ *
+ * @param array|null $s Settings (null: the saved ones).
+ * @return array margin | border | padding | radius => [4].
+ */
+function cmm_catimg_look( $s = null ) {
+	$s = null === $s ? cmm_settings() : $s;
+	$r = max( 0, min( 30, (int) $s['radius'] ) );
+	return array(
+		'margin'  => array( 0, 0, 13, 0 ),
+		'border'  => array( 0, 0, 0, 0 ),
+		'padding' => array( 0, 0, 0, 0 ),
+		'radius'  => array( $r, $r, $r, $r ),
+	);
+}
+
+/**
+ * The proportions set for the picture of a category, as CSS ('' = as the picture).
+ *
+ * @param array|null $s Settings (null: the saved ones).
+ * @return string E.g. "4 / 3".
+ */
+function cmm_catimg_ratio( $s = null ) {
+	$s     = null === $s ? cmm_settings() : $s;
+	$ratio = isset( $s['catimg_ratio'] ) && is_string( $s['catimg_ratio'] ) && isset( cmm_menu_tile_ratios()[ $s['catimg_ratio'] ] ) ? $s['catimg_ratio'] : 'auto';
+	if ( 'auto' === $ratio ) {
+		return '';
+	}
+	if ( 'custom' === $ratio ) {
+		$ratio = max( 1, min( 50, (int) $s['catimg_ratio_w'] ) ) . '/' . max( 1, min( 50, (int) $s['catimg_ratio_h'] ) );
+	}
+	return str_replace( '/', ' / ', $ratio );
 }
 
 /**

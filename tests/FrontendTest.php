@@ -148,6 +148,79 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'Desserts', $this->sc( '[cmm_menu id="' . $child . '"]' ) );
 	}
 
+	public function test_one_category_on_its_own() {
+		$top = $this->ids['top'];
+		$sub = $this->ids['sub']; // No picture.
+		$this->update_category( $top, array( 'description' => '<p>Hot <strong>food</strong></p><script>x</script>' ) );
+
+		// Its picture (the name as its text), as large as its place; nothing set: no own proportions.
+		$html = $this->sc( "[cmm_category id=\"$top\"]" );
+		$this->assertMatchesRegularExpression( '/^<div class="cmm cmm-part cmm-part--category cmm-design-classic cmm-part--category-image"[^>]*><div class="cmm-cat__img"><img [^>]*alt="Mains"/', $html );
+		// Its name, its description (cleaned).
+		$this->assertMatchesRegularExpression( '/<h2 class="cmm-cat__title">Mains<\/h2>/', $this->sc( "[cmm_category id=\"$top\" show=\"name\"]" ) );
+		$desc = $this->sc( "[cmm_category id=\"$top\" show=\"description\"]" );
+		$this->assertStringContainsString( '<div class="cmm-cat__desc"><p>Hot <strong>food</strong></p>', $desc );
+		$this->assertStringNotContainsString( '<script', $desc );
+		// Nothing to show: nothing (no picture, no description); a note for the staff for a wrong id.
+		$this->assertSame( '', $this->sc( "[cmm_category id=\"$sub\"]" ) );
+		$this->assertSame( '', $this->sc( "[cmm_category id=\"$sub\" show=\"description\"]" ) );
+		$this->assertSame( '', $this->sc( '[cmm_category id="999999"]' ) );
+		$this->assertStringContainsString( 'cmm-admin-notice', $this->sc_admin( '[cmm_category]' ) );
+		// A hidden category: for the staff only.
+		$this->update_category( $top, array( 'is_hidden' => 1 ) );
+		$this->assertSame( '', $this->sc( "[cmm_category id=\"$top\" show=\"name\"]" ) );
+		$this->assertStringContainsString( 'Mains', $this->sc_admin( "[cmm_category id=\"$top\" show=\"name\"]" ) );
+		// In the help.
+		$this->assertArrayHasKey( 'cmm_category', cmm_shortcodes() );
+	}
+
+	public function test_the_look_of_the_picture_of_a_category() {
+		// Nothing set: as now (a space under it, the corners of Colours and shape), no proportions, no shadow.
+		$vars = CMM_Frontend::style_vars();
+		$this->assertStringContainsString( '--cmm-ci-m-d:0px 0px 13px 0px;', $vars );
+		$this->assertStringContainsString( '--cmm-ci-r-d:10px 10px 10px 10px;', $vars );
+		$this->assertStringNotContainsString( '--cmm-ci-ratio', $vars );
+		$this->assertStringNotContainsString( '--cmm-ci-sh', $vars );
+		$this->assertStringNotContainsString( 'has-ratio', $this->sc( "[cmm_category id=\"{$this->ids['top']}\"]" ) );
+
+		// Set: square, own corners (the phone its own), padding (the picture's corners inside it), border colour, shadow.
+		$this->settings(
+			array(
+				'catimg_ratio'        => '1/1',
+				'catimg_radius'       => array( 'd' => array( 40, 100, 40, 100 ), 't' => array( '', '', '', '' ), 'm' => array( 20, 20, 20, 20 ) ),
+				'catimg_padding'      => array( 'd' => array( 10, 10, 10, 10 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+				'catimg_border_color' => '#ff0000',
+				'catimg_shadow'       => 1,
+			)
+		);
+		$vars = CMM_Frontend::style_vars();
+		$this->assertStringContainsString( '--cmm-ci-r-d:40px 100px 40px 100px;', $vars );
+		$this->assertStringContainsString( '--cmm-ci-r-t:40px 100px 40px 100px;', $vars, 'An empty tablet: as the computer.' );
+		$this->assertStringContainsString( '--cmm-ci-r-m:20px 20px 20px 20px;', $vars );
+		$this->assertStringContainsString( '--cmm-ci-ri-d:30px 90px 30px 90px;', $vars, 'The picture inside the padding.' );
+		$this->assertStringContainsString( '--cmm-ci-ratio:1 / 1;', $vars );
+		$this->assertStringContainsString( '--cmm-ci-bc:#ff0000;', $vars );
+		$this->assertStringContainsString( '--cmm-ci-sh:0px 8px 20px 0px rgba(0,0,0,0.15);', $vars );
+		// The picture with its proportions, above the dishes and on its own.
+		$this->assertStringContainsString( '<div class="cmm-cat__img has-ratio">', $this->sc( "[cmm_category id=\"{$this->ids['top']}\"]" ) );
+		$this->assertStringContainsString( '<div class="cmm-cat__img has-ratio">', $this->sc( "[cmm_dishes menu=\"{$this->ids['menu']}\"]" ) );
+		// Own proportions.
+		$this->settings( array( 'catimg_ratio' => 'custom', 'catimg_ratio_w' => 5, 'catimg_ratio_h' => 2 ) );
+		$this->assertStringContainsString( '--cmm-ci-ratio:5 / 2;', CMM_Frontend::style_vars() );
+	}
+
+	/**
+	 * Change a category.
+	 *
+	 * @param int   $id   Category.
+	 * @param array $data Fields.
+	 */
+	protected function update_category( $id, $data ) {
+		global $wpdb;
+		$wpdb->update( CMM_DB::t( 'categories' ), $data, array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		wp_cache_flush();
+	}
+
 	public function test_the_names_and_pictures_of_the_categories_can_be_left_out() {
 		$m = $this->ids['menu'];
 		$this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m ), array( $this->ids['cake'] => null ) );

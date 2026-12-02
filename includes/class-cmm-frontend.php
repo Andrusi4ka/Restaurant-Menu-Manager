@@ -48,6 +48,7 @@ class CMM_Frontend {
 		add_shortcode( 'cmm_filters', array( __CLASS__, 'shortcode_filters' ) );
 		add_shortcode( 'cmm_menus', array( __CLASS__, 'shortcode_menus' ) );
 		add_shortcode( 'cmm_menu_price', array( __CLASS__, 'shortcode_menu_price' ) );
+		add_shortcode( 'cmm_category', array( __CLASS__, 'shortcode_category' ) );
 		// Late: the menu's stylesheet after the theme's, so a theme's rule as strong as the menu's
 		// (e.g. one for every button) does not change the menu's look.
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 100000 ); // WoodMart: 10000–10001.
@@ -114,6 +115,7 @@ class CMM_Frontend {
 				$vars[ '--cmm-top-' . $dev ] = $px . 'px';
 			}
 		}
+		$vars   += self::catimg_vars( $s );
 		$font    = cmm_font_stack( $s['font_family'], $s );
 		$heading = cmm_font_stack( $s['heading_font'], $s );
 		if ( $font ) {
@@ -1826,8 +1828,100 @@ class CMM_Frontend {
 		$image = $images && ! empty( $cat['image_id'] ) ? cmm_image_id( $cat['image_id'] ) : 0;
 		if ( $image ) {
 			// Decorative: the category name follows as the heading.
-			echo '<div class="cmm-cat__img">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
+			echo '<div class="cmm-cat__img' . ( '' !== cmm_catimg_ratio() ? ' has-ratio' : '' ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
 		}
+	}
+
+	/**
+	 * The look of the picture of a category (Settings → Appearance → Filters
+	 * and categories → Picture of a category): margin, border, padding and
+	 * corners on each screen (the picture's corners inside the padding), its
+	 * proportions, the border's colour, a shadow. The design's CSS takes the
+	 * screen's (.cmm-cat__img).
+	 *
+	 * @param array $s Settings.
+	 * @return array CSS variable => value.
+	 */
+	protected static function catimg_vars( $s ) {
+		$look  = cmm_catimg_look( $s );
+		$units = array(
+			'margin'  => cmm_box_units( $s['catimg_margin_unit'] ),
+			'border'  => array_fill( 0, 4, 'px' ),
+			'padding' => cmm_box_units( $s['catimg_padding_unit'] ),
+			'radius'  => cmm_box_units( $s['catimg_radius_unit'] ),
+		);
+		$boxes = array();
+		foreach ( array_keys( $units ) as $g ) {
+			$boxes[ $g ] = cmm_look_box( $s, 'catimg', $g, $look );
+		}
+		$vars  = array();
+		$sides = array( array( 0, 3 ), array( 0, 1 ), array( 2, 1 ), array( 2, 3 ) ); // A corner => its two sides.
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+				$parts = array();
+				foreach ( $boxes[ $g ][ $dev ] as $i => $n ) {
+					$parts[] = $n . $units[ $g ][ $i ];
+				}
+				$vars[ '--cmm-ci-' . $v . '-' . $dev ] = implode( ' ', $parts );
+			}
+			// The picture's corners: the frame's, less the padding at that corner (px with px).
+			$inner = array();
+			foreach ( $boxes['radius'][ $dev ] as $i => $r ) {
+				$a       = $sides[ $i ][0];
+				$b       = $sides[ $i ][1];
+				$pad     = 'px' === $units['padding'][ $a ] && 'px' === $units['padding'][ $b ] ? max( $boxes['padding'][ $dev ][ $a ], $boxes['padding'][ $dev ][ $b ] ) : 0;
+				$inner[] = '%' === $units['radius'][ $i ] ? $r . '%' : max( 0, $r - $pad ) . 'px';
+			}
+			$vars[ '--cmm-ci-ri-' . $dev ] = implode( ' ', $inner );
+		}
+		$vars['--cmm-ci-ratio'] = cmm_catimg_ratio( $s );
+		$vars['--cmm-ci-bc']    = cmm_sanitize_color( $s['catimg_border_color'] );
+		if ( ! empty( $s['catimg_shadow'] ) ) {
+			$vars['--cmm-ci-sh'] = (int) $s['catimg_shadow_x'] . 'px ' . (int) $s['catimg_shadow_y'] . 'px ' . max( 0, (int) $s['catimg_shadow_blur'] ) . 'px ' . (int) $s['catimg_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'catimg' );
+		}
+		return $vars;
+	}
+
+	/**
+	 * [cmm_category id="5" show="image|name|description"]: one thing of a
+	 * category on its own – its picture (as set under Settings → Appearance),
+	 * its name or its description – e.g. your own layout with the picture
+	 * next to [cmm_dishes … category="5" heading="no" cat_image="no"]. What
+	 * the shop changes in the category shows there. Nothing to show (no
+	 * picture, no description, a hidden category for visitors): nothing.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_category( $atts ) {
+		$atts = (array) $atts;
+		$id   = absint( self::att( $atts, 'id' ) );
+		$cat  = $id ? CMM_DB::category( $id ) : null;
+		if ( ! $cat ) {
+			return self::part_notice( __( 'give a category: [cmm_category id="…"].', 'restaurant-menu-manager' ) );
+		}
+		if ( ! empty( $cat['is_hidden'] ) && ! cmm_can_manage() ) {
+			return '';
+		}
+		$name = cmm_t( $cat['name'], "category_{$id}_name" );
+		$show = self::att( $atts, 'show' );
+		if ( 'name' === $show ) {
+			$html = '<h2 class="cmm-cat__title">' . esc_html( $name ) . '</h2>';
+		} elseif ( 'description' === $show ) {
+			if ( '' === trim( (string) $cat['description'] ) ) {
+				return '';
+			}
+			$html = '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$id}_description" ) ) . '</div>';
+		} else {
+			$image = empty( $cat['image_id'] ) ? 0 : cmm_image_id( (int) $cat['image_id'] );
+			if ( ! $image ) {
+				return '';
+			}
+			// On its own: the category's name as its text.
+			$html = '<div class="cmm-cat__img' . ( '' !== cmm_catimg_ratio() ? ' has-ratio' : '' ) . '">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
+			$show = 'image';
+		}
+		return self::part_open( 'category', $atts, 'cmm-part--category-' . $show ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above (cmm_rich_html(): wp_kses_post).
 	}
 
 	/**
