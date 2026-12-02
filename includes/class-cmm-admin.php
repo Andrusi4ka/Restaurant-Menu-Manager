@@ -746,29 +746,116 @@ class CMM_Admin {
 				</table>
 			</details>
 
-			<details class="cmm-help">
-				<summary><?php esc_html_e( 'Ids of categories and dishes', 'restaurant-menu-manager' ); ?></summary>
-				<p><?php esc_html_e( 'For category="…", dish="…" and [cmm_dish id="…"].', 'restaurant-menu-manager' ); ?></p>
-				<div class="cmm-sc-ids">
-					<div>
-						<h4><?php esc_html_e( 'Categories', 'restaurant-menu-manager' ); ?></h4>
-						<ul>
-							<?php foreach ( CMM_DB::category_tree() as $c ) : ?>
-								<li<?php echo $c['depth'] ? ' class="is-sub"' : ''; ?>><code><?php echo (int) $c['id']; ?></code> <?php echo esc_html( $c['name'] ); ?></li>
-							<?php endforeach; ?>
-						</ul>
-					</div>
-					<div>
-						<h4><?php esc_html_e( 'Dishes', 'restaurant-menu-manager' ); ?></h4>
-						<ul>
-							<?php foreach ( $dishes as $d ) : ?>
-								<li><code><?php echo (int) $d['id']; ?></code> <?php echo esc_html( $d['name'] ); ?></li>
-							<?php endforeach; ?>
-						</ul>
-					</div>
-				</div>
-			</details>
+			<?php self::shortcode_tables( $menus, $dishes, $chip ); ?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → General → Shortcodes: a category of a menu and one dish,
+	 * each with its shortcode ready to copy – only what is on the website
+	 * (a category in a menu where it has dishes, a dish with the menus it is
+	 * in), with a search over each table.
+	 *
+	 * @param array    $menus  CMM_DB::menus().
+	 * @param array    $dishes CMM_DB::dishes().
+	 * @param callable $chip   A shortcode to click and copy (shortcode_help()).
+	 */
+	protected static function shortcode_tables( $menus, $dishes, $chip ) {
+		$cats = array();
+		foreach ( CMM_DB::categories() as $c ) {
+			$cats[ (int) $c['id'] ] = $c;
+		}
+		// The categories of each menu (not a complex menu: one list, no categories), as on the website.
+		$rows     = array();
+		$in_menus = array(); // Dish id => names of the menus it is in.
+		foreach ( $menus as $m ) {
+			foreach ( array_keys( CMM_DB::menu_items( $m['id'] ) ) as $did ) {
+				$in_menus[ (int) $did ][] = $m['name'];
+			}
+			if ( 'fixed' === $m['menu_type'] ) {
+				continue;
+			}
+			foreach ( CMM_Frontend::sections( $m, CMM_Quote::catalogue( $m ) ) as $sec ) {
+				$list = array( array( $sec['category'], count( $sec['dishes'] ), false ) );
+				$n    = count( $sec['dishes'] );
+				foreach ( $sec['children'] as $child ) {
+					$list[] = array( $child['category'], count( $child['dishes'] ), true );
+					$n     += count( $child['dishes'] );
+				}
+				$list[0][1] = $n; // A category: with its sub-categories' dishes.
+				foreach ( $list as $item ) {
+					if ( empty( $item[0]['id'] ) ) {
+						continue; // The dishes without a category: no category="…" for them.
+					}
+					$rows[] = array( $item[0], $m, $item[1], $item[2] );
+				}
+			}
+		}
+		$find = __( 'Search', 'restaurant-menu-manager' );
+		?>
+		<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes of the categories', 'restaurant-menu-manager' ); ?></h4>
+		<?php if ( $rows ) : ?>
+			<p class="cmm-hint"><?php esc_html_e( 'The dishes of one category of a menu, e.g. a block each with your own pictures between them; the category buttons, search and filters of the page work with all of them.', 'restaurant-menu-manager' ); ?></p>
+			<p><input type="search" class="cmm-sc-find" data-table="cmm-sc-cats" placeholder="<?php echo esc_attr( $find ); ?>" aria-label="<?php esc_attr_e( 'Search the categories', 'restaurant-menu-manager' ); ?>"></p>
+			<table class="widefat striped cmm-shortcodes cmm-sc-table" id="cmm-sc-cats">
+				<thead><tr><th><?php esc_html_e( 'Category', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Menu', 'restaurant-menu-manager' ); ?></th><th class="cmm-sc-num"><?php esc_html_e( 'Dishes', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Shortcode', 'restaurant-menu-manager' ); ?></th></tr></thead>
+				<tbody>
+					<?php foreach ( $rows as $r ) : ?>
+						<?php
+						$cid   = (int) $r[0]['id'];
+						$image = isset( $cats[ $cid ]['image_id'] ) ? (int) $cats[ $cid ]['image_id'] : 0;
+						$thumb = $image ? wp_get_attachment_image( $image, array( 40, 40 ), false, array( 'class' => 'cmm-sc-thumb', 'alt' => '' ) ) : '';
+						?>
+						<tr<?php echo $r[3] ? ' class="is-sub"' : ''; ?>>
+							<td class="cmm-sc-name"><?php echo $thumb ? $thumb : '<span class="cmm-sc-thumb is-empty" aria-hidden="true"></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image(). ?><?php echo esc_html( $r[0]['name'] ); ?></td>
+							<td><?php echo esc_html( $r[1]['name'] ); ?></td>
+							<td class="cmm-sc-num"><?php echo (int) $r[2]; ?></td>
+							<td><?php echo $chip( '', '[cmm_dishes menu="' . (int) $r[1]['id'] . '" category="' . (int) $r[0]['id'] . '"]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php else : ?>
+			<p class="cmm-hint"><?php esc_html_e( 'No category has dishes in a menu yet.', 'restaurant-menu-manager' ); ?></p>
+		<?php endif; ?>
+
+		<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes of the dishes', 'restaurant-menu-manager' ); ?></h4>
+		<?php if ( $dishes ) : ?>
+			<p class="cmm-hint"><?php esc_html_e( 'One dish card anywhere, e.g. an offer on the front page: what is changed in the dish (photo, price, text) shows there too. It is shown as in the first menu it is in.', 'restaurant-menu-manager' ); ?></p>
+			<p><input type="search" class="cmm-sc-find" data-table="cmm-sc-dishes" placeholder="<?php echo esc_attr( $find ); ?>" aria-label="<?php esc_attr_e( 'Search the dishes', 'restaurant-menu-manager' ); ?>"></p>
+			<table class="widefat striped cmm-shortcodes cmm-sc-table" id="cmm-sc-dishes">
+				<thead><tr><th><?php esc_html_e( 'Dish', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Category', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Menus', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Shortcode', 'restaurant-menu-manager' ); ?></th></tr></thead>
+				<tbody>
+					<?php foreach ( $dishes as $d ) : ?>
+						<?php
+						$did   = (int) $d['id'];
+						$cid   = (int) $d['category_id'];
+						$where = isset( $in_menus[ $did ] ) ? $in_menus[ $did ] : array();
+						$thumb = $d['image_id'] ? wp_get_attachment_image( (int) $d['image_id'], array( 40, 40 ), false, array( 'class' => 'cmm-sc-thumb', 'alt' => '' ) ) : '';
+						?>
+						<tr>
+							<td class="cmm-sc-name">
+								<?php echo $thumb ? $thumb : '<span class="cmm-sc-thumb is-empty" aria-hidden="true"></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image(). ?>
+								<?php echo esc_html( $d['name'] ); ?>
+								<?php if ( ! empty( $d['is_hidden'] ) ) : ?>
+									<span class="cmm-hint"><?php esc_html_e( 'Hidden: not shown on the website', 'restaurant-menu-manager' ); ?></span>
+								<?php endif; ?>
+							</td>
+							<td><?php echo esc_html( isset( $cats[ $cid ] ) ? $cats[ $cid ]['name'] : '–' ); ?></td>
+							<td><?php echo esc_html( $where ? implode( ', ', $where ) : '–' ); ?></td>
+							<td>
+								<?php if ( $where ) : ?>
+									<?php echo $chip( '', '[cmm_dish id="' . $did . '"]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?>
+								<?php else : ?>
+									<span class="cmm-hint"><?php esc_html_e( 'In no menu: add it to a menu first', 'restaurant-menu-manager' ); ?></span>
+								<?php endif; ?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		<?php endif; ?>
 		<?php
 	}
 

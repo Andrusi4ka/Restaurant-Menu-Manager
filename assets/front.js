@@ -192,7 +192,6 @@
 		var CHIPS = '.cmm-nav:not(.cmm-nav--menus) .cmm-chip';
 		var activeCat = '';
 		var anchor = catMode(f.one(CHIPS)) === 'anchor'; // The buttons go to their category (no filter).
-		var spy = null;
 		var deepLink = false; // A category is being shown for a link (no scroll, the address is kept).
 		var diets = [];
 		var without = [];
@@ -207,9 +206,11 @@
 			if (!anchor) {
 				f.all(CHIPS).forEach(function (c) { c.classList.toggle('is-active', (c.getAttribute('data-cat') || '') === cat); });
 			}
+			// A menu's own block ([cmm_dishes menu="…"] of a menu inside another): its button shows it all.
+			var whole = cat.indexOf('menu-') === 0 && cat.slice(5) === root.getAttribute('data-menu');
 			$$('.cmm-cat', root).forEach(function (sec) {
 				var secVisible = false;
-				var catOk = !cat || sec.getAttribute('data-cat') === cat;
+				var catOk = !cat || whole || sec.getAttribute('data-cat') === cat;
 				$$('.cmm-dish', sec).forEach(function (art) {
 					var key = art.getAttribute('data-search') || '';
 					var d = (art.getAttribute('data-diets') || '').split(' ');
@@ -228,10 +229,12 @@
 				if (secVisible) { any = true; }
 			});
 			if (noRes) { noRes.hidden = any; }
+			groupResults(root, cat || words.length || diets.length || without.length);
 			shown(groupBoxes(root), words.length > 0);
 			showClear(f, diets.length > 0 || without.length > 0);
-			if (spy) { spy(); }
+			groupSpy(root);
 		}
+		root.cmmApply = apply;
 
 		if (search) {
 			var timer;
@@ -243,14 +246,9 @@
 
 		// Table of contents (only the group's first block moves the page).
 		if (anchor && groupBoxes(root)[0] === root) {
-			spy = setupAnchors(f.all(CHIPS), root, function (chip) {
-				var part = partOf(chip, root);
-				if ((!part || part.offsetParent === null) && search && search.value) {
-					search.value = '';
-					apply();
-				}
-			});
+			root.cmmSpy = setupAnchors(f.all(CHIPS), root, function (chip) { reveal(chip, root, search); });
 		}
+		if (groupBoxes(root)[0] === root) { hideLost(f.all(CHIPS), root); }
 
 		(anchor ? [] : f.all(CHIPS)).forEach(function (chip) {
 			chip.addEventListener('click', function (e) {
@@ -260,9 +258,12 @@
 				if (search && search.value && everywhere && !deepLink) { search.value = ''; }
 				if (!deepLink) { clearHash(); }
 				apply();
-				// To the dishes as set, or when they are above (only the group's first block scrolls).
-				if (deepLink || groupBoxes(root)[0] !== root || scrollToDishes(chip, root)) { return; }
-				backToDishes(chip, root, $('.cmm-main', root));
+				// To the dishes as set, or when they are above (only the group's first block scrolls,
+				// once every block of the group has shown its part).
+				if (deepLink || groupBoxes(root)[0] !== root) { return; }
+				setTimeout(function () {
+					if (!scrollToDishes(chip, root)) { backToDishes(chip, root); }
+				}, 0);
 			});
 		});
 
@@ -559,7 +560,9 @@
 		var host = nav.closest('.cmm-part--sticktiles, .cmm-tools--tiles');
 		if (!host || nav.cmmCompact) { return; }
 		var root = nav.closest('.cmm');
-		var box = host.classList.contains('cmm-part') ? groupBoxes(host)[0] : host.closest('.cmm-multi, .cmm[data-menu]');
+		// Where the dishes end: the last dish block of the group (several, e.g. a category each).
+		var boxes = host.classList.contains('cmm-part') ? groupBoxes(host) : [host.closest('.cmm-multi, .cmm[data-menu]')];
+		var box = boxes[boxes.length - 1];
 		var bar = document.createElement('div');
 		bar.className = 'cmm ' + ((root.className.match(/cmm-design-[\w-]+/) || ['cmm-design-classic'])[0]) + ' cmm-compactbar is-stuck';
 		bar.setAttribute('style', root.getAttribute('style') || '');
@@ -623,7 +626,7 @@
 	// Another mode: false (the block's own scrolling).
 	function scrollToDishes(chip, box) {
 		if (catMode(chip) !== 'scroll') { return false; }
-		var target = $$('.cmm-multi__sub, .cmm-cat', box).filter(function (el) { return el.offsetParent !== null; })[0];
+		var target = shownParts(box)[0];
 		if (!target) { return true; }
 		var limit = topLimit(chip, box);
 		var top = target.getBoundingClientRect().top;
@@ -635,7 +638,7 @@
 	// above the screen or under what stays at the top (a sticky header: the
 	// space at the top). el: where they start (else the first part shown).
 	function backToDishes(chip, box, el) {
-		var target = el || $$('.cmm-multi__sub, .cmm-cat', box).filter(function (x) { return x.offsetParent !== null; })[0];
+		var target = el || shownParts(box)[0];
 		if (!target) { return; }
 		var limit = topLimit(chip, box);
 		if (target.getBoundingClientRect().top < limit) { scrollUnder(target, limit); }
@@ -643,13 +646,68 @@
 
 	// The part of the page a button stands for: its category, or a menu inside
 	// ("menu-ID": its block #meny-ID).
+	// In any dish block of the box's group (blocks one under another, e.g. a category
+	// each with the page's own pictures between them): the first that has it.
 	function partOf(chip, box) {
 		var key = chip.getAttribute('data-cat') || '';
-		if (key.indexOf('menu-') === 0) {
-			var sub = document.getElementById('meny-' + key.slice(5));
-			return sub && box.contains(sub) ? sub : null;
+		var found = null;
+		groupBoxes(box).some(function (b) {
+			if (key.indexOf('menu-') === 0) {
+				// The menu's own block, or the menu inside the block of its menu.
+				var id = key.slice(5);
+				found = b.getAttribute('data-menu') === id ? b : $('#meny-' + id, b);
+			} else {
+				found = $$('.cmm-cat[data-cat="' + key + '"]', b).filter(function (el) { return !el.closest('.cmm-multi__sub'); })[0] || null;
+			}
+			return !!found;
+		});
+		return found;
+	}
+
+	// The parts shown (categories, menus inside) of every dish block of the group, in the page's order.
+	function shownParts(box) {
+		return groupBoxes(box).reduce(function (all, b) {
+			return all.concat($$('.cmm-multi__sub, .cmm-cat', b));
+		}, []).filter(function (el) { return el.offsetParent !== null; });
+	}
+
+	// After a search, a filter or a category: one “Nothing matches” for the group (in its first
+	// block), and the group's blocks with nothing to show out of the way meanwhile (not the
+	// first while it says so). active: something chosen or typed.
+	function groupResults(box, active) {
+		var list = groupBoxes(box);
+		if (list.length < 2) { return; }
+		var has = list.map(function (b) {
+			return $$('.cmm-dishes__item', b).some(function (li) { return !li.hidden && !li.closest('[hidden]'); });
+		});
+		var any = has.some(Boolean);
+		list.forEach(function (b, i) {
+			var note = b.classList.contains('cmm-multi') ? $(':scope > .cmm-noresults', b) : $('.cmm-noresults', b);
+			if (note) { note.hidden = i > 0 || any; }
+			b.classList.toggle('cmm--none', !!active && !has[i] && !(i === 0 && !any));
+		});
+	}
+
+	// The lit button of the table of contents after any block of the group changed.
+	function groupSpy(box) {
+		var first = groupBoxes(box)[0];
+		if (first && first.cmmSpy) { first.cmmSpy(); }
+	}
+
+	// A button whose part a search hides: the search emptied (every block of the group).
+	function reveal(chip, box, search) {
+		var part = partOf(chip, box);
+		if ((!part || part.offsetParent === null) && search && search.value) {
+			search.value = '';
+			groupBoxes(box).forEach(function (b) { if (b.cmmApply) { b.cmmApply(); } });
 		}
-		return $$('.cmm-cat[data-cat="' + key + '"]', box).filter(function (el) { return !el.closest('.cmm-multi__sub'); })[0] || null;
+	}
+
+	// Buttons with nothing on the page to show (a category or menu no dish block of the group has).
+	function hideLost(chips, box) {
+		chips.forEach(function (chip) {
+			if (chip.getAttribute('data-cat') && !partOf(chip, box)) { chip.hidden = true; }
+		});
 	}
 
 	// "anchor": the buttons as a table of contents. reveal(chip) makes its
@@ -851,7 +909,6 @@
 		var catChips = f.all('.cmm-nav:not(.cmm-nav--menus) .cmm-chip');
 		var activeCat = '';
 		var anchor = catMode(catChips[0]) === 'anchor'; // The buttons go to their category (no filter).
-		var spy = null;
 		var diets = [];
 		var without = [];
 		var everywhere = searchesAll(search);
@@ -910,10 +967,12 @@
 				if (!menu.hidden) { any = true; }
 			});
 			if (noRes) { noRes.hidden = any; }
+			groupResults(box, filtering || pick);
 			shown(groupBoxes(box), words.length > 0);
 			showClear(f, diets.length > 0 || without.length > 0);
-			if (spy) { spy(); }
+			groupSpy(box);
 		}
+		box.cmmApply = apply;
 
 		function choose(id, push) {
 			activeMenu = id;
@@ -931,15 +990,10 @@
 			});
 		});
 		// Table of contents: a hidden part is shown again by emptying the search.
-		if (anchor) {
-			spy = setupAnchors(catChips, box, function (chip) {
-				var part = partOf(chip, box);
-				if ((!part || part.offsetParent === null) && search && search.value) {
-					search.value = '';
-					apply();
-				}
-			});
+		if (anchor && groupBoxes(box)[0] === box) {
+			box.cmmSpy = setupAnchors(catChips, box, function (chip) { reveal(chip, box, search); });
 		}
+		if (groupBoxes(box)[0] === box) { hideLost(catChips, box); }
 		(anchor ? [] : catChips).forEach(function (chip) {
 			chip.addEventListener('click', function (e) {
 				e.preventDefault();
@@ -948,7 +1002,10 @@
 				if (search && search.value && everywhere) { search.value = ''; }
 				clearHash();
 				apply();
-				if (!scrollToDishes(chip, box)) { backToDishes(chip, box); }
+				if (groupBoxes(box)[0] !== box) { return; }
+				setTimeout(function () {
+					if (!scrollToDishes(chip, box)) { backToDishes(chip, box); }
+				}, 0);
 			});
 		});
 		if (search) {
@@ -1008,9 +1065,9 @@
 
 	function boot() {
 		$$('.cmm-part--sticky').forEach(freeSticky);
-		$$('.cmm-cattiles').forEach(setupCompact);
 		$$('.cmm-multi').forEach(setupMulti);
 		$$('.cmm[data-menu]').forEach(init);
+		$$('.cmm-cattiles').forEach(setupCompact);
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
 })();

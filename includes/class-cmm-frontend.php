@@ -48,7 +48,9 @@ class CMM_Frontend {
 		add_shortcode( 'cmm_filters', array( __CLASS__, 'shortcode_filters' ) );
 		add_shortcode( 'cmm_menus', array( __CLASS__, 'shortcode_menus' ) );
 		add_shortcode( 'cmm_menu_price', array( __CLASS__, 'shortcode_menu_price' ) );
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
+		// Late: the menu's stylesheet after the theme's, so a theme's rule as strong as the menu's
+		// (e.g. one for every button) does not change the menu's look.
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 100000 ); // WoodMart: 10000–10001.
 		add_action( 'template_redirect', array( __CLASS__, 'special_views' ), 1 );
 	}
 
@@ -158,6 +160,8 @@ class CMM_Frontend {
 				'dish'     => '',    // Only these dishes (ids).
 				'limit'    => '',    // At most this many dishes.
 				'group'    => null,  // Works together with [cmm_search], [cmm_categories] … of this group.
+				'heading'   => 'yes', // The names of the categories (and of the menus inside): no = only for screen readers.
+				'cat_image' => 'yes', // The picture above each category.
 			),
 			$atts,
 			'catalog_commerce'
@@ -188,8 +192,11 @@ class CMM_Frontend {
 			return '';
 		}
 
-		// A menu with shown menus inside it (“Breakfasts”): together with them.
-		$children = self::sub_menus( $menu );
+		// A menu with shown menus inside it (“Breakfasts”): together with them – not when only some of
+		// its dishes are asked for (category, dish, badge, limit: a menu inside is not part of those; it
+		// can have a block of its own, [cmm_dishes menu="…"], which its category button finds).
+		$some     = '' !== self::att( $atts, 'category' ) || '' !== self::att( $atts, 'dish' ) || '' !== self::att( $atts, 'badge' ) || '' !== self::att( $atts, 'limit' );
+		$children = $some ? array() : self::sub_menus( $menu );
 		if ( $children ) {
 			return self::render_group( array( $menu ), array( (int) $menu['id'] => $children ), $atts );
 		}
@@ -368,7 +375,7 @@ class CMM_Frontend {
 	 */
 	public static function shortcode_dishes( $atts ) {
 		$atts  = (array) $atts;
-		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'badge', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print' ) ) );
+		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'badge', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print', 'heading', 'cat_image' ) ) );
 		return self::shortcode(
 			array_merge(
 				array(
@@ -953,7 +960,7 @@ class CMM_Frontend {
 			foreach ( $children as $c ) {
 				$cid  = (int) $c['id'];
 				$out .= '<div class="cmm-multi__sub" id="meny-' . esc_attr( $cid ) . '">' .
-					'<h3 class="cmm-multi__subtitle">' . esc_html( cmm_t( $c['name'], "menu_{$cid}_name" ) ) . '</h3>' .
+					'<h3 class="cmm-multi__subtitle' . ( 'no' === self::att( $atts, 'heading' ) ? ' cmm-sr' : '' ) . '">' . esc_html( cmm_t( $c['name'], "menu_{$cid}_name" ) ) . '</h3>' .
 					self::render( $c, $inner, false ) .
 					'</div>';
 			}
@@ -1753,6 +1760,9 @@ class CMM_Frontend {
 		if ( ! $sections && 'yes' !== $atts['has_children'] ) {
 			echo '<p class="cmm-empty">' . esc_html__( 'The menu has no dishes yet.', 'restaurant-menu-manager' ) . '</p>';
 		}
+		// heading="no": the names only for screen readers (a page of its own around the dishes); cat_image="no": no picture above.
+		$head_cls = 'no' === self::att( $atts, 'heading' ) ? ' cmm-sr' : '';
+		$cat_pic  = 'no' !== self::att( $atts, 'cat_image' );
 		foreach ( $sections as $sec ) {
 			$cat = $sec['category'];
 			$cid = (int) $cat['id'];
@@ -1760,8 +1770,8 @@ class CMM_Frontend {
 			echo '<section class="cmm-cat' . ( $flat ? ' cmm-cat--flat' : '' ) . '" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
 			if ( ! $flat ) {
 				// The picture is on the category button already (pictures, “photo above the category” off): not twice.
-				self::category_image( $cat, $images && ! ( 'images' === $s['cat_view'] && ! empty( $s['cats_hide_img'] ) ), 'large' );
-				echo '<h3 class="cmm-cat__title">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'restaurant-menu-manager' ) . '">#</a></h3>';
+				self::category_image( $cat, $images && $cat_pic && ! ( 'images' === $s['cat_view'] && ! empty( $s['cats_hide_img'] ) ), 'large' );
+				echo '<h3 class="cmm-cat__title' . esc_attr( $head_cls ) . '">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'restaurant-menu-manager' ) . '">#</a></h3>';
 				if ( ! empty( $cat['description'] ) ) {
 					echo '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
 				}
@@ -1771,8 +1781,8 @@ class CMM_Frontend {
 				$sub = $child['category'];
 				$sid = (int) $sub['id'];
 				echo '<div class="cmm-subcat" id="' . esc_attr( self::cat_anchor( $mid, $sub ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
-				self::category_image( $sub, $images, 'medium_large' );
-				echo '<h4 class="cmm-subcat__title">' . esc_html( cmm_t( $sub['name'], "category_{$sid}_name" ) ) . '</h4>';
+				self::category_image( $sub, $images && $cat_pic, 'medium_large' );
+				echo '<h4 class="cmm-subcat__title' . esc_attr( $head_cls ) . '">' . esc_html( cmm_t( $sub['name'], "category_{$sid}_name" ) ) . '</h4>';
 				if ( ! empty( $sub['description'] ) ) {
 					echo '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $sub['description'], "category_{$sid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
 				}

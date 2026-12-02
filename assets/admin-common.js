@@ -39,6 +39,18 @@
 		}
 	});
 
+	// Settings → General → Shortcodes: a search over a table (data-table="<id>"): the rows with all the words.
+	document.addEventListener('input', function (e) {
+		if (!e.target.matches || !e.target.matches('.cmm-sc-find')) { return; }
+		var table = document.getElementById(e.target.getAttribute('data-table'));
+		if (!table) { return; }
+		var words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+		Array.prototype.forEach.call(table.tBodies[0].rows, function (row) {
+			var text = row.textContent.toLowerCase();
+			row.hidden = !words.every(function (w) { return text.indexOf(w) !== -1; });
+		});
+	});
+
 	// Show/hide sections: inputs with data-toggle="<id>" (radio: data-show="1" shows).
 	function applyToggles() {
 		document.querySelectorAll('[data-toggle]').forEach(function (input) {

@@ -20,6 +20,11 @@
 	box-sizing: border-box;
 }
 .cmm *, .cmm *::before, .cmm *::after { box-sizing: border-box; }
+/* What a theme gives every button (WoodMart: :is(.btn, .button, button, [type="button"]) – a grey box,
+   13 px capitals, 42 px high, 5 px 20 px inside) left out of the menu's own: what the rules below do not
+   set is as the menu around it. As strong as the theme's rule; this stylesheet comes after the theme's
+   (CMM_Frontend::init()) and the rules below come after this one, so theirs stay. */
+:where(.cmm, .cmm-drawer, .cmm-cartpane) :is(button, [type="button"], [type="submit"]) { min-height: 0; padding: 0; border-radius: 0; background-color: transparent; color: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; text-transform: none; letter-spacing: normal; box-shadow: none; }
 /* Headings: the font of the website's headings (the theme's); a chosen headings font comes with the settings' CSS (cmm_type_css()). */
 .cmm h2, .cmm h3, .cmm h4, .cmm h5 { color: var(--cmm-text); line-height: 1.25; }
 .cmm [hidden] { display: none !important; }
@@ -798,3 +803,7 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__name { padding: 0; background: none; color: inherit; font-size: .92em; font-weight: 600; text-transform: none; letter-spacing: normal; }
 .is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
 .is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__count { display: none; }
+
+/* Dish blocks of one group (e.g. a category each, with the page's own pictures between them): a block
+   with nothing to show for the search, filter or category chosen is out of the way (front.js groupResults()). */
+.cmm.cmm--none { display: none; }

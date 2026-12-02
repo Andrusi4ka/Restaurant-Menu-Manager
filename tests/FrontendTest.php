@@ -148,6 +148,56 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'Desserts', $this->sc( '[cmm_menu id="' . $child . '"]' ) );
 	}
 
+	public function test_the_names_and_pictures_of_the_categories_can_be_left_out() {
+		$m = $this->ids['menu'];
+		$this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m ), array( $this->ids['cake'] => null ) );
+		// As they are: “Mains” with its picture, “Fish” under it, the menu inside with its name.
+		$html = $this->sc( "[cmm_dishes menu=\"$m\"]" );
+		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title">Mains /', $html );
+		$this->assertMatchesRegularExpression( '/<h4 class="cmm-subcat__title">Fish</', $html );
+		$this->assertMatchesRegularExpression( '/<h3 class="cmm-multi__subtitle">Breakfast package</', $html );
+		$this->assertStringContainsString( 'class="cmm-cat__img"', $html );
+
+		// heading="no": the names only for screen readers (the structure stays); the picture stays.
+		foreach ( array( "[cmm_dishes menu=\"$m\" heading=\"no\"]", "[cmm_menu id=\"$m\" heading=\"no\"]", "[catalog_commerce id=\"$m\" heading=\"no\"]" ) as $code ) {
+			$html = $this->sc( $code );
+			$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title cmm-sr">Mains /', $html, $code );
+			$this->assertMatchesRegularExpression( '/<h4 class="cmm-subcat__title cmm-sr">Fish</', $html, $code );
+			$this->assertMatchesRegularExpression( '/<h3 class="cmm-multi__subtitle cmm-sr">Breakfast package</', $html, $code );
+			$this->assertStringContainsString( 'class="cmm-cat__img"', $html, $code );
+		}
+		// cat_image="no": no picture; the names stay. Both, for one category with the page's own heading.
+		$html = $this->sc( "[cmm_dishes menu=\"$m\" cat_image=\"no\"]" );
+		$this->assertStringNotContainsString( 'class="cmm-cat__img"', $html );
+		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title">Mains /', $html );
+		$html = $this->sc( "[cmm_dishes menu=\"$m\" category=\"{$this->ids['top']}\" heading=\"no\" cat_image=\"no\"]" );
+		$this->assertStringNotContainsString( 'class="cmm-cat__img"', $html );
+		$this->assertStringContainsString( 'cmm-cat__title cmm-sr', $html );
+		$this->assertStringContainsString( 'Cod &amp; chips', $html );
+		// One dish too.
+		$this->assertStringContainsString( 'cmm-cat__title cmm-sr', $this->sc( "[cmm_dish id=\"{$this->ids['soup']}\" menu=\"$m\" heading=\"no\"]" ) );
+		// In the help of the shortcodes.
+		$this->assertContains( 'heading="no"', array_column( cmm_shortcode_options(), 0 ) );
+		$this->assertContains( 'cat_image="no"', array_column( cmm_shortcode_options(), 0 ) );
+	}
+
+	public function test_a_block_of_some_dishes_leaves_out_the_menus_inside() {
+		$m     = $this->ids['menu'];
+		$child = $this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m ), array( $this->ids['cod'] => null, $this->ids['cake'] => null ) );
+		// The whole menu: with the menu inside.
+		$this->assertStringContainsString( 'id="meny-' . $child . '"', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		// One category, some dishes, a badge, a limit (e.g. a block per category with the page's own
+		// pictures between them): not a piece of the menu inside – only what was asked for.
+		foreach ( array( 'category="' . $this->ids['sub'] . '"', 'dish="' . $this->ids['cod'] . '"', 'badge="popular"', 'limit="1"' ) as $att ) {
+			$html = $this->sc( "[cmm_dishes menu=\"$m\" $att]" );
+			$this->assertStringNotContainsString( 'cmm-multi', $html, $att );
+			$this->assertStringNotContainsString( 'Breakfast package', $html, $att );
+			$this->assertMatchesRegularExpression( '/class="cmm cmm-design-classic[^"]*" data-menu="' . $m . '" data-group=""/', $html, $att );
+		}
+		// The menu inside, a block of its own: its block says which menu it is (its category button finds it).
+		$this->assertMatchesRegularExpression( '/data-menu="' . $child . '" data-group=""/', $this->sc( "[cmm_dishes menu=\"$child\"]" ) );
+	}
+
 	/**
 	 * The buttons of the first category row in the HTML: data-cat => label.
 	 *
@@ -388,6 +438,17 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertTrue( wp_script_is( 'cmm-front', 'registered' ) );
 		$this->sc( '[cmm_menu id="' . $this->ids['menu'] . '"]' );
 		$this->assertTrue( wp_script_is( 'cmm-front', 'enqueued' ) );
+	}
+
+	public function test_the_stylesheet_comes_after_the_theme() {
+		// After a theme's (WoodMart: 10000–10001), so a theme's rule for every button does not win.
+		$this->assertGreaterThan( 10001, has_action( 'wp_enqueue_scripts', array( 'CMM_Frontend', 'register_assets' ) ) );
+		// The menu's buttons start from nothing a theme gave them; the menu's own rules come after.
+		$css = file_get_contents( CMM_DIR . 'assets/designs/classic.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$at  = strpos( $css, ':where(.cmm, .cmm-drawer, .cmm-cartpane) :is(button, [type="button"], [type="submit"])' );
+		$this->assertNotFalse( $at );
+		$this->assertLessThan( strpos( $css, '.cmm-dmodal__close {' ), $at );
+		$this->assertLessThan( strpos( $css, '.cmm-btn {' ), $at );
 	}
 
 	public function test_sections_and_anchors() {

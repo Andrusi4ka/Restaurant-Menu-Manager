@@ -541,6 +541,8 @@ function cmm_shortcode_options() {
 		array( 'price="no"', $pick, __( 'A complex menu without its price and “Add the menu” (show them with [cmm_menu_price])', 'restaurant-menu-manager' ) ),
 		array( 'search="no" filters="no" nav="no"', array( 'cmm_menu' ), __( 'Hide search, filters or the category menu', 'restaurant-menu-manager' ) ),
 		array( 'title="no"', array( 'cmm_menu' ), __( 'Hide the menu name', 'restaurant-menu-manager' ) ),
+		array( 'heading="no"', $cards, __( 'Hide the names of the categories (e.g. your own heading next to the dishes)', 'restaurant-menu-manager' ) ),
+		array( 'cat_image="no"', $cards, __( 'Hide the picture above each category', 'restaurant-menu-manager' ) ),
 		array( 'print="yes"', array( 'cmm_menu' ), __( 'Show a print/PDF link to customers', 'restaurant-menu-manager' ) ),
 		array( 'menus="tabs"', array( 'cmm_menu' ), __( 'Several menus: choose a menu with tabs or with pictures', 'restaurant-menu-manager' ) . ' (menus="images")' ),
 		array( 'view="tabs"', array( 'cmm_menus' ), __( 'Tabs or pictures', 'restaurant-menu-manager' ) . ' (view="images")' ),

@@ -49,6 +49,39 @@ class AdminTest extends RMM_TestCase {
 		return compact( 'img', 'cat', 'dish', 'menu', 'child', 'fixed', 'group' );
 	}
 
+	public function test_the_shortcodes_of_the_categories_and_dishes() {
+		$top    = $this->category( array( 'name' => 'Mains', 'image_id' => $this->image() ) );
+		$sub    = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );
+		$empty  = $this->category( array( 'name' => 'Nothing here' ) );
+		$cod    = $this->dish( array( 'name' => 'Cod', 'category_id' => $sub, 'image_id' => $this->image() ) );
+		$steak  = $this->dish( array( 'name' => 'Steak', 'category_id' => $top ) );
+		$hidden = $this->dish( array( 'name' => 'Secret', 'category_id' => $top, 'is_hidden' => 1 ) );
+		$alone  = $this->dish( array( 'name' => 'Lonely', 'category_id' => $top ) );
+		$menu   = $this->menu( array( 'name' => 'Dinner' ), array( $cod => null, $steak => null, $hidden => null ) );
+		$fixed  = $this->menu( array( 'name' => 'Set', 'menu_type' => 'fixed', 'fixed_price' => 300 ), array( $cod => null ) );
+
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringNotContainsString( 'Ids of categories and dishes', $html );
+
+		// Categories: each of a menu that has its dishes, with its shortcode (a category with its sub-categories' dishes).
+		$this->assertSame( 1, preg_match( '/<table class="[^"]*cmm-sc-table" id="cmm-sc-cats">(.*?)<\/table>/s', $html, $cats ) );
+		// With the category's picture (none: an empty square).
+		$this->assertMatchesRegularExpression( '/<td class="cmm-sc-name"><img [^>]*class="cmm-sc-thumb"[^>]*>Mains<\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">2<\/td>\s*<td>.*?data-copy="\[cmm_dishes menu=&quot;' . $menu . '&quot; category=&quot;' . $top . '&quot;\]"/s', $cats[1] );
+		$this->assertMatchesRegularExpression( '/<tr class="is-sub">\s*<td class="cmm-sc-name"><span class="cmm-sc-thumb is-empty" aria-hidden="true"><\/span>Fish<\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">1<\/td>/', $cats[1] );
+		$this->assertStringNotContainsString( 'Nothing here', $cats[1] );
+		$this->assertStringNotContainsString( 'menu=&quot;' . $fixed . '&quot;', $cats[1], 'A complex menu has no categories.' );
+
+		// Dishes: their category and menus, [cmm_dish id="…"]; hidden: said so; in no menu: no shortcode.
+		$this->assertSame( 1, preg_match( '/<table class="[^"]*cmm-sc-table" id="cmm-sc-dishes">(.*?)<\/table>/s', $html, $dishes ) );
+		$this->assertMatchesRegularExpression( '/class="cmm-sc-thumb"[^>]*>\s*Cod\s*<\/td>\s*<td>Fish<\/td>\s*<td>Dinner, Set<\/td>\s*<td>.*?data-copy="\[cmm_dish id=&quot;' . $cod . '&quot;\]"/s', $dishes[1] );
+		$this->assertMatchesRegularExpression( '/Secret\s*<span class="cmm-hint">Hidden: not shown on the website<\/span>/', $dishes[1] );
+		$this->assertMatchesRegularExpression( '/Lonely\s*<\/td>\s*<td>Mains<\/td>\s*<td>–<\/td>\s*<td>\s*<span class="cmm-hint">In no menu/', $dishes[1] );
+		$this->assertStringNotContainsString( 'cmm_dish id=&quot;' . $alone . '&quot;', $dishes[1] );
+		// A search over each.
+		$this->assertStringContainsString( 'class="cmm-sc-find" data-table="cmm-sc-cats"', $html );
+		$this->assertStringContainsString( 'class="cmm-sc-find" data-table="cmm-sc-dishes"', $html );
+	}
+
 	public function test_admin_menu_and_links() {
 		CMM_Admin::menu();
 		global $submenu;
