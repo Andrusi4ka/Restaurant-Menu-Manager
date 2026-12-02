@@ -48,6 +48,7 @@ class CMM_Backup {
 	public static function init() {
 		add_action( 'admin_post_cmm_backup_export', array( __CLASS__, 'export' ) );
 		add_action( 'admin_post_cmm_backup_import', array( __CLASS__, 'import' ) );
+		add_action( 'admin_post_cmm_delete_all', array( __CLASS__, 'delete_all' ) );
 	}
 
 	/**
@@ -85,6 +86,100 @@ class CMM_Backup {
 		$result = get_transient( $key );
 		delete_transient( $key );
 		return is_array( $result ) ? $result : null;
+	}
+
+	/* Delete everything ------------------------------------------------ */
+
+	/**
+	 * Wrong passwords allowed per user before "Delete everything" waits.
+	 */
+	const DELETE_TRIES = 5;
+
+	/**
+	 * Settings → Backup → "Delete everything": only with the password of the
+	 * user logged in (typed again, so an open admin left alone, or a stolen
+	 * session cookie, is not enough). After DELETE_TRIES wrong passwords
+	 * the button waits 15 minutes.
+	 */
+	public static function delete_all() {
+		if ( ! cmm_can_manage_settings() ) {
+			wp_die( esc_html__( 'You do not have access.', 'restaurant-menu-manager' ) );
+		}
+		check_admin_referer( 'cmm_delete_all' );
+		$user  = wp_get_current_user();
+		$key   = 'cmm_delete_tries_' . $user->ID;
+		$tries = (int) get_transient( $key );
+		if ( $tries >= self::DELETE_TRIES ) {
+			self::finish(
+				array(
+					'for'   => 'delete',
+					'error' => __( 'Too many wrong passwords. Try again in 15 minutes.', 'restaurant-menu-manager' ),
+				)
+			);
+		}
+		// As WordPress's own login form: the password as sent (not sanitized, it may hold any character).
+		$sent = isset( $_POST['cmm_password'] ) && is_string( $_POST['cmm_password'] ) ? $_POST['cmm_password'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( '' === $sent || ! self::password_ok( $sent, $user ) ) {
+			set_transient( $key, $tries + 1, 15 * MINUTE_IN_SECONDS );
+			self::finish(
+				array(
+					'for'   => 'delete',
+					'error' => __( 'The password is wrong. Nothing was deleted.', 'restaurant-menu-manager' ),
+				)
+			);
+		}
+		delete_transient( $key );
+		self::finish( self::wipe( ! empty( $_POST['cmm_reset_settings'] ) ) );
+	}
+
+	/**
+	 * Is this the user's password? WordPress hashes passwords set in the
+	 * profile with the slashes of the form, those set elsewhere without.
+	 *
+	 * @param string  $sent Password as sent.
+	 * @param WP_User $user User.
+	 * @return bool
+	 */
+	protected static function password_ok( $sent, $user ) {
+		if ( ! $user->exists() || '' === (string) $user->user_pass ) {
+			return false;
+		}
+		return wp_check_password( $sent, $user->user_pass, $user->ID ) || wp_check_password( wp_unslash( $sent ), $user->user_pass, $user->ID );
+	}
+
+	/**
+	 * Delete all the menu data: categories, dishes, menus, price groups, the
+	 * price history, scheduled price changes, orders not yet sent and the
+	 * last price change's undo. Photos stay in the media library (they may
+	 * be used elsewhere); the role stays.
+	 *
+	 * @param bool $settings Also put the settings and texts back to the defaults.
+	 * @return array What was deleted: [ for, deleted, categories, dishes, menus, settings ].
+	 */
+	public static function wipe( $settings = false ) {
+		global $wpdb;
+		$count = static function ( $t ) use ( $wpdb ) {
+			return (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . CMM_DB::t( $t ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		};
+		$result = array(
+			'for'        => 'delete',
+			'deleted'    => true,
+			'categories' => $count( 'categories' ),
+			'dishes'     => $count( 'dishes' ),
+			'menus'      => $count( 'menus' ),
+			'settings'   => (bool) $settings,
+		);
+		$wpdb->query( 'START TRANSACTION' );
+		foreach ( array_merge( self::TABLES, array( 'requests' ) ) as $t ) {
+			$wpdb->query( 'DELETE FROM ' . CMM_DB::t( $t ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+		$wpdb->query( 'COMMIT' );
+		delete_option( 'cmm_last_bulk' );
+		if ( $settings ) {
+			update_option( 'cmm_settings', cmm_default_settings() );
+			delete_option( 'cmm_texts' );
+		}
+		return $result;
 	}
 
 	/* Export ----------------------------------------------------------- */

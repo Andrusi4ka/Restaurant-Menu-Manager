@@ -104,6 +104,14 @@ class CMM_Frontend {
 			'--cmm-ico'    => max( 10, min( 48, (int) $s['icon_size'] ) ) . 'px',
 			'--cmm-ico-c'  => cmm_sanitize_color( $s['icon_color'] ),
 		);
+		// Space above the sticky buttons and the dishes scrolled to (a sticky header of the theme),
+		// per screen: the design's CSS takes --cmm-top-d / -t / -m as --cmm-top. None set: none.
+		$top = cmm_cat_offsets( $s );
+		if ( array_filter( $top ) ) {
+			foreach ( $top as $dev => $px ) {
+				$vars[ '--cmm-top-' . $dev ] = $px . 'px';
+			}
+		}
 		$font    = cmm_font_stack( $s['font_family'], $s );
 		$heading = cmm_font_stack( $s['heading_font'], $s );
 		if ( $font ) {
@@ -181,11 +189,9 @@ class CMM_Frontend {
 		}
 
 		// A menu with shown menus inside it (“Breakfasts”): together with them.
-		if ( ! $menu['parent_id'] ) {
-			$children = self::child_menus( $menu['id'], self::visible_menus() );
-			if ( $children ) {
-				return self::render_group( array( $menu ), array( (int) $menu['id'] => $children ), $atts );
-			}
+		$children = self::sub_menus( $menu );
+		if ( $children ) {
+			return self::render_group( array( $menu ), array( (int) $menu['id'] => $children ), $atts );
 		}
 		return self::render( $menu, $atts, $preview );
 	}
@@ -455,7 +461,10 @@ class CMM_Frontend {
 		$sections = self::sections( $menu, CMM_Quote::catalogue( $menu ) );
 		$mid      = (int) $menu['id'];
 		$column   = 'column' === self::att( $atts, 'layout' );
-		return self::part_open( 'categories', $atts, $column ? 'cmm-part--column' : '' ) . self::category_nav( $mid, $sections ) . '</div>';
+		// Staying at the top: the buttons themselves; pictures: a small copy of them (front.js setupCompact()).
+		$sticky   = empty( cmm_settings()['cat_sticky'] ) || $column ? '' : ( 'images' === cmm_settings()['cat_view'] ? ' cmm-part--sticktiles' : ' cmm-part--sticky' );
+		$classes  = trim( ( $column ? 'cmm-part--column' : '' ) . $sticky );
+		return self::part_open( 'categories', $atts, $classes ) . self::category_nav( $mid, $sections, self::sub_menus( $menu ) ) . '</div>';
 	}
 
 	/**
@@ -534,6 +543,16 @@ class CMM_Frontend {
 	}
 
 	/**
+	 * The shown menus inside a top menu (a menu inside another has none).
+	 *
+	 * @param array $menu Menu.
+	 * @return array
+	 */
+	protected static function sub_menus( $menu ) {
+		return $menu['parent_id'] ? array() : self::child_menus( $menu['id'], self::visible_menus() );
+	}
+
+	/**
 	 * All menus shown on the website ([catalog_commerce] without id), in the
 	 * order of the menus page. Menus inside another menu are shown inside it;
 	 * a hidden parent hides its menus too. Hidden menus are left out for
@@ -567,35 +586,74 @@ class CMM_Frontend {
 	 * @param array $top Menus of their own.
 	 */
 	public static function menu_tiles( $top ) {
-		$s      = cmm_settings();
-		$layout = 'band' === $s['menus_tile'] ? 'above' : $s['menus_tile']; // “band” was the earlier name.
-		$layout = isset( cmm_menu_tile_layouts()[ $layout ] ) ? $layout : 'below';
-		$count  = ! empty( $s['menus_tile_count'] );
-		$today  = cmm_now()->format( 'Y-m-d' );
-		$tile   = function ( $filter, $name, $pic, $n, $active ) use ( $count ) {
-			/* translators: %d: number of dishes */
-			$sub = $count ? '<span class="cmm-menutile__count">' . esc_html( sprintf( _n( '%d dish', '%d dishes', $n, 'restaurant-menu-manager' ), $n ) ) . '</span>' : '';
-			return '<button type="button" class="cmm-chip cmm-menutile' . ( $active ? ' is-active' : '' ) . '" data-menu-filter="' . esc_attr( $filter ) . '" aria-pressed="' . ( $active ? 'true' : 'false' ) . '">' .
-				// __in: the picture and the name inside the inner space (Settings: inner space between the frame and the picture).
-				'<span class="cmm-menutile__in">' . $pic . '<span class="cmm-menutile__cap"><span class="cmm-menutile__name">' . esc_html( $name ) . '</span>' . $sub . '</span></span></button>';
-		};
+		$s     = cmm_settings();
+		$today = cmm_now()->format( 'Y-m-d' );
 		$tiles = '';
 		$total = 0;
 		foreach ( $top as $m ) {
 			$name   = cmm_t( $m['name'], "menu_{$m['id']}_name" );
 			$n      = count( CMM_Quote::catalogue( $m, $today ) ); // Dishes shown now.
 			$total += $n;
-			$img    = ! empty( $m['settings']['image_id'] ) ? wp_get_attachment_image( (int) $m['settings']['image_id'], 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
-			$pic    = $img
-				? '<span class="cmm-menutile__img">' . $img . '</span>'
-				: '<span class="cmm-menutile__img is-empty" aria-hidden="true"><span class="cmm-menutile__letter">' . esc_html( mb_strtoupper( mb_substr( trim( $name ), 0, 1 ) ) ) . '</span></span>';
-			$tiles .= $tile( $m['id'], $name, $pic, $n, false );
+			$tiles .= self::tile( ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"', $name, self::tile_pic( isset( $m['settings']['image_id'] ) ? $m['settings']['image_id'] : 0, $name ), $n, false, $s );
 		}
 		// “All”: own picture (Settings → Appearance) or four small squares.
-		$all_id  = (int) $s['menus_all_img'];
-		$all_img = $all_id ? wp_get_attachment_image( $all_id, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
-		$all     = $all_img ? '<span class="cmm-menutile__img">' . $all_img . '</span>'
-			: '<span class="cmm-menutile__img is-all" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>';
+		$all = self::tile( ' data-menu-filter="" aria-pressed="true"', __( 'All', 'restaurant-menu-manager' ), self::tile_pic( $s['menus_all_img'], '', true ), $total, true, $s );
+		return self::tiles_nav( $s, $all . $tiles, 'cmm-nav--menus', __( 'Menus', 'restaurant-menu-manager' ) );
+	}
+
+	/**
+	 * One picture button: the picture and the name (and the number of dishes,
+	 * as set) inside the inner space (__in: between the frame and the picture).
+	 *
+	 * @param string $attrs  Its own attributes (escaped).
+	 * @param string $name   Name.
+	 * @param string $pic    tile_pic().
+	 * @param int    $n      Number of dishes.
+	 * @param bool   $active Lit.
+	 * @param array  $s      Settings of the pictures (menus_…).
+	 * @return string
+	 */
+	protected static function tile( $attrs, $name, $pic, $n, $active, $s ) {
+		/* translators: %d: number of dishes */
+		$sub = empty( $s['menus_tile_count'] ) ? '' : '<span class="cmm-menutile__count">' . esc_html( sprintf( _n( '%d dish', '%d dishes', $n, 'restaurant-menu-manager' ), $n ) ) . '</span>';
+		return '<button type="button" class="cmm-chip cmm-menutile' . ( $active ? ' is-active' : '' ) . '"' . $attrs . '>' .
+			'<span class="cmm-menutile__in">' . $pic . '<span class="cmm-menutile__cap"><span class="cmm-menutile__name">' . esc_html( $name ) . '</span>' . $sub . '</span></span></button>';
+	}
+
+	/**
+	 * The picture of a picture button: the image, else the first letter of the
+	 * name (“All”: four small squares).
+	 *
+	 * @param int    $image Attachment id.
+	 * @param string $name  Name.
+	 * @param bool   $all   “All”.
+	 * @return string
+	 */
+	protected static function tile_pic( $image, $name, $all = false ) {
+		$img = (int) $image ? wp_get_attachment_image( (int) $image, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
+		if ( $img ) {
+			return '<span class="cmm-menutile__img">' . $img . '</span>';
+		}
+		if ( $all ) {
+			return '<span class="cmm-menutile__img is-all" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>';
+		}
+		return '<span class="cmm-menutile__img is-empty" aria-hidden="true"><span class="cmm-menutile__letter">' . esc_html( mb_strtoupper( mb_substr( trim( $name ), 0, 1 ) ) ) . '</span></span>';
+	}
+
+	/**
+	 * A row of picture buttons with the look of Settings → Appearance (the
+	 * menus' pictures, or the categories' own read as them: cmm_cats_view()).
+	 *
+	 * @param array  $s     Settings (menus_…).
+	 * @param string $tiles The buttons (tile()).
+	 * @param string $class Class of the row (cmm-nav--menus …).
+	 * @param string $label Its name for screen readers.
+	 * @param string $attrs More attributes (escaped).
+	 * @return string
+	 */
+	protected static function tiles_nav( $s, $tiles, $class, $label, $attrs = '' ) {
+		$layout = 'band' === $s['menus_tile'] ? 'above' : $s['menus_tile']; // “band” was the earlier name.
+		$layout = isset( cmm_menu_tile_layouts()[ $layout ] ) ? $layout : 'below';
 		$cols = (array) $s['menus_cols'];
 		$gap  = (array) $s['menus_gap'];
 		$vars = '';
@@ -718,8 +776,7 @@ class CMM_Frontend {
 		if ( $bc ) {
 			$vars .= '--cmm-tile-bc:' . $bc . ';';
 		}
-		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--' . esc_attr( $layout ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '" aria-label="' . esc_attr__( 'Menus', 'restaurant-menu-manager' ) . '">' .
-			$tile( '', __( 'All', 'restaurant-menu-manager' ), $all, $total, true ) . $tiles . '</nav>';
+		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav ' . esc_attr( $class ) . ' cmm-menutiles cmm-menutiles--' . esc_attr( $layout ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '"' . $attrs . ' aria-label="' . esc_attr( $label ) . '">' . $tiles . '</nav>';
 	}
 
 	/**
@@ -859,15 +916,23 @@ class CMM_Frontend {
 		if ( $top_nav && $as_images ) {
 			$out .= self::menu_tiles( $top );
 		}
+		// One menu with menus inside it: its categories and those menus as buttons (front.js: setupMulti()).
+		$cat_nav = '';
+		if ( 1 === count( $top ) && 'yes' === $atts['nav'] && 'fixed' !== $top[0]['menu_type'] && ! empty( $kids[ $top[0]['id'] ] ) ) {
+			$sections = self::pick_sections( self::sections( $top[0], CMM_Quote::catalogue( $top[0] ) ), $atts );
+			$cat_nav  = self::category_nav( (int) $top[0]['id'], $sections, $kids[ $top[0]['id'] ] );
+		}
 		$filters = 'yes' === $atts['filters'] ? self::filters_html( cmm_diets(), cmm_allergens() ) : '';
-		if ( $search || $filters || ( $top_nav && ! $as_images ) ) {
-			$out .= '<div class="cmm-tools">';
+		if ( $search || $filters || ( $top_nav && ! $as_images ) || $cat_nav ) {
+			// With category pictures the tools do not stay at the top: a small copy of the pictures does (front.js setupCompact()).
+			$out .= '<div class="cmm-tools' . ( $cat_nav && 'images' === cmm_settings()['cat_view'] ? ' cmm-tools--tiles' : '' ) . '">';
 			if ( 'top' === $place ) {
 				$out .= $search;
 			}
 			if ( $top_nav && ! $as_images ) {
 				$out .= self::menu_tabs( $top );
 			}
+			$out .= $cat_nav;
 			if ( 'below' === $place ) {
 				$out .= $search;
 			}
@@ -1322,15 +1387,86 @@ class CMM_Frontend {
 	 * @param array $sections Sections of sections().
 	 * @return string
 	 */
-	protected static function category_nav( $mid, $sections ) {
+	protected static function category_nav( $mid, $sections, $subs = array() ) {
+		if ( 'images' === cmm_settings()['cat_view'] ) {
+			return self::category_tiles( $mid, $sections, $subs );
+		}
 		$look = self::chips_look();
-		$out  = '<nav class="cmm-nav' . esc_attr( $look[0] ) . '"' . $look[1] . ' aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
+		// Settings → Appearance → Filters and categories: filter, filter and scroll to the dishes, or
+		// scroll to the category with all staying (no “All” then; the first button is lit at first).
+		// front.js: data-mode.
+		$mode   = cmm_cat_mode();
+		$anchor = 'anchor' === $mode;
+		$out    = '<nav class="cmm-nav' . esc_attr( $look[0] ) . '"' . $look[1] . ( 'filter' === $mode ? '' : ' data-mode="' . esc_attr( $mode ) . '"' ) . ' aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '">';
+		if ( ! $anchor ) {
+			$out .= '<button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
+		}
+		$first = $anchor;
 		foreach ( $sections as $sec ) {
 			$cid = (int) $sec['category']['id'];
 			// A button, not a “#” link (some themes scroll to every “#” link); the address of the category is in data-href.
-			$out .= '<button type="button" class="cmm-chip" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</button>';
+			$out  .= '<button type="button" class="cmm-chip' . ( $first ? ' is-active' : '' ) . '" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</button>';
+			$first = false;
+		}
+		// The menus inside this one (“Breakfast package”): a button each, after the categories, as on the page.
+		foreach ( $subs as $sub ) {
+			$sid   = (int) $sub['id'];
+			$out  .= '<button type="button" class="cmm-chip cmm-chip--submenu' . ( $first ? ' is-active' : '' ) . '" data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '">' . esc_html( cmm_t( $sub['name'], "menu_{$sid}_name" ) ) . '</button>';
+			$first = false;
 		}
 		return $out . '</nav>';
+	}
+
+	/**
+	 * The category buttons as pictures (Settings → Appearance → Filters and
+	 * categories → Category buttons: Pictures): the category's picture (else
+	 * the first letter), a menu inside with its own, “All” (not for anchors)
+	 * with the picture set; the look of the categories' own picture settings.
+	 * The same data-cat / data-href / data-mode as the buttons, so front.js
+	 * works with them the same; on each screen a grid or one row (cats_row).
+	 *
+	 * @param int   $mid      Menu id.
+	 * @param array $sections Sections of sections().
+	 * @param array $subs     The menus inside.
+	 * @return string
+	 */
+	protected static function category_tiles( $mid, $sections, $subs ) {
+		$s      = cmm_cats_view();
+		$mode   = cmm_cat_mode();
+		$anchor = 'anchor' === $mode;
+		$today  = cmm_now()->format( 'Y-m-d' );
+		$tiles  = '';
+		$total  = 0;
+		$first  = $anchor;
+		foreach ( $sections as $sec ) {
+			$cat = $sec['category'];
+			$cid = (int) $cat['id'];
+			$n   = count( $sec['dishes'] );
+			foreach ( $sec['children'] as $child ) {
+				$n += count( $child['dishes'] );
+			}
+			$total += $n;
+			$name   = cmm_t( $cat['name'], "category_{$cid}_name" );
+			$tiles .= self::tile( ' data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '"', $name, self::tile_pic( empty( $cat['image_id'] ) ? 0 : cmm_image_id( (int) $cat['image_id'] ), $name ), $n, $first, $s );
+			$first  = false;
+		}
+		foreach ( $subs as $sub ) {
+			$sid    = (int) $sub['id'];
+			$n      = count( CMM_Quote::catalogue( $sub, $today ) );
+			$total += $n;
+			$name   = cmm_t( $sub['name'], "menu_{$sid}_name" );
+			$tiles .= self::tile( ' data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '"', $name, self::tile_pic( isset( $sub['settings']['image_id'] ) ? $sub['settings']['image_id'] : 0, $name ), $n, $first, $s );
+			$first  = false;
+		}
+		if ( ! $anchor ) {
+			$tiles = self::tile( ' data-cat=""', __( 'All', 'restaurant-menu-manager' ), self::tile_pic( $s['menus_all_img'], '', true ), $total, true, $s ) . $tiles;
+		}
+		// A grid or one row scrolling sideways, on each screen (empty: as the larger screen).
+		$rows = '';
+		foreach ( cmm_dev_chain( $s['cats_row'], 'grid' ) as $dev => $row ) {
+			$rows .= ' cmm-cattiles--' . ( 'row' === $row ? 'row' : 'grid' ) . '-' . $dev;
+		}
+		return self::tiles_nav( $s, $tiles, 'cmm-nav--cats cmm-cattiles' . $rows, __( 'Categories', 'restaurant-menu-manager' ), 'filter' === $mode ? '' : ' data-mode="' . esc_attr( $mode ) . '"' );
 	}
 
 	/**
@@ -1597,7 +1733,8 @@ class CMM_Frontend {
 		$place   = $search ? self::search_place() : '';
 		$filters = 'yes' === $atts['filters'] ? self::filters_html( $diets, $allergen ) : '';
 		if ( $search || $filters || ( 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed ) ) {
-			echo '<div class="cmm-tools">';
+			$tiles_nav = 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed && 'images' === $s['cat_view'];
+			echo '<div class="cmm-tools' . ( $tiles_nav ? ' cmm-tools--tiles' : '' ) . '">';
 			if ( 'top' === $place ) {
 				echo $search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html().
 			}
@@ -1622,7 +1759,8 @@ class CMM_Frontend {
 			$flat = ! empty( $cat['flat'] ); // Complex menu: one list, no category heading.
 			echo '<section class="cmm-cat' . ( $flat ? ' cmm-cat--flat' : '' ) . '" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
 			if ( ! $flat ) {
-				self::category_image( $cat, $images, 'large' );
+				// The picture is on the category button already (pictures, “photo above the category” off): not twice.
+				self::category_image( $cat, $images && ! ( 'images' === $s['cat_view'] && ! empty( $s['cats_hide_img'] ) ), 'large' );
 				echo '<h3 class="cmm-cat__title">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'restaurant-menu-manager' ) . '">#</a></h3>';
 				if ( ! empty( $cat['description'] ) ) {
 					echo '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.

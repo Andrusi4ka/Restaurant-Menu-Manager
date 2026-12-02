@@ -347,6 +347,18 @@ function cmm_build_default_settings() {
 		'filter_hide_empty'    => 1, // No button nothing in the menu matches (front.js).
 		'filter_clear'         => 1, // “Clear filters” while one is on.
 		'allergen_view'        => 'list', // list: a button opening the ticks | chips: a button for each allergen.
+		// Category buttons (cmm_cat_modes()): filter | scroll (filter and scroll to the dishes) | anchor (scroll to
+		// the category, all stay); [cmm_categories] sticking to the top while scrolling, and the space above both
+		// (px: a sticky header of the theme).
+		'cat_mode'             => 'filter',
+		'cat_sticky'           => 0,
+		'cat_offset'           => array( 'd' => '', 't' => '', 'm' => '' ), // Per screen (cmm_cat_offsets()).
+		// The category buttons as buttons or pictures (pictures: the cats_… settings, as the menu pictures'),
+		// the pictures in a grid or in one row scrolling sideways (per screen), and the photo above each
+		// category left out when it is on the button already.
+		'cat_view'             => 'buttons',
+		'cats_row'             => array( 'd' => 'grid', 't' => '', 'm' => '' ),
+		'cats_hide_img'        => 0,
 		// Icons of the diets and allergens (cmm_filter_icon()).
 		'icon_show'            => 'both', // On the filter buttons: both | icon | text.
 		'icon_cards'           => 'text', // On the dish cards and in the dish window: text | both | icon.
@@ -435,7 +447,54 @@ function cmm_build_default_settings() {
 			$d[ 'chips_' . substr( $k, 5 ) ] = $v;
 		}
 	}
+	// The category buttons as pictures (cats_…): their own settings, the same as the menu pictures'
+	// (cmm_picture_keys(); cmm_cats_view() reads them as menus_…).
+	foreach ( $d as $k => $v ) {
+		if ( cmm_is_picture_key( $k ) ) {
+			$d[ 'cats_' . substr( $k, 6 ) ] = $v;
+		}
+	}
 	return $d;
+}
+
+/**
+ * A setting of the menu pictures (Settings → Appearance → Menus, “Pictures”)
+ * that the category pictures (cats_…) have too: every menus_… but the choice
+ * between tabs and pictures.
+ *
+ * @param string $key Setting.
+ * @return bool
+ */
+function cmm_is_picture_key( $key ) {
+	return 0 === strpos( $key, 'menus_' ) && 'menus_nav' !== $key;
+}
+
+/**
+ * The settings of the menu pictures (see cmm_is_picture_key()).
+ *
+ * @return string[]
+ */
+function cmm_picture_keys() {
+	return array_values( array_filter( array_keys( cmm_default_settings() ), 'cmm_is_picture_key' ) );
+}
+
+/**
+ * Settings with the category pictures' own (cats_…) as the menu pictures'
+ * (menus_…), for the code that draws pictures (CMM_Frontend::tiles_nav()) and
+ * their settings (CMM_Admin::picture_cards()).
+ *
+ * @param array|null $s Settings (null: the saved ones).
+ * @return array
+ */
+function cmm_cats_view( $s = null ) {
+	$s = $s ? $s : cmm_settings();
+	foreach ( cmm_picture_keys() as $k ) {
+		$c = 'cats_' . substr( $k, 6 );
+		if ( array_key_exists( $c, $s ) ) {
+			$s[ $k ] = $s[ $c ];
+		}
+	}
+	return $s;
 }
 
 /**
@@ -1081,6 +1140,47 @@ function cmm_type_css( $s = null ) {
 	return cmm_title_line_css( $s ) . $rules['d'] .
 		( '' !== $rules['t'] ? '@media (max-width:1024px){' . $rules['t'] . '}' : '' ) .
 		( '' !== $rules['m'] ? '@media (max-width:600px){' . $rules['m'] . '}' : '' );
+}
+
+/**
+ * What the category buttons do (Settings → Appearance → Filters and categories).
+ *
+ * @return array key => label.
+ */
+function cmm_cat_modes() {
+	return array(
+		'filter' => __( 'Filter: only the chosen category', 'restaurant-menu-manager' ),
+		'scroll' => __( 'Filter and scroll to the dishes', 'restaurant-menu-manager' ),
+		'anchor' => __( 'Scroll to the category (all stay)', 'restaurant-menu-manager' ),
+	);
+}
+
+/**
+ * What the category buttons do now (an unknown value: filter).
+ *
+ * @param array|null $s Settings (null: the saved ones).
+ * @return string filter | scroll | anchor.
+ */
+function cmm_cat_mode( $s = null ) {
+	$s = null === $s ? cmm_settings() : $s;
+	return isset( $s['cat_mode'] ) && is_string( $s['cat_mode'] ) && isset( cmm_cat_modes()[ $s['cat_mode'] ] ) ? $s['cat_mode'] : 'filter';
+}
+
+/**
+ * The space at the top of the category buttons on each screen, in px (0–300):
+ * an empty tablet / phone value is the larger screen's. An older single number
+ * is the computer's.
+ *
+ * @param array|null $s Settings (null: the saved ones).
+ * @return array d / t / m => int.
+ */
+function cmm_cat_offsets( $s = null ) {
+	$s   = null === $s ? cmm_settings() : $s;
+	$out = array();
+	foreach ( cmm_dev_chain( isset( $s['cat_offset'] ) ? $s['cat_offset'] : '', '0' ) as $dev => $one ) {
+		$out[ $dev ] = is_numeric( $one ) ? max( 0, min( 300, (int) $one ) ) : 0;
+	}
+	return $out;
 }
 
 /**

@@ -148,6 +148,202 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'Desserts', $this->sc( '[cmm_menu id="' . $child . '"]' ) );
 	}
 
+	/**
+	 * The buttons of the first category row in the HTML: data-cat => label.
+	 *
+	 * @param string $html HTML.
+	 * @return array
+	 */
+	protected function category_buttons( $html ) {
+		if ( ! preg_match( '/<nav class="cmm-nav(?! cmm-nav--menus)[^"]*"[^>]*>(.*?)<\/nav>/s', $html, $nav ) ) {
+			return array();
+		}
+		preg_match_all( '/<button type="button" class="cmm-chip[^"]*" data-cat="([^"]*)"[^>]*>([^<]*)<\/button>/', $nav[1], $m );
+		return array_combine( $m[1], $m[2] );
+	}
+
+	public function test_menus_inside_a_menu_have_a_category_button() {
+		$m     = $this->ids['menu'];
+		$child = $this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m, 'menu_type' => 'fixed', 'fixed_price' => 499 ), array( $this->ids['cake'] => null ) );
+		$this->menu( array( 'name' => 'Not yet', 'parent_id' => $m, 'status' => 'draft' ) );
+
+		// [cmm_categories]: the categories, then the menus inside shown on the website (not the draft).
+		$part    = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$buttons = $this->category_buttons( $part );
+		$this->assertSame( 'All', reset( $buttons ) );
+		$this->assertSame( 'Breakfast package', end( $buttons ) );
+		$this->assertSame( 'menu-' . $child, key( $buttons ) );
+		$this->assertContains( 'Mains', $buttons );
+		$this->assertNotContains( 'Not yet', $buttons );
+		$this->assertMatchesRegularExpression( '/class="cmm-chip cmm-chip--submenu" data-cat="menu-' . $child . '" data-href="#meny-' . $child . '">/', $part );
+
+		// The whole menu: the same buttons above the menus (they were missing there).
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( 'cmm-multi', $html );
+		$this->assertSame( $buttons, $this->category_buttons( $html ) );
+		// The part the button shows: the menu inside, by its id.
+		$this->assertStringContainsString( 'class="cmm-multi__sub" id="meny-' . $child . '"', $html );
+		// nav="no": none.
+		$this->assertSame( array(), $this->category_buttons( $this->sc( "[cmm_menu id=\"$m\" nav=\"no\"]" ) ) );
+		// [cmm_dishes]: none of its own (they come from [cmm_categories]).
+		$this->assertSame( array(), $this->category_buttons( $this->sc( "[cmm_dishes menu=\"$m\"]" ) ) );
+
+		// The menu inside, on its own: no button for itself.
+		$this->assertStringNotContainsString( 'cmm-chip--submenu', $this->sc( "[cmm_menu id=\"$child\"]" ) );
+	}
+
+	public function test_a_menu_without_menus_inside_keeps_its_buttons() {
+		$m       = $this->ids['menu'];
+		$part    = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$buttons = $this->category_buttons( $part );
+		$this->assertSame( 'All', reset( $buttons ) );
+		$this->assertStringNotContainsString( 'cmm-chip--submenu', $part );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringNotContainsString( 'cmm-multi', $html );
+		$this->assertSame( $buttons, $this->category_buttons( $html ) );
+	}
+
+	public function test_category_buttons_scroll_and_stick_as_set() {
+		$m = $this->ids['menu'];
+		// Not set: as before (a filter with “All” first and lit).
+		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$this->assertStringNotContainsString( 'data-mode', $part );
+		$this->assertStringNotContainsString( 'cmm-part--sticky', $part );
+		$this->assertStringNotContainsString( '--cmm-top', $part );
+		$this->assertMatchesRegularExpression( '/aria-label="Categories"><button type="button" class="cmm-chip is-active" data-cat="">All<\/button>/', $part );
+
+		$this->settings( array( 'cat_mode' => 'scroll', 'cat_sticky' => 1, 'cat_offset' => array( 'd' => '80', 't' => '', 'm' => '56' ) ) );
+		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$this->assertMatchesRegularExpression( '/<div class="cmm cmm-part cmm-part--categories cmm-design-classic cmm-part--sticky"/', $part );
+		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav[^"]*"[^>]* data-mode="scroll" aria-label=/', $part );
+		$buttons = $this->category_buttons( $part );
+		$this->assertSame( 'All', reset( $buttons ) );
+		// Per screen (an empty tablet: as the computer); the design takes the one of the screen.
+		$this->assertStringContainsString( '--cmm-top-d:80px;--cmm-top-t:80px;--cmm-top-m:56px;', $part );
+		// The whole menu: its own buttons too, its tools keep the space at the top.
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( 'data-mode="scroll"', $html );
+		$this->assertStringContainsString( '--cmm-top-d:80px;--cmm-top-t:80px;--cmm-top-m:56px;', $html );
+		// One under another (a sidebar): not sticking.
+		$this->assertStringNotContainsString( 'cmm-part--sticky', $this->sc( "[cmm_categories menu=\"$m\" layout=\"column\"]" ) );
+
+		// A wrong value saved some other way (an old backup): a filter, the space at most 300 px.
+		$this->settings( array( 'cat_mode' => 'jump', 'cat_offset' => 9999 ) ); // One number (from before): the computer's.
+		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$this->assertStringNotContainsString( 'data-mode', $part );
+		$this->assertStringContainsString( '--cmm-top-d:300px;--cmm-top-t:300px;--cmm-top-m:300px;', $part );
+	}
+
+	public function test_category_buttons_as_anchors() {
+		$m = $this->ids['menu'];
+		$this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m ), array( $this->ids['cake'] => null ) );
+		$this->settings( array( 'cat_mode' => 'anchor' ) );
+
+		// No “All” (everything shows); the first category lit; the menu inside last.
+		foreach ( array( "[cmm_categories menu=\"$m\"]", "[cmm_menu id=\"$m\"]" ) as $code ) {
+			$html    = $this->sc( $code );
+			$buttons = $this->category_buttons( $html );
+			$this->assertStringContainsString( 'data-mode="anchor"', $html, $code );
+			$this->assertArrayNotHasKey( '', $buttons, $code );
+			$this->assertNotContains( 'All', $buttons, $code );
+			$this->assertSame( 'Breakfast package', end( $buttons ), $code );
+			$this->assertSame( 1, preg_match_all( '/class="cmm-chip[^"]* is-active"/', $html ), $code );
+			$this->assertMatchesRegularExpression( '/aria-label="Categories"><button type="button" class="cmm-chip is-active" data-cat="\d+"/', $html, $code );
+		}
+		// Only the menu inside as a button (no categories shown): it is lit.
+		$solo = $this->menu( array( 'name' => 'Solo' ) );
+		$this->menu( array( 'name' => 'Inside', 'parent_id' => $solo ), array( $this->ids['cake'] => null ) );
+		$this->assertMatchesRegularExpression( '/class="cmm-chip cmm-chip--submenu is-active" data-cat="menu-\d+"/', $this->sc( "[cmm_categories menu=\"$solo\"]" ) );
+	}
+
+	/**
+	 * The picture buttons of the HTML's first category row: data-cat => [ name, has a picture, lit ].
+	 *
+	 * @param string $html HTML.
+	 * @return array
+	 */
+	protected function category_tiles( $html ) {
+		if ( ! preg_match( '/<nav [^>]*class="cmm-nav cmm-nav--cats[^"]*"[^>]*>(.*?)<\/nav>/s', $html, $nav ) ) {
+			return array();
+		}
+		preg_match_all( '/<button type="button" class="cmm-chip cmm-menutile( is-active)?" data-cat="([^"]*)"[^>]*>(.*?)<\/button>/s', $nav[1], $m, PREG_SET_ORDER );
+		$out = array();
+		foreach ( $m as $t ) {
+			preg_match( '/cmm-menutile__name">([^<]*)</', $t[3], $name );
+			$out[ $t[2] ] = array( $name[1], false !== strpos( $t[3], '<img' ), '' !== $t[1] );
+		}
+		return $out;
+	}
+
+	public function test_categories_as_pictures() {
+		$m     = $this->ids['menu'];
+		$child = $this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m, 'settings' => array( 'image_id' => $this->ids['img'] ) ), array( $this->ids['cake'] => null ) );
+		$this->settings( array( 'cat_view' => 'images' ) );
+
+		$part  = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$tiles = $this->category_tiles( $part );
+		// “All” first and lit; “Mains” with its picture; the menu inside with its own, last.
+		$this->assertSame( array( 'All', false, true ), $tiles[''] );
+		$this->assertSame( array( 'Mains', true, false ), $tiles[ (string) $this->ids['top'] ] );
+		$this->assertSame( array( 'Breakfast package', true, false ), end( $tiles ) );
+		$this->assertSame( 'menu-' . $child, key( $tiles ) );
+		$this->assertStringContainsString( 'data-href="#meny-' . $child . '"', $part );
+		// The row: as the menu pictures by default, a grid on every screen.
+		$this->assertMatchesRegularExpression( '/class="cmm-nav cmm-nav--cats cmm-cattiles cmm-cattiles--grid-d cmm-cattiles--grid-t cmm-cattiles--grid-m cmm-menutiles cmm-menutiles--below"/', $part );
+		$this->assertStringContainsString( 'aria-label="Categories"', $part );
+		$this->assertStringNotContainsString( 'cmm-tabs', $part );
+		// A category without a picture: its first letter (the dishes without a category: “Other …”).
+		$this->assertMatchesRegularExpression( '/cmm-menutile__img is-empty" aria-hidden="true"><span class="cmm-menutile__letter">\w</', $part );
+
+		// Their own settings: the layout, columns, one row on the phone, the number of dishes.
+		$this->settings( array( 'cats_tile' => 'pill', 'cats_cols' => array( 'd' => 2, 't' => 2, 'm' => 1 ), 'cats_row' => array( 'd' => 'grid', 't' => '', 'm' => 'row' ), 'cats_tile_count' => 1 ) );
+		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$this->assertStringContainsString( 'cmm-cattiles--grid-d cmm-cattiles--grid-t cmm-cattiles--row-m cmm-menutiles cmm-menutiles--pill', $part );
+		$this->assertStringContainsString( '--cmm-cols-d:2;', $part );
+		$this->assertStringContainsString( '--cmm-cols-m:1;', $part );
+		$this->assertMatchesRegularExpression( '/cmm-menutile__name">Mains<\/span><span class="cmm-menutile__count">2 dishes</', $part );
+		// The menu pictures keep theirs.
+		$this->settings( array( 'menus_nav' => 'images' ) );
+		$all = $this->sc( '[cmm_menu]' );
+		$this->assertStringContainsString( 'class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--below"', $all );
+		$this->assertMatchesRegularExpression( '/<button type="button" class="cmm-chip cmm-menutile is-active" data-menu-filter="" aria-pressed="true">/', $all );
+
+		// Staying at the top: not the pictures themselves (front.js shows a small copy), the tools of the whole menu neither.
+		$this->settings( array( 'cat_sticky' => 1 ) );
+		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$this->assertStringContainsString( 'cmm-part--categories cmm-design-classic cmm-part--sticktiles"', $part );
+		$this->assertStringNotContainsString( 'cmm-part--sticky', $part );
+		$this->assertStringContainsString( '<div class="cmm-tools cmm-tools--tiles">', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'cat_view' => 'buttons' ) );
+		$this->assertStringContainsString( 'cmm-part--sticky"', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		$this->assertStringContainsString( '<div class="cmm-tools">', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'cat_view' => 'images' ) );
+
+		// As anchors: no “All”, the first lit, the mode on the row; the whole menu too.
+		$this->settings( array( 'cat_mode' => 'anchor' ) );
+		foreach ( array( "[cmm_categories menu=\"$m\"]", "[cmm_menu id=\"$m\"]" ) as $code ) {
+			$html  = $this->sc( $code );
+			$tiles = $this->category_tiles( $html );
+			$this->assertArrayNotHasKey( '', $tiles, $code );
+			$this->assertTrue( reset( $tiles )[2], $code );
+			$this->assertSame( 1, count( array_filter( array_column( $tiles, 2 ) ) ), $code );
+			$this->assertMatchesRegularExpression( '/class="cmm-nav cmm-nav--cats[^"]*" data-mode="anchor" aria-label="Categories"/', $html, $code );
+		}
+	}
+
+	public function test_the_picture_above_a_category_when_it_is_on_its_button() {
+		$m = $this->ids['menu'];
+		// Buttons: the picture above “Mains”; pictures, as set: still; “no picture above”: none.
+		$this->assertStringContainsString( 'class="cmm-cat__img"', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'cat_view' => 'images' ) );
+		$this->assertStringContainsString( 'class="cmm-cat__img"', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'cats_hide_img' => 1 ) );
+		$this->assertStringNotContainsString( 'class="cmm-cat__img"', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// Buttons again: the setting does nothing then.
+		$this->settings( array( 'cat_view' => 'buttons' ) );
+		$this->assertStringContainsString( 'class="cmm-cat__img"', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+	}
+
 	public function test_hidden_draft_and_seasonal_menus() {
 		$draft = $this->menu( array( 'name' => 'Secret', 'status' => 'draft' ) );
 		$this->assertSame( '', $this->sc( "[cmm_menu id=\"$draft\"]" ) );

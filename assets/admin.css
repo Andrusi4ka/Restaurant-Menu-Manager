@@ -30,6 +30,10 @@
 .cmm-field input[type=text], .cmm-field input[type=number], .cmm-field input[type=date], .cmm-field input[type=time], .cmm-field input[type=search], .cmm-field select, .cmm-field textarea { min-height: 40px; font-size: 15px; max-width: 100%; }
 .cmm-field textarea { width: 100%; }
 .cmm-field input[type=text]:not(.small-text) { width: 100%; max-width: 460px; }
+.cmm-field input[type=password] { width: 100%; max-width: 320px; min-height: 40px; font-size: 15px; }
+/* Settings → Backup → Delete everything. */
+.cmm-danger-zone { border-color: #e6a5a6; margin-top: 6px; }
+.cmm-danger-zone h2 { color: var(--cmm-bad); }
 .cmm-field input[type=color] { width: 70px; height: 40px; padding: 2px; }
 .cmm-field--button { align-self: flex-end; }
 .cmm-input-big { font-size: 18px !important; min-height: 46px !important; }
@@ -671,6 +675,10 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-resp__row .cmm-dev-input[hidden] { display: none; }
 .cmm-resp__unit { color: #646970; }
 .cmm-resprow > .cmm-resp { flex: 0 1 240px; }
+/* Settings → Appearance → Filters and categories → Category buttons: the space at the top as narrow as the other per-screen fields (the screen icons next to its label). */
+.cmm-catset .cmm-row > .cmm-field { flex: 0 1 auto; }
+.cmm-catpics > .cmm-field { flex: 0 1 auto; }
+.cmm-catset .cmm-row > .cmm-resp, .cmm-catpics > .cmm-resp { flex: 0 1 240px; }
 
 /* The menu pictures' box (as WP Banner's): the outer space, in it the frame
    (sides by its sides, corners at its corners, drawn as they are), in it the
@@ -979,6 +987,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-filtset__view select { width: 100%; }
 .cmm-chipsmode { align-items: flex-end; gap: 12px 20px; }
 .cmm-chipsmode .cmm-field { margin-bottom: 0; }
+/* The list and “Copy from the menu tabs” side by side (not each half of the row). */
+.cmm-chipsmode > .cmm-field { flex: 0 1 auto; }
 .cmm-chipsmode .cmm-btn .dashicons { font-size: 17px; width: 17px; height: 17px; vertical-align: -3px; }
 
 /* Icons: one row per diet / allergen – its built-in icon, name, choice, own picture (a small square). */

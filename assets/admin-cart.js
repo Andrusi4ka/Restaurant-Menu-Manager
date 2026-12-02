@@ -85,7 +85,7 @@
 		});
 		// The picture: the frame and the corners of the screen and the state shown
 		// (hover / active: the frame drawn over the picture, in the main colour).
-		var other = curState !== 'normal' && ['menus', 'tabs', 'chips'].indexOf($f.data('prefix')) !== -1; // The search field, the dish cards: no hover / active here.
+		var other = curState !== 'normal' && ['menus', 'cats', 'tabs', 'chips'].indexOf($f.data('prefix')) !== -1; // The search field, the dish cards: no hover / active here.
 		['Top', 'Right', 'Bottom', 'Left'].forEach(function (side, part) {
 			var w = boxValue($f, 'border', part, curDev);
 			frame.style['border' + side] = w ? Math.min(6, w) + 'px solid ' + (other ? 'var(--cmm-a, #2271b1)' : '#50575e') : '1px dashed #c3c4c7';
@@ -127,8 +127,11 @@
 	// border-style and border-color: in normal only with a border (above 0 on
 	// any screen); in hover / active always (the colour also paints the border).
 	function borderLook() {
-		var any = $('.cmm-boxfield[data-prefix="menus"] .cmm-dev-input[data-group="border"][data-state="normal"]').filter(function () { return Number(this.value) > 0; }).length > 0;
-		$('.cmm-borderlook').prop('hidden', curState === 'normal' && !any);
+		// Each one by the frame of its own card (the menu pictures, the category pictures).
+		$('.cmm-borderlook').each(function () {
+			var any = $(this).closest('.cmm-card').find('.cmm-boxfield .cmm-dev-input[data-group="border"][data-state="normal"]').filter(function () { return Number(this.value) > 0; }).length > 0;
+			this.hidden = curState === 'normal' && !any;
+		});
 	}
 
 	function setupDevices() {
@@ -366,7 +369,7 @@
 			$('.cmm-search-align').prop('hidden', this.value !== 'narrow');
 		});
 		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
-		$('#cmm-menus-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
+		$('#cmm-menus-ratio, #cmm-cats-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
 			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
 		});
 		// Filters and categories: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
@@ -380,6 +383,10 @@
 		$('#cmm-menus-nav').on('change', function () {
 			$('.cmm-menus-allimg').prop('hidden', this.value !== 'images');
 			$('.cmm-menus-tabs').prop('hidden', this.value === 'images');
+		});
+		// Filters and categories: the cards of the category pictures, when the categories are pictures.
+		$('#cmm-cat-view').on('change', function () {
+			$('.cmm-cats-img').prop('hidden', this.value !== 'images');
 		});
 
 		// “Goes to a page”: the choice of the page.

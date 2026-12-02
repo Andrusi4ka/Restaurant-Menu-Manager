@@ -191,6 +191,8 @@
 		var noRes = $('.cmm-noresults', root);
 		var CHIPS = '.cmm-nav:not(.cmm-nav--menus) .cmm-chip';
 		var activeCat = '';
+		var anchor = catMode(f.one(CHIPS)) === 'anchor'; // The buttons go to their category (no filter).
+		var spy = null;
 		var deepLink = false; // A category is being shown for a link (no scroll, the address is kept).
 		var diets = [];
 		var without = [];
@@ -202,7 +204,9 @@
 			var words = q ? q.split(/\s+/) : [];
 			var any = false;
 			var cat = words.length && everywhere ? '' : activeCat;
-			f.all(CHIPS).forEach(function (c) { c.classList.toggle('is-active', (c.getAttribute('data-cat') || '') === cat); });
+			if (!anchor) {
+				f.all(CHIPS).forEach(function (c) { c.classList.toggle('is-active', (c.getAttribute('data-cat') || '') === cat); });
+			}
 			$$('.cmm-cat', root).forEach(function (sec) {
 				var secVisible = false;
 				var catOk = !cat || sec.getAttribute('data-cat') === cat;
@@ -226,6 +230,7 @@
 			if (noRes) { noRes.hidden = any; }
 			shown(groupBoxes(root), words.length > 0);
 			showClear(f, diets.length > 0 || without.length > 0);
+			if (spy) { spy(); }
 		}
 
 		if (search) {
@@ -236,7 +241,18 @@
 			});
 		}
 
-		f.all(CHIPS).forEach(function (chip) {
+		// Table of contents (only the group's first block moves the page).
+		if (anchor && groupBoxes(root)[0] === root) {
+			spy = setupAnchors(f.all(CHIPS), root, function (chip) {
+				var part = partOf(chip, root);
+				if ((!part || part.offsetParent === null) && search && search.value) {
+					search.value = '';
+					apply();
+				}
+			});
+		}
+
+		(anchor ? [] : f.all(CHIPS)).forEach(function (chip) {
 			chip.addEventListener('click', function (e) {
 				e.preventDefault();
 				activeCat = chip.getAttribute('data-cat') || '';
@@ -244,11 +260,9 @@
 				if (search && search.value && everywhere && !deepLink) { search.value = ''; }
 				if (!deepLink) { clearHash(); }
 				apply();
-				// To the dishes when they are above (only the group's first block scrolls).
-				var main = $('.cmm-main', root);
-				if (!deepLink && main && groupBoxes(root)[0] === root && main.getBoundingClientRect().top < 0) {
-					main.scrollIntoView({ behavior: 'smooth', block: 'start' });
-				}
+				// To the dishes as set, or when they are above (only the group's first block scrolls).
+				if (deepLink || groupBoxes(root)[0] !== root || scrollToDishes(chip, root)) { return; }
+				backToDishes(chip, root, $('.cmm-main', root));
 			});
 		});
 
@@ -318,7 +332,7 @@
 				if (target.classList.contains('cmm-cat')) {
 					var chip = f.one('.cmm-nav:not(.cmm-nav--menus) .cmm-chip[data-cat="' + target.getAttribute('data-cat') + '"]');
 					deepLink = true;
-					if (chip) { chip.click(); }
+					if (chip && !anchor) { chip.click(); } // Anchors: all is shown already.
 					deepLink = false;
 				}
 				setTimeout(function () { target.scrollIntoView({ block: 'start' }); }, 200);
@@ -507,6 +521,202 @@
 		if (!wasOpen) { $('.cmm-dmodal__close', dishModal).focus(); }
 	}
 
+	/* ---------------------------------------------- what the category buttons do */
+	// Settings → Appearance → Filters and categories (the buttons' data-mode):
+	// none = filter; "scroll" = filter, then to the dishes; "anchor" = all stay,
+	// a button goes to its category and the button of the category on the
+	// screen is lit while scrolling.
+
+	function catMode(chip) {
+		var nav = chip && chip.closest('.cmm-nav');
+		return nav ? nav.getAttribute('data-mode') || '' : '';
+	}
+
+	// How far from the top a category ends up: the space set (--cmm-top) and
+	// what stays at the top – the buttons, the tools, or the small copy of the
+	// category pictures (setupCompact(); counted while hidden too, it shows there).
+	function topLimit(chip, box) {
+		var limit = parseFloat(getComputedStyle(box).getPropertyValue('--cmm-top')) || 0;
+		[chip.closest('.cmm-part--sticky'), $('.cmm-tools', box)].forEach(function (bar) {
+			if (bar && bar.offsetParent !== null && getComputedStyle(bar).position === 'sticky') { limit += bar.offsetHeight; }
+		});
+		var nav = chip.closest('.cmm-nav');
+		if (nav && nav.cmmCompact) { limit += nav.cmmCompact.offsetHeight; }
+		return limit;
+	}
+
+	function scrollUnder(el, limit) {
+		window.scrollTo({ top: window.pageYOffset + el.getBoundingClientRect().top - limit - 8, behavior: 'smooth' });
+	}
+
+	// Category pictures that stay at the top (Settings → Appearance → Filters
+	// and categories): not the big pictures themselves – they would cover the
+	// dishes, and making them small there would move the page – but a small
+	// copy of them (a round picture and the name) at the top of the screen,
+	// shown once the pictures have gone up past it while the dishes are on the
+	// screen. Its buttons click the page's; the lit one follows the page's.
+	function setupCompact(nav) {
+		var host = nav.closest('.cmm-part--sticktiles, .cmm-tools--tiles');
+		if (!host || nav.cmmCompact) { return; }
+		var root = nav.closest('.cmm');
+		var box = host.classList.contains('cmm-part') ? groupBoxes(host)[0] : host.closest('.cmm-multi, .cmm[data-menu]');
+		var bar = document.createElement('div');
+		bar.className = 'cmm ' + ((root.className.match(/cmm-design-[\w-]+/) || ['cmm-design-classic'])[0]) + ' cmm-compactbar is-stuck';
+		bar.setAttribute('style', root.getAttribute('style') || '');
+		bar.setAttribute('aria-hidden', 'true'); // A copy: keyboards and screen readers use the buttons in the page.
+		var copy = nav.cloneNode(true);
+		copy.removeAttribute('aria-label');
+		bar.appendChild(copy);
+		document.body.appendChild(bar);
+		nav.cmmCompact = bar;
+
+		var orig = $$('.cmm-chip', nav);
+		var dup = $$('.cmm-chip', copy);
+		dup.forEach(function (c, i) {
+			c.setAttribute('tabindex', '-1');
+			c.addEventListener('click', function (e) {
+				e.preventDefault();
+				orig[i].click();
+			});
+		});
+		// The lit button as in the page (in a row wider than the screen: in the middle).
+		new MutationObserver(function () {
+			orig.forEach(function (c, i) {
+				var lit = c.classList.contains('is-active');
+				var was = dup[i].classList.contains('is-active');
+				dup[i].className = c.className;
+				if (lit && !was && copy.scrollWidth > copy.clientWidth + 1) {
+					var n = copy.getBoundingClientRect();
+					var r = dup[i].getBoundingClientRect();
+					copy.scrollBy({ left: r.left - n.left - (n.width - r.width) / 2, behavior: 'smooth' });
+				}
+			});
+		}).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
+
+		function place() {
+			var r = host.getBoundingClientRect();
+			bar.style.left = r.left + 'px';
+			bar.style.width = r.width + 'px';
+		}
+		function update() {
+			var top = parseFloat(getComputedStyle(bar).top) || 0;
+			// Once the pictures would show only under it (it covers what is left of them), while the dishes go on below it.
+			var under = top + bar.offsetHeight;
+			var show = nav.getBoundingClientRect().bottom < under + 8 && (!box || box.getBoundingClientRect().bottom > under);
+			if (show !== bar.classList.contains('is-shown')) {
+				if (show) { place(); }
+				bar.classList.toggle('is-shown', show);
+			}
+		}
+		var ticking = false;
+		window.addEventListener('scroll', function () {
+			if (ticking) { return; }
+			ticking = true;
+			window.requestAnimationFrame(function () { ticking = false; update(); });
+		}, { passive: true });
+		window.addEventListener('resize', function () { place(); update(); });
+		place();
+		update();
+	}
+
+	// "scroll": to the first dishes shown, unless they are at the top already.
+	// Another mode: false (the block's own scrolling).
+	function scrollToDishes(chip, box) {
+		if (catMode(chip) !== 'scroll') { return false; }
+		var target = $$('.cmm-multi__sub, .cmm-cat', box).filter(function (el) { return el.offsetParent !== null; })[0];
+		if (!target) { return true; }
+		var limit = topLimit(chip, box);
+		var top = target.getBoundingClientRect().top;
+		if (top < limit || top > limit + window.innerHeight * 0.25) { scrollUnder(target, limit); }
+		return true;
+	}
+
+	// "filter" (and the menu buttons): back to the dishes only when they start
+	// above the screen or under what stays at the top (a sticky header: the
+	// space at the top). el: where they start (else the first part shown).
+	function backToDishes(chip, box, el) {
+		var target = el || $$('.cmm-multi__sub, .cmm-cat', box).filter(function (x) { return x.offsetParent !== null; })[0];
+		if (!target) { return; }
+		var limit = topLimit(chip, box);
+		if (target.getBoundingClientRect().top < limit) { scrollUnder(target, limit); }
+	}
+
+	// The part of the page a button stands for: its category, or a menu inside
+	// ("menu-ID": its block #meny-ID).
+	function partOf(chip, box) {
+		var key = chip.getAttribute('data-cat') || '';
+		if (key.indexOf('menu-') === 0) {
+			var sub = document.getElementById('meny-' + key.slice(5));
+			return sub && box.contains(sub) ? sub : null;
+		}
+		return $$('.cmm-cat[data-cat="' + key + '"]', box).filter(function (el) { return !el.closest('.cmm-multi__sub'); })[0] || null;
+	}
+
+	// "anchor": the buttons as a table of contents. reveal(chip) makes its
+	// part shown when a search hides it. Returns spy (to call after a search).
+	function setupAnchors(chips, box, reveal) {
+		var lock = 0; // Until then (a scroll after a click) the lit button stays.
+		var clicked = null;
+		function shown(chip) {
+			var part = partOf(chip, box);
+			return part && part.offsetParent !== null ? part : null;
+		}
+		function mark(chip) {
+			chips.forEach(function (c) { c.classList.toggle('is-active', c === chip); });
+			// In a row that scrolls sideways (a phone): the lit button in the middle.
+			var nav = chip.closest('.cmm-nav');
+			if (nav && nav.scrollWidth > nav.clientWidth + 1) {
+				var n = nav.getBoundingClientRect();
+				var c = chip.getBoundingClientRect();
+				nav.scrollBy({ left: c.left - n.left - (n.width - c.width) / 2, behavior: 'smooth' });
+			}
+		}
+		function spy() {
+			if (Date.now() < lock) { return; }
+			var limit = topLimit(chips[0], box) + 24;
+			var list = chips.filter(shown);
+			var cur = null;
+			// At the end of the page the last categories can't reach the top: the one clicked,
+			// else the last one on the screen.
+			if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4) {
+				var onScreen = function (chip) {
+					var r = shown(chip).getBoundingClientRect();
+					return r.top < window.innerHeight && r.bottom > limit;
+				};
+				cur = clicked && shown(clicked) && onScreen(clicked) ? clicked : null;
+				if (!cur) {
+					list.forEach(function (chip) { if (onScreen(chip)) { cur = chip; } });
+				}
+			} else {
+				list.forEach(function (chip) { if (shown(chip).getBoundingClientRect().top <= limit) { cur = chip; } });
+			}
+			cur = cur || list[0];
+			if (cur && !cur.classList.contains('is-active')) { mark(cur); }
+		}
+		var ticking = false;
+		window.addEventListener('scroll', function () {
+			if (ticking) { return; }
+			ticking = true;
+			window.requestAnimationFrame(function () { ticking = false; spy(); });
+		}, { passive: true });
+		window.addEventListener('scrollend', function () { lock = 0; spy(); });
+		chips.forEach(function (chip) {
+			chip.addEventListener('click', function (e) {
+				e.preventDefault();
+				reveal(chip);
+				var part = shown(chip);
+				if (!part) { return; }
+				clicked = chip;
+				mark(chip);
+				lock = Date.now() + 1200;
+				clearHash();
+				scrollUnder(part, topLimit(chip, box));
+			});
+		});
+		spy();
+		return function () { lock = 0; spy(); };
+	}
+
 	// Filters are not kept in the address: a “#…” there would make the browser
 	// jump to it after a reload. An old one is taken away.
 	function clearHash() {
@@ -623,6 +833,12 @@
 	// [catalog_commerce] without id and several menus: one search and one set of
 	// filters for all menus, buttons “All · Breakfast · Lunch …”, the menus one
 	// under another. A link to a menu (#meny-ID) shows only that menu.
+	// One menu with menus inside it: buttons of its categories and of those
+	// menus (data-cat="menu-ID"); such a button shows the whole menu inside.
+	function subKey(sub) {
+		return 'menu-' + sub.id.replace(/^meny-/, '');
+	}
+
 	function setupMulti(box) {
 		if (box.getAttribute('data-cmm-ready')) { return; }
 		box.setAttribute('data-cmm-ready', '1');
@@ -632,6 +848,10 @@
 		var menus = $$('.cmm-multi__menu', box);
 		var chips = f.all('.cmm-nav--menus .cmm-chip');
 		var activeMenu = '';
+		var catChips = f.all('.cmm-nav:not(.cmm-nav--menus) .cmm-chip');
+		var activeCat = '';
+		var anchor = catMode(catChips[0]) === 'anchor'; // The buttons go to their category (no filter).
+		var spy = null;
 		var diets = [];
 		var without = [];
 		var everywhere = searchesAll(search);
@@ -651,17 +871,24 @@
 			var filtering = words.length || diets.length || without.length;
 			var any = false;
 			var cur = words.length && everywhere ? '' : activeMenu; // “In all menus”: “All” while searching.
+			var pick = words.length && everywhere ? '' : activeCat;
 			mark(cur);
+			if (!anchor) {
+				catChips.forEach(function (c) { c.classList.toggle('is-active', (c.getAttribute('data-cat') || '') === pick); });
+			}
 			menus.forEach(function (menu) {
 				var menuOk = !cur || menu.getAttribute('data-menu-id') === cur;
 				var menuAny = false;
 				$$('.cmm-cat', menu).forEach(function (cat) {
 					var catAny = false;
+					// A category of the menu, or the whole of a menu inside it.
+					var sub = cat.closest('.cmm-multi__sub');
+					var partOk = !pick || pick === (sub ? subKey(sub) : cat.getAttribute('data-cat'));
 					$$('.cmm-dish', cat).forEach(function (art) {
 						var key = art.getAttribute('data-search') || '';
 						var d = (art.getAttribute('data-diets') || '').split(' ');
 						var a = (art.getAttribute('data-allergens') || '').split(' ');
-						var ok = menuOk &&
+						var ok = menuOk && partOk &&
 							words.every(function (w) { return key.indexOf(w) !== -1; }) &&
 							diets.every(function (x) { return d.indexOf(x) !== -1; }) &&
 							!without.some(function (x) { return a.indexOf(x) !== -1; });
@@ -676,15 +903,16 @@
 				});
 				// Menus inside this menu: hidden with their title when nothing in them matches.
 				$$('.cmm-multi__sub', menu).forEach(function (sub) {
-					sub.hidden = !!filtering && !$$('.cmm-dishes__item', sub).some(function (li) { return !li.hidden; });
+					sub.hidden = (!!pick && pick !== subKey(sub)) || (!!filtering && !$$('.cmm-dishes__item', sub).some(function (li) { return !li.hidden; }));
 				});
-				// Without a search or filter a chosen menu shows even when it has no dishes.
-				menu.hidden = !(menuOk && (menuAny || !filtering));
+				// Without a search, filter or category a chosen menu shows even when it has no dishes.
+				menu.hidden = !(menuOk && (menuAny || !(filtering || pick)));
 				if (!menu.hidden) { any = true; }
 			});
 			if (noRes) { noRes.hidden = any; }
 			shown(groupBoxes(box), words.length > 0);
 			showClear(f, diets.length > 0 || without.length > 0);
+			if (spy) { spy(); }
 		}
 
 		function choose(id, push) {
@@ -699,7 +927,28 @@
 			chip.addEventListener('click', function (e) {
 				e.preventDefault();
 				choose(chip.getAttribute('data-menu-filter') || '', true);
-				if (box.getBoundingClientRect().top < 0) { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+				backToDishes(chip, box);
+			});
+		});
+		// Table of contents: a hidden part is shown again by emptying the search.
+		if (anchor) {
+			spy = setupAnchors(catChips, box, function (chip) {
+				var part = partOf(chip, box);
+				if ((!part || part.offsetParent === null) && search && search.value) {
+					search.value = '';
+					apply();
+				}
+			});
+		}
+		(anchor ? [] : catChips).forEach(function (chip) {
+			chip.addEventListener('click', function (e) {
+				e.preventDefault();
+				activeCat = chip.getAttribute('data-cat') || '';
+				// Searching in all categories: choosing one means browsing it, so the search is emptied.
+				if (search && search.value && everywhere) { search.value = ''; }
+				clearHash();
+				apply();
+				if (!scrollToDishes(chip, box)) { backToDishes(chip, box); }
 			});
 		});
 		if (search) {
@@ -738,9 +987,28 @@
 		// #meny-ID: only that menu.
 		var m = /^#meny-(\d+)$/.exec(location.hash);
 		if (m && $('.cmm-multi__menu[data-menu-id="' + m[1] + '"]', box)) { choose(m[1], false); }
+		// #meny-ID of a menu inside: its button (anchors: the browser goes there itself).
+		if (m && !anchor && catChips.some(function (c) { return c.getAttribute('data-cat') === 'menu-' + m[1]; })) {
+			activeCat = 'menu-' + m[1];
+			apply();
+		}
+	}
+
+	// Buttons that stay at the top: a block around them with “overflow: hidden”
+	// (page builders' rows, e.g. WPBakery in WoodMart) stops that. “clip”
+	// cuts off the same, without stopping it. One that scrolls itself: left so.
+	function freeSticky(el) {
+		for (var a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+			var cs = getComputedStyle(a);
+			if (/auto|scroll/.test(cs.overflowX + cs.overflowY)) { return; }
+			if (cs.overflowX === 'hidden') { a.style.overflowX = 'clip'; }
+			if (cs.overflowY === 'hidden') { a.style.overflowY = 'clip'; }
+		}
 	}
 
 	function boot() {
+		$$('.cmm-part--sticky').forEach(freeSticky);
+		$$('.cmm-cattiles').forEach(setupCompact);
 		$$('.cmm-multi').forEach(setupMulti);
 		$$('.cmm[data-menu]').forEach(init);
 	}

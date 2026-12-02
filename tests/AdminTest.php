@@ -231,6 +231,106 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( CMM_Texts::key( 'Add' ) => 'Buy' ), CMM_Texts::saved() );
 	}
 
+	public function test_category_buttons_settings() {
+		// The defaults: as before (a filter, not sticking, no space).
+		$d = cmm_default_settings();
+		$this->assertSame( array( 'filter', 0, array( 'd' => '', 't' => '', 'm' => '' ) ), array( $d['cat_mode'], $d['cat_sticky'], $d['cat_offset'] ) );
+		$this->assertSame( array( 'd' => 0, 't' => 0, 'm' => 0 ), cmm_cat_offsets( $d ) );
+
+		// On the settings page: Appearance → Filters and categories, the three modes.
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '/<select id="cmm-cat-mode" name="s\[cat_mode\]">\s*<option value="filter"\s+selected=\'selected\'>[^<]+<\/option>\s*<option value="scroll"\s*>[^<]+<\/option>\s*<option value="anchor"\s*>/', $html );
+		// Per screen, with the computer / tablet / phone icons.
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$this->assertStringContainsString( 'name="s[cat_offset][' . $dev . ']"', $html );
+		}
+		$this->assertMatchesRegularExpression( '/<label for="cmm-cat-offset-d">[^<]+<\/label>\s*<span class="cmm-tip"/', $html );
+		$this->assertStringContainsString( 'name="s[cat_sticky]"', $html );
+
+		$save = function ( $values ) {
+			$_POST['s']           = $values;
+			$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+			return get_option( 'cmm_settings' );
+		};
+		$s = $save( array( 'cat_mode' => 'anchor', 'cat_sticky' => '1', 'cat_offset' => array( 'd' => '80', 't' => '', 'm' => '56' ) ) );
+		$this->assertSame( array( 'anchor', 1 ), array( $s['cat_mode'], $s['cat_sticky'] ) );
+		$this->assertSame( array( 'd' => '80', 't' => '', 'm' => '56' ), $s['cat_offset'] );
+		// An empty tablet: as the computer.
+		$this->assertSame( array( 'd' => 80, 't' => 80, 'm' => 56 ), cmm_cat_offsets( $s ) );
+		$s = $save( array( 'cat_mode' => 'scroll', 'cat_offset' => array( 'd' => '-20', 't' => 'abc', 'm' => '5000' ) ) );
+		$this->assertSame( array( 'scroll', 0 ), array( $s['cat_mode'], $s['cat_sticky'] ) );
+		$this->assertSame( array( 'd' => '20', 't' => '', 'm' => '300' ), $s['cat_offset'] );
+		$s = $save( array( 'cat_mode' => 'jump', 'cat_offset' => '90' ) );
+		$this->assertSame( 'filter', $s['cat_mode'] );
+		$this->assertSame( array( 'd' => '90', 't' => '', 'm' => '' ), $s['cat_offset'], 'One number: the computer\'s.' );
+		$s = $save( array( 'cat_mode' => array( 'anchor' ), 'cat_offset' => array( 'd' => array( 1 ) ) ) );
+		$this->assertSame( array( 'filter', array( 'd' => '', 't' => '', 'm' => '' ) ), array( $s['cat_mode'], $s['cat_offset'] ) );
+	}
+
+	public function test_category_pictures_settings() {
+		// The defaults: buttons; the pictures' own settings as the menu pictures'.
+		$d = cmm_default_settings();
+		$this->assertSame( 'buttons', $d['cat_view'] );
+		foreach ( cmm_picture_keys() as $k ) {
+			$this->assertSame( $d[ $k ], $d[ 'cats_' . substr( $k, 6 ) ], $k );
+		}
+		$this->assertNotContains( 'menus_nav', cmm_picture_keys() );
+
+		// On the settings page: the choice, and the pictures' cards with their own names (hidden for buttons).
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( '<select id="cmm-cat-view" name="s[cat_view]">', $html );
+		$this->assertMatchesRegularExpression( '/<div class="cmm-card cmm-cats-img" hidden>/', $html );
+		foreach ( array( 'cats_tile', 'cats_ratio', 'cats_shadow', 'cats_all_img', 'cats_name_color', 'cats_row][d', 'cats_hide_img' ) as $name ) {
+			$this->assertStringContainsString( 'name="s[' . $name . ']', $html, $name );
+		}
+		$this->assertStringContainsString( 'id="cmm-cats-ratio"', $html );
+		$this->assertStringContainsString( 'data-prefix="cats"', $html );
+		// The menus' own cards are still there once, with their names.
+		$this->assertSame( 1, substr_count( $html, 'id="cmm-menus-ratio"' ) );
+		$this->assertSame( 1, substr_count( $html, 'id="cmm-cats-ratio"' ) );
+
+		$save = function ( $values, $copy = false ) {
+			$_POST                = array( 's' => $values );
+			if ( $copy ) {
+				$_POST['cats_copy'] = '1';
+			}
+			$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+			return get_option( 'cmm_settings' );
+		};
+		$s = $save(
+			array(
+				'cat_view'      => 'images',
+				'cats_tile'     => 'pill',
+				'cats_cols'     => array( 'd' => '9', 't' => '2', 'm' => '1' ),
+				'cats_ratio'    => 'nope',
+				'cats_row'      => array( 'd' => 'row', 't' => 'x', 'm' => 'grid' ),
+				'cats_hide_img' => '1',
+				'menus_tile'    => 'badge',
+			)
+		);
+		$this->assertSame( 'images', $s['cat_view'] );
+		$this->assertSame( array( 'pill', 'badge' ), array( $s['cats_tile'], $s['menus_tile'] ) );
+		$this->assertSame( array( 'd' => 6, 't' => 2, 'm' => 1 ), $s['cats_cols'], 'At most 6 columns.' );
+		$this->assertSame( 'auto', $s['cats_ratio'] );
+		$this->assertSame( array( 'd' => 'row', 't' => '', 'm' => 'grid' ), $s['cats_row'] );
+		$this->assertSame( 1, $s['cats_hide_img'] );
+
+		// “Copy from the menu pictures”: the category pictures as the menus', and on.
+		$s = $save( array( 'cat_view' => 'buttons', 'menus_tile' => 'overlay', 'menus_cols' => array( 'd' => '5' ), 'cats_tile' => 'pill' ), true );
+		$this->assertSame( 'images', $s['cat_view'] );
+		$this->assertSame( 'overlay', $s['cats_tile'] );
+		$this->assertSame( 5, $s['cats_cols']['d'] );
+		foreach ( cmm_picture_keys() as $k ) {
+			$this->assertSame( $s[ $k ], $s[ 'cats_' . substr( $k, 6 ) ], $k );
+		}
+
+		// Anything else: buttons.
+		$s = $save( array( 'cat_view' => array( 'images' ) ) );
+		$this->assertSame( 'buttons', $s['cat_view'] );
+	}
+
 	public function test_saving_settings_adds_the_order_field_to_the_form() {
 		$form                 = WPFormsTest::make_form( false );
 		$_POST['s']           = array( 'order_form_id' => $form );

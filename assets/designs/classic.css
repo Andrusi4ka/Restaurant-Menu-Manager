@@ -38,7 +38,7 @@
 .cmm-print-link a { color: var(--cmm-accent); }
 
 /* Tools */
-.cmm-tools { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; position: sticky; top: 0; z-index: 5; background: var(--cmm-bg); padding: 10px 0; }
+.cmm-tools { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; position: sticky; top: var(--cmm-top, 0); z-index: 5; background: var(--cmm-bg); padding: 10px 0; }
 .cmm-search__input { width: 100%; font: inherit; font-size: 1em; padding: 12px 16px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; color: var(--cmm-text); min-height: 48px; }
 .cmm-search__input:focus { outline: 2px solid var(--cmm-accent); outline-offset: 1px; }
 .cmm-nav, .cmm-filters { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
@@ -710,6 +710,12 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm.cmm-part { background: transparent; margin-bottom: 18px; }
 .cmm-part--categories.cmm-part--column .cmm-nav { flex-direction: column; align-items: stretch; overflow: visible; }
 .cmm-part--categories.cmm-part--column .cmm-chip { justify-content: flex-start; border-radius: var(--cmm-radius); }
+/* The space at the top per screen (Settings → Appearance → Filters and categories). */
+.cmm { --cmm-top: var(--cmm-top-d, 0px); }
+@media (max-width: 1024px) { .cmm { --cmm-top: var(--cmm-top-t, 0px); } }
+@media (max-width: 600px) { .cmm { --cmm-top: var(--cmm-top-m, 0px); } }
+/* [cmm_categories] staying at the top while scrolling (Settings → Appearance → Filters and categories), under a sticky header of the theme (--cmm-top). */
+.cmm.cmm-part--sticky { position: sticky; top: var(--cmm-top, 0); z-index: 5; background: var(--cmm-bg, #fff); padding: 10px 0; }
 .cmm-part--price .cmm-fixed { padding: 16px 20px; border: 1px solid var(--cmm-line); border-radius: var(--cmm-radius); background: var(--cmm-card); }
 
 /* Filters “As the menu tabs”: they still wrap into more rows; no box of their own (segmented); the allergy filter's button as a tab. */
@@ -752,3 +758,43 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-dmodal .cmm-dmodal__cart { background: transparent; color: var(--cmm-accent); }
 .cmm-dmodal .cmm-dmodal__cart:hover { background: var(--cmm-accent); color: #fff; }
 .cmm-dmodal .cmm-dish__actions:has(.cmm-dmodal__cart) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Category buttons as pictures (Settings → Appearance → Filters and categories → Category buttons):
+   the menu pictures' look with their own settings; on each screen a grid or one row scrolling sideways
+   (the columns set show at a time). */
+.cmm-cattiles--row-d { display: flex; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.cmm-cattiles--row-d > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-d, 4) - 1) * var(--cmm-gap-d, 16px)) / var(--cmm-cols-d, 4)); }
+@media (max-width: 1024px) {
+	.cmm-cattiles--grid-t { display: grid; overflow: visible; padding-bottom: 0; }
+	.cmm-cattiles--grid-t > .cmm-menutile { flex: initial; }
+	.cmm-cattiles--row-t { display: flex; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+	.cmm-cattiles--row-t > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-t, 3) - 1) * var(--cmm-gap-t, 14px)) / var(--cmm-cols-t, 3)); }
+}
+@media (max-width: 600px) {
+	.cmm-cattiles--grid-m { display: grid; overflow: visible; padding-bottom: 0; }
+	.cmm-cattiles--grid-m > .cmm-menutile { flex: initial; }
+	.cmm-cattiles--row-m { display: flex; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+	.cmm-cattiles--row-m > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-m, 2) - 1) * var(--cmm-gap-m, 10px)) / var(--cmm-cols-m, 2)); }
+}
+/* Staying at the top: not the big pictures (they scroll with the page; in the whole menu the tools then
+   do too) but a small copy of them at the top of the screen (front.js setupCompact(): .cmm-compactbar,
+   .is-shown once the pictures have gone up past it) – a round picture and the name in one row, as
+   buttons, so they do not cover the dishes. Whatever the layout of the pictures. */
+.cmm-tools.cmm-tools--tiles { position: static; }
+.cmm.cmm-compactbar { position: fixed; top: var(--cmm-top, 0); left: 0; z-index: 90; margin: 0; padding: 8px 0; background: var(--cmm-bg, #fff); box-shadow: 0 8px 14px -12px rgba(0, 0, 0, .3); visibility: hidden; opacity: 0; transform: translateY(-10px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+.cmm.cmm-compactbar.is-shown { visibility: visible; opacity: 1; transform: none; transition: opacity .2s, transform .2s; }
+@media print { .cmm.cmm-compactbar { display: none; } }
+.is-stuck .cmm-cattiles.cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile { flex: none; flex-direction: row; align-items: center; margin: 0; padding: 3px 14px 3px 3px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; box-shadow: none; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile.is-active { border-color: var(--cmm-accent); }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile::after { display: none; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__in { flex-direction: row; align-items: center; gap: 8px; border-radius: 999px; overflow: visible; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img { flex: none; width: 32px; height: 32px; aspect-ratio: auto; border-radius: 50%; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img::after { display: none; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img img { transform: none; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__letter { display: block; font-size: 15px; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img.is-all svg { width: 18px; height: 18px; opacity: 1; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__cap { position: static; order: 0; padding: 0; background: none; color: var(--cmm-text); white-space: nowrap; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__name { padding: 0; background: none; color: inherit; font-size: .92em; font-weight: 600; text-transform: none; letter-spacing: normal; }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
+.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__count { display: none; }
