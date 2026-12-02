@@ -217,6 +217,9 @@ function cmm_build_default_settings() {
 		// Dish description in the card: lines shown (0 = all), click on a dish: 'expand' | 'modal'.
 		'desc_lines'        => 3,
 		'dish_click'        => 'expand',
+		// Long categories: only the first dishes, a “Show all” button for the rest (off: all shown).
+		'more_on'           => 0,
+		'more_count'        => array( 'd' => '8', 't' => '', 'm' => '' ), // Each screen; tablet, phone '' = as the larger one.
 		// Several menus on a page: buttons to choose one as 'tabs' or 'images' (pictures).
 		'menus_nav'         => 'tabs',
 		'menus_all_img'     => 0, // Picture of “All” when the menus are pictures (0 = small squares).
@@ -563,6 +566,7 @@ function cmm_shortcode_options() {
 		array( 'badge="popular"', $pick, __( 'Only dishes with this badge: popular, recommended or new', 'restaurant-menu-manager' ) ),
 		array( 'dish="3,7"', $pick, __( 'Only these dishes (ids)', 'restaurant-menu-manager' ) ),
 		array( 'limit="6"', $pick, __( 'At most this many dishes', 'restaurant-menu-manager' ) ),
+		array( 'more="6"', $pick, __( 'Long categories: the first 6 dishes and a button for the rest (more="no": all dishes)', 'restaurant-menu-manager' ) ),
 		array( 'price="no"', $pick, __( 'A complex menu without its price and “Add the menu” (show them with [cmm_menu_price])', 'restaurant-menu-manager' ) ),
 		array( 'search="no" filters="no" nav="no"', array( 'cmm_menu' ), __( 'Hide search, filters or the category menu', 'restaurant-menu-manager' ) ),
 		array( 'title="no"', array( 'cmm_menu' ), __( 'Hide the menu name', 'restaurant-menu-manager' ) ),
@@ -1921,6 +1925,41 @@ function cmm_dev_values( $v ) {
 		$out[ $dev ] = isset( $v[ $dev ] ) && is_scalar( $v[ $dev ] ) ? trim( (string) $v[ $dev ] ) : '';
 	}
 	return $out;
+}
+
+/**
+ * Long categories (Settings → Appearance → Dish cards): the numbers of
+ * dishes a category may show before its “Show all” button.
+ *
+ * @return string[]
+ */
+function cmm_more_counts() {
+	return array( '4', '6', '8', '12', '16', '20' );
+}
+
+/**
+ * Dishes a category shows before “Show all”, on each screen (empty on a
+ * tablet or phone: as the larger screen), or null when it shows them all:
+ * the setting is off, or the shortcode says more="no". more="6" sets the
+ * same number on every screen for that page.
+ *
+ * @param string $att The shortcode's more="…" ('' = as the settings).
+ * @param array  $s   Settings.
+ * @return array|null d / t / m => number.
+ */
+function cmm_more_view( $att, $s = null ) {
+	$s = $s ? $s : cmm_settings();
+	if ( 'no' === $att ) {
+		return null;
+	}
+	if ( '' !== $att && ctype_digit( $att ) && (int) $att > 0 ) {
+		$n = min( 200, (int) $att );
+		return array( 'd' => $n, 't' => $n, 'm' => $n );
+	}
+	if ( empty( $s['more_on'] ) ) {
+		return null;
+	}
+	return array_map( 'intval', cmm_dev_chain( $s['more_count'], '8' ) );
 }
 
 /**

@@ -84,10 +84,11 @@ class SystemTest extends RMM_TestCase {
 
 	public function test_languages() {
 		$langs = CMM_I18n::languages();
-		$this->assertSame( array( 'en_US', 'nb_NO' ), array_keys( $langs ), 'English and Norwegian only.' );
+		$this->assertSame( array( 'en_US', 'nb_NO', 'uk' ), array_keys( $langs ), 'English, Norwegian and Ukrainian.' );
 		$this->assertSame( 'Norsk bokmål', $langs['nb_NO'] );
+		$this->assertSame( 'Українська', $langs['uk'] );
 
-		$this->settings( array( 'lang_site' => 'nb_NO', 'lang_admin' => 'uk' ) );
+		$this->settings( array( 'lang_site' => 'nb_NO', 'lang_admin' => 'de_DE' ) );
 		$this->assertSame( 'nb_NO', CMM_I18n::locale( 'site' ) );
 		$this->assertSame( get_user_locale(), CMM_I18n::locale( 'admin' ), 'A language that is gone: as in the system.' );
 
@@ -100,6 +101,7 @@ class SystemTest extends RMM_TestCase {
 		);
 		$this->assertSame( 'Price on request', $both['en_US'] );
 		$this->assertSame( 'Pris på forespørsel', $both['nb_NO'] );
+		$this->assertSame( 'Ціна за запитом', $both['uk'] );
 		$this->assertSame( 'Pris på forespørsel', __( 'Price on request', 'restaurant-menu-manager' ), 'The language before is back.' );
 		CMM_I18n::load( 'en_US' );
 		$this->assertSame( 'Price on request', __( 'Price on request', 'restaurant-menu-manager' ) );

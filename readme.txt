@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ Restaurant Menu Manager adds a "Menu Manager" menu to the admin where a catering
 * Optional ordering per menu: the guest picks dishes, number of persons and add-ons and sees an estimated total. "Continue to order" opens the page with the shop's own WPForms form, where the list of dishes is filled in; date, delivery and contact details are fields of that form. The shop receives the order by the form's e-mail. Set-up, once: in WPForms give a field (e.g. Paragraph Text "Order") the smart tag {cmm_order_summary} ("Menu: order summary") as its default value and put the form on a page – the plugin finds the form and the page itself.
 * Prices are checked again on the server when the form is sent.
 * A "Menu manager" role for staff who should only manage the menu (uploads limited to real images).
-* English and Norwegian (Bokmål); the language of the admin and of the website can each be chosen under Settings. Ready for more translations (text domain `restaurant-menu-manager`) and WPML String Translation.
+* English, Norwegian (Bokmål) and Ukrainian; the language of the admin and of the website can each be chosen under Settings. Ready for more translations (text domain `restaurant-menu-manager`) and WPML String Translation.
 
 == Installation ==
 
@@ -40,6 +40,16 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.3.0 =
+* Ukrainian translation (Українська): choose it under Settings → General → Language.
+* Long categories (Settings → Appearance → Dish cards): a category shows its first 4, 6, 8, 12, 16 or 20 dishes (on each screen) and a button “Show all dishes” for the rest. A search or filter shows every match; a link to a dish opens its category; print shows everything; complex menus stay whole. One page: more="6" or more="no".
+* Settings → General → Shortcodes, rebuilt: the menus as one table (whole menu, dishes, category buttons, price) with a row for all menus, then the categories, the dishes and a reference of every shortcode with its options; links to each part at the top. Long tables of categories and dishes are split into pages (25, 50 or 100 rows), the search goes through all.
+* [cmm_category id="…"]: the picture of a category on its own (show="name" or show="description": its name or description), and the look of the picture of a category: proportions, margin, border, padding, corners, border colour and shadow on each screen.
+* Category buttons: filter, filter and scroll to the dishes, or scroll to the category (all stay, the lit button follows the page); they can stay at the top while scrolling, with a space for a sticky header. Categories as pictures with their own settings, in a grid or one row.
+* Menus inside a menu get their own button after the categories. Several dish blocks of one group work as one menu. Shortcodes: heading="no" and cat_image="no".
+* Settings → Backup: “Delete everything”, only with your password.
+* Fixes: the menu's buttons no longer take the look a theme gives every button (WoodMart); the band above the dish window and its close button.
 
 = 1.2.3 =
 * Settings → Appearance → Fonts: the line under the headings of the categories and menus – as the design, none, thin or thick, and its colour.

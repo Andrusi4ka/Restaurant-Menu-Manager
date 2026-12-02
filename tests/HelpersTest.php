@@ -235,6 +235,21 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertCount( 3, cmm_look_box( $s, 'search', 'radius', cmm_search_look() ) );
 	}
 
+	public function test_long_categories() {
+		$s = cmm_settings();
+		$this->assertSame( array( '4', '6', '8', '12', '16', '20' ), cmm_more_counts() );
+		$this->assertNull( cmm_more_view( '', $s ), 'Off by default.' );
+		$this->assertSame( array( 'd' => 5, 't' => 5, 'm' => 5 ), cmm_more_view( '5', $s ), 'more="5": that many on every screen, even when off.' );
+		$this->assertSame( array( 'd' => 200, 't' => 200, 'm' => 200 ), cmm_more_view( '9999', $s ), 'At most 200.' );
+
+		$s['more_on']    = 1;
+		$s['more_count'] = array( 'd' => '12', 't' => '', 'm' => '4' );
+		$this->assertSame( array( 'd' => 12, 't' => 12, 'm' => 4 ), cmm_more_view( '', $s ), 'The tablet empty: as the computer.' );
+		$this->assertNull( cmm_more_view( 'no', $s ), 'more="no": every dish.' );
+		$this->assertSame( array( 'd' => 12, 't' => 12, 'm' => 4 ), cmm_more_view( '-3', $s ), 'Not a number: as the settings.' );
+		$this->assertSame( array( 'd' => 12, 't' => 12, 'm' => 4 ), cmm_more_view( '0', $s ), 'Zero: as the settings.' );
+	}
+
 	public function test_looks() {
 		$s = cmm_settings();
 		$this->assertSame( 'grid', cmm_dish_look_key( $s, 'grid' ) );

@@ -433,23 +433,40 @@ form.is-busy { cursor: progress; }
 .cmm-shortcodes { margin: 4px 0 14px; }
 .cmm-shortcodes td { vertical-align: middle; font-size: 15px; }
 .cmm-shortcodes td:last-child:has(> .cmm-btn) { width: 1%; white-space: nowrap; }
-/* Settings → General: the shortcodes of each menu and for all menus (a click on one copies it). */
-.cmm-sc-head { margin: 18px 0 6px; font-size: 14px; }
+/* Settings → General → Shortcodes: cards in order Menus, Categories, Dishes, Reference; links to them at the top. */
+.cmm-sc-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cmm-sc-jump { display: inline-block; padding: 5px 14px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #f6f7f7; color: #1d2327; font-size: 13px; text-decoration: none; }
+.cmm-sc-jump:hover, .cmm-sc-jump:focus-visible { border-color: var(--cmm-a); color: var(--cmm-a); }
+.cmm-sc-intro p:last-of-type { margin-bottom: 0; }
+.cmm-hint .cmm-sc-jump { display: inline; padding: 0; border: 0; background: none; color: var(--cmm-a); font-size: inherit; text-decoration: underline; }
+/* The menus: a matrix, one column per shortcode; the last row: all menus. A click on a shortcode copies it. */
 .cmm-shortcodes .cmm-sc-menu { width: 180px; font-weight: 600; }
 .cmm-shortcodes .cmm-sc-menu .cmm-hint { display: block; margin: 2px 0 0; font-weight: 400; font-size: 12px; }
-.cmm-shortcodes td:has(> .cmm-sc) { width: 1%; white-space: nowrap; }
-.cmm-shortcodes--menus td:has(> .cmm-sc) { width: auto; white-space: normal; }
+.cmm-sc-matrix th { font-weight: 600; white-space: nowrap; }
+.cmm-sc-matrix tr.cmm-sc-all td { border-top: 2px solid var(--cmm-line); }
+.cmm-sc-none { color: #a7aaad; }
 .cmm-sc { display: inline-flex; align-items: center; gap: 8px; margin: 3px 14px 3px 0; }
 .cmm-sc__label { min-width: 70px; color: #50575e; font-size: 13px; }
-.cmm-shortcodes--menus .cmm-sc__label { min-width: 0; }
+.cmm-sc__label:empty { display: none; }
+.cmm-sc-matrix .cmm-sc { margin: 0; }
 .cmm-sc code { white-space: nowrap; }
+/* Reference: each shortcode, what it does, its options (folded). */
+.cmm-sc-ref { margin: 4px 0 10px; }
+.cmm-sc-ref th { font-weight: 600; }
+.cmm-sc-ref td { vertical-align: top; font-size: 14px; }
+.cmm-sc-ref__code { width: 210px; }
+.cmm-sc-ref__code strong { display: block; margin-bottom: 4px; }
+.cmm-sc-ref__code code { white-space: nowrap; }
+.cmm-sc-ref__opts { width: 40%; }
+.cmm-sc-ref__opts summary { cursor: pointer; color: var(--cmm-a); }
+.cmm-sc-ref__opts ul { margin: 8px 0 0; }
+.cmm-sc-ref__opts li { margin: 0 0 6px; }
+.cmm-sc-ref__opts li code { margin-right: 4px; }
 /* A click on a shortcode copies it: a pointer, a light hover, “✓” for a moment. */
 code.cmm-copy { position: relative; cursor: pointer; border-radius: 3px; transition: background-color .15s; }
 code.cmm-copy:hover, code.cmm-copy:focus-visible { background: #dbe9f6; outline: none; }
 code.cmm-copy.is-copied { background: #d7f0dd; }
 code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f37; font-weight: 700; }
-.cmm-sc-options td { vertical-align: top; }
-.cmm-sc-options td:first-child, .cmm-sc-options td:nth-child(2) { white-space: nowrap; }
 /* Settings → General → Shortcodes: the categories and the dishes, each with its shortcode; a search over each table. */
 .cmm-sc-find { width: 100%; max-width: 320px; min-height: 36px; }
 .cmm-sc-table { max-width: 1100px; }
@@ -458,12 +475,24 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-sc-table .cmm-sc-codes .cmm-sc { display: flex; margin: 2px 0; }
 .cmm-sc-table .cmm-sc-codes .cmm-sc__label { min-width: 54px; }
 .cmm-sc-table .cmm-sc { margin: 0; }
+.cmm-sc-table td:has(> .cmm-sc) { width: 1%; white-space: nowrap; }
 .cmm-sc-table .cmm-sc-num { width: 1%; text-align: right; white-space: nowrap; }
 .cmm-sc-table tr.is-sub .cmm-sc-name { padding-left: 28px; }
 .cmm-sc-table tr.is-sub .cmm-sc-name::before { content: "↳ "; color: #8c8f94; }
 .cmm-sc-table .cmm-sc-name .cmm-hint { display: block; margin: 2px 0 0 50px; font-size: 12px; }
 .cmm-sc-thumb { display: inline-block; width: 40px; height: 40px; margin-right: 10px; vertical-align: middle; border-radius: 6px; object-fit: cover; background: #f0f0f1; }
-@media (max-width: 782px) { .cmm-sc-ids { grid-template-columns: minmax(0, 1fr); } .cmm-sc-options td:first-child, .cmm-sc-options td:nth-child(2) { white-space: normal; } }
+/* Pages under a long table (admin-common.js): ‹ 1 … 4 5 6 … 12 ›, “26–50 of 300”, rows per page. */
+.cmm-sc-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; max-width: 1100px; margin: 12px 0 0; }
+.cmm-sc-pager[hidden] { display: none; }
+.cmm-sc-pager__pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.cmm-admin .cmm-sc-pager__btn { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--cmm-line); border-radius: 6px; background: #fff; color: #1d2327; font-size: 14px; line-height: 1; cursor: pointer; }
+.cmm-admin .cmm-sc-pager__btn:hover:not(:disabled), .cmm-admin .cmm-sc-pager__btn:focus-visible { border-color: var(--cmm-a); color: var(--cmm-a); outline: none; }
+.cmm-admin .cmm-sc-pager__btn.is-current { border-color: var(--cmm-a); background: var(--cmm-a); color: #fff; cursor: default; }
+.cmm-admin .cmm-sc-pager__btn:disabled:not(.is-current) { opacity: .4; cursor: default; }
+.cmm-sc-pager__gap { padding: 0 4px; color: #8c8f94; }
+.cmm-sc-pager__range { color: #50575e; font-size: 13px; }
+.cmm-sc-pager__per { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: #50575e; font-size: 13px; }
+@media (max-width: 782px) { .cmm-sc-ref__code, .cmm-sc-ref__opts { width: auto; } .cmm-sc-ref__code code { white-space: normal; } }
 .cmm-card .cmm-help { margin-top: 10px; }
 .cmm-card .cmm-help > summary { padding: 6px 0; }
 .cmm-card .cmm-help table { margin-top: 8px; }

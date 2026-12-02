@@ -207,6 +207,8 @@ class AdminTest extends RMM_TestCase {
 			'type_name_size'     => array( 'd' => '20', 't' => 'big', 'm' => '' ),
 			'type_price_font'    => 'heading',
 			'desc_lines'         => '9',
+			'more_on'            => '1',
+			'more_count'         => array( 'd' => '7', 't' => '12', 'm' => '' ),
 			'dish_click'         => 'modal',
 			'menus_tile'         => 'band',
 			'menus_ratio'        => '7/1',
@@ -251,6 +253,8 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'd' => '20', 't' => '', 'm' => '' ), $s['type_name_size'] );
 		$this->assertSame( 'heading', $s['type_price_font'] );
 		$this->assertSame( 6, $s['desc_lines'] );
+		$this->assertSame( 1, $s['more_on'] );
+		$this->assertSame( array( 'd' => '8', 't' => '12', 'm' => '' ), $s['more_count'], 'Only the numbers of the list; the phone empty: as the larger screen.' );
 		$this->assertSame( 'above', $s['menus_tile'], 'An older layout is taken over.' );
 		$this->assertSame( 'auto', $s['menus_ratio'] );
 		$this->assertSame( array( 50, 50, 50, 50 ), $s['menus_radius']['d'], 'Corners in % at most 50.' );

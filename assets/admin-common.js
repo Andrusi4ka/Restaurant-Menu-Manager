@@ -39,16 +39,107 @@
 		}
 	});
 
+	// Settings → General → Shortcodes: links to the sections of the page (data-target="<id>").
+	// Scrolled to without changing the address: its #cmm-tab-… is the open settings section.
+	document.addEventListener('click', function (e) {
+		var jump = e.target.closest && e.target.closest('.cmm-sc-jump');
+		if (!jump) { return; }
+		var target = document.getElementById(jump.getAttribute('data-target'));
+		if (!target) { return; }
+		e.preventDefault();
+		target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	});
+
+	// Settings → General → Shortcodes: pages under a long table (.cmm-sc-pager[data-table="<id>"]).
+	// All rows are in the page; one page of the rows the search left (no data-miss) is shown.
+	var pagers = {};
+	function pagerRender(id) {
+		var p = pagers[id];
+		var rows = Array.prototype.slice.call(p.table.tBodies[0].rows);
+		var match = rows.filter(function (row) { return !row.hasAttribute('data-miss'); });
+		var pages = Math.max(1, Math.ceil(match.length / p.per));
+		p.page = Math.min(Math.max(1, p.page), pages);
+		var from = (p.page - 1) * p.per;
+		rows.forEach(function (row) { row.hidden = true; });
+		match.slice(from, from + p.per).forEach(function (row) { row.hidden = false; });
+
+		// Hidden while everything fits on one page (as with no search, 25 rows or fewer).
+		p.el.hidden = match.length <= 25;
+		p.el.querySelector('.cmm-sc-pager__range').textContent = match.length ? p.el.getAttribute('data-range')
+			.replace('%1$d', from + 1).replace('%2$d', Math.min(from + p.per, match.length)).replace('%3$d', match.length) : '';
+
+		// ‹ 1 … 4 5 6 … 12 ›: the first, the last and the ones next to the current page.
+		var nav = p.el.querySelector('.cmm-sc-pager__pages');
+		nav.textContent = '';
+		function button(label, page, title, current) {
+			var b = document.createElement('button');
+			b.type = 'button'; // In the settings form: never a submit.
+			b.className = 'cmm-sc-pager__btn' + (current ? ' is-current' : '');
+			b.textContent = label;
+			b.setAttribute('data-page', page);
+			if (title) { b.title = title; b.setAttribute('aria-label', title); }
+			if (current) { b.setAttribute('aria-current', 'page'); }
+			b.disabled = page < 1 || page > pages;
+			nav.appendChild(b);
+		}
+		button('‹', p.page - 1, p.el.getAttribute('data-prev'));
+		var last = 0;
+		for (var i = 1; i <= pages; i++) {
+			if (i === 1 || i === pages || Math.abs(i - p.page) <= 1) {
+				if (i - last > 1) {
+					var gap = document.createElement('span');
+					gap.className = 'cmm-sc-pager__gap';
+					gap.textContent = '…';
+					nav.appendChild(gap);
+				}
+				button(String(i), i, '', i === p.page);
+				last = i;
+			}
+		}
+		button('›', p.page + 1, p.el.getAttribute('data-next'));
+	}
+	document.querySelectorAll('.cmm-sc-pager').forEach(function (el) {
+		var id = el.getAttribute('data-table');
+		var table = document.getElementById(id);
+		if (!table) { return; }
+		pagers[id] = { el: el, table: table, page: 1, per: parseInt(el.querySelector('.cmm-sc-pager__select').value, 10) || 25 };
+		pagerRender(id);
+	});
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest && e.target.closest('.cmm-sc-pager__btn');
+		if (!b || b.disabled) { return; }
+		var id = b.closest('.cmm-sc-pager').getAttribute('data-table');
+		pagers[id].page = parseInt(b.getAttribute('data-page'), 10);
+		pagerRender(id);
+		// The top of the table back in view.
+		var top = pagers[id].table.getBoundingClientRect().top;
+		if (top < 0) { pagers[id].table.scrollIntoView({ block: 'start' }); }
+	});
+	document.addEventListener('change', function (e) {
+		if (!e.target.matches || !e.target.matches('.cmm-sc-pager__select')) { return; }
+		var id = e.target.closest('.cmm-sc-pager').getAttribute('data-table');
+		pagers[id].per = parseInt(e.target.value, 10) || 25;
+		pagers[id].page = 1;
+		pagerRender(id);
+	});
+
 	// Settings → General → Shortcodes: a search over a table (data-table="<id>"): the rows with all the words.
 	document.addEventListener('input', function (e) {
 		if (!e.target.matches || !e.target.matches('.cmm-sc-find')) { return; }
-		var table = document.getElementById(e.target.getAttribute('data-table'));
+		var id = e.target.getAttribute('data-table');
+		var table = document.getElementById(id);
 		if (!table) { return; }
 		var words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
 		Array.prototype.forEach.call(table.tBodies[0].rows, function (row) {
 			var text = row.textContent.toLowerCase();
-			row.hidden = !words.every(function (w) { return text.indexOf(w) !== -1; });
+			var miss = !words.every(function (w) { return text.indexOf(w) !== -1; });
+			if (miss) { row.setAttribute('data-miss', ''); } else { row.removeAttribute('data-miss'); }
+			if (!pagers[id]) { row.hidden = miss; }
 		});
+		if (pagers[id]) {
+			pagers[id].page = 1;
+			pagerRender(id);
+		}
 	});
 
 	// Show/hide sections: inputs with data-toggle="<id>" (radio: data-show="1" shows).

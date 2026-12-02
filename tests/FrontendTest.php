@@ -52,6 +52,23 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertTrue( CMM_Frontend::rendered() );
 	}
 
+	public function test_long_categories_show_their_first_dishes() {
+		$id = $this->ids['menu'];
+		$this->assertStringNotContainsString( 'data-more=', $this->sc( '[cmm_menu id="' . $id . '"]' ), 'Off by default: every dish shows.' );
+
+		$this->settings( array( 'more_on' => 1, 'more_count' => array( 'd' => '8', 't' => '', 'm' => '4' ) ) );
+		$html = $this->sc( '[cmm_menu id="' . $id . '"]' );
+		$this->assertStringContainsString( 'data-more="8,8,4"', $html, 'The tablet empty: as the computer.' );
+		$this->assertStringContainsString( 'data-more-all="Show all dishes (%d)"', $html );
+		$this->assertStringContainsString( 'data-more-less="Show fewer dishes"', $html );
+
+		// One page: its own number, or all dishes.
+		$this->assertStringContainsString( 'data-more="6,6,6"', $this->sc( '[cmm_dishes menu="' . $id . '" more="6"]' ) );
+		$this->assertStringNotContainsString( 'data-more=', $this->sc( '[cmm_menu id="' . $id . '" more="no"]' ) );
+		// A complex menu is ordered as a whole: never folded.
+		$this->assertStringNotContainsString( 'data-more=', $this->sc( '[cmm_menu id="' . $this->ids['fixed'] . '"]' ) );
+	}
+
 	public function test_layouts_and_looks() {
 		$id = $this->ids['menu'];
 		foreach ( array( 'grid', 'list', 'compact' ) as $layout ) {

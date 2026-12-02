@@ -164,6 +164,7 @@ class CMM_Frontend {
 				'group'    => null,  // Works together with [cmm_search], [cmm_categories] … of this group.
 				'heading'   => 'yes', // The names of the categories (and of the menus inside): no = only for screen readers.
 				'cat_image' => 'yes', // The picture above each category.
+				'more'      => '',    // Long categories: '' = as the settings, a number of dishes first, or no (all).
 			),
 			$atts,
 			'catalog_commerce'
@@ -377,7 +378,7 @@ class CMM_Frontend {
 	 */
 	public static function shortcode_dishes( $atts ) {
 		$atts  = (array) $atts;
-		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'badge', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print', 'heading', 'cat_image' ) ) );
+		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'badge', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print', 'heading', 'cat_image', 'more' ) ) );
 		return self::shortcode(
 			array_merge(
 				array(
@@ -1706,9 +1707,16 @@ class CMM_Frontend {
 		}
 		$dm    = 'modal' === $dish_open ? self::dm_view( $s ) : array( '', '' );
 		$style = self::style_vars() . ( $lines ? '--cmm-desc-lines:' . $lines . ';' : '' ) . $view[1] . $dm[1];
+		// Long categories (Settings → Appearance → Dish cards, or more="…"): front.js shows the first
+		// dishes of each list and a button for the rest. Not a complex menu: it is ordered as a whole.
+		$more      = $fixed ? null : cmm_more_view( self::att( $atts, 'more' ), $s );
+		$more_attr = $more ? ' data-more="' . esc_attr( implode( ',', $more ) ) . '"' .
+			/* translators: %d: number of dishes in the category */
+			' data-more-all="' . esc_attr__( 'Show all dishes (%d)', 'restaurant-menu-manager' ) . '"' .
+			' data-more-less="' . esc_attr__( 'Show fewer dishes', 'restaurant-menu-manager' ) . '"' : '';
 
 		ob_start();
-		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '"' . ( $ordering && ! empty( $s['cart_dm_button'] ) && CMM_Cart::active() ? ' data-dm-cart="' . esc_attr__( 'Cart', 'restaurant-menu-manager' ) . '"' : '' ) . ' data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '" style="' . esc_attr( $style ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (group_attr() too).
+		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '"' . ( $ordering && ! empty( $s['cart_dm_button'] ) && CMM_Cart::active() ? ' data-dm-cart="' . esc_attr__( 'Cart', 'restaurant-menu-manager' ) . '"' : '' ) . ' data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '"' . $more_attr . ' style="' . esc_attr( $style ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (group_attr(), $more_attr too).
 
 		if ( $preview && ( 'published' !== $menu['status'] || ! CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ) ) {
 			echo '<p class="cmm-preview-bar">' . esc_html__( 'Preview – only you as an administrator can see this menu now (draft or out of season).', 'restaurant-menu-manager' ) . '</p>';

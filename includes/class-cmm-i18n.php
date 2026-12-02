@@ -62,6 +62,7 @@ class CMM_I18n {
 		$names = array(
 			'en_US' => 'English',
 			'nb_NO' => 'Norsk bokmål',
+			'uk'    => 'Українська',
 		);
 		$out   = array( 'en_US' => 'English' );
 		$files = array_merge(

@@ -678,82 +678,197 @@ class CMM_Admin {
 			return '<span class="cmm-sc"><span class="cmm-sc__label">' . esc_html( $label ) . '</span>' .
 				'<code class="cmm-copy" role="button" tabindex="0" data-copy="' . esc_attr( $code ) . '" title="' . esc_attr( $copy ) . '">' . esc_html( $code ) . '</code></span>';
 		};
+		$has_fixed = (bool) array_filter(
+			$menus,
+			static function ( $m ) {
+				return 'fixed' === $m['menu_type'];
+			}
+		);
+		// Sections of the page (a click scrolls there, admin-common.js; not the
+		// address: its #cmm-tab-… is the open settings section).
+		$jumps = array(
+			'cmm-sc-sec-menus'  => __( 'Menus', 'restaurant-menu-manager' ),
+			'cmm-sc-sec-cats'   => __( 'Categories', 'restaurant-menu-manager' ),
+			'cmm-sc-sec-dishes' => __( 'Dishes', 'restaurant-menu-manager' ),
+			'cmm-sc-sec-help'   => __( 'Reference', 'restaurant-menu-manager' ),
+		);
 		?>
-		<div class="cmm-card">
+		<div class="cmm-card cmm-sc-intro">
 			<h3><?php esc_html_e( 'How do I show a menu on the website?', 'restaurant-menu-manager' ); ?></h3>
-			<p><?php esc_html_e( 'Paste the shortcode on the page where the menu should be (in WPBakery: a “Text Block”).', 'restaurant-menu-manager' ); ?> <?php esc_html_e( 'The whole menu is one shortcode; its parts can also go anywhere on a page (columns, sidebar) and work together: the search, category buttons and filters choose the dishes on the same page.', 'restaurant-menu-manager' ); ?></p>
+			<p><?php esc_html_e( 'Paste the shortcode on the page where the menu should be (in WPBakery: a “Text Block”).', 'restaurant-menu-manager' ); ?></p>
 			<p class="cmm-hint"><?php esc_html_e( 'Click a shortcode to copy it.', 'restaurant-menu-manager' ); ?></p>
+			<nav class="cmm-sc-jumps" aria-label="<?php esc_attr_e( 'Sections of this page', 'restaurant-menu-manager' ); ?>">
+				<?php foreach ( $jumps as $target => $label ) : ?>
+					<a href="#" class="cmm-sc-jump" data-target="<?php echo esc_attr( $target ); ?>"><?php echo esc_html( $label ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+		</div>
+
+		<div class="cmm-card" id="cmm-sc-sec-menus">
+			<h3><?php esc_html_e( 'Shortcodes of each menu', 'restaurant-menu-manager' ); ?></h3>
 			<?php if ( $menus ) : ?>
-				<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes of each menu', 'restaurant-menu-manager' ); ?></h4>
-				<table class="widefat striped cmm-shortcodes cmm-shortcodes--menus">
+				<table class="widefat striped cmm-shortcodes cmm-sc-matrix">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Menu', 'restaurant-menu-manager' ); ?></th>
+							<th><?php echo esc_html( $codes['cmm_menu'][0] ); ?></th>
+							<th><?php echo esc_html( $codes['cmm_dishes'][0] ); ?></th>
+							<th><?php esc_html_e( 'Category buttons', 'restaurant-menu-manager' ); ?></th>
+							<?php if ( $has_fixed ) : ?>
+								<th><?php echo esc_html( $codes['cmm_menu_price'][0] ); ?></th>
+							<?php endif; ?>
+						</tr>
+					</thead>
 					<tbody>
 						<?php foreach ( $menus as $m ) : ?>
-							<?php $fixed = 'fixed' === $m['menu_type']; ?>
+							<?php
+							$fixed = 'fixed' === $m['menu_type'];
+							$attr  = ' menu="' . (int) $m['id'] . '"]';
+							?>
 							<tr>
 								<td class="cmm-sc-menu"><?php echo esc_html( $m['name'] ); ?><?php if ( $fixed ) : ?><span class="cmm-hint"><?php esc_html_e( 'Complex menu', 'restaurant-menu-manager' ); ?></span><?php endif; ?></td>
-								<td>
-									<?php
-									foreach ( $codes as $tag => $info ) {
-										$use = in_array( $info[2], array( 'optional', 'required' ), true ) || ( 'fixed' === $info[2] && $fixed );
-										if ( ! $use || ( 'cmm_categories' === $tag && $fixed ) ) {
-											continue; // A complex menu is one list: no category buttons.
-										}
-										echo $chip( $info[0], '[' . $tag . ' menu="' . (int) $m['id'] . '"]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip.
-									}
-									?>
-								</td>
+								<td><?php echo $chip( '', '[cmm_menu' . $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
+								<td><?php echo $chip( '', '[cmm_dishes' . $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
+								<?php // A complex menu is one list: no category buttons; only it has a price. ?>
+								<td><?php echo $fixed ? '<span class="cmm-sc-none">–</span>' : $chip( '', '[cmm_categories' . $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
+								<?php if ( $has_fixed ) : ?>
+									<td><?php echo $fixed ? $chip( '', '[cmm_menu_price' . $attr ) : '<span class="cmm-sc-none">–</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
+								<?php endif; ?>
 							</tr>
 						<?php endforeach; ?>
+						<tr class="cmm-sc-all">
+							<td class="cmm-sc-menu"><?php esc_html_e( 'All menus', 'restaurant-menu-manager' ); ?><span class="cmm-hint"><?php esc_html_e( 'All menus shown on the website', 'restaurant-menu-manager' ); ?></span></td>
+							<td><?php echo $chip( '', '[cmm_menu]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
+							<td><?php echo $chip( '', '[cmm_dishes]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
+							<td><span class="cmm-sc-none">–</span></td>
+							<?php if ( $has_fixed ) : ?>
+								<td><span class="cmm-sc-none">–</span></td>
+							<?php endif; ?>
+						</tr>
 					</tbody>
 				</table>
+				<p class="cmm-hint">
+					<?php
+					echo wp_kses(
+						sprintf(
+							/* translators: %s: link to the Reference section */
+							__( 'How to build a page from parts and change the look of a shortcode: see %s.', 'restaurant-menu-manager' ),
+							'<a href="#" class="cmm-sc-jump" data-target="cmm-sc-sec-help">' . esc_html__( 'Reference', 'restaurant-menu-manager' ) . '</a>'
+						),
+						array(
+							'a' => array(
+								'href'        => true,
+								'class'       => true,
+								'data-target' => true,
+							),
+						)
+					);
+					?>
+				</p>
 			<?php else : ?>
 				<p class="cmm-hint"><?php esc_html_e( 'You have no menus yet.', 'restaurant-menu-manager' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus' ) ); ?>"><?php esc_html_e( 'Create a menu', 'restaurant-menu-manager' ); ?></a></p>
 			<?php endif; ?>
+		</div>
 
-			<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes for all menus', 'restaurant-menu-manager' ); ?></h4>
-			<table class="widefat striped cmm-shortcodes">
+		<?php self::shortcode_tables( $menus, $dishes, $chip ); ?>
+
+		<?php self::shortcode_reference( $codes ); ?>
+		<?php
+	}
+
+	/**
+	 * Pages under a long table of Settings → General → Shortcodes: the rows
+	 * are all in the page, admin-common.js shows one page of them (the search
+	 * goes through all). Hidden while everything fits on one page.
+	 *
+	 * @param string $table Id of the table.
+	 */
+	protected static function sc_pager( $table ) {
+		?>
+		<div class="cmm-sc-pager" data-table="<?php echo esc_attr( $table ); ?>" data-prev="<?php esc_attr_e( 'Previous page', 'restaurant-menu-manager' ); ?>" data-next="<?php esc_attr_e( 'Next page', 'restaurant-menu-manager' ); ?>"
+			<?php /* translators: 1: first row shown, 2: last row shown, 3: number of rows */ ?>
+			data-range="<?php esc_attr_e( '%1$d–%2$d of %3$d', 'restaurant-menu-manager' ); ?>" hidden>
+			<nav class="cmm-sc-pager__pages" aria-label="<?php esc_attr_e( 'Pages', 'restaurant-menu-manager' ); ?>"></nav>
+			<span class="cmm-sc-pager__range" aria-live="polite"></span>
+			<label class="cmm-sc-pager__per">
+				<select class="cmm-sc-pager__select">
+					<?php foreach ( array( 25, 50, 100 ) as $n ) : ?>
+						<option value="<?php echo (int) $n; ?>"><?php echo (int) $n; ?></option>
+					<?php endforeach; ?>
+				</select>
+				<?php esc_html_e( 'per page', 'restaurant-menu-manager' ); ?>
+			</label>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → General → Shortcodes, the last card: every shortcode, what
+	 * it shows and its options (folded), for building a page from parts.
+	 *
+	 * @param array $codes cmm_shortcodes().
+	 */
+	protected static function shortcode_reference( $codes ) {
+		// Options per shortcode; "group" works in all of them: said once, under the table.
+		$opts  = array();
+		$group = null;
+		foreach ( cmm_shortcode_options() as $opt ) {
+			if ( 0 === strpos( $opt[0], 'group=' ) ) {
+				$group = $opt;
+				continue;
+			}
+			foreach ( $opt[1] as $tag ) {
+				$opts[ $tag ][] = $opt;
+			}
+		}
+		?>
+		<div class="cmm-card" id="cmm-sc-sec-help">
+			<h3><?php esc_html_e( 'Reference', 'restaurant-menu-manager' ); ?></h3>
+			<p><?php esc_html_e( 'The whole menu is one shortcode; its parts can also go anywhere on a page (columns, sidebar) and work together: the search, category buttons and filters choose the dishes on the same page.', 'restaurant-menu-manager' ); ?></p>
+			<p><?php esc_html_e( 'An option goes inside the shortcode, e.g.', 'restaurant-menu-manager' ); ?> <code>[cmm_dishes menu="1" layout="grid" limit="6"]</code></p>
+			<table class="widefat striped cmm-sc-ref">
+				<thead><tr><th><?php esc_html_e( 'Shortcode', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'What it does', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Options', 'restaurant-menu-manager' ); ?></th></tr></thead>
 				<tbody>
 					<?php foreach ( $codes as $tag => $info ) : ?>
 						<?php
-						$first_cat = 'category' === $info[2] ? CMM_DB::categories() : array();
-						if ( in_array( $info[2], array( 'required', 'fixed' ), true ) || ( 'dish' === $info[2] && ! $dishes ) || ( 'category' === $info[2] && ! $first_cat ) ) {
-							continue;
-						}
-						if ( 'dish' === $info[2] ) {
-							$code = '[' . $tag . ' id="' . (int) $dishes[0]['id'] . '"]';
-						} elseif ( 'category' === $info[2] ) {
-							$code = '[' . $tag . ' id="' . (int) reset( $first_cat )['id'] . '"]';
+						if ( in_array( $info[2], array( 'required', 'fixed' ), true ) ) {
+							$code = '[' . $tag . ' menu="…"]';
+						} elseif ( in_array( $info[2], array( 'dish', 'category' ), true ) ) {
+							$code = '[' . $tag . ' id="…"]';
 						} else {
 							$code = '[' . $tag . ']';
 						}
-						$text = 'optional' === $info[2] ? __( 'All menus shown on the website', 'restaurant-menu-manager' ) . '. ' . $info[1] : $info[1];
+						$list = isset( $opts[ $tag ] ) ? $opts[ $tag ] : array();
 						?>
 						<tr>
-							<td><?php echo $chip( $info[0], $code ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $chip. ?></td>
-							<td><?php echo esc_html( $text ); ?></td>
+							<td class="cmm-sc-ref__code"><strong><?php echo esc_html( $info[0] ); ?></strong><code><?php echo esc_html( $code ); ?></code></td>
+							<td><?php echo esc_html( $info[1] ); ?></td>
+							<td class="cmm-sc-ref__opts">
+								<?php if ( $list ) : ?>
+									<details>
+										<summary>
+											<?php
+											/* translators: %d: number of options */
+											echo esc_html( sprintf( __( 'Options (%d)', 'restaurant-menu-manager' ), count( $list ) ) );
+											?>
+										</summary>
+										<ul>
+											<?php foreach ( $list as $opt ) : ?>
+												<li><code><?php echo esc_html( $opt[0] ); ?></code> <?php echo esc_html( $opt[2] ); ?></li>
+											<?php endforeach; ?>
+										</ul>
+									</details>
+								<?php else : ?>
+									<span class="cmm-sc-none">–</span>
+								<?php endif; ?>
+							</td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
-
-			<details class="cmm-help">
-				<summary><?php esc_html_e( 'Extra options for the shortcode', 'restaurant-menu-manager' ); ?></summary>
-				<p><?php esc_html_e( 'An option goes inside the shortcode, e.g.', 'restaurant-menu-manager' ); ?> <code>[cmm_dishes menu="1" layout="grid" limit="6"]</code></p>
-				<table class="widefat striped cmm-sc-options">
-					<thead><tr><th><?php esc_html_e( 'Option', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Works in', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'What it does', 'restaurant-menu-manager' ); ?></th></tr></thead>
-					<tbody>
-						<?php foreach ( cmm_shortcode_options() as $opt ) : ?>
-							<tr>
-								<td><code><?php echo esc_html( $opt[0] ); ?></code></td>
-								<td><?php echo esc_html( implode( ' ', array_map( static function ( $t ) { return '[' . $t . ']'; }, $opt[1] ) ) ); ?></td>
-								<td><?php echo esc_html( $opt[2] ); ?></td>
-							</tr>
-						<?php endforeach; ?>
-					</tbody>
-				</table>
-			</details>
-
-			<?php self::shortcode_tables( $menus, $dishes, $chip ); ?>
+			<?php if ( $group ) : ?>
+				<p class="cmm-hint"><code><?php echo esc_html( $group[0] ); ?></code> <?php echo esc_html( $group[2] ); ?></p>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
@@ -801,7 +916,8 @@ class CMM_Admin {
 		}
 		$find = __( 'Search', 'restaurant-menu-manager' );
 		?>
-		<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes of the categories', 'restaurant-menu-manager' ); ?></h4>
+		<div class="cmm-card" id="cmm-sc-sec-cats">
+		<h3><?php esc_html_e( 'Shortcodes of the categories', 'restaurant-menu-manager' ); ?></h3>
 		<?php if ( $rows ) : ?>
 			<p class="cmm-hint"><?php esc_html_e( 'The dishes of one category of a menu, e.g. a block each with your own pictures between them; the category buttons, search and filters of the page work with all of them.', 'restaurant-menu-manager' ); ?></p>
 			<p><input type="search" class="cmm-sc-find" data-table="cmm-sc-cats" placeholder="<?php echo esc_attr( $find ); ?>" aria-label="<?php esc_attr_e( 'Search the categories', 'restaurant-menu-manager' ); ?>"></p>
@@ -829,11 +945,14 @@ class CMM_Admin {
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+			<?php self::sc_pager( 'cmm-sc-cats' ); ?>
 		<?php else : ?>
 			<p class="cmm-hint"><?php esc_html_e( 'No category has dishes in a menu yet.', 'restaurant-menu-manager' ); ?></p>
 		<?php endif; ?>
+		</div>
 
-		<h4 class="cmm-sc-head"><?php esc_html_e( 'Shortcodes of the dishes', 'restaurant-menu-manager' ); ?></h4>
+		<div class="cmm-card" id="cmm-sc-sec-dishes">
+		<h3><?php esc_html_e( 'Shortcodes of the dishes', 'restaurant-menu-manager' ); ?></h3>
 		<?php if ( $dishes ) : ?>
 			<p class="cmm-hint"><?php esc_html_e( 'One dish card anywhere, e.g. an offer on the front page: what is changed in the dish (photo, price, text) shows there too. It is shown as in the first menu it is in.', 'restaurant-menu-manager' ); ?></p>
 			<p><input type="search" class="cmm-sc-find" data-table="cmm-sc-dishes" placeholder="<?php echo esc_attr( $find ); ?>" aria-label="<?php esc_attr_e( 'Search the dishes', 'restaurant-menu-manager' ); ?>"></p>
@@ -868,7 +987,11 @@ class CMM_Admin {
 					<?php endforeach; ?>
 				</tbody>
 			</table>
+			<?php self::sc_pager( 'cmm-sc-dishes' ); ?>
+		<?php else : ?>
+			<p class="cmm-hint"><?php esc_html_e( 'You have no dishes yet.', 'restaurant-menu-manager' ); ?></p>
 		<?php endif; ?>
+		</div>
 		<?php
 	}
 
@@ -3263,6 +3386,14 @@ class CMM_Admin {
 					<label class="cmm-choice"><input type="checkbox" name="s[show_add]" value="1" <?php checked( ! empty( $s['show_add'] ) ); ?>> <?php esc_html_e( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ); ?></label>
 				</div>
 			</div>
+			<div class="cmm-card cmm-morecard">
+				<?php $tip = __( 'A category with many dishes shows its first ones and a button “Show all dishes” for the rest. While a visitor searches or filters, every matching dish is shown. On a single page: more="6" or more="no" in the shortcode. Complex menus are always shown whole.', 'restaurant-menu-manager' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Long categories', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<label class="cmm-choice"><input type="checkbox" name="s[more_on]" value="1" data-toggle="cmm-more-count" <?php checked( ! empty( $s['more_on'] ) ); ?>> <?php esc_html_e( 'Show only the first dishes of a category, with a button for the rest', 'restaurant-menu-manager' ); ?></label>
+				<div id="cmm-more-count" class="cmm-sizegrid" style="margin-top: 12px"<?php echo empty( $s['more_on'] ) ? ' hidden' : ''; ?>>
+					<?php self::device_field( 'more_count', __( 'Dishes shown first', 'restaurant-menu-manager' ), $s['more_count'], array( 'choices' => cmm_more_counts(), 'chain' => '', 'tip' => __( 'Empty on a tablet or phone: as on the larger screen. In two or more columns an even number fills the last row.', 'restaurant-menu-manager' ) ) ); ?>
+				</div>
+			</div>
 		</div>
 
 		<div class="cmm-subpanel" id="cmm-subpanel-window" role="tabpanel" aria-labelledby="cmm-sub-window" data-sub="window" hidden>
@@ -3702,6 +3833,11 @@ class CMM_Admin {
 		}
 		$lines             = absint( isset( $in['desc_lines'] ) ? $in['desc_lines'] : 3 );
 		$out['desc_lines'] = $lines ? max( 2, min( 6, $lines ) ) : 0;
+		// Long categories: on/off, and how many dishes first on each screen (tablet, phone '' = as the larger).
+		$out['more_on'] = empty( $in['more_on'] ) ? 0 : 1;
+		foreach ( cmm_dev_values( isset( $in['more_count'] ) ? $in['more_count'] : '' ) as $dev => $one ) {
+			$out['more_count'][ $dev ] = in_array( $one, cmm_more_counts(), true ) ? $one : ( 'd' === $dev ? '8' : '' );
+		}
 		$out['dish_click'] = isset( $in['dish_click'] ) && 'modal' === $in['dish_click'] ? 'modal' : 'expand';
 		$out['menus_nav']  = isset( $in['menus_nav'] ) && 'images' === $in['menus_nav'] ? 'images' : 'tabs';
 		// The menu pictures, and the category pictures' own (cats_…: the same settings, read as menus_…).

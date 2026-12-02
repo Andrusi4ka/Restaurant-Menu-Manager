@@ -94,6 +94,8 @@ class CMM_Texts {
 				'Add the menu',
 				'Read more',
 				'Show less',
+				'Show all dishes (%d)',
+				'Show fewer dishes',
 				'Ingredients:',
 				'Allergens:',
 				'Add-ons available',

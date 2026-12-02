@@ -95,6 +95,12 @@
 .cmm--clamp .cmm-dish__desc.is-cut { -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); cursor: pointer; }
 .cmm-more { align-self: flex-start; background: none; border: 0; padding: 2px 0; margin: .2em 0 0; font: inherit; font-size: .88em; font-weight: 600; color: var(--cmm-accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .cmm-more:hover { text-decoration-thickness: 2px; }
+/* Long categories (Settings → Appearance → Dish cards): the first dishes of a list, “Show all dishes (N)” for the rest (front.js). */
+.cmm-dishes.is-folded:not(.is-unfolded) > .is-over { display: none; }
+.cmm-showall { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 18px auto 6px; padding: 8px 24px; border: 1px solid var(--cmm-line); border-radius: 999px; background: var(--cmm-bg); color: var(--cmm-accent); font: inherit; font-weight: 600; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.cmm-showall::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.cmm-showall[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(-135deg); }
+.cmm-showall:hover, .cmm-showall:focus-visible { border-color: var(--cmm-accent); }
 
 /* A click on a dish opens it in a window (Settings → Appearance). */
 .cmm--dish-modal .cmm-dish { cursor: pointer; }
@@ -540,7 +546,8 @@ html.cmm-noscroll { overflow: hidden; }
 }
 
 @media print {
-	.cmm-tools, .cmm-cartbox, .cmm-fixed-add, .cmm-dish__actions { display: none !important; }
+	.cmm-tools, .cmm-cartbox, .cmm-fixed-add, .cmm-dish__actions, .cmm-showall { display: none !important; }
+	.cmm-dishes.is-folded > .is-over { display: revert !important; } /* A long category is printed whole. */
 	.cmm-dish { break-inside: avoid; background: none; padding: 6px 0; }
 }
 
