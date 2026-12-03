@@ -252,7 +252,9 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--lines .cmm-dish { background: none; border-radius: 0; padding: 10px 0; border-bottom: 1px dotted var(--cmm-line); }
 .cmm--lines .cmm-dish--highlight { box-shadow: none; }
 /* The card's box, colours, shadow. */
-.cmm.has-dish-m .cmm-dish { margin: var(--cmm-dish-m); }
+/* The card's margin on its place in the list, not on the card: the card keeps the height of its row, so its
+   “Add” stays under the text (with the margin on the card the row grew by it and the button moved away). */
+.cmm.has-dish-m .cmm-dishes__item { margin: var(--cmm-dish-m); }
 .cmm.has-dish-bw .cmm-dish { border-width: var(--cmm-dish-bw); border-style: var(--cmm-dish-bs, solid); border-color: var(--cmm-dish-bc, var(--cmm-line)); }
 .cmm.has-dish-p .cmm-dish { padding: var(--cmm-dish-p); }
 .cmm.has-dish-r .cmm-dish { border-radius: var(--cmm-dish-r); }
@@ -318,7 +320,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--ls-menu .cmm-dish { background: none; border-radius: 0; padding: 8px 0; }
 .cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head { align-items: baseline; }
 .cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head .cmm-dish__name { flex: 0 1 auto; }
-.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head::after { content: ""; order: 1; flex: 1 1 24px; min-width: 24px; margin: 0 2px; border-bottom: 2px dotted var(--cmm-line); transform: translateY(-5px); }
+.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head::after { content: ""; order: 1; flex: 1 1 24px; min-width: 24px; margin: 0 2px; border-bottom: var(--cmm-ld-w, 2px) var(--cmm-ld-s, dotted) var(--cmm-ld-c, var(--cmm-line)); transform: translateY(-5px); }
 .cmm--ls-menu:not(.cmm--price-name) .cmm-dish__price { order: 2; }
 .cmm--ls-menu .cmm-dish__desc { margin-top: .25em; font-size: .94em; color: var(--cmm-muted); }
 .cmm--ls-menu .cmm-dish--highlight { box-shadow: none; }
@@ -570,6 +572,9 @@ html.cmm-noscroll { overflow: hidden; }
 	.cmm-dish__head { flex-direction: column; gap: 2px; }
 	.cmm-dish__price { text-align: left; }
 	.cmm--grid .cmm-dishes { grid-template-columns: 1fr; }
+	/* Restaurant menu with the price on the right: name ···· price stays one row on a phone (a long name goes on to two lines). */
+	.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head { flex-direction: row; gap: 8px; }
+	.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__price { text-align: right; }
 }
 
 @media print {

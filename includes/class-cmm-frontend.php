@@ -1112,6 +1112,11 @@ class CMM_Frontend {
 					$vars .= '--cmm-dv-c:' . $dc . ';';
 				}
 			}
+			// The dots between the name and the price: colour, width, kind (only what is set).
+			$lc = cmm_sanitize_color( $s['list_leader_color'] );
+			$vars .= $lc ? '--cmm-ld-c:' . $lc . ';' : '';
+			$vars .= '' !== (string) $s['list_leader_width'] ? '--cmm-ld-w:' . max( 1, min( 4, (int) $s['list_leader_width'] ) ) . 'px;' : '';
+			$vars .= in_array( $s['list_leader_style'], array( 'dashed', 'solid' ), true ) ? '--cmm-ld-s:' . $s['list_leader_style'] . ';' : '';
 			$per_dev( 'l-img', $s['list_img'], $looks['img'], $px );
 			$per_dev( 'l-gap', $s['list_gap'], $looks['gap'], $px );
 			if ( 'right' === $s['list_img_pos'] ) {

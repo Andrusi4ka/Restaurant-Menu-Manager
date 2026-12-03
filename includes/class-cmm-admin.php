@@ -2735,6 +2735,24 @@ class CMM_Admin {
 				<label class="cmm-choice"><input type="checkbox" name="s[list_divider]" value="1" <?php checked( ! empty( $s['list_divider'] ) ); ?>> <?php esc_html_e( 'A line between the columns', 'restaurant-menu-manager' ); ?></label>
 				<?php self::color_pick( 's[list_divider_color]', (string) $s['list_divider_color'], 'rgba(0,0,0,0.1)', __( 'Colour of the line between the columns', 'restaurant-menu-manager' ), true ); ?>
 			</div>
+			<?php $tip_ld = __( 'The dots between the name and the price: only in the look “Restaurant menu” with the price on the right. Empty: dotted, 2px, the colour of the lines.', 'restaurant-menu-manager' ); ?>
+			<h4 class="cmm-typo__sub cmm-label-row"><?php esc_html_e( 'Dots between the name and the price', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_ld ); ?>" data-tip="<?php echo esc_attr( $tip_ld ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h4>
+			<div class="cmm-sizegrid cmm-sizegrid--4 cmm-leader">
+				<p class="cmm-field"><label for="cmm-list-leader-style">Border-style</label>
+					<select id="cmm-list-leader-style" name="s[list_leader_style]">
+						<option value="" <?php selected( '', $s['list_leader_style'] ); ?>>dotted</option>
+						<option value="dashed" <?php selected( 'dashed', $s['list_leader_style'] ); ?>>dashed</option>
+						<option value="solid" <?php selected( 'solid', $s['list_leader_style'] ); ?>>solid</option>
+					</select>
+				</p>
+				<p class="cmm-field"><label for="cmm-list-leader-width">Border-width</label>
+					<span class="cmm-unitfield"><input type="number" id="cmm-list-leader-width" name="s[list_leader_width]" min="1" max="4" step="1" value="<?php echo esc_attr( (string) $s['list_leader_width'] ); ?>" placeholder="2" class="small-text"> px</span>
+				</p>
+				<div class="cmm-field">
+					<div class="cmm-resp__head"><span>Border-color</span></div>
+					<?php self::color_pick( 's[list_leader_color]', (string) $s['list_leader_color'], 'rgba(0,0,0,0.1)', __( 'Colour of the dots', 'restaurant-menu-manager' ), true ); ?>
+				</div>
+			</div>
 			<label class="cmm-choice"><input type="checkbox" name="s[list_plus]" value="1" <?php checked( ! empty( $s['list_plus'] ) ); ?>> <?php esc_html_e( 'Round “+” on the photo instead of the “Add” button', 'restaurant-menu-manager' ); ?></label>
 			<label class="cmm-choice"><input type="checkbox" name="s[list_lift]" value="1" <?php checked( ! empty( $s['list_lift'] ) ); ?>> <?php esc_html_e( 'The card rises a little under the mouse', 'restaurant-menu-manager' ); ?></label>
 		</div>
@@ -4517,6 +4535,9 @@ class CMM_Admin {
 		$out['catbox_inner_color'] = cmm_sanitize_color( isset( $in['catbox_inner_color'] ) ? $in['catbox_inner_color'] : '' );
 		$out['list_divider']       = empty( $in['list_divider'] ) ? 0 : 1;
 		$out['list_divider_color'] = cmm_sanitize_color( isset( $in['list_divider_color'] ) ? $in['list_divider_color'] : '' );
+		$out['list_leader_color']  = cmm_sanitize_color( isset( $in['list_leader_color'] ) ? $in['list_leader_color'] : '' );
+		$out['list_leader_width']  = isset( $in['list_leader_width'] ) && is_numeric( $in['list_leader_width'] ) ? (string) max( 1, min( 4, (int) $in['list_leader_width'] ) ) : '';
+		$out['list_leader_style']  = isset( $in['list_leader_style'] ) && in_array( $in['list_leader_style'], array( 'dashed', 'solid' ), true ) ? $in['list_leader_style'] : '';
 		$out['add_view']           = isset( $in['add_view'] ) && 'link' === $in['add_view'] ? 'link' : 'button';
 		$out['add_text']           = isset( $in['add_text'] ) ? mb_substr( sanitize_text_field( (string) $in['add_text'] ), 0, 40 ) : '';
 		$out['add_added_text']     = isset( $in['add_added_text'] ) ? mb_substr( sanitize_text_field( (string) $in['add_added_text'] ), 0, 40 ) : '';

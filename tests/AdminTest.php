@@ -408,6 +408,9 @@ class AdminTest extends RMM_TestCase {
 				'list_divider'       => '1',
 				'add_view'           => 'link',
 				'add_text'           => '<b>Bestill</b>',
+				'list_leader_width'  => '9',
+				'list_leader_style'  => 'wavy',
+				'list_leader_color'  => '#c8b8a2',
 				'type_cat_style'     => array( 'd' => 'italic', 't' => 'oblique', 'm' => '' ),
 			),
 		);
@@ -417,6 +420,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'd' => '999', 't' => '', 'm' => '40' ), $s['catimg_lift'] );
 		$this->assertSame( array( '', '', 10, 1, 'link', 'Bestill' ), array( $s['cattitle_ornament'], $s['catbox_inner'], $s['catbox_inner_width'], $s['list_divider'], $s['add_view'], $s['add_text'] ) );
 		$this->assertSame( array( 'd' => 'italic', 't' => '', 'm' => '' ), $s['type_cat_style'] );
+		$this->assertSame( array( '4', '', '#c8b8a2' ), array( $s['list_leader_width'], $s['list_leader_style'], $s['list_leader_color'] ) );
 	}
 
 	public function test_block_of_a_category_settings() {

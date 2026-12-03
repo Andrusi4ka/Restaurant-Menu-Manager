@@ -71,6 +71,10 @@ function cmm_build_default_settings() {
 		'list_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // Columns of the list ('' = 1).
 		'list_divider'      => 0,  // A line between the columns of the list.
 		'list_divider_color' => '', // '' = the line colour.
+		// The dots between the name and the price (Restaurant menu, price on the right): '' = the line colour, 2px, dotted.
+		'list_leader_color' => '',
+		'list_leader_width' => '',
+		'list_leader_style' => '', // '' (dotted) | dashed | solid.
 		'list_plus'         => 0, // A round “+” on the photo instead of “Add” under the text.
 		'list_lift'         => 0, // The card rises a little under the mouse.
 		'list_img'          => array( 'd' => '', 't' => '', 'm' => '' ), // Picture size, px ('' = 120, phone 84).

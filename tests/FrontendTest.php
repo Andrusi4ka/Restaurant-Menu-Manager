@@ -801,6 +801,10 @@ class FrontendTest extends RMM_TestCase {
 		$this->settings( array( 'show_images' => 0 ) );
 		$this->assertStringContainsString( 'class="cmm-cat__img', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
 		$this->assertStringNotContainsString( 'class="cmm-cat__img', $this->sc( "[cmm_dishes menu=\"$m\" images=\"no\"]" ) );
+		// The dots between the name and the price: nothing set, none of their variables; set: theirs.
+		$this->assertStringNotContainsString( '--cmm-ld-', $html );
+		$this->settings( array( 'list_style' => 'menu', 'list_leader_color' => '#c8b8a2', 'list_leader_width' => '1', 'list_leader_style' => 'dashed' ) );
+		$this->assertStringContainsString( '--cmm-ld-c:#c8b8a2;--cmm-ld-w:1px;--cmm-ld-s:dashed;', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
 		// Italic for the name of a category.
 		$this->assertStringContainsString( 'font-style:italic', cmm_type_css() );
 	}
