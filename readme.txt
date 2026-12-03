@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,12 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.7.0 =
+* Ordering on the website → Look of the cart: the panel or window (side, width on each screen, background, the page under it, margin, border, padding, corners, shadow), the title and the close button, the lines of the dishes (line between them, photo size and corners, price colour, the − + buttons), the total and the bottom, and fonts for the title, dish names, prices and the total.
+* Typography → Price: its own colour; a menu’s fixed price now takes the price font too.
+* The label on the category pictures takes the font of the category name, with Font-style.
+* Fix: one column (list) and Auto (grid) can be chosen on a tablet and a phone when the computer has another number.
 
 = 1.6.1 =
 * Dish cards → the dots between the name and the price (Restaurant menu): their kind (dotted, dashed, solid), width and colour; on a phone the price stays in the row of the name.

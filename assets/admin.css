@@ -1239,3 +1239,9 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 
 /* Categories → Block: its two colours apart. */
 .cmm-catbox .cmm-boxrow__color .cmm-color-pick + label { display: block; margin-top: 16px; }
+
+/* Settings → Ordering → Look of the cart: room between the rows of fields. */
+.cmm-cartlook .cmm-sizegrid + .cmm-sizegrid,
+.cmm-cartlook .cmm-sizegrid + .cmm-boxrow { margin-top: 18px; }
+.cmm-cartlook .cmm-boxrow + .cmm-shadowset,
+.cmm-cartlook .cmm-sizegrid + .cmm-typo__sub { margin-top: 22px; }

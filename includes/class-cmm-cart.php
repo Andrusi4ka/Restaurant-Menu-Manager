@@ -189,6 +189,7 @@ class CMM_Cart {
 				$cls .= ' cmm-cart--no-' . $p;
 			}
 		}
+		$cls .= cmm_cartv_css( $s )[1]; // Its look: side, title, picture size, box (classes where a variable is not enough).
 		return 'class="cmm ' . esc_attr( $cls ) . ' cmm-design-' . esc_attr( cmm_design() ) . '" style="' . esc_attr( CMM_Frontend::style_vars() ) . '"';
 	}
 

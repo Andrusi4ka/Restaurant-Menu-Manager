@@ -447,6 +447,62 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( '#fafafa', '', 1 ), array( $s['catbox_bg'], $s['catbox_border_color'], $s['catbox_shadow'] ) );
 	}
 
+	public function test_columns_choices_on_each_screen() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		// One column / Auto can be chosen on a tablet and a phone too (empty there: as the larger screen).
+		$this->assertMatchesRegularExpression( '/name="s\[list_cols\]\[t\]".*?<option value="1"/s', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[grid_cols\]\[m\]".*?<option value="auto"/s', $html );
+		$_POST                = array( 's' => array( 'grid_cols' => array( 'd' => '3', 't' => 'auto', 'm' => 'x' ), 'list_cols' => array( 'd' => '2', 't' => '1', 'm' => '' ) ) );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( '3', 'auto', '' ), array_values( $s['grid_cols'] ) );
+		$this->assertSame( array( '2', '1', '' ), array_values( $s['list_cols'] ) );
+	}
+
+	public function test_colour_of_the_prices_settings() {
+		$this->assertStringContainsString( 'name="s[type_price_color]"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
+		foreach ( array( '#b5651d' => '#b5651d', 'red;}' => '' ) as $in => $want ) {
+			$_POST                = array( 's' => array( 'type_price_color' => $in ) );
+			$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+			$this->assertSame( $want, get_option( 'cmm_settings' )['type_price_color'] );
+		}
+	}
+
+	public function test_look_of_the_cart_settings() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$look = substr( $html, strpos( $html, 'id="cmm-subpanel-look"' ) );
+		foreach ( array( 's[cartv_side]', 's[cartv_width][m]', 's[cartv_bg]', 's[cartv_overlay]', 's[cartv_padding][d][0]', 's[cartv_radius][t][0]', 's[cartv_shadow]', 's[cartv_title_align]', 's[cartv_close_size]', 's[cartv_line_style]', 's[cartv_img_size]', 's[cartv_step_bg_hover]', 's[cartv_total_line]', 's[cartv_foot_bg]', 's[type_carttitle_size][d]', 's[type_cartname_weight][d]', 's[type_cartprice_size][m]', 's[type_carttotal_size][d]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $look, $name );
+		}
+		$this->assertStringContainsString( 'data-prefix="cartv"', $look );
+		$_POST                = array(
+			's' => array(
+				'cartv_side'        => 'left',
+				'cartv_width'       => array( 'd' => '5000', 't' => '', 'm' => '10' ),
+				'cartv_bg'          => '#fffaf2',
+				'cartv_overlay'     => 'red;}',
+				'cartv_close_size'  => '100',
+				'cartv_img_size'    => 'abc',
+				'cartv_line_style'  => 'groove',
+				'cartv_total_line'  => 'none',
+				'cartv_title_align' => 'center',
+				'cartv_radius'      => array( 'd' => array( '5000', '', '', '' ) ),
+				'cartv_radius_link' => '1',
+				'cartv_shadow'      => '1',
+				'cartv_shadow_blur' => '500',
+			),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'left', '1600', '', '260' ), array( $s['cartv_side'], $s['cartv_width']['d'], $s['cartv_width']['t'], $s['cartv_width']['m'] ) );
+		$this->assertSame( array( '#fffaf2', '', '64', '', '', 'none', 'center' ), array( $s['cartv_bg'], $s['cartv_overlay'], $s['cartv_close_size'], $s['cartv_img_size'], $s['cartv_line_style'], $s['cartv_total_line'], $s['cartv_title_align'] ) );
+		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['cartv_radius']['d'] ) );
+		$this->assertSame( array( 1, 100 ), array( $s['cartv_shadow'], $s['cartv_shadow_blur'] ) );
+	}
+
 	public function test_label_of_the_pictures_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		// For the menu pictures and, with their own names, the category pictures.

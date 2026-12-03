@@ -120,6 +120,7 @@ class CMM_Frontend {
 		$vars   += self::catimg_vars( $s );
 		$vars   += self::catbox_vars( $s );
 		$vars   += cmm_button_vars( $s ); // The buttons (Appearance → Basics → Buttons).
+		$vars   += cmm_cartv_css( $s )[0]; // The look of the cart (Ordering → Look of the cart).
 		$font    = cmm_font_stack( $s['font_family'], $s );
 		$heading = cmm_font_stack( $s['heading_font'], $s );
 		if ( $font ) {
@@ -783,6 +784,16 @@ class CMM_Frontend {
 		if ( $bc ) {
 			$vars .= '--cmm-tile-bc:' . $bc . ';';
 		}
+		// The category pictures: an empty font of the label (“As now”) is the name of a category's
+		// (Appearance → Categories → Name: its font and italic), so the name is the same everywhere.
+		if ( false !== strpos( $class, 'cmm-nav--cats' ) ) {
+			if ( '' === (string) $s['menus_name_font'] && isset( $s['type_cat_font'] ) ) {
+				$s['menus_name_font'] = cmm_type_value( 'font', $s['type_cat_font'] );
+			}
+			if ( '' === implode( '', cmm_dev_values( $s['menus_name_style'] ) ) && isset( $s['type_cat_style'] ) ) {
+				$s['menus_name_style'] = $s['type_cat_style'];
+			}
+		}
 		// The label: its font on each screen, the box behind it, the number of dishes (only what is set).
 		$label_css      = cmm_tile_label_css( $s );
 		$vars          .= $label_css[0];
@@ -1066,7 +1077,7 @@ class CMM_Frontend {
 				$s['grid_cols'],
 				array( 'd' => '', 't' => '', 'm' => '1' ),
 				static function ( $n ) {
-					return '' === $n ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(' . max( 1, min( 6, (int) $n ) ) . ', minmax(0, 1fr))';
+					return '' === $n || 'auto' === $n ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(' . max( 1, min( 6, (int) $n ) ) . ', minmax(0, 1fr))';
 				}
 			);
 			$per_dev( 'g-gap', $s['grid_gap'], array( 'd' => 14, 't' => 14, 'm' => 14 ), $px );

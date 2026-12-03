@@ -828,6 +828,56 @@ class FrontendTest extends RMM_TestCase {
 		}
 	}
 
+	public function test_one_column_or_auto_on_a_smaller_screen() {
+		$m = $this->ids['menu'];
+		// The list: two columns on a computer, one on a tablet (not “as the computer”).
+		$this->settings( array( 'list_cols' => array( 'd' => '2', 't' => '1', 'm' => '' ) ) );
+		$this->assertStringContainsString( '--cmm-l-cols-d:repeat(2, minmax(0, 1fr));--cmm-l-cols-t:repeat(1, minmax(0, 1fr));--cmm-l-cols-m:repeat(1, minmax(0, 1fr));', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		// The grid: three columns on a computer, auto on a tablet.
+		$this->settings( array( 'grid_cols' => array( 'd' => '3', 't' => 'auto', 'm' => '' ) ) );
+		$this->assertStringContainsString( '--cmm-g-cols-d:repeat(3, minmax(0, 1fr));--cmm-g-cols-t:repeat(auto-fill, minmax(250px, 1fr));--cmm-g-cols-m:repeat(auto-fill, minmax(250px, 1fr));', $this->sc( "[cmm_dishes menu=\"$m\" layout=\"grid\"]" ) );
+	}
+
+	public function test_font_and_colour_of_the_prices() {
+		// Nothing set: no colour of their own.
+		$this->assertStringNotContainsString( 'cmm-fixed-price strong', cmm_type_css() );
+		// The headings font reaches a menu's fixed price too; the colour: dishes, window, fixed price.
+		$this->settings( array( 'heading_font' => 'g:Playfair Display', 'type_price_font' => 'heading', 'type_price_color' => '#b5651d' ) );
+		$css = cmm_type_css();
+		$this->assertMatchesRegularExpression( '/\.cmm \.cmm-fixed-price\{font-family:/', $css );
+		$this->assertStringContainsString( '.cmm .cmm-dish__price,.cmm-dmodal .cmm-dish__price,.cmm .cmm-fixed-price strong,', $css );
+		$this->assertStringContainsString( '{color:#b5651d}', $css );
+	}
+
+	public function test_look_of_the_cart() {
+		// Nothing set: no variables, no classes (the design's cart).
+		$this->assertStringNotContainsString( '--cmm-cv-', CMM_Frontend::style_vars() );
+		$this->assertStringNotContainsString( 'has-cv-', $this->sc( '[cmm_cart]' ) );
+		$this->settings(
+			array(
+				'cartv_side'        => 'left',
+				'cartv_width'       => array( 'd' => '520', 't' => '', 'm' => '320' ),
+				'cartv_bg'          => '#fffaf2',
+				'cartv_title_color' => '#8a5a2b',
+				'cartv_title_align' => 'center',
+				'cartv_img_size'    => '80',
+				'cartv_line_style'  => 'dotted',
+				'cartv_total_line'  => 'none',
+				'cartv_padding'     => array( 'd' => array( 24, 24, 24, 24 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+				'cartv_shadow'      => 1,
+			)
+		);
+		$vars = CMM_Frontend::style_vars();
+		foreach ( array( '--cmm-cv-w-d:520px;', '--cmm-cv-w-t:520px;', '--cmm-cv-w-m:320px;', '--cmm-cv-from:-100%;', '--cmm-cv-bg:#fffaf2;', '--cmm-cv-tc:#8a5a2b;', '--cmm-cv-is:80px;', '--cmm-cv-ls:dotted;', '--cmm-cv-p-d:24px 24px 24px 24px;', '--cmm-cv-sh:0px 12px 40px 0px rgba(0,0,0,0.25);' ) as $v ) {
+			$this->assertStringContainsString( $v, $vars, $v );
+		}
+		$this->assertStringNotContainsString( '--cmm-cv-r-', $vars );
+		$cart = $this->sc( '[cmm_cart]' );
+		foreach ( array( 'cmm-cart--left', 'has-cv-tc', 'cmm-cart--title-center', 'has-cv-is', 'has-cv-tl', 'has-cv-p' ) as $c ) {
+			$this->assertStringContainsString( $c, $cart, $c );
+		}
+	}
+
 	public function test_label_on_the_pictures() {
 		$m = $this->ids['menu'];
 		// The category pictures: nothing set, the layout's own label.
@@ -853,6 +903,22 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertMatchesRegularExpression( '/class="[^"]*cmm-menutiles[^"]* has-tn-fs has-tn-tt has-tn-ls has-tn-ff has-tn-bgh has-tn-cc"/', $nav );
 		$this->assertStringNotContainsString( '40px', $nav, 'Not the menu pictures\' own.' );
 		$this->assertStringNotContainsString( 'has-tn-fw', $nav );
+	}
+
+	public function test_category_pictures_take_the_font_of_the_category_name() {
+		$m = $this->ids['menu'];
+		// The name of a category in the headings font, italic: the category pictures' label too.
+		$this->settings( array( 'cat_view' => 'images', 'type_cat_font' => 'heading', 'type_cat_style' => array( 'd' => 'italic', 't' => '', 'm' => '' ), 'menus_nav' => 'images' ) );
+		$nav = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-tn-ff:var(--cmm-heading-font, inherit);', $nav );
+		$this->assertStringContainsString( '--cmm-tn-fst-d:italic;', $nav );
+		$this->assertMatchesRegularExpression( '/class="[^"]*cmm-menutiles[^"]* has-tn-fst has-tn-ff/', $nav );
+		// Their own font wins; the menu pictures stay as they are.
+		$this->settings( array( 'cats_name_font' => 'main', 'cats_name_style' => array( 'd' => 'normal', 't' => '', 'm' => '' ) ) );
+		$nav = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-tn-ff:var(--cmm-font, inherit);', $nav );
+		$this->assertStringContainsString( '--cmm-tn-fst-d:normal;', $nav );
+		$this->assertStringNotContainsString( '--cmm-tn-ff', $this->sc( '[cmm_menus]' ) );
 	}
 
 	public function test_cart_icon_on_each_screen() {

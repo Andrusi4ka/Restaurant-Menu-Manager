@@ -1102,6 +1102,7 @@ class CMM_Admin {
 		$tabs = array(
 			'cart' => __( 'Cart', 'restaurant-menu-manager' ),
 			'icon' => __( 'Icon', 'restaurant-menu-manager' ),
+			'look' => __( 'Look of the cart', 'restaurant-menu-manager' ),
 		);
 		?>
 		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Ordering on the website', 'restaurant-menu-manager' ); ?>" data-remember="ordering">
@@ -1114,6 +1115,119 @@ class CMM_Admin {
 		</div>
 		<div class="cmm-subpanel" id="cmm-subpanel-icon" role="tabpanel" aria-labelledby="cmm-sub-icon" data-sub="icon" hidden>
 			<?php self::icon_tab(); ?>
+		</div>
+		<div class="cmm-subpanel" id="cmm-subpanel-look" role="tabpanel" aria-labelledby="cmm-sub-look" data-sub="look" hidden>
+			<?php self::cart_look_tab(); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Ordering on the website → Look of the cart: the panel or
+	 * window, its title and close button, the lines of the dishes, the total
+	 * and the bottom. Empty: as the design.
+	 */
+	protected static function cart_look_tab() {
+		$s      = cmm_settings();
+		$colour = static function ( $key, $label, $default ) use ( $s ) {
+			echo '<div class="cmm-field"><div class="cmm-resp__head"><span>' . esc_html( $label ) . '</span></div>';
+			self::color_pick( 's[' . $key . ']', (string) $s[ $key ], $default, $label, true );
+			echo '</div>';
+		};
+		$number = static function ( $key, $label, $min, $max, $ph ) use ( $s ) {
+			$id = 'cmm-' . str_replace( '_', '-', $key );
+			echo '<p class="cmm-field"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><span class="cmm-unitfield"><input type="number" id="' . esc_attr( $id ) . '" name="s[' . esc_attr( $key ) . ']" min="' . (int) $min . '" max="' . (int) $max . '" step="1" value="' . esc_attr( (string) $s[ $key ] ) . '" placeholder="' . esc_attr( $ph ) . '" class="small-text"> px</span></p>';
+		};
+		$tip = __( 'Empty: as now. The panel at the side or the window in the middle (Cart → How the cart opens); the cart on its own page takes the lines, the total and the fonts.', 'restaurant-menu-manager' );
+		?>
+		<div class="cmm-card cmm-cartlook">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Panel or window', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<p class="cmm-field"><label for="cmm-cartv-side"><?php esc_html_e( 'Side of the panel', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-cartv-side" name="s[cartv_side]">
+						<option value="right" <?php selected( 'right', $s['cartv_side'] ); ?>><?php esc_html_e( 'Right', 'restaurant-menu-manager' ); ?></option>
+						<option value="left" <?php selected( 'left', $s['cartv_side'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
+					</select>
+				</p>
+				<?php self::device_field( 'cartv_width', __( 'Width', 'restaurant-menu-manager' ), cmm_dev_values( $s['cartv_width'] ), array( 'min' => 260, 'max' => 1600, 'unit' => 'px', 'chain' => '440' ) ); ?>
+				<?php $colour( 'cartv_bg', 'Background-color', (string) $s['bg_color'] ); ?>
+				<?php $colour( 'cartv_overlay', __( 'The page under the cart', 'restaurant-menu-manager' ), 'rgba(0,0,0,0.45)' ); ?>
+			</div>
+			<div class="cmm-row cmm-boxrow">
+				<?php self::frame_field( $s, 'cartv' ); ?>
+				<div class="cmm-field cmm-boxrow__color">
+					<label><?php echo esc_html( 'Border-color' ); ?></label>
+					<?php self::color_pick( 's[cartv_border_color]', (string) $s['cartv_border_color'], 'rgba(0,0,0,0.1)', 'border-color', true ); ?>
+				</div>
+			</div>
+			<?php self::shadow_fields( $s, 'cartv', array() ); ?>
+		</div>
+
+		<div class="cmm-card cmm-cartlook">
+			<h3><?php esc_html_e( 'Title and close button', 'restaurant-menu-manager' ); ?></h3>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<?php $colour( 'cartv_title_color', 'Color', (string) $s['text_color'] ); ?>
+				<p class="cmm-field"><label for="cmm-cartv-title-align">Text-align</label>
+					<select id="cmm-cartv-title-align" name="s[cartv_title_align]">
+						<option value="" <?php selected( '', $s['cartv_title_align'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
+						<option value="center" <?php selected( 'center', $s['cartv_title_align'] ); ?>><?php esc_html_e( 'Centre', 'restaurant-menu-manager' ); ?></option>
+					</select>
+				</p>
+				<?php $colour( 'cartv_head_bg', __( 'Background of the top', 'restaurant-menu-manager' ), 'rgba(0,0,0,0)' ); ?>
+			</div>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<?php $number( 'cartv_close_size', __( 'Size of “×”', 'restaurant-menu-manager' ), 24, 64, '40' ); ?>
+				<?php $colour( 'cartv_close_bg', __( 'Background of “×”', 'restaurant-menu-manager' ), (string) $s['card_color'] ); ?>
+				<?php $colour( 'cartv_close_color', __( 'Colour of “×”', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
+			</div>
+			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Title of the cart', 'restaurant-menu-manager' ); ?></h4>
+			<?php self::type_grid( $s, 'carttitle' ); ?>
+		</div>
+
+		<div class="cmm-card cmm-cartlook">
+			<h3><?php esc_html_e( 'Lines of the dishes', 'restaurant-menu-manager' ); ?></h3>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<p class="cmm-field"><label for="cmm-cartv-line-style"><?php esc_html_e( 'Line between the dishes', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-cartv-line-style" name="s[cartv_line_style]">
+						<option value="" <?php selected( '', $s['cartv_line_style'] ); ?>>solid</option>
+						<option value="dotted" <?php selected( 'dotted', $s['cartv_line_style'] ); ?>>dotted</option>
+						<option value="dashed" <?php selected( 'dashed', $s['cartv_line_style'] ); ?>>dashed</option>
+						<option value="none" <?php selected( 'none', $s['cartv_line_style'] ); ?>><?php esc_html_e( 'None', 'restaurant-menu-manager' ); ?></option>
+					</select>
+				</p>
+				<?php $colour( 'cartv_line_color', __( 'Colour of the lines', 'restaurant-menu-manager' ), 'rgba(0,0,0,0.1)' ); ?>
+				<?php $number( 'cartv_img_size', __( 'Size of the photo', 'restaurant-menu-manager' ), 32, 200, '64' ); ?>
+				<?php $number( 'cartv_img_radius', __( 'Corners of the photo', 'restaurant-menu-manager' ), 0, 999, '' ); ?>
+			</div>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<?php $colour( 'cartv_price_color', __( 'Colour of the price', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
+				<?php $colour( 'cartv_step_bg', __( 'Buttons − +: background', 'restaurant-menu-manager' ), (string) $s['card_color'] ); ?>
+				<?php $colour( 'cartv_step_color', __( 'Buttons − +: colour', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
+				<?php $colour( 'cartv_step_bg_hover', __( 'Buttons − +: background (hover)', 'restaurant-menu-manager' ), (string) $s['accent_color'] ); ?>
+			</div>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<?php $number( 'cartv_step_radius', __( 'Corners of − +', 'restaurant-menu-manager' ), 0, 999, '8' ); ?>
+			</div>
+			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Name of a dish in the cart', 'restaurant-menu-manager' ); ?></h4>
+			<?php self::type_grid( $s, 'cartname' ); ?>
+			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Price of a dish in the cart', 'restaurant-menu-manager' ); ?></h4>
+			<?php self::type_grid( $s, 'cartprice' ); ?>
+		</div>
+
+		<div class="cmm-card cmm-cartlook">
+			<h3><?php esc_html_e( 'Total and bottom', 'restaurant-menu-manager' ); ?></h3>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<p class="cmm-field"><label for="cmm-cartv-total-line"><?php esc_html_e( 'Line over the total', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-cartv-total-line" name="s[cartv_total_line]">
+						<option value="" <?php selected( '', $s['cartv_total_line'] ); ?>><?php esc_html_e( 'As now', 'restaurant-menu-manager' ); ?></option>
+						<option value="none" <?php selected( 'none', $s['cartv_total_line'] ); ?>><?php esc_html_e( 'None', 'restaurant-menu-manager' ); ?></option>
+					</select>
+				</p>
+				<?php $colour( 'cartv_total_color', __( 'Colour of the total', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
+				<?php $colour( 'cartv_foot_bg', __( 'Background of the bottom', 'restaurant-menu-manager' ), (string) $s['bg_color'] ); ?>
+			</div>
+			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Total of the cart', 'restaurant-menu-manager' ); ?></h4>
+			<?php self::type_grid( $s, 'carttotal' ); ?>
 		</div>
 		<?php
 	}
@@ -2270,6 +2384,11 @@ class CMM_Admin {
 			<?php self::device_field( $k . 'transform', 'Text-transform', $s[ $k . 'transform' ], array( 'choices' => array( '' => $as_now, 'none' => 'none', 'uppercase' => 'uppercase', 'capitalize' => 'capitalize' ), 'labels' => true, 'chain' => '' ) ); ?>
 			<?php self::device_field( $k . 'style', 'Font-style', $s[ $k . 'style' ], array( 'choices' => array( '' => $as_now, 'normal' => 'normal', 'italic' => 'italic' ), 'labels' => true, 'chain' => '' ) ); ?>
 			<?php self::device_field( $k . 'line', 'Line-height', $s[ $k . 'line' ], array( 'min' => 0.8, 'max' => 3, 'step' => 0.05, 'chain' => '' ) ); ?>
+			<?php if ( 'price' === $el ) : ?>
+				<div class="cmm-field"><div class="cmm-resp__head"><span>Color</span></div>
+					<?php self::color_pick( 's[type_price_color]', (string) $s['type_price_color'], (string) $s['accent_color'], 'color', true ); ?>
+				</div>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
@@ -2411,7 +2530,7 @@ class CMM_Admin {
 		$stated = 'menus' === $p ? array( 'border', 'radius' ) : array();
 		if ( 'menus' !== $p ) {
 			// Empty on the computer: the look's / as now (its numbers greyed).
-			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( in_array( $p, array( 'chips', 'filt' ), true ) ? cmm_tab_style( cmm_chips_view( $s, $p ) ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : ( 'catimg' === $p ? cmm_catimg_look( $s ) : ( 'catbox' === $p ? cmm_catbox_look() : cmm_search_look() ) ) ) ) ) );
+			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( in_array( $p, array( 'chips', 'filt' ), true ) ? cmm_tab_style( cmm_chips_view( $s, $p ) ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : ( 'catimg' === $p ? cmm_catimg_look( $s ) : ( 'catbox' === $p ? cmm_catbox_look() : ( 'cartv' === $p ? cmm_cartv_look() : cmm_search_look() ) ) ) ) ) ) );
 			foreach ( $gr as $g => $grp ) {
 				$gr[ $g ]['ph'] = $look[ $g ];
 			}
@@ -2675,7 +2794,7 @@ class CMM_Admin {
 				</div>
 			</fieldset>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php self::device_field( 'grid_cols', 'Columns', $s['grid_cols'], array( 'choices' => array( '' => 'Auto', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'grid_cols', 'Columns', $s['grid_cols'], array( 'choices' => array( 'auto' => 'Auto', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6' ), 'labels' => true, 'chain' => '' ) ); ?>
 				<?php self::device_field( 'grid_gap', 'Gap', $s['grid_gap'], array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => '14' ) ); ?>
 				<p class="cmm-field"><label for="cmm-grid-ratio"><?php echo esc_html( 'Aspect-ratio' ); ?></label>
 					<select id="cmm-grid-ratio" name="s[grid_ratio]">
@@ -2726,7 +2845,7 @@ class CMM_Admin {
 						<option value="name" <?php selected( 'name', $s['list_price'] ); ?>><?php esc_html_e( 'Under the name', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
-				<?php self::device_field( 'list_cols', 'Columns', $s['list_cols'], array( 'choices' => array( '' => '1', '2' => '2', '3' => '3' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'list_cols', 'Columns', $s['list_cols'], array( 'choices' => array( '1' => '1', '2' => '2', '3' => '3' ), 'labels' => true, 'chain' => '' ) ); ?>
 				<?php self::device_field( 'list_img', __( 'Picture size', 'restaurant-menu-manager' ), $s['list_img'], array( 'min' => 40, 'max' => 300, 'unit' => 'px', 'chain' => (string) $llook['img']['d'], 'looks' => $llook['img'] ) ); ?>
 				<?php self::device_field( 'list_gap', 'Gap', $s['list_gap'], array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => (string) $llook['gap']['d'] ) ); ?>
 			</div>
@@ -3317,7 +3436,7 @@ class CMM_Admin {
 		<div class="cmm-card cmm-menus-allimg cmm-tilelabel"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
 			<?php
 			$as_now = __( 'As now', 'restaurant-menu-manager' );
-			$tip    = __( 'The name and the number of dishes on the pictures. Empty: as the layout chosen above (e.g. on the picture: bigger, in capitals). On each screen; empty on a tablet or phone: as on the larger screen. The background: only for the layouts with the name in a white pill or a coloured block.', 'restaurant-menu-manager' );
+			$tip    = __( 'The name and the number of dishes on the pictures. Empty: as the layout chosen above (e.g. on the picture: bigger, in capitals); the category pictures take the font and italic of the name of a category (Categories → Name). On each screen; empty on a tablet or phone: as on the larger screen. The background: only for the layouts with the name in a white pill or a coloured block.', 'restaurant-menu-manager' );
 			?>
 			<h3 class="cmm-label-row"><?php esc_html_e( 'Label', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Name', 'restaurant-menu-manager' ); ?></h4>
@@ -3337,6 +3456,7 @@ class CMM_Admin {
 			<div class="cmm-sizegrid cmm-sizegrid--4">
 				<?php self::device_field( 'menus_name_letter', 'Letter-spacing', cmm_dev_values( $s['menus_name_letter'] ), array( 'min' => -2, 'max' => 10, 'step' => 0.1, 'unit' => 'px', 'chain' => '' ) ); ?>
 				<?php self::device_field( 'menus_name_line', 'Line-height', cmm_dev_values( $s['menus_name_line'] ), array( 'min' => 0.8, 'max' => 3, 'step' => 0.05, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'menus_name_style', 'Font-style', cmm_dev_values( $s['menus_name_style'] ), array( 'choices' => array( '' => $as_now, 'normal' => 'normal', 'italic' => 'italic' ), 'labels' => true, 'chain' => '' ) ); ?>
 			</div>
 			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Background of the name (pill, block)', 'restaurant-menu-manager' ); ?></h4>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
@@ -4324,6 +4444,7 @@ class CMM_Admin {
 				}
 			}
 		}
+		$out['type_price_color'] = cmm_sanitize_color( isset( $in['type_price_color'] ) ? $in['type_price_color'] : '' );
 		// The line under the headings: one of cmm_title_lines(), its colour ('' = the main colour).
 		$line                    = isset( $in['title_line'] ) && is_string( $in['title_line'] ) ? $in['title_line'] : '';
 		$out['title_line']       = isset( cmm_title_lines()[ $line ] ) ? $line : '';
@@ -4541,6 +4662,45 @@ class CMM_Admin {
 		$out['add_view']           = isset( $in['add_view'] ) && 'link' === $in['add_view'] ? 'link' : 'button';
 		$out['add_text']           = isset( $in['add_text'] ) ? mb_substr( sanitize_text_field( (string) $in['add_text'] ), 0, 40 ) : '';
 		$out['add_added_text']     = isset( $in['add_added_text'] ) ? mb_substr( sanitize_text_field( (string) $in['add_added_text'] ), 0, 40 ) : '';
+		// The look of the cart: colours, numbers, lists, its box and shadow (empty: as the design).
+		$out['cartv_side'] = isset( $in['cartv_side'] ) && 'left' === $in['cartv_side'] ? 'left' : 'right';
+		foreach ( cmm_dev_values( isset( $in['cartv_width'] ) ? $in['cartv_width'] : array() ) as $dev => $one ) {
+			$out['cartv_width'][ $dev ] = is_numeric( $one ) ? (string) max( 260, min( 1600, (int) $one ) ) : '';
+		}
+		foreach ( array( 'bg', 'overlay', 'border_color', 'head_bg', 'title_color', 'close_bg', 'close_color', 'line_color', 'price_color', 'step_bg', 'step_color', 'step_bg_hover', 'total_color', 'foot_bg' ) as $k ) {
+			$out[ 'cartv_' . $k ] = cmm_sanitize_color( isset( $in[ 'cartv_' . $k ] ) ? $in[ 'cartv_' . $k ] : '' );
+		}
+		foreach ( array( 'close_size' => array( 24, 64 ), 'img_size' => array( 32, 200 ), 'img_radius' => array( 0, 999 ), 'step_radius' => array( 0, 999 ) ) as $k => $lim ) {
+			$v                    = isset( $in[ 'cartv_' . $k ] ) ? trim( (string) $in[ 'cartv_' . $k ] ) : '';
+			$out[ 'cartv_' . $k ] = is_numeric( $v ) ? (string) max( $lim[0], min( $lim[1], (int) $v ) ) : '';
+		}
+		$out['cartv_title_align'] = isset( $in['cartv_title_align'] ) && 'center' === $in['cartv_title_align'] ? 'center' : '';
+		$out['cartv_line_style']  = isset( $in['cartv_line_style'] ) && in_array( $in['cartv_line_style'], array( 'dotted', 'dashed', 'none' ), true ) ? $in['cartv_line_style'] : '';
+		$out['cartv_total_line']  = isset( $in['cartv_total_line'] ) && 'none' === $in['cartv_total_line'] ? 'none' : '';
+		foreach ( array( 'cartv_margin' => array( cmm_box_max(), true ), 'cartv_border' => array( cmm_box_max(), false ), 'cartv_padding' => array( cmm_box_max(), true ), 'cartv_radius' => array( cmm_radius_max(), true ) ) as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		$out['cartv_shadow'] = empty( $in['cartv_shadow'] ) ? 0 : 1;
+		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 12 ), 'blur' => array( 0, 100, 40 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$v                           = isset( $in[ 'cartv_shadow_' . $k ] ) ? $in[ 'cartv_shadow_' . $k ] : '';
+			$out[ 'cartv_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+		}
+		$csh                        = cmm_sanitize_color( isset( $in['cartv_shadow_color'] ) ? $in['cartv_shadow_color'] : '' );
+		$out['cartv_shadow_color'] = $csh ? $csh : 'rgba(0,0,0,0.25)';
 		$out['cattitle_anchor'] = isset( $in['cattitle_anchor'] ) && '0' === (string) $in['cattitle_anchor'] ? 0 : 1;
 		$out['cattitle_color']  = cmm_sanitize_color( isset( $in['cattitle_color'] ) ? $in['cattitle_color'] : '' );
 		$out['catdesc_color']   = cmm_sanitize_color( isset( $in['catdesc_color'] ) ? $in['catdesc_color'] : '' );
@@ -4642,7 +4802,7 @@ class CMM_Admin {
 		}
 		foreach ( array( 'd', 't', 'm' ) as $dev ) {
 			$v                         = isset( $in['grid_cols'][ $dev ] ) ? (string) $in['grid_cols'][ $dev ] : '';
-			$out['grid_cols'][ $dev ] = in_array( $v, array( '1', '2', '3', '4', '5', '6' ), true ) ? $v : '';
+			$out['grid_cols'][ $dev ] = in_array( $v, array( 'auto', '1', '2', '3', '4', '5', '6' ), true ) ? $v : '';
 			$out['grid_gap'][ $dev ]  = $num( isset( $in['grid_gap'][ $dev ] ) ? $in['grid_gap'][ $dev ] : '', 0, 60 );
 			$out['list_img'][ $dev ]  = $num( isset( $in['list_img'][ $dev ] ) ? $in['list_img'][ $dev ] : '', 40, 300 );
 			$out['list_gap'][ $dev ]  = $num( isset( $in['list_gap'][ $dev ] ) ? $in['list_gap'][ $dev ] : '', 0, 60 );

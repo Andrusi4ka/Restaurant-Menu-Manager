@@ -57,7 +57,7 @@ function cmm_build_default_settings() {
 		'radius'            => 10,
 		'default_layout'    => 'list', // grid | list ('compact', from before: list, lines, no pictures).
 		// Dish cards as a grid (Settings → Appearance → Dish cards); empty: as now.
-		'grid_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // '' = auto (cards at least 250 px).
+		'grid_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // '' / 'auto' = auto (cards at least 250 px); the tablet's and phone's '' = the larger screen's.
 		'grid_gap'          => array( 'd' => '', 't' => '', 'm' => '' ),
 		'grid_ratio'        => '', // '' = 190 px high; or a ratio of cmm_dish_ratios().
 		'grid_ratio_w'      => 4, // For 'custom': width : height.
@@ -277,6 +277,7 @@ function cmm_build_default_settings() {
 		'menus_name_size'           => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menus_name_weight'         => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menus_name_transform'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_name_style'          => array( 'd' => '', 't' => '', 'm' => '' ), // normal | italic.
 		'menus_name_letter'         => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menus_name_line'           => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menus_name_bg'             => '',
@@ -519,6 +520,47 @@ function cmm_build_default_settings() {
 		'cart_show_persons' => 1, // Off: no “Number of persons”, every dish has its own quantity.
 		// Cart icon: icon | text | both, own text ('' = “Cart”), own image (attachment id, 0 = the standard cart),
 		// size in px, next to it: count | total | both | none.
+		// The look of the cart (Ordering on the website → Look of the cart): all empty = as the design.
+		'cartv_side'         => 'right', // The side panel: right | left.
+		'cartv_width'        => array( 'd' => '', 't' => '', 'm' => '' ), // px ('' = 440, in a window 560).
+		'cartv_bg'           => '',
+		'cartv_overlay'      => '',      // The page under the cart ('' = rgba(0,0,0,.45)).
+		'cartv_margin'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),     // The panel's distance from the edges of the screen.
+		'cartv_margin_link'  => 1,
+		'cartv_border'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'cartv_border_link'  => 1,
+		'cartv_padding'      => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'cartv_padding_link' => 1,
+		'cartv_radius'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'cartv_radius_link'  => 1,
+		'cartv_margin_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'cartv_padding_unit' => array( 'px', 'px', 'px', 'px' ),
+		'cartv_radius_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'cartv_border_color' => '',
+		'cartv_shadow'       => 0,
+		'cartv_shadow_x'     => 0,
+		'cartv_shadow_y'     => 12,
+		'cartv_shadow_blur'  => 40,
+		'cartv_shadow_spread'=> 0,
+		'cartv_shadow_color' => 'rgba(0,0,0,0.25)',
+		'cartv_head_bg'      => '',
+		'cartv_title_color'  => '',
+		'cartv_title_align'  => '',      // '' (left) | center.
+		'cartv_close_size'   => '',      // px ('' = 40).
+		'cartv_close_bg'     => '',
+		'cartv_close_color'  => '',
+		'cartv_line_style'   => '',      // Between the dishes: '' (solid) | dotted | dashed | none.
+		'cartv_line_color'   => '',      // All the lines of the cart ('' = the line colour).
+		'cartv_img_size'     => '',      // px ('' = 64).
+		'cartv_img_radius'   => '',      // px.
+		'cartv_price_color'  => '',
+		'cartv_step_bg'      => '',
+		'cartv_step_color'   => '',
+		'cartv_step_bg_hover'=> '',
+		'cartv_step_radius'  => '',      // px ('' = 8).
+		'cartv_total_line'   => '',      // Over the total: '' (as now) | none.
+		'cartv_total_color'  => '',
+		'cartv_foot_bg'      => '',
 		'cart_icon_view'    => array( 'd' => 'icon', 't' => '', 'm' => '' ),  // On each screen ('' on a tablet / phone: as the larger screen).
 		'cart_icon_text'    => '',
 		'cart_icon_img'     => 0,
@@ -1091,12 +1133,17 @@ function cmm_type_elements() {
 	$items = array(
 		'name'  => array( __( 'Dish name', 'restaurant-menu-manager' ), '.cmm .cmm-dish__name, .cmm-dmodal .cmm-dish__name' ),
 		'desc'  => array( __( 'Description', 'restaurant-menu-manager' ), '.cmm .cmm-dish__desc, .cmm-dmodal .cmm-dish__desc' ),
-		'price' => array( __( 'Price', 'restaurant-menu-manager' ), '.cmm .cmm-dish__price, .cmm-dmodal .cmm-dish__price' ),
+		'price' => array( __( 'Price', 'restaurant-menu-manager' ), '.cmm .cmm-dish__price, .cmm-dmodal .cmm-dish__price, .cmm .cmm-fixed-price' ),
 		// cats: set under Appearance → Categories (the name, the description), not under Fonts.
 		'cat'     => array( __( 'Category name', 'restaurant-menu-manager' ), '.cmm .cmm-cat__title', 'cats' ),
 		'catdesc' => array( __( 'Description of a category', 'restaurant-menu-manager' ), '.cmm .cmm-cat__desc', 'cats' ),
 		// cart: set under Ordering on the website → Icon (the text of the cart icon, anywhere on the website).
 		'carticon' => array( __( 'Text of the cart icon', 'restaurant-menu-manager' ), '.cmm-carticon .cmm-carticon__text', 'cart' ),
+		// Ordering → Look of the cart.
+		'carttitle' => array( __( 'Title of the cart', 'restaurant-menu-manager' ), '.cmm-cartpane .cmm-drawer__title, .cmm-drawer .cmm-drawer__title', 'cart' ),
+		'cartname'  => array( __( 'Name of a dish in the cart', 'restaurant-menu-manager' ), '.cmm-cartpane .cmm-line__name', 'cart' ),
+		'cartprice' => array( __( 'Price of a dish in the cart', 'restaurant-menu-manager' ), '.cmm-cartpane .cmm-line__total', 'cart' ),
+		'carttotal' => array( __( 'Total of the cart', 'restaurant-menu-manager' ), '.cmm-cartpane .cmm-total-row--grand', 'cart' ),
 	);
 	return apply_filters( 'cmm_type_elements', $items );
 }
@@ -1143,6 +1190,7 @@ function cmm_type_defaults() {
 			$out[ 'type_' . $el . '_' . $prop ] = $meta[1] ? array( 'd' => '', 't' => '', 'm' => '' ) : '';
 		}
 	}
+	$out['type_price_color'] = ''; // Colour of the prices ('' = the main colour).
 	return $out;
 }
 
@@ -1254,6 +1302,11 @@ function cmm_type_css( $s = null ) {
 				$rules[ $dev ] .= $meta[1] . '{' . $d . '}';
 			}
 		}
+	}
+	// Colour of the prices: the dishes, the dish window, a menu's fixed price (on a photo: the badge too).
+	$pc = isset( $s['type_price_color'] ) ? cmm_sanitize_color( $s['type_price_color'] ) : '';
+	if ( $pc ) {
+		$rules['d'] .= '.cmm .cmm-dish__price,.cmm-dmodal .cmm-dish__price,.cmm .cmm-fixed-price strong,.cmm--gs-overlay.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price{color:' . $pc . '}';
 	}
 	return cmm_title_line_css( $s ) . $rules['d'] .
 		( '' !== $rules['t'] ? '@media (max-width:1024px){' . $rules['t'] . '}' : '' ) .
@@ -2721,6 +2774,7 @@ function cmm_tile_label_props() {
 		'name_size'      => array( 'fs', 8, 80, 'px', false ),
 		'name_weight'    => array( 'fw', array( '300', '400', '500', '600', '700', '800' ) ),
 		'name_transform' => array( 'tt', array( 'none', 'uppercase', 'capitalize' ) ),
+		'name_style'     => array( 'fst', array( 'normal', 'italic' ) ),
 		'name_letter'    => array( 'ls', -2, 10, 'px', true ),
 		'name_line'      => array( 'lh', 0.8, 3, '', true ),
 		'count_size'     => array( 'cs', 8, 40, 'px', false ),
@@ -2796,4 +2850,104 @@ function cmm_add_label( $added = false ) {
 	$s = cmm_settings();
 	$t = trim( (string) ( $added ? $s['add_added_text'] : $s['add_text'] ) );
 	return '' !== $t ? $t : ( $added ? __( 'Added', 'restaurant-menu-manager' ) : __( 'Add', 'restaurant-menu-manager' ) );
+}
+/**
+ * The cart's panel as the design draws it (empty box settings: these).
+ *
+ * @return array
+ */
+function cmm_cartv_look() {
+	return array(
+		'margin'  => array( 0, 0, 0, 0 ),
+		'border'  => array( 0, 0, 0, 0 ),
+		'padding' => array( 0, 0, 0, 0 ),
+		'radius'  => array( 0, 0, 0, 0 ),
+	);
+}
+
+/**
+ * The look of the cart (Ordering on the website → Look of the cart) as CSS
+ * variables and classes of its wrapper – only what is set, the rest as the
+ * design.
+ *
+ * @param array $s Settings.
+ * @return array [ CSS variable => value, classes ].
+ */
+function cmm_cartv_css( $s ) {
+	$vars = array();
+	$cls  = '';
+	$col  = static function ( $k ) use ( $s ) {
+		return isset( $s[ $k ] ) ? cmm_sanitize_color( $s[ $k ] ) : '';
+	};
+	$px   = static function ( $k, $min, $max ) use ( $s ) {
+		return isset( $s[ $k ] ) && is_numeric( $s[ $k ] ) && '' !== trim( (string) $s[ $k ] ) ? max( $min, min( $max, (int) $s[ $k ] ) ) . 'px' : '';
+	};
+	// The panel: its width on each screen, side, background, the page under it.
+	$w = cmm_dev_values( $s['cartv_width'] );
+	if ( '' !== implode( '', $w ) ) {
+		foreach ( cmm_dev_chain( $w, '' ) as $dev => $n ) {
+			if ( is_numeric( $n ) ) {
+				$vars[ '--cmm-cv-w-' . $dev ] = max( 260, min( 1600, (int) $n ) ) . 'px';
+			}
+		}
+	}
+	if ( 'left' === $s['cartv_side'] ) {
+		$cls                  .= ' cmm-cart--left';
+		$vars['--cmm-cv-from'] = '-100%';
+	}
+	foreach ( array( 'cartv_bg' => 'bg', 'cartv_overlay' => 'ov', 'cartv_border_color' => 'bc', 'cartv_head_bg' => 'hbg', 'cartv_close_bg' => 'cbg', 'cartv_close_color' => 'cc', 'cartv_line_color' => 'lc', 'cartv_price_color' => 'pc', 'cartv_step_bg' => 'sbg', 'cartv_step_color' => 'sc', 'cartv_step_bg_hover' => 'shbg', 'cartv_total_color' => 'gc', 'cartv_foot_bg' => 'fbg' ) as $k => $v ) {
+		$c = $col( $k );
+		if ( $c ) {
+			$vars[ '--cmm-cv-' . $v ] = $c;
+		}
+	}
+	$tc = $col( 'cartv_title_color' );
+	if ( $tc ) {
+		$vars['--cmm-cv-tc'] = $tc;
+		$cls                .= ' has-cv-tc';
+	}
+	if ( 'center' === $s['cartv_title_align'] ) {
+		$cls .= ' cmm-cart--title-center';
+	}
+	foreach ( array( 'cartv_close_size' => array( 'cs', 24, 64 ), 'cartv_img_radius' => array( 'ir', 0, 999 ), 'cartv_step_radius' => array( 'sr', 0, 999 ) ) as $k => $p ) {
+		$v = $px( $k, $p[1], $p[2] );
+		if ( '' !== $v ) {
+			$vars[ '--cmm-cv-' . $p[0] ] = $v;
+		}
+	}
+	$is = $px( 'cartv_img_size', 32, 200 );
+	if ( '' !== $is ) {
+		$vars['--cmm-cv-is'] = $is;
+		$cls                .= ' has-cv-is';
+	}
+	if ( in_array( $s['cartv_line_style'], array( 'dotted', 'dashed', 'none' ), true ) ) {
+		$vars['--cmm-cv-ls'] = $s['cartv_line_style'];
+	}
+	if ( 'none' === $s['cartv_total_line'] ) {
+		$cls .= ' has-cv-tl';
+	}
+	// Its box: only the groups set (the others stay as the design – e.g. the window's corners).
+	$units = array(
+		'margin'  => cmm_box_units( $s['cartv_margin_unit'] ),
+		'border'  => array_fill( 0, 4, 'px' ),
+		'padding' => cmm_box_units( $s['cartv_padding_unit'] ),
+		'radius'  => cmm_box_units( $s['cartv_radius_unit'] ),
+	);
+	foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+		if ( '' === implode( '', array_map( 'implode', cmm_box_value( $s[ 'cartv_' . $g ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
+			continue;
+		}
+		foreach ( cmm_look_box( $s, 'cartv', $g, cmm_cartv_look() ) as $dev => $nums ) {
+			$parts = array();
+			foreach ( $nums as $i => $n ) {
+				$parts[] = $n . $units[ $g ][ $i ];
+			}
+			$vars[ '--cmm-cv-' . $v . '-' . $dev ] = implode( ' ', $parts );
+		}
+		$cls .= ' has-cv-' . $v;
+	}
+	if ( ! empty( $s['cartv_shadow'] ) ) {
+		$vars['--cmm-cv-sh'] = (int) $s['cartv_shadow_x'] . 'px ' . (int) $s['cartv_shadow_y'] . 'px ' . max( 0, (int) $s['cartv_shadow_blur'] ) . 'px ' . (int) $s['cartv_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'cartv' );
+	}
+	return array( $vars, $cls );
 }
