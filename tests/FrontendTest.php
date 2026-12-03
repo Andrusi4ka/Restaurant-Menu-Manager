@@ -828,6 +828,31 @@ class FrontendTest extends RMM_TestCase {
 		}
 	}
 
+	public function test_headings_font_as_on_the_website() {
+		// The headings font “as on the website”: the texts set to it take the theme's headings font (found by a script).
+		$this->settings( array( 'heading_font' => '', 'type_price_font' => 'heading', 'type_desc_font' => 'main' ) );
+		$css = cmm_type_css();
+		$this->assertStringContainsString( '.cmm-th .cmm,.cmm-th .cmm-dmodal,.cmm-th .cmm-drawer{--cmm-heading-font:var(--cmm-theme-heading)}', $css );
+		$this->assertStringContainsString( '.cmm-th .cmm .cmm-dish__price,.cmm-th .cmm-dmodal .cmm-dish__price,.cmm-th .cmm .cmm-fixed-price{font-family:var(--cmm-theme-heading)}', $css );
+		$this->assertStringNotContainsString( '.cmm-th .cmm .cmm-dish__desc', $css );
+		$this->assertStringContainsString( "classList.add('cmm-th')", cmm_theme_heading_js() );
+		// A headings font of its own: no script, the font itself.
+		$this->settings( array( 'heading_font' => 'g:Playfair Display', 'type_price_font' => 'heading' ) );
+		$this->assertSame( '', cmm_theme_heading_js() );
+		$this->assertStringNotContainsString( 'cmm-theme-heading', cmm_type_css() );
+	}
+
+	public function test_place_of_the_dots_between_name_and_price() {
+		$m = $this->ids['menu'];
+		// At the bottom (as before): no class.
+		$this->settings( array( 'list_style' => 'menu' ) );
+		$this->assertStringNotContainsString( 'cmm--ld-', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		foreach ( array( 'middle', 'top' ) as $pos ) {
+			$this->settings( array( 'list_style' => 'menu', 'list_leader_pos' => $pos ) );
+			$this->assertStringContainsString( 'cmm--ld-' . $pos, $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		}
+	}
+
 	public function test_one_column_or_auto_on_a_smaller_screen() {
 		$m = $this->ids['menu'];
 		// The list: two columns on a computer, one on a tablet (not “as the computer”).
@@ -997,6 +1022,23 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'cmm-orderstep', $html );
 		$this->assertStringContainsString( 'wpforms-form', $html );
 		$this->assertStringContainsString( 'cmm-drawer--modal', $html );
+	}
+
+	public function test_the_form_in_the_cart_keeps_its_own_style() {
+		// Through the shortcode of WPForms (it prints the form's theme), not wpforms_display() alone.
+		$form = WPFormsTest::make_form( true );
+		$this->settings( array( 'order_form_id' => $form, 'order_form_place' => 'cart' ) );
+		add_shortcode(
+			'wpforms',
+			static function ( $atts ) {
+				return '<style id="wpforms-css-vars-' . (int) $atts['id'] . '"></style><form class="wpforms-form"></form>';
+			}
+		);
+		ob_start();
+		CMM_Cart::footer();
+		$html = ob_get_clean();
+		remove_shortcode( 'wpforms' );
+		$this->assertStringContainsString( '<style id="wpforms-css-vars-' . $form . '">', $html );
 	}
 
 	public function test_no_cart_without_a_menu_that_takes_orders() {

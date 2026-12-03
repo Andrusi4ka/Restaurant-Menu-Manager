@@ -322,6 +322,9 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head .cmm-dish__name { flex: 0 1 auto; }
 .cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head::after { content: ""; order: 1; flex: 1 1 24px; min-width: 24px; margin: 0 2px; border-bottom: var(--cmm-ld-w, 2px) var(--cmm-ld-s, dotted) var(--cmm-ld-c, var(--cmm-line)); transform: translateY(-5px); }
 .cmm--ls-menu:not(.cmm--price-name) .cmm-dish__price { order: 2; }
+/* The line between the name and the price in the middle or at the top of the name's row. */
+.cmm--ls-menu.cmm--ld-middle:not(.cmm--price-name) .cmm-dish__head::after { align-self: center; transform: none; }
+.cmm--ls-menu.cmm--ld-top:not(.cmm--price-name) .cmm-dish__head::after { align-self: flex-start; transform: translateY(.45em); }
 .cmm--ls-menu .cmm-dish__desc { margin-top: .25em; font-size: .94em; color: var(--cmm-muted); }
 .cmm--ls-menu .cmm-dish--highlight { box-shadow: none; }
 /* Compact: a small photo, less space. */
@@ -958,3 +961,10 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-cartpane .cmm-step:hover { background: var(--cmm-cv-shbg, var(--cmm-accent)); color: #fff; }
 .has-cv-tl .cmm-cart__totals, .cmm-cartpane.has-cv-tl .cmm-cart__totals { border-top: 0; padding-top: 0; }
 .cmm-cartpane .cmm-total-row--grand { color: var(--cmm-cv-gc, inherit); }
+
+/* The close buttons and the arrows of the dish window, the close button of the cart: the
+   plugin's own ring when reached with the keyboard (not the theme's dotted one), none with the mouse. */
+.cmm-dmodal .cmm-dmodal__close:focus, .cmm-dmodal .cmm-dmodal__nav:focus, .cmm-drawer .cmm-drawer__close:focus { outline: none; }
+.cmm-dmodal .cmm-dmodal__close:focus-visible, .cmm-dmodal .cmm-dmodal__nav:focus-visible, .cmm-drawer .cmm-drawer__close:focus-visible { outline: 2px solid var(--cmm-accent, #b5651d); outline-offset: 3px; }
+/* WoodMart draws its ring with !important from its own variables: they get ours. */
+.cmm-dmodal .cmm-dmodal__close, .cmm-dmodal .cmm-dmodal__nav, .cmm-drawer .cmm-drawer__close { --wd-otl-width: 2px; --wd-otl-style: solid; --wd-otl-color: var(--cmm-accent, #b5651d); --wd-otl-offset: 3px; }

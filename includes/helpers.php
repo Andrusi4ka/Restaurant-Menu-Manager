@@ -75,6 +75,7 @@ function cmm_build_default_settings() {
 		'list_leader_color' => '',
 		'list_leader_width' => '',
 		'list_leader_style' => '', // '' (dotted) | dashed | solid.
+		'list_leader_pos'   => '', // '' (at the bottom of the text) | middle | top.
 		'list_plus'         => 0, // A round “+” on the photo instead of “Add” under the text.
 		'list_lift'         => 0, // The card rises a little under the mouse.
 		'list_img'          => array( 'd' => '', 't' => '', 'm' => '' ), // Picture size, px ('' = 120, phone 84).
@@ -1274,7 +1275,17 @@ function cmm_type_css( $s = null ) {
 	}
 	$fonts['main']    = cmm_font_stack( isset( $s['font_family'] ) ? $s['font_family'] : '', $s );
 	$fonts['main']    = '' !== $fonts['main'] ? $fonts['main'] : 'inherit';
-	$fonts['heading'] = $heading; // '' = the theme's: nothing written (see below).
+	$fonts['heading'] = $heading; // '' = the theme's: see below.
+	// The headings font “as on the website”: the theme gives it only to its headings (h2, h3).
+	// The other texts set to it (prices, labels on pictures, the cart) take the font the
+	// theme's headings have, found by cmm_theme_heading_js() on the page: until then, as now.
+	$theme = '' === $heading;
+	$th    = '';
+	$pre   = static function ( $sel ) {
+		return implode( ',', array_map( static function ( $one ) {
+			return '.cmm-th ' . trim( $one );
+		}, explode( ',', $sel ) ) );
+	};
 	foreach ( cmm_type_elements() as $el => $meta ) {
 		$decl = array( 'd' => '', 't' => '', 'm' => '' );
 		foreach ( cmm_type_props() as $prop => $p ) {
@@ -1282,6 +1293,10 @@ function cmm_type_css( $s = null ) {
 			$raw = isset( $s[ $key ] ) ? $s[ $key ] : '';
 			if ( ! $p[1] ) {
 				$v = cmm_type_value( $prop, is_scalar( $raw ) ? $raw : '' );
+				if ( $theme && 'font' === $prop && 'heading' === $v ) {
+					$th .= $pre( $meta[1] ) . '{font-family:var(--cmm-theme-heading)}';
+					continue;
+				}
 				if ( '' !== $v && ( 'font' !== $prop || '' !== $fonts[ $v ] ) ) {
 					$decl['d'] .= $p[0] . ':' . ( 'font' === $prop ? $fonts[ $v ] : $v ) . ';';
 				}
@@ -1302,6 +1317,9 @@ function cmm_type_css( $s = null ) {
 				$rules[ $dev ] .= $meta[1] . '{' . $d . '}';
 			}
 		}
+	}
+	if ( $theme ) {
+		$rules['d'] .= '.cmm-th .cmm,.cmm-th .cmm-dmodal,.cmm-th .cmm-drawer{--cmm-heading-font:var(--cmm-theme-heading)}' . $th;
 	}
 	// Colour of the prices: the dishes, the dish window, a menu's fixed price (on a photo: the badge too).
 	$pc = isset( $s['type_price_color'] ) ? cmm_sanitize_color( $s['type_price_color'] ) : '';
@@ -2950,4 +2968,21 @@ function cmm_cartv_css( $s ) {
 		$vars['--cmm-cv-sh'] = (int) $s['cartv_shadow_x'] . 'px ' . (int) $s['cartv_shadow_y'] . 'px ' . max( 0, (int) $s['cartv_shadow_blur'] ) . 'px ' . (int) $s['cartv_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'cartv' );
 	}
 	return array( $vars, $cls );
+}
+
+/**
+ * The headings font “as on the website” (Settings → Appearance → Fonts): a
+ * small script reading the font the theme gives a heading in the menu and
+ * handing it to the texts set to the headings font (cmm_type_css()). Nothing
+ * ('') when the plugin has a headings font of its own.
+ *
+ * @param array|null $s Settings.
+ * @return string
+ */
+function cmm_theme_heading_js( $s = null ) {
+	$s = $s ? $s : cmm_settings();
+	if ( '' !== cmm_font_stack( isset( $s['heading_font'] ) ? $s['heading_font'] : '', $s ) ) {
+		return '';
+	}
+	return "(function(){if(window.cmmThemeHeading){return;}window.cmmThemeHeading=1;var host=document.querySelector('.cmm')||document.body;if(!host){return;}var h=document.createElement('h3');h.setAttribute('aria-hidden','true');h.style.cssText='position:absolute;visibility:hidden;pointer-events:none;margin:0;left:-9999px';h.textContent='A';host.appendChild(h);var f=window.getComputedStyle(h).fontFamily;host.removeChild(h);if(f){var r=document.documentElement;r.style.setProperty('--cmm-theme-heading',f);r.classList.add('cmm-th');}})();";
 }

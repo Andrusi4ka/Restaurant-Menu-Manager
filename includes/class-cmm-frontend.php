@@ -81,6 +81,14 @@ class CMM_Frontend {
 			wp_add_inline_style( 'cmm-front', $type_css );
 		}
 		wp_register_script( 'cmm-front', CMM_URL . 'assets/front.js', array(), cmm_asset_ver( 'front.js' ), true );
+		// The headings font “as on the website”: the theme's, for the texts that are not headings.
+		$th_js = cmm_theme_heading_js();
+		if ( '' !== $th_js ) {
+			wp_add_inline_script( 'cmm-front', $th_js );
+			if ( wp_script_is( 'cmm-cart', 'registered' ) ) {
+				wp_add_inline_script( 'cmm-cart', $th_js );
+			}
+		}
 		$post = get_post();
 		if ( $post ) {
 			foreach ( array_merge( array( 'catalog_commerce', 'catering_menu' ), array_keys( cmm_shortcodes() ) ) as $tag ) {
@@ -1128,6 +1136,9 @@ class CMM_Frontend {
 			$vars .= $lc ? '--cmm-ld-c:' . $lc . ';' : '';
 			$vars .= '' !== (string) $s['list_leader_width'] ? '--cmm-ld-w:' . max( 1, min( 4, (int) $s['list_leader_width'] ) ) . 'px;' : '';
 			$vars .= in_array( $s['list_leader_style'], array( 'dashed', 'solid' ), true ) ? '--cmm-ld-s:' . $s['list_leader_style'] . ';' : '';
+			if ( in_array( $s['list_leader_pos'], array( 'middle', 'top' ), true ) ) {
+				$cls[] = 'cmm--ld-' . $s['list_leader_pos']; // The line in the middle or at the top of the name.
+			}
 			$per_dev( 'l-img', $s['list_img'], $looks['img'], $px );
 			$per_dev( 'l-gap', $s['list_gap'], $looks['gap'], $px );
 			if ( 'right' === $s['list_img_pos'] ) {

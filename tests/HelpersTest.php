@@ -195,7 +195,9 @@ class HelpersTest extends RMM_TestCase {
 	}
 
 	public function test_typography_css() {
-		$this->assertSame( '', cmm_type_css( cmm_settings() ) );
+		// Nothing set: only the theme's headings font for the texts set to the headings font.
+		$this->assertSame( 0, strpos( cmm_type_css( cmm_settings() ), '.cmm-th .cmm,.cmm-th .cmm-dmodal,.cmm-th .cmm-drawer{--cmm-heading-font:var(--cmm-theme-heading)}' ) );
+		$this->assertStringNotContainsString( 'font-size', cmm_type_css( cmm_settings() ) );
 		$s                     = cmm_settings();
 		$s['type_name_size']   = array( 'd' => '20', 't' => '', 'm' => '14' );
 		$s['type_name_weight'] = array( 'd' => '700', 't' => '', 'm' => '' );

@@ -447,6 +447,19 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( '#fafafa', '', 1 ), array( $s['catbox_bg'], $s['catbox_border_color'], $s['catbox_shadow'] ) );
 	}
 
+	public function test_place_of_the_dots_and_unsaved_changes() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( 'name="s[list_leader_pos]"', $html );
+		// The settings form asks before leaving with changes (admin-common.js).
+		$this->assertMatchesRegularExpression( '/<form [^>]*class="cmm-form" data-cmm-unsaved>/', $html );
+		foreach ( array( 'top' => 'top', 'middle' => 'middle', 'left' => '' ) as $in => $want ) {
+			$_POST                = array( 's' => array( 'list_leader_pos' => $in ) );
+			$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+			$this->assertSame( $want, get_option( 'cmm_settings' )['list_leader_pos'] );
+		}
+	}
+
 	public function test_columns_choices_on_each_screen() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		// One column / Auto can be chosen on a tablet and a phone too (empty there: as the larger screen).

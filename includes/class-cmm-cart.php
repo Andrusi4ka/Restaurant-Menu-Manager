@@ -292,7 +292,16 @@ class CMM_Cart {
 				<p class="cmm-orderstep__sum" aria-live="polite"></p>
 			</div>
 			<div class="cmm-orderstep__form">
-				<?php wpforms_display( CMM_WPForms::order_form()['form_id'] ); ?>
+				<?php
+				// As a shortcode: WPForms then prints the form's own style (its theme: button,
+				// fields, colours); wpforms_display() alone leaves the plain look (a blue button).
+				$fid = (int) CMM_WPForms::order_form()['form_id'];
+				if ( shortcode_exists( 'wpforms' ) ) {
+					echo do_shortcode( '[wpforms id="' . $fid . '"]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The form of WPForms.
+				} else {
+					wpforms_display( $fid );
+				}
+				?>
 			</div>
 		</div>
 		<?php

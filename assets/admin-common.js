@@ -236,4 +236,38 @@
 			all.checked = Array.prototype.every.call(boxes, function (b) { return b.checked; });
 		}
 	});
+	/*
+	 * Unsaved changes (Settings): leaving the page – reloading, closing it, a
+	 * link – asks first when what the form would save differs from what it was
+	 * when the page opened (counted once the page's own scripts have filled it).
+	 */
+	var watched = document.querySelector('form[data-cmm-unsaved]');
+	if (watched) {
+		var formState = function () {
+			var out = [];
+			new FormData(watched).forEach(function (v, k) {
+				if (typeof v === 'string') { out.push(k + '=' + v); }
+			});
+			return out.join('&');
+		};
+		var savedState = null;
+		var leaving = false;
+		window.addEventListener('load', function () {
+			setTimeout(function () { savedState = formState(); }, 300);
+		});
+		// Saving (or another form of the page sent on purpose): no question.
+		document.addEventListener('submit', function () {
+			leaving = true;
+			setTimeout(function () { leaving = false; }, 3000);
+		}, true);
+		window.addEventListener('beforeunload', function (e) {
+			if (leaving || savedState === null || formState() === savedState) {
+				return;
+			}
+			// Browsers show their own text.
+			e.preventDefault();
+			e.returnValue = '';
+			return '';
+		});
+	}
 })();

@@ -2871,6 +2871,13 @@ class CMM_Admin {
 					<div class="cmm-resp__head"><span>Border-color</span></div>
 					<?php self::color_pick( 's[list_leader_color]', (string) $s['list_leader_color'], 'rgba(0,0,0,0.1)', __( 'Colour of the dots', 'restaurant-menu-manager' ), true ); ?>
 				</div>
+				<p class="cmm-field"><label for="cmm-list-leader-pos">Vertical-align</label>
+					<select id="cmm-list-leader-pos" name="s[list_leader_pos]">
+						<option value="" <?php selected( '', $s['list_leader_pos'] ); ?>>bottom</option>
+						<option value="middle" <?php selected( 'middle', $s['list_leader_pos'] ); ?>>middle</option>
+						<option value="top" <?php selected( 'top', $s['list_leader_pos'] ); ?>>top</option>
+					</select>
+				</p>
 			</div>
 			<label class="cmm-choice"><input type="checkbox" name="s[list_plus]" value="1" <?php checked( ! empty( $s['list_plus'] ) ); ?>> <?php esc_html_e( 'Round “+” on the photo instead of the “Add” button', 'restaurant-menu-manager' ); ?></label>
 			<label class="cmm-choice"><input type="checkbox" name="s[list_lift]" value="1" <?php checked( ! empty( $s['list_lift'] ) ); ?>> <?php esc_html_e( 'The card rises a little under the mouse', 'restaurant-menu-manager' ); ?></label>
@@ -4169,7 +4176,7 @@ class CMM_Admin {
 				</nav>
 
 				<div class="cmm-settings__body">
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cmm-form">
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cmm-form" data-cmm-unsaved>
 						<?php wp_nonce_field( 'cmm_save_settings' ); ?>
 						<input type="hidden" name="action" value="cmm_save_settings">
 						<input type="hidden" name="tab" value="general">
@@ -4658,6 +4665,7 @@ class CMM_Admin {
 		$out['list_divider_color'] = cmm_sanitize_color( isset( $in['list_divider_color'] ) ? $in['list_divider_color'] : '' );
 		$out['list_leader_color']  = cmm_sanitize_color( isset( $in['list_leader_color'] ) ? $in['list_leader_color'] : '' );
 		$out['list_leader_width']  = isset( $in['list_leader_width'] ) && is_numeric( $in['list_leader_width'] ) ? (string) max( 1, min( 4, (int) $in['list_leader_width'] ) ) : '';
+		$out['list_leader_pos']    = isset( $in['list_leader_pos'] ) && in_array( $in['list_leader_pos'], array( 'middle', 'top' ), true ) ? $in['list_leader_pos'] : '';
 		$out['list_leader_style']  = isset( $in['list_leader_style'] ) && in_array( $in['list_leader_style'], array( 'dashed', 'solid' ), true ) ? $in['list_leader_style'] : '';
 		$out['add_view']           = isset( $in['add_view'] ) && 'link' === $in['add_view'] ? 'link' : 'button';
 		$out['add_text']           = isset( $in['add_text'] ) ? mb_substr( sanitize_text_field( (string) $in['add_text'] ), 0, 40 ) : '';
