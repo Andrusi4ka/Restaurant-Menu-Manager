@@ -20,6 +20,9 @@
 	box-sizing: border-box;
 }
 .cmm *, .cmm *::before, .cmm *::after { box-sizing: border-box; }
+/* A theme may give its fields content-box with a stronger selector (input[type="search"]): the fields of the menu
+   and the cart stay in their width (a full-width search no longer runs out of its row). */
+.cmm input, .cmm select, .cmm textarea, .cmm .cmm-search__input, .cmm .cmm-input { box-sizing: border-box; }
 /* What a theme gives every button (WoodMart: :is(.btn, .button, button, [type="button"]) – a grey box,
    13 px capitals, 42 px high, 5 px 20 px inside) left out of the menu's own: what the rules below do not
    set is as the menu around it. As strong as the theme's rule; this stylesheet comes after the theme's

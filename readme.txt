@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,9 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.5.1 =
+* Fix: a search field of the whole width no longer runs out of its row when the theme gives its fields another box model (WoodMart); the same for the other fields of the menu and the cart.
 
 = 1.5.0 =
 * Settings → Backup is now “Maintenance”, with “Reset the settings”: all the settings and texts back to the defaults in one click (the dishes, categories, menus, prices and photos stay), and “Put the settings back as before the reset” to undo it.
