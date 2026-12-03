@@ -22,8 +22,8 @@ msgstr "Страви та категорії"
 
 #: includes/class-cmm-admin.php:56 includes/class-cmm-admin.php:489
 #: includes/class-cmm-admin.php:689 includes/class-cmm-admin.php:1020
-#: includes/class-cmm-admin.php:1527 includes/class-cmm-frontend.php:351
-#: includes/class-cmm-frontend.php:606 includes/class-cmm-import-export.php:41
+#: includes/class-cmm-admin.php:1527 includes/class-cmm-frontend.php:353
+#: includes/class-cmm-frontend.php:608 includes/class-cmm-import-export.php:41
 #: includes/class-cmm-prices.php:228
 msgid "Menus"
 msgstr "Меню"
@@ -33,7 +33,7 @@ msgstr "Меню"
 msgid "Prices"
 msgstr "Ціни"
 
-#: includes/class-cmm-admin.php:58 includes/class-cmm-admin.php:3907
+#: includes/class-cmm-admin.php:58 includes/class-cmm-admin.php:4024
 msgid "Settings"
 msgstr "Налаштування"
 
@@ -67,9 +67,9 @@ msgstr "Вибір кольору"
 msgid "Choose colour"
 msgstr "Вибрати колір"
 
-#: includes/class-cmm-admin.php:102 includes/class-cmm-admin.php:3452
-#: includes/class-cmm-admin.php:3453 includes/class-cmm-admin.php:3479
-#: includes/class-cmm-admin.php:3480
+#: includes/class-cmm-admin.php:102 includes/class-cmm-admin.php:3521
+#: includes/class-cmm-admin.php:3522 includes/class-cmm-admin.php:3564
+#: includes/class-cmm-admin.php:3565
 msgid "Colour"
 msgstr "Колір"
 
@@ -131,10 +131,10 @@ msgstr "Нова дитяча ціна"
 #: includes/class-cmm-admin.php:298 includes/class-cmm-admin.php:1037
 #: includes/class-cmm-admin.php:1643 includes/class-cmm-admin.php:1653
 #: includes/class-cmm-admin.php:1684 includes/class-cmm-admin.php:1690
-#: includes/class-cmm-admin.php:2671 includes/class-cmm-admin.php:2704
-#: includes/class-cmm-admin.php:2854 includes/class-cmm-admin.php:3724
+#: includes/class-cmm-admin.php:2690 includes/class-cmm-admin.php:2723
+#: includes/class-cmm-admin.php:2878 includes/class-cmm-admin.php:3841
 #: includes/class-cmm-import-export.php:31 includes/class-cmm-rest.php:305
-#: includes/helpers.php:564 includes/helpers.php:835 includes/helpers.php:1043
+#: includes/helpers.php:611 includes/helpers.php:882 includes/helpers.php:1090
 msgid "Price"
 msgstr "Ціна"
 
@@ -150,9 +150,9 @@ msgstr "Дитяча ціна"
 msgid "Price applies to"
 msgstr "Ціна стосується"
 
-#: includes/class-cmm-admin.php:146 includes/class-cmm-frontend.php:351
-#: includes/class-cmm-frontend.php:605 includes/class-cmm-frontend.php:1446
-#: includes/class-cmm-frontend.php:1529
+#: includes/class-cmm-admin.php:146 includes/class-cmm-frontend.php:353
+#: includes/class-cmm-frontend.php:607 includes/class-cmm-frontend.php:1463
+#: includes/class-cmm-frontend.php:1546
 msgid "All"
 msgstr "Усі"
 
@@ -209,13 +209,13 @@ msgstr "Змінені ціни ще не збережено."
 msgid "Nothing found."
 msgstr "Нічого не знайдено."
 
-#: includes/class-cmm-admin.php:164 includes/class-cmm-frontend.php:1680
+#: includes/class-cmm-admin.php:164 includes/class-cmm-frontend.php:1697
 msgid "Other"
 msgstr "Інше"
 
 #: includes/class-cmm-admin.php:165 includes/class-cmm-cart.php:797
-#: includes/class-cmm-cart.php:841 includes/helpers.php:1432
-#: includes/helpers.php:1481
+#: includes/class-cmm-cart.php:841 includes/helpers.php:1481
+#: includes/helpers.php:1530
 msgid "Price on request"
 msgstr "Ціна за запитом"
 
@@ -299,16 +299,16 @@ msgstr "Перемістити"
 msgid "Image"
 msgstr "Зображення"
 
-#: includes/class-cmm-admin.php:238 includes/helpers.php:1041
+#: includes/class-cmm-admin.php:238 includes/helpers.php:1088
 msgid "Dish name"
 msgstr "Назва страви"
 
 #: includes/class-cmm-admin.php:239 includes/class-cmm-admin.php:278
 #: includes/class-cmm-admin.php:727 includes/class-cmm-admin.php:989
-#: includes/class-cmm-admin.php:1036 includes/class-cmm-admin.php:2856
-#: includes/class-cmm-admin.php:2955 includes/class-cmm-admin.php:3300
-#: includes/class-cmm-admin.php:3726 includes/class-cmm-import-export.php:29
-#: includes/helpers.php:761 includes/helpers.php:1042 includes/helpers.php:1740
+#: includes/class-cmm-admin.php:1036 includes/class-cmm-admin.php:2880
+#: includes/class-cmm-admin.php:2979 includes/class-cmm-admin.php:3367
+#: includes/class-cmm-admin.php:3843 includes/class-cmm-import-export.php:29
+#: includes/helpers.php:808 includes/helpers.php:1089 includes/helpers.php:1789
 msgid "Description"
 msgstr "Опис"
 
@@ -317,10 +317,10 @@ msgid "Price (kr)"
 msgstr "Ціна (kr)"
 
 #: includes/class-cmm-admin.php:242 includes/class-cmm-admin.php:1040
-#: includes/class-cmm-admin.php:1777 includes/class-cmm-admin.php:2858
-#: includes/class-cmm-admin.php:2957 includes/class-cmm-admin.php:3610
-#: includes/class-cmm-admin.php:3739 includes/class-cmm-import-export.php:36
-#: includes/helpers.php:765 includes/helpers.php:1742
+#: includes/class-cmm-admin.php:1777 includes/class-cmm-admin.php:2882
+#: includes/class-cmm-admin.php:2981 includes/class-cmm-admin.php:3727
+#: includes/class-cmm-admin.php:3856 includes/class-cmm-import-export.php:36
+#: includes/helpers.php:812 includes/helpers.php:1791
 msgid "Allergens"
 msgstr "Алергени"
 
@@ -341,7 +341,7 @@ msgid "The 14 allergens required by EU Regulation 1169/2011."
 msgstr "14 алергенів, яких вимагає Регламент ЄС 1169/2011."
 
 #: includes/class-cmm-admin.php:248 includes/class-cmm-admin.php:1778
-#: includes/class-cmm-import-export.php:37 includes/helpers.php:773
+#: includes/class-cmm-import-export.php:37 includes/helpers.php:820
 msgid "Labels"
 msgstr "Мітки"
 
@@ -366,13 +366,13 @@ msgstr "Клонувати"
 msgid "Delete"
 msgstr "Видалити"
 
-#: includes/class-cmm-admin.php:255 includes/class-cmm-admin.php:2476
+#: includes/class-cmm-admin.php:255 includes/class-cmm-admin.php:2495
 msgid "None"
 msgstr "Немає"
 
 #: includes/class-cmm-admin.php:256 includes/class-cmm-admin.php:575
 #: includes/class-cmm-admin.php:2102 includes/class-cmm-cart.php:213
-#: includes/class-cmm-frontend.php:1776
+#: includes/class-cmm-frontend.php:1802
 msgid "Close"
 msgstr "Закрити"
 
@@ -419,15 +419,16 @@ msgstr "Редагувати категорію"
 #: includes/class-cmm-admin.php:273 includes/class-cmm-admin.php:725
 #: includes/class-cmm-admin.php:987 includes/class-cmm-admin.php:1035
 #: includes/class-cmm-admin.php:1643 includes/class-cmm-admin.php:1652
-#: includes/class-cmm-admin.php:3299 includes/class-cmm-import-export.php:28
-#: includes/helpers.php:824 includes/helpers.php:833
+#: includes/class-cmm-admin.php:3305 includes/class-cmm-admin.php:3366
+#: includes/class-cmm-import-export.php:28 includes/helpers.php:871
+#: includes/helpers.php:880
 msgid "Name"
 msgstr "Назва"
 
 #: includes/class-cmm-admin.php:274 includes/class-cmm-admin.php:974
 #: includes/class-cmm-admin.php:1020 includes/class-cmm-import-export.php:26
-#: includes/class-cmm-prices.php:240 includes/helpers.php:834
-#: includes/helpers.php:1741
+#: includes/class-cmm-prices.php:240 includes/helpers.php:881
+#: includes/helpers.php:1790
 msgid "Category"
 msgstr "Категорія"
 
@@ -444,9 +445,9 @@ msgid "A category with subcategories stays a main category."
 msgstr "Категорія з підкатегоріями залишається основною."
 
 #: includes/class-cmm-admin.php:279 includes/class-cmm-admin.php:1039
-#: includes/class-cmm-admin.php:2857 includes/class-cmm-admin.php:2956
-#: includes/class-cmm-admin.php:3738 includes/class-cmm-import-export.php:30
-#: includes/helpers.php:763 includes/helpers.php:1739
+#: includes/class-cmm-admin.php:2881 includes/class-cmm-admin.php:2980
+#: includes/class-cmm-admin.php:3855 includes/class-cmm-import-export.php:30
+#: includes/helpers.php:810 includes/helpers.php:1788
 msgid "Ingredients"
 msgstr "Склад"
 
@@ -466,7 +467,7 @@ msgstr "Мінімальна кількість (напр. щонайменше 
 msgid "Choose image"
 msgstr "Вибрати зображення"
 
-#: includes/class-cmm-admin.php:287 includes/class-cmm-admin.php:3282
+#: includes/class-cmm-admin.php:287 includes/class-cmm-admin.php:3349
 msgid "Remove image"
 msgstr "Прибрати зображення"
 
@@ -667,7 +668,7 @@ msgid "Other menus are shown inside this menu, so it cannot be a complex menu."
 msgstr "Інші меню показуються всередині цього меню, тож воно не може бути комплексним."
 
 #: includes/class-cmm-admin.php:344 includes/class-cmm-admin.php:733
-#: includes/class-cmm-admin.php:3656
+#: includes/class-cmm-admin.php:3773
 msgid "Complex menu"
 msgstr "Комплексне меню"
 
@@ -675,7 +676,7 @@ msgstr "Комплексне меню"
 msgid "One set of dishes for a price per person. On the website the dishes are one list, without categories and own prices."
 msgstr "Один набір страв за ціною на особу. На сайті страви показуються одним списком, без категорій і власних цін."
 
-#: includes/class-cmm-admin.php:346 includes/helpers.php:902
+#: includes/class-cmm-admin.php:346 includes/helpers.php:949
 msgid "Price per person"
 msgstr "Ціна на особу"
 
@@ -736,8 +737,8 @@ msgstr "До дати"
 msgid "Save menu"
 msgstr "Зберегти меню"
 
-#: includes/class-cmm-admin.php:361 includes/class-cmm-frontend.php:2414
-#: includes/class-cmm-frontend.php:2430 includes/class-cmm-rest.php:166
+#: includes/class-cmm-admin.php:361 includes/class-cmm-frontend.php:2516
+#: includes/class-cmm-frontend.php:2532 includes/class-cmm-rest.php:166
 msgid "Menu not found."
 msgstr "Меню не знайдено."
 
@@ -818,17 +819,17 @@ msgid "Search the whole menu…"
 msgstr "Шукати в усьому меню…"
 
 #: includes/class-cmm-admin.php:439 includes/class-cmm-admin.php:706
-#: includes/class-cmm-admin.php:961 includes/class-cmm-admin.php:3651
-#: includes/class-cmm-admin.php:3772 includes/class-cmm-frontend.php:988
-#: includes/class-cmm-wpbakery.php:77 includes/helpers.php:565
+#: includes/class-cmm-admin.php:961 includes/class-cmm-admin.php:3768
+#: includes/class-cmm-admin.php:3889 includes/class-cmm-frontend.php:994
+#: includes/class-cmm-wpbakery.php:77 includes/helpers.php:612
 msgid "Search"
 msgstr "Пошук"
 
 #: includes/class-cmm-admin.php:444 includes/class-cmm-admin.php:690
-#: includes/class-cmm-admin.php:1521 includes/class-cmm-admin.php:3305
-#: includes/class-cmm-admin.php:3652 includes/class-cmm-frontend.php:1444
-#: includes/class-cmm-frontend.php:1536 includes/class-cmm-prices.php:220
-#: includes/helpers.php:563
+#: includes/class-cmm-admin.php:1521 includes/class-cmm-admin.php:3373
+#: includes/class-cmm-admin.php:3769 includes/class-cmm-frontend.php:1461
+#: includes/class-cmm-frontend.php:1553 includes/class-cmm-prices.php:220
+#: includes/helpers.php:610
 msgid "Categories"
 msgstr "Категорії"
 
@@ -856,7 +857,7 @@ msgstr "Опубліковано"
 msgid "Draft"
 msgstr "Чернетка"
 
-#: includes/class-cmm-admin.php:530 includes/class-cmm-frontend.php:623
+#: includes/class-cmm-admin.php:530 includes/class-cmm-frontend.php:625
 msgid "%d dish"
 msgid_plural "%d dishes"
 msgstr[0] "%d страва"
@@ -892,8 +893,8 @@ msgid "Click to copy"
 msgstr "Натисніть, щоб скопіювати"
 
 #: includes/class-cmm-admin.php:691 includes/class-cmm-prices.php:254
-#: includes/class-cmm-texts.php:47 includes/helpers.php:562
-#: includes/helpers.php:827
+#: includes/class-cmm-texts.php:47 includes/helpers.php:609
+#: includes/helpers.php:874
 msgid "Dishes"
 msgstr "Страви"
 
@@ -926,17 +927,17 @@ msgid "What it shows"
 msgstr "Значення"
 
 #: includes/class-cmm-admin.php:713 includes/class-cmm-admin.php:974
-#: includes/class-cmm-admin.php:1020 includes/class-cmm-admin.php:3926
+#: includes/class-cmm-admin.php:1020 includes/class-cmm-admin.php:4043
 msgid "Shortcodes"
 msgstr "Шорткоди"
 
-#: includes/class-cmm-admin.php:723 includes/class-cmm-admin.php:3297
-#: includes/class-cmm-admin.php:3318
+#: includes/class-cmm-admin.php:723 includes/class-cmm-admin.php:3364
+#: includes/class-cmm-admin.php:3386
 msgid "Category buttons"
 msgstr "Кнопки категорій"
 
 #: includes/class-cmm-admin.php:726 includes/class-cmm-admin.php:988
-#: includes/class-cmm-admin.php:2698 includes/helpers.php:767
+#: includes/class-cmm-admin.php:2717 includes/helpers.php:814
 msgid "Picture"
 msgstr "Зображення"
 
@@ -1012,7 +1013,8 @@ msgstr "Шорткоди категорій"
 msgid "Search the categories"
 msgstr "Шукати категорії"
 
-#: includes/class-cmm-admin.php:974 includes/class-cmm-cart.php:345
+#: includes/class-cmm-admin.php:974 includes/class-cmm-admin.php:3332
+#: includes/class-cmm-cart.php:345
 msgid "Number of dishes"
 msgstr "Кількість страв"
 
@@ -1044,9 +1046,9 @@ msgstr "Шукати страви"
 msgid "Dish card"
 msgstr "Картка страви"
 
-#: includes/class-cmm-admin.php:1034 includes/class-cmm-admin.php:2853
-#: includes/class-cmm-admin.php:2953 includes/class-cmm-admin.php:3298
-#: includes/class-cmm-admin.php:3723 includes/helpers.php:762
+#: includes/class-cmm-admin.php:1034 includes/class-cmm-admin.php:2877
+#: includes/class-cmm-admin.php:2977 includes/class-cmm-admin.php:3365
+#: includes/class-cmm-admin.php:3840 includes/helpers.php:809
 msgid "Photo"
 msgstr "Фото"
 
@@ -1076,11 +1078,11 @@ msgstr "Замовлення надходять через форму «%1$s» �
 
 #: includes/class-cmm-admin.php:1103 includes/class-cmm-admin.php:1363
 #: includes/class-cmm-cart.php:335 includes/class-cmm-cart.php:524
-#: includes/class-cmm-frontend.php:1776 includes/class-cmm-texts.php:46
+#: includes/class-cmm-frontend.php:1802 includes/class-cmm-texts.php:46
 msgid "Cart"
 msgstr "Кошик"
 
-#: includes/class-cmm-admin.php:1104 includes/class-cmm-admin.php:3868
+#: includes/class-cmm-admin.php:1104 includes/class-cmm-admin.php:3985
 #: includes/class-cmm-cart.php:324
 msgid "Icon"
 msgstr "Іконка"
@@ -1313,11 +1315,12 @@ msgstr "Розмір іконки"
 msgid "Next to the icon or text"
 msgstr "Поруч з іконкою чи текстом"
 
-#: includes/class-cmm-admin.php:1362 includes/class-cmm-admin.php:3869
+#: includes/class-cmm-admin.php:1362 includes/class-cmm-admin.php:2175
+#: includes/class-cmm-admin.php:3986
 msgid "Text"
 msgstr "Текст"
 
-#: includes/class-cmm-admin.php:1367 includes/helpers.php:1048
+#: includes/class-cmm-admin.php:1367 includes/helpers.php:1095
 msgid "Text of the cart icon"
 msgstr "Текст іконки кошика"
 
@@ -1386,7 +1389,7 @@ msgstr "Усі ціни"
 msgid "Scheduled"
 msgstr "Заплановані"
 
-#: includes/class-cmm-admin.php:1497 includes/helpers.php:772
+#: includes/class-cmm-admin.php:1497 includes/helpers.php:819
 msgid "Price groups"
 msgstr "Цінові групи"
 
@@ -1418,8 +1421,8 @@ msgstr "Знизити ціни на"
 msgid "Set the price to"
 msgstr "Встановити ціну"
 
-#: includes/class-cmm-admin.php:1544 includes/class-cmm-admin.php:2352
-#: includes/class-cmm-admin.php:3510
+#: includes/class-cmm-admin.php:1544 includes/class-cmm-admin.php:2371
+#: includes/class-cmm-admin.php:3627
 msgid "Unit"
 msgstr "Одиниця"
 
@@ -1503,8 +1506,8 @@ msgstr "Нова цінова група…"
 msgid "Child"
 msgstr "Дитяча"
 
-#: includes/class-cmm-admin.php:1660 includes/class-cmm-cart.php:114
-#: includes/class-cmm-frontend.php:2061 includes/class-cmm-frontend.php:2264
+#: includes/class-cmm-admin.php:1660 includes/class-cmm-admin.php:2176
+#: includes/helpers.php:2794
 msgid "Add"
 msgstr "Додати"
 
@@ -1703,11 +1706,11 @@ msgstr "Ваш пароль (%s)"
 msgid "Delete all dishes, categories and menus? This cannot be undone."
 msgstr "Видалити всі страви, категорії та меню? Цю дію не можна скасувати."
 
-#: includes/class-cmm-admin.php:1953 includes/class-cmm-admin.php:3932
+#: includes/class-cmm-admin.php:1953 includes/class-cmm-admin.php:4049
 msgid "General"
 msgstr "Загальні"
 
-#: includes/class-cmm-admin.php:1954 includes/class-cmm-admin.php:3659
+#: includes/class-cmm-admin.php:1954 includes/class-cmm-admin.php:3776
 msgid "Appearance"
 msgstr "Зовнішній вигляд"
 
@@ -1747,7 +1750,7 @@ msgstr "Телефон"
 msgid "Phone (up to 600 px)"
 msgstr "Телефон (до 600 px)"
 
-#: includes/class-cmm-admin.php:1994 includes/class-cmm-admin.php:2403
+#: includes/class-cmm-admin.php:1994 includes/class-cmm-admin.php:2422
 msgid "Screen"
 msgstr "Екран"
 
@@ -1771,9 +1774,9 @@ msgstr "Власний…"
 msgid "Fonts found: %d"
 msgstr "Знайдено шрифтів: %d"
 
-#: includes/class-cmm-admin.php:2123 includes/class-cmm-admin.php:2176
-#: includes/class-cmm-admin.php:2237 includes/class-cmm-admin.php:2553
-#: includes/class-cmm-admin.php:2808
+#: includes/class-cmm-admin.php:2123 includes/class-cmm-admin.php:2194
+#: includes/class-cmm-admin.php:2255 includes/class-cmm-admin.php:2572
+#: includes/class-cmm-admin.php:2832 includes/class-cmm-admin.php:3301
 msgid "As now"
 msgstr "Як зараз"
 
@@ -1789,1020 +1792,1126 @@ msgstr "Кнопки з рамкою: «Скасувати», «Друк», «Н
 msgid "Colours"
 msgstr "Кольори"
 
-#: includes/class-cmm-admin.php:2177
+#: includes/class-cmm-admin.php:2166
+msgid "The “Add” of the dish cards: the main button, or a text link with an arrow in the main button’s colour (in capitals, underlined; added: “✓ Added” in green). The round + on a photo stays as it is. The texts: empty – “Add” and “Added” in the language of the website."
+msgstr "«Додати» на картках страв: головна кнопка або текстове посилання зі стрілкою кольором головної кнопки (великими літерами, підкреслене; додано: «✓ Додано» зеленим). Кругла + на фото лишається як є. Тексти: порожньо – «Додати» й «Додано» мовою сайту."
+
+#: includes/class-cmm-admin.php:2167
+msgid "“Add” on the dish cards"
+msgstr "«Додати» на картках страв"
+
+#: includes/class-cmm-admin.php:2169 includes/class-cmm-admin.php:3983
+msgid "Look"
+msgstr "Вигляд"
+
+#: includes/class-cmm-admin.php:2171
+msgid "Button"
+msgstr "Кнопка"
+
+#: includes/class-cmm-admin.php:2172
+msgid "Text with an arrow (ORDER →)"
+msgstr "Текст зі стрілкою (ЗАМОВИТИ →)"
+
+#: includes/class-cmm-admin.php:2178
+msgid "Text when added"
+msgstr "Текст, коли додано"
+
+#: includes/class-cmm-admin.php:2179 includes/helpers.php:2794
+msgid "Added"
+msgstr "Додано"
+
+#: includes/class-cmm-admin.php:2195
 msgid "Empty: as now (as the design). The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px); empty on a tablet or phone: as on the larger screen. The fonts themselves are chosen above."
 msgstr "Порожньо: як зараз (як у дизайні). Іконки вибирають екран: комп’ютер, планшет (до 1024 px), телефон (до 600 px); порожньо на планшеті чи телефоні: як на більшому екрані. Самі шрифти вибирають вище."
 
-#: includes/class-cmm-admin.php:2178
+#: includes/class-cmm-admin.php:2196
 msgid "Fonts marked “Google” are loaded from Google’s servers when the menu is shown. Under GDPR this may need to be mentioned in the privacy policy / cookie consent. The others are on every computer and need nothing."
 msgstr "Шрифти з позначкою «Google» завантажуються із серверів Google, коли показується меню. Згідно з GDPR це, можливо, треба зазначити в політиці конфіденційності / згоді на cookies. Інші є на кожному комп’ютері й нічого не потребують."
 
-#: includes/class-cmm-admin.php:2181 includes/class-cmm-admin.php:3670
+#: includes/class-cmm-admin.php:2199 includes/class-cmm-admin.php:3787
 msgid "Fonts"
 msgstr "Шрифти"
 
-#: includes/class-cmm-admin.php:2183 includes/class-cmm-admin.php:2246
+#: includes/class-cmm-admin.php:2201 includes/class-cmm-admin.php:2264
+#: includes/class-cmm-admin.php:3311
 msgid "Main font"
 msgstr "Основний шрифт"
 
-#: includes/class-cmm-admin.php:2184 includes/class-cmm-admin.php:2247
+#: includes/class-cmm-admin.php:2202 includes/class-cmm-admin.php:2265
+#: includes/class-cmm-admin.php:3312
 msgid "Headings font"
 msgstr "Шрифт заголовків"
 
-#: includes/class-cmm-admin.php:2186
+#: includes/class-cmm-admin.php:2204
 msgid "Base size (all texts grow with it)"
 msgstr "Базовий розмір (усі тексти збільшуються разом із ним)"
 
-#: includes/class-cmm-admin.php:2191
+#: includes/class-cmm-admin.php:2209
 msgid "Starters"
 msgstr "Закуски"
 
-#: includes/class-cmm-admin.php:2192
+#: includes/class-cmm-admin.php:2210
 msgid "Creamy soup with fresh herbs and homemade bread."
 msgstr "Вершковий суп зі свіжою зеленню і домашнім хлібом."
 
-#: includes/class-cmm-admin.php:2207
+#: includes/class-cmm-admin.php:2225
 msgid "changed"
 msgstr "змінено"
 
-#: includes/class-cmm-admin.php:2213
+#: includes/class-cmm-admin.php:2231
 msgid "Line under the headings"
 msgstr "Лінія під заголовками"
 
-#: includes/class-cmm-admin.php:2221 includes/class-cmm-admin.php:2222
+#: includes/class-cmm-admin.php:2239 includes/class-cmm-admin.php:2240
 msgid "Colour of the line"
 msgstr "Колір лінії"
 
-#: includes/class-cmm-admin.php:2264
+#: includes/class-cmm-admin.php:2283
 msgid "State"
 msgstr "Стан"
 
-#: includes/class-cmm-admin.php:2299
+#: includes/class-cmm-admin.php:2318
 msgid "Top"
 msgstr "Зверху"
 
-#: includes/class-cmm-admin.php:2299 includes/class-cmm-admin.php:2701
-#: includes/class-cmm-admin.php:2706 includes/class-cmm-admin.php:3295
+#: includes/class-cmm-admin.php:2318 includes/class-cmm-admin.php:2720
+#: includes/class-cmm-admin.php:2725 includes/class-cmm-admin.php:3362
 msgid "Right"
 msgstr "Справа"
 
-#: includes/class-cmm-admin.php:2299
+#: includes/class-cmm-admin.php:2318
 msgid "Bottom"
 msgstr "Знизу"
 
-#: includes/class-cmm-admin.php:2299 includes/class-cmm-admin.php:2700
-#: includes/class-cmm-admin.php:3295 includes/class-cmm-admin.php:3813
+#: includes/class-cmm-admin.php:2318 includes/class-cmm-admin.php:2719
+#: includes/class-cmm-admin.php:3362 includes/class-cmm-admin.php:3930
 msgid "Left"
 msgstr "Зліва"
 
-#: includes/class-cmm-admin.php:2300
+#: includes/class-cmm-admin.php:2319
 msgid "The sides are set together: click to set each on its own"
 msgstr "Сторони налаштовуються разом: натисніть, щоб налаштувати кожну окремо"
 
-#: includes/class-cmm-admin.php:2300
+#: includes/class-cmm-admin.php:2319
 msgid "Each side on its own: click to set them together"
 msgstr "Кожна сторона окремо: натисніть, щоб налаштувати їх разом"
 
-#: includes/class-cmm-admin.php:2311
+#: includes/class-cmm-admin.php:2330
 msgid "Top left"
 msgstr "Верхній лівий"
 
-#: includes/class-cmm-admin.php:2311
+#: includes/class-cmm-admin.php:2330
 msgid "Top right"
 msgstr "Верхній правий"
 
-#: includes/class-cmm-admin.php:2311
+#: includes/class-cmm-admin.php:2330
 msgid "Bottom right"
 msgstr "Нижній правий"
 
-#: includes/class-cmm-admin.php:2311
+#: includes/class-cmm-admin.php:2330
 msgid "Bottom left"
 msgstr "Нижній лівий"
 
-#: includes/class-cmm-admin.php:2313
+#: includes/class-cmm-admin.php:2332
 msgid "The corners are set together: click to set each on its own"
 msgstr "Кути налаштовуються разом: натисніть, щоб налаштувати кожен окремо"
 
-#: includes/class-cmm-admin.php:2313
+#: includes/class-cmm-admin.php:2332
 msgid "Each corner on its own: click to set them together"
 msgstr "Кожен кут окремо: натисніть, щоб налаштувати їх разом"
 
-#: includes/class-cmm-admin.php:2426
+#: includes/class-cmm-admin.php:2445
 msgid "Set the four together"
 msgstr "Налаштувати всі чотири разом"
 
-#: includes/class-cmm-admin.php:2474 includes/class-cmm-admin.php:3224
+#: includes/class-cmm-admin.php:2493 includes/class-cmm-admin.php:3248
 msgid "As normal"
 msgstr "Як звичайно"
 
-#: includes/class-cmm-admin.php:2475
+#: includes/class-cmm-admin.php:2494
 msgid "Own"
 msgstr "Власний"
 
-#: includes/class-cmm-admin.php:2525
+#: includes/class-cmm-admin.php:2544
 msgid "The look sets the numbers and colours that stay empty (greyed). Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap)."
 msgstr "Стиль задає числа і кольори, що залишаються порожніми (сірі). Забагато вкладок для одного рядка: вони прокручуються вбік (nowrap) або переносяться на кілька рядків (wrap)."
 
-#: includes/class-cmm-admin.php:2528 includes/class-cmm-admin.php:2530
+#: includes/class-cmm-admin.php:2547 includes/class-cmm-admin.php:2549
 msgid "Look of the tabs"
 msgstr "Вигляд вкладок"
 
-#: includes/class-cmm-admin.php:2528
+#: includes/class-cmm-admin.php:2547
 msgid "Look of the buttons"
 msgstr "Вигляд кнопок"
 
-#: includes/class-cmm-admin.php:2549
+#: includes/class-cmm-admin.php:2568
 msgid "Empty: as now (font-size 0.92 of the text, font-weight 600)."
 msgstr "Порожньо: як зараз (font-size 0.92 від тексту, font-weight 600)."
 
-#: includes/class-cmm-admin.php:2561
+#: includes/class-cmm-admin.php:2580
 msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state."
 msgstr "Іконки вибирають екран: комп’ютер, планшет (до 1024 px), телефон (до 600 px). Порожньо на комп’ютері: як у стилі (сіре число); на планшеті чи телефоні: як на більшому екрані. Однаково в усіх станах."
 
-#: includes/class-cmm-admin.php:2562
+#: includes/class-cmm-admin.php:2581
 msgid "padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval."
 msgstr "padding: простір навколо назви, він робить вкладку більшою. Кути в %: 50% дає коло або овал."
 
-#: includes/class-cmm-admin.php:2580
+#: includes/class-cmm-admin.php:2599
 msgid "Empty: as the look (the colour shown). Default in the colour window empties the field."
 msgstr "Порожньо: як у стилі (показаний колір). «За замовчуванням» у вікні кольору очищає поле."
 
-#: includes/class-cmm-admin.php:2595 includes/class-cmm-admin.php:3243
+#: includes/class-cmm-admin.php:2614 includes/class-cmm-admin.php:3267
 msgid "hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow."
 msgstr "hover і active: «Як звичайно» залишає звичайну тінь; «Власний» задає свою (порожні числа: як звичайно); «Немає»: без тіні."
 
-#: includes/class-cmm-admin.php:2624
+#: includes/class-cmm-admin.php:2643
 msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → General); that page then takes the settings of its view from here."
 msgstr "Для всіх меню. На окремій сторінці це можна змінити параметрами шорткоду (Налаштування → Загальні); тоді ця сторінка бере налаштування свого вигляду звідси."
 
-#: includes/class-cmm-admin.php:2628 includes/class-cmm-admin.php:2630
+#: includes/class-cmm-admin.php:2647 includes/class-cmm-admin.php:2649
 msgid "Card view"
 msgstr "Вигляд карток"
 
-#: includes/class-cmm-admin.php:2644
+#: includes/class-cmm-admin.php:2663
 msgid "Columns “Auto”: as many cards as fit, each at least 250 px wide (on a phone one). Empty: as on the larger screen. Aspect-ratio: the shape of the pictures."
 msgstr "Колонки «Авто»: стільки карток, скільки вміщується, кожна щонайменше 250 px завширшки (на телефоні одна). Порожньо: як на більшому екрані. Aspect-ratio: форма зображень."
 
-#: includes/class-cmm-admin.php:2647 includes/class-cmm-admin.php:2686
+#: includes/class-cmm-admin.php:2666 includes/class-cmm-admin.php:2705
 msgid "Style"
 msgstr "Стиль"
 
-#: includes/class-cmm-admin.php:2669 includes/class-cmm-admin.php:2813
-#: includes/class-cmm-admin.php:3195 includes/class-cmm-admin.php:3415
-#: includes/class-cmm-admin.php:3508
+#: includes/class-cmm-admin.php:2688 includes/class-cmm-admin.php:2837
+#: includes/class-cmm-admin.php:3219 includes/class-cmm-admin.php:3484
+#: includes/class-cmm-admin.php:3625
 msgid "Width"
 msgstr "Ширина"
 
-#: includes/class-cmm-admin.php:2669 includes/class-cmm-admin.php:2813
-#: includes/class-cmm-admin.php:3195 includes/class-cmm-admin.php:3415
+#: includes/class-cmm-admin.php:2688 includes/class-cmm-admin.php:2837
+#: includes/class-cmm-admin.php:3219 includes/class-cmm-admin.php:3484
 msgid "Height"
 msgstr "Висота"
 
-#: includes/class-cmm-admin.php:2673 includes/class-cmm-admin.php:2707
+#: includes/class-cmm-admin.php:2692 includes/class-cmm-admin.php:2726
 msgid "Under the name"
 msgstr "Під назвою"
 
-#: includes/class-cmm-admin.php:2674
+#: includes/class-cmm-admin.php:2693
 msgid "On the picture"
 msgstr "На зображенні"
 
-#: includes/class-cmm-admin.php:2678 includes/class-cmm-admin.php:2714
+#: includes/class-cmm-admin.php:2697 includes/class-cmm-admin.php:2738
 msgid "Round “+” on the photo instead of the “Add” button"
 msgstr "Круглий «+» на фото замість кнопки «Додати»"
 
-#: includes/class-cmm-admin.php:2679 includes/class-cmm-admin.php:2715
+#: includes/class-cmm-admin.php:2698 includes/class-cmm-admin.php:2739
 msgid "The card rises a little under the mouse"
 msgstr "Картка трохи піднімається під курсором"
 
-#: includes/class-cmm-admin.php:2683
+#: includes/class-cmm-admin.php:2702
 msgid "Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Picture size: its width and height (empty: as the style; on a tablet or phone: as on the larger screen). Columns: the list in more columns."
 msgstr "Картки: кожна страва в м’якому блоці. Лінії: без блоку, лінія між стравами. Ресторанне меню: назва …… ціна, як у друкованому меню. Компактний: маленьке фото, щільно. Розмір зображення: його ширина й висота (порожньо: як у стилі; на планшеті чи телефоні: як на більшому екрані). Колонки: список у кілька колонок."
 
-#: includes/class-cmm-admin.php:2711
+#: includes/class-cmm-admin.php:2730
 msgid "Picture size"
 msgstr "Розмір зображення"
 
-#: includes/class-cmm-admin.php:2719
+#: includes/class-cmm-admin.php:2735
+msgid "A line between the columns"
+msgstr "Лінія між колонками"
+
+#: includes/class-cmm-admin.php:2736
+msgid "Colour of the line between the columns"
+msgstr "Колір лінії між колонками"
+
+#: includes/class-cmm-admin.php:2743
 msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen."
 msgstr "Іконки вибирають екран: комп’ютер, планшет (до 1024 px), телефон (до 600 px). Порожньо на комп’ютері: як зараз (сіре число, залежить від вигляду); на планшеті чи телефоні: як на більшому екрані."
 
-#: includes/class-cmm-admin.php:2736
+#: includes/class-cmm-admin.php:2760
 msgid "Empty: as now (the colour shown); hover empty: as normal."
 msgstr "Порожньо: як зараз (показаний колір); hover порожньо: як звичайно."
 
-#: includes/class-cmm-admin.php:2758
+#: includes/class-cmm-admin.php:2782
 msgid "Off: as now. hover: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow."
 msgstr "Вимкнено: як зараз. hover: «Як звичайно» залишає звичайну тінь; «Власний» задає свою (порожні числа: як звичайно); «Немає»: без тіні."
 
-#: includes/class-cmm-admin.php:2779
+#: includes/class-cmm-admin.php:2803
 msgid "Off: a click on a dish shows its whole description in the card. On: the dish opens in a window. What the cards leave out (Dish cards → Content of the cards) the window can still show."
 msgstr "Вимкнено: натискання на страву показує її повний опис у картці. Увімкнено: страва відкривається у вікні. Те, чого не показують картки (Картки страв → Вміст карток), вікно все одно може показати."
 
-#: includes/class-cmm-admin.php:2782 includes/class-cmm-admin.php:3655
+#: includes/class-cmm-admin.php:2806 includes/class-cmm-admin.php:3772
 msgid "Dish window"
 msgstr "Вікно страви"
 
-#: includes/class-cmm-admin.php:2783
+#: includes/class-cmm-admin.php:2807
 msgid "A click on a dish opens it in a window"
 msgstr "Натискання на страву відкриває її у вікні"
 
-#: includes/class-cmm-admin.php:2787
+#: includes/class-cmm-admin.php:2811
 msgid "Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s."
 msgstr "Фото збоку: ширше вікно, фото на лівій половині. Бічна панель: справа, на всю висоту; меню залишається видимим. На телефоні кожен макет з’являється знизу або заповнює екран. Ширина порожня: як у макета."
 
-#: includes/class-cmm-admin.php:2788 includes/class-cmm-admin.php:2790
-#: includes/class-cmm-admin.php:2913 includes/class-cmm-admin.php:2915
+#: includes/class-cmm-admin.php:2812 includes/class-cmm-admin.php:2814
+#: includes/class-cmm-admin.php:2937 includes/class-cmm-admin.php:2939
 #: includes/class-cmm-wpbakery.php:56
 msgid "Layout"
 msgstr "Макет"
 
-#: includes/class-cmm-admin.php:2815
+#: includes/class-cmm-admin.php:2839
 msgid "Button “×”"
 msgstr "Кнопка «×»"
 
-#: includes/class-cmm-admin.php:2817
+#: includes/class-cmm-admin.php:2841
 msgid "In the window"
 msgstr "У вікні"
 
-#: includes/class-cmm-admin.php:2818
+#: includes/class-cmm-admin.php:2842
 msgid "Over the window"
 msgstr "Над вікном"
 
-#: includes/class-cmm-admin.php:2821
+#: includes/class-cmm-admin.php:2845
 msgid "On a phone"
 msgstr "На телефоні"
 
-#: includes/class-cmm-admin.php:2823
+#: includes/class-cmm-admin.php:2847
 msgid "From the bottom"
 msgstr "Знизу"
 
-#: includes/class-cmm-admin.php:2824
+#: includes/class-cmm-admin.php:2848
 msgid "The whole screen"
 msgstr "Увесь екран"
 
-#: includes/class-cmm-admin.php:2831
+#: includes/class-cmm-admin.php:2855
 msgid "Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen."
 msgstr "Margin: від країв екрана (не на телефоні). Border і radius: вікна. Padding: навколо тексту. Іконки вибирають екран; порожньо на комп’ютері: як зараз (сіре число); на планшеті чи телефоні: як на більшому екрані."
 
-#: includes/class-cmm-admin.php:2848
+#: includes/class-cmm-admin.php:2872
 msgid "What the window shows (the description always whole). Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). Arrows: ‹ › to the dish before or after in the same list, also with the ← → keys."
 msgstr "Що показує вікно (опис завжди повністю). Кількість: − 1 + біля «Додати» (не для страв, що рахуються на особу: вони залежать від кількості осіб). Стрілки: ‹ › до попередньої чи наступної страви в тому самому списку, також клавішами ← →."
 
-#: includes/class-cmm-admin.php:2849
+#: includes/class-cmm-admin.php:2873
 msgid "Content of the window"
 msgstr "Вміст вікна"
 
-#: includes/class-cmm-admin.php:2855 includes/class-cmm-admin.php:2954
-#: includes/class-cmm-admin.php:3725
+#: includes/class-cmm-admin.php:2879 includes/class-cmm-admin.php:2978
+#: includes/class-cmm-admin.php:3842
 msgid "Markers (Popular, New, Vegan …)"
 msgstr "Маркери (Популярне, Новинка, Веган …)"
 
-#: includes/class-cmm-admin.php:2859 includes/class-cmm-admin.php:3740
+#: includes/class-cmm-admin.php:2883 includes/class-cmm-admin.php:3857
 msgid "Button “Add” (to the cart)"
 msgstr "Кнопка «Додати» (у кошик)"
 
-#: includes/class-cmm-admin.php:2860
+#: includes/class-cmm-admin.php:2884
 msgid "Quantity (− 1 +) by “Add”"
 msgstr "Кількість (− 1 +) біля «Додати»"
 
-#: includes/class-cmm-admin.php:2861
+#: includes/class-cmm-admin.php:2885
 msgid "Arrows to the dish before and after"
 msgstr "Стрілки до попередньої і наступної страви"
 
-#: includes/class-cmm-admin.php:2871
+#: includes/class-cmm-admin.php:2895
 msgid "Empty: as now (the colour shown). Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred."
 msgstr "Порожньо: як зараз (показаний колір). Фон: колір поверх сторінки за вікном (його прозорість у кольорі). Розмиття: сторінка за вікном розмита."
 
-#: includes/class-cmm-admin.php:2895
+#: includes/class-cmm-admin.php:2919
 msgid "The window’s shadow; on by default, as now."
 msgstr "Тінь вікна; увімкнена за замовчуванням, як зараз."
 
-#: includes/class-cmm-admin.php:2910
+#: includes/class-cmm-admin.php:2934
 msgid "A complex menu (Menus → the menu → Complex) is ordered as a whole: a price per person, its dishes without their own prices. List: as now. Set card: the whole menu in one card. By courses: its categories as courses (Starter, Main, Dessert). Compact: the dishes in one line, names only."
 msgstr "Комплексне меню (Меню → меню → Комплексне) замовляється цілим: ціна на особу, його страви без власних цін. Список: як зараз. Картка набору: усе меню в одній картці. За курсами: його категорії як курси (Закуска, Основна, Десерт). Компактний: страви в один рядок, лише назви."
 
-#: includes/class-cmm-admin.php:2929
+#: includes/class-cmm-admin.php:2953
 msgid "The price per person and “Add the menu”: above the dishes, under them, or sticking to the bottom of the screen while the menu is in view. Persons: − N + by the button, the menu goes into the cart for that many (without it: for the persons of the cart)."
 msgstr "Ціна на особу і «Додати меню»: над стравами, під ними або закріплено внизу екрана, поки меню видно. Особи: − N + біля кнопки, меню потрапляє в кошик на таку кількість осіб (без цього: на кількість осіб у кошику)."
 
-#: includes/class-cmm-admin.php:2930
+#: includes/class-cmm-admin.php:2954
 msgid "Price and ordering"
 msgstr "Ціна і замовлення"
 
-#: includes/class-cmm-admin.php:2932 includes/class-cmm-admin.php:3873
+#: includes/class-cmm-admin.php:2956 includes/class-cmm-admin.php:3990
 msgid "Place"
 msgstr "Розташування"
 
-#: includes/class-cmm-admin.php:2934
+#: includes/class-cmm-admin.php:2958
 msgid "Above the dishes"
 msgstr "Над стравами"
 
-#: includes/class-cmm-admin.php:2935
+#: includes/class-cmm-admin.php:2959
 msgid "Under the dishes"
 msgstr "Під стравами"
 
-#: includes/class-cmm-admin.php:2936
+#: includes/class-cmm-admin.php:2960
 msgid "At the bottom of the screen (sticky)"
 msgstr "Внизу екрана (sticky)"
 
-#: includes/class-cmm-admin.php:2941
+#: includes/class-cmm-admin.php:2965
 msgid "Choice of persons (− N +) by “Add the menu”"
 msgstr "Вибір кількості осіб (− N +) біля «Додати меню»"
 
-#: includes/class-cmm-admin.php:2942
+#: includes/class-cmm-admin.php:2966
 msgid "“minimum N persons”"
 msgstr "«мінімум N осіб»"
 
-#: includes/class-cmm-admin.php:2943
+#: includes/class-cmm-admin.php:2967
 msgid "The price for children"
 msgstr "Ціна для дітей"
 
-#: includes/class-cmm-admin.php:2948
+#: includes/class-cmm-admin.php:2972
 msgid "What the dishes of a complex menu show (their own settings, not the dish cards’). Compact shows the names only."
 msgstr "Що показують страви комплексного меню (їхні власні налаштування, не карток страв). Компактний показує лише назви."
 
-#: includes/class-cmm-admin.php:2949
+#: includes/class-cmm-admin.php:2973
 msgid "Content of the dishes"
 msgstr "Вміст страв"
 
-#: includes/class-cmm-admin.php:2967
+#: includes/class-cmm-admin.php:2991
 msgid "Of the whole complex menu (the set card, the compact box). The icons choose the screen; empty on the computer: as now (the greyed number, it follows the layout); on a tablet or phone: as on the larger screen."
 msgstr "Усього комплексного меню (картки набору, компактного блоку). Іконки вибирають екран; порожньо на комп’ютері: як зараз (сіре число, залежить від макета); на планшеті чи телефоні: як на більшому екрані."
 
-#: includes/class-cmm-admin.php:2984
+#: includes/class-cmm-admin.php:3008
 msgid "Empty: as now (the colour shown)."
 msgstr "Порожньо: як зараз (показаний колір)."
 
-#: includes/class-cmm-admin.php:3004
+#: includes/class-cmm-admin.php:3028
 msgid "The shadow of the whole complex menu; off by default."
 msgstr "Тінь усього комплексного меню; вимкнена за замовчуванням."
 
-#: includes/class-cmm-admin.php:3021 includes/class-cmm-admin.php:3669
+#: includes/class-cmm-admin.php:3045 includes/class-cmm-admin.php:3786
 msgid "Colours and shape"
 msgstr "Кольори та форма"
 
-#: includes/class-cmm-admin.php:3025
+#: includes/class-cmm-admin.php:3049
 msgid "Main colour (buttons, headings)"
 msgstr "Основний колір (кнопки, заголовки)"
 
-#: includes/class-cmm-admin.php:3026
+#: includes/class-cmm-admin.php:3050
 msgid "Text colour"
 msgstr "Колір тексту"
 
-#: includes/class-cmm-admin.php:3027
+#: includes/class-cmm-admin.php:3051
 msgid "Muted text"
 msgstr "Приглушений текст"
 
-#: includes/class-cmm-admin.php:3028
+#: includes/class-cmm-admin.php:3052
 msgid "Background"
 msgstr "Фон"
 
-#: includes/class-cmm-admin.php:3029
+#: includes/class-cmm-admin.php:3053
 msgid "Card background"
 msgstr "Фон картки"
 
-#: includes/class-cmm-admin.php:3044
+#: includes/class-cmm-admin.php:3068
 msgid "For buttons, the cart, category pictures and other boxes. Dish cards, tabs, menu pictures and the dish window have their own corners under Appearance; empty there: this value."
 msgstr "Для кнопок, кошика, зображень категорій та інших блоків. Картки страв, вкладки, зображення меню і вікно страви мають власні кути в розділі «Зовнішній вигляд»; якщо там порожньо: це значення."
 
-#: includes/class-cmm-admin.php:3045
+#: includes/class-cmm-admin.php:3069
 msgid "Rounded corners by default"
 msgstr "Заокруглення кутів за замовчуванням"
 
-#: includes/class-cmm-admin.php:3061
+#: includes/class-cmm-admin.php:3085
 msgid "Show off: the field is hidden in the windows and the website acts as if it were empty. Nothing is deleted: turned on again, everything is as it was. Required: the window can’t be saved while the field is empty (paste from Excel is not checked)."
 msgstr "Показ вимкнено: поле приховане у вікнах, а сайт поводиться так, ніби воно порожнє. Нічого не видаляється: якщо знову увімкнути, усе буде як раніше. Обов’язкове: вікно не можна зберегти, поки поле порожнє (вставлене з Excel не перевіряється)."
 
-#: includes/class-cmm-admin.php:3062 includes/class-cmm-admin.php:3928
+#: includes/class-cmm-admin.php:3086 includes/class-cmm-admin.php:4045
 msgid "Menu fields"
 msgstr "Поля меню"
 
-#: includes/class-cmm-admin.php:3062 includes/class-cmm-admin.php:3927
+#: includes/class-cmm-admin.php:3086 includes/class-cmm-admin.php:4044
 msgid "Dish fields"
 msgstr "Поля страви"
 
-#: includes/class-cmm-admin.php:3067
+#: includes/class-cmm-admin.php:3091
 msgid "Main"
 msgstr "Основні"
 
-#: includes/class-cmm-admin.php:3068 includes/class-cmm-cart.php:239
+#: includes/class-cmm-admin.php:3092 includes/class-cmm-cart.php:239
 #: includes/class-cmm-cart.php:247
 msgid "More"
 msgstr "Більше"
 
-#: includes/class-cmm-admin.php:3068
+#: includes/class-cmm-admin.php:3092
 msgid "Advanced"
 msgstr "Розширені"
 
-#: includes/class-cmm-admin.php:3074
+#: includes/class-cmm-admin.php:3098
 msgid "Turn off what you don’t use: the windows get shorter. Tick “Required” for what must never be empty."
 msgstr "Вимкніть те, чим не користуєтеся: вікна стануть коротшими. Позначте «Обов’язкове» для того, що ніколи не має бути порожнім."
 
-#: includes/class-cmm-admin.php:3077
+#: includes/class-cmm-admin.php:3101
 msgid "Field"
 msgstr "Поле"
 
-#: includes/class-cmm-admin.php:3078 includes/class-cmm-admin.php:3294
-#: includes/class-cmm-admin.php:3447 includes/class-cmm-wpbakery.php:33
+#: includes/class-cmm-admin.php:3102 includes/class-cmm-admin.php:3361
+#: includes/class-cmm-admin.php:3516 includes/class-cmm-wpbakery.php:33
 msgid "Show"
 msgstr "Показувати"
 
-#: includes/class-cmm-admin.php:3079
+#: includes/class-cmm-admin.php:3103
 msgid "Required"
 msgstr "Обов’язкове"
 
-#: includes/class-cmm-admin.php:3098
+#: includes/class-cmm-admin.php:3122
 msgid "In use: %d"
 msgstr "Використовується: %d"
 
-#: includes/class-cmm-admin.php:3107
+#: includes/class-cmm-admin.php:3131
 msgid "Always shown"
 msgstr "Завжди показується"
 
-#: includes/class-cmm-admin.php:3114
+#: includes/class-cmm-admin.php:3138
 msgid "Always required"
 msgstr "Завжди обов’язкове"
 
-#: includes/class-cmm-admin.php:3117
+#: includes/class-cmm-admin.php:3141
 msgid "Required: %s"
 msgstr "Обов’язкове: %s"
 
-#: includes/class-cmm-admin.php:3165 includes/class-cmm-admin.php:3167
+#: includes/class-cmm-admin.php:3189 includes/class-cmm-admin.php:3191
 msgid "Layout of the pictures"
 msgstr "Макет зображень"
 
-#: includes/class-cmm-admin.php:3177
+#: includes/class-cmm-admin.php:3201
 msgid "Show the number of dishes"
 msgstr "Показувати кількість страв"
 
-#: includes/class-cmm-admin.php:3183
+#: includes/class-cmm-admin.php:3207
 msgid "Size and shape"
 msgstr "Розмір і форма"
 
-#: includes/class-cmm-admin.php:3203
+#: includes/class-cmm-admin.php:3227
 msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour."
 msgstr "Іконки вибирають екран: комп’ютер, планшет (до 1024 px), телефон (до 600 px). Порожньо на планшеті чи телефоні: як на більшому екрані; порожньо на комп’ютері: 0. Рамка 0: без рамки. Вибране меню отримує рамку основного кольору."
 
-#: includes/class-cmm-admin.php:3204
+#: includes/class-cmm-admin.php:3228
 msgid "Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval."
 msgstr "Зовнішній відступ: навколо кожного зображення, додається до відстані між ними. Внутрішній відступ: між рамкою і зображенням, кольором картки. Кути в %: 50% дає коло або овал."
 
-#: includes/class-cmm-admin.php:3205
+#: includes/class-cmm-admin.php:3229
 msgid "hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state."
 msgstr "hover і active: рамка малюється поверх зображення (воно не зсувається); порожньо: немає. border-radius, border-style порожньо: як звичайно; border-color порожньо: основний колір. margin і padding однакові в усіх станах."
 
-#: includes/class-cmm-admin.php:3249
+#: includes/class-cmm-admin.php:3273
 msgid "Empty: as the layout (normal) or as normal (hover, active). color: the name. overlay: how dark the picture is, only for the “darkened” layouts. scale: the picture bigger or smaller (1 = as it is; hover by default 1.05)."
 msgstr "Порожньо: як у макеті (normal) або як звичайно (hover, active). color: назва. overlay: наскільки темне зображення, лише для «затемнених» макетів. scale: зображення більше чи менше (1 = як є; hover за замовчуванням 1.05)."
 
-#: includes/class-cmm-admin.php:3278
+#: includes/class-cmm-admin.php:3302
+msgid "The name and the number of dishes on the pictures. Empty: as the layout chosen above (e.g. on the picture: bigger, in capitals). On each screen; empty on a tablet or phone: as on the larger screen. The background: only for the layouts with the name in a white pill or a coloured block."
+msgstr "Назва й кількість страв на картинках. Порожньо: як у варіанті розміщення, вибраному вище (напр. на картинці: більша, великими літерами). На кожному екрані; порожньо на планшеті чи телефоні: як на більшому екрані. Фон: лише для варіантів із назвою в білій плашці чи кольоровому блоці."
+
+#: includes/class-cmm-admin.php:3304
+msgid "Label"
+msgstr "Напис"
+
+#: includes/class-cmm-admin.php:3323
+msgid "Background of the name (pill, block)"
+msgstr "Фон назви (плашка, блок)"
+
+#: includes/class-cmm-admin.php:3345
 msgid "Without a picture “All” shows small squares (“All” is not there when the buttons scroll to the category). The pictures of the categories: in each category (Categories → the category → Image); a category without one shows the first letter of its name. A menu inside the menu: its own picture."
 msgstr "Без зображення «Усі» показує маленькі квадрати («Усі» немає, коли кнопки прокручують до категорії). Зображення категорій: у кожній категорії (Категорії → категорія → Зображення); категорія без нього показує першу літеру назви. Меню всередині меню: його власне зображення."
 
-#: includes/class-cmm-admin.php:3279
+#: includes/class-cmm-admin.php:3346
 msgid "Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name."
 msgstr "Без зображення «Усі» показує маленькі квадрати. Зображення меню: у кожному меню (Меню → меню → Зображення меню); меню без нього показує першу літеру назви."
 
-#: includes/class-cmm-admin.php:3281
+#: includes/class-cmm-admin.php:3348
 msgid "Picture for “All”"
 msgstr "Зображення для «Усі»"
 
-#: includes/class-cmm-admin.php:3294 includes/class-cmm-admin.php:3448
+#: includes/class-cmm-admin.php:3361 includes/class-cmm-admin.php:3517
 msgid "Do not show"
 msgstr "Не показувати"
 
-#: includes/class-cmm-admin.php:3295 includes/class-cmm-admin.php:3814
+#: includes/class-cmm-admin.php:3362 includes/class-cmm-admin.php:3931
 msgid "Centre"
 msgstr "По центру"
 
-#: includes/class-cmm-admin.php:3302
+#: includes/class-cmm-admin.php:3368
+msgid "Block"
+msgstr "Блок"
+
+#: includes/class-cmm-admin.php:3370
 msgid "Own look: the category buttons get their own look, colours, text, spaces and shadow – the same settings as the menu tabs, but their own. “Copy from the menu tabs” starts from the tabs’ look."
 msgstr "Власний вигляд: кнопки категорій отримують власний вигляд, кольори, текст, відступи і тінь – ті самі налаштування, що й у вкладок меню, але свої. «Скопіювати з вкладок меню» починає з вигляду вкладок."
 
-#: includes/class-cmm-admin.php:3313
+#: includes/class-cmm-admin.php:3381
 msgid "For the buttons of [cmm_categories]: they stay at the top of the screen while the dishes are scrolled. Put them in the same element as the dishes (e.g. one WPBakery element), or they stop at the end of their own block. In the whole menu ([cmm_menu]) the search and buttons always stay at the top."
 msgstr "Для кнопок [cmm_categories]: вони залишаються вгорі екрана, поки прокручуються страви. Розмістіть їх у тому самому елементі, що й страви (напр. один елемент WPBakery), інакше вони зупиняться в кінці свого блоку. У повному меню ([cmm_menu]) пошук і кнопки завжди залишаються вгорі."
 
-#: includes/class-cmm-admin.php:3314
+#: includes/class-cmm-admin.php:3382
 msgid "Filter: only the dishes of the chosen category are shown (“All” shows them all again). Scroll to the category: every category stays, the page goes to the chosen one and the button of the category on the screen lights up while scrolling – like a table of contents. A search or a diet or allergy filter hides dishes in every case."
 msgstr "Фільтр: показуються лише страви вибраної категорії («Усі» знову показує всі). Прокрутка до категорії: усі категорії залишаються, сторінка переходить до вибраної, а кнопка категорії на екрані підсвічується під час прокручування – як зміст. Пошук або фільтр дієт чи алергенів приховує страви в будь-якому разі."
 
-#: includes/class-cmm-admin.php:3315
+#: includes/class-cmm-admin.php:3383
 msgid "The height of the theme’s header when it stays at the top of the screen, so it does not cover the buttons or the dishes. 0 = no space."
 msgstr "Висота шапки теми, коли вона залишається вгорі екрана, щоб вона не закривала кнопки чи страви. 0 = без відступу."
 
-#: includes/class-cmm-admin.php:3320 includes/class-cmm-admin.php:3407
-#: includes/class-cmm-admin.php:3438 includes/class-cmm-admin.php:3469
+#: includes/class-cmm-admin.php:3388 includes/class-cmm-admin.php:3475
+#: includes/class-cmm-admin.php:3507 includes/class-cmm-admin.php:3554
 msgid "Visibility"
 msgstr "Видимість"
 
-#: includes/class-cmm-admin.php:3320
+#: includes/class-cmm-admin.php:3388
 msgid "The category buttons (or pictures) above the dishes, on each screen (empty on a tablet or phone: as on the larger screen). In the whole menu nav=\"no\" in the shortcode leaves them out on a page."
 msgstr "Кнопки (або картинки) категорій над стравами, на кожному екрані (порожньо на планшеті чи телефоні: як на більшому екрані). У цілому меню nav=\"no\" у шорткоді прибирає їх на окремій сторінці."
 
-#: includes/class-cmm-admin.php:3324
+#: includes/class-cmm-admin.php:3392
 msgid "Show the categories as"
 msgstr "Показувати категорії як"
 
-#: includes/class-cmm-admin.php:3326
+#: includes/class-cmm-admin.php:3394
 msgid "Buttons (the names)"
 msgstr "Кнопки (назви)"
 
-#: includes/class-cmm-admin.php:3327
+#: includes/class-cmm-admin.php:3395
 msgid "Buttons with a picture (a small picture and the name)"
 msgstr "Кнопки з фото (маленьке фото і назва)"
 
-#: includes/class-cmm-admin.php:3328 includes/class-cmm-admin.php:3697
+#: includes/class-cmm-admin.php:3396 includes/class-cmm-admin.php:3814
 msgid "Pictures (a picture with the name)"
 msgstr "Зображення (зображення з назвою)"
 
-#: includes/class-cmm-admin.php:3332
+#: includes/class-cmm-admin.php:3400
 msgid "Size of the picture (px)"
 msgstr "Розмір фото (px)"
 
-#: includes/class-cmm-admin.php:3335
+#: includes/class-cmm-admin.php:3403
 msgid "Shape of the picture"
 msgstr "Форма фото"
 
-#: includes/class-cmm-admin.php:3337
+#: includes/class-cmm-admin.php:3405
 msgid "Round"
 msgstr "Кругле"
 
-#: includes/class-cmm-admin.php:3338
+#: includes/class-cmm-admin.php:3406
 msgid "Rounded square"
 msgstr "Заокруглений квадрат"
 
-#: includes/class-cmm-admin.php:3343
+#: includes/class-cmm-admin.php:3411
 msgid "A click on a category button"
 msgstr "Натискання на кнопку категорії"
 
-#: includes/class-cmm-admin.php:3351
+#: includes/class-cmm-admin.php:3419
 msgid "Space at the top"
 msgstr "Відступ зверху"
 
-#: includes/class-cmm-admin.php:3353
+#: includes/class-cmm-admin.php:3421
 msgid "The category buttons stay at the top while scrolling"
 msgstr "Кнопки категорій залишаються вгорі під час прокручування"
 
-#: includes/class-cmm-admin.php:3360
+#: includes/class-cmm-admin.php:3428
 msgid "A grid: the pictures in rows of the number of columns set below. One row: all in one row, the visitor scrolls it sideways (the columns set below show at a time). Empty on a tablet or phone: as on the larger screen."
 msgstr "Сітка: зображення в рядках по кількості колонок, заданій нижче. Один рядок: усі в одному рядку, відвідувач прокручує його вбік (одночасно видно задану нижче кількість колонок). Порожньо на планшеті чи телефоні: як на більшому екрані."
 
-#: includes/class-cmm-admin.php:3361
+#: includes/class-cmm-admin.php:3429
 msgid "While the category buttons stay at the top (above), the pictures turn small there: a round picture with the name in one row, so they do not cover the dishes."
 msgstr "Поки кнопки категорій залишаються вгорі (вище), зображення там стають маленькими: кругле зображення з назвою в один рядок, щоб вони не закривали страви."
 
-#: includes/class-cmm-admin.php:3364
+#: includes/class-cmm-admin.php:3432
 msgid "Category pictures"
 msgstr "Зображення категорій"
 
-#: includes/class-cmm-admin.php:3366
+#: includes/class-cmm-admin.php:3434
 msgid "The pictures"
 msgstr "Зображення"
 
-#: includes/class-cmm-admin.php:3366
+#: includes/class-cmm-admin.php:3434
 msgid "In a grid"
 msgstr "Сіткою"
 
-#: includes/class-cmm-admin.php:3366
+#: includes/class-cmm-admin.php:3434
 msgid "In one row"
 msgstr "В один рядок"
 
-#: includes/class-cmm-admin.php:3368
+#: includes/class-cmm-admin.php:3436
 msgid "Copy the look of the menu pictures to the category pictures? Their own settings are replaced and the settings are saved."
 msgstr "Скопіювати вигляд зображень меню на зображення категорій? Їхні власні налаштування буде замінено, а налаштування збережено."
 
-#: includes/class-cmm-admin.php:3368
+#: includes/class-cmm-admin.php:3436
 msgid "Copy from the menu pictures"
 msgstr "Скопіювати із зображень меню"
 
-#: includes/class-cmm-admin.php:3370
+#: includes/class-cmm-admin.php:3438
 msgid "No picture above each category (it is on the button)"
 msgstr "Без зображення над кожною категорією (воно на кнопці)"
 
-#: includes/class-cmm-admin.php:3375 includes/class-cmm-admin.php:3377
+#: includes/class-cmm-admin.php:3443 includes/class-cmm-admin.php:3445
 msgid "Look of the category buttons"
 msgstr "Вигляд кнопок категорій"
 
-#: includes/class-cmm-admin.php:3379 includes/class-cmm-admin.php:3554
+#: includes/class-cmm-admin.php:3447 includes/class-cmm-admin.php:3671
 msgid "As the design (round buttons)"
 msgstr "Як у дизайні (круглі кнопки)"
 
-#: includes/class-cmm-admin.php:3380 includes/class-cmm-admin.php:3555
+#: includes/class-cmm-admin.php:3448 includes/class-cmm-admin.php:3672
 msgid "Own look (set below)"
 msgstr "Власний вигляд (налаштовується нижче)"
 
-#: includes/class-cmm-admin.php:3384
+#: includes/class-cmm-admin.php:3452
 msgid "Copy the look of the menu tabs to the category buttons? Their own settings are replaced and the settings are saved."
 msgstr "Скопіювати вигляд вкладок меню на кнопки категорій? Їхні власні налаштування буде замінено, а налаштування збережено."
 
-#: includes/class-cmm-admin.php:3384 includes/class-cmm-admin.php:3559
+#: includes/class-cmm-admin.php:3452 includes/class-cmm-admin.php:3676
 msgid "Copy from the menu tabs"
 msgstr "Скопіювати з вкладок меню"
 
-#: includes/class-cmm-admin.php:3396
+#: includes/class-cmm-admin.php:3464
 msgid "The picture of a category above its dishes and with the shortcode [cmm_category id=\"…\"] (Settings → General → Shortcodes): for your own layout, e.g. the picture next to the dishes. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as now (a space under it, the corners of Colours and shape)."
 msgstr "Зображення категорії над її стравами і з шорткодом [cmm_category id=\"…\"] (Налаштування → Загальні → Шорткоди): для власного макета, напр. зображення поруч зі стравами. Пропорції: як у зображення або обрізано до вибраної форми. Порожні числа: як зараз (відступ під ним, кути з «Кольори та форма»)."
 
-#: includes/class-cmm-admin.php:3397
+#: includes/class-cmm-admin.php:3465
 msgid "As the picture"
 msgstr "Як у зображення"
 
-#: includes/class-cmm-admin.php:3400
+#: includes/class-cmm-admin.php:3468
 msgid "Picture of a category"
 msgstr "Фото категорії"
 
-#: includes/class-cmm-admin.php:3402
+#: includes/class-cmm-admin.php:3470
 msgid "Above the dishes of each category, in all menus, on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_image=\"yes\" or cat_image=\"no\" in the shortcode. [cmm_category id=\"…\"] shows the picture in either case, with the settings below – so they stay when it is off."
 msgstr "Над стравами кожної категорії, в усіх меню, на кожному екрані (порожньо на планшеті чи телефоні: як на більшому екрані). На окремій сторінці можна змінити через cat_image=\"yes\" або cat_image=\"no\" у шорткоді. [cmm_category id=\"…\"] показує фото в будь-якому разі, з налаштуваннями нижче – тому вони лишаються, коли фото вимкнене."
 
-#: includes/class-cmm-admin.php:3409 includes/class-cmm-admin.php:3474
-#: includes/class-cmm-admin.php:3811
+#: includes/class-cmm-admin.php:3477 includes/class-cmm-admin.php:3559
+#: includes/class-cmm-admin.php:3928
 msgid "Alignment"
 msgstr "Вирівнювання"
 
-#: includes/class-cmm-admin.php:3431
+#: includes/class-cmm-admin.php:3482
+msgid "Over the top edge"
+msgstr "Вище верхнього краю"
+
+#: includes/class-cmm-admin.php:3482
+msgid "The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above."
+msgstr "Фото піднімається на стільки вище верхнього краю блоку категорії (Блок: напр. білий аркуш) – кругла тарілка, «врізана» в аркуш. Зазвичай: Padding блоку зверху плюс половина фото. Дайте блоку такий самий Margin зверху, щоб фото не закривало категорію вище."
+
+#: includes/class-cmm-admin.php:3500
 msgid "The name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines, so the page keeps its headings. On a single page: heading=\"no\" in the shortcode."
 msgstr "Назва кожної категорії (і її підкатегорій), на кожному екрані (порожньо на планшеті чи телефоні: як на більшому екрані). Вимкнено: лише для програм читання з екрана та пошукових систем, тож сторінка зберігає свої заголовки. На окремій сторінці: heading=\"no\" у шорткоді."
 
-#: includes/class-cmm-admin.php:3436 includes/helpers.php:1045
+#: includes/class-cmm-admin.php:3505 includes/helpers.php:1092
 msgid "Category name"
 msgstr "Назва категорії"
 
-#: includes/class-cmm-admin.php:3445
+#: includes/class-cmm-admin.php:3514
 msgid "Link “#”"
 msgstr "Посилання «#»"
 
-#: includes/class-cmm-admin.php:3445
+#: includes/class-cmm-admin.php:3514
 msgid "A small # by the name (on hover) that links to the category, e.g. to send it to someone."
 msgstr "Маленький # біля назви (при наведенні), що веде на категорію, наприклад щоб надіслати її комусь."
 
-#: includes/class-cmm-admin.php:3463
+#: includes/class-cmm-admin.php:3526
+msgid "Over the name"
+msgstr "Над назвою"
+
+#: includes/class-cmm-admin.php:3528
+msgid "Nothing"
+msgstr "Нічого"
+
+#: includes/class-cmm-admin.php:3529
+msgid "Number between lines (◆ N° 01 ◆)"
+msgstr "Номер між лініями (◆ N° 01 ◆)"
+
+#: includes/class-cmm-admin.php:3530
+msgid "Diamond between lines (◆)"
+msgstr "Ромб між лініями (◆)"
+
+#: includes/class-cmm-admin.php:3533
+msgid "Before the number"
+msgstr "Перед номером"
+
+#: includes/class-cmm-admin.php:3537 includes/class-cmm-admin.php:3538
+msgid "Colour of the ornament"
+msgstr "Колір орнаменту"
+
+#: includes/class-cmm-admin.php:3548
 msgid "Under the name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_desc=\"yes\" or cat_desc=\"no\" in the shortcode. [cmm_category id=\"…\" show=\"description\"] shows it in either case."
 msgstr "Під назвою кожної категорії (і її підкатегорій), на кожному екрані (порожньо на планшеті чи телефоні: як на більшому екрані). На окремій сторінці можна змінити через cat_desc=\"yes\" або cat_desc=\"no\" у шорткоді. [cmm_category id=\"…\" show=\"description\"] показує його в будь-якому разі."
 
-#: includes/class-cmm-admin.php:3467 includes/helpers.php:1046
+#: includes/class-cmm-admin.php:3552 includes/helpers.php:1093
 msgid "Description of a category"
 msgstr "Опис категорії"
 
-#: includes/class-cmm-admin.php:3474
+#: includes/class-cmm-admin.php:3559
 msgid "Where the block of the description stands when it is narrower than the column (Width)."
 msgstr "Де стоїть блок опису, коли він вужчий за колонку (Ширина)."
 
-#: includes/class-cmm-admin.php:3508
+#: includes/class-cmm-admin.php:3575
+msgid "The block of each category – its picture, name, description and dishes together: the space around it (Margin: the space between the categories, empty: 36px under each), a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen. Sub-categories are inside it."
+msgstr "Блок кожної категорії – її фото, назва, опис і страви разом: відступ навколо (Margin: відстань між категоріями, порожньо: 36px під кожною), рамка, внутрішній відступ, кути, фон і тінь. На кожному екрані; порожньо на планшеті чи телефоні: як на більшому екрані. Підкатегорії – всередині нього."
+
+#: includes/class-cmm-admin.php:3579
+msgid "Block of a category"
+msgstr "Блок категорії"
+
+#: includes/class-cmm-admin.php:3589
+msgid "A thin second frame inside the block, this far from its edge – as a sheet with a double line. 0 or empty: none."
+msgstr "Тонка друга рамка всередині блоку на цій відстані від краю – як аркуш із подвійною лінією. 0 або порожньо: немає."
+
+#: includes/class-cmm-admin.php:3591
+msgid "Inner line: distance"
+msgstr "Внутрішня лінія: відступ"
+
+#: includes/class-cmm-admin.php:3594
+msgid "Inner line: width"
+msgstr "Внутрішня лінія: товщина"
+
+#: includes/class-cmm-admin.php:3598 includes/class-cmm-admin.php:3599
+msgid "Inner line: colour"
+msgstr "Внутрішня лінія: колір"
+
+#: includes/class-cmm-admin.php:3625
 msgid "Empty: the whole column. In % of the column or in px; never wider than the column."
 msgstr "Порожньо: на всю колонку. У % від колонки або в px; ніколи не ширше за колонку."
 
-#: includes/class-cmm-admin.php:3526
+#: includes/class-cmm-admin.php:3643
 msgid "E.g. no vegan dish in the menu: no “Vegan” button. An allergen no dish contains is left out of the allergy filter."
 msgstr "Напр. у меню немає веганської страви: немає кнопки «Веган». Алерген, якого не містить жодна страва, не потрапляє у фільтр алергенів."
 
-#: includes/class-cmm-admin.php:3527
+#: includes/class-cmm-admin.php:3644
 msgid "As the category buttons: the diet and allergen buttons look like the category buttons (Settings → Appearance → Categories). Own look: their own colours, text, spaces and shadow – the same settings as the menu tabs, but their own. “Copy from …” starts from the look of the menu tabs or the own look of the category buttons."
 msgstr "Як кнопки категорій: кнопки дієт і алергенів виглядають як кнопки категорій (Налаштування → Зовнішній вигляд → Категорії). Власний вигляд: свої кольори, текст, відступи і тінь – ті самі налаштування, що й у вкладок меню, але свої. «Скопіювати з …» починає з вигляду вкладок меню або власного вигляду кнопок категорій."
 
-#: includes/class-cmm-admin.php:3531
+#: includes/class-cmm-admin.php:3648
 msgid "What the filters show"
 msgstr "Що показують фільтри"
 
-#: includes/class-cmm-admin.php:3532
+#: includes/class-cmm-admin.php:3649
 msgid "Diet buttons"
 msgstr "Кнопки дієт"
 
-#: includes/class-cmm-admin.php:3533 includes/class-cmm-admin.php:3538
-#: includes/class-cmm-frontend.php:1573
+#: includes/class-cmm-admin.php:3650 includes/class-cmm-admin.php:3655
+#: includes/class-cmm-frontend.php:1590
 msgid "Allergy filter"
 msgstr "Фільтр алергенів"
 
-#: includes/class-cmm-admin.php:3535
+#: includes/class-cmm-admin.php:3652
 msgid "Hide buttons nothing in the menu matches"
 msgstr "Приховати кнопки, яким нічого в меню не відповідає"
 
-#: includes/class-cmm-admin.php:3536
+#: includes/class-cmm-admin.php:3653
 msgid "A “Clear filters” button while a filter is on"
 msgstr "Кнопка «Скинути фільтри», коли фільтр увімкнено"
 
-#: includes/class-cmm-admin.php:3540
+#: includes/class-cmm-admin.php:3657
 msgid "A button that opens a list to tick"
 msgstr "Кнопка, що відкриває список для позначення"
 
-#: includes/class-cmm-admin.php:3541
+#: includes/class-cmm-admin.php:3658
 msgid "A button for each allergen"
 msgstr "Кнопка для кожного алергену"
 
-#: includes/class-cmm-admin.php:3549 includes/class-cmm-admin.php:3551
+#: includes/class-cmm-admin.php:3666 includes/class-cmm-admin.php:3668
 msgid "Look of the filter buttons"
 msgstr "Вигляд кнопок фільтрів"
 
-#: includes/class-cmm-admin.php:3553
+#: includes/class-cmm-admin.php:3670
 msgid "As the category buttons"
 msgstr "Як кнопки категорій"
 
-#: includes/class-cmm-admin.php:3559
+#: includes/class-cmm-admin.php:3676
 msgid "Copy the look of the menu tabs to the filter buttons? Their own settings are replaced and the settings are saved."
 msgstr "Скопіювати вигляд вкладок меню на кнопки фільтрів? Їхні власні налаштування буде замінено, а налаштування збережено."
 
-#: includes/class-cmm-admin.php:3560
+#: includes/class-cmm-admin.php:3677
 msgid "Copy the own look of the category buttons to the filter buttons? Their own settings are replaced and the settings are saved."
 msgstr "Скопіювати власний вигляд кнопок категорій на кнопки фільтрів? Їхні власні налаштування буде замінено, а налаштування збережено."
 
-#: includes/class-cmm-admin.php:3560
+#: includes/class-cmm-admin.php:3677
 msgid "Copy from the category buttons"
 msgstr "Скопіювати з кнопок категорій"
 
-#: includes/class-cmm-admin.php:3577 includes/class-cmm-admin.php:3870
+#: includes/class-cmm-admin.php:3694 includes/class-cmm-admin.php:3987
 #: includes/class-cmm-cart.php:326
 msgid "Icon and text"
 msgstr "Іконка і текст"
 
-#: includes/class-cmm-admin.php:3578
+#: includes/class-cmm-admin.php:3695
 msgid "Icon only (the name as a tip)"
 msgstr "Лише іконка (назва як підказка)"
 
-#: includes/class-cmm-admin.php:3579 includes/helpers.php:2166
+#: includes/class-cmm-admin.php:3696 includes/helpers.php:2215
 msgid "Text only"
 msgstr "Лише текст"
 
-#: includes/class-cmm-admin.php:3581
+#: includes/class-cmm-admin.php:3698
 msgid "The built-in icons take the colour of the button or text. An own picture: a small square picture (PNG or SVG with a transparent background looks best)."
 msgstr "Вбудовані іконки беруть колір кнопки чи тексту. Власне зображення: маленьке квадратне зображення (найкраще виглядає PNG чи SVG із прозорим фоном)."
 
-#: includes/class-cmm-admin.php:3584
+#: includes/class-cmm-admin.php:3701
 msgid "Icons"
 msgstr "Іконки"
 
-#: includes/class-cmm-admin.php:3586
+#: includes/class-cmm-admin.php:3703
 msgid "On the filter buttons"
 msgstr "На кнопках фільтрів"
 
-#: includes/class-cmm-admin.php:3593
+#: includes/class-cmm-admin.php:3710
 msgid "On the dish cards"
 msgstr "На картках страв"
 
-#: includes/class-cmm-admin.php:3596
+#: includes/class-cmm-admin.php:3713
 msgid "Text only (as before)"
 msgstr "Лише текст (як раніше)"
 
-#: includes/class-cmm-admin.php:3600
+#: includes/class-cmm-admin.php:3717
 msgid "Size of the icons"
 msgstr "Розмір іконок"
 
-#: includes/class-cmm-admin.php:3603 includes/class-cmm-admin.php:3604
+#: includes/class-cmm-admin.php:3720 includes/class-cmm-admin.php:3721
 msgid "Colour of the icons"
 msgstr "Колір іконок"
 
-#: includes/class-cmm-admin.php:3609 includes/helpers.php:764
+#: includes/class-cmm-admin.php:3726 includes/helpers.php:811
 msgid "Diets"
 msgstr "Дієти"
 
-#: includes/class-cmm-admin.php:3627
+#: includes/class-cmm-admin.php:3744
 msgid "Built-in icon"
 msgstr "Вбудована іконка"
 
-#: includes/class-cmm-admin.php:3628
+#: includes/class-cmm-admin.php:3745
 msgid "Own picture"
 msgstr "Власне зображення"
 
-#: includes/class-cmm-admin.php:3629
+#: includes/class-cmm-admin.php:3746
 msgid "No icon"
 msgstr "Без іконки"
 
-#: includes/class-cmm-admin.php:3631
+#: includes/class-cmm-admin.php:3748
 msgid "Remove picture"
 msgstr "Прибрати зображення"
 
-#: includes/class-cmm-admin.php:3649 includes/class-cmm-admin.php:3674
+#: includes/class-cmm-admin.php:3766 includes/class-cmm-admin.php:3791
 msgid "Basics"
 msgstr "Основа"
 
-#: includes/class-cmm-admin.php:3650
+#: includes/class-cmm-admin.php:3767
 msgid "Choosing a menu"
 msgstr "Вибір меню"
 
-#: includes/class-cmm-admin.php:3653 includes/helpers.php:566
+#: includes/class-cmm-admin.php:3770 includes/helpers.php:613
 msgid "Filters"
 msgstr "Фільтри"
 
-#: includes/class-cmm-admin.php:3654
+#: includes/class-cmm-admin.php:3771
 msgid "Dish cards"
 msgstr "Картки страв"
 
-#: includes/class-cmm-admin.php:3671 includes/helpers.php:1869
+#: includes/class-cmm-admin.php:3788 includes/helpers.php:1918
 msgid "Buttons"
 msgstr "Кнопки"
 
-#: includes/class-cmm-admin.php:3692
+#: includes/class-cmm-admin.php:3809
 msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → General)."
 msgstr "Для всіх меню. На окремій сторінці це можна змінити параметрами шорткоду (Налаштування → Загальні)."
 
-#: includes/class-cmm-admin.php:3693
+#: includes/class-cmm-admin.php:3810
 msgid "Several menus on a page"
 msgstr "Кілька меню на сторінці"
 
-#: includes/class-cmm-admin.php:3694
+#: includes/class-cmm-admin.php:3811
 msgid "Several menus on a page: choosing a menu"
 msgstr "Кілька меню на сторінці: вибір меню"
 
-#: includes/class-cmm-admin.php:3696
+#: includes/class-cmm-admin.php:3813
 msgid "Tabs (buttons with the names)"
 msgstr "Вкладки (кнопки з назвами)"
 
-#: includes/class-cmm-admin.php:3720
+#: includes/class-cmm-admin.php:3837
 msgid "What the dish cards show, for all menus. What is off here is still in the dish window (Click on a dish: Open the dish in a window). Photos: on a single page they can be changed with the shortcode options (Settings → General)."
 msgstr "Що показують картки страв, для всіх меню. Те, що тут вимкнено, все одно є у вікні страви (Натискання на страву: Відкрити страву у вікні). Фото: на окремій сторінці їх можна змінити параметрами шорткоду (Налаштування → Загальні)."
 
-#: includes/class-cmm-admin.php:3721
+#: includes/class-cmm-admin.php:3838
 msgid "Content of the cards"
 msgstr "Вміст карток"
 
-#: includes/class-cmm-admin.php:3728
+#: includes/class-cmm-admin.php:3845
 msgid "Description in the card"
 msgstr "Опис у картці"
 
-#: includes/class-cmm-admin.php:3732
+#: includes/class-cmm-admin.php:3849
 msgid "Shortened to %d line"
 msgid_plural "Shortened to %d lines"
 msgstr[0] "Скорочено до %d рядка"
 msgstr[1] "Скорочено до %d рядків"
 msgstr[2] "Скорочено до %d рядків"
 
-#: includes/class-cmm-admin.php:3734
+#: includes/class-cmm-admin.php:3851
 msgid "Whole description"
 msgstr "Повний опис"
 
-#: includes/class-cmm-admin.php:3744
+#: includes/class-cmm-admin.php:3861
 msgid "A category with many dishes shows its first ones and a button “Show all dishes” for the rest. While a visitor searches or filters, every matching dish is shown. On a single page: more=\"6\" or more=\"no\" in the shortcode. Complex menus are always shown whole."
 msgstr "Категорія з великою кількістю страв показує перші з них і кнопку «Показати всі страви» для решти. Поки відвідувач шукає чи фільтрує, показуються всі знайдені страви. На окремій сторінці: more=\"6\" або more=\"no\" у шорткоді. Комплексні меню завжди показуються повністю."
 
-#: includes/class-cmm-admin.php:3745
+#: includes/class-cmm-admin.php:3862
 msgid "Long categories"
 msgstr "Довгі категорії"
 
-#: includes/class-cmm-admin.php:3746
+#: includes/class-cmm-admin.php:3863
 msgid "Show only the first dishes of a category, with a button for the rest"
 msgstr "Показувати лише перші страви категорії, з кнопкою для решти"
 
-#: includes/class-cmm-admin.php:3748
+#: includes/class-cmm-admin.php:3865
 msgid "Dishes shown first"
 msgstr "Скільки страв показувати спочатку"
 
-#: includes/class-cmm-admin.php:3748
+#: includes/class-cmm-admin.php:3865
 msgid "Empty on a tablet or phone: as on the larger screen. In two or more columns an even number fills the last row."
 msgstr "Порожньо на планшеті чи телефоні: як на більшому екрані. У двох і більше колонках парне число заповнює останній рядок."
 
-#: includes/class-cmm-admin.php:3773
+#: includes/class-cmm-admin.php:3890
 msgid "Show the search field"
 msgstr "Показувати поле пошуку"
 
-#: includes/class-cmm-admin.php:3777
+#: includes/class-cmm-admin.php:3894
 msgid "The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off."
 msgstr "Назва шукається завжди. В описі багато слів, тож він часто знаходить страви, яких ніхто не мав на увазі, – краще вимкнути."
 
-#: includes/class-cmm-admin.php:3778
+#: includes/class-cmm-admin.php:3895
 msgid "What is searched"
 msgstr "Що шукається"
 
-#: includes/class-cmm-admin.php:3780
+#: includes/class-cmm-admin.php:3897
 msgid "Look for the words in"
 msgstr "Шукати слова в"
 
-#: includes/class-cmm-admin.php:3785
+#: includes/class-cmm-admin.php:3902
 msgid "Where to search"
 msgstr "Де шукати"
 
-#: includes/class-cmm-admin.php:3787
+#: includes/class-cmm-admin.php:3904
 msgid "In all menus (the chosen menu is set aside while searching)"
 msgstr "В усіх меню (вибране меню відкладається під час пошуку)"
 
-#: includes/class-cmm-admin.php:3788
+#: includes/class-cmm-admin.php:3905
 msgid "Only in the chosen menu or category"
 msgstr "Лише у вибраному меню чи категорії"
 
-#: includes/class-cmm-admin.php:3794
+#: includes/class-cmm-admin.php:3911
 msgid "The text in the field and “Dishes found:” can be changed in Settings → Texts."
 msgstr "Текст у полі і «Знайдено страв:» можна змінити в Налаштування → Тексти."
 
-#: includes/class-cmm-admin.php:3795
+#: includes/class-cmm-admin.php:3912
 msgid "The field"
 msgstr "Поле"
 
-#: includes/class-cmm-admin.php:3797
+#: includes/class-cmm-admin.php:3914
 msgid "Place of the field"
 msgstr "Розташування поля"
 
-#: includes/class-cmm-admin.php:3799
+#: includes/class-cmm-admin.php:3916
 msgid "Above the choice of menu and categories"
 msgstr "Над вибором меню і категорій"
 
-#: includes/class-cmm-admin.php:3800
+#: includes/class-cmm-admin.php:3917
 msgid "Under the choice of menu and categories"
 msgstr "Під вибором меню і категорій"
 
-#: includes/class-cmm-admin.php:3801
+#: includes/class-cmm-admin.php:3918
 msgid "In one row with the filters"
 msgstr "В одному рядку з фільтрами"
 
-#: includes/class-cmm-admin.php:3802
+#: includes/class-cmm-admin.php:3919
 msgid "Over the dishes (under the filters)"
 msgstr "Над стравами (під фільтрами)"
 
-#: includes/class-cmm-admin.php:3805
+#: includes/class-cmm-admin.php:3922
 msgid "Width of the field"
 msgstr "Ширина поля"
 
-#: includes/class-cmm-admin.php:3807
+#: includes/class-cmm-admin.php:3924
 msgid "Whole width"
 msgstr "На всю ширину"
 
-#: includes/class-cmm-admin.php:3808
+#: includes/class-cmm-admin.php:3925
 msgid "Narrow"
 msgstr "Вузьке"
 
-#: includes/class-cmm-admin.php:3818
+#: includes/class-cmm-admin.php:3935
 msgid "Button “×” to empty the field"
 msgstr "Кнопка «×», щоб очистити поле"
 
-#: includes/class-cmm-admin.php:3819
+#: includes/class-cmm-admin.php:3936
 msgid "Show how many dishes were found"
 msgstr "Показувати, скільки страв знайдено"
 
-#: includes/class-cmm-admin.php:3823
+#: includes/class-cmm-admin.php:3940
 msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field."
 msgstr "Іконки вибирають екран: комп’ютер, планшет (до 1024 px), телефон (до 600 px). Порожньо на комп’ютері: як зараз (сіре число); на планшеті чи телефоні: як на більшому екрані. Кнопка пошуку бере кути поля."
 
-#: includes/class-cmm-admin.php:3840
+#: includes/class-cmm-admin.php:3957
 msgid "focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour."
 msgstr "focus: поки в поле клацнули і вводять текст. Порожньо: як зараз (показаний колір); focus порожньо: як звичайно. Без власного focus border-color поле отримує обведення основного кольору."
 
-#: includes/class-cmm-admin.php:3861
+#: includes/class-cmm-admin.php:3978
 msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Colours empty: the main colour and white; hover empty: a little darker."
 msgstr "Страви знаходяться під час введення; кнопка також шукає і ховає клавіатуру на телефоні (з порожнім полем вона ставить туди курсор). Її текст: Налаштування → Тексти («Пошук»). Кольори порожньо: основний колір і білий; hover порожньо: трохи темніше."
 
-#: includes/class-cmm-admin.php:3862
+#: includes/class-cmm-admin.php:3979
 msgid "Search button"
 msgstr "Кнопка пошуку"
 
-#: includes/class-cmm-admin.php:3863
+#: includes/class-cmm-admin.php:3980
 msgid "Show a search button"
 msgstr "Показувати кнопку пошуку"
 
-#: includes/class-cmm-admin.php:3866
-msgid "Look"
-msgstr "Вигляд"
-
-#: includes/class-cmm-admin.php:3875
+#: includes/class-cmm-admin.php:3992
 msgid "In the field, on the right"
 msgstr "У полі, справа"
 
-#: includes/class-cmm-admin.php:3876
+#: includes/class-cmm-admin.php:3993
 msgid "Next to the field"
 msgstr "Поруч із полем"
 
-#: includes/class-cmm-admin.php:3910
+#: includes/class-cmm-admin.php:4027
 msgid "Settings sections"
 msgstr "Розділи налаштувань"
 
-#: includes/class-cmm-admin.php:3929 includes/class-cmm-admin.php:3950
+#: includes/class-cmm-admin.php:4046 includes/class-cmm-admin.php:4067
 msgid "Language"
 msgstr "Мова"
 
-#: includes/class-cmm-admin.php:3954
+#: includes/class-cmm-admin.php:4071
 msgid "Language in the admin"
 msgstr "Мова в адмінці"
 
-#: includes/class-cmm-admin.php:3955
+#: includes/class-cmm-admin.php:4072
 msgid "Language on the website"
 msgstr "Мова на сайті"
 
-#: includes/class-cmm-admin.php:3961
+#: includes/class-cmm-admin.php:4078
 msgid "As in the system"
 msgstr "Як у системі"
 
-#: includes/class-cmm-admin.php:3979 includes/class-cmm-admin.php:3981
+#: includes/class-cmm-admin.php:4096 includes/class-cmm-admin.php:4098
 msgid "Currency"
 msgstr "Валюта"
 
-#: includes/class-cmm-admin.php:3982
+#: includes/class-cmm-admin.php:4099
 msgid "Display"
 msgstr "Відображення"
 
-#: includes/class-cmm-admin.php:3989
+#: includes/class-cmm-admin.php:4106
 msgid "Decimals"
 msgstr "Десяткові знаки"
 
-#: includes/class-cmm-admin.php:4006
+#: includes/class-cmm-admin.php:4123
 msgid "Menu access only for an employee: Users → Add New, role “Menu manager”."
 msgstr "Доступ лише до меню для працівника: Користувачі → Додати нового, роль «Менеджер меню»."
 
-#: includes/class-cmm-admin.php:4008
+#: includes/class-cmm-admin.php:4125
 msgid "Menu managers now:"
 msgstr "Менеджери меню зараз:"
 
-#: includes/class-cmm-admin.php:4010
+#: includes/class-cmm-admin.php:4127
 msgid "Add user"
 msgstr "Додати користувача"
 
-#: includes/class-cmm-admin.php:4014
+#: includes/class-cmm-admin.php:4131
 msgid "Save settings"
 msgstr "Зберегти налаштування"
 
@@ -2846,11 +2955,7 @@ msgstr "Резервну копію створено новішою версіє
 msgid "The backup could not be restored. Nothing was changed."
 msgstr "Не вдалося відновити резервну копію. Нічого не змінено."
 
-#: includes/class-cmm-cart.php:113
-msgid "Added"
-msgstr "Додано"
-
-#: includes/class-cmm-cart.php:115 includes/class-cmm-frontend.php:1256
+#: includes/class-cmm-cart.php:115 includes/class-cmm-frontend.php:1273
 msgid "Add the menu"
 msgstr "Додати меню"
 
@@ -2991,7 +3096,7 @@ msgstr "Ви ще не вибрали жодної страви."
 msgid "Some choices have price on request and are not included in the total."
 msgstr "Деякі позиції мають ціну за запитом і не входять у загальну суму."
 
-#: includes/class-cmm-cart.php:793 includes/helpers.php:1409
+#: includes/class-cmm-cart.php:793 includes/helpers.php:1458
 msgid "persons"
 msgstr "осіб"
 
@@ -3047,172 +3152,172 @@ msgstr "Імпорт"
 msgid "Bulk change undone"
 msgstr "Масову зміну скасовано"
 
-#: includes/class-cmm-frontend.php:187
+#: includes/class-cmm-frontend.php:188
 msgid "Restaurant Menu Manager: menu not found. Check the id in the shortcode."
 msgstr "Restaurant Menu Manager: меню не знайдено. Перевірте id у шорткоді."
 
-#: includes/class-cmm-frontend.php:415
+#: includes/class-cmm-frontend.php:417
 msgid "give the dish: [cmm_dish id=\"…\"]."
 msgstr "вкажіть страву: [cmm_dish id=\"…\"]."
 
-#: includes/class-cmm-frontend.php:420 includes/class-cmm-frontend.php:2032
+#: includes/class-cmm-frontend.php:422 includes/class-cmm-frontend.php:2134
 msgid "the dish is in no menu shown on the website."
 msgstr "страва не входить у жодне меню, показане на сайті."
 
-#: includes/class-cmm-frontend.php:446
+#: includes/class-cmm-frontend.php:448
 msgid "the filters are turned off (Settings → Appearance → Filters)."
 msgstr "фільтри вимкнено (Налаштування → Зовнішній вигляд → Фільтри)."
 
-#: includes/class-cmm-frontend.php:461
+#: includes/class-cmm-frontend.php:463
 msgid "give a menu shown on the website: [cmm_categories menu=\"…\"]."
 msgstr "вкажіть меню, показане на сайті: [cmm_categories menu=\"…\"]."
 
-#: includes/class-cmm-frontend.php:493
+#: includes/class-cmm-frontend.php:495
 msgid "fewer than two menus are shown on the website: nothing to choose."
 msgstr "на сайті показано менше двох меню: немає з чого вибирати."
 
-#: includes/class-cmm-frontend.php:510
+#: includes/class-cmm-frontend.php:512
 msgid "give a complex menu (fixed price) shown on the website: [cmm_menu_price menu=\"…\"]."
 msgstr "вкажіть комплексне меню (фіксована ціна), показане на сайті: [cmm_menu_price menu=\"…\"]."
 
-#: includes/class-cmm-frontend.php:580
+#: includes/class-cmm-frontend.php:582
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr "Зараз на сайті не показано жодного меню. Увімкніть «Показувати на сайті» в меню."
 
-#: includes/class-cmm-frontend.php:967 includes/class-cmm-frontend.php:1873
+#: includes/class-cmm-frontend.php:973 includes/class-cmm-frontend.php:1900
 msgid "No dishes match the search or filter."
 msgstr "Немає страв, що відповідають пошуку чи фільтру."
 
-#: includes/class-cmm-frontend.php:1007
+#: includes/class-cmm-frontend.php:1013
 msgid "Search the menu"
 msgstr "Пошук у меню"
 
-#: includes/class-cmm-frontend.php:1009
+#: includes/class-cmm-frontend.php:1015
 msgid "Search for dishes, ingredients or categories…"
 msgstr "Шукайте страви, інгредієнти чи категорії…"
 
-#: includes/class-cmm-frontend.php:1011
+#: includes/class-cmm-frontend.php:1017
 msgid "Clear the search"
 msgstr "Очистити пошук"
 
-#: includes/class-cmm-frontend.php:1015
+#: includes/class-cmm-frontend.php:1021
 msgid "Dishes found:"
 msgstr "Знайдено страв:"
 
-#: includes/class-cmm-frontend.php:1241
+#: includes/class-cmm-frontend.php:1258
 msgid "Children:"
 msgstr "Діти:"
 
-#: includes/class-cmm-frontend.php:1245
+#: includes/class-cmm-frontend.php:1262
 msgid "minimum %d persons"
 msgstr "мінімум %d осіб"
 
-#: includes/class-cmm-frontend.php:1253
+#: includes/class-cmm-frontend.php:1270
 msgid "Persons"
 msgstr "Особи"
 
-#: includes/class-cmm-frontend.php:1571 includes/class-cmm-frontend.php:1573
+#: includes/class-cmm-frontend.php:1588 includes/class-cmm-frontend.php:1590
 msgid "Hide dishes that contain:"
 msgstr "Приховати страви, що містять:"
 
-#: includes/class-cmm-frontend.php:1577
+#: includes/class-cmm-frontend.php:1594
 msgid "Clear filters"
 msgstr "Скинути фільтри"
 
-#: includes/class-cmm-frontend.php:1772
+#: includes/class-cmm-frontend.php:1798
 msgid "Show all dishes (%d)"
 msgstr "Показати всі страви (%d)"
 
-#: includes/class-cmm-frontend.php:1773
+#: includes/class-cmm-frontend.php:1799
 msgid "Show fewer dishes"
 msgstr "Показати менше страв"
 
-#: includes/class-cmm-frontend.php:1776
+#: includes/class-cmm-frontend.php:1802
 msgid "Previous dish"
 msgstr "Попередня страва"
 
-#: includes/class-cmm-frontend.php:1776
+#: includes/class-cmm-frontend.php:1802
 msgid "Next dish"
 msgstr "Наступна страва"
 
-#: includes/class-cmm-frontend.php:1776
+#: includes/class-cmm-frontend.php:1802
 msgid "Quantity"
 msgstr "Кількість"
 
-#: includes/class-cmm-frontend.php:1776
+#: includes/class-cmm-frontend.php:1802
 msgid "The link has been copied"
 msgstr "Посилання скопійовано"
 
-#: includes/class-cmm-frontend.php:1779
+#: includes/class-cmm-frontend.php:1805
 msgid "Preview – only you as an administrator can see this menu now (draft or out of season)."
 msgstr "Попередній перегляд – це меню зараз бачите лише ви як адміністратор (чернетка або поза сезоном)."
 
-#: includes/class-cmm-frontend.php:1782
+#: includes/class-cmm-frontend.php:1808
 msgid "Ordering is on, but the order form is not set up yet."
 msgstr "Замовлення увімкнено, але форму замовлення ще не налаштовано."
 
-#: includes/class-cmm-frontend.php:1800 includes/class-cmm-frontend.php:2476
+#: includes/class-cmm-frontend.php:1826 includes/class-cmm-frontend.php:2578
 msgid "Print / save as PDF"
 msgstr "Друк / зберегти як PDF"
 
-#: includes/class-cmm-frontend.php:1828
+#: includes/class-cmm-frontend.php:1854
 msgid "The menu has no dishes yet."
 msgstr "У меню ще немає страв."
 
-#: includes/class-cmm-frontend.php:1853
+#: includes/class-cmm-frontend.php:1880
 msgid "Link to the category"
 msgstr "Посилання на категорію"
 
-#: includes/class-cmm-frontend.php:1877
+#: includes/class-cmm-frontend.php:1904
 msgid "Do you have allergies? Let us know in the order and we will help you."
 msgstr "У вас є алергія? Повідомте нам у замовленні, і ми допоможемо."
 
-#: includes/class-cmm-frontend.php:2018
+#: includes/class-cmm-frontend.php:2120
 msgid "give the dish: [cmm_dish_info id=\"…\"]."
 msgstr "вкажіть страву: [cmm_dish_info id=\"…\"]."
 
-#: includes/class-cmm-frontend.php:2054 includes/class-cmm-frontend.php:2308
+#: includes/class-cmm-frontend.php:2156 includes/class-cmm-frontend.php:2410
 msgid "Children: %s"
 msgstr "Діти: %s"
 
-#: includes/class-cmm-frontend.php:2061 includes/class-cmm-frontend.php:2264
+#: includes/class-cmm-frontend.php:2163 includes/class-cmm-frontend.php:2366
 msgid "Add %s"
 msgstr "Додати %s"
 
-#: includes/class-cmm-frontend.php:2066 includes/class-cmm-frontend.php:2292
+#: includes/class-cmm-frontend.php:2168 includes/class-cmm-frontend.php:2394
 msgid "Ingredients:"
 msgstr "Склад:"
 
-#: includes/class-cmm-frontend.php:2071 includes/class-cmm-frontend.php:2295
-#: includes/class-cmm-frontend.php:2489
+#: includes/class-cmm-frontend.php:2173 includes/class-cmm-frontend.php:2397
+#: includes/class-cmm-frontend.php:2591
 msgid "Allergens:"
 msgstr "Алергени:"
 
-#: includes/class-cmm-frontend.php:2136
+#: includes/class-cmm-frontend.php:2238
 msgid "give a menu shown on the website: [cmm_menu_info menu=\"…\"]."
 msgstr "вкажіть меню, показане на сайті: [cmm_menu_info menu=\"…\"]."
 
-#: includes/class-cmm-frontend.php:2176
+#: includes/class-cmm-frontend.php:2278
 msgid "give a category: [cmm_category id=\"…\"]."
 msgstr "вкажіть категорію: [cmm_category id=\"…\"]."
 
-#: includes/class-cmm-frontend.php:2289
+#: includes/class-cmm-frontend.php:2391
 msgid "Show less"
 msgstr "Згорнути"
 
-#: includes/class-cmm-frontend.php:2289
+#: includes/class-cmm-frontend.php:2391
 msgid "Read more"
 msgstr "Читати далі"
 
-#: includes/class-cmm-frontend.php:2304
+#: includes/class-cmm-frontend.php:2406
 msgid "Minimum %1$s %2$s"
 msgstr "Мінімум %1$s %2$s"
 
-#: includes/class-cmm-frontend.php:2311
+#: includes/class-cmm-frontend.php:2413
 msgid "Add-ons available"
 msgstr "Доступні доповнення"
 
-#: includes/class-cmm-frontend.php:2418
+#: includes/class-cmm-frontend.php:2520
 msgid "Preview:"
 msgstr "Попередній перегляд:"
 
@@ -3351,7 +3456,7 @@ msgstr "Меню доступне до %s включно."
 msgid "price on request"
 msgstr "ціна за запитом"
 
-#: includes/class-cmm-quote.php:419 includes/helpers.php:1408
+#: includes/class-cmm-quote.php:419 includes/helpers.php:1457
 msgid "per person"
 msgstr "на особу"
 
@@ -3445,7 +3550,7 @@ msgstr "З «Усі меню» власник кафе вирішує, які м
 msgid "Default (from settings)"
 msgstr "За замовчуванням (з налаштувань)"
 
-#: includes/class-cmm-wpbakery.php:60 includes/helpers.php:2122
+#: includes/class-cmm-wpbakery.php:60 includes/helpers.php:2171
 msgid "List"
 msgstr "Список"
 
@@ -3453,8 +3558,8 @@ msgstr "Список"
 msgid "Cards with images"
 msgstr "Картки із зображеннями"
 
-#: includes/class-cmm-wpbakery.php:62 includes/helpers.php:2125
-#: includes/helpers.php:2211
+#: includes/class-cmm-wpbakery.php:62 includes/helpers.php:2174
+#: includes/helpers.php:2260
 msgid "Compact"
 msgstr "Компактний"
 
@@ -3494,680 +3599,680 @@ msgstr "Замовлення"
 msgid "We could not find your order. Go back to the menu and click “Continue to order” again."
 msgstr "Не вдалося знайти ваше замовлення. Поверніться до меню і знову натисніть «Перейти до замовлення»."
 
-#: includes/helpers.php:561
+#: includes/helpers.php:608
 msgid "Whole menu"
 msgstr "Повне меню"
 
-#: includes/helpers.php:561
+#: includes/helpers.php:608
 msgid "Name, search, categories, filters and dishes together. Without menu: all menus shown on the website."
 msgstr "Назва, пошук, категорії, фільтри і страви разом. Без menu: усі меню, показані на сайті."
 
-#: includes/helpers.php:562
+#: includes/helpers.php:609
 msgid "Only the dish cards. Without menu: all menus, chosen with [cmm_menus]."
 msgstr "Лише картки страв. Без menu: усі меню, вибрані через [cmm_menus]."
 
-#: includes/helpers.php:563
+#: includes/helpers.php:610
 msgid "The category buttons of a menu."
 msgstr "Кнопки категорій меню."
 
-#: includes/helpers.php:564
+#: includes/helpers.php:611
 msgid "A complex menu’s price and “Add the menu”."
 msgstr "Ціна комплексного меню і «Додати меню»."
 
-#: includes/helpers.php:565
+#: includes/helpers.php:612
 msgid "The search field."
 msgstr "Поле пошуку."
 
-#: includes/helpers.php:566
+#: includes/helpers.php:613
 msgid "The diet buttons and the allergy filter."
 msgstr "Кнопки дієт і фільтр алергенів."
 
-#: includes/helpers.php:567
+#: includes/helpers.php:614
 msgid "Choice of menu"
 msgstr "Вибір меню"
 
-#: includes/helpers.php:567
+#: includes/helpers.php:614
 msgid "The menus to choose one, for [cmm_dishes] without menu."
 msgstr "Меню для вибору одного з них, для [cmm_dishes] без menu."
 
-#: includes/helpers.php:568
+#: includes/helpers.php:615
 msgid "One dish"
 msgstr "Одна страва"
 
-#: includes/helpers.php:568
+#: includes/helpers.php:615
 msgid "One dish card (id = the dish)."
 msgstr "Одна картка страви (id = страва)."
 
-#: includes/helpers.php:569
+#: includes/helpers.php:616
 msgid "Of a menu"
 msgstr "Одного меню"
 
-#: includes/helpers.php:569
+#: includes/helpers.php:616
 msgid "The picture of a menu; show=\"name\" or show=\"description\": its name or description."
 msgstr "Фото меню; show=\"name\" або show=\"description\": його назва чи опис."
 
-#: includes/helpers.php:570
+#: includes/helpers.php:617
 msgid "Of a dish"
 msgstr "Однієї страви"
 
-#: includes/helpers.php:570
+#: includes/helpers.php:617
 msgid "The photo of a dish; show=\"name\", \"description\", \"price\", \"add\", \"ingredients\", \"allergens\" or \"badges\": that, as on its card. menu=\"…\": the price and “Add” of that menu."
 msgstr "Фото страви; show=\"name\", \"description\", \"price\", \"add\", \"ingredients\", \"allergens\" або \"badges\": це, як на її картці. menu=\"…\": ціна й «Додати» цього меню."
 
-#: includes/helpers.php:571
+#: includes/helpers.php:618
 msgid "One category"
 msgstr "Одна категорія"
 
-#: includes/helpers.php:571
+#: includes/helpers.php:618
 msgid "The picture of a category (id = the category), as set under Appearance; show=\"name\" or show=\"description\": its name or description."
 msgstr "Зображення категорії (id = категорія), як налаштовано в «Зовнішній вигляд»; show=\"name\" або show=\"description\": її назва чи опис."
 
-#: includes/helpers.php:586
+#: includes/helpers.php:633
 msgid "Cards with images in a grid"
 msgstr "Картки із зображеннями сіткою"
 
-#: includes/helpers.php:587
+#: includes/helpers.php:634
 msgid "Classic list"
 msgstr "Класичний список"
 
-#: includes/helpers.php:588
+#: includes/helpers.php:635
 msgid "Compact list without images"
 msgstr "Компактний список без зображень"
 
-#: includes/helpers.php:589
+#: includes/helpers.php:636
 msgid "Hide images"
 msgstr "Приховати зображення"
 
-#: includes/helpers.php:590
+#: includes/helpers.php:637
 msgid "Show the menu without ordering"
 msgstr "Показати меню без замовлення"
 
-#: includes/helpers.php:591
+#: includes/helpers.php:638
 msgid "Only these categories (ids, comma-separated)"
 msgstr "Лише ці категорії (id через кому)"
 
-#: includes/helpers.php:592
+#: includes/helpers.php:639
 msgid "Only dishes with this badge: popular, recommended or new"
 msgstr "Лише страви з цією позначкою: popular, recommended або new"
 
-#: includes/helpers.php:593
+#: includes/helpers.php:640
 msgid "Only these dishes (ids)"
 msgstr "Лише ці страви (id)"
 
-#: includes/helpers.php:594
+#: includes/helpers.php:641
 msgid "At most this many dishes"
 msgstr "Щонайбільше стільки страв"
 
-#: includes/helpers.php:595
+#: includes/helpers.php:642
 msgid "Long categories: the first 6 dishes and a button for the rest (more=\"no\": all dishes)"
 msgstr "Довгі категорії: перші 6 страв і кнопка для решти (more=\"no\": усі страви)"
 
-#: includes/helpers.php:596
+#: includes/helpers.php:643
 msgid "A complex menu without its price and “Add the menu” (show them with [cmm_menu_price])"
 msgstr "Комплексне меню без його ціни і «Додати меню» (показуйте їх через [cmm_menu_price])"
 
-#: includes/helpers.php:597
+#: includes/helpers.php:644
 msgid "Hide search, filters or the category menu"
 msgstr "Приховати пошук, фільтри чи меню категорій"
 
-#: includes/helpers.php:598
+#: includes/helpers.php:645
 msgid "Hide the menu name"
 msgstr "Приховати назву меню"
 
-#: includes/helpers.php:599
+#: includes/helpers.php:646
 msgid "Hide the names of the categories (e.g. your own heading next to the dishes)"
 msgstr "Приховати назви категорій (напр. власний заголовок поруч зі стравами)"
 
-#: includes/helpers.php:600
+#: includes/helpers.php:647
 msgid "Hide the picture above each category (cat_image=\"yes\": show it, while it is off in the settings)"
 msgstr "Сховати фото над кожною категорією (cat_image=\"yes\": показати, коли воно вимкнене в налаштуваннях)"
 
-#: includes/helpers.php:601
+#: includes/helpers.php:648
 msgid "Hide the description of each category (cat_desc=\"yes\": show it, while it is off in the settings)"
 msgstr "Сховати опис кожної категорії (cat_desc=\"yes\": показати, коли він вимкнений у налаштуваннях)"
 
-#: includes/helpers.php:602
+#: includes/helpers.php:649
 msgid "The name instead of the picture (show=\"description\": the description)"
 msgstr "Назва замість фото (show=\"description\": опис)"
 
-#: includes/helpers.php:603
+#: includes/helpers.php:650
 msgid "Show a print/PDF link to customers"
 msgstr "Показувати клієнтам посилання для друку/PDF"
 
-#: includes/helpers.php:604
+#: includes/helpers.php:651
 msgid "Several menus: choose a menu with tabs or with pictures"
 msgstr "Кілька меню: вибір меню вкладками чи зображеннями"
 
-#: includes/helpers.php:605
+#: includes/helpers.php:652
 msgid "Tabs or pictures"
 msgstr "Вкладки або зображення"
 
-#: includes/helpers.php:606
+#: includes/helpers.php:653
 msgid "The buttons one under another (a sidebar)"
 msgstr "Кнопки одна під одною (бічна панель)"
 
-#: includes/helpers.php:607
+#: includes/helpers.php:654
 msgid "Two separate menus on one page: the parts of each get the same group"
 msgstr "Два окремі меню на одній сторінці: частини кожного отримують однаковий group"
 
-#: includes/helpers.php:621
+#: includes/helpers.php:668
 msgid "System (as the device)"
 msgstr "Системний (як на пристрої)"
 
-#: includes/helpers.php:761
+#: includes/helpers.php:808
 msgid "The text about the dish."
 msgstr "Текст про страву."
 
-#: includes/helpers.php:762
+#: includes/helpers.php:809
 msgid "A picture of the dish."
 msgstr "Зображення страви."
 
-#: includes/helpers.php:763
+#: includes/helpers.php:810
 msgid "What the dish is made of."
 msgstr "З чого приготовлено страву."
 
-#: includes/helpers.php:764
+#: includes/helpers.php:811
 msgid "Vegetarian, vegan, gluten-free, lactose-free – and their filter buttons."
 msgstr "Вегетаріанське, веганське, без глютену, без лактози – і їхні кнопки фільтрів."
 
-#: includes/helpers.php:765
+#: includes/helpers.php:812
 msgid "The 14 allergens – and the allergy filter."
 msgstr "14 алергенів – і фільтр алергенів."
 
-#: includes/helpers.php:766
+#: includes/helpers.php:813
 msgid "Short text"
 msgstr "Короткий текст"
 
-#: includes/helpers.php:766
+#: includes/helpers.php:813
 msgid "The text over the dishes of the menu."
 msgstr "Текст над стравами меню."
 
-#: includes/helpers.php:767
+#: includes/helpers.php:814
 msgid "Shown when the menus are pictures on the website."
 msgstr "Показується, коли меню на сайті – це зображення."
 
-#: includes/helpers.php:769
+#: includes/helpers.php:816
 msgid "Price “from”"
 msgstr "Ціна «від»"
 
-#: includes/helpers.php:769
+#: includes/helpers.php:816
 msgid "The price is shown as “from 99 kr”."
 msgstr "Ціна показується як «від 99 kr»."
 
-#: includes/helpers.php:770
+#: includes/helpers.php:817
 msgid "Price for children"
 msgstr "Ціна для дітей"
 
-#: includes/helpers.php:770
+#: includes/helpers.php:817
 msgid "A second price for children."
 msgstr "Друга ціна для дітей."
 
-#: includes/helpers.php:771
+#: includes/helpers.php:818
 msgid "Minimum quantity"
 msgstr "Мінімальна кількість"
 
-#: includes/helpers.php:771
+#: includes/helpers.php:818
 msgid "The least a customer can order of a dish."
 msgstr "Найменша кількість страви, яку може замовити клієнт."
 
-#: includes/helpers.php:772
+#: includes/helpers.php:819
 msgid "Several dishes with one price, changed in one place."
 msgstr "Кілька страв з однією ціною, що змінюється в одному місці."
 
-#: includes/helpers.php:773
+#: includes/helpers.php:820
 msgid "Popular, We recommend, New."
 msgstr "Популярне, Рекомендуємо, Новинка."
 
-#: includes/helpers.php:774
+#: includes/helpers.php:821
 msgid "Season of a dish"
 msgstr "Сезон страви"
 
-#: includes/helpers.php:774
+#: includes/helpers.php:821
 msgid "A dish shown only in a period."
 msgstr "Страва, що показується лише в певний період."
 
-#: includes/helpers.php:775
+#: includes/helpers.php:822
 msgid "Add-ons"
 msgstr "Доповнення"
 
-#: includes/helpers.php:775
+#: includes/helpers.php:822
 msgid "Extras a customer can choose with a dish."
 msgstr "Додатки, які клієнт може вибрати до страви."
 
-#: includes/helpers.php:776
+#: includes/helpers.php:823
 msgid "Recommendations"
 msgstr "Рекомендації"
 
-#: includes/helpers.php:776
+#: includes/helpers.php:823
 msgid "“With this we suggest …” for dishes and categories."
 msgstr "«До цього ми пропонуємо …» для страв і категорій."
 
-#: includes/helpers.php:777
+#: includes/helpers.php:824
 msgid "Planned prices and price history"
 msgstr "Заплановані ціни та історія цін"
 
-#: includes/helpers.php:777
+#: includes/helpers.php:824
 msgid "A new price from a date, and the earlier prices."
 msgstr "Нова ціна з певної дати і попередні ціни."
 
-#: includes/helpers.php:779
+#: includes/helpers.php:826
 msgid "Menus in the dish window"
 msgstr "Меню у вікні страви"
 
-#: includes/helpers.php:779
+#: includes/helpers.php:826
 msgid "Choose the menus of a dish in its window (it can always be done in the menu window)."
 msgstr "Вибір меню страви в її вікні (це завжди можна зробити у вікні меню)."
 
-#: includes/helpers.php:780
+#: includes/helpers.php:827
 msgid "Menus inside menus"
 msgstr "Меню всередині меню"
 
-#: includes/helpers.php:780
+#: includes/helpers.php:827
 msgid "A menu shown inside another menu."
 msgstr "Меню, що показується всередині іншого меню."
 
-#: includes/helpers.php:781
+#: includes/helpers.php:828
 msgid "Complex menus"
 msgstr "Комплексні меню"
 
-#: includes/helpers.php:781
+#: includes/helpers.php:828
 msgid "A set of dishes for a price per person."
 msgstr "Набір страв за ціною на особу."
 
-#: includes/helpers.php:782
+#: includes/helpers.php:829
 msgid "Season of a menu"
 msgstr "Сезон меню"
 
-#: includes/helpers.php:782
+#: includes/helpers.php:829
 msgid "A menu shown only in a period."
 msgstr "Меню, що показується лише в певний період."
 
-#: includes/helpers.php:824
+#: includes/helpers.php:871
 msgid "The name of the menu."
 msgstr "Назва меню."
 
-#: includes/helpers.php:827
+#: includes/helpers.php:874
 msgid "Required: at least one dish in the menu."
 msgstr "Обов’язково: щонайменше одна страва в меню."
 
-#: includes/helpers.php:829
+#: includes/helpers.php:876
 msgid "Required: a complex menu needs its price per person."
 msgstr "Обов’язково: комплексному меню потрібна ціна на особу."
 
-#: includes/helpers.php:833
+#: includes/helpers.php:880
 msgid "The name of the dish."
 msgstr "Назва страви."
 
-#: includes/helpers.php:834
+#: includes/helpers.php:881
 msgid "Where the dish is in the menu."
 msgstr "Де страва знаходиться в меню."
 
-#: includes/helpers.php:835
+#: includes/helpers.php:882
 msgid "Required: not for “price on request” or a price group."
 msgstr "Обов’язково: окрім «ціни за запитом» чи цінової групи."
 
-#: includes/helpers.php:840
+#: includes/helpers.php:887
 msgid "In Norway guests must be told about allergens in food. Turn this off only if you tell them in another way."
 msgstr "У Норвегії гостей обов’язково інформують про алергени в їжі. Вимикайте це, лише якщо повідомляєте їх в інший спосіб."
 
-#: includes/helpers.php:849
+#: includes/helpers.php:896
 msgid "Required: at least one menu."
 msgstr "Обов’язково: щонайменше одне меню."
 
-#: includes/helpers.php:1129
+#: includes/helpers.php:1178
 msgid "As the design"
 msgstr "Як у дизайні"
 
-#: includes/helpers.php:1130
+#: includes/helpers.php:1179
 msgid "No line"
 msgstr "Без лінії"
 
-#: includes/helpers.php:1131
+#: includes/helpers.php:1180
 msgid "Thin"
 msgstr "Тонка"
 
-#: includes/helpers.php:1132
+#: includes/helpers.php:1181
 msgid "Thick"
 msgstr "Товста"
 
-#: includes/helpers.php:1217
+#: includes/helpers.php:1266
 msgid "Filter: only the chosen category"
 msgstr "Фільтр: лише вибрана категорія"
 
-#: includes/helpers.php:1218
+#: includes/helpers.php:1267
 msgid "Filter and scroll to the dishes"
 msgstr "Фільтр і прокрутка до страв"
 
-#: includes/helpers.php:1219
+#: includes/helpers.php:1268
 msgid "Scroll to the category (all stay)"
 msgstr "Прокрутка до категорії (усі залишаються)"
 
-#: includes/helpers.php:1260
+#: includes/helpers.php:1309
 msgid "Name under the picture"
 msgstr "Назва під зображенням"
 
-#: includes/helpers.php:1261
+#: includes/helpers.php:1310
 msgid "Name above the picture"
 msgstr "Назва над зображенням"
 
-#: includes/helpers.php:1262
+#: includes/helpers.php:1311
 msgid "Name on the picture, at the bottom"
 msgstr "Назва на зображенні, внизу"
 
-#: includes/helpers.php:1263
+#: includes/helpers.php:1312
 msgid "Darkened, name in the middle"
 msgstr "Затемнено, назва посередині"
 
-#: includes/helpers.php:1264
+#: includes/helpers.php:1313
 msgid "Darkened, name in a white pill"
 msgstr "Затемнено, назва в білій плашці"
 
-#: includes/helpers.php:1265
+#: includes/helpers.php:1314
 msgid "Name in a coloured box"
 msgstr "Назва в кольоровому блоці"
 
-#: includes/helpers.php:1276
+#: includes/helpers.php:1325
 msgid "As the layout"
 msgstr "Як у макеті"
 
-#: includes/helpers.php:1277 includes/helpers.php:2036
+#: includes/helpers.php:1326 includes/helpers.php:2085
 msgid "Square 1:1"
 msgstr "Квадрат 1:1"
 
-#: includes/helpers.php:1278 includes/helpers.php:2037
+#: includes/helpers.php:1327 includes/helpers.php:2086
 msgid "Landscape 4:3"
 msgstr "Горизонтально 4:3"
 
-#: includes/helpers.php:1279 includes/helpers.php:2038
+#: includes/helpers.php:1328 includes/helpers.php:2087
 msgid "Landscape 3:2"
 msgstr "Горизонтально 3:2"
 
-#: includes/helpers.php:1280 includes/helpers.php:2039
+#: includes/helpers.php:1329 includes/helpers.php:2088
 msgid "Wide 16:9"
 msgstr "Широке 16:9"
 
-#: includes/helpers.php:1281 includes/helpers.php:2040
+#: includes/helpers.php:1330 includes/helpers.php:2089
 msgid "Portrait 4:5"
 msgstr "Вертикально 4:5"
 
-#: includes/helpers.php:1282 includes/helpers.php:2041
+#: includes/helpers.php:1331 includes/helpers.php:2090
 msgid "Portrait 3:4"
 msgstr "Вертикально 3:4"
 
-#: includes/helpers.php:1283
+#: includes/helpers.php:1332
 msgid "Portrait 2:3"
 msgstr "Вертикально 2:3"
 
-#: includes/helpers.php:1284 includes/helpers.php:2042
+#: includes/helpers.php:1333 includes/helpers.php:2091
 msgid "Own (width : height)"
 msgstr "Власне (ширина : висота)"
 
-#: includes/helpers.php:1300 includes/helpers.php:2093
-#: includes/helpers.php:2163
+#: includes/helpers.php:1349 includes/helpers.php:2142
+#: includes/helpers.php:2212
 msgid "Classic"
 msgstr "Класичний"
 
-#: includes/helpers.php:1301
+#: includes/helpers.php:1350
 msgid "Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top."
 msgstr "Спокійний і теплий: категорії з лінією під заголовком, страви в м’яких картках або списком, ціни справа, поле пошуку і фільтри вгорі."
 
-#: includes/helpers.php:1361
+#: includes/helpers.php:1410
 msgid "Gluten"
 msgstr "Глютен"
 
-#: includes/helpers.php:1362
+#: includes/helpers.php:1411
 msgid "Crustaceans"
 msgstr "Ракоподібні"
 
-#: includes/helpers.php:1363
+#: includes/helpers.php:1412
 msgid "Eggs"
 msgstr "Яйця"
 
-#: includes/helpers.php:1364
+#: includes/helpers.php:1413
 msgid "Fish"
 msgstr "Риба"
 
-#: includes/helpers.php:1365
+#: includes/helpers.php:1414
 msgid "Peanuts"
 msgstr "Арахіс"
 
-#: includes/helpers.php:1366
+#: includes/helpers.php:1415
 msgid "Soy"
 msgstr "Соя"
 
-#: includes/helpers.php:1367
+#: includes/helpers.php:1416
 msgid "Milk"
 msgstr "Молоко"
 
-#: includes/helpers.php:1368
+#: includes/helpers.php:1417
 msgid "Nuts"
 msgstr "Горіхи"
 
-#: includes/helpers.php:1369
+#: includes/helpers.php:1418
 msgid "Celery"
 msgstr "Селера"
 
-#: includes/helpers.php:1370
+#: includes/helpers.php:1419
 msgid "Mustard"
 msgstr "Гірчиця"
 
-#: includes/helpers.php:1371
+#: includes/helpers.php:1420
 msgid "Sesame seeds"
 msgstr "Насіння кунжуту"
 
-#: includes/helpers.php:1372
+#: includes/helpers.php:1421
 msgid "Sulphur dioxide and sulphites"
 msgstr "Діоксид сірки і сульфіти"
 
-#: includes/helpers.php:1373
+#: includes/helpers.php:1422
 msgid "Lupin"
 msgstr "Люпин"
 
-#: includes/helpers.php:1374
+#: includes/helpers.php:1423
 msgid "Molluscs"
 msgstr "Молюски"
 
-#: includes/helpers.php:1383
+#: includes/helpers.php:1432
 msgid "Vegetarian"
 msgstr "Вегетаріанське"
 
-#: includes/helpers.php:1384
+#: includes/helpers.php:1433
 msgid "Vegan"
 msgstr "Веганське"
 
-#: includes/helpers.php:1385
+#: includes/helpers.php:1434
 msgid "Gluten-free"
 msgstr "Без глютену"
 
-#: includes/helpers.php:1386
+#: includes/helpers.php:1435
 msgid "Lactose-free"
 msgstr "Без лактози"
 
-#: includes/helpers.php:1395
+#: includes/helpers.php:1444
 msgid "Popular"
 msgstr "Популярне"
 
-#: includes/helpers.php:1396
+#: includes/helpers.php:1445
 msgid "We recommend"
 msgstr "Рекомендуємо"
 
-#: includes/helpers.php:1397
+#: includes/helpers.php:1446
 msgid "New"
 msgstr "Новинка"
 
-#: includes/helpers.php:1407
+#: includes/helpers.php:1456
 msgid "Per person / cover"
 msgstr "На особу / куверт"
 
-#: includes/helpers.php:1412
+#: includes/helpers.php:1461
 msgid "Per piece"
 msgstr "За штуку"
 
-#: includes/helpers.php:1413
+#: includes/helpers.php:1462
 msgid "per piece"
 msgstr "за штуку"
 
-#: includes/helpers.php:1414 includes/helpers.php:1429
-#: includes/helpers.php:1434
+#: includes/helpers.php:1463 includes/helpers.php:1478
+#: includes/helpers.php:1483
 msgid "pcs"
 msgstr "шт."
 
-#: includes/helpers.php:1417
+#: includes/helpers.php:1466
 msgid "Per portion"
 msgstr "За порцію"
 
-#: includes/helpers.php:1418
+#: includes/helpers.php:1467
 msgid "per portion"
 msgstr "за порцію"
 
-#: includes/helpers.php:1419
+#: includes/helpers.php:1468
 msgid "portions"
 msgstr "порцій"
 
-#: includes/helpers.php:1422
+#: includes/helpers.php:1471
 msgid "Per kilo"
 msgstr "За кілограм"
 
-#: includes/helpers.php:1423
+#: includes/helpers.php:1472
 msgid "per kg"
 msgstr "за кг"
 
-#: includes/helpers.php:1424
+#: includes/helpers.php:1473
 msgid "kg"
 msgstr "кг"
 
-#: includes/helpers.php:1427
+#: includes/helpers.php:1476
 msgid "Fixed price (per order)"
 msgstr "Фіксована ціна (за замовлення)"
 
-#: includes/helpers.php:1487
+#: includes/helpers.php:1536
 msgid "from %s"
 msgstr "від %s"
 
-#: includes/helpers.php:1738
+#: includes/helpers.php:1787
 msgid "Name of the dish"
 msgstr "Назва страви"
 
-#: includes/helpers.php:1860
+#: includes/helpers.php:1909
 msgid "Pills"
 msgstr "Плашки"
 
-#: includes/helpers.php:1878
+#: includes/helpers.php:1927
 msgid "Underlined"
 msgstr "Підкреслені"
 
-#: includes/helpers.php:1891
+#: includes/helpers.php:1940
 msgid "Segmented"
 msgstr "Сегментовані"
 
-#: includes/helpers.php:2035
+#: includes/helpers.php:2084
 msgid "As now (190 px high)"
 msgstr "Як зараз (190 px заввишки)"
 
-#: includes/helpers.php:2094
+#: includes/helpers.php:2143
 msgid "Text over the photo"
 msgstr "Текст на фото"
 
-#: includes/helpers.php:2095
+#: includes/helpers.php:2144
 msgid "Minimal"
 msgstr "Мінімалістичний"
 
-#: includes/helpers.php:2096
+#: includes/helpers.php:2145
 msgid "Horizontal"
 msgstr "Горизонтальний"
 
-#: includes/helpers.php:2123
+#: includes/helpers.php:2172
 msgid "Set card"
 msgstr "Картка набору"
 
-#: includes/helpers.php:2124
+#: includes/helpers.php:2173
 msgid "By courses"
 msgstr "За курсами"
 
-#: includes/helpers.php:2164
+#: includes/helpers.php:2213
 msgid "Photo at the side"
 msgstr "Фото збоку"
 
-#: includes/helpers.php:2165
+#: includes/helpers.php:2214
 msgid "Side panel"
 msgstr "Бічна панель"
 
-#: includes/helpers.php:2208
+#: includes/helpers.php:2257
 msgid "Cards"
 msgstr "Картки"
 
-#: includes/helpers.php:2209
+#: includes/helpers.php:2258
 msgid "Lines between the dishes"
 msgstr "Лінії між стравами"
 
-#: includes/helpers.php:2210
+#: includes/helpers.php:2259
 msgid "Restaurant menu"
 msgstr "Ресторанне меню"
 
-#: includes/helpers.php:2371
+#: includes/helpers.php:2420
 msgid "Theme accent colour"
 msgstr "Акцентний колір теми"
 
-#: includes/helpers.php:2372
+#: includes/helpers.php:2421
 msgid "Theme text colour"
 msgstr "Колір тексту теми"
 
-#: includes/helpers.php:2373
+#: includes/helpers.php:2422
 msgid "Theme heading colour"
 msgstr "Колір заголовків теми"
 
-#: includes/helpers.php:2374
+#: includes/helpers.php:2423
 msgid "Theme light background"
 msgstr "Світлий фон теми"
 
-#: includes/helpers.php:2375
+#: includes/helpers.php:2424
 msgid "Theme border"
 msgstr "Рамка теми"
 
-#: includes/helpers.php:2401
+#: includes/helpers.php:2450
 msgid "Black"
 msgstr "Чорний"
 
-#: includes/helpers.php:2402
+#: includes/helpers.php:2451
 msgid "Dark grey"
 msgstr "Темно-сірий"
 
-#: includes/helpers.php:2403
+#: includes/helpers.php:2452
 msgid "Grey"
 msgstr "Сірий"
 
-#: includes/helpers.php:2404
+#: includes/helpers.php:2453
 msgid "Light grey"
 msgstr "Світло-сірий"
 
-#: includes/helpers.php:2405
+#: includes/helpers.php:2454
 msgid "White"
 msgstr "Білий"
 
-#: includes/helpers.php:2457
+#: includes/helpers.php:2506
 msgid "Insert image"
 msgstr "Вставити зображення"
 
-#: includes/helpers.php:2460
+#: includes/helpers.php:2509
 msgid "Paragraph"
 msgstr "Абзац"
 
-#: includes/helpers.php:2460
+#: includes/helpers.php:2509
 msgid "Heading 3"
 msgstr "Заголовок 3"
 
-#: includes/helpers.php:2460
+#: includes/helpers.php:2509
 msgid "Heading 4"
 msgstr "Заголовок 4"
 
-#: includes/helpers.php:2460
+#: includes/helpers.php:2509
 msgid "Heading 5"
 msgstr "Заголовок 5"
 
-#: includes/helpers.php:2540
+#: includes/helpers.php:2589
 msgid "Main button"
 msgstr "Головна кнопка"
 
-#: includes/helpers.php:2541
+#: includes/helpers.php:2590
 msgid "Other buttons"
 msgstr "Інші кнопки"

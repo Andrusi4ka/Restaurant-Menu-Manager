@@ -23,6 +23,10 @@
 /* A theme may give its fields content-box with a stronger selector (input[type="search"]): the fields of the menu
    and the cart stay in their width (a full-width search no longer runs out of its row). */
 .cmm input, .cmm select, .cmm textarea, .cmm .cmm-search__input, .cmm .cmm-input { box-sizing: border-box; }
+/* … and its font: a theme sets the size of fields (WoodMart: input[type="search"] 14px) – the search field, its placeholder
+   and the menu’s fields take the menu’s text (Basics → Fonts: the main font and base size). */
+.cmm .cmm-search__input, .cmm .cmm-input { font-family: inherit; font-size: 1em; }
+.cmm .cmm-search__input::placeholder { font: inherit; }
 /* What a theme gives every button (WoodMart: :is(.btn, .button, button, [type="button"]) – a grey box,
    13 px capitals, 42 px high, 5 px 20 px inside) left out of the menu's own: what the rules below do not
    set is as the menu around it. As strong as the theme's rule; this stylesheet comes after the theme's
@@ -69,6 +73,11 @@
 
 /* Sections */
 .cmm-cat { margin: 0 0 36px; scroll-margin-top: 140px; }
+/* The block of a category (Appearance → Categories → Block), on each screen; nothing set: as above. */
+.cmm { --cmm-cb-m: var(--cmm-cb-m-d, 0 0 36px); --cmm-cb-bw: var(--cmm-cb-bw-d, 0); --cmm-cb-p: var(--cmm-cb-p-d, 0); --cmm-cb-r: var(--cmm-cb-r-d, 0); }
+@media (max-width: 1024px) { .cmm { --cmm-cb-m: var(--cmm-cb-m-t, var(--cmm-cb-m-d, 0 0 36px)); --cmm-cb-bw: var(--cmm-cb-bw-t, var(--cmm-cb-bw-d, 0)); --cmm-cb-p: var(--cmm-cb-p-t, var(--cmm-cb-p-d, 0)); --cmm-cb-r: var(--cmm-cb-r-t, var(--cmm-cb-r-d, 0)); } }
+@media (max-width: 600px) { .cmm { --cmm-cb-m: var(--cmm-cb-m-m, var(--cmm-cb-m-d, 0 0 36px)); --cmm-cb-bw: var(--cmm-cb-bw-m, var(--cmm-cb-bw-d, 0)); --cmm-cb-p: var(--cmm-cb-p-m, var(--cmm-cb-p-d, 0)); --cmm-cb-r: var(--cmm-cb-r-m, var(--cmm-cb-r-d, 0)); } }
+.cmm-cat:not(.cmm-cat--flat) { box-sizing: border-box; margin: var(--cmm-cb-m); padding: var(--cmm-cb-p); border: 0 solid var(--cmm-cb-bc, var(--cmm-line)); border-width: var(--cmm-cb-bw); border-radius: var(--cmm-cb-r); background: var(--cmm-cb-bg, transparent); box-shadow: var(--cmm-cb-sh, none); }
 .cmm-cat__title { font-size: 1.5em; margin: 0 0 .4em; padding-bottom: .3em; border-bottom: 2px solid var(--cmm-accent); }
 .cmm-anchor { opacity: 0; color: var(--cmm-muted); text-decoration: none; font-size: .7em; margin-left: 4px; }
 .cmm-cat__title:hover .cmm-anchor, .cmm-anchor:focus { opacity: 1; }
@@ -729,6 +738,22 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutiles.has-nc .cmm-chip.cmm-menutile .cmm-menutile__name { color: var(--cmm-tile-nc); }
 .cmm-menutiles.has-nca .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-tile-nca); }
 .cmm-menutiles.has-nch .cmm-chip.cmm-menutile:hover .cmm-menutile__name { color: var(--cmm-tile-nch); }
+/* The label (Appearance → … → Label): the name's font on each screen, the box behind it (white pill, coloured
+   block) in each state, the number of dishes – only what is set (has-tn-…), the rest as the layout. */
+.cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-d); --cmm-tn-fw: var(--cmm-tn-fw-d); --cmm-tn-tt: var(--cmm-tn-tt-d); --cmm-tn-ls: var(--cmm-tn-ls-d); --cmm-tn-lh: var(--cmm-tn-lh-d); --cmm-tn-cs: var(--cmm-tn-cs-d); }
+@media (max-width: 1024px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-t); --cmm-tn-fw: var(--cmm-tn-fw-t); --cmm-tn-tt: var(--cmm-tn-tt-t); --cmm-tn-ls: var(--cmm-tn-ls-t); --cmm-tn-lh: var(--cmm-tn-lh-t); --cmm-tn-cs: var(--cmm-tn-cs-t); } }
+@media (max-width: 600px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-m); --cmm-tn-fw: var(--cmm-tn-fw-m); --cmm-tn-tt: var(--cmm-tn-tt-m); --cmm-tn-ls: var(--cmm-tn-ls-m); --cmm-tn-lh: var(--cmm-tn-lh-m); --cmm-tn-cs: var(--cmm-tn-cs-m); } }
+.cmm-menutiles.has-tn-ff .cmm-menutile .cmm-menutile__name { font-family: var(--cmm-tn-ff); }
+.cmm-menutiles.has-tn-fs .cmm-menutile .cmm-menutile__name { font-size: var(--cmm-tn-fs); }
+.cmm-menutiles.has-tn-fw .cmm-menutile .cmm-menutile__name { font-weight: var(--cmm-tn-fw); }
+.cmm-menutiles.has-tn-tt .cmm-menutile .cmm-menutile__name { text-transform: var(--cmm-tn-tt); }
+.cmm-menutiles.has-tn-ls .cmm-menutile .cmm-menutile__name { letter-spacing: var(--cmm-tn-ls); }
+.cmm-menutiles.has-tn-lh .cmm-menutile .cmm-menutile__name { line-height: var(--cmm-tn-lh); }
+.cmm-menutiles--badge.has-tn-bg .cmm-menutile .cmm-menutile__name, .cmm-menutiles--pill.has-tn-bg .cmm-menutile .cmm-menutile__name { background: var(--cmm-tn-bg); }
+.cmm-menutiles--badge.has-tn-bgh .cmm-menutile:hover .cmm-menutile__name, .cmm-menutiles--pill.has-tn-bgh .cmm-menutile:hover .cmm-menutile__name { background: var(--cmm-tn-bgh); }
+.cmm-menutiles--badge.has-tn-bga .cmm-menutile.is-active .cmm-menutile__name, .cmm-menutiles--pill.has-tn-bga .cmm-menutile.is-active .cmm-menutile__name { background: var(--cmm-tn-bga); }
+.cmm-menutiles.has-tn-cs .cmm-menutile .cmm-menutile__count { font-size: var(--cmm-tn-cs); }
+.cmm-menutiles.has-tn-cc .cmm-menutile .cmm-menutile__count { color: var(--cmm-tn-cc); opacity: 1; }
 /* The menus as tabs (Settings → Appearance → Choosing a menu) – and the category and filter buttons when they are set “As the menu tabs”: the look (pills, buttons, underlined, segmented); on each screen
    (computer, tablet up to 1024 px, phone up to 600 px) where they stand, scroll or wrap, gap, margin, border, padding, corners, the text; each state's colours and shadow. */
 .cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-d); --cmm-tab-m: var(--cmm-tab-m-d); --cmm-tab-bw: var(--cmm-tab-bw-d); --cmm-tab-p: var(--cmm-tab-p-d); --cmm-tab-r: var(--cmm-tab-r-d); --cmm-tab-jc: var(--cmm-tab-jc-d); --cmm-tab-fx: var(--cmm-tab-fx-d); --cmm-tab-sw: var(--cmm-tab-sw-d); --cmm-tab-ml: var(--cmm-tab-ml-d); --cmm-tab-mr: var(--cmm-tab-mr-d); --cmm-tab-wr: var(--cmm-tab-wr-d); --cmm-tab-ox: var(--cmm-tab-ox-d); --cmm-tab-fs: var(--cmm-tab-fs-d); --cmm-tab-fw: var(--cmm-tab-fw-d); --cmm-tab-tt: var(--cmm-tab-tt-d); --cmm-tab-ls: var(--cmm-tab-ls-d); gap: var(--cmm-tab-gap, 8px); justify-content: var(--cmm-tab-jc, flex-start); flex-wrap: var(--cmm-tab-wr, nowrap); overflow-x: var(--cmm-tab-ox, auto); }
@@ -866,8 +891,34 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-cat__title, .cmm-subcat__title { text-align: var(--cmm-ct-ta); }
 .cmm-cat__title { margin-bottom: var(--cmm-ct-mb); }
 .cmm-cat__title.has-color { color: var(--cmm-ct-c); }
+/* Over the name: “◆ N° 01 ◆” or “◆” between two lines (Appearance → Categories → Name). */
+.cmm-cat__orn { margin: 0 0 .6em; text-align: var(--cmm-ct-ta, start); color: var(--cmm-co-c, var(--cmm-accent)); line-height: 1; }
+.cmm-cat__orn-in { display: inline-flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.cmm-cat__orn-in::before, .cmm-cat__orn-in::after { content: ""; display: block; width: 150px; height: 1px; background: currentColor; opacity: .45; }
+.cmm-cat__orn-in i { display: block; width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); }
+.cmm-cat__orn-in b { font-weight: inherit; }
+@media (max-width: 600px) { .cmm-cat__orn-in::before, .cmm-cat__orn-in::after { width: 48px; } }
+/* The picture over the top edge of the block (Appearance → Categories → Photo), on each screen. */
+.cmm { --cmm-ci-mt: var(--cmm-ci-mt-d, 0px); }
+@media (max-width: 1024px) { .cmm { --cmm-ci-mt: var(--cmm-ci-mt-t, var(--cmm-ci-mt-d, 0px)); } }
+@media (max-width: 600px) { .cmm { --cmm-ci-mt: var(--cmm-ci-mt-m, var(--cmm-ci-mt-d, 0px)); } }
+.cmm-cat > .cmm-cat__img { position: relative; z-index: 1; margin-top: var(--cmm-ci-mt); }
 .cmm-cat__desc { box-sizing: border-box; width: var(--cmm-cd-w); max-width: 100%; margin-left: var(--cmm-cd-ml); margin-right: var(--cmm-cd-mr); text-align: var(--cmm-cd-ta); color: var(--cmm-cd-c, var(--cmm-muted)); }
 /* Only for screen readers on a screen as set (the name of a category off there). */
 @media (min-width: 1025px) { .cmm-sr-d { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media (min-width: 601px) and (max-width: 1024px) { .cmm-sr-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media (max-width: 600px) { .cmm-sr-m { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+
+/* The block's inner line (Appearance → Categories → Block): a second frame inside the sheet. */
+.cmm-cat:not(.cmm-cat--flat) { outline: var(--cmm-cb-ol, none); outline-offset: var(--cmm-cb-oo, 0px); }
+/* A line between the columns of the list (Appearance → Dish cards), as many columns as on each screen. */
+.cmm--list.cmm--divider.has-l-cols .cmm-dishes { column-gap: 64px; }
+@media (min-width: 1025px) { .cmm--divider.cmm--lc-d2 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc(50% - .5px) 0 / 1px 100%; } .cmm--divider.cmm--lc-d3 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) / 3 + 32px) 0 / 1px 100%, linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) * 2 / 3 + 96px) 0 / 1px 100%; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm--divider.cmm--lc-t2 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc(50% - .5px) 0 / 1px 100%; } .cmm--divider.cmm--lc-t3 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) / 3 + 32px) 0 / 1px 100%, linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) * 2 / 3 + 96px) 0 / 1px 100%; } }
+@media (max-width: 600px) { .cmm--divider.cmm--lc-m2 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc(50% - .5px) 0 / 1px 100%; } .cmm--divider.cmm--lc-m3 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) / 3 + 32px) 0 / 1px 100%, linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) * 2 / 3 + 96px) 0 / 1px 100%; } }
+/* “Add” as a text link with an arrow (Basics → Buttons); added: “✓ Added” in green. The round + on a photo stays. */
+.cmm--add-link .cmm-btn.cmm-add:not(.cmm-add--plus) { min-height: 0; padding: 0 0 3px; gap: 8px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; color: var(--cmm-b1-bg, var(--cmm-accent)); font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; box-shadow: none; filter: none; }
+.cmm--add-link .cmm-btn.cmm-add:not(.cmm-add--plus)::after { content: "\2192"; letter-spacing: 0; }
+.cmm--add-link .cmm-btn.cmm-add:not(.cmm-add--plus):hover, .cmm--add-link .cmm-btn.cmm-add:not(.cmm-add--plus):active { background: none; color: var(--cmm-b1-bg-h, var(--cmm-b1-bg, var(--cmm-accent))); filter: none; }
+.cmm--add-link .cmm-btn.cmm-add.is-added:not(.cmm-add--plus) { color: #2e7d32; border-bottom-color: transparent; }
+.cmm--add-link .cmm-btn.cmm-add.is-added:not(.cmm-add--plus)::after { content: none; }

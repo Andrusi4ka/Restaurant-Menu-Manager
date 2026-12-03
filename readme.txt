@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,16 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 
 == Changelog ==
 
+= 1.6.0 =
+* Appearance → Categories → Block: the block of each category – margin (the space between the categories), border, padding, corners on each screen, background, border colour, shadow and a thin inner line (a sheet with a double frame).
+* The picture of a category can go over the top edge of its block (a round plate cut into the sheet), on each screen; it no longer depends on the dishes' photos.
+* Over the name of a category: its number between two diamonds and lines (◆ N° 01 ◆) or a diamond between lines.
+* Font-style (italic) in every typography.
+* A line between the columns of the dish list.
+* “Add” on the dish cards as a text link with an arrow (ORDER →, “✓ Added” in green), with its own texts.
+* The label on the menu and category pictures: the name's font on each screen, the background of the pill or block in each state, the number of dishes' size and colour.
+* Margin, border and padding up to 999 px in all the boxes of Appearance.
+* Fix: the search field and its placeholder take the menu's font size (a theme gave them 14 px).
 = 1.5.1 =
 * Fix: a search field of the whole width no longer runs out of its row when the theme gives its fields another box model (WoodMart); the same for the other fields of the menu and the cart.
 

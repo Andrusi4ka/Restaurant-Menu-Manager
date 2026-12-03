@@ -69,6 +69,8 @@ function cmm_build_default_settings() {
 		// Dish cards as a list.
 		'list_style'        => 'cards', // cards | lines | menu (name …… price) | compact; see cmm_list_styles().
 		'list_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // Columns of the list ('' = 1).
+		'list_divider'      => 0,  // A line between the columns of the list.
+		'list_divider_color' => '', // '' = the line colour.
 		'list_plus'         => 0, // A round “+” on the photo instead of “Add” under the text.
 		'list_lift'         => 0, // The card rises a little under the mouse.
 		'list_img'          => array( 'd' => '', 't' => '', 'm' => '' ), // Picture size, px ('' = 120, phone 84).
@@ -265,6 +267,19 @@ function cmm_build_default_settings() {
 		// Name & picture, each state ('' = as the layout / as normal): the name's colour,
 		// the darkening of the “darkened” layouts (%), the picture's scale.
 		'menus_name_color'          => '',
+		// The label on the pictures: the name's font on each screen ('' = as the layout), the box behind it
+		// (the white-pill and coloured-block layouts) in each state, the number of dishes.
+		'menus_name_font'           => '', // '' | main | heading.
+		'menus_name_size'           => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_name_weight'         => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_name_transform'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_name_letter'         => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_name_line'           => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_name_bg'             => '',
+		'menus_name_bg_hover'       => '',
+		'menus_name_bg_active'      => '',
+		'menus_count_size'          => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_count_color'         => '',
 		'menus_name_color_hover'    => '',
 		'menus_name_color_active'   => '',
 		'menus_overlay'             => '',
@@ -375,6 +390,10 @@ function cmm_build_default_settings() {
 		'cattitle_space'       => array( 'd' => '', 't' => '', 'm' => '' ),    // The space under it, px ('' = as the design).
 		'cattitle_anchor'      => 1,                                            // The “#” link to the category.
 		'cattitle_color'       => '',
+		'cattitle_ornament'    => '',      // Over the name: '' | number (◆ N° 01 ◆ between lines) | diamond (◆ between lines).
+		'cattitle_ornament_text' => 'N°',  // Before the number.
+		'cattitle_ornament_color' => '',   // '' = the main colour.
+		'catimg_lift'          => array( 'd' => '', 't' => '', 'm' => '' ), // The picture over the top edge of the block, px.
 		'catdesc_show'         => array( 'd' => '1', 't' => '', 'm' => '' ),
 		'catdesc_width'        => array( 'd' => '', 't' => '', 'm' => '' ),
 		'catdesc_width_unit'   => 'px',
@@ -401,6 +420,30 @@ function cmm_build_default_settings() {
 		'catimg_shadow_blur'   => 20,
 		'catimg_shadow_spread' => 0,
 		'catimg_shadow_color'  => 'rgba(0,0,0,0.15)',
+		// The block of each category (Appearance → Categories → Block): its box on each screen (empty: as now,
+		// 36px under it), background, border colour and shadow.
+		'catbox_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catbox_margin_link'   => 0,
+		'catbox_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catbox_border_link'   => 1,
+		'catbox_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catbox_padding_link'  => 1,
+		'catbox_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catbox_radius_link'   => 1,
+		'catbox_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'catbox_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'catbox_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'catbox_bg'            => '',
+		'catbox_inner'         => '',  // A thin line inside the block, this far from its edge (px; '' / 0: none).
+		'catbox_inner_width'   => 1,
+		'catbox_inner_color'   => '',  // '' = the line colour.
+		'catbox_border_color'  => '',
+		'catbox_shadow'        => 0,
+		'catbox_shadow_x'      => 0,
+		'catbox_shadow_y'      => 8,
+		'catbox_shadow_blur'   => 20,
+		'catbox_shadow_spread' => 0,
+		'catbox_shadow_color'  => 'rgba(0,0,0,0.15)',
 		'cat_view'             => 'buttons', // buttons | chips (a small picture before the name) | images.
 		'cat_chip_img'         => 32,      // chips: the picture, px (20–64).
 		'cat_chip_shape'       => 'round', // chips: round | rounded.
@@ -485,6 +528,10 @@ function cmm_build_default_settings() {
 	foreach ( array_keys( cmm_features() ) as $k ) {
 		$d[ 'feat_' . $k ] = 1;
 	}
+	// “Add” on the dish cards: a button or a text link with an arrow; its own texts ('' = “Add” / “Added”).
+	$d['add_view']       = 'button';
+	$d['add_text']       = '';
+	$d['add_added_text'] = '';
 	// The buttons (Settings → Appearance → Basics → Buttons): all empty = as the design.
 	$d += cmm_button_defaults();
 	// Required fields: none.
@@ -1061,6 +1108,7 @@ function cmm_type_props() {
 		'size'      => array( 'font-size', true ),    // px.
 		'weight'    => array( 'font-weight', true ),
 		'transform' => array( 'text-transform', true ),
+		'style'     => array( 'font-style', true ),   // normal | italic.
 		'line'      => array( 'line-height', true ),  // Number, e.g. 1.4.
 	);
 }
@@ -1075,6 +1123,7 @@ function cmm_type_choices() {
 		'font'      => array( 'main', 'heading' ),
 		'weight'    => array( '300', '400', '500', '600', '700', '800' ),
 		'transform' => array( 'none', 'uppercase', 'capitalize' ),
+		'style'     => array( 'normal', 'italic' ),
 	);
 }
 
@@ -2342,7 +2391,7 @@ function cmm_catimg_has_ratio( $s = null ) {
  * @return array 'd' | 't' | 'm' => [4 numbers].
  */
 function cmm_look_box( $s, $p, $g, $look ) {
-	$max  = array( 'margin' => 60, 'border' => 6, 'padding' => 40, 'radius' => cmm_radius_max() );
+	$max  = array( 'margin' => cmm_box_max(), 'border' => cmm_box_max(), 'padding' => cmm_box_max(), 'radius' => cmm_radius_max() );
 	$box  = cmm_box_value( $s[ $p . '_' . $g ], $max[ $g ] );
 	foreach ( $box['d'] as $i => $v ) {
 		if ( '' === $v ) {
@@ -2643,4 +2692,104 @@ function cmm_button_vars( $s ) {
  */
 function cmm_radius_max() {
 	return 999;
+}
+/**
+ * The largest margin, border and padding in px of the boxes of Appearance
+ * (pictures, tabs, search, category buttons, cards, windows): high enough
+ * never to stand in the way, low enough to catch a typing mistake. In %:
+ * at most 50 (cmm_box_clamp()).
+ *
+ * @return int
+ */
+function cmm_box_max() {
+	return 999;
+}
+/**
+ * The label on the menu and category pictures, set on each screen
+ * (Appearance → Choosing a menu / Categories → Label): settings key (without
+ * menus_ / cats_) => [ CSS variable, min, max, unit, decimals ] for numbers
+ * or [ CSS variable, allowed values ] for lists.
+ *
+ * @return array
+ */
+function cmm_tile_label_props() {
+	return array(
+		'name_size'      => array( 'fs', 8, 80, 'px', false ),
+		'name_weight'    => array( 'fw', array( '300', '400', '500', '600', '700', '800' ) ),
+		'name_transform' => array( 'tt', array( 'none', 'uppercase', 'capitalize' ) ),
+		'name_letter'    => array( 'ls', -2, 10, 'px', true ),
+		'name_line'      => array( 'lh', 0.8, 3, '', true ),
+		'count_size'     => array( 'cs', 8, 40, 'px', false ),
+	);
+}
+
+/**
+ * The label's CSS variables and classes (CMM_Frontend::tiles_nav()): only
+ * what is set, so the rest stays as the layout of the pictures.
+ *
+ * @param array $s Settings, read as menus_… (cmm_cats_view() for categories).
+ * @return array [ CSS variables, classes ].
+ */
+function cmm_tile_label_css( $s ) {
+	$vars = '';
+	$cls  = '';
+	foreach ( cmm_tile_label_props() as $k => $p ) {
+		$all = cmm_dev_values( isset( $s[ 'menus_' . $k ] ) ? $s[ 'menus_' . $k ] : '' );
+		if ( '' === implode( '', $all ) ) {
+			continue;
+		}
+		foreach ( cmm_dev_chain( $all, '' ) as $dev => $one ) {
+			if ( '' === $one ) {
+				continue;
+			}
+			if ( is_array( $p[1] ) ) {
+				$val = in_array( $one, $p[1], true ) ? $one : '';
+			} else {
+				$val = is_numeric( $one ) ? max( $p[1], min( $p[2], $p[4] ? round( (float) $one, 2 ) : (int) $one ) ) . $p[3] : '';
+			}
+			if ( '' !== $val ) {
+				$vars .= '--cmm-tn-' . $p[0] . '-' . $dev . ':' . $val . ';';
+			}
+		}
+		$cls .= ' has-tn-' . $p[0];
+	}
+	$font = isset( $s['menus_name_font'] ) ? (string) $s['menus_name_font'] : '';
+	if ( in_array( $font, array( 'main', 'heading' ), true ) ) {
+		$vars .= '--cmm-tn-ff:var(' . ( 'heading' === $font ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit);';
+		$cls  .= ' has-tn-ff';
+	}
+	foreach ( array( 'name_bg' => 'bg', 'name_bg_hover' => 'bgh', 'name_bg_active' => 'bga', 'count_color' => 'cc' ) as $k => $v ) {
+		$c = cmm_sanitize_color( isset( $s[ 'menus_' . $k ] ) ? $s[ 'menus_' . $k ] : '' );
+		if ( $c ) {
+			$vars .= '--cmm-tn-' . $v . ':' . $c . ';';
+			$cls  .= ' has-tn-' . $v;
+		}
+	}
+	return array( $vars, $cls );
+}
+/**
+ * The block of a category as the design draws it (empty settings: these):
+ * 36px under it, no frame, no padding, square corners.
+ *
+ * @return array
+ */
+function cmm_catbox_look() {
+	return array(
+		'margin'  => array( 0, 0, 36, 0 ),
+		'border'  => array( 0, 0, 0, 0 ),
+		'padding' => array( 0, 0, 0, 0 ),
+		'radius'  => array( 0, 0, 0, 0 ),
+	);
+}
+/**
+ * The text of “Add” on the dish cards and of the added state (Settings →
+ * Appearance → Basics → Buttons; '' = the plugin's, in the site's language).
+ *
+ * @param bool $added The added state.
+ * @return string
+ */
+function cmm_add_label( $added = false ) {
+	$s = cmm_settings();
+	$t = trim( (string) ( $added ? $s['add_added_text'] : $s['add_text'] ) );
+	return '' !== $t ? $t : ( $added ? __( 'Added', 'restaurant-menu-manager' ) : __( 'Add', 'restaurant-menu-manager' ) );
 }

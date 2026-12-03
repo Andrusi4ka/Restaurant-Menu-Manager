@@ -1232,3 +1232,10 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 /* Ordering → Icon: the fields level at the bottom (a long label goes on to two lines above its field). */
 .cmm-cartset__fields { align-items: end; margin-top: 18px; }
 .cmm-cartset__fields + .cmm-typo__sub { margin-top: 22px; }
+
+/* The label of the pictures: its rows apart. */
+.cmm-tilelabel > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }
+.cmm-tilelabel > .cmm-sizegrid + .cmm-typo__sub { margin-top: 22px; }
+
+/* Categories → Block: its two colours apart. */
+.cmm-catbox .cmm-boxrow__color .cmm-color-pick + label { display: block; margin-top: 16px; }

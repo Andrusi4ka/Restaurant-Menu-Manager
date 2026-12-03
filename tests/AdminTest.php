@@ -337,7 +337,8 @@ class AdminTest extends RMM_TestCase {
 			'catimg_ratio_w'      => '99',
 			'catimg_radius'       => array( 'd' => array( '40', '500', '4000', 'x' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 			'catimg_radius_link'  => '',
-			'catimg_border'       => array( 'd' => array( '9', '', '', '' ) ),
+			'catimg_border'       => array( 'd' => array( '5000', '', '', '' ) ),
+			'catimg_margin'       => array( 'd' => array( '120', '', '', '' ) ),
 			'catimg_border_link'  => '1',
 			'catimg_border_color' => 'red;}',
 			'catimg_shadow'       => '1',
@@ -350,7 +351,8 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['catdesc_show'] );
 		$this->assertSame( 50, $s['catimg_ratio_w'] );
 		$this->assertSame( array( 40, 500, 999, 0 ), array_map( 'intval', $s['catimg_radius']['d'] ), 'Corners at most 999px (a pill).' );
-		$this->assertSame( array( 6, 6, 6, 6 ), array_map( 'intval', $s['catimg_border']['d'] ), 'A border at most 6, the four together.' );
+		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['catimg_border']['d'] ), 'A border at most 999px, the four together.' );
+		$this->assertSame( 120, (int) $s['catimg_margin']['d'][0], 'A margin over the old 60px.' );
 		$this->assertSame( '', $s['catimg_border_color'] );
 		$this->assertSame( array( 1, 100 ), array( $s['catimg_shadow'], $s['catimg_shadow_blur'] ) );
 
@@ -390,6 +392,82 @@ class AdminTest extends RMM_TestCase {
 		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		$this->assertSame( 'images', get_option( 'cmm_settings' )['cat_view'] );
+	}
+
+	public function test_sheet_parts_settings() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		foreach ( array( 's[catimg_lift][d]', 's[cattitle_ornament]', 's[cattitle_ornament_text]', 's[catbox_inner]', 's[catbox_inner_width]', 's[list_divider]', 's[add_view]', 's[add_text]', 's[add_added_text]', 's[type_cat_style][d]', 's[type_catdesc_style][m]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $html, $name );
+		}
+		$_POST                = array(
+			's' => array(
+				'catimg_lift'        => array( 'd' => '5000', 't' => 'x', 'm' => '40' ),
+				'cattitle_ornament'  => 'stars',
+				'catbox_inner'       => '-5',
+				'catbox_inner_width' => '50',
+				'list_divider'       => '1',
+				'add_view'           => 'link',
+				'add_text'           => '<b>Bestill</b>',
+				'type_cat_style'     => array( 'd' => 'italic', 't' => 'oblique', 'm' => '' ),
+			),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'd' => '999', 't' => '', 'm' => '40' ), $s['catimg_lift'] );
+		$this->assertSame( array( '', '', 10, 1, 'link', 'Bestill' ), array( $s['cattitle_ornament'], $s['catbox_inner'], $s['catbox_inner_width'], $s['list_divider'], $s['add_view'], $s['add_text'] ) );
+		$this->assertSame( array( 'd' => 'italic', 't' => '', 'm' => '' ), $s['type_cat_style'] );
+	}
+
+	public function test_block_of_a_category_settings() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$box  = substr( $html, strpos( $html, 'id="cmm-csub-box"' ) );
+		$box  = substr( $box, 0, strpos( $box, 'id="cmm-subpanel-filters"' ) );
+		foreach ( array( 's[catbox_margin][d][0]', 's[catbox_padding][m][0]', 's[catbox_bg]', 's[catbox_border_color]', 's[catbox_shadow]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $box, $name );
+		}
+		$this->assertStringContainsString( 'data-prefix="catbox"', $box );
+		$_POST                = array(
+			's' => array(
+				'catbox_padding'      => array( 'd' => array( '5000', '', '', '' ) ),
+				'catbox_padding_link' => '1',
+				'catbox_bg'           => '#fafafa',
+				'catbox_border_color' => 'red;}',
+				'catbox_shadow'       => '1',
+			),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['catbox_padding']['d'] ) );
+		$this->assertSame( array( '#fafafa', '', 1 ), array( $s['catbox_bg'], $s['catbox_border_color'], $s['catbox_shadow'] ) );
+	}
+
+	public function test_label_of_the_pictures_settings() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		// For the menu pictures and, with their own names, the category pictures.
+		foreach ( array( 'menus', 'cats' ) as $p ) {
+			foreach ( array( '_name_font]', '_name_size][m]', '_name_weight][d]', '_name_transform][t]', '_name_letter][d]', '_name_line][d]', '_name_bg]', '_name_bg_hover]', '_name_bg_active]', '_count_size][d]', '_count_color]' ) as $k ) {
+				$this->assertStringContainsString( 'name="s[' . $p . $k . '"', $html, $p . $k );
+			}
+		}
+		$_POST                = array(
+			's' => array(
+				'cats_name_size'      => array( 'd' => '200', 't' => '', 'm' => '12' ),
+				'cats_name_weight'    => array( 'd' => 'bold', 't' => '600', 'm' => '' ),
+				'cats_name_letter'    => array( 'd' => '1.234', 't' => '', 'm' => '' ),
+				'cats_name_font'      => 'heading',
+				'cats_name_bg'        => 'red;}',
+				'menus_count_color'   => '#123456',
+			),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'd' => '80', 't' => '', 'm' => '12' ), $s['cats_name_size'] );
+		$this->assertSame( array( 'd' => '', 't' => '600', 'm' => '' ), $s['cats_name_weight'] );
+		$this->assertSame( '1.23', $s['cats_name_letter']['d'] );
+		$this->assertSame( array( 'heading', '', '#123456', '' ), array( $s['cats_name_font'], $s['cats_name_bg'], $s['menus_count_color'], $s['menus_name_font'] ) );
 	}
 
 	public function test_cart_icon_settings_on_each_screen() {

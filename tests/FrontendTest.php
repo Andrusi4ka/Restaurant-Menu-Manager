@@ -759,6 +759,98 @@ class FrontendTest extends RMM_TestCase {
 		CMM_Frontend::special_views();
 	}
 
+	public function test_sheet_parts_from_the_mockup() {
+		$m = $this->ids['menu'];
+		// By default none of them.
+		$html = $this->sc( "[cmm_dishes menu=\"$m\"]" );
+		$this->assertStringNotContainsString( 'cmm-cat__orn', $html );
+		$this->assertStringNotContainsString( 'cmm--add-link', $html );
+		$this->assertStringNotContainsString( 'cmm--divider', $html );
+		$this->assertStringNotContainsString( '--cmm-cb-ol', CMM_Frontend::style_vars() );
+		$this->settings(
+			array(
+				'cattitle_ornament'      => 'number',
+				'cattitle_ornament_text' => 'Nr.',
+				'catimg_lift'            => array( 'd' => '180', 't' => '', 'm' => '90' ),
+				'catbox_inner'           => '12',
+				'catbox_inner_color'     => '#e5ddd0',
+				'list_cols'              => array( 'd' => '2', 't' => '', 'm' => '1' ),
+				'list_divider'           => 1,
+				'add_view'               => 'link',
+				'add_text'               => 'Bestill',
+				'type_cat_style'         => array( 'd' => 'italic', 't' => '', 'm' => '' ),
+			)
+		);
+		// The number of the category in the whole menu (Mains: the first), only over the top categories.
+		$html = $this->sc( "[cmm_dishes menu=\"$m\"]" );
+		$this->assertStringContainsString( '<div class="cmm-cat__orn" aria-hidden="true"><span class="cmm-cat__orn-in"><i></i><b>Nr. 01</b><i></i></span></div><h3 class="cmm-cat__title', $html );
+		$this->assertStringContainsString( '<b>Nr. 02</b>', $html );
+		$this->assertSame( 2, substr_count( $html, 'cmm-cat__orn"' ) );
+		// One category on its own: still its number in the menu.
+		$this->assertStringContainsString( '<b>Nr. 01</b>', $this->sc( "[cmm_dishes menu=\"$m\" category=\"{$this->ids['top']}\"]" ) );
+		// The picture over the block's edge; the inner line.
+		$vars = CMM_Frontend::style_vars();
+		$this->assertMatchesRegularExpression( '/--cmm-ci-mt-d:calc\(\S+ - 180px\);/', $vars );
+		$this->assertMatchesRegularExpression( '/--cmm-ci-mt-m:calc\(\S+ - 90px\);/', $vars );
+		$this->assertStringContainsString( '--cmm-cb-ol:1px solid #e5ddd0;--cmm-cb-oo:-12px;', $vars );
+		// The divider with the columns on each screen; “Add” as a link with its own text.
+		$this->assertMatchesRegularExpression( '/class="cmm [^"]*cmm--add-link[^"]*cmm--divider cmm--lc-d2 cmm--lc-t2 cmm--lc-m1/', $html );
+		$this->assertStringContainsString( '>Bestill</button>', $html );
+		$this->assertStringContainsString( '>Bestill</button>', $this->sc( '[cmm_dish_info id="' . $this->ids['cod'] . '" show="add"]' ) );
+		// The category pictures: their own, not the dishes' photos; images="no" on a page: none.
+		$this->settings( array( 'show_images' => 0 ) );
+		$this->assertStringContainsString( 'class="cmm-cat__img', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		$this->assertStringNotContainsString( 'class="cmm-cat__img', $this->sc( "[cmm_dishes menu=\"$m\" images=\"no\"]" ) );
+		// Italic for the name of a category.
+		$this->assertStringContainsString( 'font-style:italic', cmm_type_css() );
+	}
+
+	public function test_block_of_a_category() {
+		// Nothing set: no variables (the design's block, 36px under it).
+		$this->assertStringNotContainsString( '--cmm-cb-', CMM_Frontend::style_vars() );
+		// Padding and corners, the phone its own margin; background, border colour, shadow.
+		$this->settings(
+			array(
+				'catbox_padding' => array( 'd' => array( 20, 20, 20, 20 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+				'catbox_radius'  => array( 'd' => array( 16, 16, 16, 16 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+				'catbox_margin'  => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( 0, 0, 12, 0 ) ),
+				'catbox_bg'      => '#fafafa',
+				'catbox_shadow'  => 1,
+			)
+		);
+		$vars = CMM_Frontend::style_vars();
+		foreach ( array( '--cmm-cb-p-d:20px 20px 20px 20px;', '--cmm-cb-p-m:20px 20px 20px 20px;', '--cmm-cb-r-d:16px 16px 16px 16px;', '--cmm-cb-m-d:0px 0px 36px 0px;', '--cmm-cb-m-m:0px 0px 12px 0px;', '--cmm-cb-bg:#fafafa;', '--cmm-cb-sh:0px 8px 20px 0px rgba(0,0,0,0.15);' ) as $v ) {
+			$this->assertStringContainsString( $v, $vars, $v );
+		}
+	}
+
+	public function test_label_on_the_pictures() {
+		$m = $this->ids['menu'];
+		// The category pictures: nothing set, the layout's own label.
+		$this->settings( array( 'cat_view' => 'images' ) );
+		$this->assertStringNotContainsString( 'has-tn-', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		// Their own label: font on each screen, the box behind the name, the number of dishes.
+		$this->settings(
+			array(
+				'cat_view'             => 'images',
+				'cats_name_font'       => 'heading',
+				'cats_name_size'       => array( 'd' => '24', 't' => '', 'm' => '16' ),
+				'cats_name_transform'  => array( 'd' => 'none', 't' => '', 'm' => '' ),
+				'cats_name_letter'     => array( 'd' => '1.5', 't' => '', 'm' => '' ),
+				'cats_name_bg_hover'   => '#ff0000',
+				'cats_count_color'     => '#00ff00',
+				'menus_name_size'      => array( 'd' => '40', 't' => '', 'm' => '' ),
+			)
+		);
+		$nav = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		foreach ( array( '--cmm-tn-fs-d:24px;--cmm-tn-fs-t:24px;--cmm-tn-fs-m:16px;', '--cmm-tn-tt-d:none;', '--cmm-tn-ls-d:1.5px;', '--cmm-tn-ff:var(--cmm-heading-font, inherit);', '--cmm-tn-bgh:#ff0000;', '--cmm-tn-cc:#00ff00;' ) as $v ) {
+			$this->assertStringContainsString( $v, $nav, $v );
+		}
+		$this->assertMatchesRegularExpression( '/class="[^"]*cmm-menutiles[^"]* has-tn-fs has-tn-tt has-tn-ls has-tn-ff has-tn-bgh has-tn-cc"/', $nav );
+		$this->assertStringNotContainsString( '40px', $nav, 'Not the menu pictures\' own.' );
+		$this->assertStringNotContainsString( 'has-tn-fw', $nav );
+	}
+
 	public function test_cart_icon_on_each_screen() {
 		// By default: the icon with the number on it, the text only for screen readers, 22px everywhere.
 		$icon = $this->sc( '[cmm_cart_icon]' );

@@ -110,8 +110,8 @@ class CMM_Cart {
 				'page'    => self::cart_page_url(),
 				'form'    => self::form_ids(),
 				'i18n'    => array(
-					'added'    => __( 'Added', 'restaurant-menu-manager' ),
-					'add'      => __( 'Add', 'restaurant-menu-manager' ),
+					'added'    => cmm_add_label( true ), // Basics → Buttons: own texts, or the plugin's.
+					'add'      => cmm_add_label(),
 					'addMenu'  => __( 'Add the menu', 'restaurant-menu-manager' ),
 					'inCart'   => __( 'Added to the cart', 'restaurant-menu-manager' ),
 					'openCart' => __( 'Open the cart', 'restaurant-menu-manager' ),
