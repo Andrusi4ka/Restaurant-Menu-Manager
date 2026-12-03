@@ -59,6 +59,10 @@ None of this is in the installable zip.
 1. Raise the version in `restaurant-menu-manager.php` (`Version:` and `CMM_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry.
 2. Commit, then push a tag `vX.Y.Z`. The *Release* workflow checks that the versions match, builds `restaurant-menu-manager.zip` and publishes the release.
 
+## Ideas (not built yet)
+
+- [Update safety check](docs/ideas/update-safety-check.md): a snapshot of a site's settings and shortcodes, checked by a new version before updating (report + the owner's snapshots in the tests).
+
 ## License
 
 GPL-2.0-or-later. Bundled: Pickr 1.9.1 (MIT), Plugin Update Checker 5.7 (MIT).
