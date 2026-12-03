@@ -434,10 +434,6 @@ form.is-busy { cursor: progress; }
 .cmm-shortcodes td { vertical-align: middle; font-size: 15px; }
 .cmm-shortcodes td:last-child:has(> .cmm-btn) { width: 1%; white-space: nowrap; }
 /* Settings → General → Shortcodes: cards in order Menus, Categories, Dishes, Reference; links to them at the top. */
-.cmm-sc-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.cmm-sc-jump { display: inline-block; padding: 5px 14px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #f6f7f7; color: #1d2327; font-size: 13px; text-decoration: none; }
-.cmm-sc-jump:hover, .cmm-sc-jump:focus-visible { border-color: var(--cmm-a); color: var(--cmm-a); }
-.cmm-sc-intro p:last-of-type { margin-bottom: 0; }
 .cmm-hint .cmm-sc-jump { display: inline; padding: 0; border: 0; background: none; color: var(--cmm-a); font-size: inherit; text-decoration: underline; }
 /* The menus: a matrix, one column per shortcode; the last row: all menus. A click on a shortcode copies it. */
 .cmm-shortcodes .cmm-sc-menu { width: 180px; font-weight: 600; }
@@ -1135,3 +1131,85 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-field.is-invalid, .cmm-box.is-invalid, .cmm-inline-field.is-invalid { outline: 2px solid #d63638; outline-offset: 4px; border-radius: 4px; }
 .cmm-req-msg { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid #d63638; background: #fcf0f1; color: #8a2424; }
 .cmm-req-flag { display: inline-block; margin-left: 6px; color: #d63638; cursor: help; }
+
+/* Appearance → Categories: the rows of a part apart (its visibility first, then the rest). */
+.cmm-catimg > .cmm-sizegrid + .cmm-sizegrid,
+.cmm-catset > .cmm-sizegrid + [data-show-dep],
+.cmm-cattitle > .cmm-sizegrid + [data-show-dep],
+.cmm-catdesc > .cmm-sizegrid + [data-show-dep],
+[data-show-dep] > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }
+
+/* Basics → Buttons: the colours as a table (a row for each state), then the rows of sizes apart. */
+.cmm-btnset__colors { display: grid; grid-template-columns: 90px repeat(3, minmax(0, 200px)); gap: 10px 28px; align-items: center; max-width: 860px; margin-bottom: 18px; }
+.cmm-btnset__head { font-size: 15px; font-weight: 600; }
+.cmm-btnset__state { font-size: 13px; font-weight: 600; color: #50575e; font-family: Consolas, Monaco, monospace; }
+.cmm-btnset > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }
+.cmm-btnset > .cmm-sizegrid + .cmm-shadowset { margin-top: 14px; }
+@media (max-width: 782px) { .cmm-btnset__colors { grid-template-columns: 70px repeat(3, minmax(0, 1fr)); gap: 8px 12px; } }
+
+/* Tabs inside a tab (Appearance → Basics, → Categories): a segmented switch, not tabs again. */
+.cmm-subpanel .cmm-subtabs { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0 0 18px; padding: 4px; border: 1px solid var(--cmm-line, #dcdcde); border-radius: 999px; background: #fff; }
+.cmm-subpanel .cmm-subtabs__tab { padding: 7px 18px; border-radius: 999px; background: none; color: #50575e; font-size: 14px; font-weight: 500; }
+.cmm-subpanel .cmm-subtabs__tab:hover { background: #f0f0f1; color: #1d2327; }
+.cmm-subpanel .cmm-subtabs__tab[aria-selected="true"], .cmm-subpanel .cmm-subtabs__tab[aria-selected="true"]:hover { background: color-mix(in srgb, var(--cmm-a, #2271b1) 12%, #fff); color: var(--cmm-a, #2271b1); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cmm-a, #2271b1) 35%, #fff); }
+
+/* The shortcode tables fit the page: a long shortcode goes on to the next line between its options. */
+.cmm-sc-table, .cmm-sc-matrix { max-width: none; width: 100%; }
+.cmm-sc-table td:has(> .cmm-sc), .cmm-sc-matrix td:has(> .cmm-sc) { width: auto; white-space: normal; }
+.cmm-sc-table code.cmm-copy, .cmm-sc-matrix code.cmm-copy { display: inline-block; white-space: normal; overflow-wrap: normal; line-height: 1.5; }
+.cmm-sc-table .cmm-sc-name { min-width: 150px; }
+/* Narrower screens: the table scrolls in its card, not the page. */
+.cmm-card:has(> .cmm-sc-table), .cmm-card:has(> .cmm-sc-matrix) { overflow-x: auto; }
+
+/* Settings → General → Shortcodes: a table – its title and search on one line, a rounded box with
+   lines between the columns, and for each row what each shortcode shows next to it. */
+.cmm-sc-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 0 0 14px; }
+.cmm-sc-head h3 { margin: 0; }
+.cmm-sc-head .cmm-sc-find { width: min(420px, 100%); min-height: 40px; padding: 6px 14px; border: 1px solid #8c8f94; border-radius: 10px; }
+.cmm-sc-box { border: 1px solid #c3c4c7; border-radius: 12px; overflow-x: auto; background: #fff; }
+.cmm-sc-grid { width: 100%; min-width: 860px; border-collapse: collapse; table-layout: fixed; }
+.cmm-sc-grid th { padding: 14px 16px; border-bottom: 1px solid #c3c4c7; background: #f6f7f7; font-size: 14px; font-weight: 600; text-align: left; }
+.cmm-sc-grid td { padding: 12px 16px; border-bottom: 1px solid #dcdcde; vertical-align: top; font-size: 14px; }
+.cmm-sc-grid th + th, .cmm-sc-grid td + td { border-left: 1px solid #dcdcde; }
+.cmm-sc-grid tbody tr:last-child > td { border-bottom: 0; }
+.cmm-sc-grid tr.cmm-sc-all > td { border-top: 1px solid #c3c4c7; background: #fbfbfb; }
+.cmm-sc-col-name { width: 220px; }
+.cmm-sc-col-menu { width: 130px; }
+.cmm-sc-col-menus { width: 160px; }
+.cmm-sc-col-num { width: 100px; }
+.cmm-sc-col-what { width: 160px; }
+.cmm-sc-grid .cmm-sc-name { font-weight: 600; }
+.cmm-sc-grid .cmm-sc-name .cmm-hint { display: block; margin: 4px 0 0; font-weight: 400; font-size: 12px; }
+.cmm-sc-grid .cmm-sc-num { text-align: right; }
+.cmm-sc-grid td.cmm-sc-pairs { padding: 0; }
+.cmm-sc-pairs__grid { display: grid; grid-template-columns: 160px minmax(0, 1fr); }
+.cmm-sc-pairs__what { display: flex; align-items: center; padding: 6px 16px; border-right: 1px solid #dcdcde; color: #50575e; font-size: 13px; }
+.cmm-sc-pairs__code { display: flex; align-items: center; min-height: 34px; padding: 5px 44px 5px 16px; position: relative; }
+.cmm-sc-pairs__what:first-of-type, .cmm-sc-pairs__what:first-of-type + .cmm-sc-pairs__code { padding-top: 12px; }
+.cmm-sc-pairs__grid > :nth-last-child(-n+2) { padding-bottom: 12px; }
+.cmm-sc-pairs__code .cmm-sc { display: block; width: 100%; margin: 0; }
+.cmm-sc-pairs__code .cmm-sc__label:empty { display: none; }
+.cmm-sc-pairs__code code.cmm-copy { display: block; width: 100%; box-sizing: border-box; padding: 6px 12px; border-radius: 8px; background: #f0f0f1; font-size: 13px; line-height: 1.5; white-space: normal; overflow-wrap: normal; }
+.cmm-sc-pairs__code code.cmm-copy:hover, .cmm-sc-pairs__code code.cmm-copy:focus-visible { background: #dbe9f6; }
+.cmm-sc-pairs__code code.cmm-copy.is-copied { background: #c6efd1; }
+/* Copied: the tick next to the shortcode. */
+.cmm-sc-pairs__code code.cmm-copy.is-copied::after { position: absolute; right: 14px; top: 50%; margin: 0; transform: translateY(-50%); font-size: 20px; }
+.cmm-sc-grid tr.is-sub .cmm-sc-name { padding-left: 34px; }
+.cmm-sc-grid th { white-space: normal; overflow-wrap: break-word; line-height: 1.3; }
+.cmm-sc-col-name { width: 200px; }
+.cmm-sc-col-menu { width: 110px; }
+.cmm-sc-col-num { width: 90px; }
+.cmm-sc-col-what { width: 140px; }
+.cmm-sc-pairs__grid { grid-template-columns: 140px minmax(0, 1fr); }
+.cmm-sc-name__in { display: flex; align-items: center; gap: 10px; }
+.cmm-sc-name__in .cmm-sc-thumb { flex: 0 0 auto; margin: 0; }
+.cmm-sc-grid .cmm-sc-num { width: auto; white-space: normal; }
+/* The pages under the whole width of the table (the rows per page at its right end). */
+.cmm-sc-pager { max-width: none; }
+/* The shortcodes a fixed width; the name takes the rest (no wrapping of short names). */
+.cmm-sc-col-name { width: auto; }
+.cmm-sc-col-code { width: 440px; }
+.cmm-sc-col-code { width: 38%; }
+.cmm-sc-col-what { width: 130px; }
+.cmm-sc-col-menus { width: 140px; }
+.cmm-sc-pairs__grid { grid-template-columns: 130px minmax(0, 1fr); }

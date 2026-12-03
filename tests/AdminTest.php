@@ -64,23 +64,34 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( 'Ids of categories and dishes', $html );
 
 		// Categories: each of a menu that has its dishes, with its shortcode (a category with its sub-categories' dishes).
-		$this->assertSame( 1, preg_match( '/<table class="[^"]*cmm-sc-table" id="cmm-sc-cats">(.*?)<\/table>/s', $html, $cats ) );
+		$this->assertSame( 1, preg_match( '/<table class="[^"]*cmm-sc-table[^"]*" id="cmm-sc-cats">(.*?)<\/table>/s', $html, $cats ) );
 		// With the category's picture (none: an empty square).
-		$this->assertMatchesRegularExpression( '/<td class="cmm-sc-name"><img [^>]*class="cmm-sc-thumb"[^>]*>Mains<\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">2<\/td>\s*<td class="cmm-sc-codes">.*?data-copy="\[cmm_dishes menu=&quot;' . $menu . '&quot; category=&quot;' . $top . '&quot;\]"/s', $cats[1] );
-		$this->assertMatchesRegularExpression( '/<tr class="is-sub">\s*<td class="cmm-sc-name"><span class="cmm-sc-thumb is-empty" aria-hidden="true"><\/span>Fish<\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">1<\/td>/', $cats[1] );
+		$this->assertMatchesRegularExpression( '/<td class="cmm-sc-name"><span class="cmm-sc-name__in"><img [^>]*class="cmm-sc-thumb"[^>]*><span>Mains<\/span><\/span><\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">2<\/td>\s*<td class="cmm-sc-pairs" colspan="2">.*?data-copy="\[cmm_dishes menu=&quot;' . $menu . '&quot; category=&quot;' . $top . '&quot;\]"/s', $cats[1] );
+		$this->assertMatchesRegularExpression( '/<tr class="is-sub">\s*<td class="cmm-sc-name"><span class="cmm-sc-name__in"><span class="cmm-sc-thumb is-empty" aria-hidden="true"><\/span><span>Fish<\/span><\/span><\/td>\s*<td>Dinner<\/td>\s*<td class="cmm-sc-num">1<\/td>/', $cats[1] );
 		// [cmm_category …]: its picture (only with one) and its name.
 		$this->assertStringContainsString( 'data-copy="[cmm_category id=&quot;' . $top . '&quot;]"', $cats[1] );
 		$this->assertStringNotContainsString( 'data-copy="[cmm_category id=&quot;' . $sub . '&quot;]"', $cats[1] );
 		$this->assertStringContainsString( 'data-copy="[cmm_category id=&quot;' . $sub . '&quot; show=&quot;name&quot;]"', $cats[1] );
 		$this->assertStringNotContainsString( 'Nothing here', $cats[1] );
+		$this->assertMatchesRegularExpression( '/<span class="cmm-sc-pairs__what">Only the dishes<\/span><span class="cmm-sc-pairs__code"><span class="cmm-sc">.*?heading=&quot;no&quot;/', $cats[1] );
+		// Only the dishes of the category: no heading, picture or description; the description only with one.
+		$this->assertStringContainsString( 'data-copy="[cmm_dishes menu=&quot;' . $menu . '&quot; category=&quot;' . $top . '&quot; heading=&quot;no&quot; cat_image=&quot;no&quot; cat_desc=&quot;no&quot;]"', $cats[1] );
+		$this->assertStringNotContainsString( 'data-copy="[cmm_category id=&quot;' . $sub . '&quot; show=&quot;description&quot;]"', $cats[1] );
+		CMM_DB::save_category( array_merge( CMM_DB::category( $sub ), array( 'description' => 'Fresh' ) ), $sub );
+		$this->assertStringContainsString( 'data-copy="[cmm_category id=&quot;' . $sub . '&quot; show=&quot;description&quot;]"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 		$this->assertStringNotContainsString( 'menu=&quot;' . $fixed . '&quot;', $cats[1], 'A complex menu has no categories.' );
 
 		// Dishes: their category and menus, [cmm_dish id="…"]; hidden: said so; in no menu: no shortcode.
-		$this->assertSame( 1, preg_match( '/<table class="[^"]*cmm-sc-table" id="cmm-sc-dishes">(.*?)<\/table>/s', $html, $dishes ) );
-		$this->assertMatchesRegularExpression( '/class="cmm-sc-thumb"[^>]*>\s*Cod\s*<\/td>\s*<td>Fish<\/td>\s*<td>Dinner, Set<\/td>\s*<td>.*?data-copy="\[cmm_dish id=&quot;' . $cod . '&quot;\]"/s', $dishes[1] );
+		$this->assertSame( 1, preg_match( '/<table class="[^"]*cmm-sc-table[^"]*" id="cmm-sc-dishes">(.*?)<\/table>/s', $html, $dishes ) );
+		$this->assertMatchesRegularExpression( '/class="cmm-sc-thumb"[^>]*><span>Cod\s*<\/span><\/span>\s*<\/td>\s*<td>Fish<\/td>\s*<td>Dinner, Set<\/td>\s*<td class="cmm-sc-pairs" colspan="2">.*?data-copy="\[cmm_dish id=&quot;' . $cod . '&quot;\]"/s', $dishes[1] );
 		$this->assertMatchesRegularExpression( '/Secret\s*<span class="cmm-hint">Hidden: not shown on the website<\/span>/', $dishes[1] );
-		$this->assertMatchesRegularExpression( '/Lonely\s*<\/td>\s*<td>Mains<\/td>\s*<td>–<\/td>\s*<td>\s*<span class="cmm-hint">In no menu/', $dishes[1] );
+		$this->assertMatchesRegularExpression( '/Lonely\s*<\/span><\/span>\s*<\/td>\s*<td>Mains<\/td>\s*<td>–<\/td>\s*<td class="cmm-sc-pairs" colspan="2">.*?<span class="cmm-sc-pairs__code"><span class="cmm-hint">In no menu/s', $dishes[1] );
 		$this->assertStringNotContainsString( 'cmm_dish id=&quot;' . $alone . '&quot;', $dishes[1] );
+		// The parts of a dish in a menu: what it has (Cod: a photo, no description …); in no menu: the card's note only.
+		foreach ( array( '', ' show=&quot;name&quot;', ' show=&quot;price&quot;', ' show=&quot;add&quot;' ) as $part ) {
+			$this->assertStringContainsString( 'data-copy="[cmm_dish_info id=&quot;' . $cod . '&quot;' . $part . ']"', $dishes[1], $part );
+		}
+		$this->assertStringNotContainsString( 'cmm_dish_info id=&quot;' . $alone . '&quot;', $dishes[1] );
 		// A search over each.
 		$this->assertStringContainsString( 'class="cmm-sc-find" data-table="cmm-sc-cats"', $html );
 		$this->assertStringContainsString( 'class="cmm-sc-find" data-table="cmm-sc-dishes"', $html );
@@ -311,7 +322,12 @@ class AdminTest extends RMM_TestCase {
 
 	public function test_picture_of_a_category_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$this->assertStringContainsString( '<select id="cmm-catimg-ratio" name="s[catimg_ratio]">', $html );
+		foreach ( array( 'catimg_ratio', 'catdesc_show' ) as $k ) {
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$this->assertStringContainsString( 'name="s[' . $k . '][' . $dev . ']"', $html );
+			}
+		}
+		$this->assertMatchesRegularExpression( '/<p class="cmm-field cmm-ratio-own" hidden>/', $html );
 		$this->assertStringContainsString( 'data-prefix="catimg"', $html );
 		$this->assertStringContainsString( 'name="s[catimg_shadow]"', $html );
 		$this->assertStringContainsString( 'name="s[catimg_border_color]"', $html );
@@ -319,7 +335,7 @@ class AdminTest extends RMM_TestCase {
 		$_POST['s']           = array(
 			'catimg_ratio'        => '1/1',
 			'catimg_ratio_w'      => '99',
-			'catimg_radius'       => array( 'd' => array( '40', '500', '40', 'x' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+			'catimg_radius'       => array( 'd' => array( '40', '500', '4000', 'x' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 			'catimg_radius_link'  => '',
 			'catimg_border'       => array( 'd' => array( '9', '', '', '' ) ),
 			'catimg_border_link'  => '1',
@@ -330,16 +346,210 @@ class AdminTest extends RMM_TestCase {
 		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		$s = get_option( 'cmm_settings' );
-		$this->assertSame( '1/1', $s['catimg_ratio'] );
+		$this->assertSame( array( 'd' => '1/1', 't' => '', 'm' => '' ), $s['catimg_ratio'] );
+		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['catdesc_show'] );
 		$this->assertSame( 50, $s['catimg_ratio_w'] );
-		$this->assertSame( array( 40, 100, 40, 0 ), array_map( 'intval', $s['catimg_radius']['d'] ), 'Corners at most 100.' );
+		$this->assertSame( array( 40, 500, 999, 0 ), array_map( 'intval', $s['catimg_radius']['d'] ), 'Corners at most 999px (a pill).' );
 		$this->assertSame( array( 6, 6, 6, 6 ), array_map( 'intval', $s['catimg_border']['d'] ), 'A border at most 6, the four together.' );
 		$this->assertSame( '', $s['catimg_border_color'] );
 		$this->assertSame( array( 1, 100 ), array( $s['catimg_shadow'], $s['catimg_shadow_blur'] ) );
 
 		$_POST['s'] = array( 'catimg_ratio' => 'nope' );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
-		$this->assertSame( 'auto', get_option( 'cmm_settings' )['catimg_ratio'] );
+		$this->assertSame( 'auto', get_option( 'cmm_settings' )['catimg_ratio']['d'] );
+		// On each screen; the description too.
+		$_POST['s'] = array( 'catimg_ratio' => array( 'd' => '16/9', 't' => 'nope', 'm' => 'custom' ), 'catdesc_show' => array( 'd' => '1', 't' => '0', 'm' => 'x' ) );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'd' => '16/9', 't' => '', 'm' => 'custom' ), $s['catimg_ratio'] );
+		$this->assertSame( array( 'd' => '1', 't' => '0', 'm' => '' ), $s['catdesc_show'] );
+		// Own proportions on a screen: their fields shown.
+		$this->assertMatchesRegularExpression( '/<p class="cmm-field cmm-ratio-own"><span/', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
+	}
+
+	public function test_category_buttons_with_a_picture_settings() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '/<option value="chips"\s*>/', $html );
+		$this->assertMatchesRegularExpression( '/<p class="cmm-field cmm-cats-chips" hidden><label for="cmm-cat-chip-img">/', $html );
+		$this->assertStringContainsString( 'name="s[cat_chip_shape]"', $html );
+
+		$save = function ( $values ) {
+			$_POST                = array( 's' => $values );
+			$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+			return get_option( 'cmm_settings' );
+		};
+		$s = $save( array( 'cat_view' => 'chips', 'cat_chip_img' => '40', 'cat_chip_shape' => 'rounded' ) );
+		$this->assertSame( array( 'chips', 40, 'rounded' ), array( $s['cat_view'], $s['cat_chip_img'], $s['cat_chip_shape'] ) );
+		$s = $save( array( 'cat_view' => 'chips', 'cat_chip_img' => '5', 'cat_chip_shape' => 'star' ) );
+		$this->assertSame( array( 20, 'round' ), array( $s['cat_chip_img'], $s['cat_chip_shape'] ) );
+		$s = $save( array( 'cat_view' => 'chips', 'cat_chip_img' => 'x' ) );
+		$this->assertSame( 32, $s['cat_chip_img'] );
+		// “Copy from the menu pictures” still turns the pictures on.
+		$_POST                = array( 's' => array( 'cat_view' => 'chips' ), 'cats_copy' => '1' );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$this->assertSame( 'images', get_option( 'cmm_settings' )['cat_view'] );
+	}
+
+	public function test_menu_table_with_name_picture_and_description() {
+		$img  = $this->image();
+		$full = $this->menu( array( 'name' => 'Full', 'description' => 'Evening', 'settings' => array( 'image_id' => $img ) ) );
+		$bare = $this->menu( array( 'name' => 'Bare' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) ); // The chips: quotes as &quot;.
+		$this->assertStringContainsString( 'data-copy="[cmm_menu_info menu=&quot;' . $full . '&quot; show=&quot;name&quot;]"', $html );
+		$this->assertStringContainsString( 'data-copy="[cmm_menu_info menu=&quot;' . $full . '&quot;]"', $html );
+		$this->assertStringContainsString( 'data-copy="[cmm_menu_info menu=&quot;' . $full . '&quot; show=&quot;description&quot;]"', $html );
+		// No picture, no description: no shortcode for them (the name always).
+		$this->assertStringContainsString( 'data-copy="[cmm_menu_info menu=&quot;' . $bare . '&quot; show=&quot;name&quot;]"', $html );
+		$this->assertStringNotContainsString( 'data-copy="[cmm_menu_info menu=&quot;' . $bare . '&quot;]"', $html );
+		$this->assertStringNotContainsString( 'data-copy="[cmm_menu_info menu=&quot;' . $bare . '&quot; show=&quot;description&quot;]"', $html );
+	}
+
+	public function test_basics_tab_with_buttons() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		// Basics first: colours and shape, fonts, buttons in its own tabs.
+		$this->assertStringContainsString( 'data-remember="base"', $html );
+		$this->assertMatchesRegularExpression( '/data-remember="design">\s*<button[^>]+data-sub="base"/', $html );
+		$base = substr( $html, strpos( $html, 'id="cmm-subpanel-base"' ) );
+		$base = substr( $base, 0, strpos( $base, 'id="cmm-subpanel-menus"' ) );
+		foreach ( array( 's[accent_color]', 's[radius]', 's[font_family]', 's[btn1_bg]', 's[btn1_bg_hover]', 's[btn2_color_active]', 's[btn1_size][d]', 's[btn2_radius][m]', 's[btn1_pad_x][t]', 's[btn2_shadow]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $base, $name );
+		}
+
+		$_POST                = array(
+			's' => array(
+				'btn1_bg'         => '#ff0000',
+				'btn1_color'      => 'nope;}',
+				'btn1_bg_hover'   => '#00ff00',
+				'btn1_size'       => array( 'd' => '99', 't' => '', 'm' => '14' ),
+				'btn1_weight'     => array( 'd' => '700', 't' => 'bold', 'm' => '' ),
+				'btn2_radius'     => array( 'd' => '20', 't' => '', 'm' => '' ),
+				'btn2_shadow'     => '1',
+				'btn2_shadow_blur' => '999',
+			),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( '#ff0000', '', '#00ff00' ), array( $s['btn1_bg'], $s['btn1_color'], $s['btn1_bg_hover'] ) );
+		$this->assertSame( array( 'd' => '40', 't' => '', 'm' => '14' ), $s['btn1_size'], 'At most 40px.' );
+		$this->assertSame( array( 'd' => '700', 't' => '', 'm' => '' ), $s['btn1_weight'] );
+		$this->assertSame( array( 'd' => '20', 't' => '', 'm' => '' ), $s['btn2_radius'] );
+		$this->assertSame( array( 1, 100 ), array( $s['btn2_shadow'], $s['btn2_shadow_blur'] ) );
+	}
+
+	public function test_category_parts_in_their_tabs() {
+		$html  = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$panel = function ( $id, $next ) use ( $html ) {
+			$p = substr( $html, strpos( $html, 'id="' . $id . '"' ) );
+			return substr( $p, 0, strpos( $p, 'id="' . $next . '"' ) );
+		};
+		// Top to bottom: buttons, picture, name, description – each with its visibility on each screen first.
+		$this->assertStringContainsString( 'data-remember="cats"', $html );
+		$parts = array(
+			array( 'cmm-csub-nav', 'cmm-csub-img', 'cat_nav_show', array( 's[cat_view]', 's[chips_mode]' ) ),
+			array( 'cmm-csub-img', 'cmm-csub-title', 'catimg_show', array( 's[catimg_width][d]', 's[catimg_width_unit]', 's[catimg_align][d]', 's[catimg_ratio][d]', 's[catimg_shadow]' ) ),
+			array( 'cmm-csub-title', 'cmm-csub-desc', 'cattitle_show', array( 's[cattitle_align][d]', 's[cattitle_space][d]', 's[cattitle_anchor]', 's[cattitle_color]', 's[type_cat_font]' ) ),
+			array( 'cmm-csub-desc', 'cmm-subpanel-filters', 'catdesc_show', array( 's[catdesc_width][d]', 's[catdesc_align][d]', 's[catdesc_text][d]', 's[catdesc_color]', 's[type_catdesc_font]' ) ),
+		);
+		foreach ( $parts as $part ) {
+			$p = $panel( $part[0], $part[1] );
+			$this->assertStringContainsString( 'name="s[' . $part[2] . '][m]"', $p, $part[2] );
+			foreach ( $part[3] as $name ) {
+				$this->assertStringContainsString( 'name="' . $name . '"', $p, $name );
+			}
+		}
+		// The name's font is no longer under Fonts.
+		$fonts = $panel( 'cmm-subpanel-fonts', 'cmm-subpanel-menus' );
+		$this->assertStringContainsString( 'name="s[type_name_font]"', $fonts );
+		$this->assertStringNotContainsString( 'name="s[type_cat_font]"', $fonts );
+		// Off on every screen: the rest hidden (the picture's never: [cmm_category] uses them).
+		$this->assertStringContainsString( '<div data-show-dep="cattitle_show">', $html );
+		$this->settings( array( 'cattitle_show' => array( 'd' => '0', 't' => '', 'm' => '' ), 'cat_nav_show' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( '<div data-show-dep="cattitle_show" hidden>', $html );
+		$this->assertStringContainsString( '<div data-show-dep="cat_nav_show">', $html );
+
+		$_POST                = array(
+			's' => array(
+				'cat_nav_show'      => array( 'd' => '1', 't' => '0', 'm' => 'x' ),
+				'catimg_width'      => array( 'd' => '600', 't' => '0', 'm' => '120' ),
+				'catimg_width_unit' => '%',
+				'catimg_align'      => array( 'd' => 'center', 't' => 'nope', 'm' => 'right' ),
+				'cattitle_space'    => array( 'd' => '500', 't' => '', 'm' => '4' ),
+				'cattitle_anchor'   => '0',
+				'cattitle_color'    => 'red;}',
+				'catdesc_text'      => array( 'd' => 'right' ),
+				'catdesc_color'     => '#123456',
+			),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'd' => '1', 't' => '0', 'm' => '' ), $s['cat_nav_show'] );
+		$this->assertSame( array( 'd' => '100', 't' => '', 'm' => '100' ), $s['catimg_width'], 'At most 100%.' );
+		$this->assertSame( '%', $s['catimg_width_unit'] );
+		$this->assertSame( array( 'd' => 'center', 't' => '', 'm' => 'right' ), $s['catimg_align'] );
+		$this->assertSame( array( 'd' => '200', 't' => '', 'm' => '4' ), $s['cattitle_space'] );
+		$this->assertSame( array( 0, '', '#123456' ), array( $s['cattitle_anchor'], $s['cattitle_color'], $s['catdesc_color'] ) );
+		$this->assertSame( array( 'd' => 'right', 't' => '', 'm' => '' ), $s['catdesc_text'] );
+		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['cattitle_show'] );
+	}
+
+	public function test_category_picture_shown_or_not() {
+		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), cmm_default_settings()['catimg_show'] );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		// On each screen, with the screens' switch.
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$this->assertStringContainsString( 'id="cmm-catimg-show-' . $dev . '" class="cmm-dev-input" data-dev="' . $dev . '" name="s[catimg_show][' . $dev . ']"', $html );
+		}
+		$save = function ( $values ) {
+			$_POST                = array( 's' => $values );
+			$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+			return get_option( 'cmm_settings' )['catimg_show'];
+		};
+		$this->assertSame( array( 'd' => '1', 't' => '0', 'm' => '' ), $save( array( 'catimg_show' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) ) );
+		$this->assertSame( array( 'd' => '0', 't' => '', 'm' => '1' ), $save( array( 'catimg_show' => array( 'd' => '0', 't' => 'x', 'm' => '1' ) ) ) );
+		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $save( array() ) );
+	}
+
+	public function test_categories_and_filters_tabs() {
+		// Two tabs: the category settings in one, the filters' in the other.
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( 'data-sub="cats"', $html );
+		$cats    = substr( $html, strpos( $html, 'id="cmm-subpanel-cats"' ) );
+		$cats    = substr( $cats, 0, strpos( $cats, 'id="cmm-subpanel-filters"' ) );
+		$filters = substr( $html, strpos( $html, 'id="cmm-subpanel-filters"' ) );
+		$filters = substr( $filters, 0, strpos( $filters, 'id="cmm-subpanel-dishes"' ) );
+		foreach ( array( 's[cat_view]', 's[cat_mode]', 's[catimg_ratio][d]', 's[chips_mode]', 's[chips_style]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $cats, $name );
+			$this->assertStringNotContainsString( 'name="' . $name . '"', $filters, $name );
+		}
+		foreach ( array( 's[filter_diets]', 's[allergen_view]', 's[icon_show]', 's[filt_mode]', 's[filt_style]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $filters, $name );
+			$this->assertStringNotContainsString( 'name="' . $name . '"', $cats, $name );
+		}
+		// The filters' own look: hidden while they are as the category buttons (the default).
+		$this->assertStringContainsString( '<div id="cmm-filt-own" hidden>', $filters );
+		$this->assertMatchesRegularExpression( '/<option value="cats"\s+selected/', $filters );
+		$this->assertStringContainsString( 'data-prefix="filt"', $filters );
+
+		$save = function ( $post ) {
+			$_POST                = $post;
+			$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+			return get_option( 'cmm_settings' );
+		};
+		$s = $save( array( 's' => array( 'filt_mode' => 'own', 'filt_style' => 'underline', 'filt_bg' => '#123456' ) ) );
+		$this->assertSame( array( 'own', 'underline', '#123456' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'] ) );
+		$this->assertSame( 'cats', $save( array( 's' => array( 'filt_mode' => 'nope' ) ) )['filt_mode'] );
+		// “Copy from the menu tabs” / “the category buttons”: their look, and the own look on.
+		$s = $save( array( 's' => array( 'tabs_style' => 'buttons', 'tabs_bg' => '#aa0000', 'chips_style' => 'underline', 'chips_bg' => '#00aa00' ), 'filt_copy' => 'tabs' ) );
+		$this->assertSame( array( 'own', 'buttons', '#aa0000' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'] ) );
+		$s = $save( array( 's' => array( 'tabs_style' => 'buttons', 'chips_style' => 'underline', 'chips_bg' => '#00aa00', 'chips_mode' => 'design' ), 'filt_copy' => 'chips' ) );
+		$this->assertSame( array( 'own', 'underline', '#00aa00', 'design' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'], $s['chips_mode'] ) );
 	}
 
 	public function test_category_pictures_settings() {

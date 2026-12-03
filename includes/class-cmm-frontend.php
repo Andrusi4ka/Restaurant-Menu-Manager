@@ -49,6 +49,8 @@ class CMM_Frontend {
 		add_shortcode( 'cmm_menus', array( __CLASS__, 'shortcode_menus' ) );
 		add_shortcode( 'cmm_menu_price', array( __CLASS__, 'shortcode_menu_price' ) );
 		add_shortcode( 'cmm_category', array( __CLASS__, 'shortcode_category' ) );
+		add_shortcode( 'cmm_menu_info', array( __CLASS__, 'shortcode_menu_info' ) );
+		add_shortcode( 'cmm_dish_info', array( __CLASS__, 'shortcode_dish_info' ) );
 		// Late: the menu's stylesheet after the theme's, so a theme's rule as strong as the menu's
 		// (e.g. one for every button) does not change the menu's look.
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 100000 ); // WoodMart: 10000–10001.
@@ -116,6 +118,7 @@ class CMM_Frontend {
 			}
 		}
 		$vars   += self::catimg_vars( $s );
+		$vars   += cmm_button_vars( $s ); // The buttons (Appearance → Basics → Buttons).
 		$font    = cmm_font_stack( $s['font_family'], $s );
 		$heading = cmm_font_stack( $s['heading_font'], $s );
 		if ( $font ) {
@@ -163,7 +166,8 @@ class CMM_Frontend {
 				'limit'    => '',    // At most this many dishes.
 				'group'    => null,  // Works together with [cmm_search], [cmm_categories] … of this group.
 				'heading'   => 'yes', // The names of the categories (and of the menus inside): no = only for screen readers.
-				'cat_image' => 'yes', // The picture above each category.
+				'cat_image' => '',    // The picture above each category: '' = as the settings, yes, no.
+				'cat_desc'  => '',    // The description of each category: '' = as the settings, yes, no.
 				'more'      => '',    // Long categories: '' = as the settings, a number of dishes first, or no (all).
 			),
 			$atts,
@@ -378,7 +382,7 @@ class CMM_Frontend {
 	 */
 	public static function shortcode_dishes( $atts ) {
 		$atts  = (array) $atts;
-		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'badge', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print', 'heading', 'cat_image', 'more' ) ) );
+		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'badge', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print', 'heading', 'cat_image', 'cat_desc', 'more' ) ) );
 		return self::shortcode(
 			array_merge(
 				array(
@@ -411,16 +415,7 @@ class CMM_Frontend {
 			return self::part_notice( __( 'give the dish: [cmm_dish id="…"].', 'restaurant-menu-manager' ) );
 		}
 		$menu = absint( self::att( $atts, 'menu' ) );
-		if ( ! $menu ) {
-			foreach ( self::visible_menus() as $m ) {
-				foreach ( CMM_Quote::catalogue( $m ) as $d ) {
-					if ( (int) $d['id'] === $id && $d['in_menu'] && $d['season_ok'] ) {
-						$menu = (int) $m['id'];
-						break 2;
-					}
-				}
-			}
-		}
+		$menu = $menu ? $menu : self::dish_menu( $id );
 		if ( ! $menu ) {
 			return self::part_notice( __( 'the dish is in no menu shown on the website.', 'restaurant-menu-manager' ) );
 		}
@@ -448,7 +443,7 @@ class CMM_Frontend {
 	public static function shortcode_filters( $atts ) {
 		$atts = (array) $atts;
 		$filters = self::filters_html( cmm_diets(), cmm_allergens() );
-		return '' === $filters ? self::part_notice( __( 'the filters are turned off (Settings → Appearance → Filters and categories).', 'restaurant-menu-manager' ) ) : self::part_open( 'filters', $atts ) . $filters . '</div>';
+		return '' === $filters ? self::part_notice( __( 'the filters are turned off (Settings → Appearance → Filters).', 'restaurant-menu-manager' ) ) : self::part_open( 'filters', $atts ) . $filters . '</div>';
 	}
 
 	/**
@@ -711,7 +706,7 @@ class CMM_Frontend {
 		$radii  = array();
 		foreach ( array( 'hover', 'active' ) as $st ) {
 			$frames[ $st ] = cmm_box_resolved( cmm_box_value( $s[ 'menus_border_' . $st ], 6 ), 0 );
-			$own           = cmm_box_clamp( cmm_box_value( $s[ 'menus_radius_' . $st ], 100 ), $r_unit, 50 );
+			$own           = cmm_box_clamp( cmm_box_value( $s[ 'menus_radius_' . $st ], cmm_radius_max() ), $r_unit, 50 );
 			$set           = false;
 			foreach ( $own as $parts ) {
 				foreach ( $parts as $v ) {
@@ -806,7 +801,7 @@ class CMM_Frontend {
 	 * @return string
 	 */
 	protected static function tabs_vars( $s = null ) {
-		$s     = $s ? $s : cmm_settings(); // cmm_chips_view(): the category and filter buttons' own look.
+		$s     = $s ? $s : cmm_settings(); // cmm_chips_view(): the category / filter buttons' own look.
 		$look  = cmm_tab_style( $s );
 		$vars  = '';
 		$gap   = (array) $s['tabs_gap'];
@@ -1376,17 +1371,24 @@ class CMM_Frontend {
 
 	/**
 	 * Classes and style attribute of a row of category or filter buttons:
-	 * their own look (Settings → Appearance → Filters and categories, the
-	 * chips_… settings – the same kinds as the menu tabs'); otherwise as the design.
+	 * their own look (Settings → Appearance → Categories, the chips_…
+	 * settings, or → Filters, the filt_… settings – the same kinds as the menu
+	 * tabs'); otherwise as the design. The filter buttons can also take the
+	 * category buttons' look (filt_mode cats, the default).
 	 *
+	 * @param string $p chips (the category buttons) | filt (the filter buttons).
 	 * @return array [ classes, ' style="…"' or '' ].
 	 */
-	protected static function chips_look() {
+	protected static function chips_look( $p = 'chips' ) {
 		$s = cmm_settings();
-		if ( 'own' !== $s['chips_mode'] ) {
+		if ( 'filt' === $p ) {
+			if ( 'own' !== $s['filt_mode'] ) {
+				return 'design' === $s['filt_mode'] ? array( '', '' ) : self::chips_look();
+			}
+		} elseif ( 'own' !== $s['chips_mode'] ) {
 			return array( '', '' );
 		}
-		$view = cmm_chips_view( $s );
+		$view = cmm_chips_view( $s, $p );
 		return array( ' ' . self::tabs_classes( $view ), ' style="' . esc_attr( self::tabs_vars( $view ) ) . '"' );
 	}
 
@@ -1398,33 +1400,88 @@ class CMM_Frontend {
 	 * @return string
 	 */
 	protected static function category_nav( $mid, $sections, $subs = array() ) {
+		// Shown on the screens set (Settings → Appearance → Categories → Category buttons); off on all: none.
+		$off = cmm_dev_off( cmm_settings()['cat_nav_show'] );
+		if ( 3 === count( $off ) ) {
+			return '';
+		}
+		$html = self::category_nav_html( $mid, $sections, $subs );
+		return $off ? preg_replace( '/^(<nav\b[^>]*?\sclass=")/', '$1' . esc_attr( ltrim( cmm_dev_classes( $off ) ) ) . ' ', $html, 1 ) : $html;
+	}
+
+	/**
+	 * The category buttons or pictures themselves (category_nav()).
+	 *
+	 * @param int   $mid      Menu id.
+	 * @param array $sections Sections of sections().
+	 * @param array $subs     Menus inside.
+	 * @return string
+	 */
+	protected static function category_nav_html( $mid, $sections, $subs = array() ) {
 		if ( 'images' === cmm_settings()['cat_view'] ) {
 			return self::category_tiles( $mid, $sections, $subs );
 		}
 		$look = self::chips_look();
-		// Settings → Appearance → Filters and categories: filter, filter and scroll to the dishes, or
+		// Settings → Appearance → Categories: filter, filter and scroll to the dishes, or
 		// scroll to the category with all staying (no “All” then; the first button is lit at first).
 		// front.js: data-mode.
 		$mode   = cmm_cat_mode();
 		$anchor = 'anchor' === $mode;
-		$out    = '<nav class="cmm-nav' . esc_attr( $look[0] ) . '"' . $look[1] . ( 'filter' === $mode ? '' : ' data-mode="' . esc_attr( $mode ) . '"' ) . ' aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '">';
+		// Buttons with a picture (Settings → Appearance → Categories): a small picture
+		// before the name, its size and shape as set; the buttons' own look otherwise.
+		$s    = cmm_settings();
+		$pics = 'chips' === $s['cat_view'];
+		$cls  = $look[0] . ( $pics ? ' cmm-nav--pics cmm-nav--pics-' . ( 'rounded' === $s['cat_chip_shape'] ? 'rounded' : 'round' ) : '' );
+		$size = $pics ? ' style="--cmm-chip-img:' . max( 20, min( 64, (int) $s['cat_chip_img'] ) ) . 'px"' : '';
+		if ( $pics && '' !== $look[1] ) {
+			// The buttons' own look already has a style attribute: the size goes into it.
+			$look[1] = str_replace( ' style="', ' style="--cmm-chip-img:' . max( 20, min( 64, (int) $s['cat_chip_img'] ) ) . 'px;', $look[1] );
+			$size    = false !== strpos( $look[1], '--cmm-chip-img' ) ? '' : $size;
+		}
+		$name = static function ( $text, $pic ) use ( $pics ) {
+			return $pics ? $pic . '<span class="cmm-chip__name">' . esc_html( $text ) . '</span>' : esc_html( $text );
+		};
+		$out = '<nav class="cmm-nav' . esc_attr( $cls ) . '"' . $look[1] . $size . ( 'filter' === $mode ? '' : ' data-mode="' . esc_attr( $mode ) . '"' ) . ' aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '">';
 		if ( ! $anchor ) {
-			$out .= '<button type="button" class="cmm-chip is-active" data-cat="">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
+			$out .= '<button type="button" class="cmm-chip is-active" data-cat="">' . $name( __( 'All', 'restaurant-menu-manager' ), $pics ? self::chip_pic( (int) $s['cats_all_img'], '', true ) : '' ) . '</button>';
 		}
 		$first = $anchor;
 		foreach ( $sections as $sec ) {
 			$cid = (int) $sec['category']['id'];
 			// A button, not a “#” link (some themes scroll to every “#” link); the address of the category is in data-href.
-			$out  .= '<button type="button" class="cmm-chip' . ( $first ? ' is-active' : '' ) . '" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . esc_html( cmm_t( $sec['category']['name'], "category_{$cid}_name" ) ) . '</button>';
+			$label = cmm_t( $sec['category']['name'], "category_{$cid}_name" );
+			$out  .= '<button type="button" class="cmm-chip' . ( $first ? ' is-active' : '' ) . '" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . $name( $label, $pics ? self::chip_pic( empty( $sec['category']['image_id'] ) ? 0 : cmm_image_id( (int) $sec['category']['image_id'] ), $label ) : '' ) . '</button>';
 			$first = false;
 		}
 		// The menus inside this one (“Breakfast package”): a button each, after the categories, as on the page.
 		foreach ( $subs as $sub ) {
 			$sid   = (int) $sub['id'];
-			$out  .= '<button type="button" class="cmm-chip cmm-chip--submenu' . ( $first ? ' is-active' : '' ) . '" data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '">' . esc_html( cmm_t( $sub['name'], "menu_{$sid}_name" ) ) . '</button>';
+			$label = cmm_t( $sub['name'], "menu_{$sid}_name" );
+			$out  .= '<button type="button" class="cmm-chip cmm-chip--submenu' . ( $first ? ' is-active' : '' ) . '" data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '">' . $name( $label, $pics ? self::chip_pic( isset( $sub['settings']['image_id'] ) ? (int) $sub['settings']['image_id'] : 0, $label ) : '' ) . '</button>';
 			$first = false;
 		}
 		return $out . '</nav>';
+	}
+
+	/**
+	 * The small picture of a category button (buttons with a picture): the
+	 * image, else the first letter of the name (“All”: four small squares).
+	 * Decorative: the name follows.
+	 *
+	 * @param int    $image Attachment id.
+	 * @param string $name  Name.
+	 * @param bool   $all   “All”.
+	 * @return string
+	 */
+	protected static function chip_pic( $image, $name, $all = false ) {
+		$img = $image ? wp_get_attachment_image( $image, 'thumbnail', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
+		if ( $img ) {
+			return '<span class="cmm-chip__img" aria-hidden="true">' . $img . '</span>';
+		}
+		if ( $all ) {
+			return '<span class="cmm-chip__img is-all" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>';
+		}
+		return '<span class="cmm-chip__img is-empty" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( trim( $name ), 0, 1 ) ) ) . '</span>';
 	}
 
 	/**
@@ -1496,7 +1553,7 @@ class CMM_Frontend {
 		if ( ! $diets && ! $allergen ) {
 			return '';
 		}
-		$look  = self::chips_look();
+		$look  = self::chips_look( 'filt' );
 		$show  = in_array( $s['icon_show'], array( 'both', 'icon', 'text' ), true ) ? $s['icon_show'] : 'both';
 		$chips = 'chips' === $s['allergen_view'];
 		$out   = '<div class="cmm-filters cmm-filters--icons-' . esc_attr( $show ) . esc_attr( $look[0] ) . '"' . $look[1] . ( empty( $s['filter_hide_empty'] ) ? '' : ' data-hide-empty="1"' ) . '>';
@@ -1770,9 +1827,21 @@ class CMM_Frontend {
 		if ( ! $sections && 'yes' !== $atts['has_children'] ) {
 			echo '<p class="cmm-empty">' . esc_html__( 'The menu has no dishes yet.', 'restaurant-menu-manager' ) . '</p>';
 		}
-		// heading="no": the names only for screen readers (a page of its own around the dishes); cat_image="no": no picture above.
-		$head_cls = 'no' === self::att( $atts, 'heading' ) ? ' cmm-sr' : '';
-		$cat_pic  = 'no' !== self::att( $atts, 'cat_image' );
+		// heading="no": the names only for screen readers (a page of its own around the dishes); the picture above:
+		// as the settings (Appearance → Categories → Picture of a category), cat_image="yes" / "no" on a page.
+		// The name off on a screen (Appearance → Categories → Name): only for screen readers there.
+		$head_off = 'no' === self::att( $atts, 'heading' ) ? array( 'd', 't', 'm' ) : cmm_dev_off( $s['cattitle_show'] );
+		$head_cls = 3 === count( $head_off ) ? ' cmm-sr' : cmm_dev_classes( $head_off, 'cmm-sr' );
+		// On the screens where it is off it is hidden by the CSS (.cmm-hide-d / -t / -m).
+		$cat_att  = self::att( $atts, 'cat_image' );
+		$cat_off  = 'yes' === $cat_att ? array() : ( 'no' === $cat_att ? array( 'd', 't', 'm' ) : array_keys( cmm_dev_chain( $s['catimg_show'], '1' ), '0', true ) );
+		$cat_pic  = count( $cat_off ) < 3;
+		$cat_cls  = cmm_dev_classes( $cat_off );
+		// The description of a category: on the screens where it is on (Picture and description of a category).
+		$desc_att = self::att( $atts, 'cat_desc' );
+		$desc_off = 'yes' === $desc_att ? array() : ( 'no' === $desc_att ? array( 'd', 't', 'm' ) : cmm_dev_off( $s['catdesc_show'] ) );
+		$desc_on  = count( $desc_off ) < 3;
+		$desc_cls = cmm_dev_classes( $desc_off );
 		foreach ( $sections as $sec ) {
 			$cat = $sec['category'];
 			$cid = (int) $cat['id'];
@@ -1780,10 +1849,10 @@ class CMM_Frontend {
 			echo '<section class="cmm-cat' . ( $flat ? ' cmm-cat--flat' : '' ) . '" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
 			if ( ! $flat ) {
 				// The picture is on the category button already (pictures, “photo above the category” off): not twice.
-				self::category_image( $cat, $images && $cat_pic && ! ( 'images' === $s['cat_view'] && ! empty( $s['cats_hide_img'] ) ), 'large' );
-				echo '<h3 class="cmm-cat__title' . esc_attr( $head_cls ) . '">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'restaurant-menu-manager' ) . '">#</a></h3>';
-				if ( ! empty( $cat['description'] ) ) {
-					echo '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
+				self::category_image( $cat, $images && $cat_pic && ! ( 'images' === $s['cat_view'] && ! empty( $s['cats_hide_img'] ) ), 'large', $cat_cls );
+				echo '<h3 class="cmm-cat__title' . ( '' === cmm_sanitize_color( $s['cattitle_color'] ) ? '' : ' has-color' ) . esc_attr( $head_cls ) . '">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ( empty( $s['cattitle_anchor'] ) ? '' : ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'restaurant-menu-manager' ) . '">#</a>' ) . '</h3>';
+				if ( $desc_on && ! empty( $cat['description'] ) ) {
+					echo '<div class="cmm-cat__desc' . esc_attr( $desc_cls ) . '">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
 				}
 			}
 			self::render_dishes( $sec['dishes'], $menu, $cat, $flat ? 3 : 4, $images, $ordering, $show_px && ! $fixed );
@@ -1791,10 +1860,10 @@ class CMM_Frontend {
 				$sub = $child['category'];
 				$sid = (int) $sub['id'];
 				echo '<div class="cmm-subcat" id="' . esc_attr( self::cat_anchor( $mid, $sub ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
-				self::category_image( $sub, $images && $cat_pic, 'medium_large' );
+				self::category_image( $sub, $images && $cat_pic, 'medium_large', $cat_cls );
 				echo '<h4 class="cmm-subcat__title' . esc_attr( $head_cls ) . '">' . esc_html( cmm_t( $sub['name'], "category_{$sid}_name" ) ) . '</h4>';
-				if ( ! empty( $sub['description'] ) ) {
-					echo '<div class="cmm-cat__desc">' . cmm_rich_html( cmm_t( $sub['description'], "category_{$sid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
+				if ( $desc_on && ! empty( $sub['description'] ) ) {
+					echo '<div class="cmm-cat__desc' . esc_attr( $desc_cls ) . '">' . cmm_rich_html( cmm_t( $sub['description'], "category_{$sid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
 				}
 				self::render_dishes( $child['dishes'], $menu, $cat, 5, $images, $ordering, $show_px && ! $fixed );
 				echo '</div>';
@@ -1831,12 +1900,13 @@ class CMM_Frontend {
 	 * @param array  $cat    Category.
 	 * @param bool   $images Menu shows images.
 	 * @param string $size   Image size.
+	 * @param string $cls    Classes (hidden on some screens: “ cmm-hide-t cmm-hide-m”).
 	 */
-	protected static function category_image( $cat, $images, $size ) {
+	protected static function category_image( $cat, $images, $size, $cls = '' ) {
 		$image = $images && ! empty( $cat['image_id'] ) ? cmm_image_id( $cat['image_id'] ) : 0;
 		if ( $image ) {
 			// Decorative: the category name follows as the heading.
-			echo '<div class="cmm-cat__img' . ( '' !== cmm_catimg_ratio() ? ' has-ratio' : '' ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
+			echo '<div class="cmm-cat__img' . ( cmm_catimg_has_ratio() ? ' has-ratio' : '' ) . esc_attr( $cls ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
 		}
 	}
 
@@ -1882,12 +1952,209 @@ class CMM_Frontend {
 			}
 			$vars[ '--cmm-ci-ri-' . $dev ] = implode( ' ', $inner );
 		}
-		$vars['--cmm-ci-ratio'] = cmm_catimg_ratio( $s );
-		$vars['--cmm-ci-bc']    = cmm_sanitize_color( $s['catimg_border_color'] );
+		// Proportions on each screen, when any is set (as the picture: auto, at most 280px high as before).
+		foreach ( cmm_catimg_has_ratio( $s ) ? array( 'd', 't', 'm' ) : array() as $dev ) {
+			$ratio                          = cmm_catimg_ratio( $s, $dev );
+			$vars[ '--cmm-ci-ratio-' . $dev ] = '' === $ratio ? 'auto' : $ratio;
+			$vars[ '--cmm-ci-mh-' . $dev ]    = '' === $ratio ? '280px' : 'none';
+		}
+		// The picture's width and its place (its margin's sides auto), on each screen.
+		foreach ( cmm_dev_widths( $s['catimg_width'], $s['catimg_width_unit'] ) as $dev => $w ) {
+			$vars[ '--cmm-ci-w-' . $dev ] = $w;
+		}
+		foreach ( cmm_dev_aligns( $s['catimg_align'] ) as $dev => $a ) {
+			$m = explode( ' ', $vars[ '--cmm-ci-m-' . $dev ] );
+			if ( 4 === count( $m ) && 'left' !== $a ) {
+				// Centre: both sides auto; right: the left one.
+				$m[1] = 'center' === $a ? 'auto' : $m[1];
+				$m[3] = 'auto';
+				$vars[ '--cmm-ci-m-' . $dev ] = implode( ' ', $m );
+			}
+		}
+		// The name: its alignment, the space under it, its colour; the description: width, place, text, colour.
+		foreach ( cmm_dev_aligns( $s['cattitle_align'] ) as $dev => $a ) {
+			$vars[ '--cmm-ct-ta-' . $dev ] = $a;
+		}
+		$space = cmm_dev_values( $s['cattitle_space'] );
+		if ( '' !== implode( '', $space ) ) {
+			foreach ( cmm_dev_chain( $space, '' ) as $dev => $px ) {
+				if ( is_numeric( $px ) ) {
+					$vars[ '--cmm-ct-mb-' . $dev ] = max( 0, min( 200, (int) $px ) ) . 'px';
+				}
+			}
+		}
+		$vars['--cmm-ct-c'] = cmm_sanitize_color( $s['cattitle_color'] );
+		foreach ( cmm_dev_widths( $s['catdesc_width'], $s['catdesc_width_unit'] ) as $dev => $w ) {
+			$vars[ '--cmm-cd-w-' . $dev ] = $w;
+		}
+		foreach ( cmm_dev_aligns( $s['catdesc_align'] ) as $dev => $a ) {
+			$vars[ '--cmm-cd-ml-' . $dev ] = 'left' === $a ? '0px' : 'auto';
+			$vars[ '--cmm-cd-mr-' . $dev ] = 'right' === $a ? '0px' : 'auto';
+		}
+		foreach ( cmm_dev_aligns( $s['catdesc_text'] ) as $dev => $a ) {
+			$vars[ '--cmm-cd-ta-' . $dev ] = $a;
+		}
+		$vars['--cmm-cd-c']  = cmm_sanitize_color( $s['catdesc_color'] );
+		$vars['--cmm-ci-bc'] = cmm_sanitize_color( $s['catimg_border_color'] );
 		if ( ! empty( $s['catimg_shadow'] ) ) {
 			$vars['--cmm-ci-sh'] = (int) $s['catimg_shadow_x'] . 'px ' . (int) $s['catimg_shadow_y'] . 'px ' . max( 0, (int) $s['catimg_shadow_blur'] ) . 'px ' . (int) $s['catimg_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'catimg' );
 		}
 		return $vars;
+	}
+
+	/**
+	 * [cmm_dish_info id="11" show="image|name|description|price|add|ingredients|allergens|badges"]:
+	 * one thing of a dish on its own, as on its card – e.g. your own layout. The
+	 * price and “Add” of the menu given (menu="…") or the first one shown with
+	 * it. Nothing to show (no photo, no description, a field turned off): nothing.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_dish_info( $atts ) {
+		$atts = (array) $atts;
+		$id   = absint( self::att( $atts, 'id' ) );
+		if ( ! $id ) {
+			return self::part_notice( __( 'give the dish: [cmm_dish_info id="…"].', 'restaurant-menu-manager' ) );
+		}
+		// Its menu: as given, else the first one shown with it, an ordinary one first (its price can differ
+		// from menu to menu; a complex menu has no price of its own).
+		$given = absint( self::att( $atts, 'menu' ) );
+		$menu  = self::part_menu( $given ? $given : self::dish_menu( $id, true ) );
+		$d     = null;
+		foreach ( $menu ? CMM_Quote::catalogue( $menu ) : array() as $row ) {
+			if ( (int) $row['id'] === $id && $row['in_menu'] && $row['season_ok'] ) {
+				$d = $row;
+				break;
+			}
+		}
+		if ( ! $d ) {
+			return self::part_notice( __( 'the dish is in no menu shown on the website.', 'restaurant-menu-manager' ) );
+		}
+		$mid   = (int) $menu['id'];
+		$fixed = 'fixed' === $menu['menu_type'];
+		$name  = cmm_t( $d['name'], "dish_{$id}_name" );
+		$ico   = in_array( cmm_settings()['icon_cards'], array( 'both', 'icon' ), true ) ? cmm_settings()['icon_cards'] : 'text';
+		$show  = self::att( $atts, 'show' );
+		$html  = '';
+		switch ( $show ) {
+			case 'name':
+				$html = '<h3 class="cmm-dish__name">' . esc_html( $name ) . '</h3>';
+				break;
+			case 'description':
+				$desc = cmm_t( $d['description'], "dish_{$id}_description" );
+				$html = '' === trim( (string) $desc ) ? '' : '<div class="cmm-dish__desc">' . cmm_rich_html( $desc ) . '</div>';
+				break;
+			case 'price':
+				// A complex menu has one price for the set ([cmm_menu_price]).
+				if ( ! $fixed && '' !== (string) $d['price_label'] ) {
+					$html = '<span class="cmm-dish__price">' . esc_html( $d['price_label'] ) . '</span>';
+					if ( ! empty( $menu['settings']['children_enabled'] ) && null !== $d['eff_child'] ) {
+						/* translators: %s: price */
+						$html .= ' <span class="cmm-dish__meta">' . esc_html( sprintf( __( 'Children: %s', 'restaurant-menu-manager' ), cmm_money( $d['eff_child'] ) ) ) . '</span>';
+					}
+				}
+				break;
+			case 'add':
+				// As on the card: the cart takes it (cart.js), wherever it is on the page.
+				if ( ! $fixed && $menu['ordering'] && ( 'published' === $menu['status'] || cmm_can_manage() ) ) {
+					$html = '<button type="button" class="cmm-btn cmm-btn--primary cmm-add" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html__( 'Add', 'restaurant-menu-manager' ) . '</button>';
+				}
+				break;
+			case 'ingredients':
+				$ingr = cmm_t( $d['ingredients'], "dish_{$id}_ingredients" );
+				$html = '' === trim( (string) $ingr ) ? '' : '<p class="cmm-dish__ingr"><span>' . esc_html__( 'Ingredients:', 'restaurant-menu-manager' ) . '</span> ' . esc_html( $ingr ) . '</p>';
+				break;
+			case 'allergens':
+				if ( $d['allergens'] ) {
+					$all  = cmm_allergens();
+					$html = '<p class="cmm-dish__allergens' . ( 'text' === $ico ? '' : ' has-ico' ) . '"><span>' . esc_html__( 'Allergens:', 'restaurant-menu-manager' ) . '</span> ';
+					foreach ( $d['allergens'] as $a ) {
+						$html .= '<span class="cmm-allergen"' . ( 'icon' === $ico ? ' title="' . esc_attr( $all[ $a ] ) . '"' : '' ) . '>' . cmm_icon_label( $a, $all[ $a ], $ico ) . '</span> ';
+					}
+					$html .= '</p>';
+				}
+				break;
+			case 'badges':
+				// The markers and the diets, as on the card.
+				$badges = cmm_badges();
+				$diets  = cmm_diets();
+				foreach ( $d['badges'] as $b ) {
+					$html .= '<span class="cmm-badge cmm-badge--' . esc_attr( $b ) . '">' . esc_html( $badges[ $b ] ) . '</span>';
+				}
+				foreach ( $d['diets'] as $k ) {
+					$html .= '<span class="cmm-badge cmm-badge--diet cmm-badge--' . esc_attr( $k ) . ( 'text' === $ico ? '' : ' has-ico' ) . '"' . ( 'icon' === $ico ? ' title="' . esc_attr( $diets[ $k ] ) . '"' : '' ) . '>' . cmm_icon_label( $k, $diets[ $k ], $ico ) . '</span>';
+				}
+				$html = $html ? '<div class="cmm-dish__badges">' . $html . '</div>' : '';
+				break;
+			default:
+				// On its own: the dish's name as its text.
+				$show = 'image';
+				$html = $d['image_id'] ? '<div class="cmm-dishinfo__img">' . wp_get_attachment_image( $d['image_id'], 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>' : '';
+		}
+		if ( '' === $html ) {
+			return '';
+		}
+		return self::part_open( 'dish-info', $atts, 'cmm-part--dish-info-' . $show ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	}
+
+	/**
+	 * The first menu shown on the website that has a dish (its card and its parts take it).
+	 *
+	 * @param int  $id    Dish.
+	 * @param bool $plain An ordinary menu first (not a complex one), if there is one.
+	 * @return int Menu id, 0 for none.
+	 */
+	protected static function dish_menu( $id, $plain = false ) {
+		$found = 0;
+		foreach ( self::visible_menus() as $m ) {
+			foreach ( CMM_Quote::catalogue( $m ) as $d ) {
+				if ( (int) $d['id'] === (int) $id && $d['in_menu'] && $d['season_ok'] ) {
+					if ( ! $plain || 'fixed' !== $m['menu_type'] ) {
+						return (int) $m['id'];
+					}
+					$found = $found ? $found : (int) $m['id'];
+				}
+			}
+		}
+		return $found;
+	}
+
+	/**
+	 * [cmm_menu_info menu="1" show="image|name|description"]: one thing of a
+	 * menu on its own – its picture (Menus → the menu → Picture of the menu),
+	 * its name or its description – e.g. your own layout around [cmm_dishes].
+	 * Nothing to show: nothing.
+	 *
+	 * @param array $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_menu_info( $atts ) {
+		$atts = (array) $atts;
+		$menu = self::part_menu( self::att( $atts, 'menu' ) );
+		if ( ! $menu ) {
+			return self::part_notice( __( 'give a menu shown on the website: [cmm_menu_info menu="…"].', 'restaurant-menu-manager' ) );
+		}
+		$mid  = (int) $menu['id'];
+		$name = cmm_t( $menu['name'], "menu_{$mid}_name" );
+		$show = self::att( $atts, 'show' );
+		if ( 'name' === $show ) {
+			$html = '<h2 class="cmm-title">' . esc_html( $name ) . '</h2>';
+		} elseif ( 'description' === $show ) {
+			if ( '' === trim( (string) $menu['description'] ) ) {
+				return '';
+			}
+			$html = '<div class="cmm-intro">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
+		} else {
+			$image = empty( $menu['settings']['image_id'] ) ? 0 : cmm_image_id( (int) $menu['settings']['image_id'] );
+			if ( ! $image ) {
+				return '';
+			}
+			// On its own: the menu's name as its text.
+			$html = '<div class="cmm-menu__img">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
+			$show = 'image';
+		}
+		return self::part_open( 'menu-info', $atts, 'cmm-part--menu-info-' . $show ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 	}
 
 	/**
@@ -1926,7 +2193,7 @@ class CMM_Frontend {
 				return '';
 			}
 			// On its own: the category's name as its text.
-			$html = '<div class="cmm-cat__img' . ( '' !== cmm_catimg_ratio() ? ' has-ratio' : '' ) . '">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
+			$html = '<div class="cmm-cat__img' . ( cmm_catimg_has_ratio() ? ' has-ratio' : '' ) . '">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
 			$show = 'image';
 		}
 		return self::part_open( 'category', $atts, 'cmm-part--category-' . $show ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above (cmm_rich_html(): wp_kses_post).
@@ -2010,7 +2277,7 @@ class CMM_Frontend {
 				$tags .= '<span class="cmm-badge cmm-badge--' . esc_attr( $b ) . '">' . esc_html( $badges[ $b ] ) . '</span>';
 			}
 			foreach ( $d['diets'] as $k ) {
-				// With its icon as set (Settings → Appearance → Filters and categories → Icons).
+				// With its icon as set (Settings → Appearance → Filters → Icons).
 				$tags .= '<span class="cmm-badge cmm-badge--diet cmm-badge--' . esc_attr( $k ) . ( 'text' === $card_ico ? '' : ' has-ico' ) . '"' . ( 'icon' === $card_ico ? ' title="' . esc_attr( $diets[ $k ] ) . '"' : '' ) . '>' . cmm_icon_label( $k, $diets[ $k ], $card_ico ) . '</span>';
 			}
 			if ( $tags ) {

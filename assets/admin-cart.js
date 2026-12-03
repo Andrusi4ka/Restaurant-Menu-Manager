@@ -85,7 +85,7 @@
 		});
 		// The picture: the frame and the corners of the screen and the state shown
 		// (hover / active: the frame drawn over the picture, in the main colour).
-		var other = curState !== 'normal' && ['menus', 'cats', 'tabs', 'chips'].indexOf($f.data('prefix')) !== -1; // The search field, the dish cards: no hover / active here.
+		var other = curState !== 'normal' && ['menus', 'cats', 'tabs', 'chips', 'filt'].indexOf($f.data('prefix')) !== -1; // The search field, the dish cards: no hover / active here.
 		['Top', 'Right', 'Bottom', 'Left'].forEach(function (side, part) {
 			var w = boxValue($f, 'border', part, curDev);
 			frame.style['border' + side] = w ? Math.min(6, w) + 'px solid ' + (other ? 'var(--cmm-a, #2271b1)' : '#50575e') : '1px dashed #c3c4c7';
@@ -272,7 +272,7 @@
 				a: m[4] === undefined ? 1 : Number(m[4])
 			};
 		}
-		// The menu tabs (tabs) or the category and filter buttons' own look (chips): the same cards.
+		// The menu tabs (tabs) or the category / filter buttons' own look (chips / filt): the same cards.
 		$('.cmm-tabs-style').on('change', function () {
 			var p = $(this).data('p') || 'tabs';
 			var looks = $(this).closest('[data-looks]').data('looks') || {};
@@ -369,12 +369,20 @@
 			$('.cmm-search-align').prop('hidden', this.value !== 'narrow');
 		});
 		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
-		$('#cmm-menus-ratio, #cmm-cats-ratio, #cmm-catimg-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
+		$('#cmm-menus-ratio, #cmm-cats-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
 			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
 		});
-		// Filters and categories: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
+		// The picture of a category: its proportions on each screen, own ones while any screen has them.
+		$('#cmm-catimg-ratio-d, #cmm-catimg-ratio-t, #cmm-catimg-ratio-m').on('change', function () {
+			var own = $('#cmm-catimg-ratio-d, #cmm-catimg-ratio-t, #cmm-catimg-ratio-m').filter(function () { return this.value === 'custom'; }).length > 0;
+			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', !own);
+		});
+		// Categories / Filters: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
 		$('#cmm-chips-mode').on('change', function () {
 			$('#cmm-chips-own').prop('hidden', this.value !== 'own');
+		});
+		$('#cmm-filt-mode').on('change', function () {
+			$('#cmm-filt-own').prop('hidden', this.value !== 'own');
 		});
 		$('.cmm-icon-mode').on('change', function () {
 			$(this).closest('.cmm-iconrow').find('.cmm-iconrow__pic').prop('hidden', this.value !== 'own');
@@ -384,9 +392,25 @@
 			$('.cmm-menus-allimg').prop('hidden', this.value !== 'images');
 			$('.cmm-menus-tabs').prop('hidden', this.value === 'images');
 		});
-		// Filters and categories: the cards of the category pictures, when the categories are pictures.
+		// Categories: a part off on every screen (its visibility, the empty tablet / phone as the larger
+		// screen) hides its other settings ([data-show-dep]).
+		function showDeps() {
+			$('[data-show-dep]').each(function () {
+				var key = String($(this).data('show-dep')).replace(/_/g, '-');
+				var prev = '1';
+				var off = DEVS.every(function (dev) {
+					var v = $('#cmm-' + key + '-' + dev).val();
+					prev = v ? v : prev;
+					return prev === '0';
+				});
+				$(this).prop('hidden', off);
+			});
+		}
+		$('[id^="cmm-cat-nav-show-"], [id^="cmm-cattitle-show-"], [id^="cmm-catdesc-show-"]').on('change', showDeps);
+		// Categories: the cards of the category pictures, when the categories are pictures.
 		$('#cmm-cat-view').on('change', function () {
 			$('.cmm-cats-img').prop('hidden', this.value !== 'images');
+			$('.cmm-cats-chips').prop('hidden', this.value !== 'chips');
 		});
 
 		// “Goes to a page”: the choice of the page.

@@ -39,14 +39,20 @@
 		}
 	});
 
-	// Settings → General → Shortcodes: links to the sections of the page (data-target="<id>").
-	// Scrolled to without changing the address: its #cmm-tab-… is the open settings section.
+	// Settings → General → Shortcodes: links to a section of the page (data-target="<id>"): its tab
+	// opened, the tabs scrolled to (not the address: its #cmm-tab-… is the open settings section).
 	document.addEventListener('click', function (e) {
 		var jump = e.target.closest && e.target.closest('.cmm-sc-jump');
 		if (!jump) { return; }
 		var target = document.getElementById(jump.getAttribute('data-target'));
 		if (!target) { return; }
 		e.preventDefault();
+		var tab = document.querySelector('[role="tab"][aria-controls="' + target.id + '"]');
+		if (tab) {
+			tab.click();
+			tab.closest('[role="tablist"]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+			return;
+		}
 		target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	});
 
@@ -55,16 +61,18 @@
 	var pagers = {};
 	function pagerRender(id) {
 		var p = pagers[id];
-		var rows = Array.prototype.slice.call(p.table.tBodies[0].rows);
+		// “All menus” stays under the menus, not counted in the pages (only the search hides it).
+		var rows = Array.prototype.slice.call(p.table.tBodies[0].rows).filter(function (row) { return !row.classList.contains('cmm-sc-all'); });
 		var match = rows.filter(function (row) { return !row.hasAttribute('data-miss'); });
 		var pages = Math.max(1, Math.ceil(match.length / p.per));
 		p.page = Math.min(Math.max(1, p.page), pages);
 		var from = (p.page - 1) * p.per;
 		rows.forEach(function (row) { row.hidden = true; });
+		Array.prototype.forEach.call(p.table.tBodies[0].querySelectorAll('tr.cmm-sc-all'), function (row) { row.hidden = row.hasAttribute('data-miss'); });
 		match.slice(from, from + p.per).forEach(function (row) { row.hidden = false; });
 
-		// Hidden while everything fits on one page (as with no search, 25 rows or fewer).
-		p.el.hidden = match.length <= 25;
+		// Hidden while everything fits on the smallest page (10 rows or fewer).
+		p.el.hidden = match.length <= p.least;
 		p.el.querySelector('.cmm-sc-pager__range').textContent = match.length ? p.el.getAttribute('data-range')
 			.replace('%1$d', from + 1).replace('%2$d', Math.min(from + p.per, match.length)).replace('%3$d', match.length) : '';
 
@@ -102,7 +110,7 @@
 		var id = el.getAttribute('data-table');
 		var table = document.getElementById(id);
 		if (!table) { return; }
-		pagers[id] = { el: el, table: table, page: 1, per: parseInt(el.querySelector('.cmm-sc-pager__select').value, 10) || 25 };
+		pagers[id] = { el: el, table: table, page: 1, per: parseInt(el.querySelector('.cmm-sc-pager__select').value, 10) || 10, least: parseInt(el.querySelector('.cmm-sc-pager__select option').value, 10) || 10 };
 		pagerRender(id);
 	});
 	document.addEventListener('click', function (e) {
@@ -118,7 +126,7 @@
 	document.addEventListener('change', function (e) {
 		if (!e.target.matches || !e.target.matches('.cmm-sc-pager__select')) { return; }
 		var id = e.target.closest('.cmm-sc-pager').getAttribute('data-table');
-		pagers[id].per = parseInt(e.target.value, 10) || 25;
+		pagers[id].per = parseInt(e.target.value, 10) || 10;
 		pagers[id].page = 1;
 		pagerRender(id);
 	});

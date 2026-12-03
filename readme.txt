@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,15 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 
 == Changelog ==
 
+= 1.4.0 =
+* Settings → Appearance starts with “Basics”: colours and shape, fonts, and the new buttons – the main button (Add, Add the menu, To the order …) and the other buttons, each with its colours for normal, hover and active, text, height, padding, border, corners on each screen, and a shadow. Empty: as before.
+* Settings → Appearance → Categories in four tabs, top to bottom as on the page: the buttons, the photo, the name, the description – each with its visibility on each screen. The photo and the description get a width (px or %) and a place; the name its alignment, space, colour, “#” link and font; the description its text alignment, colour and font. Off everywhere: their other settings fold away.
+* Filters have their own tab and their own look: as the category buttons (as before), as the design, or their own (copy from the menu tabs or the category buttons).
+* A new view of the category buttons: buttons with a small picture before the name (its size and shape).
+* New shortcodes: [cmm_menu_info] (the picture, name or description of a menu) and [cmm_dish_info] (the photo, name, description, price, “Add”, ingredients, allergens or markers of a dish, as on its card). cat_desc="no" / "yes" for the description of the categories.
+* Settings → General → Shortcodes: Menus, Categories, Dishes and Reference as tabs; each table with its search, what each shortcode shows next to it (click to copy), the whole category or only its dishes, and 10 rows a page (25 or 50).
+* Corners up to 999 px (a “pill” shape) in all the boxes of Appearance.
+* Tabs inside a tab in the settings look different from the main tabs.
 = 1.3.0 =
 * Ukrainian translation (Українська): choose it under Settings → General → Language.
 * Long categories (Settings → Appearance → Dish cards): a category shows its first 4, 6, 8, 12, 16 or 20 dishes (on each screen) and a button “Show all dishes” for the rest. A search or filter shows every match; a link to a dish opens its category; print shows everything; complex menus stay whole. One page: more="6" or more="no".
@@ -67,7 +76,7 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 * New name: Restaurant Menu Manager (made for restaurants, cafés and catering).
 * Shortcodes for each part: `[cmm_menu]`, `[cmm_dishes]`, `[cmm_dish]`, `[cmm_search]`, `[cmm_categories]`, `[cmm_filters]`, `[cmm_menus]`, `[cmm_menu_price]`; parts work together through `group`.
 * Settings: General and Appearance in tabs; colours and fonts under Appearance; Google Fonts picker; typography of dish name, description, price and category.
-* Filters and categories: diet and allergen buttons, icons for each diet and allergen, allergen buttons, own look of the buttons.
+* Categories and filters, each in its own settings tab: diet and allergen buttons, icons for each diet and allergen, allergen buttons; an own look for the category buttons and for the filter buttons (or the filters as the category buttons).
 * Dish fields / Menu fields: turn off what you don't use (the windows get shorter, nothing is deleted) and choose which fields are required; dishes with empty required fields are marked in the table.
 * Prices page rebuilt: change many prices with a live preview, leave dishes out or type own prices, undo the last change (7 days); all prices in one list.
 * Cart: floating cart button, "Cart" button in the dish window, "Open the cart" after adding.

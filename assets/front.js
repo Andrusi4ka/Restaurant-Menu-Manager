@@ -524,7 +524,7 @@
 	}
 
 	/* ---------------------------------------------- what the category buttons do */
-	// Settings → Appearance → Filters and categories (the buttons' data-mode):
+	// Settings → Appearance → Categories (the buttons' data-mode):
 	// none = filter; "scroll" = filter, then to the dishes; "anchor" = all stay,
 	// a button goes to its category and the button of the category on the
 	// screen is lit while scrolling.

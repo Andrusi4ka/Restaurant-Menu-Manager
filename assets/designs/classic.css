@@ -37,6 +37,9 @@
 .cmm-title { font-size: 1.9em; margin: 0 0 .3em; }
 .cmm-intro { color: var(--cmm-muted); max-width: 70ch; }
 .cmm-intro p { margin: 0 0 .6em; }
+/* [cmm_menu_info]: the picture of a menu on its own. */
+.cmm-menu__img, .cmm-dishinfo__img { overflow: hidden; border-radius: var(--cmm-radius); }
+.cmm-menu__img img, .cmm-dishinfo__img img { display: block; width: 100%; height: auto; }
 .cmm-fixed-price { font-size: 1.15em; margin: .4em 0; }
 .cmm-fixed-price strong { color: var(--cmm-accent); }
 .cmm-min, .cmm-print-link { color: var(--cmm-muted); margin: .3em 0; }
@@ -320,10 +323,19 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--ls-menu .cmm-dish__img .cmm-add--plus, .cmm--ls-compact .cmm-dish__img .cmm-add--plus { right: -6px; bottom: -6px; width: 28px; height: 28px; }
 
 /* Buttons */
-.cmm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 18px; border-radius: var(--cmm-radius); border: 1px solid var(--cmm-accent); background: #fff; color: var(--cmm-accent); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; line-height: 1.2; }
-.cmm-btn:hover { filter: brightness(.95); }
+/* The buttons (Settings → Appearance → Basics → Buttons; style_vars()): the main one (--cmm-b1-…) and the others
+   (--cmm-b2-…), on each screen -d / -t / -m; none set: the design's values. */
+.cmm { --cmm-b1-fs: var(--cmm-b1-fs-d); --cmm-b1-fw: var(--cmm-b1-fw-d); --cmm-b1-tt: var(--cmm-b1-tt-d); --cmm-b1-h: var(--cmm-b1-h-d); --cmm-b1-py: var(--cmm-b1-py-d); --cmm-b1-px: var(--cmm-b1-px-d); --cmm-b1-bw: var(--cmm-b1-bw-d); --cmm-b1-r: var(--cmm-b1-r-d); --cmm-b2-fs: var(--cmm-b2-fs-d); --cmm-b2-fw: var(--cmm-b2-fw-d); --cmm-b2-tt: var(--cmm-b2-tt-d); --cmm-b2-h: var(--cmm-b2-h-d); --cmm-b2-py: var(--cmm-b2-py-d); --cmm-b2-px: var(--cmm-b2-px-d); --cmm-b2-bw: var(--cmm-b2-bw-d); --cmm-b2-r: var(--cmm-b2-r-d); }
+@media (max-width: 1024px) { .cmm { --cmm-b1-fs: var(--cmm-b1-fs-t); --cmm-b1-fw: var(--cmm-b1-fw-t); --cmm-b1-tt: var(--cmm-b1-tt-t); --cmm-b1-h: var(--cmm-b1-h-t); --cmm-b1-py: var(--cmm-b1-py-t); --cmm-b1-px: var(--cmm-b1-px-t); --cmm-b1-bw: var(--cmm-b1-bw-t); --cmm-b1-r: var(--cmm-b1-r-t); --cmm-b2-fs: var(--cmm-b2-fs-t); --cmm-b2-fw: var(--cmm-b2-fw-t); --cmm-b2-tt: var(--cmm-b2-tt-t); --cmm-b2-h: var(--cmm-b2-h-t); --cmm-b2-py: var(--cmm-b2-py-t); --cmm-b2-px: var(--cmm-b2-px-t); --cmm-b2-bw: var(--cmm-b2-bw-t); --cmm-b2-r: var(--cmm-b2-r-t); } }
+@media (max-width: 600px) { .cmm { --cmm-b1-fs: var(--cmm-b1-fs-m); --cmm-b1-fw: var(--cmm-b1-fw-m); --cmm-b1-tt: var(--cmm-b1-tt-m); --cmm-b1-h: var(--cmm-b1-h-m); --cmm-b1-py: var(--cmm-b1-py-m); --cmm-b1-px: var(--cmm-b1-px-m); --cmm-b1-bw: var(--cmm-b1-bw-m); --cmm-b1-r: var(--cmm-b1-r-m); --cmm-b2-fs: var(--cmm-b2-fs-m); --cmm-b2-fw: var(--cmm-b2-fw-m); --cmm-b2-tt: var(--cmm-b2-tt-m); --cmm-b2-h: var(--cmm-b2-h-m); --cmm-b2-py: var(--cmm-b2-py-m); --cmm-b2-px: var(--cmm-b2-px-m); --cmm-b2-bw: var(--cmm-b2-bw-m); --cmm-b2-r: var(--cmm-b2-r-m); } }
+.cmm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--cmm-b2-h, 44px); padding: var(--cmm-b2-py, 8px) var(--cmm-b2-px, 18px); border-radius: var(--cmm-b2-r, var(--cmm-radius)); border: var(--cmm-b2-bw, 1px) solid var(--cmm-b2-bc, var(--cmm-accent)); background: var(--cmm-b2-bg, #fff); color: var(--cmm-b2-c, var(--cmm-accent)); font: inherit; font-size: var(--cmm-b2-fs, inherit); font-weight: var(--cmm-b2-fw, 600); text-transform: var(--cmm-b2-tt, none); box-shadow: var(--cmm-b2-sh, none); cursor: pointer; text-decoration: none; line-height: 1.2; }
+.cmm-btn:hover { filter: var(--cmm-b2-filter, brightness(.95)); }
+.cmm-btn:not(.cmm-btn--ghost):hover { background: var(--cmm-b2-bg-h, var(--cmm-b2-bg, #fff)); color: var(--cmm-b2-c-h, var(--cmm-b2-c, var(--cmm-accent))); border-color: var(--cmm-b2-bc-h, var(--cmm-b2-bc, var(--cmm-accent))); }
+.cmm-btn:not(.cmm-btn--ghost):active { background: var(--cmm-b2-bg-a, var(--cmm-b2-bg-h, var(--cmm-b2-bg, #fff))); color: var(--cmm-b2-c-a, var(--cmm-b2-c-h, var(--cmm-b2-c, var(--cmm-accent)))); border-color: var(--cmm-b2-bc-a, var(--cmm-b2-bc-h, var(--cmm-b2-bc, var(--cmm-accent)))); }
 .cmm-btn:focus-visible, .cmm-step:focus-visible { outline: 3px solid var(--cmm-accent); outline-offset: 2px; }
-.cmm-btn--primary { background: var(--cmm-accent); color: #fff; }
+.cmm-btn--primary { min-height: var(--cmm-b1-h, 44px); padding: var(--cmm-b1-py, 8px) var(--cmm-b1-px, 18px); border-radius: var(--cmm-b1-r, var(--cmm-radius)); border-width: var(--cmm-b1-bw, 1px); border-color: var(--cmm-b1-bc, var(--cmm-accent)); background: var(--cmm-b1-bg, var(--cmm-accent)); color: var(--cmm-b1-c, #fff); font-size: var(--cmm-b1-fs, inherit); font-weight: var(--cmm-b1-fw, 600); text-transform: var(--cmm-b1-tt, none); box-shadow: var(--cmm-b1-sh, none); }
+.cmm-btn.cmm-btn--primary:hover { filter: var(--cmm-b1-filter, brightness(.95)); background: var(--cmm-b1-bg-h, var(--cmm-b1-bg, var(--cmm-accent))); color: var(--cmm-b1-c-h, var(--cmm-b1-c, #fff)); border-color: var(--cmm-b1-bc-h, var(--cmm-b1-bc, var(--cmm-accent))); }
+.cmm-btn.cmm-btn--primary:active { background: var(--cmm-b1-bg-a, var(--cmm-b1-bg-h, var(--cmm-b1-bg, var(--cmm-accent)))); color: var(--cmm-b1-c-a, var(--cmm-b1-c-h, var(--cmm-b1-c, #fff))); border-color: var(--cmm-b1-bc-a, var(--cmm-b1-bc-h, var(--cmm-b1-bc, var(--cmm-accent)))); }
 .cmm-btn--ghost { border-color: transparent; background: none; padding-left: 0; }
 .cmm-btn--block { width: 100%; }
 .cmm-btn--small { min-height: 34px; padding: 4px 12px; font-size: .88em; }
@@ -564,14 +576,14 @@ html.cmm-noscroll { overflow: hidden; }
 /* Category image (above the heading) */
 /* The picture of a category (above its dishes, [cmm_category]): its box on each screen, proportions, border colour and
    shadow from Settings → Appearance → Filters and categories → Picture of a category (CMM_Frontend::catimg_vars()). */
-.cmm { --cmm-ci-m: var(--cmm-ci-m-d, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-d, 0); --cmm-ci-p: var(--cmm-ci-p-d, 0); --cmm-ci-r: var(--cmm-ci-r-d, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-d, var(--cmm-radius)); }
-@media (max-width: 1024px) { .cmm { --cmm-ci-m: var(--cmm-ci-m-t, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-t, 0); --cmm-ci-p: var(--cmm-ci-p-t, 0); --cmm-ci-r: var(--cmm-ci-r-t, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-t, var(--cmm-radius)); } }
-@media (max-width: 600px) { .cmm { --cmm-ci-m: var(--cmm-ci-m-m, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-m, 0); --cmm-ci-p: var(--cmm-ci-p-m, 0); --cmm-ci-r: var(--cmm-ci-r-m, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-m, var(--cmm-radius)); } }
+.cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-d, auto); --cmm-ci-mh: var(--cmm-ci-mh-d, 280px); --cmm-ci-m: var(--cmm-ci-m-d, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-d, 0); --cmm-ci-p: var(--cmm-ci-p-d, 0); --cmm-ci-r: var(--cmm-ci-r-d, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-d, var(--cmm-radius)); }
+@media (max-width: 1024px) { .cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-t, auto); --cmm-ci-mh: var(--cmm-ci-mh-t, 280px); --cmm-ci-m: var(--cmm-ci-m-t, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-t, 0); --cmm-ci-p: var(--cmm-ci-p-t, 0); --cmm-ci-r: var(--cmm-ci-r-t, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-t, var(--cmm-radius)); } }
+@media (max-width: 600px) { .cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-m, auto); --cmm-ci-mh: var(--cmm-ci-mh-m, 280px); --cmm-ci-m: var(--cmm-ci-m-m, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-m, 0); --cmm-ci-p: var(--cmm-ci-p-m, 0); --cmm-ci-r: var(--cmm-ci-r-m, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-m, var(--cmm-radius)); } }
 .cmm-cat__img { margin: var(--cmm-ci-m); padding: var(--cmm-ci-p); border: 0 solid var(--cmm-ci-bc, var(--cmm-line)); border-width: var(--cmm-ci-bw); border-radius: var(--cmm-ci-r); box-shadow: var(--cmm-ci-sh, none); overflow: hidden; }
 .cmm-cat__img img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; border-radius: var(--cmm-ci-ri); }
 .cmm-subcat .cmm-cat__img img { max-height: 180px; }
 /* Its own proportions: cut to them, whatever its height. On its own ([cmm_category]): as large as its place. */
-.cmm-cat__img.has-ratio img { aspect-ratio: var(--cmm-ci-ratio); max-height: none; }
+.cmm-cat__img.has-ratio img { aspect-ratio: var(--cmm-ci-ratio); max-height: var(--cmm-ci-mh); }
 .cmm-part--category-image .cmm-cat__img img { max-height: none; }
 .cmm.cmm-part--category { margin-bottom: 0; }
 
@@ -823,3 +835,33 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 /* Dish blocks of one group (e.g. a category each, with the page's own pictures between them): a block
    with nothing to show for the search, filter or category chosen is out of the way (front.js groupResults()). */
 .cmm.cmm--none { display: none; }
+
+/* Category buttons with a picture (Settings → Appearance → Filters and categories): a small picture before the
+   name, round or a rounded square, its size as set; the buttons' own look otherwise. Without a picture: the first
+   letter; “All”: four small squares. */
+.cmm-nav--pics .cmm-chip { gap: 8px; }
+.cmm-nav--pics .cmm-chip__img { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--cmm-chip-img, 32px); height: var(--cmm-chip-img, 32px); margin: 2px 0; overflow: hidden; border-radius: 50%; background: color-mix(in srgb, var(--cmm-accent) 14%, var(--cmm-bg, #fff)); color: var(--cmm-accent); font-family: var(--cmm-heading-font, inherit); font-size: calc(var(--cmm-chip-img, 32px) * .45); font-weight: 700; line-height: 1; }
+.cmm-nav--pics-rounded .cmm-chip__img { border-radius: 22%; }
+.cmm-nav--pics .cmm-chip__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cmm-nav--pics .cmm-chip__img.is-all svg { width: 55%; height: 55%; }
+.cmm-nav--pics .cmm-chip.is-active .cmm-chip__img.is-empty, .cmm-nav--pics .cmm-chip.is-active .cmm-chip__img.is-all { background: rgba(255, 255, 255, .25); color: inherit; }
+
+/* Hidden on a screen as set (e.g. the picture above a category): computer, tablet (≤ 1024px), phone (≤ 600px). */
+@media (min-width: 1025px) { .cmm-hide-d { display: none !important; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-hide-t { display: none !important; } }
+@media (max-width: 600px) { .cmm-hide-m { display: none !important; } }
+
+/* Settings → Appearance → Categories: the picture's width and place, the name's alignment, space and colour,
+   the description's width, place, text and colour – on each screen (style_vars(): -d / -t / -m). */
+.cmm { --cmm-ci-w: var(--cmm-ci-w-d, auto); --cmm-ct-ta: var(--cmm-ct-ta-d, start); --cmm-ct-mb: var(--cmm-ct-mb-d, .4em); --cmm-cd-w: var(--cmm-cd-w-d, auto); --cmm-cd-ml: var(--cmm-cd-ml-d, 0); --cmm-cd-mr: var(--cmm-cd-mr-d, 0); --cmm-cd-ta: var(--cmm-cd-ta-d, start); }
+@media (max-width: 1024px) { .cmm { --cmm-ci-w: var(--cmm-ci-w-t, auto); --cmm-ct-ta: var(--cmm-ct-ta-t, start); --cmm-ct-mb: var(--cmm-ct-mb-t, .4em); --cmm-cd-w: var(--cmm-cd-w-t, auto); --cmm-cd-ml: var(--cmm-cd-ml-t, 0); --cmm-cd-mr: var(--cmm-cd-mr-t, 0); --cmm-cd-ta: var(--cmm-cd-ta-t, start); } }
+@media (max-width: 600px) { .cmm { --cmm-ci-w: var(--cmm-ci-w-m, auto); --cmm-ct-ta: var(--cmm-ct-ta-m, start); --cmm-ct-mb: var(--cmm-ct-mb-m, .4em); --cmm-cd-w: var(--cmm-cd-w-m, auto); --cmm-cd-ml: var(--cmm-cd-ml-m, 0); --cmm-cd-mr: var(--cmm-cd-mr-m, 0); --cmm-cd-ta: var(--cmm-cd-ta-m, start); } }
+.cmm-cat__img { box-sizing: border-box; width: var(--cmm-ci-w); max-width: 100%; }
+.cmm-cat__title, .cmm-subcat__title { text-align: var(--cmm-ct-ta); }
+.cmm-cat__title { margin-bottom: var(--cmm-ct-mb); }
+.cmm-cat__title.has-color { color: var(--cmm-ct-c); }
+.cmm-cat__desc { box-sizing: border-box; width: var(--cmm-cd-w); max-width: 100%; margin-left: var(--cmm-cd-ml); margin-right: var(--cmm-cd-mr); text-align: var(--cmm-cd-ta); color: var(--cmm-cd-c, var(--cmm-muted)); }
+/* Only for screen readers on a screen as set (the name of a category off there). */
+@media (min-width: 1025px) { .cmm-sr-d { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-sr-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 600px) { .cmm-sr-m { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }

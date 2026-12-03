@@ -344,7 +344,7 @@ function cmm_build_default_settings() {
 		'tabs_shadow_blur_active'   => '',
 		'tabs_shadow_spread_active' => '',
 		'tabs_shadow_color_active'  => '',
-		// Filters and categories (Settings → Appearance → Filters and categories).
+		// Filters and categories (Settings → Appearance → Categories, → Filters).
 		'filter_diets'         => 1,
 		'filter_allergens'     => 1,
 		'filter_hide_empty'    => 1, // No button nothing in the menu matches (front.js).
@@ -362,7 +362,25 @@ function cmm_build_default_settings() {
 		// The picture of a category (above its dishes and [cmm_category]): its proportions ('auto' = as the
 		// picture; see cmm_menu_tile_ratios()), margin, border, padding, corners on each screen (empty: as
 		// now, see cmm_catimg_look()), the border's colour ('' = the line colour), a shadow.
-		'catimg_ratio'         => 'auto',
+		'catimg_show'          => array( 'd' => '1', 't' => '', 'm' => '' ), // The picture above each category's dishes on each screen: 1 | 0, '' on a tablet / phone = as the larger screen (a page: cat_image="yes" / "no").
+		'catimg_ratio'         => array( 'd' => 'auto', 't' => '', 'm' => '' ), // On each screen ('' on a tablet / phone: as the larger screen).
+		// Settings → Appearance → Categories, top to bottom: the buttons, the picture, the name, the description.
+		// On each screen ('' on a tablet / phone: as the larger screen); shown: 1 | 0.
+		'cat_nav_show'         => array( 'd' => '1', 't' => '', 'm' => '' ),
+		'catimg_width'         => array( 'd' => '', 't' => '', 'm' => '' ),    // The picture's width ('' = the whole column).
+		'catimg_width_unit'    => 'px',                                         // px | %.
+		'catimg_align'         => array( 'd' => '', 't' => '', 'm' => '' ),    // left | center | right ('' = left).
+		'cattitle_show'        => array( 'd' => '1', 't' => '', 'm' => '' ),    // Off: only for screen readers.
+		'cattitle_align'       => array( 'd' => '', 't' => '', 'm' => '' ),    // left | center | right.
+		'cattitle_space'       => array( 'd' => '', 't' => '', 'm' => '' ),    // The space under it, px ('' = as the design).
+		'cattitle_anchor'      => 1,                                            // The “#” link to the category.
+		'cattitle_color'       => '',
+		'catdesc_show'         => array( 'd' => '1', 't' => '', 'm' => '' ),
+		'catdesc_width'        => array( 'd' => '', 't' => '', 'm' => '' ),
+		'catdesc_width_unit'   => 'px',
+		'catdesc_align'        => array( 'd' => '', 't' => '', 'm' => '' ),    // The block: left | center | right.
+		'catdesc_text'         => array( 'd' => '', 't' => '', 'm' => '' ),    // The text in it: left | center | right.
+		'catdesc_color'        => '',                                           // '' = the muted text colour.
 		'catimg_ratio_w'       => 4,
 		'catimg_ratio_h'       => 3,
 		'catimg_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -383,7 +401,9 @@ function cmm_build_default_settings() {
 		'catimg_shadow_blur'   => 20,
 		'catimg_shadow_spread' => 0,
 		'catimg_shadow_color'  => 'rgba(0,0,0,0.15)',
-		'cat_view'             => 'buttons',
+		'cat_view'             => 'buttons', // buttons | chips (a small picture before the name) | images.
+		'cat_chip_img'         => 32,      // chips: the picture, px (20–64).
+		'cat_chip_shape'       => 'round', // chips: round | rounded.
 		'cats_row'             => array( 'd' => 'grid', 't' => '', 'm' => '' ),
 		'cats_hide_img'        => 0,
 		// Icons of the diets and allergens (cmm_filter_icon()).
@@ -393,7 +413,8 @@ function cmm_build_default_settings() {
 		'icon_color'           => '',     // '' = the colour of the text.
 		'icon_mode'            => array(), // key => '' (built-in) | own | none.
 		'icon_img'             => array(), // key => attachment id of an own picture.
-		'chips_mode'           => 'design', // design: as the design | own: the chips_… settings (cmm_chips_view()).
+		'chips_mode'           => 'design', // The category buttons. design: as the design | own: the chips_… settings (cmm_chips_view()).
+		'filt_mode'            => 'cats',   // The filter buttons. cats: as the category buttons | design | own: the filt_… settings.
 		// Search (Settings → Appearance → Search).
 		'search_show'       => 1,
 		'search_in'         => array( 'name', 'ingredients', 'category', 'allergens' ), // See cmm_search_fields().
@@ -464,14 +485,17 @@ function cmm_build_default_settings() {
 	foreach ( array_keys( cmm_features() ) as $k ) {
 		$d[ 'feat_' . $k ] = 1;
 	}
+	// The buttons (Settings → Appearance → Basics → Buttons): all empty = as the design.
+	$d += cmm_button_defaults();
 	// Required fields: none.
 	foreach ( cmm_required_keys() as $k ) {
 		$d[ 'req_' . $k ] = 0;
 	}
-	// The category and filter buttons' own look (chips_…): the same settings as the menu tabs'.
+	// The category buttons' own look (chips_…) and the filter buttons' (filt_…): the same settings as the menu tabs'.
 	foreach ( $d as $k => $v ) {
 		if ( 0 === strpos( $k, 'tabs_' ) ) {
 			$d[ 'chips_' . substr( $k, 5 ) ] = $v;
+			$d[ 'filt_' . substr( $k, 5 ) ]  = $v;
 		}
 	}
 	// The category buttons as pictures (cats_…): their own settings, the same as the menu pictures'
@@ -542,6 +566,8 @@ function cmm_shortcodes() {
 		'cmm_filters'    => array( __( 'Filters', 'restaurant-menu-manager' ), __( 'The diet buttons and the allergy filter.', 'restaurant-menu-manager' ), '' ),
 		'cmm_menus'      => array( __( 'Choice of menu', 'restaurant-menu-manager' ), __( 'The menus to choose one, for [cmm_dishes] without menu.', 'restaurant-menu-manager' ), '' ),
 		'cmm_dish'       => array( __( 'One dish', 'restaurant-menu-manager' ), __( 'One dish card (id = the dish).', 'restaurant-menu-manager' ), 'dish' ),
+		'cmm_menu_info'  => array( __( 'Of a menu', 'restaurant-menu-manager' ), __( 'The picture of a menu; show="name" or show="description": its name or description.', 'restaurant-menu-manager' ), 'required' ),
+		'cmm_dish_info'  => array( __( 'Of a dish', 'restaurant-menu-manager' ), __( 'The photo of a dish; show="name", "description", "price", "add", "ingredients", "allergens" or "badges": that, as on its card. menu="…": the price and “Add” of that menu.', 'restaurant-menu-manager' ), 'dish' ),
 		'cmm_category'   => array( __( 'One category', 'restaurant-menu-manager' ), __( 'The picture of a category (id = the category), as set under Appearance; show="name" or show="description": its name or description.', 'restaurant-menu-manager' ), 'category' ),
 	);
 }
@@ -571,8 +597,9 @@ function cmm_shortcode_options() {
 		array( 'search="no" filters="no" nav="no"', array( 'cmm_menu' ), __( 'Hide search, filters or the category menu', 'restaurant-menu-manager' ) ),
 		array( 'title="no"', array( 'cmm_menu' ), __( 'Hide the menu name', 'restaurant-menu-manager' ) ),
 		array( 'heading="no"', $cards, __( 'Hide the names of the categories (e.g. your own heading next to the dishes)', 'restaurant-menu-manager' ) ),
-		array( 'cat_image="no"', $cards, __( 'Hide the picture above each category', 'restaurant-menu-manager' ) ),
-		array( 'show="name"', array( 'cmm_category' ), __( 'The name of the category instead of its picture (show="description": its description)', 'restaurant-menu-manager' ) ),
+		array( 'cat_image="no"', $cards, __( 'Hide the picture above each category (cat_image="yes": show it, while it is off in the settings)', 'restaurant-menu-manager' ) ),
+		array( 'cat_desc="no"', $cards, __( 'Hide the description of each category (cat_desc="yes": show it, while it is off in the settings)', 'restaurant-menu-manager' ) ),
+		array( 'show="name"', array( 'cmm_category', 'cmm_menu_info', 'cmm_dish_info' ), __( 'The name instead of the picture (show="description": the description)', 'restaurant-menu-manager' ) ),
 		array( 'print="yes"', array( 'cmm_menu' ), __( 'Show a print/PDF link to customers', 'restaurant-menu-manager' ) ),
 		array( 'menus="tabs"', array( 'cmm_menu' ), __( 'Several menus: choose a menu with tabs or with pictures', 'restaurant-menu-manager' ) . ' (menus="images")' ),
 		array( 'view="tabs"', array( 'cmm_menus' ), __( 'Tabs or pictures', 'restaurant-menu-manager' ) . ' (view="images")' ),
@@ -901,7 +928,7 @@ function cmm_missing_fields( $kind, $p ) {
 /**
  * Built-in icons of the diets and allergens (24 × 24, lines in the colour of
  * the text): key => the inside of the <svg>. Own pictures and “no icon”:
- * Settings → Appearance → Filters and categories → Icons.
+ * Settings → Appearance → Filters → Icons.
  *
  * @return array
  */
@@ -982,19 +1009,21 @@ function cmm_icon_label( $key, $label, $show ) {
 }
 
 /**
- * The category and filter buttons' own look (Settings → Appearance → Filters
- * and categories) as the menu tabs' settings: chips_… in the place of tabs_…,
- * so the tabs' code (cmm_tab_style(), cmm_tab_colors(), the CSS variables,
- * the settings cards) serves them as well.
+ * The category buttons' own look (Settings → Appearance → Categories, chips_…)
+ * or the filter buttons' (Settings → Appearance → Filters, filt_…) as the menu
+ * tabs' settings: in the place of tabs_…, so the tabs' code (cmm_tab_style(),
+ * cmm_tab_colors(), the CSS variables, the settings cards) serves them as well.
  *
  * @param array|null $s Settings.
+ * @param string     $p chips | filt.
  * @return array
  */
-function cmm_chips_view( $s = null ) {
-	$s = $s ? $s : cmm_settings();
+function cmm_chips_view( $s = null, $p = 'chips' ) {
+	$s   = $s ? $s : cmm_settings();
+	$pre = ( 'filt' === $p ? 'filt' : 'chips' ) . '_';
 	foreach ( $s as $k => $v ) {
-		if ( 0 === strpos( $k, 'chips_' ) && 'chips_mode' !== $k ) {
-			$s[ 'tabs_' . substr( $k, 6 ) ] = $v;
+		if ( 0 === strpos( $k, $pre ) && $pre . 'mode' !== $k ) {
+			$s[ 'tabs_' . substr( $k, strlen( $pre ) ) ] = $v;
 		}
 	}
 	return $s;
@@ -1012,7 +1041,9 @@ function cmm_type_elements() {
 		'name'  => array( __( 'Dish name', 'restaurant-menu-manager' ), '.cmm .cmm-dish__name, .cmm-dmodal .cmm-dish__name' ),
 		'desc'  => array( __( 'Description', 'restaurant-menu-manager' ), '.cmm .cmm-dish__desc, .cmm-dmodal .cmm-dish__desc' ),
 		'price' => array( __( 'Price', 'restaurant-menu-manager' ), '.cmm .cmm-dish__price, .cmm-dmodal .cmm-dish__price' ),
-		'cat'   => array( __( 'Category name', 'restaurant-menu-manager' ), '.cmm .cmm-cat__title' ),
+		// cats: set under Appearance → Categories (the name, the description), not under Fonts.
+		'cat'     => array( __( 'Category name', 'restaurant-menu-manager' ), '.cmm .cmm-cat__title', 'cats' ),
+		'catdesc' => array( __( 'Description of a category', 'restaurant-menu-manager' ), '.cmm .cmm-cat__desc', 'cats' ),
 	);
 	return apply_filters( 'cmm_type_elements', $items );
 }
@@ -1175,7 +1206,7 @@ function cmm_type_css( $s = null ) {
 }
 
 /**
- * What the category buttons do (Settings → Appearance → Filters and categories).
+ * What the category buttons do (Settings → Appearance → Categories).
  *
  * @return array key => label.
  */
@@ -1651,7 +1682,7 @@ function cmm_box_resolved( $box, $empty ) {
  */
 function cmm_menus_radius( $s ) {
 	$units = cmm_box_units( $s['menus_radius_unit'] );
-	$box   = cmm_box_clamp( cmm_box_value( $s['menus_radius'], 100 ), $units, 50 );
+	$box   = cmm_box_clamp( cmm_box_value( $s['menus_radius'], cmm_radius_max() ), $units, 50 );
 	foreach ( $box['d'] as $i => $r ) {
 		if ( '' === $r ) {
 			$box['d'][ $i ] = '%' === $units[ $i ] ? 0 : max( 0, min( 100, (int) $s['radius'] ) );
@@ -2267,11 +2298,13 @@ function cmm_catimg_look( $s = null ) {
  * The proportions set for the picture of a category, as CSS ('' = as the picture).
  *
  * @param array|null $s Settings (null: the saved ones).
+ * @param string     $dev d | t | m: the screen (empty on a tablet / phone: the larger screen's).
  * @return string E.g. "4 / 3".
  */
-function cmm_catimg_ratio( $s = null ) {
+function cmm_catimg_ratio( $s = null, $dev = 'd' ) {
 	$s     = null === $s ? cmm_settings() : $s;
-	$ratio = isset( $s['catimg_ratio'] ) && is_string( $s['catimg_ratio'] ) && isset( cmm_menu_tile_ratios()[ $s['catimg_ratio'] ] ) ? $s['catimg_ratio'] : 'auto';
+	$all   = cmm_dev_chain( isset( $s['catimg_ratio'] ) ? $s['catimg_ratio'] : '', 'auto' );
+	$ratio = isset( $all[ $dev ] ) && isset( cmm_menu_tile_ratios()[ $all[ $dev ] ] ) ? $all[ $dev ] : 'auto';
 	if ( 'auto' === $ratio ) {
 		return '';
 	}
@@ -2279,6 +2312,21 @@ function cmm_catimg_ratio( $s = null ) {
 		$ratio = max( 1, min( 50, (int) $s['catimg_ratio_w'] ) ) . '/' . max( 1, min( 50, (int) $s['catimg_ratio_h'] ) );
 	}
 	return str_replace( '/', ' / ', $ratio );
+}
+
+/**
+ * Whether the picture of a category is cut to a shape on any screen.
+ *
+ * @param array|null $s Settings.
+ * @return bool
+ */
+function cmm_catimg_has_ratio( $s = null ) {
+	foreach ( array( 'd', 't', 'm' ) as $dev ) {
+		if ( '' !== cmm_catimg_ratio( $s, $dev ) ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -2292,7 +2340,7 @@ function cmm_catimg_ratio( $s = null ) {
  * @return array 'd' | 't' | 'm' => [4 numbers].
  */
 function cmm_look_box( $s, $p, $g, $look ) {
-	$max  = array( 'margin' => 60, 'border' => 6, 'padding' => 40, 'radius' => 100 );
+	$max  = array( 'margin' => 60, 'border' => 6, 'padding' => 40, 'radius' => cmm_radius_max() );
 	$box  = cmm_box_value( $s[ $p . '_' . $g ], $max[ $g ] );
 	foreach ( $box['d'] as $i => $v ) {
 		if ( '' === $v ) {
@@ -2414,4 +2462,183 @@ function cmm_editor_tinymce( $for_php_editor = false ) {
 		'textcolor_cols'   => 5,
 		'wpautop'          => true,
 	);
+}
+
+/**
+ * The screens where a part is off (Settings → Appearance → Categories: shown
+ * on each screen, '' on a tablet / phone = as the larger screen).
+ *
+ * @param mixed $v Value on each screen (1 | 0).
+ * @return string[] Of d, t, m.
+ */
+function cmm_dev_off( $v ) {
+	return array_keys( cmm_dev_chain( $v, '1' ), '0', true );
+}
+
+/**
+ * Classes that hide a part on some screens (the design's CSS), '' for none.
+ *
+ * @param string[] $off  Of d, t, m.
+ * @param string   $base cmm-hide (not shown) | cmm-sr (only for screen readers).
+ * @return string With a space before.
+ */
+function cmm_dev_classes( $off, $base = 'cmm-hide' ) {
+	return $off ? ' ' . $base . '-' . implode( ' ' . $base . '-', $off ) : '';
+}
+
+/**
+ * A width on each screen as CSS: the number with its unit, the empty ones as
+ * the larger screen's; none set at all: [].
+ *
+ * @param mixed  $v    Value on each screen.
+ * @param string $unit px | %.
+ * @return array d|t|m => CSS ('auto' for none).
+ */
+function cmm_dev_widths( $v, $unit ) {
+	$v = cmm_dev_values( $v );
+	if ( '' === implode( '', $v ) ) {
+		return array();
+	}
+	$unit = '%' === $unit ? '%' : 'px';
+	$out  = array();
+	foreach ( cmm_dev_chain( $v, '' ) as $dev => $n ) {
+		$out[ $dev ] = is_numeric( $n ) && (float) $n > 0 ? min( '%' === $unit ? 100 : 3000, (int) $n ) . $unit : 'auto';
+	}
+	return $out;
+}
+
+/**
+ * An alignment on each screen (left | center | right), the empty ones as the
+ * larger screen's; none set at all: [].
+ *
+ * @param mixed $v Value on each screen.
+ * @return array d|t|m => left | center | right.
+ */
+function cmm_dev_aligns( $v ) {
+	$v = cmm_dev_values( $v );
+	if ( '' === implode( '', $v ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( cmm_dev_chain( $v, 'left' ) as $dev => $a ) {
+		$out[ $dev ] = in_array( $a, array( 'center', 'right' ), true ) ? $a : 'left';
+	}
+	return $out;
+}
+/**
+ * The two kinds of buttons of the website (Settings → Appearance → Basics →
+ * Buttons): btn1 = main (filled: Add, Add the menu, Order …), btn2 = other
+ * (outlined: Cancel, Print …). Their own buttons (categories, filters, tabs,
+ * search, cart icon) have their own settings.
+ *
+ * @return array prefix => label.
+ */
+function cmm_button_kinds() {
+	return array(
+		'btn1' => __( 'Main button', 'restaurant-menu-manager' ),
+		'btn2' => __( 'Other buttons', 'restaurant-menu-manager' ),
+	);
+}
+
+/**
+ * What a button sets on each screen: key => [ CSS variable, min, max, unit ]
+ * (numbers) or [ CSS variable, allowed values ] (lists).
+ *
+ * @return array
+ */
+function cmm_button_dev_props() {
+	return array(
+		'size'      => array( 'fs', 8, 40, 'px' ),
+		'weight'    => array( 'fw', array( '300', '400', '500', '600', '700', '800' ) ),
+		'transform' => array( 'tt', array( 'none', 'uppercase', 'capitalize' ) ),
+		'height'    => array( 'h', 0, 120, 'px' ),
+		'pad_y'     => array( 'py', 0, 60, 'px' ),
+		'pad_x'     => array( 'px', 0, 100, 'px' ),
+		'border'    => array( 'bw', 0, 10, 'px' ),
+		'radius'    => array( 'r', 0, 999, 'px' ), // cmm_radius_max().
+	);
+}
+
+/**
+ * The buttons' settings, all empty (= as the design).
+ *
+ * @return array
+ */
+function cmm_button_defaults() {
+	$d = array();
+	foreach ( array_keys( cmm_button_kinds() ) as $p ) {
+		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+			foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
+				$d[ $p . '_' . $k . $sfx ] = '';
+			}
+		}
+		foreach ( array_keys( cmm_button_dev_props() ) as $k ) {
+			$d[ $p . '_' . $k ] = array( 'd' => '', 't' => '', 'm' => '' );
+		}
+		$d[ $p . '_shadow' ]        = 0;
+		$d[ $p . '_shadow_x' ]      = 0;
+		$d[ $p . '_shadow_y' ]      = 4;
+		$d[ $p . '_shadow_blur' ]   = 12;
+		$d[ $p . '_shadow_spread' ] = 0;
+		$d[ $p . '_shadow_color' ]  = 'rgba(0,0,0,0.15)';
+	}
+	return $d;
+}
+
+/**
+ * The buttons' CSS variables (the design's CSS: --cmm-b1-… / --cmm-b2-…, on
+ * each screen -d / -t / -m); none set: none.
+ *
+ * @param array $s Settings.
+ * @return array CSS variable => value.
+ */
+function cmm_button_vars( $s ) {
+	$vars = array();
+	foreach ( array( 'btn1' => 'b1', 'btn2' => 'b2' ) as $p => $v ) {
+		$hover = false;
+		foreach ( array( '' => '', '_hover' => '-h', '_active' => '-a' ) as $sfx => $st ) {
+			foreach ( array( 'bg' => 'bg', 'color' => 'c', 'bcolor' => 'bc' ) as $k => $css ) {
+				$c = cmm_sanitize_color( isset( $s[ $p . '_' . $k . $sfx ] ) ? $s[ $p . '_' . $k . $sfx ] : '' );
+				if ( $c ) {
+					$vars[ '--cmm-' . $v . '-' . $css . $st ] = $c;
+					$hover = $hover || '' !== $st;
+				}
+			}
+		}
+		if ( $hover ) {
+			$vars[ '--cmm-' . $v . '-filter' ] = 'none'; // Own hover / active colours: not also darker.
+		}
+		foreach ( cmm_button_dev_props() as $k => $prop ) {
+			$all = cmm_dev_values( isset( $s[ $p . '_' . $k ] ) ? $s[ $p . '_' . $k ] : '' );
+			if ( '' === implode( '', $all ) ) {
+				continue;
+			}
+			foreach ( cmm_dev_chain( $all, '' ) as $dev => $one ) {
+				if ( '' === $one ) {
+					continue;
+				}
+				if ( is_array( $prop[1] ) ) {
+					if ( in_array( $one, $prop[1], true ) ) {
+						$vars[ '--cmm-' . $v . '-' . $prop[0] . '-' . $dev ] = $one;
+					}
+				} elseif ( is_numeric( $one ) ) {
+					$vars[ '--cmm-' . $v . '-' . $prop[0] . '-' . $dev ] = max( $prop[1], min( $prop[2], (int) $one ) ) . $prop[3];
+				}
+			}
+		}
+		if ( ! empty( $s[ $p . '_shadow' ] ) ) {
+			$vars[ '--cmm-' . $v . '-sh' ] = (int) $s[ $p . '_shadow_x' ] . 'px ' . (int) $s[ $p . '_shadow_y' ] . 'px ' . max( 0, (int) $s[ $p . '_shadow_blur' ] ) . 'px ' . (int) $s[ $p . '_shadow_spread' ] . 'px ' . cmm_shadow_color( $s, $p );
+		}
+	}
+	return $vars;
+}
+/**
+ * The largest corners in px (the boxes of Appearance: pictures, tabs, cards,
+ * windows, buttons). Larger than half the box, the browser rounds the whole
+ * side (a “pill”), so a big number is that shape. In %: at most 50.
+ *
+ * @return int
+ */
+function cmm_radius_max() {
+	return 999;
 }
