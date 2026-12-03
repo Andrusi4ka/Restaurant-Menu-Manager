@@ -208,15 +208,14 @@
 		});
 		document.documentElement.classList.toggle('cmm-has-cart', floating);
 		$$('.cmm-carticon').forEach(function (a) {
-			var c = $('.cmm-carticon__count', a);
-			if (c) {
+			$$('.cmm-carticon__count', a).forEach(function (c) {
 				c.hidden = !n;
 				c.textContent = n;
-			}
+			});
 			var t = $('.cmm-carticon__total', a);
 			if (t) { t.textContent = n ? state.total || '' : ''; }
 			a.classList.toggle('has-items', !!n);
-			var name = $('.cmm-sr, .cmm-carticon__text', a);
+			var name = $('.cmm-carticon__text', a);
 			a.setAttribute('aria-label', (name ? name.textContent : '') + (n ? ': ' + countText(n) : ''));
 		});
 	}

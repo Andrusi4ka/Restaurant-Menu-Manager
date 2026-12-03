@@ -360,25 +360,34 @@ class CMM_Cart {
 	public static function icon_args( $atts = array() ) {
 		$s    = cmm_settings();
 		$atts = is_array( $atts ) ? $atts : array();
-		$show = isset( $atts['show'] ) ? (string) $atts['show'] : '';
-		if ( '' === $show && isset( $atts['total'] ) ) {
-			$show = 'yes' === $atts['total'] ? 'both' : 'count';
+		// The settings on each screen (an empty tablet / phone: the larger screen's); an attribute: every screen.
+		$view = cmm_dev_chain( $s['cart_icon_view'], 'icon' );
+		$show = cmm_dev_chain( $s['cart_icon_show'], 'count' );
+		$size = cmm_dev_chain( $s['cart_icon_size'], '22' );
+		$one  = isset( $atts['show'] ) ? (string) $atts['show'] : '';
+		if ( '' === $one && isset( $atts['total'] ) ) {
+			$one = 'yes' === $atts['total'] ? 'both' : 'count';
 		}
-		if ( ! isset( self::icon_shows()[ $show ] ) ) {
-			$show = isset( self::icon_shows()[ $s['cart_icon_show'] ] ) ? $s['cart_icon_show'] : 'count';
-		}
-		$size = isset( $atts['size'] ) ? absint( $atts['size'] ) : 0;
-		$size = $size ? $size : (int) $s['cart_icon_size'];
-		$view = isset( $atts['view'] ) ? (string) $atts['view'] : '';
-		if ( ! isset( self::icon_views()[ $view ] ) ) {
-			$view = isset( self::icon_views()[ $s['cart_icon_view'] ] ) ? $s['cart_icon_view'] : 'icon';
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$view[ $dev ] = isset( self::icon_views()[ $view[ $dev ] ] ) ? $view[ $dev ] : 'icon';
+			$show[ $dev ] = isset( self::icon_shows()[ $show[ $dev ] ] ) ? $show[ $dev ] : 'count';
+			$size[ $dev ] = max( 14, min( 64, (int) $size[ $dev ] ? (int) $size[ $dev ] : 22 ) );
+			if ( isset( self::icon_shows()[ $one ] ) ) {
+				$show[ $dev ] = $one;
+			}
+			if ( isset( $atts['view'] ) && isset( self::icon_views()[ (string) $atts['view'] ] ) ) {
+				$view[ $dev ] = (string) $atts['view'];
+			}
+			if ( isset( $atts['size'] ) && absint( $atts['size'] ) ) {
+				$size[ $dev ] = max( 14, min( 64, absint( $atts['size'] ) ) );
+			}
 		}
 		$text = isset( $atts['text'] ) ? trim( wp_strip_all_tags( (string) $atts['text'] ) ) : '';
 		return array(
 			'view' => $view,
 			'text' => '' !== $text ? $text : self::icon_text(),
 			'show' => $show,
-			'size' => max( 14, min( 64, $size ? $size : 22 ) ),
+			'size' => $size,
 		);
 	}
 
@@ -407,22 +416,48 @@ class CMM_Cart {
 		if ( ! self::active() ) {
 			return '';
 		}
-		$a     = self::icon_args( $atts );
-		$count = in_array( $a['show'], array( 'count', 'both' ), true ) ? '<span class="cmm-carticon__count" hidden></span>' : '';
-		$total = in_array( $a['show'], array( 'total', 'both' ), true ) ? '<span class="cmm-carticon__total"></span>' : '';
-		$pic   = 'text' !== $a['view'];
-		$text  = 'icon' !== $a['view'];
-		// The number: on the corner of the picture, or after the text when there is no picture.
-		$html = ( $pic ? '<span class="cmm-carticon__icon" aria-hidden="true">' . self::icon_picture( $a['size'] ) . $count . '</span>' : '' )
-			. ( $text ? '<span class="cmm-carticon__text">' . esc_html( $a['text'] ) . '</span>' . ( $pic ? '' : $count ) : '<span class="cmm-sr">' . esc_html( $a['text'] ) . '</span>' )
-			. $total;
-		$cls  = 'cmm-carticon cmm-carticon--' . $a['view'] . ( $menu ? ' cmm-carticon--menu' : '' );
+		$a = self::icon_args( $atts );
+		// What is off on which screen (the design's CSS: .cmm-hide-d / -t / -m, .cmm-sr-…).
+		$off = static function ( $test ) use ( $a ) {
+			$out = array();
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				if ( ! $test( $a['view'][ $dev ], $a['show'][ $dev ] ) ) {
+					$out[] = $dev;
+				}
+			}
+			return $out;
+		};
+		$no_pic   = $off( function ( $v ) { return 'text' !== $v; } );
+		$no_text  = $off( function ( $v ) { return 'icon' !== $v; } );
+		$no_count = $off( function ( $v, $w ) { return in_array( $w, array( 'count', 'both' ), true ); } );
+		$no_total = $off( function ( $v, $w ) { return in_array( $w, array( 'total', 'both' ), true ); } );
+		// The number: on the corner of the picture, or after the text where there is no picture.
+		$on_pic  = array_unique( array_merge( $no_pic, $no_count ) );
+		$by_text = array_unique( array_merge( array_diff( array( 'd', 't', 'm' ), $no_pic ), $no_count ) );
+		$html    = '';
+		if ( count( $no_pic ) < 3 ) {
+			$html .= '<span class="cmm-carticon__icon' . esc_attr( cmm_dev_classes( $no_pic ) ) . '" aria-hidden="true">' . self::icon_picture( $a['size']['d'] )
+				. ( count( $on_pic ) < 3 ? '<span class="cmm-carticon__count' . esc_attr( cmm_dev_classes( array_diff( $on_pic, $no_pic ) ) ) . '" hidden></span>' : '' ) . '</span>';
+		}
+		// The text: only for screen readers where only the icon shows.
+		$html .= '<span class="cmm-carticon__text' . esc_attr( 3 === count( $no_text ) ? ' cmm-sr' : cmm_dev_classes( $no_text, 'cmm-sr' ) ) . '">' . esc_html( $a['text'] ) . '</span>';
+		if ( count( $by_text ) < 3 ) {
+			$html .= '<span class="cmm-carticon__count cmm-carticon__count--text' . esc_attr( cmm_dev_classes( $by_text ) ) . '" hidden></span>';
+		}
+		if ( count( $no_total ) < 3 ) {
+			$html .= '<span class="cmm-carticon__total' . esc_attr( cmm_dev_classes( $no_total ) ) . '"></span>';
+		}
+		$cls  = 'cmm-carticon cmm-carticon--' . $a['view']['d'] . ( $menu ? ' cmm-carticon--menu' : '' );
+		$vars = '';
+		foreach ( $a['size'] as $dev => $px ) {
+			$vars .= '--cmm-icon-' . $dev . ':' . $px . 'px;';
+		}
 		return self::opener(
 			$cls,
 			$html,
 			'',
 			$menu,
-			'--cmm-icon:' . $a['size'] . 'px;'
+			$vars
 		);
 	}
 

@@ -472,11 +472,11 @@ function cmm_build_default_settings() {
 		'cart_show_persons' => 1, // Off: no “Number of persons”, every dish has its own quantity.
 		// Cart icon: icon | text | both, own text ('' = “Cart”), own image (attachment id, 0 = the standard cart),
 		// size in px, next to it: count | total | both | none.
-		'cart_icon_view'    => 'icon',
+		'cart_icon_view'    => array( 'd' => 'icon', 't' => '', 'm' => '' ),  // On each screen ('' on a tablet / phone: as the larger screen).
 		'cart_icon_text'    => '',
 		'cart_icon_img'     => 0,
-		'cart_icon_size'    => 22,
-		'cart_icon_show'    => 'count',
+		'cart_icon_size'    => array( 'd' => '22', 't' => '', 'm' => '' ),
+		'cart_icon_show'    => array( 'd' => 'count', 't' => '', 'm' => '' ),
 		// Language ('' = as in the system; see CMM_I18n).
 		'lang_admin'        => '',
 		'lang_site'         => '',
@@ -1044,6 +1044,8 @@ function cmm_type_elements() {
 		// cats: set under Appearance → Categories (the name, the description), not under Fonts.
 		'cat'     => array( __( 'Category name', 'restaurant-menu-manager' ), '.cmm .cmm-cat__title', 'cats' ),
 		'catdesc' => array( __( 'Description of a category', 'restaurant-menu-manager' ), '.cmm .cmm-cat__desc', 'cats' ),
+		// cart: set under Ordering on the website → Icon (the text of the cart icon, anywhere on the website).
+		'carticon' => array( __( 'Text of the cart icon', 'restaurant-menu-manager' ), '.cmm-carticon .cmm-carticon__text', 'cart' ),
 	);
 	return apply_filters( 'cmm_type_elements', $items );
 }

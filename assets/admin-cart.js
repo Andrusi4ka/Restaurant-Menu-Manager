@@ -450,16 +450,24 @@
 			$std.prop('hidden', !!url);
 		});
 
+		// The value on the screen shown (the icons by the labels): an empty tablet / phone takes the larger screen's.
+		function onDev(key) {
+			var v = '';
+			DEVS.slice(0, DEVS.indexOf(curDev) + 1).forEach(function (dev) {
+				var x = $('#cmm-cart-icon-' + key + '-' + dev).val();
+				v = x ? x : v;
+			});
+			return v;
+		}
 		function preview() {
-			var size = Math.max(14, Math.min(64, parseInt($('#cmm-cart-icon-size').val(), 10) || 22));
-			var show = $('#cmm-cart-icon-show').val();
-			var view = $('#cmm-cart-icon-view').val();
+			var size = Math.max(14, Math.min(64, parseInt(onDev('size'), 10) || 22));
+			var show = onDev('show') || 'count';
+			var view = onDev('view') || 'icon';
 			var $text = $('#cmm-cart-icon-text');
 			var count = show === 'count' || show === 'both';
 			$preview.find('.cmm-cartset__pic').prop('hidden', view === 'text');
 			$preview.find('.cmm-cartset__text').prop('hidden', view === 'icon').text($.trim($text.val()) || $text.data('default'));
-			$box.find('.cmm-cartset__textfield').prop('hidden', view === 'icon');
-			$box.find('.cmm-cartset__sizefield, .cmm-cartset__actions').prop('hidden', view === 'text');
+			$box.find('.cmm-cartset__actions').prop('hidden', view === 'text');
 			$preview.css('--cmm-icon', size + 'px');
 			$preview.find('svg').attr({ width: size, height: size });
 			// The number: on the picture, or after the text when there is no picture.
@@ -467,7 +475,8 @@
 			$preview.find('.cmm-cartset__badge--text').prop('hidden', !count || view !== 'text');
 			$preview.find('.cmm-cartset__total').prop('hidden', show !== 'total' && show !== 'both');
 		}
-		$box.on('input change', '#cmm-cart-icon-size, #cmm-cart-icon-show, #cmm-cart-icon-view, #cmm-cart-icon-text', preview);
+		$box.on('input change', '[id^="cmm-cart-icon-"], #cmm-cart-icon-text', preview);
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(preview, 0); });
 		preview();
 	});
 

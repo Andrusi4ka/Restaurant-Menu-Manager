@@ -49,6 +49,64 @@ class CMM_Backup {
 		add_action( 'admin_post_cmm_backup_export', array( __CLASS__, 'export' ) );
 		add_action( 'admin_post_cmm_backup_import', array( __CLASS__, 'import' ) );
 		add_action( 'admin_post_cmm_delete_all', array( __CLASS__, 'delete_all' ) );
+		add_action( 'admin_post_cmm_reset_settings', array( __CLASS__, 'reset_settings' ) );
+		add_action( 'admin_post_cmm_reset_undo', array( __CLASS__, 'undo_reset' ) );
+	}
+
+	/* Reset the settings ----------------------------------------------- */
+
+	/**
+	 * The settings and texts as they were before the last reset (one step
+	 * back, Settings → Maintenance).
+	 */
+	const BEFORE_RESET = 'cmm_settings_before_reset';
+
+	/**
+	 * Settings → Maintenance → “Reset the settings”: all the settings and
+	 * texts back to the defaults; the dishes, categories, menus and prices
+	 * stay. The ones before are kept for “Undo”.
+	 */
+	public static function reset_settings() {
+		if ( ! cmm_can_manage_settings() ) {
+			wp_die( esc_html__( 'You do not have access.', 'restaurant-menu-manager' ) );
+		}
+		check_admin_referer( 'cmm_reset_settings' );
+		update_option(
+			self::BEFORE_RESET,
+			array(
+				'settings' => get_option( 'cmm_settings' ),
+				'texts'    => get_option( 'cmm_texts' ),
+				'time'     => time(),
+			),
+			false
+		);
+		update_option( 'cmm_settings', cmm_default_settings() );
+		delete_option( 'cmm_texts' );
+		self::finish( array( 'for' => 'reset', 'done' => 'reset' ) );
+	}
+
+	/**
+	 * “Undo”: the settings and texts as before the last reset.
+	 */
+	public static function undo_reset() {
+		if ( ! cmm_can_manage_settings() ) {
+			wp_die( esc_html__( 'You do not have access.', 'restaurant-menu-manager' ) );
+		}
+		check_admin_referer( 'cmm_reset_undo' );
+		$before = get_option( self::BEFORE_RESET );
+		if ( ! is_array( $before ) ) {
+			self::finish( array( 'for' => 'reset', 'error' => __( 'There is nothing to put back.', 'restaurant-menu-manager' ) ) );
+		}
+		if ( is_array( $before['settings'] ) ) {
+			update_option( 'cmm_settings', $before['settings'] );
+		} else {
+			delete_option( 'cmm_settings' );
+		}
+		if ( false !== $before['texts'] && null !== $before['texts'] ) {
+			update_option( 'cmm_texts', $before['texts'] );
+		}
+		delete_option( self::BEFORE_RESET );
+		self::finish( array( 'for' => 'reset', 'done' => 'undo' ) );
 	}
 
 	/**

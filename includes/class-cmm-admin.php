@@ -772,6 +772,31 @@ class CMM_Admin {
 	}
 
 	/**
+	 * A shortcode to click and copy (as on Settings → General → Shortcodes).
+	 *
+	 * @param string $code Shortcode.
+	 * @return string
+	 */
+	protected static function sc_chip( $code ) {
+		return '<span class="cmm-sc"><span class="cmm-sc__label"></span><code class="cmm-copy" role="button" tabindex="0" data-copy="' . esc_attr( $code ) . '" title="' . esc_attr__( 'Click to copy', 'restaurant-menu-manager' ) . '">' . esc_html( $code ) . '</code></span>';
+	}
+
+	/**
+	 * A small table of shortcodes in the look of Settings → General →
+	 * Shortcodes: what each shows, the shortcode next to it (click: copied).
+	 *
+	 * @param array $rows What it shows => shortcode.
+	 * @return string
+	 */
+	protected static function sc_list( $rows ) {
+		$out = '<div class="cmm-sc-box"><table class="cmm-sc-table cmm-sc-grid cmm-sc-list"><colgroup><col><col class="cmm-sc-col-code"></colgroup><thead><tr><th>' . esc_html__( 'What it shows', 'restaurant-menu-manager' ) . '</th><th>' . esc_html__( 'Shortcode', 'restaurant-menu-manager' ) . '</th></tr></thead><tbody>';
+		foreach ( $rows as $what => $code ) {
+			$out .= '<tr><td>' . esc_html( $what ) . '</td><td class="cmm-sc-list__code">' . self::sc_chip( $code ) . '</td></tr>';
+		}
+		return $out . '</tbody></table></div>';
+	}
+
+	/**
 	 * Settings → General → Shortcodes: the last two cells of a row – what each
 	 * shortcode shows and the shortcode next to it (click: copied). A code
 	 * null: “–” (nothing to show, e.g. no picture); an array: its HTML.
@@ -1156,13 +1181,14 @@ class CMM_Admin {
 
 		<div class="cmm-card">
 			<h3><?php esc_html_e( 'The cart on a page', 'restaurant-menu-manager' ); ?></h3>
-			<table class="widefat striped cmm-shortcodes">
-				<tbody>
-					<tr><td><code>[cmm_cart]</code></td><td><?php esc_html_e( 'The whole cart in the place of the shortcode', 'restaurant-menu-manager' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart]"><?php esc_html_e( 'Copy', 'restaurant-menu-manager' ); ?></button></td></tr>
-					<tr><td><code>[cmm_cart_button]</code></td><td><?php esc_html_e( 'Button “Cart” with the number of dishes and the sum, in the place of the shortcode', 'restaurant-menu-manager' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart_button]"><?php esc_html_e( 'Copy', 'restaurant-menu-manager' ); ?></button></td></tr>
-					<tr><td><code>[cmm_cart_button float="yes"]</code></td><td><?php esc_html_e( 'The same button at the bottom of the screen; it appears when something is in the cart', 'restaurant-menu-manager' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy='[cmm_cart_button float="yes"]'><?php esc_html_e( 'Copy', 'restaurant-menu-manager' ); ?></button></td></tr>
-				</tbody>
-			</table>
+			<?php
+			$codes = array(
+				__( 'The whole cart in the place of the shortcode', 'restaurant-menu-manager' ) => '[cmm_cart]',
+				__( 'Button “Cart” with the number of dishes and the sum, in the place of the shortcode', 'restaurant-menu-manager' ) => '[cmm_cart_button]',
+				__( 'The same button at the bottom of the screen; it appears when something is in the cart', 'restaurant-menu-manager' ) => '[cmm_cart_button float="yes"]',
+			);
+			echo self::sc_list( $codes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list().
+			?>
 		</div>
 
 		<div class="cmm-card cmm-orderset">
@@ -1308,7 +1334,7 @@ class CMM_Admin {
 		$s    = cmm_settings();
 		$img  = (int) $s['cart_icon_img'];
 		$url  = $img ? wp_get_attachment_image_url( $img, 'medium' ) : '';
-		$size = (int) $s['cart_icon_size'];
+		$size = (int) cmm_dev_chain( $s['cart_icon_size'], '22' )['d'];
 		?>
 		<div class="cmm-card cmm-cartset">
 			<h3><?php esc_html_e( 'How the icon looks', 'restaurant-menu-manager' ); ?></h3>
@@ -1328,39 +1354,23 @@ class CMM_Admin {
 					<p class="cmm-hint"><?php esc_html_e( 'A square PNG with a transparent background works best.', 'restaurant-menu-manager' ); ?></p>
 				</div>
 			</div>
-			<div class="cmm-row">
-				<p class="cmm-field"><label for="cmm-cart-icon-view"><?php esc_html_e( 'What to show', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-cart-icon-view" name="s[cart_icon_view]">
-						<?php foreach ( CMM_Cart::icon_views() as $k => $label ) : ?>
-							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['cart_icon_view'] ); ?>><?php echo esc_html( $label ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</p>
+			<?php // On each screen (tablet / phone empty: as the larger screen); the preview shows the screen chosen. ?>
+			<div class="cmm-sizegrid cmm-sizegrid--4 cmm-cartset__fields">
+				<?php self::device_field( 'cart_icon_view', __( 'What to show', 'restaurant-menu-manager' ), cmm_dev_values( $s['cart_icon_view'] ), array( 'choices' => CMM_Cart::icon_views(), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'cart_icon_size', __( 'Size of the icon', 'restaurant-menu-manager' ), cmm_dev_values( $s['cart_icon_size'] ), array( 'min' => 14, 'max' => 64, 'unit' => 'px', 'chain' => '22' ) ); ?>
+				<?php self::device_field( 'cart_icon_show', __( 'Next to the icon or text', 'restaurant-menu-manager' ), cmm_dev_values( $s['cart_icon_show'] ), array( 'choices' => CMM_Cart::icon_shows(), 'labels' => true, 'chain' => '' ) ); ?>
 				<p class="cmm-field cmm-cartset__textfield"><label for="cmm-cart-icon-text"><?php esc_html_e( 'Text', 'restaurant-menu-manager' ); ?></label>
 					<input type="text" id="cmm-cart-icon-text" name="s[cart_icon_text]" value="<?php echo esc_attr( $s['cart_icon_text'] ); ?>" placeholder="<?php esc_attr_e( 'Cart', 'restaurant-menu-manager' ); ?>" data-default="<?php esc_attr_e( 'Cart', 'restaurant-menu-manager' ); ?>">
 				</p>
 			</div>
-			<div class="cmm-row">
-				<p class="cmm-field cmm-cartset__sizefield"><label for="cmm-cart-icon-size"><?php esc_html_e( 'Size (px)', 'restaurant-menu-manager' ); ?></label>
-					<input type="number" id="cmm-cart-icon-size" name="s[cart_icon_size]" min="14" max="64" step="1" value="<?php echo (int) $size; ?>" class="small-text">
-				</p>
-				<p class="cmm-field"><label for="cmm-cart-icon-show"><?php esc_html_e( 'Next to the icon or text', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-cart-icon-show" name="s[cart_icon_show]">
-						<?php foreach ( CMM_Cart::icon_shows() as $k => $label ) : ?>
-							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['cart_icon_show'] ); ?>><?php echo esc_html( $label ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</p>
-			</div>
+			<?php // The text's own font (Settings → Appearance → Basics → Fonts: the main and headings fonts). ?>
+			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Text of the cart icon', 'restaurant-menu-manager' ); ?></h4>
+			<?php self::type_grid( $s, 'carticon' ); ?>
 		</div>
 
 		<div class="cmm-card">
 			<h3><?php esc_html_e( 'Where to show it', 'restaurant-menu-manager' ); ?></h3>
-			<table class="widefat striped cmm-shortcodes">
-				<tbody>
-					<tr><td><code>[cmm_cart_icon]</code></td><td><?php esc_html_e( 'The cart icon or text as set above, anywhere', 'restaurant-menu-manager' ); ?></td><td><button type="button" class="cmm-btn cmm-btn--small cmm-copy" data-copy="[cmm_cart_icon]"><?php esc_html_e( 'Copy', 'restaurant-menu-manager' ); ?></button></td></tr>
-				</tbody>
-			</table>
+			<?php echo self::sc_list( array( __( 'The cart icon or text as set above, anywhere', 'restaurant-menu-manager' ) => '[cmm_cart_icon]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list(). ?>
 			<p><strong><?php esc_html_e( 'Cart in the menu of the website (Appearance → Menus)', 'restaurant-menu-manager' ); ?></strong></p>
 			<ul class="cmm-steps">
 				<li><?php esc_html_e( 'Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #).', 'restaurant-menu-manager' ); ?></li>
@@ -1779,9 +1789,10 @@ class CMM_Admin {
 	 */
 	protected static function backup_section() {
 		$result = CMM_Backup::take_result();
-		// The result of "Delete everything" is shown in its own box.
+		// The results of "Reset the settings" and "Delete everything" are shown in their own boxes.
+		$reset   = $result && isset( $result['for'] ) && 'reset' === $result['for'] ? $result : null;
 		$deleted = $result && isset( $result['for'] ) && 'delete' === $result['for'] ? $result : null;
-		$result  = $deleted ? null : $result;
+		$result  = $deleted || $reset ? null : $result;
 		?>
 		<h2 class="cmm-section-title" id="cmm-backup"><?php esc_html_e( 'Full backup (with photos)', 'restaurant-menu-manager' ); ?></h2>
 		<p class="cmm-hint"><?php esc_html_e( 'Everything in one ZIP file, photos included. For a copy before big changes or to move the menu to another website.', 'restaurant-menu-manager' ); ?></p>
@@ -1832,12 +1843,54 @@ class CMM_Admin {
 				</div>
 			</div>
 		<?php endif; ?>
+		<?php self::reset_card( $reset ); ?>
 		<?php self::delete_all_card( $deleted ); ?>
 		<?php
 	}
 
 	/**
-	 * Settings → Backup: "Delete everything", with the password of the user
+	 * Settings → Maintenance: “Reset the settings” (all of them and the
+	 * texts, back to the defaults; the menu data stays), and “Undo” while the
+	 * ones before are kept (CMM_Backup::reset_settings(), undo_reset()).
+	 *
+	 * @param array|null $result The last result of it (once), or null.
+	 */
+	protected static function reset_card( $result ) {
+		$before = get_option( CMM_Backup::BEFORE_RESET );
+		?>
+		<div class="cmm-card" id="cmm-reset">
+			<h2><?php esc_html_e( 'Reset the settings', 'restaurant-menu-manager' ); ?></h2>
+			<?php if ( $result && ! empty( $result['error'] ) ) : ?>
+				<div class="notice notice-error inline"><p><?php echo esc_html( $result['error'] ); ?></p></div>
+			<?php elseif ( $result ) : ?>
+				<div class="notice notice-success inline"><p><?php echo esc_html( 'undo' === $result['done'] ? __( 'The settings are back as they were before the reset.', 'restaurant-menu-manager' ) : __( 'The settings and texts are back to the defaults.', 'restaurant-menu-manager' ) ); ?></p></div>
+			<?php endif; ?>
+			<p><?php esc_html_e( 'All the settings of the plugin – appearance, ordering on the website, general, prices and texts – back to the defaults. The dishes, categories, menus, prices and photos stay.', 'restaurant-menu-manager' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cmm-reset__form">
+				<?php wp_nonce_field( 'cmm_reset_settings' ); ?>
+				<input type="hidden" name="action" value="cmm_reset_settings">
+				<button type="submit" class="cmm-btn cmm-btn--danger" data-confirm="<?php esc_attr_e( 'Reset all the settings? The dishes, categories and menus stay. Afterwards it can be undone here.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span><?php esc_html_e( 'Reset the settings', 'restaurant-menu-manager' ); ?></button>
+			</form>
+			<?php if ( is_array( $before ) ) : ?>
+				<?php // One step back: the settings before the last reset. ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cmm-reset__form">
+					<?php wp_nonce_field( 'cmm_reset_undo' ); ?>
+					<input type="hidden" name="action" value="cmm_reset_undo">
+					<p class="cmm-hint">
+						<?php
+						/* translators: %s: date and time */
+						echo esc_html( sprintf( __( 'Reset on %s.', 'restaurant-menu-manager' ), wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $before['time'] ) ) );
+						?>
+					</p>
+					<button type="submit" class="cmm-btn" data-confirm="<?php esc_attr_e( 'Put the settings back as they were before the reset? What was changed since then is replaced.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-undo" aria-hidden="true"></span><?php esc_html_e( 'Put the settings back as before the reset', 'restaurant-menu-manager' ); ?></button>
+				</form>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Maintenance: "Delete everything", with the password of the user
 	 * logged in (CMM_Backup::delete_all()).
 	 *
 	 * @param array|null $result The last result of it (once), or null.
@@ -1903,7 +1956,7 @@ class CMM_Admin {
 			'ordering'   => array( __( 'Ordering on the website', 'restaurant-menu-manager' ), 'dashicons-cart', true ),
 			'texts'      => array( __( 'Texts', 'restaurant-menu-manager' ), 'dashicons-editor-textcolor', true ),
 			'access'     => array( __( 'Access', 'restaurant-menu-manager' ), 'dashicons-groups', false ),
-			'import'     => array( __( 'Backup', 'restaurant-menu-manager' ), 'dashicons-database-import', false ),
+			'import'     => array( __( 'Maintenance', 'restaurant-menu-manager' ), 'dashicons-admin-tools', false ),
 		);
 	}
 
@@ -2141,8 +2194,8 @@ class CMM_Admin {
 			<h4 class="cmm-label-row cmm-typo__sub"><?php echo esc_html( 'Typography' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h4>
 			<?php foreach ( cmm_type_elements() as $el => $meta ) : ?>
 				<?php
-				if ( isset( $meta[2] ) && 'cats' === $meta[2] ) {
-					continue; // Under Appearance → Categories.
+				if ( isset( $meta[2] ) ) {
+					continue; // Under Appearance → Categories, or Ordering → Icon.
 				}
 				$k   = 'type_' . $el . '_';
 				$set = '' !== cmm_type_value( 'font', isset( $s[ $k . 'font' ] ) && is_scalar( $s[ $k . 'font' ] ) ? $s[ $k . 'font' ] : '' );
@@ -4547,12 +4600,18 @@ class CMM_Admin {
 		foreach ( array_keys( CMM_Cart::parts() ) as $p ) {
 			$out[ 'cart_show_' . $p ] = empty( $in[ 'cart_show_' . $p ] ) ? 0 : 1;
 		}
-		$out['cart_icon_view'] = isset( $in['cart_icon_view'] ) && isset( CMM_Cart::icon_views()[ $in['cart_icon_view'] ] ) ? $in['cart_icon_view'] : 'icon';
+		// The icon on each screen ('' on a tablet / phone: as the larger screen).
+		foreach ( array( 'cart_icon_view' => array( CMM_Cart::icon_views(), 'icon' ), 'cart_icon_show' => array( CMM_Cart::icon_shows(), 'count' ) ) as $k => $list ) {
+			foreach ( cmm_dev_values( isset( $in[ $k ] ) ? $in[ $k ] : array() ) as $dev => $one ) {
+				$out[ $k ][ $dev ] = isset( $list[0][ $one ] ) ? $one : ( 'd' === $dev ? $list[1] : '' );
+			}
+		}
+		foreach ( cmm_dev_values( isset( $in['cart_icon_size'] ) ? $in['cart_icon_size'] : array() ) as $dev => $one ) {
+			$out['cart_icon_size'][ $dev ] = is_numeric( $one ) && (int) $one ? (string) max( 14, min( 64, (int) $one ) ) : ( 'd' === $dev ? '22' : '' );
+		}
 		$out['cart_icon_text'] = sanitize_text_field( isset( $in['cart_icon_text'] ) ? $in['cart_icon_text'] : '' );
 		$img                   = absint( isset( $in['cart_icon_img'] ) ? $in['cart_icon_img'] : 0 );
 		$out['cart_icon_img']  = $img && wp_attachment_is_image( $img ) ? $img : 0;
-		$out['cart_icon_size'] = max( 14, min( 64, absint( isset( $in['cart_icon_size'] ) ? $in['cart_icon_size'] : 22 ) ) );
-		$out['cart_icon_show'] = isset( $in['cart_icon_show'] ) && isset( CMM_Cart::icon_shows()[ $in['cart_icon_show'] ] ) ? $in['cart_icon_show'] : 'count';
 		$design        = isset( $in['design'] ) ? (string) $in['design'] : '';
 		$out['design'] = isset( cmm_designs()[ $design ] ) ? $design : 'classic';
 		$languages     = CMM_I18n::languages();

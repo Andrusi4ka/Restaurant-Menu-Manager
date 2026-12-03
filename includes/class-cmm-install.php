@@ -252,6 +252,7 @@ class CMM_Install {
 		delete_option( 'cmm_cart_page' ); // From before.
 		delete_option( 'cmm_texts' ); // Settings → Texts.
 		delete_option( 'cmm_last_bulk' ); // Prices → “Undo the last change”.
+		delete_option( 'cmm_settings_before_reset' ); // Maintenance → “Undo” of “Reset the settings”.
 
 		// Temporary data: the "check due prices" flag, the drafts limit per visitor,
 		// import and restore results. Through delete_transient(), so the caches forget them too.

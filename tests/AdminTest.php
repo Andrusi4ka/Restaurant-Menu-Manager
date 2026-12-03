@@ -392,6 +392,31 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( 'images', get_option( 'cmm_settings' )['cat_view'] );
 	}
 
+	public function test_cart_icon_settings_on_each_screen() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		foreach ( array( 'cart_icon_view', 'cart_icon_size', 'cart_icon_show' ) as $k ) {
+			$this->assertStringContainsString( 'name="s[' . $k . '][m]"', $html, $k );
+		}
+		$this->assertStringContainsString( 'name="s[type_carticon_font]"', $html );
+		$fonts = substr( $html, strpos( $html, 'id="cmm-subpanel-fonts"' ) );
+		$fonts = substr( $fonts, 0, strpos( $fonts, 'id="cmm-subpanel-buttons"' ) );
+		$this->assertStringNotContainsString( 'type_carticon_font', $fonts, 'Not under Fonts.' );
+
+		$_POST                = array(
+			's' => array(
+				'cart_icon_view' => array( 'd' => 'both', 't' => 'nope', 'm' => 'text' ),
+				'cart_icon_show' => array( 'd' => 'x', 't' => 'total', 'm' => '' ),
+				'cart_icon_size' => array( 'd' => '500', 't' => '', 'm' => '20' ),
+			),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'd' => 'both', 't' => '', 'm' => 'text' ), $s['cart_icon_view'] );
+		$this->assertSame( array( 'd' => 'count', 't' => 'total', 'm' => '' ), $s['cart_icon_show'] );
+		$this->assertSame( array( 'd' => '64', 't' => '', 'm' => '20' ), $s['cart_icon_size'] );
+	}
+
 	public function test_menu_table_with_name_picture_and_description() {
 		$img  = $this->image();
 		$full = $this->menu( array( 'name' => 'Full', 'description' => 'Evening', 'settings' => array( 'image_id' => $img ) ) );

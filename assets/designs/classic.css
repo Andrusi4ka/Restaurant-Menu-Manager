@@ -441,7 +441,10 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-cartview .cmm-drawer__foot { padding: 12px 0 0; background: none; }
 
 /* Cart icon: [cmm_cart_icon] and in the menu of the theme (outside .cmm, takes the colour of the menu) */
-.cmm-carticon { position: relative; color: inherit; text-decoration: none; cursor: pointer; }
+.cmm-carticon { position: relative; color: inherit; text-decoration: none; cursor: pointer; --cmm-icon: var(--cmm-icon-d, 22px); }
+@media (max-width: 1024px) { .cmm-carticon { --cmm-icon: var(--cmm-icon-t, var(--cmm-icon-d, 22px)); } }
+@media (max-width: 600px) { .cmm-carticon { --cmm-icon: var(--cmm-icon-m, var(--cmm-icon-t, var(--cmm-icon-d, 22px))); } }
+.cmm-carticon .cmm-carticon__count--text { position: static; display: inline-block; margin-left: 6px; vertical-align: middle; }
 .cmm-carticon:not(.cmm-carticon--menu) { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; font: inherit; vertical-align: middle; }
 .cmm-carticon:not(.cmm-carticon--menu):hover { color: inherit; opacity: .8; }
 /* In a menu of the theme the link keeps the look of the other items; the picture stays on the line of the text. */

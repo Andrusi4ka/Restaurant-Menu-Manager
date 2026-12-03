@@ -1213,3 +1213,22 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-sc-col-what { width: 130px; }
 .cmm-sc-col-menus { width: 140px; }
 .cmm-sc-pairs__grid { grid-template-columns: 130px minmax(0, 1fr); }
+
+/* Shortcodes on other settings pages (the cart): the same look – what it shows, the shortcode to copy. */
+.cmm-sc-list { min-width: 0; }
+.cmm-sc-list .cmm-sc-col-code { width: 45%; }
+.cmm-sc-grid td.cmm-sc-list__code { position: relative; padding-right: 44px; vertical-align: middle; }
+.cmm-sc-grid.cmm-sc-list td { vertical-align: middle; }
+.cmm-sc-list__code .cmm-sc { display: block; width: 100%; margin: 0; }
+.cmm-sc-list__code .cmm-sc__label:empty { display: none; }
+.cmm-sc-list__code code.cmm-copy { display: block; width: 100%; box-sizing: border-box; padding: 6px 12px; border-radius: 8px; background: #f0f0f1; font-size: 13px; line-height: 1.5; white-space: normal; }
+.cmm-sc-list__code code.cmm-copy:hover, .cmm-sc-list__code code.cmm-copy:focus-visible { background: #dbe9f6; }
+.cmm-sc-list__code code.cmm-copy.is-copied { background: #c6efd1; }
+.cmm-sc-list__code code.cmm-copy.is-copied::after { position: absolute; right: 14px; top: 50%; margin: 0; transform: translateY(-50%); font-size: 20px; }
+/* Maintenance → Reset the settings. */
+.cmm-reset__form { margin: 12px 0 0; }
+.cmm-reset__form .cmm-btn .dashicons { margin-right: 6px; }
+
+/* Ordering → Icon: the fields level at the bottom (a long label goes on to two lines above its field). */
+.cmm-cartset__fields { align-items: end; margin-top: 18px; }
+.cmm-cartset__fields + .cmm-typo__sub { margin-top: 22px; }

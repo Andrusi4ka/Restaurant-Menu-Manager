@@ -759,6 +759,35 @@ class FrontendTest extends RMM_TestCase {
 		CMM_Frontend::special_views();
 	}
 
+	public function test_cart_icon_on_each_screen() {
+		// By default: the icon with the number on it, the text only for screen readers, 22px everywhere.
+		$icon = $this->sc( '[cmm_cart_icon]' );
+		$this->assertStringContainsString( '--cmm-icon-d:22px;--cmm-icon-t:22px;--cmm-icon-m:22px;', $icon );
+		$this->assertMatchesRegularExpression( '/<span class="cmm-carticon__icon" aria-hidden="true">.*<span class="cmm-carticon__count" hidden><\/span><\/span>/s', $icon );
+		$this->assertStringContainsString( '<span class="cmm-carticon__text cmm-sr">', $icon );
+		$this->assertStringNotContainsString( 'cmm-carticon__total', $icon );
+		// Icon and text with the sum on a computer, the text only with the number after it on a phone, 30px there.
+		$this->settings(
+			array(
+				'cart_icon_view' => array( 'd' => 'both', 't' => '', 'm' => 'text' ),
+				'cart_icon_show' => array( 'd' => 'total', 't' => '', 'm' => 'count' ),
+				'cart_icon_size' => array( 'd' => '22', 't' => '', 'm' => '30' ),
+			)
+		);
+		$icon = $this->sc( '[cmm_cart_icon]' );
+		$this->assertStringContainsString( '--cmm-icon-m:30px;', $icon );
+		$this->assertStringContainsString( '<span class="cmm-carticon__icon cmm-hide-m" aria-hidden="true">', $icon );
+		$this->assertStringContainsString( '<span class="cmm-carticon__text">', $icon, 'The text shows on every screen.' );
+		$this->assertStringContainsString( 'cmm-carticon__count--text cmm-hide-d cmm-hide-t" hidden>', $icon, 'The number after the text: on a phone only.' );
+		$this->assertStringContainsString( '<span class="cmm-carticon__total cmm-hide-m">', $icon );
+		$this->assertStringNotContainsString( '<span class="cmm-carticon__count hidden', $icon );
+		// An attribute: every screen.
+		$this->assertStringContainsString( '--cmm-icon-d:40px;--cmm-icon-t:40px;--cmm-icon-m:40px;', $this->sc( '[cmm_cart_icon size="40" view="icon" show="none"]' ) );
+		// The text's own font: its typography rule.
+		$this->settings( array( 'type_carticon_weight' => array( 'd' => '700', 't' => '', 'm' => '' ) ) );
+		$this->assertStringContainsString( '.cmm-carticon .cmm-carticon__text{', cmm_type_css() );
+	}
+
 	public function test_cart_parts() {
 		$this->assertTrue( CMM_Cart::active() );
 		$icon = $this->sc( '[cmm_cart_icon]' );

@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 
 == Changelog ==
 
+= 1.5.0 =
+* Settings → Backup is now “Maintenance”, with “Reset the settings”: all the settings and texts back to the defaults in one click (the dishes, categories, menus, prices and photos stay), and “Put the settings back as before the reset” to undo it.
+* Ordering on the website → Icon: what the cart icon shows, its size and what is next to it on each screen (computer, tablet, phone), and its own font for the text (family, size, weight, transform, line height).
+* Ordering on the website: the cart's shortcodes in the look of the shortcode tables – click a shortcode to copy it.
 = 1.4.0 =
 * Settings → Appearance starts with “Basics”: colours and shape, fonts, and the new buttons – the main button (Add, Add the menu, To the order …) and the other buttons, each with its colours for normal, hover and active, text, height, padding, border, corners on each screen, and a shadow. Empty: as before.
 * Settings → Appearance → Categories in four tabs, top to bottom as on the page: the buttons, the photo, the name, the description – each with its visibility on each screen. The photo and the description get a width (px or %) and a place; the name its alignment, space, colour, “#” link and font; the description its text alignment, colour and font. Off everywhere: their other settings fold away.
