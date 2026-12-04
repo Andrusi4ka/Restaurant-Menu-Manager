@@ -2,7 +2,7 @@
 /**
  * Full backup: one ZIP file with everything of the plugin and its photos.
  *
- * Settings → Import and export → "Full backup (with photos)".
+ * Settings → Maintenance → “Backup and restore”: a full backup, or one of only the dishes.
  *
  * The ZIP holds backup.json (settings, texts and the rows of the plugin's
  * tables) and images/ (the original files of the category and dish photos).
@@ -11,6 +11,10 @@
  * the file. The ids are kept, so the shortcodes [catalog_commerce id="…"] on
  * the pages keep working. Photos that are already in the media library (same
  * id, same file) are reused; the others are added to the media library.
+ *
+ * “Only the dishes” (parts: data) is the same file without the settings,
+ * texts and links: restoring it, or restoring any backup with “Keep the
+ * settings and texts of this website”, changes the menu data and not the look.
  *
  * The order form (WPForms) and the cart page belong to the website, not to
  * the plugin: the backup keeps their id and title (“links”), and a restore
@@ -270,14 +274,15 @@ class CMM_Backup {
 		if ( ! self::available() ) {
 			wp_die( esc_html__( 'This server cannot make ZIP files (the PHP extension “zip” is missing).', 'restaurant-menu-manager' ) );
 		}
-		$tmp = wp_tempnam( 'cmm-backup.zip' );
-		if ( ! self::build( $tmp ) ) {
+		$only = isset( $_GET['only'] ) && 'data' === $_GET['only']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared with a fixed word.
+		$tmp  = wp_tempnam( 'cmm-backup.zip' );
+		if ( ! self::build( $tmp, ! $only ) ) {
 			wp_delete_file( $tmp );
 			wp_die( esc_html__( 'The backup file could not be made.', 'restaurant-menu-manager' ) );
 		}
 		nocache_headers();
 		header( 'Content-Type: application/zip' );
-		header( 'Content-Disposition: attachment; filename="menu-backup-' . gmdate( 'Y-m-d' ) . '.zip"' );
+		header( 'Content-Disposition: attachment; filename="menu-backup-' . ( $only ? 'dishes-' : '' ) . gmdate( 'Y-m-d' ) . '.zip"' );
 		header( 'Content-Length: ' . filesize( $tmp ) );
 		readfile( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
 		wp_delete_file( $tmp );
@@ -287,28 +292,34 @@ class CMM_Backup {
 	/**
 	 * Write the backup ZIP to a path.
 	 *
-	 * @param string $tmp Path.
+	 * @param string $tmp      Path.
+	 * @param bool   $settings With the settings and texts (false: only the menu
+	 *                         data – dishes, categories, menus, prices, photos –
+	 *                         so restoring it does not change the look).
 	 * @return bool
 	 */
-	public static function build( $tmp ) {
+	public static function build( $tmp, $settings = true ) {
 		global $wpdb;
 
 		$data = array(
-			'format'   => self::FORMAT,
-			'version'  => self::VERSION,
-			'plugin'   => CMM_VERSION,
-			'created'  => gmdate( 'c' ),
-			'site'     => home_url( '/' ),
-			'settings' => get_option( 'cmm_settings', array() ),
-			'texts'    => CMM_Texts::saved(),
-			'links'    => array(),
-			'tables'   => array(),
-			'images'   => array(),
+			'format'  => self::FORMAT,
+			'version' => self::VERSION,
+			'plugin'  => CMM_VERSION,
+			'created' => gmdate( 'c' ),
+			'site'    => home_url( '/' ),
+			'parts'   => $settings ? 'all' : 'data',
 		);
-		$s = cmm_settings();
-		foreach ( self::LINKS as $k => $type ) {
-			$data['links'][ $k ] = self::post_link( $s[ $k ], $type );
+		if ( $settings ) {
+			$data['settings'] = get_option( 'cmm_settings', array() );
+			$data['texts']    = CMM_Texts::saved();
+			$data['links']    = array();
+			$s                = cmm_settings();
+			foreach ( self::LINKS as $k => $type ) {
+				$data['links'][ $k ] = self::post_link( $s[ $k ], $type );
+			}
 		}
+		$data['tables'] = array();
+		$data['images'] = array();
 		foreach ( self::TABLES as $t ) {
 			$data['tables'][ $t ] = $wpdb->get_results( 'SELECT * FROM ' . CMM_DB::t( $t ) . ' ORDER BY id', ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		}
@@ -374,16 +385,19 @@ class CMM_Backup {
 		if ( ! $upload || ! is_uploaded_file( $upload ) ) {
 			self::finish( array( 'error' => __( 'Choose the backup file (ZIP) first. If you did, the file may be larger than the server allows.', 'restaurant-menu-manager' ) ) );
 		}
-		self::finish( self::restore_file( $upload ) );
+		self::finish( self::restore_file( $upload, ! empty( $_POST['cmm_keep_settings'] ) ) );
 	}
 
 	/**
 	 * Restore from a ZIP path.
 	 *
 	 * @param string $path ZIP file.
+	 * @param bool   $keep Keep the settings and texts of this website (only
+	 *                     the menu data from the file). A backup made without
+	 *                     settings keeps them anyway.
 	 * @return array Counts, or [ 'error' => message ].
 	 */
-	public static function restore_file( $path ) {
+	public static function restore_file( $path, $keep = false ) {
 		global $wpdb;
 		$not_backup = array( 'error' => __( 'This is not a backup file of the menu. Choose a ZIP file made with “Download backup”.', 'restaurant-menu-manager' ) );
 
@@ -432,6 +446,20 @@ class CMM_Backup {
 		// 3. Settings (only the known ones). The order form and the cart page
 		// only when they are on this website.
 		$notes = array();
+		$keep  = $keep || ( isset( $data['parts'] ) && 'data' === $data['parts'] );
+		if ( $keep ) {
+			return array(
+				'categories' => $counts['categories'],
+				'dishes'     => $counts['dishes'],
+				'menus'      => $counts['menus'],
+				'photos'     => $photos['total'],
+				'new_photos' => $photos['added'],
+				'failed'     => $photos['failed'],
+				'texts'      => null,
+				'kept'       => true,
+				'notes'      => $notes,
+			);
+		}
 		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
 			$current  = cmm_settings();
 			$settings = self::clean_settings( $data['settings'] );
@@ -461,6 +489,7 @@ class CMM_Backup {
 			'new_photos' => $photos['added'],
 			'failed'     => $photos['failed'],
 			'texts'      => $texts,
+			'kept'       => false,
 			'notes'      => $notes,
 		);
 	}

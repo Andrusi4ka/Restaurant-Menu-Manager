@@ -349,6 +349,9 @@
 
 		// Complex menu: a layout's box numbers greyed.
 		$('.cmm-fx-layout').on('change', function () {
+			// As a category: its own picture, name, description and block instead of the box of the whole menu.
+			$('.cmm-fx-cat').prop('hidden', this.value !== 'category');
+			$('.cmm-fx-notcat').prop('hidden', this.value === 'category');
 			var look = ($(this).closest('.cmm-fxlayout').data('looks') || {})[this.value];
 			if (!look) { return; }
 			var $f = $('.cmm-boxfield[data-prefix="fx"]');
@@ -372,10 +375,13 @@
 		$('#cmm-menus-ratio, #cmm-cats-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
 			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
 		});
-		// The picture of a category: its proportions on each screen, own ones while any screen has them.
-		$('#cmm-catimg-ratio-d, #cmm-catimg-ratio-t, #cmm-catimg-ratio-m').on('change', function () {
-			var own = $('#cmm-catimg-ratio-d, #cmm-catimg-ratio-t, #cmm-catimg-ratio-m').filter(function () { return this.value === 'custom'; }).length > 0;
-			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', !own);
+		// The picture of a category (and of a complex menu as a category): its proportions on each screen, own ones while any screen has them.
+		['catimg', 'fxcatimg'].forEach(function (p) {
+			var sel = '#cmm-' + p + '-ratio-d, #cmm-' + p + '-ratio-t, #cmm-' + p + '-ratio-m';
+			$(sel).on('change', function () {
+				var own = $(sel).filter(function () { return this.value === 'custom'; }).length > 0;
+				$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', !own);
+			});
 		});
 		// Categories / Filters: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
 		$('#cmm-chips-mode').on('change', function () {
@@ -406,7 +412,7 @@
 				$(this).prop('hidden', off);
 			});
 		}
-		$('[id^="cmm-cat-nav-show-"], [id^="cmm-cattitle-show-"], [id^="cmm-catdesc-show-"]').on('change', showDeps);
+		$('[id^="cmm-cat-nav-show-"], [id^="cmm-cattitle-show-"], [id^="cmm-catdesc-show-"], [id^="cmm-fxcattitle-show-"], [id^="cmm-fxcatdesc-show-"]').on('change', showDeps);
 		// Categories: the cards of the category pictures, when the categories are pictures.
 		$('#cmm-cat-view').on('change', function () {
 			$('.cmm-cats-img').prop('hidden', this.value !== 'images');

@@ -55,6 +55,82 @@ class CMM_Frontend {
 		// (e.g. one for every button) does not change the menu's look.
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 100000 ); // WoodMart: 10000–10001.
 		add_action( 'template_redirect', array( __CLASS__, 'special_views' ), 1 );
+		add_action( 'wp_footer', array( __CLASS__, 'admin_popups' ), 100 );
+	}
+
+	/**
+	 * The notes only an administrator sees on the website (“Preview – …”,
+	 * “Ordering is on, but …”, a wrong shortcode) as pop-ups in the top left
+	 * corner instead of inside the menu, so they do not move the design. The
+	 * same text once; “×” hides it for this visit (sessionStorage). Without
+	 * JavaScript they stay where they are printed.
+	 */
+	public static function admin_popups() {
+		if ( is_admin() || ! cmm_can_manage() ) {
+			return;
+		}
+		$label = __( 'Only you as an administrator see this', 'restaurant-menu-manager' );
+		$close = __( 'Close', 'restaurant-menu-manager' );
+		?>
+		<style id="cmm-adminpop-css">
+		.cmm-adminpop{position:fixed;top:calc(var(--wp-admin--admin-bar--height,0px) + 12px);left:12px;z-index:999999;display:flex;flex-direction:column;gap:8px;width:360px;max-width:calc(100% - 24px);pointer-events:none;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+		.cmm-adminpop__item{pointer-events:auto;position:relative;background:#fff8e5;color:#3c2f12;border:1px solid #f0d58a;border-left:4px solid #e0a800;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:10px 36px 10px 12px;animation:cmm-adminpop-in .2s ease-out}
+		.cmm-adminpop__label{display:block;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:#8a6d1d;margin:0 0 2px}
+		.cmm-adminpop__text{margin:0}
+		.cmm-adminpop__close{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:#5a4a1e;font-size:20px;line-height:26px;text-align:center;cursor:pointer;min-height:0;box-shadow:none}
+		.cmm-adminpop__close:hover{background:rgba(0,0,0,.08)}
+		.cmm-adminpop__close:focus-visible{outline:2px solid #e0a800;outline-offset:1px}
+		@keyframes cmm-adminpop-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+		@media (prefers-reduced-motion:reduce){.cmm-adminpop__item{animation:none}}
+		@media print{.cmm-adminpop{display:none}}
+		</style>
+		<script id="cmm-adminpop-js">
+		( function () {
+			var notes = document.querySelectorAll( '.cmm-preview-bar, .cmm-admin-notice' );
+			if ( ! notes.length ) {
+				return;
+			}
+			var key = function ( t ) { return 'cmm-adminpop:' + t; };
+			var hidden = function ( t ) { try { return '1' === sessionStorage.getItem( key( t ) ); } catch ( e ) { return false; } };
+			var box = document.createElement( 'div' );
+			box.className = 'cmm-adminpop';
+			box.setAttribute( 'role', 'status' );
+			var seen = {};
+			Array.prototype.forEach.call( notes, function ( n ) {
+				var text = ( n.textContent || '' ).trim();
+				n.parentNode.removeChild( n );
+				if ( ! text || seen[ text ] || hidden( text ) ) {
+					return;
+				}
+				seen[ text ] = true;
+				var item = document.createElement( 'div' );
+				item.className = 'cmm-adminpop__item';
+				var label = document.createElement( 'span' );
+				label.className = 'cmm-adminpop__label';
+				label.textContent = <?php echo wp_json_encode( $label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON in a script. ?>;
+				var p = document.createElement( 'p' );
+				p.className = 'cmm-adminpop__text';
+				p.textContent = text;
+				var x = document.createElement( 'button' );
+				x.type = 'button';
+				x.className = 'cmm-adminpop__close';
+				x.setAttribute( 'aria-label', <?php echo wp_json_encode( $close ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON in a script. ?> );
+				x.textContent = '×';
+				x.addEventListener( 'click', function () {
+					try { sessionStorage.setItem( key( text ), '1' ); } catch ( e ) {}
+					item.parentNode.removeChild( item );
+				} );
+				item.appendChild( label );
+				item.appendChild( p );
+				item.appendChild( x );
+				box.appendChild( item );
+			} );
+			if ( box.firstChild ) {
+				document.body.appendChild( box );
+			}
+		}() );
+		</script>
+		<?php
 	}
 
 	/**
@@ -1771,6 +1847,23 @@ class CMM_Frontend {
 				$sections = self::flat_section( $sections );
 			}
 		}
+		// A complex menu as a category (Appearance → Complex menu → As a category): its one block is drawn as the
+		// block of a category – the menu's picture, name and description over the dishes, the price at the bottom
+		// inside it – with its own settings (fxcat…, read here as the categories' ones).
+		$fxcat = $fixed && 'category' === $fx_layout && $sections;
+		$sc    = $fxcat ? cmm_fxcat_settings( $s ) : $s;
+		if ( $fxcat ) {
+			$sections[0]['category'] = array_merge(
+				$sections[0]['category'],
+				array(
+					'name'        => $menu['name'],
+					'description' => $menu['description'],
+					'image_id'    => isset( $menu['image_id'] ) ? (int) $menu['image_id'] : 0,
+					'flat'        => false,
+					'menu'        => true,
+				)
+			);
+		}
 		$mid       = (int) $menu['id'];
 		$uid       = 'cmm-' . $mid . '-' . self::$instance;
 
@@ -1803,7 +1896,7 @@ class CMM_Frontend {
 			? array( 'desc' => 'fx_show_desc', 'ingr' => 'fx_show_ingr', 'allergens' => 'fx_show_allergens', 'badges' => 'fx_show_badges' )
 			: array( 'desc' => 'show_desc', 'ingr' => 'show_ingr', 'allergens' => 'show_allergens', 'badges' => 'show_badges', 'add' => 'show_add' );
 		if ( $fixed ) {
-			$fxv       = self::fx_view( $s );
+			$fxv       = $fxcat ? array( array(), self::fxcat_vars( $s ) ) : self::fx_view( $s );
 			$classes[] = 'cmm--fixed';
 			$classes[] = 'cmm--fx-' . $fx_layout;
 			$classes[] = 'cmm--fx-' . $fx_place;
@@ -1826,7 +1919,7 @@ class CMM_Frontend {
 			' data-more-less="' . esc_attr__( 'Show fewer dishes', 'restaurant-menu-manager' ) . '"' : '';
 
 		ob_start();
-		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '"' . ( $ordering && ! empty( $s['cart_dm_button'] ) && CMM_Cart::active() ? ' data-dm-cart="' . esc_attr__( 'Cart', 'restaurant-menu-manager' ) . '"' : '' ) . ' data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '"' . $more_attr . ' style="' . esc_attr( $style ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (group_attr(), $more_attr too).
+		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="' . ( empty( $s['dm_arrows'] ) ? '0' : '1' ) . '"' . ( $ordering && ! $fixed && ! empty( $s['cart_dm_button'] ) && CMM_Cart::active() ? ' data-dm-cart="' . esc_attr__( 'Cart', 'restaurant-menu-manager' ) . '"' : '' ) . ' data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '"' . $more_attr . ' style="' . esc_attr( $style ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (group_attr(), $more_attr too).
 
 		if ( $preview && ( 'published' !== $menu['status'] || ! CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ) ) {
 			echo '<p class="cmm-preview-bar">' . esc_html__( 'Preview – only you as an administrator can see this menu now (draft or out of season).', 'restaurant-menu-manager' ) . '</p>';
@@ -1838,15 +1931,17 @@ class CMM_Frontend {
 		// Header (a part without title, description, price and print link: none).
 		$fixed_html = $fixed && 'no' !== self::att( $atts, 'price' ) ? self::fixed_block( $menu, $s, $ordering ) : '';
 		$intro      = $menu['description'] && 'no' !== self::att( $atts, 'intro' );
-		if ( 'no' !== $atts['title'] || $intro || ( $fixed_html && 'top' === $fx_place ) || 'yes' === $atts['print'] ) {
+		$intro      = $intro && ! $fxcat;
+		$in_block   = $fxcat && $fixed_html && 'sticky' !== $fx_place; // The price inside the block (top or bottom of it).
+		if ( ( 'no' !== $atts['title'] && ! $fxcat ) || $intro || ( $fixed_html && 'top' === $fx_place && ! $in_block ) || 'yes' === $atts['print'] ) {
 			echo '<header class="cmm-header">';
-			if ( 'no' !== $atts['title'] ) {
+			if ( 'no' !== $atts['title'] && ! $fxcat ) {
 				echo '<h2 class="cmm-title">' . esc_html( cmm_t( $menu['name'], "menu_{$mid}_name" ) ) . '</h2>';
 			}
 			if ( $intro ) {
 				echo '<div class="cmm-intro">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
 			}
-			if ( $fixed_html && 'top' === $fx_place ) {
+			if ( $fixed_html && 'top' === $fx_place && ! $in_block ) {
 				echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 			}
 			if ( 'yes' === $atts['print'] ) {
@@ -1883,18 +1978,18 @@ class CMM_Frontend {
 		// heading="no": the names only for screen readers (a page of its own around the dishes); the picture above:
 		// as the settings (Appearance → Categories → Picture of a category), cat_image="yes" / "no" on a page.
 		// The name off on a screen (Appearance → Categories → Name): only for screen readers there.
-		$head_off = 'no' === self::att( $atts, 'heading' ) ? array( 'd', 't', 'm' ) : cmm_dev_off( $s['cattitle_show'] );
+		$head_off = 'no' === self::att( $atts, 'heading' ) || ( $fxcat && 'no' === $atts['title'] ) ? array( 'd', 't', 'm' ) : cmm_dev_off( $sc['cattitle_show'] );
 		$head_cls = 3 === count( $head_off ) ? ' cmm-sr' : cmm_dev_classes( $head_off, 'cmm-sr' );
 		// On the screens where it is off it is hidden by the CSS (.cmm-hide-d / -t / -m).
 		$cat_att  = self::att( $atts, 'cat_image' );
-		$cat_off  = 'yes' === $cat_att ? array() : ( 'no' === $cat_att ? array( 'd', 't', 'm' ) : array_keys( cmm_dev_chain( $s['catimg_show'], '1' ), '0', true ) );
+		$cat_off  = 'yes' === $cat_att ? array() : ( 'no' === $cat_att ? array( 'd', 't', 'm' ) : array_keys( cmm_dev_chain( $sc['catimg_show'], '1' ), '0', true ) );
 		$cat_pic  = count( $cat_off ) < 3;
 		// Their own visibility, not the dishes' photos (Dish cards → Photo); images="no" on a page: none either.
 		$cat_imgs = 'no' !== self::att( $atts, 'images' );
 		$cat_cls  = cmm_dev_classes( $cat_off );
 		// The description of a category: on the screens where it is on (Picture and description of a category).
 		$desc_att = self::att( $atts, 'cat_desc' );
-		$desc_off = 'yes' === $desc_att ? array() : ( 'no' === $desc_att ? array( 'd', 't', 'm' ) : cmm_dev_off( $s['catdesc_show'] ) );
+		$desc_off = 'yes' === $desc_att ? array() : ( 'no' === $desc_att ? array( 'd', 't', 'm' ) : cmm_dev_off( $sc['catdesc_show'] ) );
 		$desc_on  = count( $desc_off ) < 3;
 		$desc_cls = cmm_dev_classes( $desc_off );
 		foreach ( $sections as $sec ) {
@@ -1904,11 +1999,17 @@ class CMM_Frontend {
 			echo '<section class="cmm-cat' . ( $flat ? ' cmm-cat--flat' : '' ) . '" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
 			if ( ! $flat ) {
 				// The picture is on the category button already (pictures, “photo above the category” off): not twice.
-				self::category_image( $cat, $cat_imgs && $cat_pic && ! ( 'images' === $s['cat_view'] && ! empty( $s['cats_hide_img'] ) ), 'large', $cat_cls );
-				echo 3 === count( $head_off ) ? '' : self::cat_ornament( $s, isset( $cat_nums[ $cid ] ) ? $cat_nums[ $cid ] : 0, cmm_dev_classes( $head_off ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cat_ornament().
-				echo '<h3 class="cmm-cat__title' . ( '' === cmm_sanitize_color( $s['cattitle_color'] ) ? '' : ' has-color' ) . esc_attr( $head_cls ) . '">' . esc_html( cmm_t( $cat['name'], "category_{$cid}_name" ) ) . ( empty( $s['cattitle_anchor'] ) ? '' : ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr__( 'Link to the category', 'restaurant-menu-manager' ) . '">#</a>' ) . '</h3>';
+				$as_menu = ! empty( $cat['menu'] ); // A complex menu as a category: the menu's name, description, picture.
+				self::category_image( $cat, $cat_imgs && $cat_pic && ( $as_menu || ! ( 'images' === $s['cat_view'] && ! empty( $s['cats_hide_img'] ) ) ), 'large', $cat_cls, $sc );
+				echo 3 === count( $head_off ) ? '' : self::cat_ornament( $sc, $as_menu ? 1 : ( isset( $cat_nums[ $cid ] ) ? $cat_nums[ $cid ] : 0 ), cmm_dev_classes( $head_off ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cat_ornament().
+				$name = $as_menu ? cmm_t( $cat['name'], "menu_{$mid}_name" ) : cmm_t( $cat['name'], "category_{$cid}_name" );
+				echo '<h3 class="cmm-cat__title' . ( '' === cmm_sanitize_color( $sc['cattitle_color'] ) ? '' : ' has-color' ) . esc_attr( $head_cls ) . '">' . esc_html( $name ) . ( empty( $sc['cattitle_anchor'] ) ? '' : ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr( $as_menu ? __( 'Link to the menu', 'restaurant-menu-manager' ) : __( 'Link to the category', 'restaurant-menu-manager' ) ) . '">#</a>' ) . '</h3>';
 				if ( $desc_on && ! empty( $cat['description'] ) ) {
-					echo '<div class="cmm-cat__desc' . esc_attr( $desc_cls ) . '">' . cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
+					$desc = $as_menu ? wp_kses_post( wpautop( cmm_t( $cat['description'], "menu_{$mid}_description" ) ) ) : cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) );
+					echo '<div class="cmm-cat__desc' . esc_attr( $desc_cls ) . '">' . $desc . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
+				}
+				if ( $as_menu && $in_block && 'top' === $fx_place ) {
+					echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 				}
 			}
 			self::render_dishes( $sec['dishes'], $menu, $cat, $flat ? 3 : 4, $images, $ordering, $show_px && ! $fixed );
@@ -1924,6 +2025,9 @@ class CMM_Frontend {
 				self::render_dishes( $child['dishes'], $menu, $cat, 5, $images, $ordering, $show_px && ! $fixed );
 				echo '</div>';
 			}
+			if ( ! empty( $cat['menu'] ) && $in_block && 'bottom' === $fx_place ) {
+				echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
+			}
 			echo '</section>';
 		}
 		echo '<p class="cmm-noresults" hidden>' . esc_html__( 'No dishes match the search or filter.', 'restaurant-menu-manager' ) . '</p>';
@@ -1937,7 +2041,7 @@ class CMM_Frontend {
 		echo '</div>';
 
 		// The price and “Add the menu” under the dishes, or sticking to the bottom of the screen while the menu is in view.
-		if ( $fixed_html && 'top' !== $fx_place ) {
+		if ( $fixed_html && 'top' !== $fx_place && ! $in_block ) {
 			echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 		}
 
@@ -1957,12 +2061,13 @@ class CMM_Frontend {
 	 * @param bool   $images Menu shows images.
 	 * @param string $size   Image size.
 	 * @param string $cls    Classes (hidden on some screens: “ cmm-hide-t cmm-hide-m”).
+	 * @param array  $s      Settings for its proportions (null: the saved ones; a complex menu as a category: its own).
 	 */
-	protected static function category_image( $cat, $images, $size, $cls = '' ) {
+	protected static function category_image( $cat, $images, $size, $cls = '', $s = null ) {
 		$image = $images && ! empty( $cat['image_id'] ) ? cmm_image_id( $cat['image_id'] ) : 0;
 		if ( $image ) {
 			// Decorative: the category name follows as the heading.
-			echo '<div class="cmm-cat__img' . ( cmm_catimg_has_ratio() ? ' has-ratio' : '' ) . esc_attr( $cls ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
+			echo '<div class="cmm-cat__img' . ( cmm_catimg_has_ratio( $s ) ? ' has-ratio' : '' ) . esc_attr( $cls ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
 		}
 	}
 
@@ -1986,6 +2091,27 @@ class CMM_Frontend {
 			$mid = '<i></i><b>' . esc_html( trim( trim( (string) $s['cattitle_ornament_text'] ) . ' ' . str_pad( (string) $num, 2, '0', STR_PAD_LEFT ) ) ) . '</b><i></i>';
 		}
 		return '<div class="cmm-cat__orn' . esc_attr( $cls ) . '" aria-hidden="true"><span class="cmm-cat__orn-in">' . $mid . '</span></div>';
+	}
+
+	/**
+	 * A complex menu as a category: the CSS variables of the picture, name,
+	 * description and block from its own settings, after the categories' ones
+	 * (style_vars()) in the same style – so they win; one the menu leaves empty
+	 * is taken back (initial: the design's), not left as the categories'.
+	 *
+	 * @param array $s Settings.
+	 * @return string
+	 */
+	protected static function fxcat_vars( $s ) {
+		$cats = self::catimg_vars( $s ) + self::catbox_vars( $s );
+		$own  = cmm_fxcat_settings( $s );
+		$own  = self::catimg_vars( $own ) + self::catbox_vars( $own );
+		$css  = '';
+		foreach ( array_keys( $cats + $own ) as $k ) {
+			$v    = isset( $own[ $k ] ) ? (string) $own[ $k ] : '';
+			$css .= $k . ':' . ( '' === $v ? 'initial' : $v ) . ';';
+		}
+		return $css;
 	}
 
 	/**

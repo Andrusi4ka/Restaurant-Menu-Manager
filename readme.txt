@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,13 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.10.0 =
+* Appearance → Complex menu → “As a category”: the menu in one block like a category – its picture, name and description over the dishes, the price and “Add the menu” inside the block – with its own settings (picture, name, description, block, fonts) and “Copy from the categories”.
+* The dish window of a complex menu: no “Cart” button (its dishes are not ordered one by one).
+* Maintenance: “Download only the dishes” – a backup without the settings and texts, so restoring it does not change the look; “Keep the settings and texts of this website” when restoring any backup; the block explains what each button saves and replaces.
+* The notes only an administrator sees on the website (preview, ordering without a form, a wrong shortcode): pop-ups in the top left corner instead of inside the menu.
+* Ordering → Cart buttons: the short message after “Add” can be turned off.
 
 = 1.9.0 =
 * Full backup: the texts (Settings → Texts) are in it too and are restored with it.

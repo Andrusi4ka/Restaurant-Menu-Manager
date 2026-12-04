@@ -507,6 +507,7 @@ function cmm_build_default_settings() {
 		'cart_page_id'      => 0,       // For 'page': the page the cart icon and button lead to.
 		'cart_float'        => 1,       // The floating cart button on pages with a menu (shown when something is in the cart).
 		'cart_dm_button'    => 1,       // A “Cart” button in the dish window, by “Add”.
+		'cart_toast'        => 1,       // The short message after “Add” (“✓ Added to the cart”, “Open the cart”): 1 | 0.
 		// Order form (WPForms id, 0 = none) and where it opens: 'page' (its own page) | 'cart' (second step in the cart).
 		'order_form_id'     => 0,
 		'order_form_place'  => 'page',
@@ -599,7 +600,40 @@ function cmm_build_default_settings() {
 			$d[ 'cats_' . substr( $k, 6 ) ] = $v;
 		}
 	}
+	// A complex menu shown as a category (Appearance → Complex menu → As a category): the picture,
+	// name, description and block of the categories, its own (fxcatimg_…, fxcattitle_…, fxcatdesc_…, fxcatbox_…).
+	foreach ( cmm_catlook_keys( $d ) as $k ) {
+		$d[ 'fx' . $k ] = $d[ $k ];
+	}
 	return $d;
+}
+
+/**
+ * The settings of the look of a category: its picture, name, description and
+ * block (catimg_…, cattitle_…, catdesc_…, catbox_…).
+ *
+ * @param array $s Settings (or the defaults).
+ * @return string[]
+ */
+function cmm_catlook_keys( $s ) {
+	return array_values( preg_grep( '/^cat(img|title|desc|box)_/', array_keys( $s ) ) );
+}
+
+/**
+ * The settings with the look of a complex menu shown as a category in the
+ * place of the categories' (fxcatimg_… as catimg_… and so on), for the code
+ * that draws a category (CMM_Frontend).
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_fxcat_settings( $s ) {
+	foreach ( cmm_catlook_keys( $s ) as $k ) {
+		if ( array_key_exists( 'fx' . $k, $s ) ) {
+			$s[ $k ] = $s[ 'fx' . $k ];
+		}
+	}
+	return $s;
 }
 
 /**
@@ -1138,6 +1172,9 @@ function cmm_type_elements() {
 		// cats: set under Appearance → Categories (the name, the description), not under Fonts.
 		'cat'     => array( __( 'Category name', 'restaurant-menu-manager' ), '.cmm .cmm-cat__title', 'cats' ),
 		'catdesc' => array( __( 'Description of a category', 'restaurant-menu-manager' ), '.cmm .cmm-cat__desc', 'cats' ),
+		// fx: set under Appearance → Complex menu (shown as a category: the name and description of the menu).
+		'fxcat'     => array( __( 'Name of the complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fx-category .cmm-cat__title', 'fx' ),
+		'fxcatdesc' => array( __( 'Description of the complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fx-category .cmm-cat__desc', 'fx' ),
 		// cart: set under Ordering on the website → Icon (the text of the cart icon, anywhere on the website).
 		'carticon' => array( __( 'Text of the cart icon', 'restaurant-menu-manager' ), '.cmm-carticon .cmm-carticon__text', 'cart' ),
 		// Ordering → Look of the cart.
@@ -2245,8 +2282,9 @@ function cmm_fx_layouts() {
 	return array(
 		'list'    => __( 'List', 'restaurant-menu-manager' ),
 		'card'    => __( 'Set card', 'restaurant-menu-manager' ),
-		'courses' => __( 'By courses', 'restaurant-menu-manager' ),
-		'compact' => __( 'Compact', 'restaurant-menu-manager' ),
+		'courses'  => __( 'By courses', 'restaurant-menu-manager' ),
+		'compact'  => __( 'Compact', 'restaurant-menu-manager' ),
+		'category' => __( 'As a category', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -2274,6 +2312,7 @@ function cmm_fx_looks( $s ) {
 		'card'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 1, 1, 1, 1 ), 'padding' => array( 24, 24, 24, 24 ), 'radius' => array( $r, $r, $r, $r ) ),
 		'courses' => $none,
 		'compact' => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 1, 1, 1, 1 ), 'padding' => array( 18, 20, 18, 20 ), 'radius' => array( $r, $r, $r, $r ) ),
+		'category' => $none,
 	);
 }
 

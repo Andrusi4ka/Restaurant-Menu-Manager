@@ -1271,9 +1271,10 @@ class CMM_Admin {
 
 		<div class="cmm-card">
 			<h3><?php esc_html_e( 'Cart buttons', 'restaurant-menu-manager' ); ?></h3>
-			<p class="cmm-hint"><?php esc_html_e( 'Besides the cart icon in the menu of the website. After “Add” a short message also offers “Open the cart”.', 'restaurant-menu-manager' ); ?></p>
+			<p class="cmm-hint"><?php esc_html_e( 'Besides the cart icon in the menu of the website.', 'restaurant-menu-manager' ); ?></p>
 			<label class="cmm-choice"><input type="checkbox" name="s[cart_float]" value="1" <?php checked( ! empty( $s['cart_float'] ) ); ?>> <?php esc_html_e( 'A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)', 'restaurant-menu-manager' ); ?></label>
 			<label class="cmm-choice"><input type="checkbox" name="s[cart_dm_button]" value="1" <?php checked( ! empty( $s['cart_dm_button'] ) ); ?>> <?php esc_html_e( 'A “Cart” button in the dish window, by “Add”', 'restaurant-menu-manager' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[cart_toast]" value="1" <?php checked( ! empty( $s['cart_toast'] ) ); ?>> <?php esc_html_e( 'A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)', 'restaurant-menu-manager' ); ?></label>
 		</div>
 
 		<div class="cmm-card">
@@ -1908,8 +1909,8 @@ class CMM_Admin {
 		$deleted = $result && isset( $result['for'] ) && 'delete' === $result['for'] ? $result : null;
 		$result  = $deleted || $reset ? null : $result;
 		?>
-		<h2 class="cmm-section-title" id="cmm-backup"><?php esc_html_e( 'Full backup (with photos)', 'restaurant-menu-manager' ); ?></h2>
-		<p class="cmm-hint"><?php esc_html_e( 'Everything in one ZIP file, photos included. For a copy before big changes or to move the menu to another website.', 'restaurant-menu-manager' ); ?></p>
+		<h2 class="cmm-section-title" id="cmm-backup"><?php esc_html_e( 'Backup and restore', 'restaurant-menu-manager' ); ?></h2>
+		<p class="cmm-hint"><?php esc_html_e( 'A ZIP file with the photos in it, which only this plugin can open. For a copy before big changes or to move the menu to another website.', 'restaurant-menu-manager' ); ?></p>
 		<?php if ( $result ) : ?>
 			<?php if ( ! empty( $result['error'] ) ) : ?>
 				<div class="notice notice-error inline"><p><?php echo esc_html( $result['error'] ); ?></p></div>
@@ -1930,7 +1931,9 @@ class CMM_Admin {
 						/* translators: %d: number of photos */
 						echo ' ' . esc_html( sprintf( _n( '%d photo could not be added.', '%d photos could not be added.', $result['failed'], 'restaurant-menu-manager' ), $result['failed'] ) );
 					}
-					if ( isset( $result['texts'] ) ) {
+					if ( ! empty( $result['kept'] ) ) {
+						echo ' ' . esc_html__( 'The settings and texts of this website stay as they were.', 'restaurant-menu-manager' );
+					} elseif ( isset( $result['texts'] ) ) {
 						echo ' ' . esc_html__( 'The settings and texts are restored too.', 'restaurant-menu-manager' );
 					}
 					?>
@@ -1948,20 +1951,36 @@ class CMM_Admin {
 			<div class="notice notice-warning inline"><p><?php esc_html_e( 'This server cannot make ZIP files (the PHP extension “zip” is missing).', 'restaurant-menu-manager' ); ?></p></div>
 		<?php else : ?>
 			<div class="cmm-row cmm-row--top">
-				<div class="cmm-card">
+				<div class="cmm-card cmm-bk">
 					<h2><?php esc_html_e( 'Download a backup', 'restaurant-menu-manager' ); ?></h2>
-					<p><?php esc_html_e( 'Only this plugin can open the file.', 'restaurant-menu-manager' ); ?></p>
-					<p><a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_backup_export' ), 'cmm_backup_export' ) ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Download backup (ZIP)', 'restaurant-menu-manager' ); ?></a></p>
+					<div class="cmm-bk__opt">
+						<p><a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_backup_export' ), 'cmm_backup_export' ) ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Download full backup (ZIP)', 'restaurant-menu-manager' ); ?></a></p>
+						<p><strong><?php esc_html_e( 'In it:', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'dishes, categories, menus, price groups, the price history and scheduled price changes, photos – and all the settings (appearance, ordering on the website, general, prices) and the texts.', 'restaurant-menu-manager' ); ?></p>
+						<p class="cmm-hint"><?php esc_html_e( 'Restoring it makes the menu on the other website the same as here: the dishes and the look.', 'restaurant-menu-manager' ); ?></p>
+					</div>
+					<div class="cmm-bk__opt">
+						<p><a class="cmm-btn cmm-btn--big" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_backup_export&only=data' ), 'cmm_backup_export' ) ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Download only the dishes (ZIP)', 'restaurant-menu-manager' ); ?></a></p>
+						<p><strong><?php esc_html_e( 'In it:', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'dishes, categories, menus, price groups, the price history and scheduled price changes, photos. No settings and no texts.', 'restaurant-menu-manager' ); ?></p>
+						<p class="cmm-hint"><?php esc_html_e( 'Restoring it changes the dishes, not the look: the website keeps its own settings and texts.', 'restaurant-menu-manager' ); ?></p>
+					</div>
+					<p class="cmm-hint cmm-bk__never"><?php esc_html_e( 'Never in a backup: the pages of the website with the menu on them, the WPForms form and the orders sent with it, the theme.', 'restaurant-menu-manager' ); ?></p>
 				</div>
-				<div class="cmm-card">
+				<div class="cmm-card cmm-bk">
 					<h2><?php esc_html_e( 'Restore from a backup', 'restaurant-menu-manager' ); ?></h2>
-					<div class="notice notice-warning inline"><p><strong><?php esc_html_e( 'All dishes, categories, menus and price groups on this website are replaced with the ones in the file.', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'Download a backup of the current menu first if you may need it.', 'restaurant-menu-manager' ); ?></p></div>
-					<p class="cmm-hint"><?php esc_html_e( 'The settings and texts come from the file too. The order form and the cart page are taken over only when the same ones are on this website; otherwise the ones chosen here stay.', 'restaurant-menu-manager' ); ?></p>
+					<p><strong><?php esc_html_e( 'What is replaced:', 'restaurant-menu-manager' ); ?></strong></p>
+					<ul class="cmm-bk__list">
+						<li><?php esc_html_e( 'Always: all dishes, categories, menus, price groups, the price history and scheduled price changes on this website – with the ones in the file.', 'restaurant-menu-manager' ); ?></li>
+						<li><?php esc_html_e( 'Photos: added to the media library; the ones already there are used again, nothing is deleted.', 'restaurant-menu-manager' ); ?></li>
+						<li><?php esc_html_e( 'From a full backup also the settings and texts, unless “Keep the settings and texts of this website” is ticked below. The order form and the cart page only when the same ones are on this website.', 'restaurant-menu-manager' ); ?></li>
+						<li><?php esc_html_e( 'From a backup of only the dishes: the settings and texts of this website stay.', 'restaurant-menu-manager' ); ?></li>
+					</ul>
+					<div class="notice notice-warning inline"><p><?php esc_html_e( 'Download a backup of the current menu first if you may need it.', 'restaurant-menu-manager' ); ?></p></div>
 					<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<?php wp_nonce_field( 'cmm_backup_import' ); ?>
 						<input type="hidden" name="action" value="cmm_backup_import">
 						<p><input type="file" name="cmm_backup" accept=".zip,application/zip" required></p>
 						<p class="cmm-hint"><?php echo esc_html( sprintf( /* translators: %s: file size */ __( 'Largest file this server accepts: %s.', 'restaurant-menu-manager' ), size_format( wp_max_upload_size() ) ) ); ?></p>
+						<label class="cmm-choice"><input type="checkbox" name="cmm_keep_settings" value="1"> <?php esc_html_e( 'Keep the settings and texts of this website (only the dishes from the file; the look does not change)', 'restaurant-menu-manager' ); ?></label>
 						<label class="cmm-choice"><input type="checkbox" name="cmm_confirm" value="1" required> <?php esc_html_e( 'I understand that the current menu data will be replaced', 'restaurant-menu-manager' ); ?></label>
 						<p><button type="submit" class="cmm-btn cmm-btn--danger cmm-btn--big" data-confirm="<?php esc_attr_e( 'Replace all dishes, categories and menus with the ones in the backup?', 'restaurant-menu-manager' ); ?>"><?php esc_html_e( 'Restore', 'restaurant-menu-manager' ); ?></button></p>
 					</form>
@@ -3142,6 +3161,18 @@ class CMM_Admin {
 			</div>
 		</div>
 
+		<div class="cmm-fx-cat"<?php echo 'category' === $layout ? '' : ' hidden'; ?>>
+			<div class="cmm-card">
+				<h3><?php esc_html_e( 'As a category', 'restaurant-menu-manager' ); ?></h3>
+				<p class="cmm-hint"><?php esc_html_e( 'The menu in one block, as a category: its picture (Menus → the menu → Picture), name and description over the dishes, the price and “Add the menu” inside the block. The settings below are its own, as those of the categories.', 'restaurant-menu-manager' ); ?></p>
+				<?php // Saves the settings with the categories' look copied in (handle_save_settings()). ?>
+				<p><button type="submit" name="fxcat_copy" value="1" class="cmm-btn" data-confirm="<?php esc_attr_e( 'Copy the look of the categories (picture, name, description, block) to the complex menu? Its own settings are replaced and the settings are saved.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> <?php esc_html_e( 'Copy from the categories', 'restaurant-menu-manager' ); ?></button></p>
+			</div>
+			<?php self::catlook_cards( $s, 'fx' ); ?>
+		</div>
+
+		<?php // The box, colours and shadow of the whole menu: not as a category (its block has them). ?>
+		<div class="cmm-fx-notcat"<?php echo 'category' === $layout ? ' hidden' : ''; ?>>
 		<div class="cmm-card">
 			<?php $tip = __( 'Of the whole complex menu (the set card, the compact box). The icons choose the screen; empty on the computer: as now (the greyed number, it follows the layout); on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
@@ -3183,6 +3214,7 @@ class CMM_Admin {
 			<?php $tip = __( 'The shadow of the whole complex menu; off by default.', 'restaurant-menu-manager' ); ?>
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Shadow' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<?php self::shadow_fields( $s, 'fx', array(), 'fx' ); ?>
+		</div>
 		</div>
 		<?php
 	}
@@ -3614,151 +3646,280 @@ class CMM_Admin {
 		</div>
 		</div>
 
-		<div class="cmm-subpanel" id="cmm-csub-img" role="tabpanel" aria-labelledby="cmm-ctab-img" hidden>
+		<?php self::catlook_cards( $s ); ?>
+		<?php
+	}
+
+	/**
+	 * The picture, name, description and block of a category (Appearance →
+	 * Categories, each in its sub-panel), or the same settings of a complex menu
+	 * shown as a category (Appearance → Complex menu, prefix “fx”, its own keys).
+	 *
+	 * @param array  $s Settings.
+	 * @param string $p '' (categories) | 'fx' (complex menu).
+	 */
+	protected static function catlook_cards( $s, $p = '' ) {
+		$fx     = 'fx' === $p;
+		$onoff  = array( '1' => __( 'Show', 'restaurant-menu-manager' ), '0' => __( 'Do not show', 'restaurant-menu-manager' ) );
+		$aligns = array( 'left' => __( 'Left', 'restaurant-menu-manager' ), 'center' => __( 'Centre', 'restaurant-menu-manager' ), 'right' => __( 'Right', 'restaurant-menu-manager' ) );
+		?>
+		<?php if ( ! $fx ) : ?><div class="cmm-subpanel" id="cmm-csub-img" role="tabpanel" aria-labelledby="cmm-ctab-img" hidden><?php endif; ?>
 		<?php
 		// The picture of a category: above its dishes and [cmm_category id="…"] (Settings → General → Shortcodes).
-		$tip_ci = __( 'The picture of a category above its dishes and with the shortcode [cmm_category id="…"] (Settings → General → Shortcodes): for your own layout, e.g. the picture next to the dishes. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as now (a space under it, the corners of Colours and shape).', 'restaurant-menu-manager' );
+		$tip_ci = $fx ? __( 'The picture of the menu (Menus → the menu → Picture) above its name. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as the design.', 'restaurant-menu-manager' ) : __( 'The picture of a category above its dishes and with the shortcode [cmm_category id="…"] (Settings → General → Shortcodes): for your own layout, e.g. the picture next to the dishes. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as now (a space under it, the corners of Colours and shape).', 'restaurant-menu-manager' );
 		$ratios = array( 'auto' => __( 'As the picture', 'restaurant-menu-manager' ) ) + cmm_menu_tile_ratios();
 		?>
 		<div class="cmm-card cmm-catimg">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Picture of a category', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_ci ); ?>" data-tip="<?php echo esc_attr( $tip_ci ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<h3 class="cmm-label-row"><?php echo esc_html( $fx ? __( 'Picture of the menu', 'restaurant-menu-manager' ) : __( 'Picture of a category', 'restaurant-menu-manager' ) ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_ci ); ?>" data-tip="<?php echo esc_attr( $tip_ci ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<?php
-			$tip_show = __( 'Above the dishes of each category, in all menus, on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_image="yes" or cat_image="no" in the shortcode. [cmm_category id="…"] shows the picture in either case, with the settings below – so they stay when it is off.', 'restaurant-menu-manager' );
-			$own      = in_array( 'custom', cmm_dev_values( $s['catimg_ratio'] ), true );
+			$tip_show = $fx ? __( 'On each screen (empty on a tablet or phone: as on the larger screen).', 'restaurant-menu-manager' ) : __( 'Above the dishes of each category, in all menus, on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_image="yes" or cat_image="no" in the shortcode. [cmm_category id="…"] shows the picture in either case, with the settings below – so they stay when it is off.', 'restaurant-menu-manager' );
+			$own      = in_array( 'custom', cmm_dev_values( $s[ $p . 'catimg_ratio' ] ), true );
 			?>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
 				<?php // On each screen; tablet / phone empty: as the larger screen. ?>
-				<?php self::device_field( 'catimg_show', __( 'Visibility', 'restaurant-menu-manager' ), cmm_dev_values( $s['catimg_show'] ), array( 'choices' => $onoff, 'labels' => true, 'chain' => '', 'tip' => $tip_show ) ); ?>
-				<?php self::width_fields( $s, 'catimg' ); ?>
-				<?php self::device_field( 'catimg_align', __( 'Alignment', 'restaurant-menu-manager' ), cmm_dev_values( $s['catimg_align'] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . 'catimg_show', __( 'Visibility', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_show' ] ), array( 'choices' => $onoff, 'labels' => true, 'chain' => '', 'tip' => $tip_show ) ); ?>
+				<?php self::width_fields( $s, $p . 'catimg' ); ?>
+				<?php self::device_field( $p . 'catimg_align', __( 'Alignment', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_align' ] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
 			</div>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
 				<?php // Own proportions: when a screen has them. ?>
-				<?php self::device_field( 'catimg_ratio', 'Aspect-ratio', cmm_dev_values( $s['catimg_ratio'] ), array( 'choices' => $ratios, 'labels' => true, 'chain' => '' ) ); ?>
-				<?php self::device_field( 'catimg_lift', __( 'Over the top edge', 'restaurant-menu-manager' ), cmm_dev_values( $s['catimg_lift'] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '0', 'tip' => __( 'The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above.', 'restaurant-menu-manager' ) ) ); ?>
+				<?php self::device_field( $p . 'catimg_ratio', 'Aspect-ratio', cmm_dev_values( $s[ $p . 'catimg_ratio' ] ), array( 'choices' => $ratios, 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . 'catimg_lift', __( 'Over the top edge', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_lift' ] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '0', 'tip' => __( 'The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above.', 'restaurant-menu-manager' ) ) ); ?>
 				<p class="cmm-field cmm-ratio-own"<?php echo $own ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php echo esc_html( 'Width : height' ); ?></span>
-					<span class="cmm-ratio-own__inputs"><input type="number" name="s[catimg_ratio_w]" min="1" max="50" step="1" value="<?php echo (int) $s['catimg_ratio_w']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'restaurant-menu-manager' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[catimg_ratio_h]" min="1" max="50" step="1" value="<?php echo (int) $s['catimg_ratio_h']; ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'restaurant-menu-manager' ); ?>"></span>
+					<span class="cmm-ratio-own__inputs"><input type="number" name="s[<?php echo esc_attr( $p ); ?>catimg_ratio_w]" min="1" max="50" step="1" value="<?php echo absint( $s[ $p . 'catimg_ratio_w' ] ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'restaurant-menu-manager' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[<?php echo esc_attr( $p ); ?>catimg_ratio_h]" min="1" max="50" step="1" value="<?php echo absint( $s[ $p . 'catimg_ratio_h' ] ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'restaurant-menu-manager' ); ?>"></span>
 				</p>
 			</div>
 			<div class="cmm-row cmm-boxrow">
-				<?php self::frame_field( $s, 'catimg' ); ?>
+				<?php self::frame_field( $s, $p . 'catimg' ); ?>
 				<div class="cmm-field cmm-boxrow__color">
 					<label><?php echo esc_html( 'Border-color' ); ?></label>
-					<?php self::color_pick( 's[catimg_border_color]', (string) $s['catimg_border_color'], 'rgba(0,0,0,0.1)', 'border-color', true ); ?>
+					<?php self::color_pick( 's[' . $p . 'catimg_border_color]', (string) $s[ $p . 'catimg_border_color' ], 'rgba(0,0,0,0.1)', 'border-color', true ); ?>
 				</div>
 			</div>
-			<?php self::shadow_fields( $s, 'catimg', array() ); ?>
+			<?php self::shadow_fields( $s, $p . 'catimg', array() ); ?>
 		</div>
 
-		</div>
+		<?php if ( ! $fx ) : ?></div><?php endif; ?>
 
 		<?php
-		$tip_title = __( 'The name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines, so the page keeps its headings. On a single page: heading="no" in the shortcode.', 'restaurant-menu-manager' );
+		$tip_title = $fx ? __( 'The name of the complex menu in its block, on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines.', 'restaurant-menu-manager' ) : __( 'The name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines, so the page keeps its headings. On a single page: heading="no" in the shortcode.', 'restaurant-menu-manager' );
 		$spaces    = array( 'min' => 0, 'max' => 200, 'unit' => 'px', 'chain' => '' );
 		?>
-		<div class="cmm-subpanel" id="cmm-csub-title" role="tabpanel" aria-labelledby="cmm-ctab-title" hidden>
+		<?php if ( ! $fx ) : ?><div class="cmm-subpanel" id="cmm-csub-title" role="tabpanel" aria-labelledby="cmm-ctab-title" hidden><?php endif; ?>
 			<div class="cmm-card cmm-cattitle">
-				<h3><?php esc_html_e( 'Category name', 'restaurant-menu-manager' ); ?></h3>
+				<h3><?php echo esc_html( $fx ? __( 'Name of the menu', 'restaurant-menu-manager' ) : __( 'Category name', 'restaurant-menu-manager' ) ); ?></h3>
 				<div class="cmm-sizegrid cmm-sizegrid--4">
-					<?php self::device_field( 'cattitle_show', __( 'Visibility', 'restaurant-menu-manager' ), cmm_dev_values( $s['cattitle_show'] ), array( 'choices' => $onoff, 'labels' => true, 'chain' => '', 'tip' => $tip_title ) ); ?>
+					<?php self::device_field( $p . 'cattitle_show', __( 'Visibility', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'cattitle_show' ] ), array( 'choices' => $onoff, 'labels' => true, 'chain' => '', 'tip' => $tip_title ) ); ?>
 				</div>
-				<div data-show-dep="cattitle_show"<?php echo self::all_off( $s['cattitle_show'] ) ? ' hidden' : ''; ?>>
+				<div data-show-dep="<?php echo esc_attr( $p ); ?>cattitle_show"<?php echo self::all_off( $s[ $p . 'cattitle_show' ] ) ? ' hidden' : ''; ?>>
 					<div class="cmm-sizegrid cmm-sizegrid--4">
-						<?php self::device_field( 'cattitle_align', 'Text-align', cmm_dev_values( $s['cattitle_align'] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
-						<?php self::device_field( 'cattitle_space', 'Margin-bottom', cmm_dev_values( $s['cattitle_space'] ), $spaces ); ?>
+						<?php self::device_field( $p . 'cattitle_align', 'Text-align', cmm_dev_values( $s[ $p . 'cattitle_align' ] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
+						<?php self::device_field( $p . 'cattitle_space', 'Margin-bottom', cmm_dev_values( $s[ $p . 'cattitle_space' ] ), $spaces ); ?>
 						<div class="cmm-field">
-							<div class="cmm-resp__head"><label for="cmm-cattitle-anchor"><?php esc_html_e( 'Link “#”', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php esc_attr_e( 'A small # by the name (on hover) that links to the category, e.g. to send it to someone.', 'restaurant-menu-manager' ); ?>" data-tip="<?php esc_attr_e( 'A small # by the name (on hover) that links to the category, e.g. to send it to someone.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></div>
-							<select id="cmm-cattitle-anchor" name="s[cattitle_anchor]">
-								<option value="1" <?php selected( ! empty( $s['cattitle_anchor'] ) ); ?>><?php esc_html_e( 'Show', 'restaurant-menu-manager' ); ?></option>
-								<option value="0" <?php selected( empty( $s['cattitle_anchor'] ) ); ?>><?php esc_html_e( 'Do not show', 'restaurant-menu-manager' ); ?></option>
+							<div class="cmm-resp__head"><label for="cmm-<?php echo esc_attr( $p ); ?>cattitle-anchor"><?php esc_html_e( 'Link “#”', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php esc_attr_e( 'A small # by the name (on hover) that links to the category, e.g. to send it to someone.', 'restaurant-menu-manager' ); ?>" data-tip="<?php esc_attr_e( 'A small # by the name (on hover) that links to the category, e.g. to send it to someone.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></div>
+							<select id="cmm-<?php echo esc_attr( $p ); ?>cattitle-anchor" name="s[<?php echo esc_attr( $p ); ?>cattitle_anchor]">
+								<option value="1" <?php selected( ! empty( $s[ $p . 'cattitle_anchor' ] ) ); ?>><?php esc_html_e( 'Show', 'restaurant-menu-manager' ); ?></option>
+								<option value="0" <?php selected( empty( $s[ $p . 'cattitle_anchor' ] ) ); ?>><?php esc_html_e( 'Do not show', 'restaurant-menu-manager' ); ?></option>
 							</select>
 						</div>
 						<div class="cmm-field">
 							<div class="cmm-resp__head"><span><?php esc_html_e( 'Colour', 'restaurant-menu-manager' ); ?></span></div>
-							<?php self::color_pick( 's[cattitle_color]', (string) $s['cattitle_color'], (string) $s['text_color'], __( 'Colour', 'restaurant-menu-manager' ), true ); ?>
+							<?php self::color_pick( 's[' . $p . 'cattitle_color]', (string) $s[ $p . 'cattitle_color' ], (string) $s['text_color'], __( 'Colour', 'restaurant-menu-manager' ), true ); ?>
 						</div>
 					</div>
 					<div class="cmm-sizegrid cmm-sizegrid--4">
-						<p class="cmm-field"><label for="cmm-cattitle-ornament" class="cmm-label-row"><?php esc_html_e( 'Over the name', 'restaurant-menu-manager' ); ?></label>
-							<select id="cmm-cattitle-ornament" name="s[cattitle_ornament]">
-								<option value="" <?php selected( '', $s['cattitle_ornament'] ); ?>><?php esc_html_e( 'Nothing', 'restaurant-menu-manager' ); ?></option>
-								<option value="number" <?php selected( 'number', $s['cattitle_ornament'] ); ?>><?php esc_html_e( 'Number between lines (◆ N° 01 ◆)', 'restaurant-menu-manager' ); ?></option>
-								<option value="diamond" <?php selected( 'diamond', $s['cattitle_ornament'] ); ?>><?php esc_html_e( 'Diamond between lines (◆)', 'restaurant-menu-manager' ); ?></option>
+						<p class="cmm-field"><label for="cmm-<?php echo esc_attr( $p ); ?>cattitle-ornament" class="cmm-label-row"><?php esc_html_e( 'Over the name', 'restaurant-menu-manager' ); ?></label>
+							<select id="cmm-<?php echo esc_attr( $p ); ?>cattitle-ornament" name="s[<?php echo esc_attr( $p ); ?>cattitle_ornament]">
+								<option value="" <?php selected( '', $s[ $p . 'cattitle_ornament' ] ); ?>><?php esc_html_e( 'Nothing', 'restaurant-menu-manager' ); ?></option>
+								<option value="number" <?php selected( 'number', $s[ $p . 'cattitle_ornament' ] ); ?>><?php esc_html_e( 'Number between lines (◆ N° 01 ◆)', 'restaurant-menu-manager' ); ?></option>
+								<option value="diamond" <?php selected( 'diamond', $s[ $p . 'cattitle_ornament' ] ); ?>><?php esc_html_e( 'Diamond between lines (◆)', 'restaurant-menu-manager' ); ?></option>
 							</select>
 						</p>
-						<p class="cmm-field"><label for="cmm-cattitle-ornament-text"><?php esc_html_e( 'Before the number', 'restaurant-menu-manager' ); ?></label>
-							<input type="text" id="cmm-cattitle-ornament-text" name="s[cattitle_ornament_text]" value="<?php echo esc_attr( $s['cattitle_ornament_text'] ); ?>" maxlength="20">
+						<p class="cmm-field"><label for="cmm-<?php echo esc_attr( $p ); ?>cattitle-ornament-text"><?php esc_html_e( 'Before the number', 'restaurant-menu-manager' ); ?></label>
+							<input type="text" id="cmm-<?php echo esc_attr( $p ); ?>cattitle-ornament-text" name="s[<?php echo esc_attr( $p ); ?>cattitle_ornament_text]" value="<?php echo esc_attr( $s[ $p . 'cattitle_ornament_text' ] ); ?>" maxlength="20">
 						</p>
 						<div class="cmm-field">
 							<div class="cmm-resp__head"><span><?php esc_html_e( 'Colour of the ornament', 'restaurant-menu-manager' ); ?></span></div>
-							<?php self::color_pick( 's[cattitle_ornament_color]', (string) $s['cattitle_ornament_color'], (string) $s['accent_color'], __( 'Colour of the ornament', 'restaurant-menu-manager' ), true ); ?>
+							<?php self::color_pick( 's[' . $p . 'cattitle_ornament_color]', (string) $s[ $p . 'cattitle_ornament_color' ], (string) $s['accent_color'], __( 'Colour of the ornament', 'restaurant-menu-manager' ), true ); ?>
 						</div>
 					</div>
 					<h4 class="cmm-typo__sub"><?php echo esc_html( 'Typography' ); ?></h4>
-					<?php self::type_grid( $s, 'cat' ); ?>
+					<?php self::type_grid( $s, $p . 'cat' ); ?>
 				</div>
 			</div>
-		</div>
+		<?php if ( ! $fx ) : ?></div><?php endif; ?>
 
 		<?php
-		$tip_desc = __( 'Under the name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_desc="yes" or cat_desc="no" in the shortcode. [cmm_category id="…" show="description"] shows it in either case.', 'restaurant-menu-manager' );
+		$tip_desc = $fx ? __( 'The description of the menu (Menus → the menu → Description) under its name, on each screen (empty on a tablet or phone: as on the larger screen).', 'restaurant-menu-manager' ) : __( 'Under the name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_desc="yes" or cat_desc="no" in the shortcode. [cmm_category id="…" show="description"] shows it in either case.', 'restaurant-menu-manager' );
 		?>
-		<div class="cmm-subpanel" id="cmm-csub-desc" role="tabpanel" aria-labelledby="cmm-ctab-desc" hidden>
+		<?php if ( ! $fx ) : ?><div class="cmm-subpanel" id="cmm-csub-desc" role="tabpanel" aria-labelledby="cmm-ctab-desc" hidden><?php endif; ?>
 			<div class="cmm-card cmm-catdesc">
-				<h3><?php esc_html_e( 'Description of a category', 'restaurant-menu-manager' ); ?></h3>
+				<h3><?php echo esc_html( $fx ? __( 'Description of the menu', 'restaurant-menu-manager' ) : __( 'Description of a category', 'restaurant-menu-manager' ) ); ?></h3>
 				<div class="cmm-sizegrid cmm-sizegrid--4">
-					<?php self::device_field( 'catdesc_show', __( 'Visibility', 'restaurant-menu-manager' ), cmm_dev_values( $s['catdesc_show'] ), array( 'choices' => $onoff, 'labels' => true, 'chain' => '', 'tip' => $tip_desc ) ); ?>
+					<?php self::device_field( $p . 'catdesc_show', __( 'Visibility', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catdesc_show' ] ), array( 'choices' => $onoff, 'labels' => true, 'chain' => '', 'tip' => $tip_desc ) ); ?>
 				</div>
-				<div data-show-dep="catdesc_show"<?php echo self::all_off( $s['catdesc_show'] ) ? ' hidden' : ''; ?>>
+				<div data-show-dep="<?php echo esc_attr( $p ); ?>catdesc_show"<?php echo self::all_off( $s[ $p . 'catdesc_show' ] ) ? ' hidden' : ''; ?>>
 					<div class="cmm-sizegrid cmm-sizegrid--4">
-						<?php self::width_fields( $s, 'catdesc' ); ?>
-						<?php self::device_field( 'catdesc_align', __( 'Alignment', 'restaurant-menu-manager' ), cmm_dev_values( $s['catdesc_align'] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '', 'tip' => __( 'Where the block of the description stands when it is narrower than the column (Width).', 'restaurant-menu-manager' ) ) ); ?>
+						<?php self::width_fields( $s, $p . 'catdesc' ); ?>
+						<?php self::device_field( $p . 'catdesc_align', __( 'Alignment', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catdesc_align' ] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '', 'tip' => __( 'Where the block of the description stands when it is narrower than the column (Width).', 'restaurant-menu-manager' ) ) ); ?>
 					</div>
 					<div class="cmm-sizegrid cmm-sizegrid--4">
-						<?php self::device_field( 'catdesc_text', 'Text-align', cmm_dev_values( $s['catdesc_text'] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
+						<?php self::device_field( $p . 'catdesc_text', 'Text-align', cmm_dev_values( $s[ $p . 'catdesc_text' ] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
 						<div class="cmm-field">
 							<div class="cmm-resp__head"><span><?php esc_html_e( 'Colour', 'restaurant-menu-manager' ); ?></span></div>
-							<?php self::color_pick( 's[catdesc_color]', (string) $s['catdesc_color'], (string) $s['muted_color'], __( 'Colour', 'restaurant-menu-manager' ), true ); ?>
+							<?php self::color_pick( 's[' . $p . 'catdesc_color]', (string) $s[ $p . 'catdesc_color' ], (string) $s['muted_color'], __( 'Colour', 'restaurant-menu-manager' ), true ); ?>
 						</div>
 					</div>
 					<h4 class="cmm-typo__sub"><?php echo esc_html( 'Typography' ); ?></h4>
-					<?php self::type_grid( $s, 'catdesc' ); ?>
+					<?php self::type_grid( $s, $p . 'catdesc' ); ?>
 				</div>
 			</div>
-		</div>
+		<?php if ( ! $fx ) : ?></div><?php endif; ?>
 
 		<?php
-		$tip_box = __( 'The block of each category – its picture, name, description and dishes together: the space around it (Margin: the space between the categories, empty: 36px under each), a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen. Sub-categories are inside it.', 'restaurant-menu-manager' );
+		$tip_box = $fx ? __( 'The block of the complex menu – its picture, name, description, dishes and price together: the space around it, a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ) : __( 'The block of each category – its picture, name, description and dishes together: the space around it (Margin: the space between the categories, empty: 36px under each), a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen. Sub-categories are inside it.', 'restaurant-menu-manager' );
 		?>
-		<div class="cmm-subpanel" id="cmm-csub-box" role="tabpanel" aria-labelledby="cmm-ctab-box" hidden>
+		<?php if ( ! $fx ) : ?><div class="cmm-subpanel" id="cmm-csub-box" role="tabpanel" aria-labelledby="cmm-ctab-box" hidden><?php endif; ?>
 			<div class="cmm-card cmm-catbox">
-				<h3 class="cmm-label-row"><?php esc_html_e( 'Block of a category', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_box ); ?>" data-tip="<?php echo esc_attr( $tip_box ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<h3 class="cmm-label-row"><?php echo esc_html( $fx ? __( 'Block of the menu', 'restaurant-menu-manager' ) : __( 'Block of a category', 'restaurant-menu-manager' ) ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_box ); ?>" data-tip="<?php echo esc_attr( $tip_box ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 				<div class="cmm-row cmm-boxrow">
-					<?php self::frame_field( $s, 'catbox' ); ?>
+					<?php self::frame_field( $s, $p . 'catbox' ); ?>
 					<div class="cmm-field cmm-boxrow__color">
 						<label><?php echo esc_html( 'Background-color' ); ?></label>
-						<?php self::color_pick( 's[catbox_bg]', (string) $s['catbox_bg'], 'rgba(0,0,0,0)', 'background-color', true ); ?>
+						<?php self::color_pick( 's[' . $p . 'catbox_bg]', (string) $s[ $p . 'catbox_bg' ], 'rgba(0,0,0,0)', 'background-color', true ); ?>
 						<label><?php echo esc_html( 'Border-color' ); ?></label>
-						<?php self::color_pick( 's[catbox_border_color]', (string) $s['catbox_border_color'], 'rgba(0,0,0,0.1)', 'border-color', true ); ?>
+						<?php self::color_pick( 's[' . $p . 'catbox_border_color]', (string) $s[ $p . 'catbox_border_color' ], 'rgba(0,0,0,0.1)', 'border-color', true ); ?>
 					</div>
 				</div>
 				<?php $tip_in = __( 'A thin second frame inside the block, this far from its edge – as a sheet with a double line. 0 or empty: none.', 'restaurant-menu-manager' ); ?>
 				<div class="cmm-sizegrid cmm-sizegrid--4 cmm-catbox__inner">
-					<p class="cmm-field"><span class="cmm-label-row"><label for="cmm-catbox-inner"><?php esc_html_e( 'Inner line: distance', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_in ); ?>" data-tip="<?php echo esc_attr( $tip_in ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span>
-						<span class="cmm-unitfield"><input type="number" id="cmm-catbox-inner" name="s[catbox_inner]" min="0" max="200" step="1" value="<?php echo esc_attr( (string) $s['catbox_inner'] ); ?>" class="small-text"> px</span>
+					<p class="cmm-field"><span class="cmm-label-row"><label for="cmm-<?php echo esc_attr( $p ); ?>catbox-inner"><?php esc_html_e( 'Inner line: distance', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_in ); ?>" data-tip="<?php echo esc_attr( $tip_in ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span>
+						<span class="cmm-unitfield"><input type="number" id="cmm-<?php echo esc_attr( $p ); ?>catbox-inner" name="s[<?php echo esc_attr( $p ); ?>catbox_inner]" min="0" max="200" step="1" value="<?php echo esc_attr( (string) $s[ $p . 'catbox_inner' ] ); ?>" class="small-text"> px</span>
 					</p>
-					<p class="cmm-field"><label for="cmm-catbox-inner-width"><?php esc_html_e( 'Inner line: width', 'restaurant-menu-manager' ); ?></label>
-						<span class="cmm-unitfield"><input type="number" id="cmm-catbox-inner-width" name="s[catbox_inner_width]" min="1" max="10" step="1" value="<?php echo (int) $s['catbox_inner_width']; ?>" class="small-text"> px</span>
+					<p class="cmm-field"><label for="cmm-<?php echo esc_attr( $p ); ?>catbox-inner-width"><?php esc_html_e( 'Inner line: width', 'restaurant-menu-manager' ); ?></label>
+						<span class="cmm-unitfield"><input type="number" id="cmm-<?php echo esc_attr( $p ); ?>catbox-inner-width" name="s[<?php echo esc_attr( $p ); ?>catbox_inner_width]" min="1" max="10" step="1" value="<?php echo absint( $s[ $p . 'catbox_inner_width' ] ); ?>" class="small-text"> px</span>
 					</p>
 					<div class="cmm-field">
 						<div class="cmm-resp__head"><span><?php esc_html_e( 'Inner line: colour', 'restaurant-menu-manager' ); ?></span></div>
-						<?php self::color_pick( 's[catbox_inner_color]', (string) $s['catbox_inner_color'], 'rgba(0,0,0,0.1)', __( 'Inner line: colour', 'restaurant-menu-manager' ), true ); ?>
+						<?php self::color_pick( 's[' . $p . 'catbox_inner_color]', (string) $s[ $p . 'catbox_inner_color' ], 'rgba(0,0,0,0.1)', __( 'Inner line: colour', 'restaurant-menu-manager' ), true ); ?>
 					</div>
 				</div>
-				<?php self::shadow_fields( $s, 'catbox', array() ); ?>
+				<?php self::shadow_fields( $s, $p . 'catbox', array() ); ?>
 			</div>
-		</div>
+		<?php if ( ! $fx ) : ?></div><?php endif; ?>
 		<?php
+	}
+
+	/**
+	 * The picture, name, description and block of a category from the settings
+	 * form, made safe (Appearance → Categories) – or the same settings of a
+	 * complex menu shown as a category (prefix “fx”, Appearance → Complex menu).
+	 *
+	 * @param array  $in Sent settings.
+	 * @param string $p  '' | 'fx'.
+	 * @return array
+	 */
+	protected static function catlook_save( $in, $p = '' ) {
+		$out  = array();
+		$pick = static function ( $key, $ok, $first ) use ( $in ) {
+			$v = array();
+			foreach ( cmm_dev_values( isset( $in[ $key ] ) ? $in[ $key ] : array() ) as $dev => $one ) {
+				$v[ $dev ] = in_array( $one, $ok, true ) ? $one : ( 'd' === $dev ? $first : '' );
+			}
+			return $v;
+		};
+		foreach ( array( $p . 'cattitle_show', $p . 'catdesc_show' ) as $k ) {
+			$out[ $k ] = $pick( $k, array( '0', '1' ), '1' );
+		}
+		// The picture of a category: shown above the dishes or not, proportions, its box on each screen (empty: as now), the border's colour, a shadow.
+		$show = cmm_dev_values( isset( $in[ $p . 'catimg_show' ] ) ? $in[ $p . 'catimg_show' ] : array() );
+		foreach ( $show as $dev => $one ) {
+			$out[ $p . 'catimg_show' ][ $dev ] = in_array( $one, array( '0', '1' ), true ) ? $one : ( 'd' === $dev ? '1' : '' );
+		}
+		// On each screen ('' on a tablet / phone: as the larger screen): the proportions, the description.
+		foreach ( cmm_dev_values( isset( $in[ $p . 'catimg_ratio' ] ) ? $in[ $p . 'catimg_ratio' ] : array() ) as $dev => $one ) {
+			$out[ $p . 'catimg_ratio' ][ $dev ] = isset( cmm_menu_tile_ratios()[ $one ] ) ? $one : ( 'd' === $dev ? 'auto' : '' );
+		}
+		foreach ( array( $p . 'catimg_align', $p . 'cattitle_align', $p . 'catdesc_align', $p . 'catdesc_text' ) as $k ) {
+			$out[ $k ] = $pick( $k, array( 'left', 'center', 'right' ), '' );
+		}
+		foreach ( array( $p . 'catimg', $p . 'catdesc' ) as $w ) {
+			$unit                       = isset( $in[ $w . '_width_unit' ] ) && '%' === $in[ $w . '_width_unit' ] ? '%' : 'px';
+			$out[ $w . '_width_unit' ] = $unit;
+			foreach ( cmm_dev_values( isset( $in[ $w . '_width' ] ) ? $in[ $w . '_width' ] : array() ) as $dev => $one ) {
+				$out[ $w . '_width' ][ $dev ] = is_numeric( $one ) && (int) $one > 0 ? (string) min( '%' === $unit ? 100 : 3000, (int) $one ) : '';
+			}
+		}
+		foreach ( cmm_dev_values( isset( $in[ $p . 'cattitle_space' ] ) ? $in[ $p . 'cattitle_space' ] : array() ) as $dev => $one ) {
+			$out[ $p . 'cattitle_space' ][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 200, (int) $one ) ) : '';
+		}
+		$out[ $p . 'cattitle_ornament' ]       = isset( $in[ $p . 'cattitle_ornament' ] ) && in_array( $in[ $p . 'cattitle_ornament' ], array( 'number', 'diamond' ), true ) ? $in[ $p . 'cattitle_ornament' ] : '';
+		$out[ $p . 'cattitle_ornament_text' ]  = isset( $in[ $p . 'cattitle_ornament_text' ] ) ? mb_substr( sanitize_text_field( (string) $in[ $p . 'cattitle_ornament_text' ] ), 0, 20 ) : 'N°';
+		$out[ $p . 'cattitle_ornament_color' ] = cmm_sanitize_color( isset( $in[ $p . 'cattitle_ornament_color' ] ) ? $in[ $p . 'cattitle_ornament_color' ] : '' );
+		foreach ( cmm_dev_values( isset( $in[ $p . 'catimg_lift' ] ) ? $in[ $p . 'catimg_lift' ] : array() ) as $dev => $one ) {
+			$out[ $p . 'catimg_lift' ][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 999, (int) $one ) ) : '';
+		}
+		$out[ $p . 'catbox_inner' ]       = isset( $in[ $p . 'catbox_inner' ] ) && is_numeric( $in[ $p . 'catbox_inner' ] ) && (int) $in[ $p . 'catbox_inner' ] > 0 ? (string) min( 200, (int) $in[ $p . 'catbox_inner' ] ) : '';
+		$out[ $p . 'catbox_inner_width' ] = isset( $in[ $p . 'catbox_inner_width' ] ) ? max( 1, min( 10, absint( $in[ $p . 'catbox_inner_width' ] ) ) ) : 1;
+		$out[ $p . 'catbox_inner_color' ] = cmm_sanitize_color( isset( $in[ $p . 'catbox_inner_color' ] ) ? $in[ $p . 'catbox_inner_color' ] : '' );
+		$out[ $p . 'cattitle_anchor' ] = isset( $in[ $p . 'cattitle_anchor' ] ) && '0' === (string) $in[ $p . 'cattitle_anchor' ] ? 0 : 1;
+		$out[ $p . 'cattitle_color' ]  = cmm_sanitize_color( isset( $in[ $p . 'cattitle_color' ] ) ? $in[ $p . 'cattitle_color' ] : '' );
+		$out[ $p . 'catdesc_color' ]   = cmm_sanitize_color( isset( $in[ $p . 'catdesc_color' ] ) ? $in[ $p . 'catdesc_color' ] : '' );
+		$out[ $p . 'catimg_ratio_w' ]  = max( 1, min( 50, absint( isset( $in[ $p . 'catimg_ratio_w' ] ) && is_scalar( $in[ $p . 'catimg_ratio_w' ] ) ? $in[ $p . 'catimg_ratio_w' ] : 4 ) ) );
+		$out[ $p . 'catimg_ratio_h' ]  = max( 1, min( 50, absint( isset( $in[ $p . 'catimg_ratio_h' ] ) && is_scalar( $in[ $p . 'catimg_ratio_h' ] ) ? $in[ $p . 'catimg_ratio_h' ] : 3 ) ) );
+		foreach ( array( $p . 'catimg_margin' => array( cmm_box_max(), true ), $p . 'catimg_border' => array( cmm_box_max(), false ), $p . 'catimg_padding' => array( cmm_box_max(), true ), $p . 'catimg_radius' => array( cmm_radius_max(), true ) ) as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		$out[ $p . 'catimg_border_color' ] = cmm_sanitize_color( isset( $in[ $p . 'catimg_border_color' ] ) ? $in[ $p . 'catimg_border_color' ] : '' );
+		// The block of a category: its box on each screen, background, border colour, shadow.
+		foreach ( array( $p . 'catbox_margin' => array( cmm_box_max(), true ), $p . 'catbox_border' => array( cmm_box_max(), false ), $p . 'catbox_padding' => array( cmm_box_max(), true ), $p . 'catbox_radius' => array( cmm_radius_max(), true ) ) as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		$out[ $p . 'catbox_bg' ]           = cmm_sanitize_color( isset( $in[ $p . 'catbox_bg' ] ) ? $in[ $p . 'catbox_bg' ] : '' );
+		$out[ $p . 'catbox_border_color' ] = cmm_sanitize_color( isset( $in[ $p . 'catbox_border_color' ] ) ? $in[ $p . 'catbox_border_color' ] : '' );
+		$out[ $p . 'catbox_shadow' ]       = empty( $in[ $p . 'catbox_shadow' ] ) ? 0 : 1;
+		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 8 ), 'blur' => array( 0, 100, 20 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$v                            = isset( $in[ $p . 'catbox_shadow_' . $k ] ) ? $in[ $p . 'catbox_shadow_' . $k ] : '';
+			$out[ $p . 'catbox_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+		}
+		$bsc                        = cmm_sanitize_color( isset( $in[ $p . 'catbox_shadow_color' ] ) ? $in[ $p . 'catbox_shadow_color' ] : '' );
+		$out[ $p . 'catbox_shadow_color' ] = $bsc ? $bsc : 'rgba(0,0,0,0.15)';
+		$out[ $p . 'catimg_shadow' ]       = empty( $in[ $p . 'catimg_shadow' ] ) ? 0 : 1;
+		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 8 ), 'blur' => array( 0, 100, 20 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$v                               = isset( $in[ $p . 'catimg_shadow_' . $k ] ) ? $in[ $p . 'catimg_shadow_' . $k ] : '';
+			$out[ $p . 'catimg_shadow_' . $k ]    = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+		}
+		$csc                        = cmm_sanitize_color( isset( $in[ $p . 'catimg_shadow_color' ] ) ? $in[ $p . 'catimg_shadow_color' ] : '' );
+		$out[ $p . 'catimg_shadow_color' ] = $csc ? $csc : 'rgba(0,0,0,0.15)';
+		return $out;
 	}
 
 	/**
@@ -4604,15 +4765,8 @@ class CMM_Admin {
 			$out['cats_row'][ $dev ] = in_array( $one, array( 'grid', 'row' ), true ) ? $one : ( 'd' === $dev ? 'grid' : '' );
 		}
 		$out['cats_hide_img'] = empty( $in['cats_hide_img'] ) ? 0 : 1;
-		// The picture of a category: shown above the dishes or not, proportions, its box on each screen (empty: as now), the border's colour, a shadow.
-		$show = cmm_dev_values( isset( $in['catimg_show'] ) ? $in['catimg_show'] : array() );
-		foreach ( $show as $dev => $one ) {
-			$out['catimg_show'][ $dev ] = in_array( $one, array( '0', '1' ), true ) ? $one : ( 'd' === $dev ? '1' : '' );
-		}
-		// On each screen ('' on a tablet / phone: as the larger screen): the proportions, the description.
-		foreach ( cmm_dev_values( isset( $in['catimg_ratio'] ) ? $in['catimg_ratio'] : array() ) as $dev => $one ) {
-			$out['catimg_ratio'][ $dev ] = isset( cmm_menu_tile_ratios()[ $one ] ) ? $one : ( 'd' === $dev ? 'auto' : '' );
-		}
+		// The picture, name, description and block of a category, and the same of a complex menu shown as one.
+		$out = array_merge( $out, self::catlook_save( $in ), self::catlook_save( $in, 'fx' ) );
 		// Appearance → Categories, each part on each screen: shown (1 | 0), widths (px / %), places, the name's space.
 		$pick = static function ( $key, $ok, $first ) use ( $in ) {
 			$v = array();
@@ -4621,21 +4775,8 @@ class CMM_Admin {
 			}
 			return $v;
 		};
-		foreach ( array( 'cat_nav_show', 'cattitle_show', 'catdesc_show' ) as $k ) {
+		foreach ( array( 'cat_nav_show' ) as $k ) {
 			$out[ $k ] = $pick( $k, array( '0', '1' ), '1' );
-		}
-		foreach ( array( 'catimg_align', 'cattitle_align', 'catdesc_align', 'catdesc_text' ) as $k ) {
-			$out[ $k ] = $pick( $k, array( 'left', 'center', 'right' ), '' );
-		}
-		foreach ( array( 'catimg', 'catdesc' ) as $p ) {
-			$unit                       = isset( $in[ $p . '_width_unit' ] ) && '%' === $in[ $p . '_width_unit' ] ? '%' : 'px';
-			$out[ $p . '_width_unit' ] = $unit;
-			foreach ( cmm_dev_values( isset( $in[ $p . '_width' ] ) ? $in[ $p . '_width' ] : array() ) as $dev => $one ) {
-				$out[ $p . '_width' ][ $dev ] = is_numeric( $one ) && (int) $one > 0 ? (string) min( '%' === $unit ? 100 : 3000, (int) $one ) : '';
-			}
-		}
-		foreach ( cmm_dev_values( isset( $in['cattitle_space'] ) ? $in['cattitle_space'] : array() ) as $dev => $one ) {
-			$out['cattitle_space'][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 200, (int) $one ) ) : '';
 		}
 		// The buttons (Basics → Buttons): colours, on each screen the text, size and frame, a shadow; empty: as now.
 		foreach ( array_keys( cmm_button_kinds() ) as $bp ) {
@@ -4661,17 +4802,7 @@ class CMM_Admin {
 			$bsc                            = cmm_sanitize_color( isset( $in[ $bp . '_shadow_color' ] ) ? $in[ $bp . '_shadow_color' ] : '' );
 			$out[ $bp . '_shadow_color' ] = $bsc ? $bsc : 'rgba(0,0,0,0.15)';
 		}
-		// The ornament over the name, the picture over the block's edge, the block's inner line, the line between
-		// the columns of the list, “Add” on the cards.
-		$out['cattitle_ornament']       = isset( $in['cattitle_ornament'] ) && in_array( $in['cattitle_ornament'], array( 'number', 'diamond' ), true ) ? $in['cattitle_ornament'] : '';
-		$out['cattitle_ornament_text']  = isset( $in['cattitle_ornament_text'] ) ? mb_substr( sanitize_text_field( (string) $in['cattitle_ornament_text'] ), 0, 20 ) : 'N°';
-		$out['cattitle_ornament_color'] = cmm_sanitize_color( isset( $in['cattitle_ornament_color'] ) ? $in['cattitle_ornament_color'] : '' );
-		foreach ( cmm_dev_values( isset( $in['catimg_lift'] ) ? $in['catimg_lift'] : array() ) as $dev => $one ) {
-			$out['catimg_lift'][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 999, (int) $one ) ) : '';
-		}
-		$out['catbox_inner']       = isset( $in['catbox_inner'] ) && is_numeric( $in['catbox_inner'] ) && (int) $in['catbox_inner'] > 0 ? (string) min( 200, (int) $in['catbox_inner'] ) : '';
-		$out['catbox_inner_width'] = isset( $in['catbox_inner_width'] ) ? max( 1, min( 10, absint( $in['catbox_inner_width'] ) ) ) : 1;
-		$out['catbox_inner_color'] = cmm_sanitize_color( isset( $in['catbox_inner_color'] ) ? $in['catbox_inner_color'] : '' );
+		// The line between the columns of the list, “Add” on the cards.
 		$out['list_divider']       = empty( $in['list_divider'] ) ? 0 : 1;
 		$out['list_divider_color'] = cmm_sanitize_color( isset( $in['list_divider_color'] ) ? $in['list_divider_color'] : '' );
 		$out['list_leader_color']  = cmm_sanitize_color( isset( $in['list_leader_color'] ) ? $in['list_leader_color'] : '' );
@@ -4720,63 +4851,6 @@ class CMM_Admin {
 		}
 		$csh                        = cmm_sanitize_color( isset( $in['cartv_shadow_color'] ) ? $in['cartv_shadow_color'] : '' );
 		$out['cartv_shadow_color'] = $csh ? $csh : 'rgba(0,0,0,0.25)';
-		$out['cattitle_anchor'] = isset( $in['cattitle_anchor'] ) && '0' === (string) $in['cattitle_anchor'] ? 0 : 1;
-		$out['cattitle_color']  = cmm_sanitize_color( isset( $in['cattitle_color'] ) ? $in['cattitle_color'] : '' );
-		$out['catdesc_color']   = cmm_sanitize_color( isset( $in['catdesc_color'] ) ? $in['catdesc_color'] : '' );
-		$out['catimg_ratio_w']  = max( 1, min( 50, absint( isset( $in['catimg_ratio_w'] ) && is_scalar( $in['catimg_ratio_w'] ) ? $in['catimg_ratio_w'] : 4 ) ) );
-		$out['catimg_ratio_h']  = max( 1, min( 50, absint( isset( $in['catimg_ratio_h'] ) && is_scalar( $in['catimg_ratio_h'] ) ? $in['catimg_ratio_h'] : 3 ) ) );
-		foreach ( array( 'catimg_margin' => array( cmm_box_max(), true ), 'catimg_border' => array( cmm_box_max(), false ), 'catimg_padding' => array( cmm_box_max(), true ), 'catimg_radius' => array( cmm_radius_max(), true ) ) as $k => $def ) {
-			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
-			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
-			if ( $out[ $k . '_link' ] ) {
-				$units = array_fill( 0, 4, $units[0] );
-			}
-			if ( $def[1] ) {
-				$out[ $k . '_unit' ] = $units;
-			}
-			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
-			if ( $out[ $k . '_link' ] ) {
-				foreach ( $box as $dev => $parts ) {
-					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
-				}
-			}
-			$out[ $k ] = $box;
-		}
-		$out['catimg_border_color'] = cmm_sanitize_color( isset( $in['catimg_border_color'] ) ? $in['catimg_border_color'] : '' );
-		// The block of a category: its box on each screen, background, border colour, shadow.
-		foreach ( array( 'catbox_margin' => array( cmm_box_max(), true ), 'catbox_border' => array( cmm_box_max(), false ), 'catbox_padding' => array( cmm_box_max(), true ), 'catbox_radius' => array( cmm_radius_max(), true ) ) as $k => $def ) {
-			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
-			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
-			if ( $out[ $k . '_link' ] ) {
-				$units = array_fill( 0, 4, $units[0] );
-			}
-			if ( $def[1] ) {
-				$out[ $k . '_unit' ] = $units;
-			}
-			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
-			if ( $out[ $k . '_link' ] ) {
-				foreach ( $box as $dev => $parts ) {
-					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
-				}
-			}
-			$out[ $k ] = $box;
-		}
-		$out['catbox_bg']           = cmm_sanitize_color( isset( $in['catbox_bg'] ) ? $in['catbox_bg'] : '' );
-		$out['catbox_border_color'] = cmm_sanitize_color( isset( $in['catbox_border_color'] ) ? $in['catbox_border_color'] : '' );
-		$out['catbox_shadow']       = empty( $in['catbox_shadow'] ) ? 0 : 1;
-		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 8 ), 'blur' => array( 0, 100, 20 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
-			$v                            = isset( $in[ 'catbox_shadow_' . $k ] ) ? $in[ 'catbox_shadow_' . $k ] : '';
-			$out[ 'catbox_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
-		}
-		$bsc                        = cmm_sanitize_color( isset( $in['catbox_shadow_color'] ) ? $in['catbox_shadow_color'] : '' );
-		$out['catbox_shadow_color'] = $bsc ? $bsc : 'rgba(0,0,0,0.15)';
-		$out['catimg_shadow']       = empty( $in['catimg_shadow'] ) ? 0 : 1;
-		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 8 ), 'blur' => array( 0, 100, 20 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
-			$v                               = isset( $in[ 'catimg_shadow_' . $k ] ) ? $in[ 'catimg_shadow_' . $k ] : '';
-			$out[ 'catimg_shadow_' . $k ]    = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
-		}
-		$csc                        = cmm_sanitize_color( isset( $in['catimg_shadow_color'] ) ? $in['catimg_shadow_color'] : '' );
-		$out['catimg_shadow_color'] = $csc ? $csc : 'rgba(0,0,0,0.15)';
 		$out['cat_sticky'] = empty( $in['cat_sticky'] ) ? 0 : 1;
 		// The space at the top per screen ('' on a tablet / phone: as the larger screen).
 		foreach ( cmm_dev_values( isset( $in['cat_offset'] ) ? $in['cat_offset'] : '' ) as $dev => $one ) {
@@ -4964,6 +5038,7 @@ class CMM_Admin {
 		$out['cart_click']     = isset( $in['cart_click'] ) && in_array( $in['cart_click'], array( 'modal', 'page' ), true ) ? $in['cart_click'] : 'panel';
 		$out['cart_float']     = empty( $in['cart_float'] ) ? 0 : 1;
 		$out['cart_dm_button'] = empty( $in['cart_dm_button'] ) ? 0 : 1;
+		$out['cart_toast']     = empty( $in['cart_toast'] ) ? 0 : 1;
 		$out['cart_page_id']   = absint( isset( $in['cart_page_id'] ) ? $in['cart_page_id'] : 0 );
 		$form_id                = absint( isset( $in['order_form_id'] ) ? $in['order_form_id'] : 0 );
 		$out['order_form_id']    = CMM_WPForms::available() && isset( CMM_WPForms::forms()[ $form_id ] ) ? $form_id : 0;
@@ -4991,6 +5066,16 @@ class CMM_Admin {
 			$out[ $k ] = isset( $languages[ $v ] ) ? $v : '';
 		}
 		$msg = 'saved';
+		// Appearance → Complex menu → As a category: “Copy from the categories” (their picture, name, description, block, fonts).
+		if ( ! empty( $_POST['fxcat_copy'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+			foreach ( cmm_catlook_keys( $out ) as $k ) {
+				$out[ 'fx' . $k ] = $out[ $k ];
+			}
+			foreach ( array_keys( cmm_type_props() ) as $prop ) {
+				$out[ 'type_fxcat_' . $prop ]     = $out[ 'type_cat_' . $prop ];
+				$out[ 'type_fxcatdesc_' . $prop ] = $out[ 'type_catdesc_' . $prop ];
+			}
+		}
 		update_option( 'cmm_settings', $out );
 		// Settings → Texts.
 		if ( isset( $_POST['cmm_texts_sent'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().

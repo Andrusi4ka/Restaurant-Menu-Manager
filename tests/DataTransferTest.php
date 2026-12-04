@@ -247,6 +247,64 @@ class DataTransferTest extends RMM_TestCase {
 		return $path;
 	}
 
+	public function test_a_backup_of_only_the_dishes_does_not_change_the_look() {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			$this->markTestSkipped( 'No zip extension.' );
+		}
+		$dish = $this->dish( array( 'name' => 'Soup' ) );
+		$this->settings( array( 'accent_color' => '#111111' ) );
+		CMM_Texts::save( array( CMM_Texts::key( 'Cart' ) => 'Handlekurv' ) );
+		$zip = wp_tempnam( 'rmm.zip' );
+		$this->assertTrue( CMM_Backup::build( $zip, false ) );
+
+		$z = new ZipArchive();
+		$z->open( $zip );
+		$data = json_decode( $z->getFromName( 'backup.json' ), true );
+		$z->close();
+		$this->assertSame( 'data', $data['parts'] );
+		$this->assertArrayNotHasKey( 'settings', $data );
+		$this->assertArrayNotHasKey( 'texts', $data );
+		$this->assertArrayNotHasKey( 'links', $data );
+		$this->assertCount( 1, $data['tables']['dishes'] );
+
+		// Another look and other dishes here; the restore brings the dishes back, the look stays.
+		CMM_DB::delete_dish( $dish );
+		$this->settings( array( 'accent_color' => '#222222' ) );
+		CMM_Texts::save( array( CMM_Texts::key( 'Cart' ) => 'Other' ) );
+		$r = CMM_Backup::restore_file( $zip );
+		$this->assertSame( 1, $r['dishes'] );
+		$this->assertTrue( $r['kept'] );
+		$this->assertSame( array(), $r['notes'], 'No note about missing texts.' );
+		$this->assertSame( 'Soup', CMM_DB::dish( $dish )['name'] );
+		$this->assertSame( '#222222', cmm_settings()['accent_color'] );
+		$this->assertSame( array( CMM_Texts::key( 'Cart' ) => 'Other' ), get_option( 'cmm_texts' ) );
+	}
+
+	public function test_a_full_backup_restored_keeping_the_settings_of_this_site() {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			$this->markTestSkipped( 'No zip extension.' );
+		}
+		$dish = $this->dish( array( 'name' => 'Soup' ) );
+		$this->settings( array( 'accent_color' => '#111111' ) );
+		CMM_Texts::save( array( CMM_Texts::key( 'Cart' ) => 'Handlekurv' ) );
+		$zip = wp_tempnam( 'rmm.zip' );
+		CMM_Backup::build( $zip );
+
+		CMM_DB::delete_dish( $dish );
+		$this->settings( array( 'accent_color' => '#222222' ) );
+		CMM_Texts::save( array( CMM_Texts::key( 'Cart' ) => 'Other' ) );
+		$r = CMM_Backup::restore_file( $zip, true );
+		$this->assertTrue( $r['kept'] );
+		$this->assertSame( 'Soup', CMM_DB::dish( $dish )['name'] );
+		$this->assertSame( '#222222', cmm_settings()['accent_color'] );
+		$this->assertSame( array( CMM_Texts::key( 'Cart' ) => 'Other' ), get_option( 'cmm_texts' ) );
+
+		// Without keeping: the look of the file.
+		$r = CMM_Backup::restore_file( $zip );
+		$this->assertFalse( $r['kept'] );
+		$this->assertSame( '#111111', cmm_settings()['accent_color'] );
+	}
+
 	public function test_the_backup_keeps_the_texts() {
 		if ( ! class_exists( 'ZipArchive' ) ) {
 			$this->markTestSkipped( 'No zip extension.' );

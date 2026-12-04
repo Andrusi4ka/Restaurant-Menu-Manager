@@ -968,3 +968,7 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-dmodal .cmm-dmodal__close:focus-visible, .cmm-dmodal .cmm-dmodal__nav:focus-visible, .cmm-drawer .cmm-drawer__close:focus-visible { outline: 2px solid var(--cmm-accent, #b5651d); outline-offset: 3px; }
 /* WoodMart draws its ring with !important from its own variables: they get ours. */
 .cmm-dmodal .cmm-dmodal__close, .cmm-dmodal .cmm-dmodal__nav, .cmm-drawer .cmm-drawer__close { --wd-otl-width: 2px; --wd-otl-style: solid; --wd-otl-color: var(--cmm-accent, #b5651d); --wd-otl-offset: 3px; }
+
+/* A complex menu as a category: the price and “Add the menu” inside the block, lined up with the dishes (their margin at the sides). */
+.cmm--fx-category.cmm--fx-bottom.has-dish-m .cmm-cat > .cmm-fixed { margin: var(--cmm-dish-m); margin-top: 18px; margin-bottom: 0; }
+.cmm--fx-category.cmm--fx-top.has-dish-m .cmm-cat > .cmm-fixed { margin: var(--cmm-dish-m); margin-top: 0; margin-bottom: 18px; }

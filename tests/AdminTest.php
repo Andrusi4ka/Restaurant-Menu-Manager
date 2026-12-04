@@ -320,6 +320,87 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'filter', array( 'd' => '', 't' => '', 'm' => '' ) ), array( $s['cat_mode'], $s['cat_offset'] ) );
 	}
 
+	public function test_message_after_add_setting() {
+		$this->assertSame( 1, cmm_default_settings()['cart_toast'] );
+		$this->assertStringContainsString( 'name="s[cart_toast]" value="1"  checked=\'checked\'', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
+		$_POST['s']           = array( 'cart_dm_button' => '1' );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$this->assertSame( 0, get_option( 'cmm_settings' )['cart_toast'], 'Not ticked: off.' );
+		$_POST['s'] = array( 'cart_toast' => '1' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$this->assertSame( 1, get_option( 'cmm_settings' )['cart_toast'] );
+	}
+
+	public function test_complex_menu_as_a_category_settings() {
+		$this->assertArrayHasKey( 'category', cmm_fx_layouts() );
+		$d = cmm_default_settings();
+		foreach ( cmm_catlook_keys( $d ) as $k ) {
+			$this->assertSame( $d[ $k ], $d[ 'fx' . $k ], 'Its own setting, the default as the categories’: ' . $k );
+		}
+		$this->assertArrayHasKey( 'type_fxcat_size', $d );
+		$this->assertArrayHasKey( 'type_fxcatdesc_size', $d );
+
+		// Its own fields under Complex menu, shown only as a category.
+		$this->settings( array( 'fx_layout' => 'list' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( '<div class="cmm-fx-cat" hidden>', $html );
+		$this->assertStringContainsString( '<div class="cmm-fx-notcat">', $html );
+		foreach ( array( 'fxcatimg_show', 'fxcattitle_show', 'fxcatdesc_show', 'fxcatimg_lift' ) as $k ) {
+			$this->assertStringContainsString( 'name="s[' . $k . '][d]"', $html );
+		}
+		foreach ( array( 'fxcatbox_inner', 'fxcatimg_border_color', 'fxcattitle_ornament', 'fxcatbox_shadow', 'type_fxcat_font', 'type_fxcatdesc_font' ) as $k ) {
+			$this->assertStringContainsString( 'name="s[' . $k . ']"', $html );
+		}
+		$this->assertStringContainsString( 'data-prefix="fxcatbox"', $html );
+		$this->assertStringContainsString( 'data-show-dep="fxcattitle_show"', $html );
+		$this->assertStringContainsString( 'name="fxcat_copy"', $html );
+		$this->assertSame( 1, substr_count( $html, 'id="cmm-csub-img"' ), 'The categories keep their sub-panels; the menu has none.' );
+
+		// Saved apart from the categories'.
+		$_POST['s']           = array(
+			'fx_layout'           => 'category',
+			'catimg_ratio'        => '16/9',
+			'fxcatimg_ratio'      => '1/1',
+			'fxcattitle_show'     => array( 'd' => '0', 't' => 'x', 'm' => '1' ),
+			'fxcatbox_padding'    => array( 'd' => array( '30', '30', '30', '30' ) ),
+			'fxcatbox_padding_link' => '1',
+			'fxcatbox_inner'      => '12',
+			'fxcatimg_border_color' => 'red;}',
+			'fxcattitle_ornament' => 'diamond',
+			'type_fxcat_size'     => array( 'd' => '40', 't' => '', 'm' => '' ),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( 'category', $s['fx_layout'] );
+		$this->assertSame( array( 'd' => '16/9', 't' => '', 'm' => '' ), $s['catimg_ratio'] );
+		$this->assertSame( array( 'd' => '1/1', 't' => '', 'm' => '' ), $s['fxcatimg_ratio'] );
+		$this->assertSame( array( 'd' => '0', 't' => '', 'm' => '1' ), $s['fxcattitle_show'] );
+		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['cattitle_show'], 'The categories’ name stays.' );
+		$this->assertSame( 30, (int) $s['fxcatbox_padding']['d'][2] );
+		$this->assertSame( array( '12', '', 'diamond', '' ), array( $s['fxcatbox_inner'], $s['catbox_inner'], $s['fxcattitle_ornament'], $s['cattitle_ornament'] ) );
+		$this->assertSame( '', $s['fxcatimg_border_color'] );
+		$this->assertSame( '40', (string) $s['type_fxcat_size']['d'] );
+		$this->assertStringContainsString( '<div class="cmm-fx-cat">', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
+
+		// “Copy from the categories”: their look and fonts become the menu’s.
+		$_POST['s']          = array(
+			'fx_layout'      => 'category',
+			'catimg_ratio'   => '4/3',
+			'fxcatimg_ratio' => '1/1',
+			'catbox_inner'   => '8',
+			'type_cat_size'  => array( 'd' => '52', 't' => '', 'm' => '' ),
+		);
+		$_POST['fxcat_copy'] = '1';
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		unset( $_POST['fxcat_copy'] );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'd' => '4/3', 't' => '', 'm' => '' ), $s['fxcatimg_ratio'] );
+		$this->assertSame( '8', $s['fxcatbox_inner'] );
+		$this->assertSame( '52', (string) $s['type_fxcat_size']['d'] );
+	}
+
 	public function test_picture_of_a_category_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		foreach ( array( 'catimg_ratio', 'catdesc_show' ) as $k ) {

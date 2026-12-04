@@ -101,6 +101,64 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'complex menu', $this->sc( '[cmm_menu_price menu="' . $this->ids['menu'] . '"]' ) . $this->sc_admin( '[cmm_menu_price menu="' . $this->ids['menu'] . '"]' ) );
 	}
 
+	public function test_complex_menu_as_a_category() {
+		$id = $this->menu(
+			array( 'name' => 'Tapas', 'description' => '<p>Small dishes</p>', 'menu_type' => 'fixed', 'fixed_price' => 515, 'settings' => array( 'image_id' => $this->ids['img'] ) ),
+			array( $this->ids['cod'] => null, $this->ids['soup'] => null )
+		);
+		$this->settings(
+			array(
+				'fx_layout'           => 'category',
+				'fx_place'            => 'bottom',
+				'fx_padding'          => array( 'd' => array( 25, 25, 25, 25 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+				'fx_bg'               => '#fffdf9',
+				'dish_click'          => 'modal',
+				'cart_dm_button'      => 1,
+				// The categories' block has a background; the menu's own: a radius and an ornament.
+				'catbox_bg'           => '#eeeeee',
+				'fxcatbox_radius'     => array( 'd' => array( 30, 30, 30, 30 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+				'fxcattitle_ornament' => 'number',
+				'fxcatimg_ratio'      => array( 'd' => '1/1', 't' => '', 'm' => '' ),
+			)
+		);
+		$html = $this->sc( "[cmm_menu id=\"$id\"]" );
+		$this->assertStringContainsString( 'cmm--fx-category', $html );
+		$this->assertStringNotContainsString( 'cmm-cat--flat', $html, 'One block, as a category.' );
+		$this->assertStringNotContainsString( '<h2 class="cmm-title">', $html, 'The name is in the block.' );
+		$this->assertMatchesRegularExpression( '/<div class="cmm-cat__img has-ratio[^"]*"><img/', $html, 'The menu’s picture, its own proportions.' );
+		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title[^"]*">Tapas/', $html );
+		$this->assertStringContainsString( '<div class="cmm-cat__desc"><p>Small dishes</p>', $html );
+		$this->assertStringContainsString( 'N° 01', $html );
+		$this->assertStringNotContainsString( 'class="cmm-intro"', $html );
+		// The price at the bottom inside the block.
+		$this->assertMatchesRegularExpression( '/<section class="cmm-cat"[^>]*>.*<div class="cmm-fixed.*<\/section>/s', $html );
+		$this->assertDoesNotMatchRegularExpression( '/<\/section>\s*<p class="cmm-noresults"[^>]*>[^<]*<\/p>.*<div class="cmm-fixed/s', $html );
+		// Its own look: the categories' background taken back, the box of the whole menu not used.
+		$this->assertStringContainsString( '--cmm-cb-bg:#eeeeee;', $html );
+		$this->assertStringContainsString( '--cmm-cb-bg:initial;', $html );
+		$this->assertStringContainsString( '--cmm-cb-r-d:30px 30px 30px 30px;', $html );
+		$this->assertStringNotContainsString( 'has-fx-p', $html );
+		$this->assertStringNotContainsString( 'has-fx-bg', $html );
+		// The dish window: no “Cart” button and no “Add” on the dishes of a complex menu.
+		$this->assertStringContainsString( 'data-dish-open="modal"', $html );
+		$this->assertStringNotContainsString( 'data-dm-cart=', $html );
+		$this->assertStringNotContainsString( 'cmm-add"', $html );
+
+		// At the top of the block; sticky: under it, as before.
+		$this->settings( array( 'fx_place' => 'top' ) );
+		$this->assertMatchesRegularExpression( '/<div class="cmm-cat__desc">.*?<\/div>\s*<div class="cmm-fixed/s', $this->sc( "[cmm_menu id=\"$id\"]" ) );
+		$this->settings( array( 'fx_place' => 'sticky' ) );
+		$this->assertMatchesRegularExpression( '/<\/section>.*<div class="cmm-fixed/s', $this->sc( "[cmm_menu id=\"$id\"]" ) );
+		// title="no": the name only for screen readers.
+		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title[^"]* cmm-sr">Tapas/', $this->sc( "[cmm_menu id=\"$id\" title=\"no\"]" ) );
+		// The other layouts are as before.
+		$this->settings( array( 'fx_layout' => 'list' ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\"]" );
+		$this->assertStringContainsString( 'cmm-cat--flat', $html );
+		$this->assertStringContainsString( '<h2 class="cmm-title">Tapas</h2>', $html );
+		$this->assertStringContainsString( 'has-fx-p', $html );
+	}
+
 	/**
 	 * A shortcode as seen by the shop's staff (notices are shown to them).
 	 *
@@ -1008,6 +1066,12 @@ class FrontendTest extends RMM_TestCase {
 
 		CMM_Cart::enqueue();
 		$this->assertTrue( wp_script_is( 'cmm-cart', 'enqueued' ) );
+		$this->assertStringContainsString( '"toast":"1"', wp_scripts()->get_data( 'cmm-cart', 'data' ), 'The message after “Add”: on by default.' );
+		// Off (Ordering → Cart buttons): cart.js shows no message, the button and the cart icon do.
+		$this->settings( array( 'cart_toast' => 0 ) );
+		wp_deregister_script( 'cmm-cart' );
+		CMM_Cart::enqueue();
+		$this->assertStringContainsString( '"toast":"0"', wp_scripts()->get_data( 'cmm-cart', 'data' ) );
 		ob_start();
 		CMM_Cart::footer();
 		$this->assertStringContainsString( 'cmm-cart', ob_get_clean() );
@@ -1022,6 +1086,29 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'cmm-orderstep', $html );
 		$this->assertStringContainsString( 'wpforms-form', $html );
 		$this->assertStringContainsString( 'cmm-drawer--modal', $html );
+	}
+
+	public function test_notes_for_the_administrator_as_pop_ups() {
+		$this->assertSame( 100, has_action( 'wp_footer', array( 'CMM_Frontend', 'admin_popups' ) ) );
+
+		// A visitor: nothing.
+		ob_start();
+		CMM_Frontend::admin_popups();
+		$this->assertSame( '', ob_get_clean() );
+
+		// An administrator: the pop-up script, which takes the notes out of the menu.
+		$this->as_admin();
+		ob_start();
+		CMM_Frontend::admin_popups();
+		$html = ob_get_clean();
+		$this->assertStringContainsString( 'id="cmm-adminpop-js"', $html );
+		$this->assertStringContainsString( ".cmm-preview-bar, .cmm-admin-notice", $html );
+		$this->assertStringContainsString( '"Only you as an administrator see this"', $html );
+		$this->assertStringContainsString( 'sessionStorage', $html );
+
+		// The notes are still printed in the menu (they stay there without JavaScript).
+		$menu = $this->menu( array( 'status' => 'draft' ), array( $this->dish() => null ) );
+		$this->assertStringContainsString( 'cmm-preview-bar', do_shortcode( '[cmm_menu id="' . $menu . '"]' ) );
 	}
 
 	public function test_the_form_in_the_cart_keeps_its_own_style() {
