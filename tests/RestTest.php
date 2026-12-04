@@ -121,6 +121,23 @@ class RestTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'New price', $r->get_data()['pending'][0]['change'] );
 	}
 
+	public function test_a_menu_put_together_saved_from_the_menu_window() {
+		$this->as_admin();
+		$dish = $this->dish();
+		// Complex, no price per person but a choice: saved, the price per person the lowest of the choice.
+		$id = $this->rest( 'POST', '/menus', array( 'name' => 'Tapas', 'menu_type' => 'fixed', 'fixed_price' => '', 'choice' => "8 = 485\n7 = 440\n9 = 525", 'items' => array( $dish => '' ) ) )->get_data()['id'];
+		$m  = CMM_DB::menu( $id );
+		$this->assertSame( 'fixed', $m['menu_type'] );
+		$this->assertSame( 440.0, $m['fixed_price'] );
+		$this->assertSame( array( 7, 8, 9 ), wp_list_pluck( $m['settings']['choice'], 'count' ) );
+		// Emptied: a set menu again; other settings kept.
+		$this->rest( 'POST', "/menus/$id", array( 'name' => 'Tapas', 'menu_type' => 'fixed', 'fixed_price' => '500', 'choice' => '', 'items' => array( $dish => '' ) ) );
+		$m = CMM_DB::menu( $id );
+		$this->assertSame( array(), $m['settings']['choice'] );
+		$this->assertSame( 500.0, $m['fixed_price'] );
+		$this->assertSame( array(), cmm_menu_choice( $m ) );
+	}
+
 	public function test_menus() {
 		$this->as_admin();
 		$dish = $this->dish();

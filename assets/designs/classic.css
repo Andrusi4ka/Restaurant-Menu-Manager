@@ -7,7 +7,7 @@
 	--cmm-bg: #fff;
 	--cmm-card: #faf7f2;
 	--cmm-line: rgba(0, 0, 0, .1);
-	--cmm-size: 16px;
+	--cmm-size: var(--cmm-size-d, 16px); /* The base size on each screen (Settings → Appearance → Fonts). */
 	--cmm-radius: 10px;
 	--cmm-font: inherit;
 	--cmm-heading-font: inherit;
@@ -972,3 +972,31 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 /* A complex menu as a category: the price and “Add the menu” inside the block, lined up with the dishes (their margin at the sides). */
 .cmm--fx-category.cmm--fx-bottom.has-dish-m .cmm-cat > .cmm-fixed { margin: var(--cmm-dish-m); margin-top: 18px; margin-bottom: 0; }
 .cmm--fx-category.cmm--fx-top.has-dish-m .cmm-cat > .cmm-fixed { margin: var(--cmm-dish-m); margin-top: 0; margin-bottom: 18px; }
+
+/* A complex menu put together by the customer: “Choose” on each dish, the number chosen and its price by “Add the menu”. */
+.cmm-pick { min-height: 0; padding: 6px 14px; border: 1px solid var(--cmm-accent, #b5651d); border-radius: 999px; background: transparent; color: var(--cmm-accent, #b5651d); font-size: .9em; line-height: 1.3; cursor: pointer; }
+.cmm-pick:hover:not(:disabled) { background: color-mix(in srgb, var(--cmm-accent, #b5651d) 10%, transparent); }
+.cmm-pick.is-on { background: var(--cmm-accent, #b5651d); color: #fff; }
+.cmm-pick:disabled { opacity: .4; cursor: not-allowed; }
+.cmm-dish:has(.cmm-pick.is-on) .cmm-dish__name { color: var(--cmm-accent, #b5651d); }
+.cmm-choice__tiers { display: block; margin-top: 2px; font-size: .9em; color: var(--cmm-muted); font-weight: 400; }
+.cmm-choice__status { font-size: .95em; color: var(--cmm-muted); }
+.cmm-choice__status.is-ok { color: var(--cmm-text, inherit); font-weight: 600; }
+.cmm-add-set:disabled { opacity: .5; cursor: not-allowed; }
+
+/* The block of a category (and of a complex menu shown as one), on any screen: */
+/* – a long name breaks (hyphens where the language allows) instead of going out of the block; */
+.cmm-cat__title { overflow-wrap: break-word; hyphens: auto; }
+/* – the name, its ornament and the description keep the same space from the sides as the dishes (their margin),
+     so they do not run onto the block's edge or its inner line when the block has no padding at the sides (phones); */
+.cmm.has-dish-m .cmm-cat:not(.cmm-cat--flat) > :is(.cmm-cat__title, .cmm-cat__orn, .cmm-cat__desc) { padding: var(--cmm-dish-m); padding-top: 0; padding-bottom: 0; }
+/* – without a picture over its top edge, no room is kept for one above it. */
+.cmm-cat:not(.cmm-cat--flat):not(:has(> .cmm-cat__img)) { margin-top: 0; }
+/* Phones: the picture buttons (of the categories, of the menus) not from edge to edge of the screen. */
+@media (max-width: 600px) {
+	.cmm-part--categories, .cmm-part--menus { padding-left: 15px; padding-right: 15px; }
+}
+
+/* The base size of the texts on a tablet and a phone (empty: as the larger screen). */
+@media (max-width: 1024px) { .cmm { --cmm-size: var(--cmm-size-t, var(--cmm-size-d, 16px)); } }
+@media (max-width: 600px) { .cmm { --cmm-size: var(--cmm-size-m, var(--cmm-size-t, var(--cmm-size-d, 16px))); } }

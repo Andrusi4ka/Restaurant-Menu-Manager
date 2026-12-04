@@ -257,7 +257,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( 'NOK', $s['currency'] );
 		$this->assertSame( 'after', $s['currency_position'] );
 		$this->assertSame( 2, $s['decimals'] );
-		$this->assertSame( 24, $s['font_size'] );
+		$this->assertSame( array( 'd' => '24', 't' => '', 'm' => '' ), $s['font_size'] );
 		$this->assertSame( 'g:Roboto', $s['font_family'] );
 		$this->assertArrayHasKey( 'Roboto', $s['google_fonts'] );
 		$this->assertStringNotContainsString( ';', $s['heading_font'] );
@@ -320,6 +320,25 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'filter', array( 'd' => '', 't' => '', 'm' => '' ) ), array( $s['cat_mode'], $s['cat_offset'] ) );
 	}
 
+	public function test_base_size_on_each_screen() {
+		$this->assertSame( array( 'd' => '16', 't' => '', 'm' => '' ), cmm_default_settings()['font_size'] );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$this->assertStringContainsString( 'name="s[font_size][' . $dev . ']"', $html );
+		}
+		$_POST['s']           = array( 'font_size' => array( 'd' => '18', 't' => '', 'm' => '3' ) );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'd' => '18', 't' => '', 'm' => '12' ), $s['font_size'], 'At least 12 px; empty: as the larger screen.' );
+		$this->assertSame( array( 'd' => 18, 't' => 18, 'm' => 12 ), cmm_font_sizes( $s ) );
+		$this->assertStringContainsString( '--cmm-size-d:18px;--cmm-size-t:18px;--cmm-size-m:12px;', CMM_Frontend::style_vars() );
+		$this->assertStringNotContainsString( '--cmm-size:', CMM_Frontend::style_vars(), 'The design\'s CSS takes the screen\'s.' );
+		// Saved before as one number: it counts for every screen.
+		$this->assertSame( array( 'd' => 20, 't' => 20, 'm' => 20 ), cmm_font_sizes( array( 'font_size' => 20 ) ) );
+		$this->assertSame( array( 'd' => 24, 't' => 24, 'm' => 24 ), cmm_font_sizes( array( 'font_size' => '99' ) ) );
+	}
+
 	public function test_message_after_add_setting() {
 		$this->assertSame( 1, cmm_default_settings()['cart_toast'] );
 		$this->assertStringContainsString( 'name="s[cart_toast]" value="1"  checked=\'checked\'', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
@@ -354,7 +373,7 @@ class AdminTest extends RMM_TestCase {
 		}
 		$this->assertStringContainsString( 'data-prefix="fxcatbox"', $html );
 		$this->assertStringContainsString( 'data-show-dep="fxcattitle_show"', $html );
-		$this->assertStringContainsString( 'name="fxcat_copy"', $html );
+		$this->assertStringNotContainsString( '_copy"', $html, 'No buttons that copy one look into another.' );
 		$this->assertSame( 1, substr_count( $html, 'id="cmm-csub-img"' ), 'The categories keep their sub-panels; the menu has none.' );
 
 		// Saved apart from the categories'.
@@ -384,21 +403,16 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( '40', (string) $s['type_fxcat_size']['d'] );
 		$this->assertStringContainsString( '<div class="cmm-fx-cat">', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 
-		// “Copy from the categories”: their look and fonts become the menu’s.
+		// A copy request is not done any more: each keeps its own.
 		$_POST['s']          = array(
 			'fx_layout'      => 'category',
 			'catimg_ratio'   => '4/3',
 			'fxcatimg_ratio' => '1/1',
-			'catbox_inner'   => '8',
-			'type_cat_size'  => array( 'd' => '52', 't' => '', 'm' => '' ),
 		);
 		$_POST['fxcat_copy'] = '1';
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		unset( $_POST['fxcat_copy'] );
-		$s = get_option( 'cmm_settings' );
-		$this->assertSame( array( 'd' => '4/3', 't' => '', 'm' => '' ), $s['fxcatimg_ratio'] );
-		$this->assertSame( '8', $s['fxcatbox_inner'] );
-		$this->assertSame( '52', (string) $s['type_fxcat_size']['d'] );
+		$this->assertSame( array( 'd' => '1/1', 't' => '', 'm' => '' ), get_option( 'cmm_settings' )['fxcatimg_ratio'] );
 	}
 
 	public function test_picture_of_a_category_settings() {
@@ -468,11 +482,11 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 20, 'round' ), array( $s['cat_chip_img'], $s['cat_chip_shape'] ) );
 		$s = $save( array( 'cat_view' => 'chips', 'cat_chip_img' => 'x' ) );
 		$this->assertSame( 32, $s['cat_chip_img'] );
-		// “Copy from the menu pictures” still turns the pictures on.
+		// No “Copy from the menu pictures” any more: the choice stays as sent.
 		$_POST                = array( 's' => array( 'cat_view' => 'chips' ), 'cats_copy' => '1' );
 		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
-		$this->assertSame( 'images', get_option( 'cmm_settings' )['cat_view'] );
+		$this->assertSame( 'chips', get_option( 'cmm_settings' )['cat_view'] );
 	}
 
 	public function test_sheet_parts_settings() {
@@ -802,11 +816,10 @@ class AdminTest extends RMM_TestCase {
 		$s = $save( array( 's' => array( 'filt_mode' => 'own', 'filt_style' => 'underline', 'filt_bg' => '#123456' ) ) );
 		$this->assertSame( array( 'own', 'underline', '#123456' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'] ) );
 		$this->assertSame( 'cats', $save( array( 's' => array( 'filt_mode' => 'nope' ) ) )['filt_mode'] );
-		// “Copy from the menu tabs” / “the category buttons”: their look, and the own look on.
-		$s = $save( array( 's' => array( 'tabs_style' => 'buttons', 'tabs_bg' => '#aa0000', 'chips_style' => 'underline', 'chips_bg' => '#00aa00' ), 'filt_copy' => 'tabs' ) );
-		$this->assertSame( array( 'own', 'buttons', '#aa0000' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'] ) );
-		$s = $save( array( 's' => array( 'tabs_style' => 'buttons', 'chips_style' => 'underline', 'chips_bg' => '#00aa00', 'chips_mode' => 'design' ), 'filt_copy' => 'chips' ) );
-		$this->assertSame( array( 'own', 'underline', '#00aa00', 'design' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'], $s['chips_mode'] ) );
+		// No copying from the menu tabs or the category buttons any more: the filter buttons keep their own.
+		$s = $save( array( 's' => array( 'filt_mode' => 'own', 'filt_style' => 'underline', 'filt_bg' => '#123456', 'tabs_style' => 'buttons', 'tabs_bg' => '#aa0000' ), 'filt_copy' => 'tabs' ) );
+		$this->assertSame( array( 'own', 'underline', '#123456' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'] ) );
+		$this->assertStringNotContainsString( 'name="filt_copy"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 	}
 
 	public function test_category_pictures_settings() {
@@ -858,14 +871,11 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'd' => 'row', 't' => '', 'm' => 'grid' ), $s['cats_row'] );
 		$this->assertSame( 1, $s['cats_hide_img'] );
 
-		// “Copy from the menu pictures”: the category pictures as the menus', and on.
-		$s = $save( array( 'cat_view' => 'buttons', 'menus_tile' => 'overlay', 'menus_cols' => array( 'd' => '5' ), 'cats_tile' => 'pill' ), true );
-		$this->assertSame( 'images', $s['cat_view'] );
-		$this->assertSame( 'overlay', $s['cats_tile'] );
-		$this->assertSame( 5, $s['cats_cols']['d'] );
-		foreach ( cmm_picture_keys() as $k ) {
-			$this->assertSame( $s[ $k ], $s[ 'cats_' . substr( $k, 6 ) ], $k );
-		}
+		// No copying from the menu pictures any more: each keeps its own.
+		$s = $save( array( 'cat_view' => 'buttons', 'menus_tile' => 'overlay', 'cats_tile' => 'pill' ), true );
+		$this->assertSame( array( 'buttons', 'pill', 'overlay' ), array( $s['cat_view'], $s['cats_tile'], $s['menus_tile'] ) );
+		$this->assertStringNotContainsString( 'name="cats_copy"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
+		$this->assertStringNotContainsString( 'name="chips_copy"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 
 		// Anything else: buttons.
 		$s = $save( array( 'cat_view' => array( 'images' ) ) );

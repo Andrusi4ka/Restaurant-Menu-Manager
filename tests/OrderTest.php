@@ -175,6 +175,58 @@ class OrderTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'Estimated total', $html );
 	}
 
+	public function test_a_menu_put_together_by_the_customer() {
+		$this->assertSame(
+			array( array( 'count' => 7, 'price' => 440.0 ), array( 'count' => 8, 'price' => 485.5 ), array( 'count' => 9, 'price' => 525.0 ) ),
+			CMM_DB::sanitize_choice( "9 = 525\n7=440\n8: 485,50\nnothing\n0 = 5" )
+		);
+		$this->assertSame( array(), CMM_DB::sanitize_choice( array( array( 'count' => 'x', 'price' => 5 ), 'junk' ) ) );
+
+		$dishes = array();
+		foreach ( array( 'Dates', 'Scampi', 'Meatballs', 'Wings' ) as $n ) {
+			$dishes[ $this->dish( array( 'name' => $n ) ) ] = null;
+		}
+		$ids   = array_keys( $dishes );
+		$other = $this->dish( array( 'name' => 'Not in it' ) );
+		$menu  = $this->menu(
+			array( 'name' => 'Tapas', 'menu_type' => 'fixed', 'fixed_price' => 440, 'settings' => array( 'choice' => array( array( 'count' => 2, 'price' => 440 ), array( 'count' => 3, 'price' => 485 ) ) ) ),
+			$dishes
+		);
+		$m = CMM_DB::menu( $menu );
+		$this->assertSame( array( 2 => 440.0, 3 => 485.0 ), cmm_menu_choice( $m ) );
+		$this->assertSame( '2 or 3', cmm_choice_counts( cmm_menu_choice( $m ) ) );
+
+		// Three dishes chosen (one twice, one not of the menu): the price of three, for 4 persons.
+		$order = CMM_Cart::quote( array( 'items' => array( array( 'menu' => $menu, 'dish' => 0, 'qty' => 4, 'picks' => array( $ids[0], $ids[1], $ids[1], $ids[2], $other ) ) ) ) );
+		$this->assertTrue( $order['ok'], implode( ' ', $order['errors'] ) );
+		$this->assertSame( 4 * 485.0, $order['total'] );
+		$this->assertSame( array( 'Dates', 'Scampi', 'Meatballs' ), $order['parts'][0]['base']['picks'] );
+		$view = CMM_Cart::view( $order );
+		$line = $view['parts'][0]['lines'][0];
+		$this->assertSame( '3 dishes: Dates, Scampi, Meatballs', $line['desc'] );
+		$this->assertSame( '', $line['warn'] );
+		$this->assertStringContainsString( '485', $line['price'] );
+		$text = CMM_Cart::summary_text( $order );
+		$this->assertStringContainsString( 'Tapas, 3 dishes (4 × ', $text );
+		$this->assertStringContainsString( '     + Scampi', $text );
+		$this->assertStringContainsString( '+ Meatballs', CMM_Cart::summary_html( $order ) );
+
+		// One dish only: not one of the choice – not sent.
+		$order = CMM_Cart::quote( array( 'items' => array( array( 'menu' => $menu, 'dish' => 0, 'qty' => 4, 'picks' => array( $ids[3] ) ) ) ) );
+		$this->assertFalse( $order['ok'] );
+		$this->assertContains( 'Choose 2 or 3 dishes of the menu.', $order['errors'] );
+		$this->assertSame( 'Choose 2 or 3 dishes of the menu.', CMM_Cart::view( $order )['parts'][0]['lines'][0]['warn'] );
+
+		// A set menu (no choice) is as before: its price, picks or not.
+		$set   = $this->menu( array( 'name' => 'Set', 'menu_type' => 'fixed', 'fixed_price' => 300 ), $dishes );
+		$order = CMM_Cart::quote( array( 'items' => array( array( 'menu' => $set, 'dish' => 0, 'qty' => 2, 'picks' => array( $ids[0] ) ) ) ) );
+		$this->assertTrue( $order['ok'] );
+		$this->assertSame( 600.0, $order['total'] );
+		$this->assertSame( array(), $order['parts'][0]['base']['picks'] );
+		// A menu that is not complex has no choice.
+		$this->assertSame( array(), cmm_menu_choice( array_merge( $m, array( 'menu_type' => 'alacarte' ) ) ) );
+	}
+
 	public function test_cart_problems() {
 		$order = CMM_Cart::quote( array() );
 		$this->assertFalse( $order['ok'] );

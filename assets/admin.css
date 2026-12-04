@@ -1020,7 +1020,7 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-filtset__view select { width: 100%; }
 .cmm-chipsmode { align-items: flex-end; gap: 12px 20px; }
 .cmm-chipsmode .cmm-field { margin-bottom: 0; }
-/* The list and “Copy from the menu tabs” side by side (not each half of the row). */
+/* The list not as wide as the row. */
 .cmm-chipsmode > .cmm-field { flex: 0 1 auto; }
 .cmm-chipsmode .cmm-btn .dashicons { font-size: 17px; width: 17px; height: 17px; vertical-align: -3px; }
 
@@ -1259,3 +1259,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-fxdemo--category em { width: 20px; height: 20px; border-radius: 50%; background: #c3c4c7; }
 .cmm-fxdemo--category i { align-self: stretch; background-position: 50% 2px; }
 .cmm-fxdemo--category s { margin-left: auto; }
+
+/* Menus → a complex menu → Choice of dishes (“7 = 440” per line). */
+.cmm-choice-field { flex-basis: 100%; flex-direction: column; align-items: flex-start; }
+.cmm-choice-field textarea { width: 220px; max-width: 100%; font-family: inherit; }
+.cmm-choice-field .cmm-hint { display: block; margin-top: 4px; }

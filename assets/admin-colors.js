@@ -295,7 +295,7 @@
 		}
 		var main = stack('#cmm-font-family');
 		var head = stack('#cmm-heading-font');
-		var size = parseInt($card.find('#cmm-font-size').val(), 10) || 16;
+		var size = parseInt($card.find('#cmm-font-size-d').val(), 10) || 16; // The computer's size.
 		$card.find('.cmm-typo__pv-text').css({ fontFamily: main || 'inherit', fontSize: size + 'px' });
 		$card.find('.cmm-typo__pv-head').css({ fontFamily: head || main || 'inherit', fontSize: Math.round(size * 1.5) + 'px' });
 	}
@@ -380,5 +380,5 @@
 		preview();
 	});
 
-	$(document).on('input change', '.cmm-fontpick__own, #cmm-font-size', preview);
+	$(document).on('input change', '.cmm-fontpick__own, #cmm-font-size-d', preview);
 })(jQuery);

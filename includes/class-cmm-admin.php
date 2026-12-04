@@ -346,6 +346,8 @@ class CMM_Admin {
 			'pricePerson'    => __( 'Price per person', 'restaurant-menu-manager' ),
 			'pricePerChild'  => __( 'Price per child (optional)', 'restaurant-menu-manager' ),
 			'minPersons'     => __( 'Minimum number of persons (0 = no limit)', 'restaurant-menu-manager' ),
+			'choice'         => __( 'Choice of dishes', 'restaurant-menu-manager' ),
+			'choiceHint'     => __( 'Empty: a set menu (all its dishes). For a menu the customer puts together: one line per number of dishes with its price per person, e.g. “7 = 440”. The customer then chooses that many of the dishes of the menu; the price per person above is the lowest of them.', 'restaurant-menu-manager' ),
 			'menuDishes'     => __( 'Which dishes are included?', 'restaurant-menu-manager' ),
 			'menuDishesHint' => __( 'Tick the dishes. An own price applies in this menu only.', 'restaurant-menu-manager' ),
 			'findDish'       => __( 'Find dish…', 'restaurant-menu-manager' ),
@@ -2344,10 +2346,8 @@ class CMM_Admin {
 			<div class="cmm-sizegrid cmm-typo__fonts">
 				<?php self::font_field( 'font_family', __( 'Main font', 'restaurant-menu-manager' ), $s['font_family'] ); ?>
 				<?php self::font_field( 'heading_font', __( 'Headings font', 'restaurant-menu-manager' ), $s['heading_font'] ); ?>
-				<div class="cmm-field">
-					<div class="cmm-resp__head"><label for="cmm-font-size"><?php esc_html_e( 'Base size (all texts grow with it)', 'restaurant-menu-manager' ); ?></label></div>
-					<div class="cmm-resp__row"><input type="number" id="cmm-font-size" min="12" max="24" name="s[font_size]" value="<?php echo esc_attr( $s['font_size'] ); ?>"><span class="cmm-resp__unit" aria-hidden="true">px</span></div>
-				</div>
+				<?php // On each screen; a tablet's or phone's empty one: as the larger screen. ?>
+				<?php self::device_field( 'font_size', __( 'Base size (all texts grow with it)', 'restaurant-menu-manager' ), cmm_dev_values( $s['font_size'] ), array( 'min' => 12, 'max' => 24, 'unit' => 'px', 'chain' => '' ) ); ?>
 			</div>
 			<div class="cmm-typo__preview" aria-hidden="true">
 				<span class="cmm-typo__pv-head"><?php esc_html_e( 'Starters', 'restaurant-menu-manager' ); ?></span>
@@ -3165,8 +3165,6 @@ class CMM_Admin {
 			<div class="cmm-card">
 				<h3><?php esc_html_e( 'As a category', 'restaurant-menu-manager' ); ?></h3>
 				<p class="cmm-hint"><?php esc_html_e( 'The menu in one block, as a category: its picture (Menus → the menu → Picture), name and description over the dishes, the price and “Add the menu” inside the block. The settings below are its own, as those of the categories.', 'restaurant-menu-manager' ); ?></p>
-				<?php // Saves the settings with the categories' look copied in (handle_save_settings()). ?>
-				<p><button type="submit" name="fxcat_copy" value="1" class="cmm-btn" data-confirm="<?php esc_attr_e( 'Copy the look of the categories (picture, name, description, block) to the complex menu? Its own settings are replaced and the settings are saved.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> <?php esc_html_e( 'Copy from the categories', 'restaurant-menu-manager' ); ?></button></p>
 			</div>
 			<?php self::catlook_cards( $s, 'fx' ); ?>
 		</div>
@@ -3555,7 +3553,7 @@ class CMM_Admin {
 			'desc'  => __( 'Description', 'restaurant-menu-manager' ),
 			'box'   => __( 'Block', 'restaurant-menu-manager' ),
 		);
-		$tip_look = __( 'Own look: the category buttons get their own look, colours, text, spaces and shadow – the same settings as the menu tabs, but their own. “Copy from the menu tabs” starts from the tabs’ look.', 'restaurant-menu-manager' );
+		$tip_look = __( 'Own look: the category buttons get their own look, colours, text, spaces and shadow – the same settings as the menu tabs, but their own.', 'restaurant-menu-manager' );
 		?>
 		<?php // Top to bottom as on the page: the buttons, the picture, the name, the description. ?>
 		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Categories', 'restaurant-menu-manager' ); ?>" data-remember="cats">
@@ -3620,8 +3618,6 @@ class CMM_Admin {
 			<h3 class="cmm-label-row"><?php esc_html_e( 'Category pictures', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_cat ); ?>" data-tip="<?php echo esc_attr( $tip_cat ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-row cmm-catpics">
 				<?php self::device_field( 'cats_row', __( 'The pictures', 'restaurant-menu-manager' ), cmm_dev_values( $s['cats_row'] ), array( 'choices' => array( 'grid' => __( 'In a grid', 'restaurant-menu-manager' ), 'row' => __( 'In one row', 'restaurant-menu-manager' ) ), 'labels' => true, 'chain' => '', 'tip' => $tip_row ) ); ?>
-				<?php // Saves the settings with the menu pictures' look copied in (handle_save_settings()). ?>
-				<p class="cmm-field cmm-field--button"><button type="submit" name="cats_copy" value="1" class="cmm-btn" data-confirm="<?php esc_attr_e( 'Copy the look of the menu pictures to the category pictures? Their own settings are replaced and the settings are saved.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> <?php esc_html_e( 'Copy from the menu pictures', 'restaurant-menu-manager' ); ?></button></p>
 			</div>
 			<label class="cmm-choice"><input type="checkbox" name="s[cats_hide_img]" value="1" <?php checked( ! empty( $s['cats_hide_img'] ) ); ?>> <?php esc_html_e( 'No picture above each category (it is on the button)', 'restaurant-menu-manager' ); ?></label>
 		</div>
@@ -3636,8 +3632,6 @@ class CMM_Admin {
 						<option value="own" <?php selected( 'own', $s['chips_mode'] ); ?>><?php esc_html_e( 'Own look (set below)', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
-				<?php // Saves the settings with the menu tabs' look copied in (handle_save_settings()). ?>
-				<p class="cmm-field"><button type="submit" name="chips_copy" value="1" class="cmm-btn" data-confirm="<?php esc_attr_e( 'Copy the look of the menu tabs to the category buttons? Their own settings are replaced and the settings are saved.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> <?php esc_html_e( 'Copy from the menu tabs', 'restaurant-menu-manager' ); ?></button></p>
 			</div>
 		</div>
 		<div id="cmm-chips-own"<?php echo 'own' === $s['chips_mode'] ? '' : ' hidden'; ?>>
@@ -3958,7 +3952,7 @@ class CMM_Admin {
 	 */
 	protected static function filters_cards( $s ) {
 		$tip_empty = __( 'E.g. no vegan dish in the menu: no “Vegan” button. An allergen no dish contains is left out of the allergy filter.', 'restaurant-menu-manager' );
-		$tip_look  = __( 'As the category buttons: the diet and allergen buttons look like the category buttons (Settings → Appearance → Categories). Own look: their own colours, text, spaces and shadow – the same settings as the menu tabs, but their own. “Copy from …” starts from the look of the menu tabs or the own look of the category buttons.', 'restaurant-menu-manager' );
+		$tip_look  = __( 'As the category buttons: the diet and allergen buttons look like the category buttons (Settings → Appearance → Categories). Own look: their own colours, text, spaces and shadow – the same settings as the menu tabs, but their own.', 'restaurant-menu-manager' );
 		$mode      = in_array( $s['filt_mode'], array( 'design', 'own' ), true ) ? $s['filt_mode'] : 'cats';
 		?>
 		<div class="cmm-card cmm-filtset">
@@ -3989,9 +3983,6 @@ class CMM_Admin {
 						<option value="own" <?php selected( 'own', $mode ); ?>><?php esc_html_e( 'Own look (set below)', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
-				<?php // Saves the settings with the menu tabs' or the category buttons' look copied in (handle_save_settings()). ?>
-				<p class="cmm-field"><button type="submit" name="filt_copy" value="tabs" class="cmm-btn" data-confirm="<?php esc_attr_e( 'Copy the look of the menu tabs to the filter buttons? Their own settings are replaced and the settings are saved.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> <?php esc_html_e( 'Copy from the menu tabs', 'restaurant-menu-manager' ); ?></button></p>
-				<p class="cmm-field"><button type="submit" name="filt_copy" value="chips" class="cmm-btn" data-confirm="<?php esc_attr_e( 'Copy the own look of the category buttons to the filter buttons? Their own settings are replaced and the settings are saved.', 'restaurant-menu-manager' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span> <?php esc_html_e( 'Copy from the category buttons', 'restaurant-menu-manager' ); ?></button></p>
 			</div>
 		</div>
 		<div id="cmm-filt-own"<?php echo 'own' === $mode ? '' : ' hidden'; ?>>
@@ -4608,7 +4599,10 @@ class CMM_Admin {
 		$out['currency']          = $out['currency'] ? $out['currency'] : 'kr';
 		$out['currency_position'] = in_array( isset( $in['currency_position'] ) ? $in['currency_position'] : '', array( 'after', 'before', 'dash' ), true ) ? $in['currency_position'] : 'after';
 		$out['decimals']          = 2 === (int) ( isset( $in['decimals'] ) ? $in['decimals'] : 0 ) ? 2 : 0;
-		$out['font_size']         = max( 12, min( 24, absint( isset( $in['font_size'] ) ? $in['font_size'] : 16 ) ) );
+		// The base size on each screen: 12–24 px; a tablet's or phone's empty: as the larger screen.
+		foreach ( cmm_dev_values( isset( $in['font_size'] ) ? $in['font_size'] : '' ) as $dev => $one ) {
+			$out['font_size'][ $dev ] = is_numeric( $one ) ? (string) max( 12, min( 24, (int) $one ) ) : ( 'd' === $dev ? '16' : '' );
+		}
 		$out['radius']            = max( 0, min( 30, absint( isset( $in['radius'] ) ? $in['radius'] : 10 ) ) );
 		// Typography: anything not allowed stays empty (= as now).
 		foreach ( array_keys( cmm_type_elements() ) as $el ) {
@@ -4651,12 +4645,6 @@ class CMM_Admin {
 		}
 		foreach ( self::sanitize_pictures( $cin ) as $k => $v ) {
 			$out[ 'cats_' . substr( $k, 6 ) ] = $v;
-		}
-		// “Copy from the menu pictures”: the category pictures start as the menus' (and are turned on below).
-		if ( ! empty( $_POST['cats_copy'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
-			foreach ( cmm_picture_keys() as $k ) {
-				$out[ 'cats_' . substr( $k, 6 ) ] = $out[ $k ];
-			}
 		}
 		// A number in its range, or '' (empty: see the tooltips).
 		$num = static function ( $v, $min, $max, $float = false ) {
@@ -4730,34 +4718,15 @@ class CMM_Admin {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
 		$out['chips_mode'] = isset( $in['chips_mode'] ) && 'own' === $in['chips_mode'] ? 'own' : 'design';
-		// “Copy from the menu tabs”: the buttons' own look starts as the tabs' (and is on).
-		if ( ! empty( $_POST['chips_copy'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
-			foreach ( $out as $k => $v ) {
-				if ( 0 === strpos( $k, 'tabs_' ) ) {
-					$out[ 'chips_' . substr( $k, 5 ) ] = $v;
-				}
-			}
-			$out['chips_mode'] = 'own';
-		}
-		// The filter buttons: as the category buttons, as the design or their own look; “Copy from the menu tabs /
-		// the category buttons”: their own look starts as that one (and is on).
+		// The filter buttons: as the category buttons, as the design or their own look.
 		$out['filt_mode'] = isset( $in['filt_mode'] ) && in_array( $in['filt_mode'], array( 'design', 'own' ), true ) ? $in['filt_mode'] : 'cats';
-		$from             = isset( $_POST['filt_copy'] ) && in_array( $_POST['filt_copy'], array( 'tabs', 'chips' ), true ) ? sanitize_key( $_POST['filt_copy'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
-		if ( $from ) {
-			foreach ( $out as $k => $v ) {
-				if ( 0 === strpos( $k, $from . '_' ) && 'chips_mode' !== $k ) {
-					$out[ 'filt_' . substr( $k, strlen( $from ) + 1 ) ] = $v;
-				}
-			}
-			$out['filt_mode'] = 'own';
-		}
 		$out['allergen_view'] = isset( $in['allergen_view'] ) && 'chips' === $in['allergen_view'] ? 'chips' : 'list';
 		// Category buttons: scrolling to the dishes, sticking, the space at the top.
 		$out['cat_mode']   = cmm_cat_mode( $in );
-		// As buttons or pictures (“Copy from the menu pictures” turns the pictures on), a grid or one row
+		// As buttons or pictures, a grid or one row
 		// on each screen ('' on a tablet / phone: as the larger screen), the photo above each category.
 		$view            = isset( $in['cat_view'] ) && in_array( $in['cat_view'], array( 'chips', 'images' ), true ) ? $in['cat_view'] : 'buttons';
-		$out['cat_view'] = ! empty( $_POST['cats_copy'] ) ? 'images' : $view; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+		$out['cat_view'] = $view;
 		// Buttons with a picture: its size and shape.
 		$out['cat_chip_img']   = isset( $in['cat_chip_img'] ) && is_numeric( $in['cat_chip_img'] ) ? max( 20, min( 64, (int) $in['cat_chip_img'] ) ) : 32;
 		$out['cat_chip_shape'] = isset( $in['cat_chip_shape'] ) && 'rounded' === $in['cat_chip_shape'] ? 'rounded' : 'round';
@@ -5066,16 +5035,6 @@ class CMM_Admin {
 			$out[ $k ] = isset( $languages[ $v ] ) ? $v : '';
 		}
 		$msg = 'saved';
-		// Appearance → Complex menu → As a category: “Copy from the categories” (their picture, name, description, block, fonts).
-		if ( ! empty( $_POST['fxcat_copy'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
-			foreach ( cmm_catlook_keys( $out ) as $k ) {
-				$out[ 'fx' . $k ] = $out[ $k ];
-			}
-			foreach ( array_keys( cmm_type_props() ) as $prop ) {
-				$out[ 'type_fxcat_' . $prop ]     = $out[ 'type_cat_' . $prop ];
-				$out[ 'type_fxcatdesc_' . $prop ] = $out[ 'type_catdesc_' . $prop ];
-			}
-		}
 		update_option( 'cmm_settings', $out );
 		// Settings → Texts.
 		if ( isset( $_POST['cmm_texts_sent'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().

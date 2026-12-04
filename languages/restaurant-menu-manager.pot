@@ -15,24 +15,24 @@ msgstr ""
 msgid "Menu Manager"
 msgstr ""
 
-#: includes/class-cmm-admin.php:55 includes/class-cmm-admin.php:424
+#: includes/class-cmm-admin.php:55 includes/class-cmm-admin.php:426
 msgid "Dishes and categories"
 msgstr ""
 
-#: includes/class-cmm-admin.php:56 includes/class-cmm-admin.php:489
-#: includes/class-cmm-admin.php:689 includes/class-cmm-admin.php:1020
-#: includes/class-cmm-admin.php:1642 includes/class-cmm-frontend.php:438
-#: includes/class-cmm-frontend.php:693 includes/class-cmm-import-export.php:41
+#: includes/class-cmm-admin.php:56 includes/class-cmm-admin.php:491
+#: includes/class-cmm-admin.php:691 includes/class-cmm-admin.php:1022
+#: includes/class-cmm-admin.php:1644 includes/class-cmm-frontend.php:441
+#: includes/class-cmm-frontend.php:713 includes/class-cmm-import-export.php:41
 #: includes/class-cmm-prices.php:228
 msgid "Menus"
 msgstr ""
 
-#: includes/class-cmm-admin.php:57 includes/class-cmm-admin.php:1616
-#: includes/class-cmm-admin.php:1715 includes/class-cmm-admin.php:2099
+#: includes/class-cmm-admin.php:57 includes/class-cmm-admin.php:1618
+#: includes/class-cmm-admin.php:1717 includes/class-cmm-admin.php:2101
 msgid "Prices"
 msgstr ""
 
-#: includes/class-cmm-admin.php:58 includes/class-cmm-admin.php:4341
+#: includes/class-cmm-admin.php:58 includes/class-cmm-admin.php:4332
 msgid "Settings"
 msgstr ""
 
@@ -49,12 +49,12 @@ msgid "Choose a picture"
 msgstr ""
 
 #: includes/class-cmm-admin.php:86 includes/class-cmm-admin.php:288
-#: includes/class-cmm-admin.php:1431 includes/class-cmm-admin.php:1435
+#: includes/class-cmm-admin.php:1433 includes/class-cmm-admin.php:1437
 msgid "Add photo"
 msgstr ""
 
 #: includes/class-cmm-admin.php:87 includes/class-cmm-admin.php:290
-#: includes/class-cmm-admin.php:1431 includes/class-cmm-admin.php:1437
+#: includes/class-cmm-admin.php:1433 includes/class-cmm-admin.php:1439
 msgid "Change photo"
 msgstr ""
 
@@ -66,14 +66,14 @@ msgstr ""
 msgid "Choose colour"
 msgstr ""
 
-#: includes/class-cmm-admin.php:102 includes/class-cmm-admin.php:3726
-#: includes/class-cmm-admin.php:3727 includes/class-cmm-admin.php:3769
-#: includes/class-cmm-admin.php:3770
+#: includes/class-cmm-admin.php:102 includes/class-cmm-admin.php:3720
+#: includes/class-cmm-admin.php:3721 includes/class-cmm-admin.php:3763
+#: includes/class-cmm-admin.php:3764
 msgid "Colour"
 msgstr ""
 
 #: includes/class-cmm-admin.php:103 includes/class-cmm-admin.php:258
-#: includes/class-cmm-admin.php:1741
+#: includes/class-cmm-admin.php:1743
 msgid "Cancel"
 msgstr ""
 
@@ -105,8 +105,8 @@ msgstr ""
 msgid "Pick a colour from the screen"
 msgstr ""
 
-#: includes/class-cmm-admin.php:138 includes/class-cmm-admin.php:1020
-#: includes/class-cmm-admin.php:1799
+#: includes/class-cmm-admin.php:138 includes/class-cmm-admin.php:1022
+#: includes/class-cmm-admin.php:1801
 msgid "Dish"
 msgstr ""
 
@@ -127,31 +127,31 @@ msgid "New child price"
 msgstr ""
 
 #: includes/class-cmm-admin.php:143 includes/class-cmm-admin.php:280
-#: includes/class-cmm-admin.php:298 includes/class-cmm-admin.php:1037
-#: includes/class-cmm-admin.php:1758 includes/class-cmm-admin.php:1768
-#: includes/class-cmm-admin.php:1799 includes/class-cmm-admin.php:1805
+#: includes/class-cmm-admin.php:298 includes/class-cmm-admin.php:1039
+#: includes/class-cmm-admin.php:1760 includes/class-cmm-admin.php:1770
+#: includes/class-cmm-admin.php:1801 includes/class-cmm-admin.php:1807
 #: includes/class-cmm-admin.php:2839 includes/class-cmm-admin.php:2872
-#: includes/class-cmm-admin.php:3052 includes/class-cmm-admin.php:4158
+#: includes/class-cmm-admin.php:3052 includes/class-cmm-admin.php:4149
 #: includes/class-cmm-import-export.php:31 includes/class-cmm-rest.php:305
-#: includes/helpers.php:692 includes/helpers.php:963 includes/helpers.php:1171
+#: includes/helpers.php:745 includes/helpers.php:1016 includes/helpers.php:1224
 msgid "Price"
 msgstr ""
 
-#: includes/class-cmm-admin.php:144 includes/class-cmm-admin.php:1758
-#: includes/class-cmm-admin.php:1769 includes/class-cmm-admin.php:1805
+#: includes/class-cmm-admin.php:144 includes/class-cmm-admin.php:1760
+#: includes/class-cmm-admin.php:1771 includes/class-cmm-admin.php:1807
 #: includes/class-cmm-import-export.php:32 includes/class-cmm-rest.php:305
 msgid "Child price"
 msgstr ""
 
 #: includes/class-cmm-admin.php:145 includes/class-cmm-admin.php:241
-#: includes/class-cmm-admin.php:282 includes/class-cmm-admin.php:1758
-#: includes/class-cmm-admin.php:1770
+#: includes/class-cmm-admin.php:282 includes/class-cmm-admin.php:1760
+#: includes/class-cmm-admin.php:1772
 msgid "Price applies to"
 msgstr ""
 
-#: includes/class-cmm-admin.php:146 includes/class-cmm-frontend.php:438
-#: includes/class-cmm-frontend.php:692 includes/class-cmm-frontend.php:1566
-#: includes/class-cmm-frontend.php:1649
+#: includes/class-cmm-admin.php:146 includes/class-cmm-frontend.php:441
+#: includes/class-cmm-frontend.php:712 includes/class-cmm-frontend.php:1611
+#: includes/class-cmm-frontend.php:1694
 msgid "All"
 msgstr ""
 
@@ -176,7 +176,7 @@ msgstr ""
 msgid "No dishes with a price were found in the selection."
 msgstr ""
 
-#: includes/class-cmm-admin.php:153 includes/class-cmm-admin.php:1684
+#: includes/class-cmm-admin.php:153 includes/class-cmm-admin.php:1686
 msgid "Enter how much, and the new prices show here at once."
 msgstr ""
 
@@ -184,7 +184,7 @@ msgstr ""
 msgid "Prices that change: %d"
 msgstr ""
 
-#: includes/class-cmm-admin.php:156 includes/class-cmm-admin.php:1687
+#: includes/class-cmm-admin.php:156 includes/class-cmm-admin.php:1689
 msgid "Change the prices now"
 msgstr ""
 
@@ -208,17 +208,17 @@ msgstr ""
 msgid "Nothing found."
 msgstr ""
 
-#: includes/class-cmm-admin.php:164 includes/class-cmm-frontend.php:1800
+#: includes/class-cmm-admin.php:164 includes/class-cmm-frontend.php:1845
 msgid "Other"
 msgstr ""
 
-#: includes/class-cmm-admin.php:165 includes/class-cmm-cart.php:809
-#: includes/class-cmm-cart.php:853 includes/helpers.php:1593
-#: includes/helpers.php:1642
+#: includes/class-cmm-admin.php:165 includes/class-cmm-cart.php:816
+#: includes/class-cmm-cart.php:863 includes/helpers.php:1646
+#: includes/helpers.php:1695
 msgid "Price on request"
 msgstr ""
 
-#: includes/class-cmm-admin.php:219 includes/class-cmm-admin.php:1632
+#: includes/class-cmm-admin.php:219 includes/class-cmm-admin.php:1634
 #: includes/class-cmm-prices.php:230 includes/class-cmm-prices.php:256
 msgid "All dishes"
 msgstr ""
@@ -227,7 +227,7 @@ msgstr ""
 msgid "No category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:221 includes/class-cmm-admin.php:446
+#: includes/class-cmm-admin.php:221 includes/class-cmm-admin.php:448
 #: includes/class-cmm-db.php:261
 msgid "New category"
 msgstr ""
@@ -248,11 +248,11 @@ msgstr ""
 msgid "Subcategory"
 msgstr ""
 
-#: includes/class-cmm-admin.php:226 includes/class-cmm-admin.php:550
+#: includes/class-cmm-admin.php:226 includes/class-cmm-admin.php:552
 msgid "Edit"
 msgstr ""
 
-#: includes/class-cmm-admin.php:227 includes/class-cmm-admin.php:434
+#: includes/class-cmm-admin.php:227 includes/class-cmm-admin.php:436
 #: includes/class-cmm-db.php:507
 msgid "New dish"
 msgstr ""
@@ -285,7 +285,7 @@ msgstr ""
 msgid "Could not save. Check your internet connection and try again."
 msgstr ""
 
-#: includes/class-cmm-admin.php:235 includes/class-cmm-admin.php:445
+#: includes/class-cmm-admin.php:235 includes/class-cmm-admin.php:447
 #: includes/class-cmm-cart.php:124
 msgid "Loading…"
 msgstr ""
@@ -298,16 +298,16 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
-#: includes/class-cmm-admin.php:238 includes/helpers.php:1169
+#: includes/class-cmm-admin.php:238 includes/helpers.php:1222
 msgid "Dish name"
 msgstr ""
 
 #: includes/class-cmm-admin.php:239 includes/class-cmm-admin.php:278
-#: includes/class-cmm-admin.php:727 includes/class-cmm-admin.php:989
-#: includes/class-cmm-admin.php:1036 includes/class-cmm-admin.php:3054
-#: includes/class-cmm-admin.php:3153 includes/class-cmm-admin.php:3555
-#: includes/class-cmm-admin.php:4160 includes/class-cmm-import-export.php:29
-#: includes/helpers.php:889 includes/helpers.php:1170 includes/helpers.php:1901
+#: includes/class-cmm-admin.php:729 includes/class-cmm-admin.php:991
+#: includes/class-cmm-admin.php:1038 includes/class-cmm-admin.php:3054
+#: includes/class-cmm-admin.php:3153 includes/class-cmm-admin.php:3553
+#: includes/class-cmm-admin.php:4151 includes/class-cmm-import-export.php:29
+#: includes/helpers.php:942 includes/helpers.php:1223 includes/helpers.php:1954
 msgid "Description"
 msgstr ""
 
@@ -315,11 +315,11 @@ msgstr ""
 msgid "Price (kr)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:242 includes/class-cmm-admin.php:1040
-#: includes/class-cmm-admin.php:1892 includes/class-cmm-admin.php:3056
-#: includes/class-cmm-admin.php:3155 includes/class-cmm-admin.php:4044
-#: includes/class-cmm-admin.php:4173 includes/class-cmm-import-export.php:36
-#: includes/helpers.php:893 includes/helpers.php:1903
+#: includes/class-cmm-admin.php:242 includes/class-cmm-admin.php:1042
+#: includes/class-cmm-admin.php:1894 includes/class-cmm-admin.php:3056
+#: includes/class-cmm-admin.php:3155 includes/class-cmm-admin.php:4035
+#: includes/class-cmm-admin.php:4164 includes/class-cmm-import-export.php:36
+#: includes/helpers.php:946 includes/helpers.php:1956
 msgid "Allergens"
 msgstr ""
 
@@ -339,8 +339,8 @@ msgstr ""
 msgid "The 14 allergens required by EU Regulation 1169/2011."
 msgstr ""
 
-#: includes/class-cmm-admin.php:248 includes/class-cmm-admin.php:1893
-#: includes/class-cmm-import-export.php:37 includes/helpers.php:901
+#: includes/class-cmm-admin.php:248 includes/class-cmm-admin.php:1895
+#: includes/class-cmm-import-export.php:37 includes/helpers.php:954
 msgid "Labels"
 msgstr ""
 
@@ -356,27 +356,27 @@ msgstr ""
 msgid "Hidden"
 msgstr ""
 
-#: includes/class-cmm-admin.php:253 includes/class-cmm-admin.php:549
+#: includes/class-cmm-admin.php:253 includes/class-cmm-admin.php:551
 msgid "Clone"
 msgstr ""
 
-#: includes/class-cmm-admin.php:254 includes/class-cmm-admin.php:552
-#: includes/class-cmm-admin.php:1777
+#: includes/class-cmm-admin.php:254 includes/class-cmm-admin.php:554
+#: includes/class-cmm-admin.php:1779
 msgid "Delete"
 msgstr ""
 
-#: includes/class-cmm-admin.php:255 includes/class-cmm-admin.php:1195
-#: includes/class-cmm-admin.php:1223 includes/class-cmm-admin.php:2644
+#: includes/class-cmm-admin.php:255 includes/class-cmm-admin.php:1197
+#: includes/class-cmm-admin.php:1225 includes/class-cmm-admin.php:2644
 msgid "None"
 msgstr ""
 
-#: includes/class-cmm-admin.php:256 includes/class-cmm-admin.php:575
-#: includes/class-cmm-admin.php:2246 includes/class-cmm-cart.php:216
-#: includes/class-cmm-frontend.php:73 includes/class-cmm-frontend.php:1922
+#: includes/class-cmm-admin.php:256 includes/class-cmm-admin.php:577
+#: includes/class-cmm-admin.php:2248 includes/class-cmm-cart.php:216
+#: includes/class-cmm-frontend.php:73 includes/class-cmm-frontend.php:1967
 msgid "Close"
 msgstr ""
 
-#: includes/class-cmm-admin.php:257 includes/class-cmm-admin.php:1775
+#: includes/class-cmm-admin.php:257 includes/class-cmm-admin.php:1777
 msgid "Save"
 msgstr ""
 
@@ -412,23 +412,23 @@ msgstr ""
 msgid "Edit dish"
 msgstr ""
 
-#: includes/class-cmm-admin.php:272 includes/class-cmm-admin.php:451
+#: includes/class-cmm-admin.php:272 includes/class-cmm-admin.php:453
 msgid "Edit category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:273 includes/class-cmm-admin.php:725
-#: includes/class-cmm-admin.php:987 includes/class-cmm-admin.php:1035
-#: includes/class-cmm-admin.php:1758 includes/class-cmm-admin.php:1767
-#: includes/class-cmm-admin.php:3492 includes/class-cmm-admin.php:3554
-#: includes/class-cmm-import-export.php:28 includes/helpers.php:952
-#: includes/helpers.php:961
+#: includes/class-cmm-admin.php:273 includes/class-cmm-admin.php:727
+#: includes/class-cmm-admin.php:989 includes/class-cmm-admin.php:1037
+#: includes/class-cmm-admin.php:1760 includes/class-cmm-admin.php:1769
+#: includes/class-cmm-admin.php:3490 includes/class-cmm-admin.php:3552
+#: includes/class-cmm-import-export.php:28 includes/helpers.php:1005
+#: includes/helpers.php:1014
 msgid "Name"
 msgstr ""
 
-#: includes/class-cmm-admin.php:274 includes/class-cmm-admin.php:974
-#: includes/class-cmm-admin.php:1020 includes/class-cmm-import-export.php:26
-#: includes/class-cmm-prices.php:240 includes/helpers.php:962
-#: includes/helpers.php:1902
+#: includes/class-cmm-admin.php:274 includes/class-cmm-admin.php:976
+#: includes/class-cmm-admin.php:1022 includes/class-cmm-import-export.php:26
+#: includes/class-cmm-prices.php:240 includes/helpers.php:1015
+#: includes/helpers.php:1955
 msgid "Category"
 msgstr ""
 
@@ -444,10 +444,10 @@ msgstr ""
 msgid "A category with subcategories stays a main category."
 msgstr ""
 
-#: includes/class-cmm-admin.php:279 includes/class-cmm-admin.php:1039
+#: includes/class-cmm-admin.php:279 includes/class-cmm-admin.php:1041
 #: includes/class-cmm-admin.php:3055 includes/class-cmm-admin.php:3154
-#: includes/class-cmm-admin.php:4172 includes/class-cmm-import-export.php:30
-#: includes/helpers.php:891 includes/helpers.php:1900
+#: includes/class-cmm-admin.php:4163 includes/class-cmm-import-export.php:30
+#: includes/helpers.php:944 includes/helpers.php:1953
 msgid "Ingredients"
 msgstr ""
 
@@ -467,7 +467,7 @@ msgstr ""
 msgid "Choose image"
 msgstr ""
 
-#: includes/class-cmm-admin.php:287 includes/class-cmm-admin.php:3537
+#: includes/class-cmm-admin.php:287 includes/class-cmm-admin.php:3535
 msgid "Remove image"
 msgstr ""
 
@@ -508,7 +508,7 @@ msgid "per person/piece"
 msgstr ""
 
 #: includes/class-cmm-admin.php:300 includes/class-cmm-cart.php:126
-#: includes/class-cmm-cart.php:835
+#: includes/class-cmm-cart.php:845
 msgid "per order"
 msgstr ""
 
@@ -540,8 +540,8 @@ msgstr ""
 msgid "You have no menus yet. Create one under “Menus”."
 msgstr ""
 
-#: includes/class-cmm-admin.php:308 includes/class-cmm-admin.php:1613
-#: includes/class-cmm-admin.php:1792
+#: includes/class-cmm-admin.php:308 includes/class-cmm-admin.php:1615
+#: includes/class-cmm-admin.php:1794
 msgid "Price history"
 msgstr ""
 
@@ -557,7 +557,7 @@ msgstr ""
 msgid "The price changes automatically on the chosen date and time."
 msgstr ""
 
-#: includes/class-cmm-admin.php:313 includes/class-cmm-admin.php:1799
+#: includes/class-cmm-admin.php:313 includes/class-cmm-admin.php:1801
 msgid "Date"
 msgstr ""
 
@@ -569,20 +569,20 @@ msgstr ""
 msgid "Scheduled changes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:316 includes/class-cmm-admin.php:1799
+#: includes/class-cmm-admin.php:316 includes/class-cmm-admin.php:1801
 msgid "Changed by"
 msgstr ""
 
-#: includes/class-cmm-admin.php:317 includes/class-cmm-admin.php:1799
+#: includes/class-cmm-admin.php:317 includes/class-cmm-admin.php:1801
 msgid "Before"
 msgstr ""
 
-#: includes/class-cmm-admin.php:318 includes/class-cmm-admin.php:1799
+#: includes/class-cmm-admin.php:318 includes/class-cmm-admin.php:1801
 msgid "After"
 msgstr ""
 
-#: includes/class-cmm-admin.php:319 includes/class-cmm-admin.php:1653
-#: includes/class-cmm-admin.php:1799
+#: includes/class-cmm-admin.php:319 includes/class-cmm-admin.php:1655
+#: includes/class-cmm-admin.php:1801
 msgid "How"
 msgstr ""
 
@@ -614,8 +614,8 @@ msgstr ""
 msgid "hidden"
 msgstr ""
 
-#: includes/class-cmm-admin.php:329 includes/class-cmm-admin.php:497
-#: includes/class-cmm-admin.php:506 includes/class-cmm-db.php:918
+#: includes/class-cmm-admin.php:329 includes/class-cmm-admin.php:499
+#: includes/class-cmm-admin.php:508 includes/class-cmm-db.php:955
 msgid "New menu"
 msgstr ""
 
@@ -667,8 +667,8 @@ msgstr ""
 msgid "Other menus are shown inside this menu, so it cannot be a complex menu."
 msgstr ""
 
-#: includes/class-cmm-admin.php:344 includes/class-cmm-admin.php:733
-#: includes/class-cmm-admin.php:4090
+#: includes/class-cmm-admin.php:344 includes/class-cmm-admin.php:735
+#: includes/class-cmm-admin.php:4081
 msgid "Complex menu"
 msgstr ""
 
@@ -676,7 +676,7 @@ msgstr ""
 msgid "One set of dishes for a price per person. On the website the dishes are one list, without categories and own prices."
 msgstr ""
 
-#: includes/class-cmm-admin.php:346 includes/helpers.php:1030
+#: includes/class-cmm-admin.php:346 includes/helpers.php:1083
 msgid "Price per person"
 msgstr ""
 
@@ -689,104 +689,112 @@ msgid "Minimum number of persons (0 = no limit)"
 msgstr ""
 
 #: includes/class-cmm-admin.php:349
-msgid "Which dishes are included?"
+msgid "Choice of dishes"
 msgstr ""
 
 #: includes/class-cmm-admin.php:350
-msgid "Tick the dishes. An own price applies in this menu only."
+msgid "Empty: a set menu (all its dishes). For a menu the customer puts together: one line per number of dishes with its price per person, e.g. “7 = 440”. The customer then chooses that many of the dishes of the menu; the price per person above is the lowest of them."
 msgstr ""
 
 #: includes/class-cmm-admin.php:351
-msgid "Find dish…"
+msgid "Which dishes are included?"
 msgstr ""
 
-#: includes/class-cmm-admin.php:352 includes/class-cmm-admin.php:500
-#: includes/class-cmm-admin.php:1063
-msgid "You have no dishes yet."
+#: includes/class-cmm-admin.php:352
+msgid "Tick the dishes. An own price applies in this menu only."
 msgstr ""
 
 #: includes/class-cmm-admin.php:353
-msgid "Add dishes"
+msgid "Find dish…"
 msgstr ""
 
-#: includes/class-cmm-admin.php:354
-msgid "Own price"
+#: includes/class-cmm-admin.php:354 includes/class-cmm-admin.php:502
+#: includes/class-cmm-admin.php:1065
+msgid "You have no dishes yet."
 msgstr ""
 
 #: includes/class-cmm-admin.php:355
-msgid "Own price in this menu"
+msgid "Add dishes"
 msgstr ""
 
 #: includes/class-cmm-admin.php:356
-msgid "Season (optional)"
+msgid "Own price"
 msgstr ""
 
 #: includes/class-cmm-admin.php:357
-msgid "E.g. a Christmas menu. Leave empty to show it all year."
+msgid "Own price in this menu"
 msgstr ""
 
 #: includes/class-cmm-admin.php:358
-msgid "From date"
+msgid "Season (optional)"
 msgstr ""
 
 #: includes/class-cmm-admin.php:359
-msgid "To date"
+msgid "E.g. a Christmas menu. Leave empty to show it all year."
 msgstr ""
 
 #: includes/class-cmm-admin.php:360
+msgid "From date"
+msgstr ""
+
+#: includes/class-cmm-admin.php:361
+msgid "To date"
+msgstr ""
+
+#: includes/class-cmm-admin.php:362
 msgid "Save menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:361 includes/class-cmm-frontend.php:2671
-#: includes/class-cmm-frontend.php:2687 includes/class-cmm-rest.php:166
+#: includes/class-cmm-admin.php:363 includes/class-cmm-frontend.php:2721
+#: includes/class-cmm-frontend.php:2737 includes/class-cmm-rest.php:166
 msgid "Menu not found."
 msgstr ""
 
-#: includes/class-cmm-admin.php:363 includes/class-cmm-admin.php:552
+#: includes/class-cmm-admin.php:365 includes/class-cmm-admin.php:554
 msgid "Delete the menu “%s”? The dishes are not deleted."
 msgstr ""
 
-#: includes/class-cmm-admin.php:364
+#: includes/class-cmm-admin.php:366
 msgid "Export to Excel"
 msgstr ""
 
-#: includes/class-cmm-admin.php:365
+#: includes/class-cmm-admin.php:367
 msgid "Import from Excel"
 msgstr ""
 
-#: includes/class-cmm-admin.php:366
+#: includes/class-cmm-admin.php:368
 msgid "Save the changes first"
 msgstr ""
 
-#: includes/class-cmm-admin.php:367
+#: includes/class-cmm-admin.php:369
 msgid "The changes in the menu are not saved and will be lost. Continue?"
 msgstr ""
 
-#: includes/class-cmm-admin.php:389
+#: includes/class-cmm-admin.php:391
 msgid "The changes are saved."
 msgstr ""
 
-#: includes/class-cmm-admin.php:390
+#: includes/class-cmm-admin.php:392
 msgid "Deleted."
 msgstr ""
 
-#: includes/class-cmm-admin.php:391
+#: includes/class-cmm-admin.php:393
 msgid "The copy has been made. It is saved as a draft."
 msgstr ""
 
-#: includes/class-cmm-admin.php:392
+#: includes/class-cmm-admin.php:394
 msgid "The scheduled change has been cancelled."
 msgstr ""
 
-#: includes/class-cmm-admin.php:393
+#: includes/class-cmm-admin.php:395
 msgid "Something is missing. Check the fields and try again."
 msgstr ""
 
-#: includes/class-cmm-admin.php:394
+#: includes/class-cmm-admin.php:396
 msgid "The settings are saved. The field “Order” has been added to the order form – you can rename or move it in WPForms."
 msgstr ""
 
-#: includes/class-cmm-admin.php:410 includes/class-cmm-backup.php:92
+#: includes/class-cmm-admin.php:412 includes/class-cmm-backup.php:92
 #: includes/class-cmm-backup.php:114 includes/class-cmm-backup.php:185
 #: includes/class-cmm-backup.php:271 includes/class-cmm-backup.php:374
 #: includes/class-cmm-import-export.php:54
@@ -794,1242 +802,1243 @@ msgstr ""
 msgid "You do not have access."
 msgstr ""
 
-#: includes/class-cmm-admin.php:427
+#: includes/class-cmm-admin.php:429
 msgid "Start with your first category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:428
+#: includes/class-cmm-admin.php:430
 msgid "Categories are the sections of your menu, e.g. “Coffee” or “Breakfast”. Create the first one."
 msgstr ""
 
-#: includes/class-cmm-admin.php:429
+#: includes/class-cmm-admin.php:431
 msgid "Create a menu category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:431
+#: includes/class-cmm-admin.php:433
 msgid "Click a dish to see and change all its details."
 msgstr ""
 
-#: includes/class-cmm-admin.php:437
+#: includes/class-cmm-admin.php:439
 msgid "Search the whole menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:438
+#: includes/class-cmm-admin.php:440
 msgid "Search the whole menu…"
 msgstr ""
 
-#: includes/class-cmm-admin.php:439 includes/class-cmm-admin.php:706
-#: includes/class-cmm-admin.php:961 includes/class-cmm-admin.php:4085
-#: includes/class-cmm-admin.php:4206 includes/class-cmm-frontend.php:1089
-#: includes/class-cmm-wpbakery.php:77 includes/helpers.php:693
+#: includes/class-cmm-admin.php:441 includes/class-cmm-admin.php:708
+#: includes/class-cmm-admin.php:963 includes/class-cmm-admin.php:4076
+#: includes/class-cmm-admin.php:4197 includes/class-cmm-frontend.php:1109
+#: includes/class-cmm-wpbakery.php:77 includes/helpers.php:746
 msgid "Search"
 msgstr ""
 
-#: includes/class-cmm-admin.php:444 includes/class-cmm-admin.php:690
-#: includes/class-cmm-admin.php:1636 includes/class-cmm-admin.php:3561
-#: includes/class-cmm-admin.php:4086 includes/class-cmm-frontend.php:1564
-#: includes/class-cmm-frontend.php:1656 includes/class-cmm-prices.php:220
-#: includes/helpers.php:691
+#: includes/class-cmm-admin.php:446 includes/class-cmm-admin.php:692
+#: includes/class-cmm-admin.php:1638 includes/class-cmm-admin.php:3559
+#: includes/class-cmm-admin.php:4077 includes/class-cmm-frontend.php:1609
+#: includes/class-cmm-frontend.php:1701 includes/class-cmm-prices.php:220
+#: includes/helpers.php:744
 msgid "Categories"
 msgstr ""
 
-#: includes/class-cmm-admin.php:495
+#: includes/class-cmm-admin.php:497
 msgid "Create your first menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:496
+#: includes/class-cmm-admin.php:498
 msgid "A menu is what visitors see on your website. One dish can be in several menus."
 msgstr ""
 
-#: includes/class-cmm-admin.php:501
+#: includes/class-cmm-admin.php:503
 msgid "Add dishes first"
 msgstr ""
 
-#: includes/class-cmm-admin.php:521
+#: includes/class-cmm-admin.php:523
 msgid "Complex"
 msgstr ""
 
-#: includes/class-cmm-admin.php:523
+#: includes/class-cmm-admin.php:525
 msgid "Published"
 msgstr ""
 
-#: includes/class-cmm-admin.php:523
+#: includes/class-cmm-admin.php:525
 msgid "Draft"
 msgstr ""
 
-#: includes/class-cmm-admin.php:530 includes/class-cmm-frontend.php:710
+#: includes/class-cmm-admin.php:532 includes/class-cmm-frontend.php:730
+#: includes/class-cmm-frontend.php:1386 includes/class-cmm-quote.php:445
 msgid "%d dish"
 msgid_plural "%d dishes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-admin.php:531
+#: includes/class-cmm-admin.php:533
 msgid "Ordering: on"
 msgstr ""
 
-#: includes/class-cmm-admin.php:531
+#: includes/class-cmm-admin.php:533
 msgid "Ordering: off"
 msgstr ""
 
-#: includes/class-cmm-admin.php:539
+#: includes/class-cmm-admin.php:541
 msgid "Inside: %s"
 msgstr ""
 
-#: includes/class-cmm-admin.php:543
+#: includes/class-cmm-admin.php:545
 msgid "Contains: %s"
 msgstr ""
 
-#: includes/class-cmm-admin.php:551
+#: includes/class-cmm-admin.php:553
 msgid "Download this menu as a file for Excel"
 msgstr ""
 
-#: includes/class-cmm-admin.php:626
+#: includes/class-cmm-admin.php:628
 msgid "No dishes in this menu yet. Click “Edit” to choose them."
 msgstr ""
 
-#: includes/class-cmm-admin.php:675 includes/class-cmm-admin.php:781
+#: includes/class-cmm-admin.php:677 includes/class-cmm-admin.php:783
 msgid "Click to copy"
 msgstr ""
 
-#: includes/class-cmm-admin.php:691 includes/class-cmm-prices.php:254
-#: includes/class-cmm-texts.php:47 includes/helpers.php:690
-#: includes/helpers.php:955
+#: includes/class-cmm-admin.php:693 includes/class-cmm-prices.php:254
+#: includes/class-cmm-texts.php:47 includes/helpers.php:743
+#: includes/helpers.php:1008
 msgid "Dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:692 includes/class-cmm-admin.php:751
-#: includes/class-cmm-admin.php:870
+#: includes/class-cmm-admin.php:694 includes/class-cmm-admin.php:753
+#: includes/class-cmm-admin.php:872
 msgid "Reference"
 msgstr ""
 
-#: includes/class-cmm-admin.php:696
+#: includes/class-cmm-admin.php:698
 msgid "Sections of this page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:704
+#: includes/class-cmm-admin.php:706
 msgid "Shortcodes of each menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:706
+#: includes/class-cmm-admin.php:708
 msgid "Search the menus"
 msgstr ""
 
-#: includes/class-cmm-admin.php:713 includes/class-cmm-admin.php:974
+#: includes/class-cmm-admin.php:715 includes/class-cmm-admin.php:976
 #: includes/class-cmm-cart.php:130 includes/class-cmm-prices.php:247
 #: includes/class-cmm-wpbakery.php:48
 msgid "Menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:713 includes/class-cmm-admin.php:792
-#: includes/class-cmm-admin.php:974 includes/class-cmm-admin.php:1020
+#: includes/class-cmm-admin.php:715 includes/class-cmm-admin.php:794
+#: includes/class-cmm-admin.php:976 includes/class-cmm-admin.php:1022
 msgid "What it shows"
 msgstr ""
 
-#: includes/class-cmm-admin.php:713 includes/class-cmm-admin.php:974
-#: includes/class-cmm-admin.php:1020 includes/class-cmm-admin.php:4360
+#: includes/class-cmm-admin.php:715 includes/class-cmm-admin.php:976
+#: includes/class-cmm-admin.php:1022 includes/class-cmm-admin.php:4351
 msgid "Shortcodes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:723 includes/class-cmm-admin.php:3552
-#: includes/class-cmm-admin.php:3574
+#: includes/class-cmm-admin.php:725 includes/class-cmm-admin.php:3550
+#: includes/class-cmm-admin.php:3572
 msgid "Category buttons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:726 includes/class-cmm-admin.php:988
-#: includes/class-cmm-admin.php:2866 includes/helpers.php:895
+#: includes/class-cmm-admin.php:728 includes/class-cmm-admin.php:990
+#: includes/class-cmm-admin.php:2866 includes/helpers.php:948
 msgid "Picture"
 msgstr ""
 
-#: includes/class-cmm-admin.php:738
+#: includes/class-cmm-admin.php:740
 msgid "All menus"
 msgstr ""
 
-#: includes/class-cmm-admin.php:738 includes/class-cmm-wpbakery.php:28
+#: includes/class-cmm-admin.php:740 includes/class-cmm-wpbakery.php:28
 msgid "All menus shown on the website"
 msgstr ""
 
-#: includes/class-cmm-admin.php:750
+#: includes/class-cmm-admin.php:752
 msgid "How to build a page from parts and change the look of a shortcode: see %s."
 msgstr ""
 
-#: includes/class-cmm-admin.php:764
+#: includes/class-cmm-admin.php:766
 msgid "You have no menus yet."
 msgstr ""
 
-#: includes/class-cmm-admin.php:764
+#: includes/class-cmm-admin.php:766
 msgid "Create a menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:792 includes/class-cmm-admin.php:874
+#: includes/class-cmm-admin.php:794 includes/class-cmm-admin.php:876
 msgid "Shortcode"
 msgstr ""
 
-#: includes/class-cmm-admin.php:832
+#: includes/class-cmm-admin.php:834
 msgid "Previous page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:832
+#: includes/class-cmm-admin.php:834
 msgid "Next page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:834
+#: includes/class-cmm-admin.php:836
 msgid "%1$d–%2$d of %3$d"
 msgstr ""
 
-#: includes/class-cmm-admin.php:835
+#: includes/class-cmm-admin.php:837
 msgid "Pages"
 msgstr ""
 
-#: includes/class-cmm-admin.php:843
+#: includes/class-cmm-admin.php:845
 msgid "per page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:871
+#: includes/class-cmm-admin.php:873
 msgid "The whole menu is one shortcode; its parts can also go anywhere on a page (columns, sidebar) and work together: the search, category buttons and filters choose the dishes on the same page."
 msgstr ""
 
-#: includes/class-cmm-admin.php:872
+#: includes/class-cmm-admin.php:874
 msgid "An option goes inside the shortcode, e.g."
 msgstr ""
 
-#: includes/class-cmm-admin.php:874
+#: includes/class-cmm-admin.php:876
 msgid "What it does"
 msgstr ""
 
-#: includes/class-cmm-admin.php:874
+#: includes/class-cmm-admin.php:876
 msgid "Options"
 msgstr ""
 
-#: includes/class-cmm-admin.php:896
+#: includes/class-cmm-admin.php:898
 msgid "Options (%d)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:965
+#: includes/class-cmm-admin.php:967
 msgid "Shortcodes of the categories"
 msgstr ""
 
-#: includes/class-cmm-admin.php:967
+#: includes/class-cmm-admin.php:969
 msgid "Search the categories"
 msgstr ""
 
-#: includes/class-cmm-admin.php:974 includes/class-cmm-admin.php:3520
+#: includes/class-cmm-admin.php:976 includes/class-cmm-admin.php:3518
 #: includes/class-cmm-cart.php:357
 msgid "Number of dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:985
+#: includes/class-cmm-admin.php:987
 msgid "Whole category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:986
+#: includes/class-cmm-admin.php:988
 msgid "Only the dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1003
+#: includes/class-cmm-admin.php:1005
 msgid "The dishes of one category of a menu, e.g. a block each with your own pictures between them; the category buttons, search and filters of the page work with all of them."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1005
+#: includes/class-cmm-admin.php:1007
 msgid "No category has dishes in a menu yet."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1011
+#: includes/class-cmm-admin.php:1013
 msgid "Shortcodes of the dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1013
+#: includes/class-cmm-admin.php:1015
 msgid "Search the dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1033 includes/class-cmm-admin.php:1042
+#: includes/class-cmm-admin.php:1035 includes/class-cmm-admin.php:1044
 msgid "Dish card"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1034 includes/class-cmm-admin.php:3051
-#: includes/class-cmm-admin.php:3151 includes/class-cmm-admin.php:3553
-#: includes/class-cmm-admin.php:4157 includes/helpers.php:890
+#: includes/class-cmm-admin.php:1036 includes/class-cmm-admin.php:3051
+#: includes/class-cmm-admin.php:3151 includes/class-cmm-admin.php:3551
+#: includes/class-cmm-admin.php:4148 includes/helpers.php:943
 msgid "Photo"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1038
+#: includes/class-cmm-admin.php:1040
 msgid "Button “Add”"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1041
+#: includes/class-cmm-admin.php:1043
 msgid "Markers"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1042
+#: includes/class-cmm-admin.php:1044
 msgid "In no menu: add it to a menu first"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1048
+#: includes/class-cmm-admin.php:1050
 msgid "Hidden: not shown on the website"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1061
+#: includes/class-cmm-admin.php:1063
 msgid "One dish card or a part of it anywhere, e.g. an offer on the front page: what is changed in the dish (photo, price, text) shows there too. The card, the price and “Add” are as in the first menu the dish is in; menu=\"…\" in the shortcode: as in that menu."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1078
+#: includes/class-cmm-admin.php:1080
 msgid "Orders come in through the form “%1$s” on the page %2$s."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1103 includes/class-cmm-admin.php:1478
+#: includes/class-cmm-admin.php:1105 includes/class-cmm-admin.php:1480
 #: includes/class-cmm-cart.php:347 includes/class-cmm-cart.php:536
-#: includes/class-cmm-frontend.php:1922 includes/class-cmm-texts.php:46
+#: includes/class-cmm-frontend.php:1967 includes/class-cmm-texts.php:46
 msgid "Cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1104 includes/class-cmm-admin.php:4302
+#: includes/class-cmm-admin.php:1106 includes/class-cmm-admin.php:4293
 #: includes/class-cmm-cart.php:336
 msgid "Icon"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1105 includes/class-cmm-admin.php:1281
+#: includes/class-cmm-admin.php:1107 includes/class-cmm-admin.php:1283
 msgid "Look of the cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1108 includes/class-cmm-admin.php:2100
+#: includes/class-cmm-admin.php:1110 includes/class-cmm-admin.php:2102
 msgid "Ordering on the website"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1141
+#: includes/class-cmm-admin.php:1143
 msgid "Empty: as now. The panel at the side or the window in the middle (Cart → How the cart opens); the cart on its own page takes the lines, the total and the fonts."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1144
+#: includes/class-cmm-admin.php:1146
 msgid "Panel or window"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1146
+#: includes/class-cmm-admin.php:1148
 msgid "Side of the panel"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1148 includes/class-cmm-admin.php:2467
+#: includes/class-cmm-admin.php:1150 includes/class-cmm-admin.php:2467
 #: includes/class-cmm-admin.php:2869 includes/class-cmm-admin.php:2874
-#: includes/class-cmm-admin.php:3550 includes/class-cmm-admin.php:3664
+#: includes/class-cmm-admin.php:3548 includes/class-cmm-admin.php:3658
 msgid "Right"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1149 includes/class-cmm-admin.php:1172
+#: includes/class-cmm-admin.php:1151 includes/class-cmm-admin.php:1174
 #: includes/class-cmm-admin.php:2467 includes/class-cmm-admin.php:2868
-#: includes/class-cmm-admin.php:3550 includes/class-cmm-admin.php:3664
-#: includes/class-cmm-admin.php:4247
+#: includes/class-cmm-admin.php:3548 includes/class-cmm-admin.php:3658
+#: includes/class-cmm-admin.php:4238
 msgid "Left"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1152 includes/class-cmm-admin.php:2837
-#: includes/class-cmm-admin.php:3011 includes/class-cmm-admin.php:3406
-#: includes/class-cmm-admin.php:3689 includes/class-cmm-admin.php:3942
+#: includes/class-cmm-admin.php:1154 includes/class-cmm-admin.php:2837
+#: includes/class-cmm-admin.php:3011 includes/class-cmm-admin.php:3404
+#: includes/class-cmm-admin.php:3683 includes/class-cmm-admin.php:3936
 msgid "Width"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1154
+#: includes/class-cmm-admin.php:1156
 msgid "The page under the cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1167
+#: includes/class-cmm-admin.php:1169
 msgid "Title and close button"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1173 includes/class-cmm-admin.php:3550
-#: includes/class-cmm-admin.php:3664 includes/class-cmm-admin.php:4248
+#: includes/class-cmm-admin.php:1175 includes/class-cmm-admin.php:3548
+#: includes/class-cmm-admin.php:3658 includes/class-cmm-admin.php:4239
 msgid "Centre"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1176
+#: includes/class-cmm-admin.php:1178
 msgid "Background of the top"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1179
+#: includes/class-cmm-admin.php:1181
 msgid "Size of “×”"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1180
+#: includes/class-cmm-admin.php:1182
 msgid "Background of “×”"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1181
+#: includes/class-cmm-admin.php:1183
 msgid "Colour of “×”"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1183 includes/helpers.php:1181
+#: includes/class-cmm-admin.php:1185 includes/helpers.php:1234
 msgid "Title of the cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1188
+#: includes/class-cmm-admin.php:1190
 msgid "Lines of the dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1190
+#: includes/class-cmm-admin.php:1192
 msgid "Line between the dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1198
+#: includes/class-cmm-admin.php:1200
 msgid "Colour of the lines"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1199
+#: includes/class-cmm-admin.php:1201
 msgid "Size of the photo"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1200
+#: includes/class-cmm-admin.php:1202
 msgid "Corners of the photo"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1203
+#: includes/class-cmm-admin.php:1205
 msgid "Colour of the price"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1204
+#: includes/class-cmm-admin.php:1206
 msgid "Buttons − +: background"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1205
+#: includes/class-cmm-admin.php:1207
 msgid "Buttons − +: colour"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1206
+#: includes/class-cmm-admin.php:1208
 msgid "Buttons − +: background (hover)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1209
+#: includes/class-cmm-admin.php:1211
 msgid "Corners of − +"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1211 includes/helpers.php:1182
+#: includes/class-cmm-admin.php:1213 includes/helpers.php:1235
 msgid "Name of a dish in the cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1213 includes/helpers.php:1183
+#: includes/class-cmm-admin.php:1215 includes/helpers.php:1236
 msgid "Price of a dish in the cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1218
+#: includes/class-cmm-admin.php:1220
 msgid "Total and bottom"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1220
+#: includes/class-cmm-admin.php:1222
 msgid "Line over the total"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1222 includes/class-cmm-admin.php:2267
-#: includes/class-cmm-admin.php:2338 includes/class-cmm-admin.php:2399
+#: includes/class-cmm-admin.php:1224 includes/class-cmm-admin.php:2269
+#: includes/class-cmm-admin.php:2340 includes/class-cmm-admin.php:2399
 #: includes/class-cmm-admin.php:2721 includes/class-cmm-admin.php:3006
-#: includes/class-cmm-admin.php:3488
+#: includes/class-cmm-admin.php:3486
 msgid "As now"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1226
+#: includes/class-cmm-admin.php:1228
 msgid "Colour of the total"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1227
+#: includes/class-cmm-admin.php:1229
 msgid "Background of the bottom"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1229 includes/helpers.php:1184
+#: includes/class-cmm-admin.php:1231 includes/helpers.php:1237
 msgid "Total of the cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1243
+#: includes/class-cmm-admin.php:1245
 msgid "How the cart opens"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1244
+#: includes/class-cmm-admin.php:1246
 msgid "Click on the cart icon or button"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1246
+#: includes/class-cmm-admin.php:1248
 msgid "Opens the cart at the side of the page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1247
+#: includes/class-cmm-admin.php:1249
 msgid "Opens the cart in a window"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1248
+#: includes/class-cmm-admin.php:1250
 msgid "Goes to a page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1252
+#: includes/class-cmm-admin.php:1254
 msgid "Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (below), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1253
+#: includes/class-cmm-admin.php:1255
 msgid "Page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1260
+#: includes/class-cmm-admin.php:1262
 msgid "— Choose a page —"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1267
+#: includes/class-cmm-admin.php:1269
 msgid "Choose a published page. Until then the cart opens at the side of the page."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1273
+#: includes/class-cmm-admin.php:1275
 msgid "Cart buttons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1274
+#: includes/class-cmm-admin.php:1276
 msgid "Besides the cart icon in the menu of the website."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1275
+#: includes/class-cmm-admin.php:1277
 msgid "A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1276
+#: includes/class-cmm-admin.php:1278
 msgid "A “Cart” button in the dish window, by “Add”"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1277
+#: includes/class-cmm-admin.php:1279
 msgid "A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1282
+#: includes/class-cmm-admin.php:1284
 msgid "The name of the cart and all its texts: Settings → Texts."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1283
+#: includes/class-cmm-admin.php:1285
 msgid "Show in the cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1286
+#: includes/class-cmm-admin.php:1288
 msgid "Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1298
+#: includes/class-cmm-admin.php:1300
 msgid "The cart on a page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1301
+#: includes/class-cmm-admin.php:1303
 msgid "The whole cart in the place of the shortcode"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1302
+#: includes/class-cmm-admin.php:1304
 msgid "Button “Cart” with the number of dishes and the sum, in the place of the shortcode"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1303
+#: includes/class-cmm-admin.php:1305
 msgid "The same button at the bottom of the screen; it appears when something is in the cart"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1310 includes/class-cmm-admin.php:1319
+#: includes/class-cmm-admin.php:1312 includes/class-cmm-admin.php:1321
 msgid "Order form"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1313
+#: includes/class-cmm-admin.php:1315
 msgid "“Continue to order” in the cart opens your order form with the chosen dishes already filled in."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1315
+#: includes/class-cmm-admin.php:1317
 msgid "WPForms is not active. Activate WPForms to use ordering."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1321
+#: includes/class-cmm-admin.php:1323
 msgid "— Choose a form —"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1329
+#: includes/class-cmm-admin.php:1331
 msgid "Where the form opens"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1330
+#: includes/class-cmm-admin.php:1332
 msgid "On its own page (the page where the form is placed)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1331
+#: includes/class-cmm-admin.php:1333
 msgid "In the cart, as a second step"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1335
+#: includes/class-cmm-admin.php:1337
 msgid "Choose the order form and save. Until then customers cannot send the order."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1338
+#: includes/class-cmm-admin.php:1340
 msgid "The form “%s” has no field for the order yet."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1339
+#: includes/class-cmm-admin.php:1341
 msgid "Click “Save settings”: the field is added by itself. If it does not work, add a paragraph text field in WPForms with the smart tag “Menu: order summary” as its default value."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1342
+#: includes/class-cmm-admin.php:1344
 msgid "Ready: the form “%s” opens in the cart after “Continue to order”."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1344
+#: includes/class-cmm-admin.php:1346
 msgid "Tip: turn on “Enable AJAX form submission” in the settings of the form in WPForms. Then the thank-you message appears in the cart without reloading the page."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1349
+#: includes/class-cmm-admin.php:1351
 msgid "The order form “%s” is not on a published page yet."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1352
+#: includes/class-cmm-admin.php:1354
 msgid "The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1369 includes/class-cmm-wpforms.php:414
+#: includes/class-cmm-admin.php:1371 includes/class-cmm-wpforms.php:414
 msgid "Menu: order summary"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1373
+#: includes/class-cmm-admin.php:1375
 msgid "Create the form in WPForms"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1374
+#: includes/class-cmm-admin.php:1376
 msgid "WPForms → Add New. Add the fields you need: name, phone, e-mail, date and time, delivery or pick-up, a message. Add a “Paragraph Text” field named “Order” for the list of dishes."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1378
+#: includes/class-cmm-admin.php:1380
 msgid "Choose the form here"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1379
+#: includes/class-cmm-admin.php:1381
 msgid "Choose it under “Order form”, choose where it opens and click “Save settings”."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1383
+#: includes/class-cmm-admin.php:1385
 msgid "Give the “Order” field the smart tag"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1385
+#: includes/class-cmm-admin.php:1387
 msgid "In WPForms open the field → Advanced → Default Value → Show Smart Tags → “%s”. If the form has no such field, saving here adds it by itself. Put the same smart tag (or {all_fields}) into the message of the e-mail under Settings → Notifications."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1389
+#: includes/class-cmm-admin.php:1391
 msgid "Put the form on a page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1390
+#: includes/class-cmm-admin.php:1392
 msgid "Not needed: the form opens in the cart. Tip: turn on “Enable AJAX form submission” in the form’s settings in WPForms."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1390
+#: includes/class-cmm-admin.php:1392
 msgid "Add the form to a page (in WPBakery or the block editor: the WPForms element) and publish the page."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1394
+#: includes/class-cmm-admin.php:1396
 msgid "Test it"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1395
+#: includes/class-cmm-admin.php:1397
 msgid "On the website put a dish in the cart and click “Continue to order”: the “Order” field shows the dishes. Send the form and check the e-mail and WPForms → Entries."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1401
+#: includes/class-cmm-admin.php:1403
 msgid "How to connect WPForms"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1407
+#: includes/class-cmm-admin.php:1409
 msgid "Step %1$d. %2$s"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1408
+#: includes/class-cmm-admin.php:1410
 msgid "done"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1455
+#: includes/class-cmm-admin.php:1457
 msgid "How the icon looks"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1468
+#: includes/class-cmm-admin.php:1470
 msgid "Back to the standard icon"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1469
+#: includes/class-cmm-admin.php:1471
 msgid "A square PNG with a transparent background works best."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1474
+#: includes/class-cmm-admin.php:1476
 msgid "What to show"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1475
+#: includes/class-cmm-admin.php:1477
 msgid "Size of the icon"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1476
+#: includes/class-cmm-admin.php:1478
 msgid "Next to the icon or text"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1477 includes/class-cmm-admin.php:2319
-#: includes/class-cmm-admin.php:4303
+#: includes/class-cmm-admin.php:1479 includes/class-cmm-admin.php:2321
+#: includes/class-cmm-admin.php:4294
 msgid "Text"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1482 includes/helpers.php:1179
+#: includes/class-cmm-admin.php:1484 includes/helpers.php:1232
 msgid "Text of the cart icon"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1487
+#: includes/class-cmm-admin.php:1489
 msgid "Where to show it"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1488
+#: includes/class-cmm-admin.php:1490
 msgid "The cart icon or text as set above, anywhere"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1489
+#: includes/class-cmm-admin.php:1491
 msgid "Cart in the menu of the website (Appearance → Menus)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1491
+#: includes/class-cmm-admin.php:1493
 msgid "Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1492
+#: includes/class-cmm-admin.php:1494
 msgid "With “What to show: Text” it looks like a normal menu item."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1495
+#: includes/class-cmm-admin.php:1497
 msgid "Only for one icon"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1498
+#: includes/class-cmm-admin.php:1500
 msgid "Only for this icon: icon, text or both, and its text"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1499
+#: includes/class-cmm-admin.php:1501
 msgid "Only for this icon: what is shown next to it"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1500
+#: includes/class-cmm-admin.php:1502
 msgid "Only for this icon: size in px"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1526
+#: includes/class-cmm-admin.php:1528
 msgid "The texts your customers see on the website. Write your own text, or leave the field empty for the standard one (shown in grey)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1527
+#: includes/class-cmm-admin.php:1529
 msgid "Find a text"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1528
+#: includes/class-cmm-admin.php:1530
 msgid "Find a text…"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1530
+#: includes/class-cmm-admin.php:1532
 msgid "No text found."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1609
+#: includes/class-cmm-admin.php:1611
 msgid "Change prices"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1610 includes/class-cmm-admin.php:1696
+#: includes/class-cmm-admin.php:1612 includes/class-cmm-admin.php:1698
 #: includes/class-cmm-rest.php:451
 msgid "All prices"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1611
+#: includes/class-cmm-admin.php:1613
 msgid "Scheduled"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1612 includes/helpers.php:900
+#: includes/class-cmm-admin.php:1614 includes/helpers.php:953
 msgid "Price groups"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1626
+#: includes/class-cmm-admin.php:1628
 msgid "Undo this change"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1631
+#: includes/class-cmm-admin.php:1633
 msgid "Which dishes?"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1633
+#: includes/class-cmm-admin.php:1635
 msgid "Only in some categories or menus"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1651 includes/class-cmm-admin.php:1658
+#: includes/class-cmm-admin.php:1653 includes/class-cmm-admin.php:1660
 msgid "How much?"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1654
+#: includes/class-cmm-admin.php:1656
 msgid "Raise prices by"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1655
+#: includes/class-cmm-admin.php:1657
 msgid "Lower prices by"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1656
+#: includes/class-cmm-admin.php:1658
 msgid "Set the price to"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1659 includes/class-cmm-admin.php:2520
-#: includes/class-cmm-admin.php:3944
+#: includes/class-cmm-admin.php:1661 includes/class-cmm-admin.php:2520
+#: includes/class-cmm-admin.php:3938
 msgid "Unit"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1660
+#: includes/class-cmm-admin.php:1662
 msgid "percent (%)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1662
+#: includes/class-cmm-admin.php:1664
 msgid "amount (%s)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1665
+#: includes/class-cmm-admin.php:1667
 msgid "Rounding"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1673
+#: includes/class-cmm-admin.php:1675
 msgid "Also change child prices"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1676
+#: includes/class-cmm-admin.php:1678
 msgid "Also change the prices of their price groups"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1682
+#: includes/class-cmm-admin.php:1684
 msgid "What changes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1697
+#: includes/class-cmm-admin.php:1699
 msgid "Change any prices here and save them together. Every change goes into the price history."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1698 includes/class-cmm-admin.php:2245
+#: includes/class-cmm-admin.php:1700 includes/class-cmm-admin.php:2247
 msgid "Search by name…"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1701
+#: includes/class-cmm-admin.php:1703
 msgid "Save prices"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1722
+#: includes/class-cmm-admin.php:1724
 msgid "Scheduled price changes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1725
+#: includes/class-cmm-admin.php:1727
 msgid "No scheduled changes."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1729
+#: includes/class-cmm-admin.php:1731
 msgid "When"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1729
+#: includes/class-cmm-admin.php:1731
 msgid "What"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1729
+#: includes/class-cmm-admin.php:1731
 msgid "Change"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1729
+#: includes/class-cmm-admin.php:1731
 msgid "Scheduled by"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1741
+#: includes/class-cmm-admin.php:1743
 msgid "Cancel this scheduled change?"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1754
+#: includes/class-cmm-admin.php:1756
 msgid "Shared price groups"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1755
+#: includes/class-cmm-admin.php:1757
 msgid "Several dishes with one price, e.g. “Small dishes – 89 kr”. A change here applies to all of them. The group is chosen in the dish window under “Advanced settings”."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1767
+#: includes/class-cmm-admin.php:1769
 msgid "New price group…"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1769
+#: includes/class-cmm-admin.php:1771
 msgid "Child"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1775 includes/class-cmm-admin.php:2320
-#: includes/helpers.php:2909
+#: includes/class-cmm-admin.php:1777 includes/class-cmm-admin.php:2322
+#: includes/helpers.php:2962
 msgid "Add"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1777
+#: includes/class-cmm-admin.php:1779
 msgid "Delete the price group? The dishes get their own price back."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1795
+#: includes/class-cmm-admin.php:1797
 msgid "No price changes recorded yet."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1804
+#: includes/class-cmm-admin.php:1806
 msgid "(deleted dish)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1864
+#: includes/class-cmm-admin.php:1866
 msgid "Import finished: %1$d new dishes, %2$d updated."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1867
+#: includes/class-cmm-admin.php:1869
 msgid "Menu in Excel"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1868
+#: includes/class-cmm-admin.php:1870
 msgid "For changing many dishes and prices at once in Excel."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1872
+#: includes/class-cmm-admin.php:1874
 msgid "Click “Excel” on a menu card and open the file in Excel."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1873
+#: includes/class-cmm-admin.php:1875
 msgid "Change or add rows. Keep the column headings."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1874
+#: includes/class-cmm-admin.php:1876
 msgid "Save as “CSV UTF-8” and upload it here."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1880
+#: includes/class-cmm-admin.php:1882
 msgid "Update existing dishes and add new ones"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1881
+#: includes/class-cmm-admin.php:1883
 msgid "Just add all rows as new dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1882
+#: includes/class-cmm-admin.php:1884
 msgid "Start import"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1884
+#: includes/class-cmm-admin.php:1886
 msgid "The dishes go into the right menu by themselves (the “Menu: …” column). Price changes go into the price history. Missing categories and menus are created."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1888
+#: includes/class-cmm-admin.php:1890
 msgid "Columns in the file"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1890
+#: includes/class-cmm-admin.php:1892
 msgid "leave empty for new dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1891 includes/class-cmm-import-export.php:33
+#: includes/class-cmm-admin.php:1893 includes/class-cmm-import-export.php:33
 msgid "Price unit"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1894
+#: includes/class-cmm-admin.php:1896
 msgid "From price / Hidden"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1895
+#: includes/class-cmm-admin.php:1897
 msgid "one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1912
+#: includes/class-cmm-admin.php:1914
 msgid "Backup and restore"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1913
+#: includes/class-cmm-admin.php:1915
 msgid "A ZIP file with the photos in it, which only this plugin can open. For a copy before big changes or to move the menu to another website."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1923
+#: includes/class-cmm-admin.php:1925
 msgid "The backup has been restored: %1$d categories, %2$d dishes, %3$d menus, %4$d photos."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1932
+#: includes/class-cmm-admin.php:1934
 msgid "%d photo could not be added."
 msgid_plural "%d photos could not be added."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-admin.php:1935
+#: includes/class-cmm-admin.php:1937
 msgid "The settings and texts of this website stay as they were."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1937
+#: includes/class-cmm-admin.php:1939
 msgid "The settings and texts are restored too."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1951 includes/class-cmm-backup.php:275
+#: includes/class-cmm-admin.php:1953 includes/class-cmm-backup.php:275
 msgid "This server cannot make ZIP files (the PHP extension “zip” is missing)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1955
+#: includes/class-cmm-admin.php:1957
 msgid "Download a backup"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1957
+#: includes/class-cmm-admin.php:1959
 msgid "Download full backup (ZIP)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1958 includes/class-cmm-admin.php:1963
+#: includes/class-cmm-admin.php:1960 includes/class-cmm-admin.php:1965
 msgid "In it:"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1958
+#: includes/class-cmm-admin.php:1960
 msgid "dishes, categories, menus, price groups, the price history and scheduled price changes, photos – and all the settings (appearance, ordering on the website, general, prices) and the texts."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1959
+#: includes/class-cmm-admin.php:1961
 msgid "Restoring it makes the menu on the other website the same as here: the dishes and the look."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1962
+#: includes/class-cmm-admin.php:1964
 msgid "Download only the dishes (ZIP)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1963
+#: includes/class-cmm-admin.php:1965
 msgid "dishes, categories, menus, price groups, the price history and scheduled price changes, photos. No settings and no texts."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1964
+#: includes/class-cmm-admin.php:1966
 msgid "Restoring it changes the dishes, not the look: the website keeps its own settings and texts."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1966
+#: includes/class-cmm-admin.php:1968
 msgid "Never in a backup: the pages of the website with the menu on them, the WPForms form and the orders sent with it, the theme."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1969
+#: includes/class-cmm-admin.php:1971
 msgid "Restore from a backup"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1970
+#: includes/class-cmm-admin.php:1972
 msgid "What is replaced:"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1972
+#: includes/class-cmm-admin.php:1974
 msgid "Always: all dishes, categories, menus, price groups, the price history and scheduled price changes on this website – with the ones in the file."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1973
+#: includes/class-cmm-admin.php:1975
 msgid "Photos: added to the media library; the ones already there are used again, nothing is deleted."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1974
+#: includes/class-cmm-admin.php:1976
 msgid "From a full backup also the settings and texts, unless “Keep the settings and texts of this website” is ticked below. The order form and the cart page only when the same ones are on this website."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1975
+#: includes/class-cmm-admin.php:1977
 msgid "From a backup of only the dishes: the settings and texts of this website stay."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1977
+#: includes/class-cmm-admin.php:1979
 msgid "Download a backup of the current menu first if you may need it."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1982
+#: includes/class-cmm-admin.php:1984
 msgid "Largest file this server accepts: %s."
 msgstr ""
 
-#: includes/class-cmm-admin.php:1983
+#: includes/class-cmm-admin.php:1985
 msgid "Keep the settings and texts of this website (only the dishes from the file; the look does not change)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1984
+#: includes/class-cmm-admin.php:1986
 msgid "I understand that the current menu data will be replaced"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1985
+#: includes/class-cmm-admin.php:1987
 msgid "Replace all dishes, categories and menus with the ones in the backup?"
 msgstr ""
 
-#: includes/class-cmm-admin.php:1985
+#: includes/class-cmm-admin.php:1987
 msgid "Restore"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2006 includes/class-cmm-admin.php:2016
+#: includes/class-cmm-admin.php:2008 includes/class-cmm-admin.php:2018
 msgid "Reset the settings"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2010
+#: includes/class-cmm-admin.php:2012
 msgid "The settings are back as they were before the reset."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2010 includes/class-cmm-admin.php:2062
+#: includes/class-cmm-admin.php:2012 includes/class-cmm-admin.php:2064
 msgid "The settings and texts are back to the defaults."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2012
+#: includes/class-cmm-admin.php:2014
 msgid "All the settings of the plugin – appearance, ordering on the website, general, prices and texts – back to the defaults. The dishes, categories, menus, prices and photos stay."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2016
+#: includes/class-cmm-admin.php:2018
 msgid "Reset all the settings? The dishes, categories and menus stay. Afterwards it can be undone here."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2026
+#: includes/class-cmm-admin.php:2028
 msgid "Reset on %s."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2029
+#: includes/class-cmm-admin.php:2031
 msgid "Put the settings back as they were before the reset? What was changed since then is replaced."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2029
+#: includes/class-cmm-admin.php:2031
 msgid "Put the settings back as before the reset"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2046 includes/class-cmm-admin.php:2081
+#: includes/class-cmm-admin.php:2048 includes/class-cmm-admin.php:2083
 msgid "Delete everything"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2055
+#: includes/class-cmm-admin.php:2057
 msgid "Everything has been deleted: %1$d categories, %2$d dishes, %3$d menus."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2067
+#: includes/class-cmm-admin.php:2069
 msgid "All dishes, categories, menus, price groups, the price history, scheduled price changes and orders not yet sent are deleted for good."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2067
+#: includes/class-cmm-admin.php:2069
 msgid "Photos stay in the media library. Download a backup first if you may need the menu again."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2071
+#: includes/class-cmm-admin.php:2073
 msgid "Also put the settings and texts back to the defaults"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2076
+#: includes/class-cmm-admin.php:2078
 msgid "Your password (%s)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2081
+#: includes/class-cmm-admin.php:2083
 msgid "Delete all dishes, categories and menus? This cannot be undone."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2097 includes/class-cmm-admin.php:4366
+#: includes/class-cmm-admin.php:2099 includes/class-cmm-admin.php:4357
 msgid "General"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2098 includes/class-cmm-admin.php:4093
+#: includes/class-cmm-admin.php:2100 includes/class-cmm-admin.php:4084
 msgid "Appearance"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2101
+#: includes/class-cmm-admin.php:2103
 msgid "Texts"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2102
+#: includes/class-cmm-admin.php:2104
 msgid "Access"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2103
+#: includes/class-cmm-admin.php:2105
 msgid "Maintenance"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2125
+#: includes/class-cmm-admin.php:2127
 msgid "Computer"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2125
+#: includes/class-cmm-admin.php:2127
 msgid "Computer (wider than 1024 px)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2126
+#: includes/class-cmm-admin.php:2128
 msgid "Tablet"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2126
+#: includes/class-cmm-admin.php:2128
 msgid "Tablet (up to 1024 px)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2127
+#: includes/class-cmm-admin.php:2129
 msgid "Phone"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2127
+#: includes/class-cmm-admin.php:2129
 msgid "Phone (up to 600 px)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2138 includes/class-cmm-admin.php:2571
+#: includes/class-cmm-admin.php:2140 includes/class-cmm-admin.php:2571
 msgid "Screen"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2229
+#: includes/class-cmm-admin.php:2231
 msgid "As on the website"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2230
+#: includes/class-cmm-admin.php:2232
 msgid "On every computer"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2239
+#: includes/class-cmm-admin.php:2241
 msgid "Choose from Google Fonts…"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2241 includes/class-cmm-admin.php:2252
+#: includes/class-cmm-admin.php:2243 includes/class-cmm-admin.php:2254
 msgid "Own…"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2250
+#: includes/class-cmm-admin.php:2252
 msgid "Fonts found: %d"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2270
+#: includes/class-cmm-admin.php:2272
 msgid "The filled buttons: Add, Add the menu, To the order, Send the order … Empty: as now (the main colour, the corners of Colours and shape). The icon and buttons of categories, filters, tabs and search have their own settings."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2271
+#: includes/class-cmm-admin.php:2273
 msgid "The outlined buttons: Cancel, Print, Back … Empty: as now (white with the main colour). The icon and buttons of categories, filters, tabs and search have their own settings."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2283
+#: includes/class-cmm-admin.php:2285
 msgid "Colours"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2310
+#: includes/class-cmm-admin.php:2312
 msgid "The “Add” of the dish cards: the main button, or a text link with an arrow in the main button’s colour (in capitals, underlined; added: “✓ Added” in green). The round + on a photo stays as it is. The texts: empty – “Add” and “Added” in the language of the website."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2311
+#: includes/class-cmm-admin.php:2313
 msgid "“Add” on the dish cards"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2313 includes/class-cmm-admin.php:4300
+#: includes/class-cmm-admin.php:2315 includes/class-cmm-admin.php:4291
 msgid "Look"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2315
+#: includes/class-cmm-admin.php:2317
 msgid "Button"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2316
+#: includes/class-cmm-admin.php:2318
 msgid "Text with an arrow (ORDER →)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2322
+#: includes/class-cmm-admin.php:2324
 msgid "Text when added"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2323 includes/helpers.php:2909
+#: includes/class-cmm-admin.php:2325 includes/helpers.php:2962
 msgid "Added"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2339
+#: includes/class-cmm-admin.php:2341
 msgid "Empty: as now (as the design). The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px); empty on a tablet or phone: as on the larger screen. The fonts themselves are chosen above."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2340
+#: includes/class-cmm-admin.php:2342
 msgid "Fonts marked “Google” are loaded from Google’s servers when the menu is shown. Under GDPR this may need to be mentioned in the privacy policy / cookie consent. The others are on every computer and need nothing."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2343 includes/class-cmm-admin.php:4104
+#: includes/class-cmm-admin.php:2345 includes/class-cmm-admin.php:4095
 msgid "Fonts"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2345 includes/class-cmm-admin.php:2408
-#: includes/class-cmm-admin.php:3498
+#: includes/class-cmm-admin.php:2347 includes/class-cmm-admin.php:2408
+#: includes/class-cmm-admin.php:3496
 msgid "Main font"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2346 includes/class-cmm-admin.php:2409
-#: includes/class-cmm-admin.php:3499
+#: includes/class-cmm-admin.php:2348 includes/class-cmm-admin.php:2409
+#: includes/class-cmm-admin.php:3497
 msgid "Headings font"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2348
+#: includes/class-cmm-admin.php:2350
 msgid "Base size (all texts grow with it)"
 msgstr ""
 
@@ -2101,7 +2110,7 @@ msgstr ""
 msgid "Set the four together"
 msgstr ""
 
-#: includes/class-cmm-admin.php:2642 includes/class-cmm-admin.php:3435
+#: includes/class-cmm-admin.php:2642 includes/class-cmm-admin.php:3433
 msgid "As normal"
 msgstr ""
 
@@ -2137,7 +2146,7 @@ msgstr ""
 msgid "Empty: as the look (the colour shown). Default in the colour window empties the field."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2763 includes/class-cmm-admin.php:3454
+#: includes/class-cmm-admin.php:2763 includes/class-cmm-admin.php:3452
 msgid "hover and active: “As normal” keeps the normal shadow; “Own” sets its own (empty numbers: as normal); “None”: no shadow."
 msgstr ""
 
@@ -2158,7 +2167,7 @@ msgid "Style"
 msgstr ""
 
 #: includes/class-cmm-admin.php:2837 includes/class-cmm-admin.php:3011
-#: includes/class-cmm-admin.php:3406 includes/class-cmm-admin.php:3689
+#: includes/class-cmm-admin.php:3404 includes/class-cmm-admin.php:3683
 msgid "Height"
 msgstr ""
 
@@ -2222,7 +2231,7 @@ msgstr ""
 msgid "Off: a click on a dish shows its whole description in the card. On: the dish opens in a window. What the cards leave out (Dish cards → Content of the cards) the window can still show."
 msgstr ""
 
-#: includes/class-cmm-admin.php:2980 includes/class-cmm-admin.php:4089
+#: includes/class-cmm-admin.php:2980 includes/class-cmm-admin.php:4080
 msgid "Dish window"
 msgstr ""
 
@@ -2277,11 +2286,11 @@ msgid "Content of the window"
 msgstr ""
 
 #: includes/class-cmm-admin.php:3053 includes/class-cmm-admin.php:3152
-#: includes/class-cmm-admin.php:4159
+#: includes/class-cmm-admin.php:4150
 msgid "Markers (Popular, New, Vegan …)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3057 includes/class-cmm-admin.php:4174
+#: includes/class-cmm-admin.php:3057 includes/class-cmm-admin.php:4165
 msgid "Button “Add” (to the cart)"
 msgstr ""
 
@@ -2313,7 +2322,7 @@ msgstr ""
 msgid "Price and ordering"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3130 includes/class-cmm-admin.php:4307
+#: includes/class-cmm-admin.php:3130 includes/class-cmm-admin.php:4298
 msgid "Place"
 msgstr ""
 
@@ -2349,7 +2358,7 @@ msgstr ""
 msgid "Content of the dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3166 includes/helpers.php:2287
+#: includes/class-cmm-admin.php:3166 includes/helpers.php:2340
 msgid "As a category"
 msgstr ""
 
@@ -2357,793 +2366,757 @@ msgstr ""
 msgid "The menu in one block, as a category: its picture (Menus → the menu → Picture), name and description over the dishes, the price and “Add the menu” inside the block. The settings below are its own, as those of the categories."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3169
-msgid "Copy the look of the categories (picture, name, description, block) to the complex menu? Its own settings are replaced and the settings are saved."
-msgstr ""
-
-#: includes/class-cmm-admin.php:3169
-msgid "Copy from the categories"
-msgstr ""
-
-#: includes/class-cmm-admin.php:3177
+#: includes/class-cmm-admin.php:3175
 msgid "Of the whole complex menu (the set card, the compact box). The icons choose the screen; empty on the computer: as now (the greyed number, it follows the layout); on a tablet or phone: as on the larger screen."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3194
+#: includes/class-cmm-admin.php:3192
 msgid "Empty: as now (the colour shown)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3214
+#: includes/class-cmm-admin.php:3212
 msgid "The shadow of the whole complex menu; off by default."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3232 includes/class-cmm-admin.php:4103
+#: includes/class-cmm-admin.php:3230 includes/class-cmm-admin.php:4094
 msgid "Colours and shape"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3236
+#: includes/class-cmm-admin.php:3234
 msgid "Main colour (buttons, headings)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3237
+#: includes/class-cmm-admin.php:3235
 msgid "Text colour"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3238
+#: includes/class-cmm-admin.php:3236
 msgid "Muted text"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3239
+#: includes/class-cmm-admin.php:3237
 msgid "Background"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3240
+#: includes/class-cmm-admin.php:3238
 msgid "Card background"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3255
+#: includes/class-cmm-admin.php:3253
 msgid "For buttons, the cart, category pictures and other boxes. Dish cards, tabs, menu pictures and the dish window have their own corners under Appearance; empty there: this value."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3256
+#: includes/class-cmm-admin.php:3254
 msgid "Rounded corners by default"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3272
+#: includes/class-cmm-admin.php:3270
 msgid "Show off: the field is hidden in the windows and the website acts as if it were empty. Nothing is deleted: turned on again, everything is as it was. Required: the window can’t be saved while the field is empty (paste from Excel is not checked)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3273 includes/class-cmm-admin.php:4362
+#: includes/class-cmm-admin.php:3271 includes/class-cmm-admin.php:4353
 msgid "Menu fields"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3273 includes/class-cmm-admin.php:4361
+#: includes/class-cmm-admin.php:3271 includes/class-cmm-admin.php:4352
 msgid "Dish fields"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3278
+#: includes/class-cmm-admin.php:3276
 msgid "Main"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3279 includes/class-cmm-cart.php:242
+#: includes/class-cmm-admin.php:3277 includes/class-cmm-cart.php:242
 #: includes/class-cmm-cart.php:250
 msgid "More"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3279
+#: includes/class-cmm-admin.php:3277
 msgid "Advanced"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3285
+#: includes/class-cmm-admin.php:3283
 msgid "Turn off what you don’t use: the windows get shorter. Tick “Required” for what must never be empty."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3288
+#: includes/class-cmm-admin.php:3286
 msgid "Field"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3289 includes/class-cmm-admin.php:3549
-#: includes/class-cmm-admin.php:3663 includes/class-cmm-admin.php:3721
+#: includes/class-cmm-admin.php:3287 includes/class-cmm-admin.php:3547
+#: includes/class-cmm-admin.php:3657 includes/class-cmm-admin.php:3715
 #: includes/class-cmm-wpbakery.php:33
 msgid "Show"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3290
+#: includes/class-cmm-admin.php:3288
 msgid "Required"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3309
+#: includes/class-cmm-admin.php:3307
 msgid "In use: %d"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3318
+#: includes/class-cmm-admin.php:3316
 msgid "Always shown"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3325
+#: includes/class-cmm-admin.php:3323
 msgid "Always required"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3328
+#: includes/class-cmm-admin.php:3326
 msgid "Required: %s"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3376 includes/class-cmm-admin.php:3378
+#: includes/class-cmm-admin.php:3374 includes/class-cmm-admin.php:3376
 msgid "Layout of the pictures"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3388
+#: includes/class-cmm-admin.php:3386
 msgid "Show the number of dishes"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3394
+#: includes/class-cmm-admin.php:3392
 msgid "Size and shape"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3414
+#: includes/class-cmm-admin.php:3412
 msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3415
+#: includes/class-cmm-admin.php:3413
 msgid "Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3416
+#: includes/class-cmm-admin.php:3414
 msgid "hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3460
+#: includes/class-cmm-admin.php:3458
 msgid "Empty: as the layout (normal) or as normal (hover, active). color: the name. overlay: how dark the picture is, only for the “darkened” layouts. scale: the picture bigger or smaller (1 = as it is; hover by default 1.05)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3489
+#: includes/class-cmm-admin.php:3487
 msgid "The name and the number of dishes on the pictures. Empty: as the layout chosen above (e.g. on the picture: bigger, in capitals); the category pictures take the font and italic of the name of a category (Categories → Name). On each screen; empty on a tablet or phone: as on the larger screen. The background: only for the layouts with the name in a white pill or a coloured block."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3491
+#: includes/class-cmm-admin.php:3489
 msgid "Label"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3511
+#: includes/class-cmm-admin.php:3509
 msgid "Background of the name (pill, block)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3533
+#: includes/class-cmm-admin.php:3531
 msgid "Without a picture “All” shows small squares (“All” is not there when the buttons scroll to the category). The pictures of the categories: in each category (Categories → the category → Image); a category without one shows the first letter of its name. A menu inside the menu: its own picture."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3534
+#: includes/class-cmm-admin.php:3532
 msgid "Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3536
+#: includes/class-cmm-admin.php:3534
 msgid "Picture for “All”"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3549 includes/class-cmm-admin.php:3663
-#: includes/class-cmm-admin.php:3722
+#: includes/class-cmm-admin.php:3547 includes/class-cmm-admin.php:3657
+#: includes/class-cmm-admin.php:3716
 msgid "Do not show"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3556
+#: includes/class-cmm-admin.php:3554
 msgid "Block"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3558
-msgid "Own look: the category buttons get their own look, colours, text, spaces and shadow – the same settings as the menu tabs, but their own. “Copy from the menu tabs” starts from the tabs’ look."
+#: includes/class-cmm-admin.php:3556
+msgid "Own look: the category buttons get their own look, colours, text, spaces and shadow – the same settings as the menu tabs, but their own."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3569
+#: includes/class-cmm-admin.php:3567
 msgid "For the buttons of [cmm_categories]: they stay at the top of the screen while the dishes are scrolled. Put them in the same element as the dishes (e.g. one WPBakery element), or they stop at the end of their own block. In the whole menu ([cmm_menu]) the search and buttons always stay at the top."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3570
+#: includes/class-cmm-admin.php:3568
 msgid "Filter: only the dishes of the chosen category are shown (“All” shows them all again). Scroll to the category: every category stays, the page goes to the chosen one and the button of the category on the screen lights up while scrolling – like a table of contents. A search or a diet or allergy filter hides dishes in every case."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3571
+#: includes/class-cmm-admin.php:3569
 msgid "The height of the theme’s header when it stays at the top of the screen, so it does not cover the buttons or the dishes. 0 = no space."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3576 includes/class-cmm-admin.php:3680
-#: includes/class-cmm-admin.php:3712 includes/class-cmm-admin.php:3759
+#: includes/class-cmm-admin.php:3574 includes/class-cmm-admin.php:3674
+#: includes/class-cmm-admin.php:3706 includes/class-cmm-admin.php:3753
 msgid "Visibility"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3576
+#: includes/class-cmm-admin.php:3574
 msgid "The category buttons (or pictures) above the dishes, on each screen (empty on a tablet or phone: as on the larger screen). In the whole menu nav=\"no\" in the shortcode leaves them out on a page."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3580
+#: includes/class-cmm-admin.php:3578
 msgid "Show the categories as"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3582
+#: includes/class-cmm-admin.php:3580
 msgid "Buttons (the names)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3583
+#: includes/class-cmm-admin.php:3581
 msgid "Buttons with a picture (a small picture and the name)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3584 includes/class-cmm-admin.php:4131
+#: includes/class-cmm-admin.php:3582 includes/class-cmm-admin.php:4122
 msgid "Pictures (a picture with the name)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3588
+#: includes/class-cmm-admin.php:3586
 msgid "Size of the picture (px)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3591
+#: includes/class-cmm-admin.php:3589
 msgid "Shape of the picture"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3593
+#: includes/class-cmm-admin.php:3591
 msgid "Round"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3594
+#: includes/class-cmm-admin.php:3592
 msgid "Rounded square"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3599
+#: includes/class-cmm-admin.php:3597
 msgid "A click on a category button"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3607
+#: includes/class-cmm-admin.php:3605
 msgid "Space at the top"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3609
+#: includes/class-cmm-admin.php:3607
 msgid "The category buttons stay at the top while scrolling"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3616
+#: includes/class-cmm-admin.php:3614
 msgid "A grid: the pictures in rows of the number of columns set below. One row: all in one row, the visitor scrolls it sideways (the columns set below show at a time). Empty on a tablet or phone: as on the larger screen."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3617
+#: includes/class-cmm-admin.php:3615
 msgid "While the category buttons stay at the top (above), the pictures turn small there: a round picture with the name in one row, so they do not cover the dishes."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3620
+#: includes/class-cmm-admin.php:3618
 msgid "Category pictures"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3622
+#: includes/class-cmm-admin.php:3620
 msgid "The pictures"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3622
+#: includes/class-cmm-admin.php:3620
 msgid "In a grid"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3622
+#: includes/class-cmm-admin.php:3620
 msgid "In one row"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3624
-msgid "Copy the look of the menu pictures to the category pictures? Their own settings are replaced and the settings are saved."
-msgstr ""
-
-#: includes/class-cmm-admin.php:3624
-msgid "Copy from the menu pictures"
-msgstr ""
-
-#: includes/class-cmm-admin.php:3626
+#: includes/class-cmm-admin.php:3622
 msgid "No picture above each category (it is on the button)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3631 includes/class-cmm-admin.php:3633
+#: includes/class-cmm-admin.php:3627 includes/class-cmm-admin.php:3629
 msgid "Look of the category buttons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3635 includes/class-cmm-admin.php:3988
+#: includes/class-cmm-admin.php:3631 includes/class-cmm-admin.php:3982
 msgid "As the design (round buttons)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3636 includes/class-cmm-admin.php:3989
+#: includes/class-cmm-admin.php:3632 includes/class-cmm-admin.php:3983
 msgid "Own look (set below)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3640
-msgid "Copy the look of the menu tabs to the category buttons? Their own settings are replaced and the settings are saved."
-msgstr ""
-
-#: includes/class-cmm-admin.php:3640 includes/class-cmm-admin.php:3993
-msgid "Copy from the menu tabs"
-msgstr ""
-
-#: includes/class-cmm-admin.php:3669
+#: includes/class-cmm-admin.php:3663
 msgid "The picture of the menu (Menus → the menu → Picture) above its name. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as the design."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3669
+#: includes/class-cmm-admin.php:3663
 msgid "The picture of a category above its dishes and with the shortcode [cmm_category id=\"…\"] (Settings → General → Shortcodes): for your own layout, e.g. the picture next to the dishes. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as now (a space under it, the corners of Colours and shape)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3670
+#: includes/class-cmm-admin.php:3664
 msgid "As the picture"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3673
+#: includes/class-cmm-admin.php:3667
 msgid "Picture of the menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3673
+#: includes/class-cmm-admin.php:3667
 msgid "Picture of a category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3675
+#: includes/class-cmm-admin.php:3669
 msgid "On each screen (empty on a tablet or phone: as on the larger screen)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3675
+#: includes/class-cmm-admin.php:3669
 msgid "Above the dishes of each category, in all menus, on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_image=\"yes\" or cat_image=\"no\" in the shortcode. [cmm_category id=\"…\"] shows the picture in either case, with the settings below – so they stay when it is off."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3682 includes/class-cmm-admin.php:3764
-#: includes/class-cmm-admin.php:4245
+#: includes/class-cmm-admin.php:3676 includes/class-cmm-admin.php:3758
+#: includes/class-cmm-admin.php:4236
 msgid "Alignment"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3687
+#: includes/class-cmm-admin.php:3681
 msgid "Over the top edge"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3687
+#: includes/class-cmm-admin.php:3681
 msgid "The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3705
+#: includes/class-cmm-admin.php:3699
 msgid "The name of the complex menu in its block, on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3705
+#: includes/class-cmm-admin.php:3699
 msgid "The name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines, so the page keeps its headings. On a single page: heading=\"no\" in the shortcode."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3710
+#: includes/class-cmm-admin.php:3704
 msgid "Name of the menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3710 includes/helpers.php:1173
+#: includes/class-cmm-admin.php:3704 includes/helpers.php:1226
 msgid "Category name"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3719
+#: includes/class-cmm-admin.php:3713
 msgid "Link “#”"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3719
+#: includes/class-cmm-admin.php:3713
 msgid "A small # by the name (on hover) that links to the category, e.g. to send it to someone."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3731
+#: includes/class-cmm-admin.php:3725
 msgid "Over the name"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3733
+#: includes/class-cmm-admin.php:3727
 msgid "Nothing"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3734
+#: includes/class-cmm-admin.php:3728
 msgid "Number between lines (◆ N° 01 ◆)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3735
+#: includes/class-cmm-admin.php:3729
 msgid "Diamond between lines (◆)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3738
+#: includes/class-cmm-admin.php:3732
 msgid "Before the number"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3742 includes/class-cmm-admin.php:3743
+#: includes/class-cmm-admin.php:3736 includes/class-cmm-admin.php:3737
 msgid "Colour of the ornament"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3753
+#: includes/class-cmm-admin.php:3747
 msgid "The description of the menu (Menus → the menu → Description) under its name, on each screen (empty on a tablet or phone: as on the larger screen)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3753
+#: includes/class-cmm-admin.php:3747
 msgid "Under the name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_desc=\"yes\" or cat_desc=\"no\" in the shortcode. [cmm_category id=\"…\" show=\"description\"] shows it in either case."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3757
+#: includes/class-cmm-admin.php:3751
 msgid "Description of the menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3757 includes/helpers.php:1174
+#: includes/class-cmm-admin.php:3751 includes/helpers.php:1227
 msgid "Description of a category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3764
+#: includes/class-cmm-admin.php:3758
 msgid "Where the block of the description stands when it is narrower than the column (Width)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3780
+#: includes/class-cmm-admin.php:3774
 msgid "The block of the complex menu – its picture, name, description, dishes and price together: the space around it, a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3780
+#: includes/class-cmm-admin.php:3774
 msgid "The block of each category – its picture, name, description and dishes together: the space around it (Margin: the space between the categories, empty: 36px under each), a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen. Sub-categories are inside it."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3784
+#: includes/class-cmm-admin.php:3778
 msgid "Block of the menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3784
+#: includes/class-cmm-admin.php:3778
 msgid "Block of a category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3794
+#: includes/class-cmm-admin.php:3788
 msgid "A thin second frame inside the block, this far from its edge – as a sheet with a double line. 0 or empty: none."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3796
+#: includes/class-cmm-admin.php:3790
 msgid "Inner line: distance"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3799
+#: includes/class-cmm-admin.php:3793
 msgid "Inner line: width"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3803 includes/class-cmm-admin.php:3804
+#: includes/class-cmm-admin.php:3797 includes/class-cmm-admin.php:3798
 msgid "Inner line: colour"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3942
+#: includes/class-cmm-admin.php:3936
 msgid "Empty: the whole column. In % of the column or in px; never wider than the column."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3960
+#: includes/class-cmm-admin.php:3954
 msgid "E.g. no vegan dish in the menu: no “Vegan” button. An allergen no dish contains is left out of the allergy filter."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3961
-msgid "As the category buttons: the diet and allergen buttons look like the category buttons (Settings → Appearance → Categories). Own look: their own colours, text, spaces and shadow – the same settings as the menu tabs, but their own. “Copy from …” starts from the look of the menu tabs or the own look of the category buttons."
+#: includes/class-cmm-admin.php:3955
+msgid "As the category buttons: the diet and allergen buttons look like the category buttons (Settings → Appearance → Categories). Own look: their own colours, text, spaces and shadow – the same settings as the menu tabs, but their own."
 msgstr ""
 
-#: includes/class-cmm-admin.php:3965
+#: includes/class-cmm-admin.php:3959
 msgid "What the filters show"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3966
+#: includes/class-cmm-admin.php:3960
 msgid "Diet buttons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3967 includes/class-cmm-admin.php:3972
-#: includes/class-cmm-frontend.php:1693
+#: includes/class-cmm-admin.php:3961 includes/class-cmm-admin.php:3966
+#: includes/class-cmm-frontend.php:1738
 msgid "Allergy filter"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3969
+#: includes/class-cmm-admin.php:3963
 msgid "Hide buttons nothing in the menu matches"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3970
+#: includes/class-cmm-admin.php:3964
 msgid "A “Clear filters” button while a filter is on"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3974
+#: includes/class-cmm-admin.php:3968
 msgid "A button that opens a list to tick"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3975
+#: includes/class-cmm-admin.php:3969
 msgid "A button for each allergen"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3983 includes/class-cmm-admin.php:3985
+#: includes/class-cmm-admin.php:3977 includes/class-cmm-admin.php:3979
 msgid "Look of the filter buttons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3987
+#: includes/class-cmm-admin.php:3981
 msgid "As the category buttons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:3993
-msgid "Copy the look of the menu tabs to the filter buttons? Their own settings are replaced and the settings are saved."
-msgstr ""
-
-#: includes/class-cmm-admin.php:3994
-msgid "Copy the own look of the category buttons to the filter buttons? Their own settings are replaced and the settings are saved."
-msgstr ""
-
-#: includes/class-cmm-admin.php:3994
-msgid "Copy from the category buttons"
-msgstr ""
-
-#: includes/class-cmm-admin.php:4011 includes/class-cmm-admin.php:4304
+#: includes/class-cmm-admin.php:4002 includes/class-cmm-admin.php:4295
 #: includes/class-cmm-cart.php:338
 msgid "Icon and text"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4012
+#: includes/class-cmm-admin.php:4003
 msgid "Icon only (the name as a tip)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4013 includes/helpers.php:2329
+#: includes/class-cmm-admin.php:4004 includes/helpers.php:2382
 msgid "Text only"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4015
+#: includes/class-cmm-admin.php:4006
 msgid "The built-in icons take the colour of the button or text. An own picture: a small square picture (PNG or SVG with a transparent background looks best)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4018
+#: includes/class-cmm-admin.php:4009
 msgid "Icons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4020
+#: includes/class-cmm-admin.php:4011
 msgid "On the filter buttons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4027
+#: includes/class-cmm-admin.php:4018
 msgid "On the dish cards"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4030
+#: includes/class-cmm-admin.php:4021
 msgid "Text only (as before)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4034
+#: includes/class-cmm-admin.php:4025
 msgid "Size of the icons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4037 includes/class-cmm-admin.php:4038
+#: includes/class-cmm-admin.php:4028 includes/class-cmm-admin.php:4029
 msgid "Colour of the icons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4043 includes/helpers.php:892
+#: includes/class-cmm-admin.php:4034 includes/helpers.php:945
 msgid "Diets"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4061
+#: includes/class-cmm-admin.php:4052
 msgid "Built-in icon"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4062
+#: includes/class-cmm-admin.php:4053
 msgid "Own picture"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4063
+#: includes/class-cmm-admin.php:4054
 msgid "No icon"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4065
+#: includes/class-cmm-admin.php:4056
 msgid "Remove picture"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4083 includes/class-cmm-admin.php:4108
+#: includes/class-cmm-admin.php:4074 includes/class-cmm-admin.php:4099
 msgid "Basics"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4084
+#: includes/class-cmm-admin.php:4075
 msgid "Choosing a menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4087 includes/helpers.php:694
+#: includes/class-cmm-admin.php:4078 includes/helpers.php:747
 msgid "Filters"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4088
+#: includes/class-cmm-admin.php:4079
 msgid "Dish cards"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4105 includes/helpers.php:2030
+#: includes/class-cmm-admin.php:4096 includes/helpers.php:2083
 msgid "Buttons"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4126
+#: includes/class-cmm-admin.php:4117
 msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → General)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4127
+#: includes/class-cmm-admin.php:4118
 msgid "Several menus on a page"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4128
+#: includes/class-cmm-admin.php:4119
 msgid "Several menus on a page: choosing a menu"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4130
+#: includes/class-cmm-admin.php:4121
 msgid "Tabs (buttons with the names)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4154
+#: includes/class-cmm-admin.php:4145
 msgid "What the dish cards show, for all menus. What is off here is still in the dish window (Click on a dish: Open the dish in a window). Photos: on a single page they can be changed with the shortcode options (Settings → General)."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4155
+#: includes/class-cmm-admin.php:4146
 msgid "Content of the cards"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4162
+#: includes/class-cmm-admin.php:4153
 msgid "Description in the card"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4166
+#: includes/class-cmm-admin.php:4157
 msgid "Shortened to %d line"
 msgid_plural "Shortened to %d lines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-admin.php:4168
+#: includes/class-cmm-admin.php:4159
 msgid "Whole description"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4178
+#: includes/class-cmm-admin.php:4169
 msgid "A category with many dishes shows its first ones and a button “Show all dishes” for the rest. While a visitor searches or filters, every matching dish is shown. On a single page: more=\"6\" or more=\"no\" in the shortcode. Complex menus are always shown whole."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4179
+#: includes/class-cmm-admin.php:4170
 msgid "Long categories"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4180
+#: includes/class-cmm-admin.php:4171
 msgid "Show only the first dishes of a category, with a button for the rest"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4182
+#: includes/class-cmm-admin.php:4173
 msgid "Dishes shown first"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4182
+#: includes/class-cmm-admin.php:4173
 msgid "Empty on a tablet or phone: as on the larger screen. In two or more columns an even number fills the last row."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4207
+#: includes/class-cmm-admin.php:4198
 msgid "Show the search field"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4211
+#: includes/class-cmm-admin.php:4202
 msgid "The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4212
+#: includes/class-cmm-admin.php:4203
 msgid "What is searched"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4214
+#: includes/class-cmm-admin.php:4205
 msgid "Look for the words in"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4219
+#: includes/class-cmm-admin.php:4210
 msgid "Where to search"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4221
+#: includes/class-cmm-admin.php:4212
 msgid "In all menus (the chosen menu is set aside while searching)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4222
+#: includes/class-cmm-admin.php:4213
 msgid "Only in the chosen menu or category"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4228
+#: includes/class-cmm-admin.php:4219
 msgid "The text in the field and “Dishes found:” can be changed in Settings → Texts."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4229
+#: includes/class-cmm-admin.php:4220
 msgid "The field"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4231
+#: includes/class-cmm-admin.php:4222
 msgid "Place of the field"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4233
+#: includes/class-cmm-admin.php:4224
 msgid "Above the choice of menu and categories"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4234
+#: includes/class-cmm-admin.php:4225
 msgid "Under the choice of menu and categories"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4235
+#: includes/class-cmm-admin.php:4226
 msgid "In one row with the filters"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4236
+#: includes/class-cmm-admin.php:4227
 msgid "Over the dishes (under the filters)"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4239
+#: includes/class-cmm-admin.php:4230
 msgid "Width of the field"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4241
+#: includes/class-cmm-admin.php:4232
 msgid "Whole width"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4242
+#: includes/class-cmm-admin.php:4233
 msgid "Narrow"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4252
+#: includes/class-cmm-admin.php:4243
 msgid "Button “×” to empty the field"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4253
+#: includes/class-cmm-admin.php:4244
 msgid "Show how many dishes were found"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4257
+#: includes/class-cmm-admin.php:4248
 msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4274
+#: includes/class-cmm-admin.php:4265
 msgid "focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4295
+#: includes/class-cmm-admin.php:4286
 msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Colours empty: the main colour and white; hover empty: a little darker."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4296
+#: includes/class-cmm-admin.php:4287
 msgid "Search button"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4297
+#: includes/class-cmm-admin.php:4288
 msgid "Show a search button"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4309
+#: includes/class-cmm-admin.php:4300
 msgid "In the field, on the right"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4310
+#: includes/class-cmm-admin.php:4301
 msgid "Next to the field"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4344
+#: includes/class-cmm-admin.php:4335
 msgid "Settings sections"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4363 includes/class-cmm-admin.php:4384
+#: includes/class-cmm-admin.php:4354 includes/class-cmm-admin.php:4375
 msgid "Language"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4388
+#: includes/class-cmm-admin.php:4379
 msgid "Language in the admin"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4389
+#: includes/class-cmm-admin.php:4380
 msgid "Language on the website"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4395
+#: includes/class-cmm-admin.php:4386
 msgid "As in the system"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4413 includes/class-cmm-admin.php:4415
+#: includes/class-cmm-admin.php:4404 includes/class-cmm-admin.php:4406
 msgid "Currency"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4416
+#: includes/class-cmm-admin.php:4407
 msgid "Display"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4423
+#: includes/class-cmm-admin.php:4414
 msgid "Decimals"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4440
+#: includes/class-cmm-admin.php:4431
 msgid "Menu access only for an employee: Users → Add New, role “Menu manager”."
 msgstr ""
 
-#: includes/class-cmm-admin.php:4442
+#: includes/class-cmm-admin.php:4433
 msgid "Menu managers now:"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4444
+#: includes/class-cmm-admin.php:4435
 msgid "Add user"
 msgstr ""
 
-#: includes/class-cmm-admin.php:4448
+#: includes/class-cmm-admin.php:4439
 msgid "Save settings"
 msgstr ""
 
@@ -3207,7 +3180,7 @@ msgstr ""
 msgid "The cart page of the backup (“%s”) is not on this website. Choose the page in Settings → Ordering on the website → Cart."
 msgstr ""
 
-#: includes/class-cmm-cart.php:117 includes/class-cmm-frontend.php:1376
+#: includes/class-cmm-cart.php:117 includes/class-cmm-frontend.php:1421
 msgid "Add the menu"
 msgstr ""
 
@@ -3223,13 +3196,13 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: includes/class-cmm-cart.php:121 includes/class-cmm-quote.php:421
-#: includes/class-cmm-quote.php:435
+#: includes/class-cmm-cart.php:121 includes/class-cmm-quote.php:440
+#: includes/class-cmm-quote.php:456
 msgid "children"
 msgstr ""
 
-#: includes/class-cmm-cart.php:122 includes/class-cmm-cart.php:805
-#: includes/class-cmm-cart.php:849
+#: includes/class-cmm-cart.php:122 includes/class-cmm-cart.php:812
+#: includes/class-cmm-cart.php:859
 msgid "adults"
 msgstr ""
 
@@ -3285,8 +3258,8 @@ msgstr ""
 msgid "Your order"
 msgstr ""
 
-#: includes/class-cmm-cart.php:238 includes/class-cmm-cart.php:917
-#: includes/class-cmm-cart.php:953
+#: includes/class-cmm-cart.php:238 includes/class-cmm-cart.php:927
+#: includes/class-cmm-cart.php:963
 msgid "Number of persons"
 msgstr ""
 
@@ -3334,73 +3307,83 @@ msgstr ""
 msgid "Nothing, only the icon"
 msgstr ""
 
-#: includes/class-cmm-cart.php:650 includes/class-cmm-quote.php:253
+#: includes/class-cmm-cart.php:652 includes/class-cmm-quote.php:272
 msgid "One of the dishes you chose is no longer available. Remove it and try again."
 msgstr ""
 
-#: includes/class-cmm-cart.php:658 includes/class-cmm-quote.php:326
+#: includes/class-cmm-cart.php:660 includes/class-cmm-quote.php:345
 #: includes/class-cmm-wpforms.php:328
 msgid "You have not chosen any dishes yet."
 msgstr ""
 
-#: includes/class-cmm-cart.php:763 includes/class-cmm-cart.php:936
-#: includes/class-cmm-cart.php:976
+#: includes/class-cmm-cart.php:766 includes/class-cmm-cart.php:946
+#: includes/class-cmm-cart.php:986
 msgid "Some choices have price on request and are not included in the total."
 msgstr ""
 
-#: includes/class-cmm-cart.php:805 includes/helpers.php:1570
+#: includes/class-cmm-cart.php:807
+msgid "%1$d dish: %2$s"
+msgid_plural "%1$d dishes: %2$s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-cmm-cart.php:812 includes/helpers.php:1623
 msgid "persons"
 msgstr ""
 
-#: includes/class-cmm-cart.php:812
+#: includes/class-cmm-cart.php:819 includes/class-cmm-quote.php:250
+msgid "Choose %s dishes of the menu."
+msgstr ""
+
+#: includes/class-cmm-cart.php:822
 msgid "Minimum %d persons."
 msgstr ""
 
-#: includes/class-cmm-cart.php:856
+#: includes/class-cmm-cart.php:866
 msgid "Minimum %s"
 msgstr ""
 
-#: includes/class-cmm-cart.php:887
+#: includes/class-cmm-cart.php:897
 msgid "%1$d adults, %2$d children"
 msgstr ""
 
-#: includes/class-cmm-cart.php:899
+#: includes/class-cmm-cart.php:909
 msgid "Subtotal"
 msgstr ""
 
-#: includes/class-cmm-cart.php:900
+#: includes/class-cmm-cart.php:910
 msgid "Discount"
 msgstr ""
 
-#: includes/class-cmm-cart.php:902
+#: includes/class-cmm-cart.php:912
 msgid "Estimated total"
 msgstr ""
 
-#: includes/class-cmm-db.php:607 includes/class-cmm-db.php:1013
+#: includes/class-cmm-db.php:607 includes/class-cmm-db.php:1050
 msgid "%s (copy)"
 msgstr ""
 
-#: includes/class-cmm-db.php:1109
+#: includes/class-cmm-db.php:1146
 msgid "System"
 msgstr ""
 
-#: includes/class-cmm-db.php:1121
+#: includes/class-cmm-db.php:1158
 msgid "Manual change"
 msgstr ""
 
-#: includes/class-cmm-db.php:1122
+#: includes/class-cmm-db.php:1159
 msgid "Bulk change"
 msgstr ""
 
-#: includes/class-cmm-db.php:1123
+#: includes/class-cmm-db.php:1160
 msgid "Scheduled change"
 msgstr ""
 
-#: includes/class-cmm-db.php:1124
+#: includes/class-cmm-db.php:1161
 msgid "Import"
 msgstr ""
 
-#: includes/class-cmm-db.php:1125
+#: includes/class-cmm-db.php:1162
 msgid "Bulk change undone"
 msgstr ""
 
@@ -3408,176 +3391,209 @@ msgstr ""
 msgid "Only you as an administrator see this"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:273
+#: includes/class-cmm-frontend.php:276
 msgid "Restaurant Menu Manager: menu not found. Check the id in the shortcode."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:502
+#: includes/class-cmm-frontend.php:505
 msgid "give the dish: [cmm_dish id=\"…\"]."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:507 includes/class-cmm-frontend.php:2289
+#: includes/class-cmm-frontend.php:510 includes/class-cmm-frontend.php:2334
 msgid "the dish is in no menu shown on the website."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:533
+#: includes/class-cmm-frontend.php:536
 msgid "the filters are turned off (Settings → Appearance → Filters)."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:548
+#: includes/class-cmm-frontend.php:551
 msgid "give a menu shown on the website: [cmm_categories menu=\"…\"]."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:580
+#: includes/class-cmm-frontend.php:586
+msgid "none of the menus given is shown on the website: [cmm_menus menus=\"…\"]."
+msgstr ""
+
+#: includes/class-cmm-frontend.php:600
 msgid "fewer than two menus are shown on the website: nothing to choose."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:597
+#: includes/class-cmm-frontend.php:617
 msgid "give a complex menu (fixed price) shown on the website: [cmm_menu_price menu=\"…\"]."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:667
+#: includes/class-cmm-frontend.php:687
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1068 includes/class-cmm-frontend.php:2033
+#: includes/class-cmm-frontend.php:1088 includes/class-cmm-frontend.php:2078
 msgid "No dishes match the search or filter."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1108
+#: includes/class-cmm-frontend.php:1128
 msgid "Search the menu"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1110
+#: includes/class-cmm-frontend.php:1130
 msgid "Search for dishes, ingredients or categories…"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1112
+#: includes/class-cmm-frontend.php:1132
 msgid "Clear the search"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1116
+#: includes/class-cmm-frontend.php:1136
 msgid "Dishes found:"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1361
+#: includes/class-cmm-frontend.php:1389
+msgid "Choose %s dishes"
+msgstr ""
+
+#: includes/class-cmm-frontend.php:1389 includes/class-cmm-quote.php:438
+#: includes/helpers.php:1622
+msgid "per person"
+msgstr ""
+
+#: includes/class-cmm-frontend.php:1392
 msgid "Children:"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1365
+#: includes/class-cmm-frontend.php:1396
 msgid "minimum %d persons"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1373
+#: includes/class-cmm-frontend.php:1404
 msgid "Persons"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1691 includes/class-cmm-frontend.php:1693
+#: includes/class-cmm-frontend.php:1415
+msgid "Chosen: %1$d · %2$s"
+msgstr ""
+
+#: includes/class-cmm-frontend.php:1417 includes/class-cmm-frontend.php:1419
+msgid "Chosen: %1$d – choose %2$s"
+msgstr ""
+
+#: includes/class-cmm-frontend.php:1736 includes/class-cmm-frontend.php:1738
 msgid "Hide dishes that contain:"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1697
+#: includes/class-cmm-frontend.php:1742
 msgid "Clear filters"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1918
+#: includes/class-cmm-frontend.php:1963
 msgid "Show all dishes (%d)"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1919
+#: includes/class-cmm-frontend.php:1964
 msgid "Show fewer dishes"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1922
+#: includes/class-cmm-frontend.php:1967
 msgid "Previous dish"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1922
+#: includes/class-cmm-frontend.php:1967
 msgid "Next dish"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1922
+#: includes/class-cmm-frontend.php:1967
 msgid "Quantity"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1922
+#: includes/class-cmm-frontend.php:1967
 msgid "The link has been copied"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1925
+#: includes/class-cmm-frontend.php:1970
 msgid "Preview – only you as an administrator can see this menu now (draft or out of season)."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1928
+#: includes/class-cmm-frontend.php:1973
 msgid "Ordering is on, but the order form is not set up yet."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1948 includes/class-cmm-frontend.php:2733
+#: includes/class-cmm-frontend.php:1993 includes/class-cmm-frontend.php:2783
 msgid "Print / save as PDF"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:1976
+#: includes/class-cmm-frontend.php:2021
 msgid "The menu has no dishes yet."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2006
+#: includes/class-cmm-frontend.php:2051
 msgid "Link to the menu"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2006
+#: includes/class-cmm-frontend.php:2051
 msgid "Link to the category"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2037
+#: includes/class-cmm-frontend.php:2082
 msgid "Do you have allergies? Let us know in the order and we will help you."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2275
+#: includes/class-cmm-frontend.php:2320
 msgid "give the dish: [cmm_dish_info id=\"…\"]."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2311 includes/class-cmm-frontend.php:2565
+#: includes/class-cmm-frontend.php:2356 includes/class-cmm-frontend.php:2611
 msgid "Children: %s"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2318 includes/class-cmm-frontend.php:2521
+#: includes/class-cmm-frontend.php:2363 includes/class-cmm-frontend.php:2567
 msgid "Add %s"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2323 includes/class-cmm-frontend.php:2549
+#: includes/class-cmm-frontend.php:2368 includes/class-cmm-frontend.php:2595
 msgid "Ingredients:"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2328 includes/class-cmm-frontend.php:2552
-#: includes/class-cmm-frontend.php:2746
+#: includes/class-cmm-frontend.php:2373 includes/class-cmm-frontend.php:2598
+#: includes/class-cmm-frontend.php:2796
 msgid "Allergens:"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2393
+#: includes/class-cmm-frontend.php:2438
 msgid "give a menu shown on the website: [cmm_menu_info menu=\"…\"]."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2433
+#: includes/class-cmm-frontend.php:2478
 msgid "give a category: [cmm_category id=\"…\"]."
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2546
+#: includes/class-cmm-frontend.php:2592
 msgid "Show less"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2546
+#: includes/class-cmm-frontend.php:2592
 msgid "Read more"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2561
+#: includes/class-cmm-frontend.php:2607
 msgid "Minimum %1$s %2$s"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2568
+#: includes/class-cmm-frontend.php:2614
 msgid "Add-ons available"
 msgstr ""
 
-#: includes/class-cmm-frontend.php:2675
+#: includes/class-cmm-frontend.php:2626
+msgid "Chosen"
+msgstr ""
+
+#: includes/class-cmm-frontend.php:2626
+msgid "Choose"
+msgstr ""
+
+#: includes/class-cmm-frontend.php:2626
+msgid "Choose %s"
+msgstr ""
+
+#: includes/class-cmm-frontend.php:2725
 msgid "Preview:"
 msgstr ""
 
@@ -3671,55 +3687,51 @@ msgstr ""
 msgid "New price: %s"
 msgstr ""
 
-#: includes/class-cmm-quote.php:205
+#: includes/class-cmm-quote.php:206
 msgid "Ordering is not enabled for this menu."
 msgstr ""
 
-#: includes/class-cmm-quote.php:208
+#: includes/class-cmm-quote.php:209
 msgid "The menu is not published."
 msgstr ""
 
-#: includes/class-cmm-quote.php:216
+#: includes/class-cmm-quote.php:217
 msgid "Enter the number of persons."
 msgstr ""
 
-#: includes/class-cmm-quote.php:219
+#: includes/class-cmm-quote.php:220
 msgid "The minimum number of persons for this menu is %d."
 msgstr ""
 
-#: includes/class-cmm-quote.php:263
+#: includes/class-cmm-quote.php:282
 msgid "“%s” is not available now."
 msgstr ""
 
-#: includes/class-cmm-quote.php:283
+#: includes/class-cmm-quote.php:302
 msgid "The minimum quantity for “%1$s” is %2$s %3$s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:343
+#: includes/class-cmm-quote.php:362
 msgid "The minimum order amount is %1$s. You have chosen %2$s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:400
+#: includes/class-cmm-quote.php:419
 msgid "The menu is available from %1$s to %2$s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:404
+#: includes/class-cmm-quote.php:423
 msgid "The menu is available from %s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:407
+#: includes/class-cmm-quote.php:426
 msgid "The menu is available until and including %s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:419
+#: includes/class-cmm-quote.php:438
 msgid "price on request"
 msgstr ""
 
-#: includes/class-cmm-quote.php:419 includes/helpers.php:1569
-msgid "per person"
-msgstr ""
-
-#: includes/class-cmm-quote.php:425 includes/class-cmm-quote.php:443
+#: includes/class-cmm-quote.php:446 includes/class-cmm-quote.php:464
 msgid "On request"
 msgstr ""
 
@@ -3769,11 +3781,11 @@ msgid_plural "%d prices put back."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-rest.php:594
+#: includes/class-cmm-rest.php:602
 msgid "Ordering is not set up yet. Please contact us directly."
 msgstr ""
 
-#: includes/class-cmm-rest.php:618
+#: includes/class-cmm-rest.php:626
 msgid "Too many orders were started from your connection. Please wait a few minutes and try again."
 msgstr ""
 
@@ -3806,7 +3818,7 @@ msgstr ""
 msgid "Default (from settings)"
 msgstr ""
 
-#: includes/class-cmm-wpbakery.php:60 includes/helpers.php:2283
+#: includes/class-cmm-wpbakery.php:60 includes/helpers.php:2336
 msgid "List"
 msgstr ""
 
@@ -3814,8 +3826,8 @@ msgstr ""
 msgid "Cards with images"
 msgstr ""
 
-#: includes/class-cmm-wpbakery.php:62 includes/helpers.php:2286
-#: includes/helpers.php:2374
+#: includes/class-cmm-wpbakery.php:62 includes/helpers.php:2339
+#: includes/helpers.php:2427
 msgid "Compact"
 msgstr ""
 
@@ -3855,688 +3867,692 @@ msgstr ""
 msgid "We could not find your order. Go back to the menu and click “Continue to order” again."
 msgstr ""
 
-#: includes/helpers.php:689
+#: includes/helpers.php:645
+msgid "%1$s or %2$s"
+msgstr ""
+
+#: includes/helpers.php:742
 msgid "Whole menu"
 msgstr ""
 
-#: includes/helpers.php:689
+#: includes/helpers.php:742
 msgid "Name, search, categories, filters and dishes together. Without menu: all menus shown on the website."
 msgstr ""
 
-#: includes/helpers.php:690
+#: includes/helpers.php:743
 msgid "Only the dish cards. Without menu: all menus, chosen with [cmm_menus]."
 msgstr ""
 
-#: includes/helpers.php:691
+#: includes/helpers.php:744
 msgid "The category buttons of a menu."
 msgstr ""
 
-#: includes/helpers.php:692
+#: includes/helpers.php:745
 msgid "A complex menu’s price and “Add the menu”."
 msgstr ""
 
-#: includes/helpers.php:693
+#: includes/helpers.php:746
 msgid "The search field."
 msgstr ""
 
-#: includes/helpers.php:694
+#: includes/helpers.php:747
 msgid "The diet buttons and the allergy filter."
 msgstr ""
 
-#: includes/helpers.php:695
+#: includes/helpers.php:748
 msgid "Choice of menu"
 msgstr ""
 
-#: includes/helpers.php:695
-msgid "The menus to choose one, for [cmm_dishes] without menu."
-msgstr ""
-
-#: includes/helpers.php:696
-msgid "One dish"
-msgstr ""
-
-#: includes/helpers.php:696
-msgid "One dish card (id = the dish)."
-msgstr ""
-
-#: includes/helpers.php:697
-msgid "Of a menu"
-msgstr ""
-
-#: includes/helpers.php:697
-msgid "The picture of a menu; show=\"name\" or show=\"description\": its name or description."
-msgstr ""
-
-#: includes/helpers.php:698
-msgid "Of a dish"
-msgstr ""
-
-#: includes/helpers.php:698
-msgid "The photo of a dish; show=\"name\", \"description\", \"price\", \"add\", \"ingredients\", \"allergens\" or \"badges\": that, as on its card. menu=\"…\": the price and “Add” of that menu."
-msgstr ""
-
-#: includes/helpers.php:699
-msgid "One category"
-msgstr ""
-
-#: includes/helpers.php:699
-msgid "The picture of a category (id = the category), as set under Appearance; show=\"name\" or show=\"description\": its name or description."
-msgstr ""
-
-#: includes/helpers.php:714
-msgid "Cards with images in a grid"
-msgstr ""
-
-#: includes/helpers.php:715
-msgid "Classic list"
-msgstr ""
-
-#: includes/helpers.php:716
-msgid "Compact list without images"
-msgstr ""
-
-#: includes/helpers.php:717
-msgid "Hide images"
-msgstr ""
-
-#: includes/helpers.php:718
-msgid "Show the menu without ordering"
-msgstr ""
-
-#: includes/helpers.php:719
-msgid "Only these categories (ids, comma-separated)"
-msgstr ""
-
-#: includes/helpers.php:720
-msgid "Only dishes with this badge: popular, recommended or new"
-msgstr ""
-
-#: includes/helpers.php:721
-msgid "Only these dishes (ids)"
-msgstr ""
-
-#: includes/helpers.php:722
-msgid "At most this many dishes"
-msgstr ""
-
-#: includes/helpers.php:723
-msgid "Long categories: the first 6 dishes and a button for the rest (more=\"no\": all dishes)"
-msgstr ""
-
-#: includes/helpers.php:724
-msgid "A complex menu without its price and “Add the menu” (show them with [cmm_menu_price])"
-msgstr ""
-
-#: includes/helpers.php:725
-msgid "Hide search, filters or the category menu"
-msgstr ""
-
-#: includes/helpers.php:726
-msgid "Hide the menu name"
-msgstr ""
-
-#: includes/helpers.php:727
-msgid "Hide the names of the categories (e.g. your own heading next to the dishes)"
-msgstr ""
-
-#: includes/helpers.php:728
-msgid "Hide the picture above each category (cat_image=\"yes\": show it, while it is off in the settings)"
-msgstr ""
-
-#: includes/helpers.php:729
-msgid "Hide the description of each category (cat_desc=\"yes\": show it, while it is off in the settings)"
-msgstr ""
-
-#: includes/helpers.php:730
-msgid "The name instead of the picture (show=\"description\": the description)"
-msgstr ""
-
-#: includes/helpers.php:731
-msgid "Show a print/PDF link to customers"
-msgstr ""
-
-#: includes/helpers.php:732
-msgid "Several menus: choose a menu with tabs or with pictures"
-msgstr ""
-
-#: includes/helpers.php:733
-msgid "Tabs or pictures"
-msgstr ""
-
-#: includes/helpers.php:734
-msgid "The buttons one under another (a sidebar)"
-msgstr ""
-
-#: includes/helpers.php:735
-msgid "Two separate menus on one page: the parts of each get the same group"
+#: includes/helpers.php:748
+msgid "The menus to choose one, for [cmm_dishes] without menu. With menus=\"1,2\": the cards of these menus only, a click goes down to the menu on the same page."
 msgstr ""
 
 #: includes/helpers.php:749
+msgid "One dish"
+msgstr ""
+
+#: includes/helpers.php:749
+msgid "One dish card (id = the dish)."
+msgstr ""
+
+#: includes/helpers.php:750
+msgid "Of a menu"
+msgstr ""
+
+#: includes/helpers.php:750
+msgid "The picture of a menu; show=\"name\" or show=\"description\": its name or description."
+msgstr ""
+
+#: includes/helpers.php:751
+msgid "Of a dish"
+msgstr ""
+
+#: includes/helpers.php:751
+msgid "The photo of a dish; show=\"name\", \"description\", \"price\", \"add\", \"ingredients\", \"allergens\" or \"badges\": that, as on its card. menu=\"…\": the price and “Add” of that menu."
+msgstr ""
+
+#: includes/helpers.php:752
+msgid "One category"
+msgstr ""
+
+#: includes/helpers.php:752
+msgid "The picture of a category (id = the category), as set under Appearance; show=\"name\" or show=\"description\": its name or description."
+msgstr ""
+
+#: includes/helpers.php:767
+msgid "Cards with images in a grid"
+msgstr ""
+
+#: includes/helpers.php:768
+msgid "Classic list"
+msgstr ""
+
+#: includes/helpers.php:769
+msgid "Compact list without images"
+msgstr ""
+
+#: includes/helpers.php:770
+msgid "Hide images"
+msgstr ""
+
+#: includes/helpers.php:771
+msgid "Show the menu without ordering"
+msgstr ""
+
+#: includes/helpers.php:772
+msgid "Only these categories (ids, comma-separated)"
+msgstr ""
+
+#: includes/helpers.php:773
+msgid "Only dishes with this badge: popular, recommended or new"
+msgstr ""
+
+#: includes/helpers.php:774
+msgid "Only these dishes (ids)"
+msgstr ""
+
+#: includes/helpers.php:775
+msgid "At most this many dishes"
+msgstr ""
+
+#: includes/helpers.php:776
+msgid "Long categories: the first 6 dishes and a button for the rest (more=\"no\": all dishes)"
+msgstr ""
+
+#: includes/helpers.php:777
+msgid "A complex menu without its price and “Add the menu” (show them with [cmm_menu_price])"
+msgstr ""
+
+#: includes/helpers.php:778
+msgid "Hide search, filters or the category menu"
+msgstr ""
+
+#: includes/helpers.php:779
+msgid "Hide the menu name"
+msgstr ""
+
+#: includes/helpers.php:780
+msgid "Hide the names of the categories (e.g. your own heading next to the dishes)"
+msgstr ""
+
+#: includes/helpers.php:781
+msgid "Hide the picture above each category (cat_image=\"yes\": show it, while it is off in the settings)"
+msgstr ""
+
+#: includes/helpers.php:782
+msgid "Hide the description of each category (cat_desc=\"yes\": show it, while it is off in the settings)"
+msgstr ""
+
+#: includes/helpers.php:783
+msgid "The name instead of the picture (show=\"description\": the description)"
+msgstr ""
+
+#: includes/helpers.php:784
+msgid "Show a print/PDF link to customers"
+msgstr ""
+
+#: includes/helpers.php:785
+msgid "Several menus: choose a menu with tabs or with pictures"
+msgstr ""
+
+#: includes/helpers.php:786
+msgid "Tabs or pictures"
+msgstr ""
+
+#: includes/helpers.php:787
+msgid "The buttons one under another (a sidebar)"
+msgstr ""
+
+#: includes/helpers.php:788
+msgid "Two separate menus on one page: the parts of each get the same group"
+msgstr ""
+
+#: includes/helpers.php:802
 msgid "System (as the device)"
 msgstr ""
 
-#: includes/helpers.php:889
+#: includes/helpers.php:942
 msgid "The text about the dish."
 msgstr ""
 
-#: includes/helpers.php:890
+#: includes/helpers.php:943
 msgid "A picture of the dish."
 msgstr ""
 
-#: includes/helpers.php:891
+#: includes/helpers.php:944
 msgid "What the dish is made of."
 msgstr ""
 
-#: includes/helpers.php:892
+#: includes/helpers.php:945
 msgid "Vegetarian, vegan, gluten-free, lactose-free – and their filter buttons."
 msgstr ""
 
-#: includes/helpers.php:893
+#: includes/helpers.php:946
 msgid "The 14 allergens – and the allergy filter."
 msgstr ""
 
-#: includes/helpers.php:894
+#: includes/helpers.php:947
 msgid "Short text"
 msgstr ""
 
-#: includes/helpers.php:894
+#: includes/helpers.php:947
 msgid "The text over the dishes of the menu."
 msgstr ""
 
-#: includes/helpers.php:895
+#: includes/helpers.php:948
 msgid "Shown when the menus are pictures on the website."
 msgstr ""
 
-#: includes/helpers.php:897
+#: includes/helpers.php:950
 msgid "Price “from”"
 msgstr ""
 
-#: includes/helpers.php:897
+#: includes/helpers.php:950
 msgid "The price is shown as “from 99 kr”."
 msgstr ""
 
-#: includes/helpers.php:898
+#: includes/helpers.php:951
 msgid "Price for children"
 msgstr ""
 
-#: includes/helpers.php:898
+#: includes/helpers.php:951
 msgid "A second price for children."
 msgstr ""
 
-#: includes/helpers.php:899
+#: includes/helpers.php:952
 msgid "Minimum quantity"
 msgstr ""
 
-#: includes/helpers.php:899
+#: includes/helpers.php:952
 msgid "The least a customer can order of a dish."
 msgstr ""
 
-#: includes/helpers.php:900
+#: includes/helpers.php:953
 msgid "Several dishes with one price, changed in one place."
 msgstr ""
 
-#: includes/helpers.php:901
+#: includes/helpers.php:954
 msgid "Popular, We recommend, New."
 msgstr ""
 
-#: includes/helpers.php:902
+#: includes/helpers.php:955
 msgid "Season of a dish"
 msgstr ""
 
-#: includes/helpers.php:902
+#: includes/helpers.php:955
 msgid "A dish shown only in a period."
 msgstr ""
 
-#: includes/helpers.php:903
+#: includes/helpers.php:956
 msgid "Add-ons"
 msgstr ""
 
-#: includes/helpers.php:903
+#: includes/helpers.php:956
 msgid "Extras a customer can choose with a dish."
 msgstr ""
 
-#: includes/helpers.php:904
+#: includes/helpers.php:957
 msgid "Recommendations"
 msgstr ""
 
-#: includes/helpers.php:904
+#: includes/helpers.php:957
 msgid "“With this we suggest …” for dishes and categories."
 msgstr ""
 
-#: includes/helpers.php:905
+#: includes/helpers.php:958
 msgid "Planned prices and price history"
 msgstr ""
 
-#: includes/helpers.php:905
+#: includes/helpers.php:958
 msgid "A new price from a date, and the earlier prices."
 msgstr ""
 
-#: includes/helpers.php:907
+#: includes/helpers.php:960
 msgid "Menus in the dish window"
 msgstr ""
 
-#: includes/helpers.php:907
+#: includes/helpers.php:960
 msgid "Choose the menus of a dish in its window (it can always be done in the menu window)."
 msgstr ""
 
-#: includes/helpers.php:908
+#: includes/helpers.php:961
 msgid "Menus inside menus"
 msgstr ""
 
-#: includes/helpers.php:908
+#: includes/helpers.php:961
 msgid "A menu shown inside another menu."
 msgstr ""
 
-#: includes/helpers.php:909
+#: includes/helpers.php:962
 msgid "Complex menus"
 msgstr ""
 
-#: includes/helpers.php:909
+#: includes/helpers.php:962
 msgid "A set of dishes for a price per person."
 msgstr ""
 
-#: includes/helpers.php:910
+#: includes/helpers.php:963
 msgid "Season of a menu"
 msgstr ""
 
-#: includes/helpers.php:910
+#: includes/helpers.php:963
 msgid "A menu shown only in a period."
 msgstr ""
 
-#: includes/helpers.php:952
+#: includes/helpers.php:1005
 msgid "The name of the menu."
 msgstr ""
 
-#: includes/helpers.php:955
+#: includes/helpers.php:1008
 msgid "Required: at least one dish in the menu."
 msgstr ""
 
-#: includes/helpers.php:957
+#: includes/helpers.php:1010
 msgid "Required: a complex menu needs its price per person."
 msgstr ""
 
-#: includes/helpers.php:961
+#: includes/helpers.php:1014
 msgid "The name of the dish."
 msgstr ""
 
-#: includes/helpers.php:962
+#: includes/helpers.php:1015
 msgid "Where the dish is in the menu."
 msgstr ""
 
-#: includes/helpers.php:963
+#: includes/helpers.php:1016
 msgid "Required: not for “price on request” or a price group."
 msgstr ""
 
-#: includes/helpers.php:968
+#: includes/helpers.php:1021
 msgid "In Norway guests must be told about allergens in food. Turn this off only if you tell them in another way."
 msgstr ""
 
-#: includes/helpers.php:977
+#: includes/helpers.php:1030
 msgid "Required: at least one menu."
 msgstr ""
 
-#: includes/helpers.php:1176
+#: includes/helpers.php:1229
 msgid "Name of the complex menu"
 msgstr ""
 
-#: includes/helpers.php:1177
+#: includes/helpers.php:1230
 msgid "Description of the complex menu"
 msgstr ""
 
-#: includes/helpers.php:1268
+#: includes/helpers.php:1321
 msgid "As the design"
 msgstr ""
 
-#: includes/helpers.php:1269
+#: includes/helpers.php:1322
 msgid "No line"
 msgstr ""
 
-#: includes/helpers.php:1270
+#: includes/helpers.php:1323
 msgid "Thin"
 msgstr ""
 
-#: includes/helpers.php:1271
+#: includes/helpers.php:1324
 msgid "Thick"
 msgstr ""
 
-#: includes/helpers.php:1378
+#: includes/helpers.php:1431
 msgid "Filter: only the chosen category"
 msgstr ""
 
-#: includes/helpers.php:1379
+#: includes/helpers.php:1432
 msgid "Filter and scroll to the dishes"
 msgstr ""
 
-#: includes/helpers.php:1380
+#: includes/helpers.php:1433
 msgid "Scroll to the category (all stay)"
 msgstr ""
 
-#: includes/helpers.php:1421
+#: includes/helpers.php:1474
 msgid "Name under the picture"
 msgstr ""
 
-#: includes/helpers.php:1422
+#: includes/helpers.php:1475
 msgid "Name above the picture"
 msgstr ""
 
-#: includes/helpers.php:1423
+#: includes/helpers.php:1476
 msgid "Name on the picture, at the bottom"
 msgstr ""
 
-#: includes/helpers.php:1424
+#: includes/helpers.php:1477
 msgid "Darkened, name in the middle"
 msgstr ""
 
-#: includes/helpers.php:1425
+#: includes/helpers.php:1478
 msgid "Darkened, name in a white pill"
 msgstr ""
 
-#: includes/helpers.php:1426
+#: includes/helpers.php:1479
 msgid "Name in a coloured box"
 msgstr ""
 
-#: includes/helpers.php:1437
+#: includes/helpers.php:1490
 msgid "As the layout"
 msgstr ""
 
-#: includes/helpers.php:1438 includes/helpers.php:2197
+#: includes/helpers.php:1491 includes/helpers.php:2250
 msgid "Square 1:1"
 msgstr ""
 
-#: includes/helpers.php:1439 includes/helpers.php:2198
+#: includes/helpers.php:1492 includes/helpers.php:2251
 msgid "Landscape 4:3"
 msgstr ""
 
-#: includes/helpers.php:1440 includes/helpers.php:2199
+#: includes/helpers.php:1493 includes/helpers.php:2252
 msgid "Landscape 3:2"
 msgstr ""
 
-#: includes/helpers.php:1441 includes/helpers.php:2200
+#: includes/helpers.php:1494 includes/helpers.php:2253
 msgid "Wide 16:9"
 msgstr ""
 
-#: includes/helpers.php:1442 includes/helpers.php:2201
+#: includes/helpers.php:1495 includes/helpers.php:2254
 msgid "Portrait 4:5"
 msgstr ""
 
-#: includes/helpers.php:1443 includes/helpers.php:2202
+#: includes/helpers.php:1496 includes/helpers.php:2255
 msgid "Portrait 3:4"
 msgstr ""
 
-#: includes/helpers.php:1444
+#: includes/helpers.php:1497
 msgid "Portrait 2:3"
 msgstr ""
 
-#: includes/helpers.php:1445 includes/helpers.php:2203
+#: includes/helpers.php:1498 includes/helpers.php:2256
 msgid "Own (width : height)"
 msgstr ""
 
-#: includes/helpers.php:1461 includes/helpers.php:2254
-#: includes/helpers.php:2326
+#: includes/helpers.php:1514 includes/helpers.php:2307
+#: includes/helpers.php:2379
 msgid "Classic"
 msgstr ""
 
-#: includes/helpers.php:1462
+#: includes/helpers.php:1515
 msgid "Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top."
 msgstr ""
 
-#: includes/helpers.php:1522
+#: includes/helpers.php:1575
 msgid "Gluten"
 msgstr ""
 
-#: includes/helpers.php:1523
+#: includes/helpers.php:1576
 msgid "Crustaceans"
 msgstr ""
 
-#: includes/helpers.php:1524
+#: includes/helpers.php:1577
 msgid "Eggs"
 msgstr ""
 
-#: includes/helpers.php:1525
+#: includes/helpers.php:1578
 msgid "Fish"
 msgstr ""
 
-#: includes/helpers.php:1526
+#: includes/helpers.php:1579
 msgid "Peanuts"
 msgstr ""
 
-#: includes/helpers.php:1527
+#: includes/helpers.php:1580
 msgid "Soy"
 msgstr ""
 
-#: includes/helpers.php:1528
+#: includes/helpers.php:1581
 msgid "Milk"
 msgstr ""
 
-#: includes/helpers.php:1529
+#: includes/helpers.php:1582
 msgid "Nuts"
 msgstr ""
 
-#: includes/helpers.php:1530
+#: includes/helpers.php:1583
 msgid "Celery"
 msgstr ""
 
-#: includes/helpers.php:1531
+#: includes/helpers.php:1584
 msgid "Mustard"
 msgstr ""
 
-#: includes/helpers.php:1532
+#: includes/helpers.php:1585
 msgid "Sesame seeds"
 msgstr ""
 
-#: includes/helpers.php:1533
+#: includes/helpers.php:1586
 msgid "Sulphur dioxide and sulphites"
 msgstr ""
 
-#: includes/helpers.php:1534
+#: includes/helpers.php:1587
 msgid "Lupin"
 msgstr ""
 
-#: includes/helpers.php:1535
+#: includes/helpers.php:1588
 msgid "Molluscs"
 msgstr ""
 
-#: includes/helpers.php:1544
+#: includes/helpers.php:1597
 msgid "Vegetarian"
 msgstr ""
 
-#: includes/helpers.php:1545
+#: includes/helpers.php:1598
 msgid "Vegan"
 msgstr ""
 
-#: includes/helpers.php:1546
+#: includes/helpers.php:1599
 msgid "Gluten-free"
 msgstr ""
 
-#: includes/helpers.php:1547
+#: includes/helpers.php:1600
 msgid "Lactose-free"
 msgstr ""
 
-#: includes/helpers.php:1556
+#: includes/helpers.php:1609
 msgid "Popular"
 msgstr ""
 
-#: includes/helpers.php:1557
+#: includes/helpers.php:1610
 msgid "We recommend"
 msgstr ""
 
-#: includes/helpers.php:1558
+#: includes/helpers.php:1611
 msgid "New"
 msgstr ""
 
-#: includes/helpers.php:1568
+#: includes/helpers.php:1621
 msgid "Per person / cover"
 msgstr ""
 
-#: includes/helpers.php:1573
+#: includes/helpers.php:1626
 msgid "Per piece"
 msgstr ""
 
-#: includes/helpers.php:1574
+#: includes/helpers.php:1627
 msgid "per piece"
 msgstr ""
 
-#: includes/helpers.php:1575 includes/helpers.php:1590
-#: includes/helpers.php:1595
+#: includes/helpers.php:1628 includes/helpers.php:1643
+#: includes/helpers.php:1648
 msgid "pcs"
 msgstr ""
 
-#: includes/helpers.php:1578
+#: includes/helpers.php:1631
 msgid "Per portion"
 msgstr ""
 
-#: includes/helpers.php:1579
+#: includes/helpers.php:1632
 msgid "per portion"
 msgstr ""
 
-#: includes/helpers.php:1580
+#: includes/helpers.php:1633
 msgid "portions"
 msgstr ""
 
-#: includes/helpers.php:1583
+#: includes/helpers.php:1636
 msgid "Per kilo"
 msgstr ""
 
-#: includes/helpers.php:1584
+#: includes/helpers.php:1637
 msgid "per kg"
 msgstr ""
 
-#: includes/helpers.php:1585
+#: includes/helpers.php:1638
 msgid "kg"
 msgstr ""
 
-#: includes/helpers.php:1588
+#: includes/helpers.php:1641
 msgid "Fixed price (per order)"
 msgstr ""
 
-#: includes/helpers.php:1648
+#: includes/helpers.php:1701
 msgid "from %s"
 msgstr ""
 
-#: includes/helpers.php:1899
+#: includes/helpers.php:1952
 msgid "Name of the dish"
 msgstr ""
 
-#: includes/helpers.php:2021
+#: includes/helpers.php:2074
 msgid "Pills"
 msgstr ""
 
-#: includes/helpers.php:2039
+#: includes/helpers.php:2092
 msgid "Underlined"
 msgstr ""
 
-#: includes/helpers.php:2052
+#: includes/helpers.php:2105
 msgid "Segmented"
 msgstr ""
 
-#: includes/helpers.php:2196
+#: includes/helpers.php:2249
 msgid "As now (190 px high)"
 msgstr ""
 
-#: includes/helpers.php:2255
+#: includes/helpers.php:2308
 msgid "Text over the photo"
 msgstr ""
 
-#: includes/helpers.php:2256
+#: includes/helpers.php:2309
 msgid "Minimal"
 msgstr ""
 
-#: includes/helpers.php:2257
+#: includes/helpers.php:2310
 msgid "Horizontal"
 msgstr ""
 
-#: includes/helpers.php:2284
+#: includes/helpers.php:2337
 msgid "Set card"
 msgstr ""
 
-#: includes/helpers.php:2285
+#: includes/helpers.php:2338
 msgid "By courses"
 msgstr ""
 
-#: includes/helpers.php:2327
+#: includes/helpers.php:2380
 msgid "Photo at the side"
 msgstr ""
 
-#: includes/helpers.php:2328
+#: includes/helpers.php:2381
 msgid "Side panel"
 msgstr ""
 
-#: includes/helpers.php:2371
+#: includes/helpers.php:2424
 msgid "Cards"
 msgstr ""
 
-#: includes/helpers.php:2372
+#: includes/helpers.php:2425
 msgid "Lines between the dishes"
 msgstr ""
 
-#: includes/helpers.php:2373
+#: includes/helpers.php:2426
 msgid "Restaurant menu"
 msgstr ""
 
-#: includes/helpers.php:2534
+#: includes/helpers.php:2587
 msgid "Theme accent colour"
 msgstr ""
 
-#: includes/helpers.php:2535
+#: includes/helpers.php:2588
 msgid "Theme text colour"
 msgstr ""
 
-#: includes/helpers.php:2536
+#: includes/helpers.php:2589
 msgid "Theme heading colour"
 msgstr ""
 
-#: includes/helpers.php:2537
+#: includes/helpers.php:2590
 msgid "Theme light background"
 msgstr ""
 
-#: includes/helpers.php:2538
+#: includes/helpers.php:2591
 msgid "Theme border"
 msgstr ""
 
-#: includes/helpers.php:2564
+#: includes/helpers.php:2617
 msgid "Black"
 msgstr ""
 
-#: includes/helpers.php:2565
+#: includes/helpers.php:2618
 msgid "Dark grey"
 msgstr ""
 
-#: includes/helpers.php:2566
+#: includes/helpers.php:2619
 msgid "Grey"
 msgstr ""
 
-#: includes/helpers.php:2567
+#: includes/helpers.php:2620
 msgid "Light grey"
 msgstr ""
 
-#: includes/helpers.php:2568
+#: includes/helpers.php:2621
 msgid "White"
 msgstr ""
 
-#: includes/helpers.php:2620
+#: includes/helpers.php:2673
 msgid "Insert image"
 msgstr ""
 
-#: includes/helpers.php:2623
+#: includes/helpers.php:2676
 msgid "Paragraph"
 msgstr ""
 
-#: includes/helpers.php:2623
+#: includes/helpers.php:2676
 msgid "Heading 3"
 msgstr ""
 
-#: includes/helpers.php:2623
+#: includes/helpers.php:2676
 msgid "Heading 4"
 msgstr ""
 
-#: includes/helpers.php:2623
+#: includes/helpers.php:2676
 msgid "Heading 5"
 msgstr ""
 
-#: includes/helpers.php:2703
+#: includes/helpers.php:2756
 msgid "Main button"
 msgstr ""
 
-#: includes/helpers.php:2704
+#: includes/helpers.php:2757
 msgid "Other buttons"
 msgstr ""

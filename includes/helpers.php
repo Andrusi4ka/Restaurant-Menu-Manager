@@ -51,7 +51,7 @@ function cmm_build_default_settings() {
 		'font_family'       => 'inherit', // See cmm_font_stack().
 		'heading_font'      => 'inherit',
 		'google_fonts'      => array(), // The chosen Google fonts: family => [ category, weights ] (cmm_google_font()).
-		'font_size'         => 16,
+		'font_size'         => array( 'd' => '16', 't' => '', 'm' => '' ), // Base size on each screen, px ('' on a tablet / phone: as the larger screen).
 		'title_line'        => '', // The line under the headings of the categories and menus: see cmm_title_lines().
 		'title_line_color'  => '', // '' = the main colour.
 		'radius'            => 10,
@@ -609,6 +609,59 @@ function cmm_build_default_settings() {
 }
 
 /**
+ * A complex menu the customer puts together (“choose 7, 8 or 9 dishes”):
+ * number of dishes => price per person, sorted; empty for any other menu.
+ *
+ * @param array $menu Menu.
+ * @return array
+ */
+function cmm_menu_choice( $menu ) {
+	$out = array();
+	if ( 'fixed' !== $menu['menu_type'] || empty( $menu['settings']['choice'] ) ) {
+		return $out;
+	}
+	foreach ( (array) $menu['settings']['choice'] as $row ) {
+		if ( is_array( $row ) && ! empty( $row['count'] ) ) {
+			$out[ (int) $row['count'] ] = (float) $row['price'];
+		}
+	}
+	ksort( $out );
+	return $out;
+}
+
+/**
+ * The numbers of dishes of a choice as text: “7, 8 or 9”.
+ *
+ * @param array $tiers cmm_menu_choice().
+ * @return string
+ */
+function cmm_choice_counts( $tiers ) {
+	$n = array_map( 'strval', array_keys( $tiers ) );
+	if ( count( $n ) < 2 ) {
+		return implode( '', $n );
+	}
+	$last = array_pop( $n );
+	/* translators: 1: “7, 8”, 2: “9” */
+	return sprintf( __( '%1$s or %2$s', 'restaurant-menu-manager' ), implode( ', ', $n ), $last );
+}
+
+/**
+ * The base size of the menu's texts on each screen (Appearance → Basics →
+ * Fonts), px, 12–24; a tablet's or phone's empty one is the larger screen's.
+ * The old single number counts for every screen.
+ *
+ * @param array $s Settings.
+ * @return int[] d, t, m.
+ */
+function cmm_font_sizes( $s ) {
+	$out = array();
+	foreach ( cmm_dev_chain( isset( $s['font_size'] ) ? $s['font_size'] : '', '16' ) as $dev => $px ) {
+		$out[ $dev ] = max( 12, min( 24, is_numeric( $px ) ? (int) $px : 16 ) );
+	}
+	return $out;
+}
+
+/**
  * The settings of the look of a category: its picture, name, description and
  * block (catimg_…, cattitle_…, catdesc_…, catbox_…).
  *
@@ -692,7 +745,7 @@ function cmm_shortcodes() {
 		'cmm_menu_price' => array( __( 'Price', 'restaurant-menu-manager' ), __( 'A complex menu’s price and “Add the menu”.', 'restaurant-menu-manager' ), 'fixed' ),
 		'cmm_search'     => array( __( 'Search', 'restaurant-menu-manager' ), __( 'The search field.', 'restaurant-menu-manager' ), '' ),
 		'cmm_filters'    => array( __( 'Filters', 'restaurant-menu-manager' ), __( 'The diet buttons and the allergy filter.', 'restaurant-menu-manager' ), '' ),
-		'cmm_menus'      => array( __( 'Choice of menu', 'restaurant-menu-manager' ), __( 'The menus to choose one, for [cmm_dishes] without menu.', 'restaurant-menu-manager' ), '' ),
+		'cmm_menus'      => array( __( 'Choice of menu', 'restaurant-menu-manager' ), __( 'The menus to choose one, for [cmm_dishes] without menu. With menus="1,2": the cards of these menus only, a click goes down to the menu on the same page.', 'restaurant-menu-manager' ), '' ),
 		'cmm_dish'       => array( __( 'One dish', 'restaurant-menu-manager' ), __( 'One dish card (id = the dish).', 'restaurant-menu-manager' ), 'dish' ),
 		'cmm_menu_info'  => array( __( 'Of a menu', 'restaurant-menu-manager' ), __( 'The picture of a menu; show="name" or show="description": its name or description.', 'restaurant-menu-manager' ), 'required' ),
 		'cmm_dish_info'  => array( __( 'Of a dish', 'restaurant-menu-manager' ), __( 'The photo of a dish; show="name", "description", "price", "add", "ingredients", "allergens" or "badges": that, as on its card. menu="…": the price and “Add” of that menu.', 'restaurant-menu-manager' ), 'dish' ),
@@ -1038,7 +1091,7 @@ function cmm_missing_fields( $kind, $p ) {
 		$need( 'menu_desc', $empty( 'description' ) );
 		$need( 'menu_image', empty( $p['image_id'] ) );
 		$need( 'menu_dishes', empty( $p['items'] ) || ! is_array( $p['items'] ) );
-		$need( 'menu_complex', isset( $p['menu_type'] ) && 'fixed' === $p['menu_type'] && $empty( 'fixed_price' ) );
+		$need( 'menu_complex', isset( $p['menu_type'] ) && 'fixed' === $p['menu_type'] && $empty( 'fixed_price' ) && ! CMM_DB::sanitize_choice( isset( $p['choice'] ) ? $p['choice'] : array() ) );
 		return $miss;
 	}
 	$group = cmm_feature( 'price_groups' ) && ! empty( $p['price_group_id'] );

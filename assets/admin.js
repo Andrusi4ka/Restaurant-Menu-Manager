@@ -1403,6 +1403,9 @@
 					'<label class="cmm-inline-field"><span>' + esc(T.pricePerson) + '</span>' + moneyInput('fixed_price', fmt(m.fixed_price), T.pricePerson) + '</label>' +
 					'<label class="cmm-inline-field"><span>' + esc(T.pricePerChild) + '</span>' + moneyInput('fixed_price_child', fmt(m.fixed_price_child), T.pricePerChild) + '</label>' +
 					'<label class="cmm-inline-field"><span>' + esc(T.minPersons) + '</span><input type="number" min="0" step="1" name="min_persons" class="small-text" value="' + esc(m.min_persons || 0) + '"></label>' +
+					// A menu the customer puts together: “7 = 440” per line (CMM_DB::sanitize_choice()).
+					'<label class="cmm-inline-field cmm-choice-field"><span>' + esc(T.choice) + '</span><textarea name="choice" rows="3" placeholder="7 = 440&#10;8 = 485&#10;9 = 525">' + esc(((m.settings && m.settings.choice) || []).map(function (t) { return t.count + ' = ' + fmt(t.price); }).join('\n')) + '</textarea>' +
+						'<small class="cmm-hint">' + esc(T.choiceHint) + '</small></label>' +
 				'</div>')) +
 			feat('menu_season', box('cmm-mo-4', T.menuSeason,
 				'<p class="cmm-hint">' + esc(T.seasonHint) + '</p>' +
@@ -1508,6 +1511,7 @@
 				fixed_price: val('fixed_price'),
 				fixed_price_child: val('fixed_price_child'),
 				min_persons: val('min_persons'),
+				choice: $form.find('[name="complex"]').is(':checked') ? String(val('choice') || '') : '',
 				active_from: val('active_from'),
 				active_to: val('active_to'),
 				items: items,
@@ -1518,7 +1522,7 @@
 				menu_desc: !plain(data.description),
 				menu_image: !data.image_id,
 				menu_dishes: !Object.keys(items).length,
-				menu_complex: data.menu_type === 'fixed' && String(data.fixed_price || '').trim() === ''
+				menu_complex: data.menu_type === 'fixed' && String(data.fixed_price || '').trim() === '' && String(data.choice || '').trim() === ''
 			};
 			if (!checkRequired($form, $body.filter('.cmm-drawer__save'), menuFields().map(function (x) { return [empty[x[0]], x[0], x[1], x[2]]; }))) { return; }
 			busy($form, req(isNew ? '/menus' : '/menus/' + m.id, data)).then(function () {

@@ -531,6 +531,14 @@ class CMM_REST {
 		if ( isset( $p['image_id'] ) ) {
 			$settings['image_id'] = absint( $p['image_id'] );
 		}
+		// A complex menu put together by the customer: its numbers of dishes and prices; the price per
+		// person of the menu is then the lowest of them (shown where one price is shown).
+		if ( isset( $p['choice'] ) ) {
+			$settings['choice'] = CMM_DB::sanitize_choice( $p['choice'] );
+			if ( $settings['choice'] && isset( $p['menu_type'] ) && 'fixed' === $p['menu_type'] ) {
+				$p['fixed_price'] = (string) min( wp_list_pluck( $settings['choice'], 'price' ) );
+			}
+		}
 		$data = array(
 			'name'              => isset( $p['name'] ) ? $p['name'] : '',
 			'description'       => isset( $p['description'] ) ? $p['description'] : '',

@@ -156,6 +156,7 @@ class CMM_Quote {
 			'guests'   => min( 100000, absint( isset( $cart['guests'] ) ? $cart['guests'] : 0 ) ),
 			'children' => min( 100000, absint( isset( $cart['children'] ) ? $cart['children'] : 0 ) ),
 			'lines'    => array(),
+			'picks'    => array_slice( array_values( array_unique( array_filter( array_map( 'absint', isset( $cart['picks'] ) ? (array) $cart['picks'] : array() ) ) ) ), 0, 200 ),
 		);
 		$lines = isset( $cart['lines'] ) && is_array( $cart['lines'] ) ? array_slice( $cart['lines'], 0, 200 ) : array();
 		foreach ( $lines as $line ) {
@@ -233,6 +234,23 @@ class CMM_Quote {
 		$base = null;
 		if ( $fixed ) {
 			$adult_price = $menu['fixed_price'];
+			// Put together by the customer: the dishes chosen (of this menu, available now) set the price.
+			$tiers = cmm_menu_choice( $menu );
+			$picks = array();
+			if ( $tiers ) {
+				foreach ( $cart['picks'] as $pid ) {
+					if ( isset( $catalogue[ $pid ] ) && $catalogue[ $pid ]['in_menu'] && $catalogue[ $pid ]['season_ok'] ) {
+						$picks[ $pid ] = cmm_t( $catalogue[ $pid ]['name'], "dish_{$pid}_name" );
+					}
+				}
+				if ( isset( $tiers[ count( $picks ) ] ) ) {
+					$adult_price = $tiers[ count( $picks ) ];
+				} else {
+					/* translators: %s: “7, 8 or 9” */
+					$errors[]    = sprintf( __( 'Choose %s dishes of the menu.', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) );
+					$adult_price = 0.0;
+				}
+			}
 			$child_price = null !== $menu['fixed_price_child'] ? $menu['fixed_price_child'] : $adult_price;
 			$base        = array(
 				'name'        => cmm_t( $menu['name'], "menu_{$menu['id']}_name" ),
@@ -242,6 +260,7 @@ class CMM_Quote {
 				'price_child' => $children ? $child_price : null,
 				'on_request'  => null === $adult_price,
 				'total'       => null === $adult_price ? 0.0 : round( $guests * $adult_price + $kids * (float) $child_price, 2 ),
+				'picks'       => array_values( $picks ), // The dishes chosen (a menu put together), their names.
 			);
 			$on_req      = $base['on_request'];
 			$subtotal   += $base['total'];
@@ -420,10 +439,12 @@ class CMM_Quote {
 			if ( $b['child'] ) {
 				$desc .= ', ' . $b['child'] . ' ' . __( 'children', 'restaurant-menu-manager' ) . ' × ' . cmm_money( (float) $b['price_child'] );
 			}
+			$picks  = isset( $b['picks'] ) ? (array) $b['picks'] : array();
 			$rows[] = array(
-				'label'  => $b['name'] . ' (' . $desc . ')',
+				/* translators: %d: number of dishes */
+				'label'  => $b['name'] . ( $picks ? ', ' . sprintf( _n( '%d dish', '%d dishes', count( $picks ), 'restaurant-menu-manager' ), count( $picks ) ) : '' ) . ' (' . $desc . ')',
 				'amount' => $b['on_request'] ? __( 'On request', 'restaurant-menu-manager' ) : cmm_money( $b['total'] ),
-				'sub'    => array(),
+				'sub'    => $picks, // The dishes chosen, one under the other.
 			);
 		}
 		foreach ( $q['lines'] as $l ) {

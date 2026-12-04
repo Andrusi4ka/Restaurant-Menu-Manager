@@ -790,6 +790,9 @@ class CMM_DB {
 			'discounts'         => array(),
 			'upsell'            => 1,
 			'image_id'          => 0, // Picture of the menu (the menus as pictures on the website).
+			// A complex menu put together by the customer: [ { count, price } ] – choose that many of its
+			// dishes for that price per person (see cmm_menu_choice()); empty: a set menu.
+			'choice'            => array(),
 		);
 	}
 
@@ -885,7 +888,41 @@ class CMM_DB {
 		}
 		ksort( $discounts );
 		$out['discounts'] = array_values( $discounts );
+		$out['choice']    = self::sanitize_choice( isset( $s['choice'] ) ? $s['choice'] : array() );
 		return $out;
+	}
+
+	/**
+	 * The choice of a complex menu (“choose 7, 8 or 9 dishes”): the numbers of
+	 * dishes and their prices per person, from a list of { count, price } or
+	 * text with one “7 = 440” per line. Sorted by the number; at most 20.
+	 *
+	 * @param mixed $raw Raw.
+	 * @return array [ { count, price } ].
+	 */
+	public static function sanitize_choice( $raw ) {
+		if ( is_string( $raw ) ) {
+			$tmp = array();
+			foreach ( preg_split( '/\r?\n/', $raw ) as $line ) {
+				if ( preg_match( '/(\d+)\D+?([\d][\d\s.,]*)/u', $line, $m ) ) {
+					$tmp[] = array( 'count' => $m[1], 'price' => preg_replace( '/\s+/', '', $m[2] ) );
+				}
+			}
+			$raw = $tmp;
+		}
+		$out = array();
+		foreach ( (array) $raw as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$count = absint( isset( $row['count'] ) ? $row['count'] : 0 );
+			$price = cmm_parse_decimal( isset( $row['price'] ) ? $row['price'] : null );
+			if ( $count > 0 && $count <= 200 && null !== $price && $price >= 0 ) {
+				$out[ $count ] = array( 'count' => $count, 'price' => (float) $price );
+			}
+		}
+		ksort( $out );
+		return array_slice( array_values( $out ), 0, 20 );
 	}
 
 	/**

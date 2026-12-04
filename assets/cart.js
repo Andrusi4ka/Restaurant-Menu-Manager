@@ -134,7 +134,7 @@
 			guests: state.guests,
 			children: state.children,
 			items: state.items.map(function (i) {
-				return { menu: i.menu, dish: i.dish, qty: i.qty, child: i.child || 0, addons: i.addons || [] };
+				return { menu: i.menu, dish: i.dish, qty: i.qty, child: i.child || 0, addons: i.addons || [], picks: i.picks || [] };
 			})
 		};
 	}
@@ -438,10 +438,70 @@
 		refresh();
 	}
 
+	// A complex menu put together by the customer (“choose 7, 8 or 9 dishes”): the “Choose” buttons
+	// of its dishes, the number chosen and its price by “Add the menu”, which works only for a number
+	// of the choice. In the cart the menu keeps the dishes chosen (picks); the server checks them.
+	function choiceOf(btn) {
+		try { return JSON.parse(btn.getAttribute('data-choice') || 'null'); } catch (e) { return null; }
+	}
+	function picksIn(root, menu) {
+		return $$('.cmm-pick[data-menu="' + menu + '"][aria-pressed="true"]', root).map(function (b) { return Number(b.getAttribute('data-id')); });
+	}
+	function renderChoice(root) {
+		$$('.cmm-add-set[data-choice]', root).forEach(function (btn) {
+			var tiers = choiceOf(btn) || {};
+			var menu = btn.getAttribute('data-menu');
+			var n = picksIn(root, menu).length;
+			var max = Math.max.apply(null, Object.keys(tiers).map(Number).concat([0]));
+			var ok = Object.prototype.hasOwnProperty.call(tiers, String(n));
+			btn.disabled = !ok;
+			var st = btn.parentNode && $('.cmm-choice__status', btn.parentNode);
+			if (st) {
+				st.textContent = ok ? String(btn.getAttribute('data-ok') || '').replace('%1$d', n).replace('%2$s', tiers[String(n)])
+					: String(btn.getAttribute('data-need') || '').replace(/^([^0-9]*)0/, '$1' + n);
+				st.classList.toggle('is-ok', ok);
+			}
+			// In the cart with other dishes than those chosen now: “Add the menu” again (it takes these).
+			var had = find(Number(menu), 0);
+			if (had && (had.picks || []).slice().sort().join() !== picksIn(root, menu).sort().join()) {
+				btn.classList.remove('is-added');
+				btn.textContent = I.addMenu;
+			}
+			// No more than the largest number: the other “Choose” buttons wait.
+			$$('.cmm-pick[data-menu="' + menu + '"]', root).forEach(function (b) {
+				b.disabled = n >= max && b.getAttribute('aria-pressed') !== 'true';
+			});
+		});
+	}
+	function setPick(b, on) {
+		b.setAttribute('aria-pressed', on ? 'true' : 'false');
+		b.classList.toggle('is-on', on);
+		b.textContent = b.getAttribute(on ? 'data-on' : 'data-off');
+	}
+	// The dishes chosen before (in the cart) chosen again on the page.
+	function restorePicks() {
+		state.items.forEach(function (it) {
+			if (it.dish || !it.picks || !it.picks.length) { return; }
+			$$('.cmm-pick[data-menu="' + it.menu + '"]').forEach(function (b) {
+				if (it.picks.indexOf(Number(b.getAttribute('data-id'))) > -1) { setPick(b, true); }
+			});
+		});
+		$$('.cmm').forEach(renderChoice);
+	}
+
 	function add(btn) {
 		var menu = Number(btn.getAttribute('data-menu'));
 		var isSet = btn.classList.contains('cmm-add-set');
 		var dish = isSet ? 0 : Number(btn.getAttribute('data-id'));
+		var tiers = isSet ? choiceOf(btn) : null;
+		var picks = null;
+		if (tiers) {
+			picks = picksIn(btn.closest('.cmm') || document, menu);
+			if (!Object.prototype.hasOwnProperty.call(tiers, String(picks.length))) { return; }
+			// Chosen again: the menu in the cart takes the new dishes.
+			var had = find(menu, 0);
+			if (had) { removeItem(had); }
+		}
 		if (find(menu, dish)) { open(); return; } // Already in the cart: show it.
 		var min = Number(btn.getAttribute('data-min')) || 0;
 		var pp = isSet || btn.getAttribute('data-pp') === '1'; // Counted per person.
@@ -451,7 +511,7 @@
 		var persons = box && $('.cmm-fixed__persons input', box);
 		var own = persons ? Math.max(1, Math.round(Number(persons.value) || 1)) : 0;
 		var qty = own ? Math.max(min, own) : (pp ? Math.max(min, state.guests || 1) : Math.max(min, want));
-		state.items.push({ menu: menu, dish: dish, qty: qty, child: pp && !isSet ? state.children : 0, addons: [], pp: pp, sync: pp && !own, min: min });
+		state.items.push({ menu: menu, dish: dish, qty: qty, child: pp && !isSet ? state.children : 0, addons: [], pp: pp, sync: pp && !own, min: min, picks: picks || [] });
 		changed();
 		if (String(C.toast) !== '0') { toast('✓ ' + I.inCart, true); } // Off in the settings: the button and the cart icon show it.
 		bump();
@@ -520,6 +580,12 @@
 		if (fq) {
 			var pin = fq.parentNode && $('input', fq.parentNode);
 			if (pin) { pin.value = Math.max(Number(pin.min) || 1, (Number(pin.value) || 1) + Number(fq.getAttribute('data-fx-q'))); }
+			return;
+		}
+		var pk = t.closest('.cmm-pick');
+		if (pk && !pk.disabled) {
+			setPick(pk, pk.getAttribute('aria-pressed') !== 'true');
+			renderChoice(pk.closest('.cmm') || document);
 			return;
 		}
 		var b = t.closest('.cmm-add[data-menu], .cmm-add-set[data-menu]');
@@ -623,6 +689,7 @@
 	};
 
 	load();
+	restorePicks(); // A menu put together: its dishes chosen before, chosen again on the page.
 	view = state.items.length ? keptView(false) : null;
 	renderAll();
 	if (pageView) {

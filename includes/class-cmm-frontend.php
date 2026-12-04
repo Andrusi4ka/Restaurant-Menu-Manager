@@ -187,7 +187,6 @@ class CMM_Frontend {
 			'--cmm-muted'  => cmm_sanitize_color( $s['muted_color'] ),
 			'--cmm-bg'     => cmm_sanitize_color( $s['bg_color'] ),
 			'--cmm-card'   => cmm_sanitize_color( $s['card_color'] ),
-			'--cmm-size'   => max( 12, min( 24, (int) $s['font_size'] ) ) . 'px',
 			'--cmm-radius' => max( 0, min( 30, (int) $s['radius'] ) ) . 'px',
 			// Icons of the diets and allergens: size and colour ('' = the text's).
 			'--cmm-ico'    => max( 10, min( 48, (int) $s['icon_size'] ) ) . 'px',
@@ -200,6 +199,10 @@ class CMM_Frontend {
 			foreach ( $top as $dev => $px ) {
 				$vars[ '--cmm-top-' . $dev ] = $px . 'px';
 			}
+		}
+		// The base size on each screen (the design's CSS takes the screen's as --cmm-size).
+		foreach ( cmm_font_sizes( $s ) as $dev => $px ) {
+			$vars[ '--cmm-size-' . $dev ] = $px . 'px';
 		}
 		$vars   += self::catimg_vars( $s );
 		$vars   += self::catbox_vars( $s );
@@ -434,11 +437,11 @@ class CMM_Frontend {
 	 * @param array $top Menus.
 	 * @return string
 	 */
-	protected static function menu_tabs( $top ) {
-		$out = '<nav class="cmm-nav cmm-nav--menus ' . esc_attr( self::tabs_classes() ) . '" style="' . esc_attr( self::tabs_vars() ) . '" aria-label="' . esc_attr__( 'Menus', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>';
+	protected static function menu_tabs( $top, $jump = false ) {
+		$out = '<nav class="cmm-nav cmm-nav--menus ' . esc_attr( self::tabs_classes() ) . '" style="' . esc_attr( self::tabs_vars() ) . '" aria-label="' . esc_attr__( 'Menus', 'restaurant-menu-manager' ) . '">' . ( $jump ? '' : '<button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>' );
 		foreach ( $top as $m ) {
 			// A button, not a “#” link: some themes (e.g. TheFox) scroll the page to every “#” link clicked.
-			$out .= '<button type="button" class="cmm-chip" data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false">' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</button>';
+			$out .= '<button type="button" class="cmm-chip"' . ( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"' ) . '>' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</button>';
 		}
 		return $out . '</nav>';
 	}
@@ -568,6 +571,23 @@ class CMM_Frontend {
 	 */
 	public static function shortcode_menus( $atts ) {
 		$atts = (array) $atts;
+		// menus="28,29": the cards of these menus only (in this order, sub-menus too), no “All”; a click goes
+		// down to the menu on the same page ([cmm_dishes menu="28"] …) instead of choosing it.
+		$only = array_values( array_unique( array_filter( array_map( 'absint', explode( ',', self::att( $atts, 'menus' ) ) ) ) ) );
+		if ( $only ) {
+			$shown = self::visible_menus();
+			$top   = array();
+			foreach ( $only as $id ) {
+				if ( isset( $shown[ $id ] ) ) {
+					$top[] = $shown[ $id ];
+				}
+			}
+			if ( ! $top ) {
+				return self::part_notice( __( 'none of the menus given is shown on the website: [cmm_menus menus="…"].', 'restaurant-menu-manager' ) );
+			}
+			$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
+			return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true ) ) . '</div>';
+		}
 		$top  = array_values(
 			array_filter(
 				self::visible_menus(),
@@ -677,7 +697,7 @@ class CMM_Frontend {
 	 *
 	 * @param array $top Menus of their own.
 	 */
-	public static function menu_tiles( $top ) {
+	public static function menu_tiles( $top, $jump = false ) {
 		$s     = cmm_settings();
 		$today = cmm_now()->format( 'Y-m-d' );
 		$tiles = '';
@@ -686,10 +706,10 @@ class CMM_Frontend {
 			$name   = cmm_t( $m['name'], "menu_{$m['id']}_name" );
 			$n      = count( CMM_Quote::catalogue( $m, $today ) ); // Dishes shown now.
 			$total += $n;
-			$tiles .= self::tile( ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"', $name, self::tile_pic( isset( $m['settings']['image_id'] ) ? $m['settings']['image_id'] : 0, $name ), $n, false, $s );
+			$tiles .= self::tile( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"', $name, self::tile_pic( isset( $m['settings']['image_id'] ) ? $m['settings']['image_id'] : 0, $name ), $n, false, $s );
 		}
 		// “All”: own picture (Settings → Appearance) or four small squares.
-		$all = self::tile( ' data-menu-filter="" aria-pressed="true"', __( 'All', 'restaurant-menu-manager' ), self::tile_pic( $s['menus_all_img'], '', true ), $total, true, $s );
+		$all = $jump ? '' : self::tile( ' data-menu-filter="" aria-pressed="true"', __( 'All', 'restaurant-menu-manager' ), self::tile_pic( $s['menus_all_img'], '', true ), $total, true, $s );
 		return self::tiles_nav( $s, $all . $tiles, 'cmm-nav--menus', __( 'Menus', 'restaurant-menu-manager' ) );
 	}
 
@@ -1356,7 +1376,18 @@ class CMM_Frontend {
 	protected static function fixed_block( $menu, $s, $ordering ) {
 		$mid  = (int) $menu['id'];
 		$min  = (int) $menu['min_persons'];
-		$info = '<strong>' . esc_html( cmm_price_label( $menu['fixed_price'], 'person' ) ) . '</strong>';
+		$info  = '<strong>' . esc_html( cmm_price_label( $menu['fixed_price'], 'person' ) ) . '</strong>';
+		$tiers = cmm_menu_choice( $menu );
+		if ( $tiers ) {
+			// Put together by the customer: “Choose 7, 8 or 9 dishes”, the price of each number per person.
+			$each = array();
+			foreach ( $tiers as $n => $price ) {
+				/* translators: %d: number of dishes */
+				$each[] = '<span class="cmm-choice__tier">' . esc_html( sprintf( _n( '%d dish', '%d dishes', $n, 'restaurant-menu-manager' ), $n ) . ': ' . cmm_money( $price ) ) . '</span>';
+			}
+			/* translators: %s: “7, 8 or 9” */
+			$info = '<strong>' . esc_html( sprintf( __( 'Choose %s dishes', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) ) ) . '</strong> <span class="cmm-choice__tiers">' . implode( ' · ', $each ) . ' ' . esc_html__( 'per person', 'restaurant-menu-manager' ) . '</span>';
+		}
 		if ( ! empty( $s['fx_show_child'] ) && $menu['settings']['children_enabled'] && null !== $menu['fixed_price_child'] ) {
 			$info .= ' · ' . esc_html__( 'Children:', 'restaurant-menu-manager' ) . ' ' . esc_html( cmm_money( $menu['fixed_price_child'] ) );
 		}
@@ -1372,8 +1403,22 @@ class CMM_Frontend {
 				$start = max( 1, $min );
 				$out  .= '<span class="cmm-fixed__persons"><span class="cmm-fixed__plabel">' . esc_html__( 'Persons', 'restaurant-menu-manager' ) . '</span><span class="cmm-stepper"><button type="button" class="cmm-step" data-fx-q="-1" aria-label="−">−</button><input type="number" class="cmm-input" min="' . esc_attr( $start ) . '" step="1" value="' . esc_attr( $start ) . '" inputmode="numeric" aria-label="' . esc_attr__( 'Persons', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-step" data-fx-q="1" aria-label="+">+</button></span></span>';
 			}
-			// The whole complex menu goes into the cart as one line.
-			$out .= '<button type="button" class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( $min ) . '">' . esc_html__( 'Add the menu', 'restaurant-menu-manager' ) . '</button></p>';
+			// The whole complex menu goes into the cart as one line; put together by the customer: with the
+			// dishes chosen (cart.js), only when their number is one of the choice.
+			$choice = '';
+			if ( $tiers ) {
+				$labels = array();
+				foreach ( $tiers as $n => $price ) {
+					$labels[ $n ] = cmm_price_label( $price, 'person' );
+				}
+				/* translators: 1: number of dishes chosen, 2: price per person */
+				$choice = ' data-choice="' . esc_attr( wp_json_encode( $labels ) ) . '" data-ok="' . esc_attr__( 'Chosen: %1$d · %2$s', 'restaurant-menu-manager' ) . '"'
+					/* translators: 1: number of dishes chosen, 2: “7, 8 or 9” */
+					. ' data-need="' . esc_attr( sprintf( __( 'Chosen: %1$d – choose %2$s', 'restaurant-menu-manager' ), 0, cmm_choice_counts( $tiers ) ) ) . '" disabled';
+				/* translators: 1: number of dishes chosen, 2: “7, 8 or 9” */
+				$out   .= '<span class="cmm-choice__status" role="status">' . esc_html( sprintf( __( 'Chosen: %1$d – choose %2$s', 'restaurant-menu-manager' ), 0, cmm_choice_counts( $tiers ) ) ) . '</span>';
+			}
+			$out .= '<button type="button" class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( $min ) . '"' . $choice . '>' . esc_html__( 'Add the menu', 'restaurant-menu-manager' ) . '</button></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $choice is escaped above.
 		}
 		return $out . '</div>';
 	}
@@ -2487,6 +2532,7 @@ class CMM_Frontend {
 		$units    = cmm_units();
 		$mid      = (int) $menu['id'];
 		$fixed    = 'fixed' === $menu['menu_type'];
+		$choose   = $fixed && $ordering && cmm_menu_choice( $menu ); // A menu put together: “Choose” on each dish.
 		$h        = 'h' . $hlevel;
 		$catname  = cmm_search_key( cmm_t( $top['name'], "category_{$top['id']}_name" ) );
 		$look     = array_flip( (array) cmm_settings()['search_in'] ); // Where the search looks.
@@ -2574,6 +2620,10 @@ class CMM_Frontend {
 			echo '<div class="cmm-dish__actions">';
 			if ( $add && ! $plus ) {
 				echo $add; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			}
+			if ( $choose ) {
+				/* translators: %s: dish */
+				echo '<button type="button" class="cmm-btn cmm-pick" aria-pressed="false" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-on="' . esc_attr( '✓ ' . __( 'Chosen', 'restaurant-menu-manager' ) ) . '" data-off="' . esc_attr__( 'Choose', 'restaurant-menu-manager' ) . '" aria-label="' . esc_attr( sprintf( __( 'Choose %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html__( 'Choose', 'restaurant-menu-manager' ) . '</button>';
 			}
 			echo '</div>';
 

@@ -614,6 +614,8 @@ class CMM_Cart {
 				'qty'    => $dish ? $qty : (float) round( $qty ),
 				'child'  => max( 0, min( 100000, (float) cmm_parse_decimal( isset( $it['child'] ) ? $it['child'] : 0 ) ) ),
 				'addons' => array_values( array_unique( array_map( 'absint', isset( $it['addons'] ) ? (array) $it['addons'] : array() ) ) ),
+				// A complex menu put together by the customer: the dishes chosen.
+				'picks'  => $dish ? array() : array_slice( array_values( array_unique( array_filter( array_map( 'absint', isset( $it['picks'] ) ? (array) $it['picks'] : array() ) ) ) ), 0, 200 ),
 			);
 		}
 		$out['items'] = array_values( $out['items'] );
@@ -697,6 +699,7 @@ class CMM_Cart {
 						'guests'   => (int) $it['qty'],
 						'children' => (int) $it['child'],
 						'lines'    => array(),
+						'picks'    => isset( $it['picks'] ) ? $it['picks'] : array(),
 					);
 				}
 			}
@@ -791,13 +794,17 @@ class CMM_Cart {
 					continue;
 				}
 				if ( ! $it['dish'] ) {
-					// A whole complex menu.
-					$price = $menu['fixed_price'];
+					// A whole complex menu (put together by the customer: the price of the number of dishes chosen).
+					$tiers = cmm_menu_choice( $menu );
+					$picks = $q && $q['base'] && ! empty( $q['base']['picks'] ) ? $q['base']['picks'] : array();
+					$price = $tiers ? ( isset( $tiers[ count( $picks ) ] ) ? $tiers[ count( $picks ) ] : null ) : $menu['fixed_price'];
 					$child = null !== $menu['fixed_price_child'] ? $menu['fixed_price_child'] : $price;
 					$line  = array(
 						'key'        => $key,
 						'set'        => true,
 						'name'       => $part['name'],
+						/* translators: 1: number of dishes, 2: their names */
+						'desc'       => $picks ? sprintf( _n( '%1$d dish: %2$s', '%1$d dishes: %2$s', count( $picks ), 'restaurant-menu-manager' ), count( $picks ), implode( ', ', $picks ) ) : '',
 						'img'        => self::first_image( $cat ),
 						'qty'        => (int) $it['qty'],
 						'child'      => $kids ? (int) $it['child'] : 0,
@@ -807,9 +814,12 @@ class CMM_Cart {
 						'hasChild'   => $kids,
 						'childPrice' => $kids && null !== $child ? cmm_money( $child ) : '',
 						'total'      => $q && $q['base'] ? ( $q['base']['on_request'] ? __( 'Price on request', 'restaurant-menu-manager' ) : cmm_money( $q['base']['total'] ) ) : '',
-						'warn'       => $menu['min_persons'] && $it['qty'] + $it['child'] < $menu['min_persons']
+						'warn'       => $tiers && ! isset( $tiers[ count( $picks ) ] )
+							/* translators: %s: “7, 8 or 9” */
+							? sprintf( __( 'Choose %s dishes of the menu.', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) )
+							: ( $menu['min_persons'] && $it['qty'] + $it['child'] < $menu['min_persons']
 							/* translators: %d: persons */
-							? sprintf( __( 'Minimum %d persons.', 'restaurant-menu-manager' ), $menu['min_persons'] ) : '',
+							? sprintf( __( 'Minimum %d persons.', 'restaurant-menu-manager' ), $menu['min_persons'] ) : '' ),
 						'addons'     => array(),
 					);
 					$part['lines'][] = $line;

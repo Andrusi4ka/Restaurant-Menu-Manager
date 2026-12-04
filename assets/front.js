@@ -468,6 +468,8 @@
 			img.setAttribute('sizes', '(max-width: 640px) 100vw, 900px');
 			img.removeAttribute('loading');
 		});
+		// A dish of a menu put together: chosen on its card, not in the window.
+		$$('.cmm-pick', copy).forEach(function (b) { b.parentNode.removeChild(b); });
 		// The round “+” of the card: a button under the text in the window.
 		var actions = $('.cmm-dish__actions', copy);
 		$$('.cmm-add--plus', copy).forEach(function (b) {
@@ -550,6 +552,15 @@
 	function scrollUnder(el, limit) {
 		window.scrollTo({ top: window.pageYOffset + el.getBoundingClientRect().top - limit - 8, behavior: 'smooth' });
 	}
+
+	// [cmm_menus menus="…"]: a card goes down to its menu on the same page (under the space at the top set).
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest && e.target.closest('[data-menu-jump]');
+		if (!b) { return; }
+		e.preventDefault();
+		var to = document.querySelector('.cmm[data-menu="' + b.getAttribute('data-menu-jump') + '"]');
+		if (to) { scrollUnder(to, parseFloat(getComputedStyle(to).getPropertyValue('--cmm-top')) || 0); }
+	});
 
 	// Category pictures that stay at the top (Settings → Appearance → Filters
 	// and categories): not the big pictures themselves – they would cover the
@@ -985,7 +996,7 @@
 		var search = f.one('.cmm-search__input');
 		var noRes = $(':scope > .cmm-noresults', box);
 		var menus = $$('.cmm-multi__menu', box);
-		var chips = f.all('.cmm-nav--menus .cmm-chip');
+		var chips = f.all('.cmm-nav--menus .cmm-chip[data-menu-filter]');
 		var activeMenu = '';
 		var catChips = f.all('.cmm-nav:not(.cmm-nav--menus) .cmm-chip');
 		var activeCat = '';

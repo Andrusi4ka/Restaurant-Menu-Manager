@@ -101,6 +101,49 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'complex menu', $this->sc( '[cmm_menu_price menu="' . $this->ids['menu'] . '"]' ) . $this->sc_admin( '[cmm_menu_price menu="' . $this->ids['menu'] . '"]' ) );
 	}
 
+	public function test_cards_of_the_menus_given_go_down_to_them() {
+		$child = $this->menu( array( 'name' => 'Kids', 'parent_id' => $this->ids['menu'] ) );
+		$draft = $this->menu( array( 'name' => 'Draft', 'status' => 'draft' ) );
+		$m     = $this->ids['menu'];
+		$f     = $this->ids['fixed'];
+		$html  = $this->sc( "[cmm_menus menus=\"$f, $child,$draft,999\" view=\"images\"]" );
+		$this->assertSame( 2, substr_count( $html, 'data-menu-jump=' ), 'Only the menus given that are shown (a sub-menu too).' );
+		$this->assertLessThan( strpos( $html, 'data-menu-jump="' . $child . '"' ), strpos( $html, 'data-menu-jump="' . $f . '"' ), 'In the order given.' );
+		$this->assertStringNotContainsString( 'data-menu-filter', $html, 'No “All”, nothing to choose.' );
+		$this->assertStringContainsString( 'cmm-menutile', $html );
+		$tabs = $this->sc( "[cmm_menus menus=\"$m,$f\" view=\"tabs\"]" );
+		$this->assertSame( 2, substr_count( $tabs, 'data-menu-jump=' ) );
+		$this->assertStringNotContainsString( 'data-menu-filter', $tabs );
+		// None of them shown: a note for the staff only.
+		$this->assertSame( '', $this->sc( "[cmm_menus menus=\"$draft\"]" ) );
+		$this->assertStringContainsString( 'none of the menus given', $this->sc_admin( "[cmm_menus menus=\"999\"]" ) );
+		// Without menus=: all the menus to choose from, as before.
+		$all = $this->sc( '[cmm_menus view="tabs"]' );
+		$this->assertStringContainsString( 'data-menu-filter=""', $all );
+		$this->assertStringNotContainsString( 'data-menu-jump', $all );
+	}
+
+	public function test_a_menu_put_together_on_the_website() {
+		$id   = $this->menu(
+			array( 'name' => 'Tapasretter', 'menu_type' => 'fixed', 'fixed_price' => 440, 'settings' => array( 'choice' => array( array( 'count' => 7, 'price' => 440 ), array( 'count' => 8, 'price' => 485 ), array( 'count' => 9, 'price' => 525 ) ) ) ),
+			array( $this->ids['cod'] => null, $this->ids['soup'] => null )
+		);
+		$html = $this->sc( "[cmm_menu id=\"$id\"]" );
+		$this->assertSame( 2, substr_count( $html, 'class="cmm-btn cmm-pick" aria-pressed="false"' ), '“Choose” on each dish.' );
+		$this->assertStringContainsString( 'data-id="' . $this->ids['soup'] . '" data-on="✓ Chosen" data-off="Choose"', $html );
+		$this->assertStringContainsString( '<strong>Choose 7, 8 or 9 dishes</strong>', $html );
+		$this->assertStringContainsString( "<span class=\"cmm-choice__tier\">8 dishes: 485\u{a0}kr</span>", $html );
+		$this->assertStringContainsString( '<span class="cmm-choice__status" role="status">Chosen: 0 – choose 7, 8 or 9</span>', $html );
+		$this->assertMatchesRegularExpression( '/class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . $id . '" data-min="0" data-choice="\{&quot;7&quot;:&quot;440[^"]*\}" data-ok="Chosen: %1\$d · %2\$s" data-need="[^"]*" disabled>/', $html );
+		$this->assertStringNotContainsString( 'cmm-add"', $html, 'No “Add” on the dishes.' );
+		// Without ordering: nothing to choose.
+		$this->assertStringNotContainsString( 'cmm-pick', $this->sc( "[cmm_menu id=\"$id\" order=\"no\"]" ) );
+		// A set menu: no “Choose”, its price.
+		$set = $this->sc( '[cmm_menu id="' . $this->ids['fixed'] . '"]' );
+		$this->assertStringNotContainsString( 'cmm-pick', $set );
+		$this->assertStringNotContainsString( 'data-choice', $set );
+	}
+
 	public function test_complex_menu_as_a_category() {
 		$id = $this->menu(
 			array( 'name' => 'Tapas', 'description' => '<p>Small dishes</p>', 'menu_type' => 'fixed', 'fixed_price' => 515, 'settings' => array( 'image_id' => $this->ids['img'] ) ),
