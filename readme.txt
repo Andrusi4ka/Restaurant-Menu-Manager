@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,13 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.11.0 =
+* A complex menu the customer puts together: Menus → the menu → Complex → “Choice of dishes” (one line per number of dishes and its price per person, e.g. “7 = 440”). Each dish gets “Choose”, the number chosen and its price show by “Add the menu”, the cart and the order list the dishes chosen; the server checks them.
+* [cmm_menus menus="1,2"]: the cards of these menus only (sub-menus too), without “All”; a click goes down to the menu on the same page.
+* The buttons that copied one look into another (category pictures, category and filter buttons, complex menu as a category) are removed: each keeps its own settings.
+* Phones: the name and description of a block keep the space of the dishes from its sides, long names break, a block without a picture keeps no room for one, the picture buttons have a space at the sides.
+* Appearance → Fonts: the base size on each screen.
 
 = 1.10.0 =
 * Appearance → Complex menu → “As a category”: the menu in one block like a category – its picture, name and description over the dishes, the price and “Add the menu” inside the block – with its own settings (picture, name, description, block, fonts) and “Copy from the categories”.
