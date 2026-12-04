@@ -1930,8 +1930,18 @@ class CMM_Admin {
 						/* translators: %d: number of photos */
 						echo ' ' . esc_html( sprintf( _n( '%d photo could not be added.', '%d photos could not be added.', $result['failed'], 'restaurant-menu-manager' ), $result['failed'] ) );
 					}
+					if ( isset( $result['texts'] ) ) {
+						echo ' ' . esc_html__( 'The settings and texts are restored too.', 'restaurant-menu-manager' );
+					}
 					?>
 				</p></div>
+				<?php if ( ! empty( $result['notes'] ) ) : ?>
+					<div class="notice notice-warning inline">
+						<?php foreach ( (array) $result['notes'] as $note ) : ?>
+							<p><?php echo esc_html( $note ); ?></p>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
 			<?php endif; ?>
 		<?php endif; ?>
 		<?php if ( ! CMM_Backup::available() ) : ?>
@@ -1946,6 +1956,7 @@ class CMM_Admin {
 				<div class="cmm-card">
 					<h2><?php esc_html_e( 'Restore from a backup', 'restaurant-menu-manager' ); ?></h2>
 					<div class="notice notice-warning inline"><p><strong><?php esc_html_e( 'All dishes, categories, menus and price groups on this website are replaced with the ones in the file.', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'Download a backup of the current menu first if you may need it.', 'restaurant-menu-manager' ); ?></p></div>
+					<p class="cmm-hint"><?php esc_html_e( 'The settings and texts come from the file too. The order form and the cart page are taken over only when the same ones are on this website; otherwise the ones chosen here stay.', 'restaurant-menu-manager' ); ?></p>
 					<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<?php wp_nonce_field( 'cmm_backup_import' ); ?>
 						<input type="hidden" name="action" value="cmm_backup_import">

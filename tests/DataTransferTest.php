@@ -218,6 +218,138 @@ class DataTransferTest extends RMM_TestCase {
 		$this->assertSame( array( 'egg' => array( 'deep' => array( 'x' => '1' ) ) ), $s['icon_img'] );
 	}
 
+	/**
+	 * A published post of a type (a WPForms form or a page).
+	 *
+	 * @param string $type  Post type.
+	 * @param string $title Title.
+	 * @return int
+	 */
+	protected function post_of( $type, $title ) {
+		if ( ! post_type_exists( 'wpforms' ) ) {
+			register_post_type( 'wpforms' );
+		}
+		return self::factory()->post->create( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => $title ) );
+	}
+
+	/**
+	 * A backup ZIP made by hand.
+	 *
+	 * @param array $data backup.json.
+	 * @return string Path.
+	 */
+	protected function backup_zip( $data ) {
+		$zip  = new ZipArchive();
+		$path = wp_tempnam( 'rmm.zip' );
+		$zip->open( $path, ZipArchive::CREATE | ZipArchive::OVERWRITE );
+		$zip->addFromString( 'backup.json', wp_json_encode( $data ) );
+		$zip->close();
+		return $path;
+	}
+
+	public function test_the_backup_keeps_the_texts() {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			$this->markTestSkipped( 'No zip extension.' );
+		}
+		CMM_Texts::save( array( CMM_Texts::key( 'Cart' ) => 'Handlekurv', CMM_Texts::key( 'Add' ) => 'Legg til' ) );
+		$zip = wp_tempnam( 'rmm.zip' );
+		$this->assertTrue( CMM_Backup::build( $zip ) );
+
+		CMM_Texts::save( array( CMM_Texts::key( 'Cart' ) => 'Other' ) );
+		$r = CMM_Backup::restore_file( $zip );
+		$this->assertSame( 2, $r['texts'] );
+		$this->assertSame( array(), $r['notes'] );
+		$this->assertSame(
+			array( CMM_Texts::key( 'Cart' ) => 'Handlekurv', CMM_Texts::key( 'Add' ) => 'Legg til' ),
+			get_option( 'cmm_texts' )
+		);
+	}
+
+	public function test_the_order_form_and_cart_page_only_when_they_are_on_this_site() {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			$this->markTestSkipped( 'No zip extension.' );
+		}
+		$form = $this->post_of( 'wpforms', 'Catering order' );
+		$page = $this->post_of( 'page', 'Cart' );
+		$this->settings( array( 'order_form_id' => $form, 'cart_page_id' => $page ) );
+		$zip = wp_tempnam( 'rmm.zip' );
+		CMM_Backup::build( $zip );
+
+		// The same website: both are kept.
+		$this->settings( array( 'order_form_id' => 0, 'cart_page_id' => 0 ) );
+		$r = CMM_Backup::restore_file( $zip );
+		$this->assertSame( array(), $r['notes'] );
+		$this->assertSame( $form, cmm_settings()['order_form_id'] );
+		$this->assertSame( $page, cmm_settings()['cart_page_id'] );
+
+		// Another website: neither is here, the ones chosen here stay.
+		wp_delete_post( $form, true );
+		wp_delete_post( $page, true );
+		$other = $this->post_of( 'wpforms', 'Contact' );
+		$this->settings( array( 'order_form_id' => $other, 'cart_page_id' => 0 ) );
+		$r = CMM_Backup::restore_file( $zip );
+		$this->assertSame( $other, cmm_settings()['order_form_id'] );
+		$this->assertSame( 0, cmm_settings()['cart_page_id'] );
+		$this->assertCount( 2, $r['notes'] );
+		$this->assertStringContainsString( '“Catering order”', $r['notes'][0] );
+		$this->assertStringContainsString( '“Contact”', $r['notes'][0] );
+		$this->assertStringContainsString( '“Cart”', $r['notes'][1] );
+
+		// The same title under another id is taken.
+		$moved = $this->post_of( 'wpforms', 'Catering order' );
+		$r     = CMM_Backup::restore_file( $zip );
+		$this->assertSame( $moved, cmm_settings()['order_form_id'] );
+		$this->assertCount( 1, $r['notes'], 'Only the cart page is missing now.' );
+	}
+
+	public function test_a_post_with_the_same_id_but_another_title_is_not_taken() {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			$this->markTestSkipped( 'No zip extension.' );
+		}
+		$form = $this->post_of( 'wpforms', 'Contact' );
+		$this->settings( array( 'order_form_id' => 0 ) );
+		$path = $this->backup_zip(
+			array(
+				'format'   => CMM_Backup::FORMAT,
+				'version'  => CMM_Backup::VERSION,
+				'settings' => array( 'order_form_id' => $form ),
+				'links'    => array( 'order_form_id' => array( 'id' => $form, 'title' => 'Form of another website' ) ),
+				'texts'    => array(),
+				'tables'   => array( 'dishes' => array() ),
+			)
+		);
+		$r = CMM_Backup::restore_file( $path );
+		$this->assertSame( 0, cmm_settings()['order_form_id'] );
+		$this->assertCount( 1, $r['notes'] );
+		$this->assertStringContainsString( 'Choose the order form', $r['notes'][0] );
+	}
+
+	public function test_an_older_backup_without_texts_and_links() {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			$this->markTestSkipped( 'No zip extension.' );
+		}
+		$form = $this->post_of( 'wpforms', 'Order' );
+		$page = $this->post_of( 'page', 'Our cart' );
+		CMM_Texts::save( array( CMM_Texts::key( 'Cart' ) => 'Handlekurv' ) );
+		$this->settings( array( 'cart_page_id' => $page ) );
+		$path = $this->backup_zip(
+			array(
+				'format'   => CMM_Backup::FORMAT,
+				'version'  => 1,
+				'settings' => array( 'currency' => 'NOK', 'order_form_id' => $form, 'cart_page_id' => 999999 ),
+				'tables'   => array( 'dishes' => array() ),
+			)
+		);
+		$r = CMM_Backup::restore_file( $path );
+		$this->assertNull( $r['texts'] );
+		$this->assertSame( array( CMM_Texts::key( 'Cart' ) => 'Handlekurv' ), get_option( 'cmm_texts' ), 'The texts stay.' );
+		$this->assertSame( $form, cmm_settings()['order_form_id'], 'Its id is here: kept.' );
+		$this->assertSame( $page, cmm_settings()['cart_page_id'], 'Not here: the one chosen here stays.' );
+		$this->assertCount( 2, $r['notes'] );
+		$this->assertStringContainsString( '#999999', $r['notes'][0] );
+		$this->assertStringContainsString( 'no texts', $r['notes'][1] );
+	}
+
 	public function test_restore_refuses_other_files() {
 		if ( ! class_exists( 'ZipArchive' ) ) {
 			$this->markTestSkipped( 'No zip extension.' );

@@ -4,13 +4,20 @@
  *
  * Settings → Import and export → "Full backup (with photos)".
  *
- * The ZIP holds backup.json (settings and the rows of the plugin's tables)
- * and images/ (the original files of the category and dish photos).
+ * The ZIP holds backup.json (settings, texts and the rows of the plugin's
+ * tables) and images/ (the original files of the category and dish photos).
  * Restoring replaces all categories, dishes, menus, price groups, the price
- * history, scheduled price changes and the settings with those in the file.
- * The ids are kept, so the shortcodes [catalog_commerce id="…"] on the pages
- * keep working. Photos that are already in the media library (same id, same
- * file) are reused; the others are added to the media library.
+ * history, scheduled price changes, the settings and the texts with those in
+ * the file. The ids are kept, so the shortcodes [catalog_commerce id="…"] on
+ * the pages keep working. Photos that are already in the media library (same
+ * id, same file) are reused; the others are added to the media library.
+ *
+ * The order form (WPForms) and the cart page belong to the website, not to
+ * the plugin: the backup keeps their id and title (“links”), and a restore
+ * takes them over only when the same one is on this website (same id and
+ * title, or the same title under another id). Otherwise the current choice
+ * stays and the result says so. Backups made before 1.9.0 have no texts and
+ * no links: the texts stay, and the form or page is kept when its id is here.
  *
  * Not in the backup: checkout drafts (they live a few days) – orders that
  * were sent are in WPForms → Entries.
@@ -41,6 +48,16 @@ class CMM_Backup {
 	 * @var string[]
 	 */
 	const TABLES = array( 'price_groups', 'categories', 'dishes', 'menus', 'menu_items', 'price_history', 'price_schedule' );
+
+	/**
+	 * Settings that point to a post of the website: setting => post type.
+	 *
+	 * @var string[]
+	 */
+	const LINKS = array(
+		'order_form_id' => 'wpforms',
+		'cart_page_id'  => 'page',
+	);
 
 	/**
 	 * Hooks.
@@ -283,9 +300,15 @@ class CMM_Backup {
 			'created'  => gmdate( 'c' ),
 			'site'     => home_url( '/' ),
 			'settings' => get_option( 'cmm_settings', array() ),
+			'texts'    => CMM_Texts::saved(),
+			'links'    => array(),
 			'tables'   => array(),
 			'images'   => array(),
 		);
+		$s = cmm_settings();
+		foreach ( self::LINKS as $k => $type ) {
+			$data['links'][ $k ] = self::post_link( $s[ $k ], $type );
+		}
 		foreach ( self::TABLES as $t ) {
 			$data['tables'][ $t ] = $wpdb->get_results( 'SELECT * FROM ' . CMM_DB::t( $t ) . ' ORDER BY id', ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		}
@@ -406,9 +429,28 @@ class CMM_Backup {
 		}
 		$wpdb->query( 'COMMIT' );
 
-		// 3. Settings (only the known ones).
+		// 3. Settings (only the known ones). The order form and the cart page
+		// only when they are on this website.
+		$notes = array();
 		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
-			update_option( 'cmm_settings', self::clean_settings( $data['settings'] ) );
+			$current  = cmm_settings();
+			$settings = self::clean_settings( $data['settings'] );
+			$links    = isset( $data['links'] ) && is_array( $data['links'] ) ? $data['links'] : null;
+			foreach ( self::LINKS as $k => $type ) {
+				$link = $links && isset( $links[ $k ] ) && is_array( $links[ $k ] ) ? $links[ $k ] : null;
+				$settings[ $k ] = self::relink( $k, isset( $settings[ $k ] ) ? $settings[ $k ] : null, $link, $current[ $k ], $notes );
+			}
+			update_option( 'cmm_settings', $settings );
+			CMM_WPForms::forget();
+		}
+
+		// 4. Texts (Settings → Texts). Backups made before 1.9.0 have none: the texts stay.
+		$texts = null;
+		if ( isset( $data['texts'] ) && is_array( $data['texts'] ) ) {
+			CMM_Texts::save( $data['texts'] );
+			$texts = count( (array) get_option( CMM_Texts::OPTION, array() ) );
+		} else {
+			$notes[] = __( 'This backup has no texts (it was made with an older version of the plugin): the texts on this website stay as they are.', 'restaurant-menu-manager' );
 		}
 
 		return array(
@@ -418,7 +460,90 @@ class CMM_Backup {
 			'photos'     => $photos['total'],
 			'new_photos' => $photos['added'],
 			'failed'     => $photos['failed'],
+			'texts'      => $texts,
+			'notes'      => $notes,
 		);
+	}
+
+	/**
+	 * A published post of the website the settings point to: id and title.
+	 *
+	 * @param int    $id   Post id.
+	 * @param string $type Post type.
+	 * @return array|null [ id, title ], null when there is none.
+	 */
+	protected static function post_link( $id, $type ) {
+		$p = (int) $id ? get_post( (int) $id ) : null;
+		if ( ! $p || $type !== $p->post_type || 'publish' !== $p->post_status ) {
+			return null;
+		}
+		return array(
+			'id'    => (int) $p->ID,
+			'title' => (string) $p->post_title,
+		);
+	}
+
+	/**
+	 * The order form or cart page to keep after a restore.
+	 *
+	 * The one in the backup when it is on this website: the same id with the
+	 * same title, or the same title under another id. Otherwise the current
+	 * one stays (when it is still here) and a note says so.
+	 *
+	 * @param string     $key     Setting (a key of LINKS).
+	 * @param int|null   $id      Id in the backup's settings (null: not in it).
+	 * @param array|null $link    What the backup says about it, null for a backup without links.
+	 * @param int        $current Id chosen on this website now.
+	 * @param array      $notes   Notes for the result (added to).
+	 * @return int
+	 */
+	protected static function relink( $key, $id, $link, $current, &$notes ) {
+		$type    = self::LINKS[ $key ];
+		$current = self::post_link( $current, $type ) ? (int) $current : 0;
+		if ( null === $id ) {
+			return $current; // Not in the backup's settings.
+		}
+		$id = (int) $id;
+		if ( ! $id ) {
+			return 0; // None was chosen.
+		}
+		$title = $link && isset( $link['title'] ) ? (string) $link['title'] : '';
+		$here  = self::post_link( $id, $type );
+		if ( $here && ( ! $link || $here['title'] === $title ) ) {
+			return $id;
+		}
+		if ( '' !== $title ) {
+			$same = get_posts(
+				array(
+					'post_type'   => $type,
+					'post_status' => 'publish',
+					'title'       => $title,
+					'numberposts' => 1,
+					'fields'      => 'ids',
+					'orderby'     => 'ID',
+					'order'       => 'ASC',
+				)
+			);
+			if ( $same ) {
+				return (int) $same[0];
+			}
+		}
+		$name = '' !== $title ? $title : '#' . $id;
+		$now  = $current ? self::post_link( $current, $type )['title'] : '';
+		if ( 'order_form_id' === $key ) {
+			$notes[] = $current
+				/* translators: 1: form in the backup, 2: form chosen on this website */
+				? sprintf( __( 'The order form of the backup (“%1$s”) is not on this website. The order form chosen here stays: “%2$s”.', 'restaurant-menu-manager' ), $name, $now )
+				/* translators: %s: form in the backup */
+				: sprintf( __( 'The order form of the backup (“%s”) is not on this website. Choose the order form in Settings → Ordering on the website → Cart.', 'restaurant-menu-manager' ), $name );
+		} else {
+			$notes[] = $current
+				/* translators: 1: page in the backup, 2: page chosen on this website */
+				? sprintf( __( 'The cart page of the backup (“%1$s”) is not on this website. The cart page chosen here stays: “%2$s”.', 'restaurant-menu-manager' ), $name, $now )
+				/* translators: %s: page in the backup */
+				: sprintf( __( 'The cart page of the backup (“%s”) is not on this website. Choose the page in Settings → Ordering on the website → Cart.', 'restaurant-menu-manager' ), $name );
+		}
+		return $current;
 	}
 
 	/**

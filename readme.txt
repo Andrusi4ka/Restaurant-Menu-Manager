@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,10 @@ New versions are published as GitHub releases and show up under Plugins like any
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
+
+= 1.9.0 =
+* Full backup: the texts (Settings → Texts) are in it too and are restored with it.
+* Restoring a backup: the order form and the cart page are taken over only when the same ones are on this website (same id and title, or the same title); otherwise the ones chosen here stay and a note says so.
 
 = 1.8.0 =
 * Dish cards → the line between the name and the price: at the bottom, in the middle or at the top of the name.
