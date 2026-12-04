@@ -1000,3 +1000,15 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 /* The base size of the texts on a tablet and a phone (empty: as the larger screen). */
 @media (max-width: 1024px) { .cmm { --cmm-size: var(--cmm-size-t, var(--cmm-size-d, 16px)); } }
 @media (max-width: 600px) { .cmm { --cmm-size: var(--cmm-size-m, var(--cmm-size-t, var(--cmm-size-d, 16px))); } }
+
+/* Phones: the cart (window or side panel) with less space around its parts, so the dishes and the fields of the
+   order form get the width (the cart's own frame – Ordering → Look of the cart – stays as set). */
+@media (max-width: 600px) {
+	.cmm-drawer--modal { padding: 10px; }
+	.cmm-drawer--modal .cmm-drawer__panel { max-height: calc(100vh - 20px); }
+	.cmm-drawer__head { padding: 12px 14px; }
+	.cmm-drawer__body { padding: 10px 14px; }
+	.cmm-drawer__foot { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); }
+	.cmm-drawer__panel .cmm-orderstep { padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
+	.cmm-orderstep .wpforms-container .wpforms-field { padding: 8px 0; }
+}
