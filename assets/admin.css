@@ -273,6 +273,44 @@ body.cmm-drawer-open { overflow: hidden; }
 .cmm-settings.is-tabs .cmm-panel, .cmm-settings.is-tabs .cmm-form + .cmm-panel { margin-top: 0; }
 .cmm-card h3 { font-size: 17px; margin: 0 0 14px; }
 .cmm-settings .cmm-savebar { position: static; background: none; border: 0; padding: 0; margin: 4px 0 18px; }
+
+/* Settings → Appearance: the preview (admin-preview.js), under the tabs on the right of the
+   settings. The page in it is drawn at the width of the screen chosen and made smaller
+   (transform) to fit. Its box stays on the screen while the settings scroll: as high as
+   the screen, but not higher than the settings next to it (at least 560 px). */
+.cmm-pv[hidden] { display: none; }
+.cmm-pv__box { position: sticky; top: 46px; display: flex; flex-direction: column; box-sizing: border-box; height: calc(100vh - 66px); max-height: 100%; background: #fff; border: 1px solid var(--cmm-line); border-radius: 10px; overflow: hidden; }
+.cmm-pv__bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--cmm-line); }
+.cmm-pv__title { margin-right: auto; font-size: 15px; }
+.cmm-pv__bar .cmm-devices { margin: 0; }
+.cmm-pv-toggle .dashicons { margin-right: 4px; }
+.cmm-pv__screen { position: relative; flex: 1; overflow: hidden; background: #dcdcde; }
+.cmm-pv[data-dev="d"] .cmm-pv__screen { background: #fff; }
+.cmm-pv__stage { position: absolute; inset: 0; }
+.cmm-pv__frame { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; }
+.cmm-pv__frame.is-next { visibility: hidden; pointer-events: none; }
+.cmm-pv__busy.spinner { position: absolute; top: 10px; right: 10px; z-index: 2; margin: 0; opacity: 0; transition: opacity .2s; }
+.cmm-pv.is-busy .cmm-pv__busy { opacity: 1; }
+/* The row of tabs of Appearance: the blue line under the tabs and the preview button at its end. */
+.cmm-tabsrow { display: flex; align-items: flex-end; gap: 12px; margin: 0 0 18px; border-bottom: 3px solid var(--cmm-a, #2271b1); }
+.cmm-tabsrow > .cmm-subtabs { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 6px; margin: 0; border-bottom: 0; }
+.cmm-tabsrow .cmm-subtabs__tab { padding: 10px 16px; white-space: nowrap; }
+.cmm-pv-toggle { flex: none; align-self: flex-start; margin: 0 0 8px; padding: 6px 18px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.cmm-pv-toggle .dashicons { width: 20px; height: 20px; font-size: 20px; }
+.cmm-pv-toggle[hidden] { display: none; }
+/* The settings and the preview side by side under the title and the tabs. */
+@media (min-width: 1280px) {
+	.cmm-settings.has-pv { grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
+	.cmm-settings.has-pv .cmm-panel[data-panel="design"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(432px, 54%); column-gap: 20px; align-items: start; }
+	.cmm-settings.has-pv .cmm-panel[data-panel="design"] > * { grid-column: 1; }
+	.cmm-settings.has-pv .cmm-panel[data-panel="design"] > .cmm-panel__title, .cmm-settings.has-pv .cmm-panel[data-panel="design"] > .cmm-tabsrow { grid-column: 1 / -1; }
+	.cmm-settings.has-pv .cmm-panel[data-panel="design"] > .cmm-pv { grid-column: 2; grid-row: 3 / span 20; align-self: stretch; min-height: 560px; contain: size; }
+}
+/* Too narrow for the settings and the preview side by side: no preview. */
+@media (max-width: 1279px) {
+	.cmm-pv, .cmm-pv-toggle { display: none !important; }
+}
+
 @media (max-width: 782px) {
 	.cmm-settings { grid-template-columns: 1fr; gap: 16px; }
 	.cmm-settings__nav { position: static; flex-direction: row; overflow-x: auto; padding: 6px; }
@@ -1265,3 +1303,33 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-choice-field { flex-basis: 100%; flex-direction: column; align-items: flex-start; }
 .cmm-choice-field textarea { width: 220px; max-width: 100%; font-family: inherit; }
 .cmm-choice-field .cmm-hint { display: block; margin-top: 4px; }
+
+/* Settings → Appearance next to the preview: a narrower column. The list of sections is
+   smaller, the label rows and screen icons go to a new line instead of out of the column,
+   two fields in a row, the box editor drawn tighter (each section is a container for this). */
+.cmm-settings.has-pv .cmm-settings__link { gap: 8px; min-height: 40px; padding: 8px 10px; font-size: 14px; }
+.cmm-panel[data-panel="design"] > .cmm-subpanel { container: cmm-design / inline-size; }
+.cmm-resp__head, .cmm-label-row, h3.cmm-label-row { flex-wrap: wrap; }
+.cmm-devices { flex: none; }
+@container cmm-design (max-width: 800px) {
+	.cmm-subtabs__tab { padding: 8px 12px; font-size: 14px; }
+	.cmm-panel[data-panel="design"] .cmm-sizegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+	.cmm-bm__layer { gap: 4px; padding: 6px; }
+	.cmm-bm__part { width: 62px; }
+	.cmm-bm__part--tl, .cmm-bm__part--tr, .cmm-bm__part--br, .cmm-bm__part--bl { width: 80px; }
+}
+@container cmm-design (max-width: 600px) {
+	.cmm-bm__part { width: 56px; }
+	.cmm-bm__part--tl, .cmm-bm__part--tr, .cmm-bm__part--br, .cmm-bm__part--bl { width: 78px; }
+	.cmm-bm__pic { width: 36px; }
+	.cmm-bm__layer { gap: 2px; padding: 4px; }
+}
+.cmm-boxset__more[hidden] { display: none; }
+/* The switch by the title of “Margin, border, padding & radius”; under the editor the border's style and colour. */
+h3.cmm-label-row .cmm-boxswitch { display: inline-flex; align-items: center; margin: 0; font-size: inherit; font-weight: inherit; cursor: pointer; }
+.cmm-boxset__border { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 40px; margin-top: 16px; }
+.cmm-boxset__border .cmm-field { margin: 0; }
+.cmm-boxset__label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.cmm-boxset__label label { margin: 0; font-weight: 600; }
+.cmm-boxset__label .cmm-states { margin-left: 0; font-size: 13px; }
+.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }

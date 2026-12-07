@@ -16,8 +16,16 @@ class CMM_DB {
 	 */
 	public static function t( $name ) {
 		global $wpdb;
-		return $wpdb->prefix . 'cmm_' . $name;
+		return isset( self::$swap[ $name ] ) ? self::$swap[ $name ] : $wpdb->prefix . 'cmm_' . $name;
 	}
+
+	/**
+	 * Tables used instead of the real ones: short name => table. Only while
+	 * the preview of the appearance is made (its demo dishes, CMM_Preview).
+	 *
+	 * @var array
+	 */
+	public static $swap = array();
 
 	/**
 	 * All ids of a table.

@@ -227,8 +227,11 @@ function cmm_build_default_settings() {
 		// Long categories: only the first dishes, a “Show all” button for the rest (off: all shown).
 		'more_on'           => 0,
 		'more_count'        => array( 'd' => '8', 't' => '', 'm' => '' ), // Each screen; tablet, phone '' = as the larger one.
-		// Several menus on a page: buttons to choose one as 'tabs' or 'images' (pictures).
+		// Several menus on a page: buttons to choose one as 'tabs', 'chips' (tabs with a small
+		// picture of the menu before the name) or 'images' (pictures).
 		'menus_nav'         => 'tabs',
+		'menunav_img'       => 32,      // chips: the picture, px (20–64).
+		'menunav_shape'     => 'round', // chips: round | rounded.
 		'menus_all_img'     => 0, // Picture of “All” when the menus are pictures (0 = small squares).
 		'menus_tile'        => 'below', // Layout of the pictures: see cmm_menu_tile_layouts().
 		'menus_tile_count'  => 1,       // The number of dishes on the pictures.
@@ -336,6 +339,9 @@ function cmm_build_default_settings() {
 		'tabs_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
 		'tabs_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
 		'tabs_border_style'  => '', // '' = solid.
+		// Own margin, border, padding and radius (the box editor shown): 1 | 0 (off: the look's, the numbers kept);
+		// '' = not chosen yet: on when some number is set (cmm_box_on()).
+		'tabs_box'           => '',
 		// Colours of each state ('' = as the look).
 		'tabs_bg'            => '',
 		'tabs_color'         => '',
@@ -782,8 +788,8 @@ function cmm_shortcode_options() {
 		array( 'cat_desc="no"', $cards, __( 'Hide the description of each category (cat_desc="yes": show it, while it is off in the settings)', 'restaurant-menu-manager' ) ),
 		array( 'show="name"', array( 'cmm_category', 'cmm_menu_info', 'cmm_dish_info' ), __( 'The name instead of the picture (show="description": the description)', 'restaurant-menu-manager' ) ),
 		array( 'print="yes"', array( 'cmm_menu' ), __( 'Show a print/PDF link to customers', 'restaurant-menu-manager' ) ),
-		array( 'menus="tabs"', array( 'cmm_menu' ), __( 'Several menus: choose a menu with tabs or with pictures', 'restaurant-menu-manager' ) . ' (menus="images")' ),
-		array( 'view="tabs"', array( 'cmm_menus' ), __( 'Tabs or pictures', 'restaurant-menu-manager' ) . ' (view="images")' ),
+		array( 'menus="tabs"', array( 'cmm_menu' ), __( 'Several menus: choose a menu with tabs or with pictures', 'restaurant-menu-manager' ) . ' (menus="chips": ' . __( 'buttons with a picture', 'restaurant-menu-manager' ) . ', menus="images")' ),
+		array( 'view="tabs"', array( 'cmm_menus' ), __( 'Tabs or pictures', 'restaurant-menu-manager' ) . ' (view="chips": ' . __( 'buttons with a picture', 'restaurant-menu-manager' ) . ', view="images")' ),
 		array( 'layout="column"', array( 'cmm_categories' ), __( 'The buttons one under another (a sidebar)', 'restaurant-menu-manager' ) ),
 		array( 'group="lunch"', $all, __( 'Two separate menus on one page: the parts of each get the same group', 'restaurant-menu-manager' ) ),
 	);
@@ -945,7 +951,7 @@ function cmm_features() {
 		'diets'          => array( __( 'Diets', 'restaurant-menu-manager' ), 'dish', __( 'Vegetarian, vegan, gluten-free, lactose-free – and their filter buttons.', 'restaurant-menu-manager' ) ),
 		'allergens'      => array( __( 'Allergens', 'restaurant-menu-manager' ), 'dish', __( 'The 14 allergens – and the allergy filter.', 'restaurant-menu-manager' ) ),
 		'menu_desc'      => array( __( 'Short text', 'restaurant-menu-manager' ), 'menu', __( 'The text over the dishes of the menu.', 'restaurant-menu-manager' ) ),
-		'menu_image'     => array( __( 'Picture', 'restaurant-menu-manager' ), 'menu', __( 'Shown when the menus are pictures on the website.', 'restaurant-menu-manager' ) ),
+		'menu_image'     => array( __( 'Picture', 'restaurant-menu-manager' ), 'menu', __( 'Shown when the menus are pictures or buttons with a picture on the website.', 'restaurant-menu-manager' ) ),
 		// More.
 		'price_from'     => array( __( 'Price “from”', 'restaurant-menu-manager' ), 'dish',__( 'The price is shown as “from 99 kr”.', 'restaurant-menu-manager' ) ),
 		'price_child'    => array( __( 'Price for children', 'restaurant-menu-manager' ), 'dish', __( 'A second price for children.', 'restaurant-menu-manager' ) ),
@@ -2228,6 +2234,36 @@ function cmm_dev_chain( $v, $first = '' ) {
 }
 
 /**
+ * Own margin, border, padding and radius of the tabs (or of the category /
+ * filter buttons' own look, read as tabs_… by cmm_chips_view()): the switch
+ * above the box editor. Not chosen yet: on when some number or a border
+ * style is set, so what was set before stays.
+ *
+ * @param array  $s   Settings.
+ * @param string $pre tabs | chips | filt.
+ * @return bool
+ */
+function cmm_box_on( $s, $pre = 'tabs' ) {
+	$on = isset( $s[ $pre . '_box' ] ) ? (string) $s[ $pre . '_box' ] : '';
+	if ( '' !== $on ) {
+		return '1' === $on;
+	}
+	if ( ! empty( $s[ $pre . '_border_style' ] ) ) {
+		return true;
+	}
+	foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
+		foreach ( (array) ( isset( $s[ $pre . '_' . $g ] ) ? $s[ $pre . '_' . $g ] : array() ) as $parts ) {
+			foreach ( (array) $parts as $n ) {
+				if ( '' !== (string) $n ) {
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+/**
  * A box of the tabs on each screen: the computer's empty numbers the look's,
  * the tablet's and the phone's empty ones the larger screen's.
  *
@@ -2236,6 +2272,10 @@ function cmm_dev_chain( $v, $first = '' ) {
  * @return array 'd' | 't' | 'm' => [4 numbers].
  */
 function cmm_tab_box( $s, $g ) {
+	if ( ! cmm_box_on( $s, 'tabs' ) ) {
+		$s[ 'tabs_' . $g ]           = array(); // Off: the look's numbers only, in px.
+		$s[ 'tabs_' . $g . '_unit' ] = 'px';
+	}
 	return cmm_look_box( $s, 'tabs', $g, cmm_tab_style( $s ) );
 }
 

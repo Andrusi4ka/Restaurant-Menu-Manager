@@ -433,15 +433,29 @@ class CMM_Frontend {
 
 	/**
 	 * The menus as tabs (“All · Breakfast · Lunch …”), for several menus.
+	 * Buttons with a picture (Settings → Appearance → Choosing a menu): the
+	 * picture of the menu before its name, the size and shape as set; a menu
+	 * without a picture only its name, “All” four small squares.
 	 *
-	 * @param array $top Menus.
+	 * @param array $top  Menus.
+	 * @param bool  $jump Buttons going to the menu on the page ([cmm_menus menus="…"]).
+	 * @param bool  $pics Buttons with a picture.
 	 * @return string
 	 */
-	protected static function menu_tabs( $top, $jump = false ) {
-		$out = '<nav class="cmm-nav cmm-nav--menus ' . esc_attr( self::tabs_classes() ) . '" style="' . esc_attr( self::tabs_vars() ) . '" aria-label="' . esc_attr__( 'Menus', 'restaurant-menu-manager' ) . '">' . ( $jump ? '' : '<button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . esc_html__( 'All', 'restaurant-menu-manager' ) . '</button>' );
+	protected static function menu_tabs( $top, $jump = false, $pics = false ) {
+		$s     = cmm_settings();
+		$cls   = self::tabs_classes() . ( $pics ? ' cmm-nav--pics cmm-nav--pics-' . ( 'rounded' === $s['menunav_shape'] ? 'rounded' : 'round' ) : '' );
+		$style = ( $pics ? '--cmm-chip-img:' . max( 20, min( 64, (int) $s['menunav_img'] ) ) . 'px;' : '' ) . self::tabs_vars();
+		$name  = static function ( $text, $pic ) use ( $pics ) {
+			return $pics ? $pic . '<span class="cmm-chip__name">' . esc_html( $text ) . '</span>' : esc_html( $text );
+		};
+		$out = '<nav class="cmm-nav cmm-nav--menus ' . esc_attr( $cls ) . '" style="' . esc_attr( $style ) . '" aria-label="' . esc_attr__( 'Menus', 'restaurant-menu-manager' ) . '">' . ( $jump ? '' : '<button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . $name( __( 'All', 'restaurant-menu-manager' ), $pics ? self::chip_pic( 0, '', true ) : '' ) . '</button>' );
 		foreach ( $top as $m ) {
+			$label = cmm_t( $m['name'], "menu_{$m['id']}_name" );
+			$image = $pics && ! empty( $m['settings']['image_id'] ) ? cmm_image_id( (int) $m['settings']['image_id'] ) : 0;
+			$pic   = $image ? self::chip_pic( $image, $label ) : '';
 			// A button, not a “#” link: some themes (e.g. TheFox) scroll the page to every “#” link clicked.
-			$out .= '<button type="button" class="cmm-chip"' . ( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"' ) . '>' . esc_html( cmm_t( $m['name'], "menu_{$m['id']}_name" ) ) . '</button>';
+			$out .= '<button type="button" class="cmm-chip"' . ( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"' ) . '>' . $name( $label, $pic ) . '</button>';
 		}
 		return $out . '</nav>';
 	}
@@ -585,8 +599,8 @@ class CMM_Frontend {
 			if ( ! $top ) {
 				return self::part_notice( __( 'none of the menus given is shown on the website: [cmm_menus menus="…"].', 'restaurant-menu-manager' ) );
 			}
-			$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
-			return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true ) ) . '</div>';
+			$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'chips', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
+			return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true, 'chips' === $view ) ) . '</div>';
 		}
 		$top  = array_values(
 			array_filter(
@@ -599,8 +613,8 @@ class CMM_Frontend {
 		if ( count( $top ) < 2 ) {
 			return self::part_notice( __( 'fewer than two menus are shown on the website: nothing to choose.', 'restaurant-menu-manager' ) );
 		}
-		$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
-		return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top ) : self::menu_tabs( $top ) ) . '</div>';
+		$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'chips', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
+		return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top ) : self::menu_tabs( $top, false, 'chips' === $view ) ) . '</div>';
 	}
 
 	/**
@@ -927,11 +941,12 @@ class CMM_Frontend {
 		$vars  = '';
 		$gap   = (array) $s['tabs_gap'];
 		$prev  = (int) $look['gap'];
+		$own   = cmm_box_on( $s, 'tabs' ); // Off: the look's numbers, in px.
 		$units = array(
-			'margin'  => cmm_box_units( $s['tabs_margin_unit'] ),
+			'margin'  => cmm_box_units( $own ? $s['tabs_margin_unit'] : 'px' ),
 			'border'  => array_fill( 0, 4, 'px' ),
-			'padding' => cmm_box_units( $s['tabs_padding_unit'] ),
-			'radius'  => cmm_box_units( $s['tabs_radius_unit'] ),
+			'padding' => cmm_box_units( $own ? $s['tabs_padding_unit'] : 'px' ),
+			'radius'  => cmm_box_units( $own ? $s['tabs_radius_unit'] : 'px' ),
 		);
 		$boxes = array();
 		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
@@ -949,13 +964,16 @@ class CMM_Frontend {
 				$vars .= '--cmm-tab-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
 			}
 		}
+		if ( ! $own ) {
+			$s['tabs_bcolor'] = $s['tabs_bcolor_hover'] = $s['tabs_bcolor_active'] = ''; // Off: the look's border colour too.
+		}
 		foreach ( cmm_tab_colors( $s ) as $st => $c ) {
 			$p     = array( 'normal' => '', 'hover' => 'h', 'active' => 'a' )[ $st ];
 			$vars .= '--cmm-tab-' . $p . 'bg:' . $c['bg'] . ';--cmm-tab-' . $p . 'c:' . $c['color'] . ';--cmm-tab-' . $p . 'bc:' . $c['bcolor'] . ';';
 		}
 		$shadow = cmm_shadow_css( $s, 'tabs' );
 		$vars  .= '--cmm-tab-sh:' . $shadow['normal'] . ';--cmm-tab-shh:' . $shadow['hover'] . ';--cmm-tab-sha:' . $shadow['active'] . ';';
-		if ( in_array( $s['tabs_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+		if ( $own && in_array( $s['tabs_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
 			$vars .= '--cmm-tab-bs:' . $s['tabs_border_style'] . ';';
 		}
 		// On each screen (empty: the larger screen's): where they stand, scroll or wrap, the text.
@@ -1026,7 +1044,8 @@ class CMM_Frontend {
 		);
 
 		$out  = '<div class="cmm cmm-multi cmm-design-' . esc_attr( cmm_design() ) . '" id="' . esc_attr( $uid ) . '"' . self::group_attr( $atts ) . ' style="' . esc_attr( self::style_vars() ) . '">';
-		$as_images = 'images' === ( in_array( $atts['menus'], array( 'tabs', 'images' ), true ) ? $atts['menus'] : cmm_settings()['menus_nav'] );
+		$nav_view  = in_array( $atts['menus'], array( 'tabs', 'chips', 'images' ), true ) ? $atts['menus'] : cmm_settings()['menus_nav'];
+		$as_images = 'images' === $nav_view;
 		if ( 'none' === $atts['menus'] ) {
 			$top_nav = false; // [cmm_dishes]: the menus are chosen with [cmm_menus].
 		} else {
@@ -1056,7 +1075,7 @@ class CMM_Frontend {
 				$out .= $search;
 			}
 			if ( $top_nav && ! $as_images ) {
-				$out .= self::menu_tabs( $top );
+				$out .= self::menu_tabs( $top, false, 'chips' === $nav_view );
 			}
 			$out .= $cat_nav;
 			if ( 'below' === $place ) {

@@ -104,7 +104,7 @@ class CMM_Cart {
 			array(
 				'rest'    => esc_url_raw( rest_url( CMM_REST::NS . '/cart' ) ),
 				'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
-				'storage' => self::STORAGE,
+				'storage' => CMM_Preview::active() ? self::STORAGE . '-preview' : self::STORAGE, // The preview of the appearance: its demo dishes not in the real cart.
 				'mode'    => CMM_WPForms::checkout_mode(),
 				// “Goes to a page” (Settings → Ordering → Cart): the cart buttons lead there.
 				'page'    => self::cart_page_url(),

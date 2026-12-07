@@ -203,6 +203,11 @@
 		$('.cmm-subtabs[data-remember]').each(function () { subtabs($(this)); });
 		setupDevices();
 
+		// Own margin, border, padding & radius (the tabs, the category / filter buttons): the editor only when on.
+		$('.cmm-box-on').on('change', function () {
+			$(this).closest('.cmm-card').find('.cmm-boxset__more').prop('hidden', !this.checked);
+		});
+
 		// Shadow (the menu pictures, the tabs): its fields only when it is on.
 		$('.cmm-shadow-on').on('change', function () {
 			$(this).closest('.cmm-shadowset').find('.cmm-shadowset__more').prop('hidden', !this.checked);
@@ -396,6 +401,7 @@
 		// The cards of the pictures or of the tabs, as the menus are shown.
 		$('#cmm-menus-nav').on('change', function () {
 			$('.cmm-menus-allimg').prop('hidden', this.value !== 'images');
+			$('.cmm-menus-chips').prop('hidden', this.value !== 'chips');
 			$('.cmm-menus-tabs').prop('hidden', this.value === 'images');
 		});
 		// Categories: a part off on every screen (its visibility, the empty tablet / phone as the larger

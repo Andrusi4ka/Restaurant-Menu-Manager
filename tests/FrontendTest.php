@@ -575,6 +575,60 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( 'cmm-chip__img', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 	}
 
+	public function test_menu_buttons_with_a_picture() {
+		$lunch = $this->menu( array( 'name' => 'Lunch', 'settings' => array( 'image_id' => $this->ids['img'] ) ), array( $this->ids['cake'] => null ) );
+		$this->settings( array( 'menus_nav' => 'chips' ) );
+
+		$all = $this->sc( '[cmm_menu]' );
+		// The tabs as they are, with a small picture before the name; its size first in the style; round.
+		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-nav--menus [^"]*cmm-nav--pics cmm-nav--pics-round" style="--cmm-chip-img:32px;/', $all );
+		$this->assertStringNotContainsString( 'cmm-menutile', $all );
+		// “All”: four small squares; the menu with a picture: it; a menu without one: only its name.
+		$this->assertMatchesRegularExpression( '/data-menu-filter="" aria-pressed="true"><span class="cmm-chip__img is-all" aria-hidden="true"><svg/', $all );
+		$this->assertMatchesRegularExpression( '/data-menu-filter="' . $lunch . '" aria-pressed="false"><span class="cmm-chip__img" aria-hidden="true"><img [^>]*alt=""[^>]*><\/span><span class="cmm-chip__name">Lunch<\/span><\/button>/', $all );
+		$this->assertMatchesRegularExpression( '/data-menu-filter="' . $this->ids['fixed'] . '" aria-pressed="false"><span class="cmm-chip__name">Banquet<\/span><\/button>/', $all );
+
+		// Size (20–64) and shape as set.
+		$this->settings( array( 'menunav_img' => 99, 'menunav_shape' => 'rounded' ) );
+		$this->assertStringContainsString( 'cmm-nav--pics-rounded" style="--cmm-chip-img:64px;', $this->sc( '[cmm_menu]' ) );
+		// The shortcodes choose it too; tabs: no pictures.
+		$this->settings( array( 'menus_nav' => 'tabs' ) );
+		$this->assertStringNotContainsString( 'cmm-chip__img', $this->sc( '[cmm_menu]' ) );
+		$this->assertStringContainsString( 'cmm-nav--pics', $this->sc( '[cmm_menu menus="chips"]' ) );
+		$this->assertStringContainsString( 'cmm-nav--pics', $this->sc( '[cmm_menus view="chips"]' ) );
+		$this->assertStringContainsString( 'cmm-nav--pics', $this->sc( "[cmm_menus menus=\"$lunch,{$this->ids['menu']}\" view=\"chips\"]" ) );
+
+		// Saving: the choice and its two settings cleaned.
+		$out = CMM_Admin::sanitize_settings( array( 'menus_nav' => 'chips', 'menunav_img' => '10', 'menunav_shape' => 'star' ) );
+		$this->assertSame( array( 'chips', 20, 'round' ), array( $out['menus_nav'], $out['menunav_img'], $out['menunav_shape'] ) );
+		$this->assertSame( 'tabs', CMM_Admin::sanitize_settings( array( 'menus_nav' => 'other' ) )['menus_nav'] );
+	}
+
+	public function test_own_box_of_the_tabs_only_when_switched_on() {
+		$pad = array( 'd' => array( 20, 30, 20, 30 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
+		// Not chosen yet (sites from before): on, as a number is set.
+		$this->settings( array( 'menus_nav' => 'tabs', 'tabs_style' => 'pill', 'tabs_padding' => $pad, 'tabs_radius_unit' => array( '%', '%', '%', '%' ), 'tabs_border_style' => 'dashed', 'tabs_bcolor' => '#ff0000' ) );
+		$this->assertTrue( cmm_box_on( cmm_settings() ) );
+		$html = $this->sc( '[cmm_menu]' );
+		$this->assertStringContainsString( '--cmm-tab-p-d:20px 30px 20px 30px;', $html );
+		$this->assertStringContainsString( '--cmm-tab-bs:dashed;', $html );
+		$this->assertStringContainsString( '--cmm-tab-bc:#ff0000;', $html );
+		// Off: the look's numbers in px, the ones set kept for later.
+		$this->settings( array( 'tabs_box' => 0 ) );
+		$html = $this->sc( '[cmm_menu]' );
+		$this->assertStringContainsString( '--cmm-tab-p-d:6px 16px 6px 16px;', $html );
+		$this->assertStringContainsString( '--cmm-tab-r-d:100px 100px 100px 100px;', $html );
+		$this->assertStringNotContainsString( '--cmm-tab-bs:', $html );
+		$this->assertStringNotContainsString( '#ff0000', $html, "The border colour: the look's too." );
+		$this->assertSame( 20, (int) cmm_settings()['tabs_padding']['d'][0] );
+		// Nothing set and not chosen: off; the category buttons' own look has its own switch.
+		$this->assertFalse( cmm_box_on( array( 'tabs_box' => '' ) + cmm_default_settings() ) );
+		$this->assertTrue( cmm_box_on( array( 'chips_box' => 1 ) + cmm_default_settings(), 'chips' ) );
+		// Saving: on or off.
+		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'tabs_box' => '1' ) )['tabs_box'] );
+		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['filt_box'] );
+	}
+
 	public function test_one_thing_of_a_dish() {
 		$cod = $this->ids['cod'];
 		$sc  = function ( $show, $more = '' ) use ( $cod ) {

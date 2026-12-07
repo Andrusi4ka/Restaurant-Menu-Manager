@@ -91,6 +91,8 @@ class CMM_Admin {
 			wp_enqueue_style( 'cmm-pickr', CMM_URL . 'assets/vendor/pickr/classic.min.css', array(), '1.9.1' );
 			wp_enqueue_script( 'cmm-pickr', CMM_URL . 'assets/vendor/pickr/pickr.min.js', array(), '1.9.1', true );
 			wp_enqueue_script( 'cmm-admin-colors', CMM_URL . 'assets/admin-colors.js', array( 'jquery', 'cmm-pickr' ), cmm_asset_ver( 'admin-colors.js' ), true );
+			// Settings → Appearance: the preview on the right (CMM_Preview).
+			wp_enqueue_script( 'cmm-admin-preview', CMM_URL . 'assets/admin-preview.js', array( 'jquery', 'cmm-admin-common' ), cmm_asset_ver( 'admin-preview.js' ), true );
 			wp_localize_script(
 				'cmm-admin-colors',
 				'CMM_COLORS',
@@ -2761,10 +2763,13 @@ class CMM_Admin {
 			$tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state.', 'restaurant-menu-manager' ) . ' ' .
 				__( 'padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval.', 'restaurant-menu-manager' );
 			?>
-			<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<div class="cmm-row cmm-boxrow">
+			<?php // As the shadow: the switch by the title, the editor only when on; off, the look's numbers and border colour (the ones set are kept). ?>
+			<?php $box_on = cmm_box_on( $v, 'tabs' ); ?>
+			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[<?php echo esc_attr( $p ); ?>_box]" value="1" <?php checked( $box_on ); ?>> <?php echo esc_html( 'Margin, border, padding & radius' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
 				<?php self::frame_field( $s, $p ); ?>
-				<div>
+				<?php // Under the editor: the style of the border on the left, its colour (in each state) on the right. ?>
+				<div class="cmm-boxset__border">
 					<p class="cmm-field"><label for="cmm-<?php echo esc_attr( $p ); ?>-border-style">Border-style</label>
 						<select id="cmm-<?php echo esc_attr( $p ); ?>-border-style" name="s[<?php echo esc_attr( $p ); ?>_border_style]">
 							<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
@@ -2772,6 +2777,14 @@ class CMM_Admin {
 							<?php endforeach; ?>
 						</select>
 					</p>
+					<div class="cmm-boxset__bcolor">
+						<?php foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) : ?>
+							<div class="cmm-stateonly cmm-field cmm-tabcolor" data-p="<?php echo esc_attr( $p ); ?>" data-state="<?php echo esc_attr( $st ); ?>" data-key="bcolor"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+								<span class="cmm-boxset__label"><label><?php echo esc_html( 'Border-color' ); ?></label><?php self::state_switch(); ?></span>
+								<?php self::color_pick( 's[' . $p . '_bcolor' . $sfx . ']', (string) $s[ $p . '_bcolor' . $sfx ], $colors[ $st ]['bcolor'], 'Border-color', true ); ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -2781,7 +2794,7 @@ class CMM_Admin {
 			<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<?php foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) : ?>
 				<div class="cmm-stateonly cmm-namepic" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
-					<?php foreach ( array( 'bg' => 'Background', 'color' => 'Color', 'bcolor' => 'Border-color' ) as $k => $label ) : ?>
+					<?php foreach ( array( 'bg' => 'Background', 'color' => 'Color' ) as $k => $label ) : ?>
 						<div class="cmm-field cmm-tabcolor" data-p="<?php echo esc_attr( $p ); ?>" data-state="<?php echo esc_attr( $st ); ?>" data-key="<?php echo esc_attr( $k ); ?>">
 							<label><?php echo esc_html( $label ); ?></label>
 							<?php self::color_pick( 's[' . $p . '_' . $k . $sfx . ']', (string) $s[ $p . '_' . $k . $sfx ], $colors[ $st ][ $k ], $label, true ); ?>
@@ -4113,10 +4126,14 @@ class CMM_Admin {
 			'fixed'  => __( 'Complex menu', 'restaurant-menu-manager' ),
 		);
 		?>
-		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Appearance', 'restaurant-menu-manager' ); ?>" data-remember="design">
-			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
-				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
-				<?php $first = false; endforeach; ?>
+		<div class="cmm-tabsrow">
+			<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Appearance', 'restaurant-menu-manager' ); ?>" data-remember="design">
+				<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
+					<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+					<?php $first = false; endforeach; ?>
+			</div>
+			<?php // At the end of the row of tabs: the preview on or off (admin-preview.js). ?>
+			<button type="button" class="cmm-btn cmm-btn--primary cmm-pv-toggle" data-pv-toggle aria-controls="cmm-pv" aria-expanded="false" data-show="<?php esc_attr_e( 'Show the preview', 'restaurant-menu-manager' ); ?>" data-hide="<?php esc_attr_e( 'Hide the preview', 'restaurant-menu-manager' ); ?>" hidden><span class="dashicons dashicons-visibility" aria-hidden="true"></span><span class="cmm-pv-toggle__text"><?php esc_html_e( 'Show the preview', 'restaurant-menu-manager' ); ?></span></button>
 		</div>
 
 		<?php // The base of the whole look: colours and shape, fonts, the buttons. ?>
@@ -4151,9 +4168,22 @@ class CMM_Admin {
 				<p class="cmm-field"><label for="cmm-menus-nav" class="screen-reader-text"><?php esc_html_e( 'Several menus on a page: choosing a menu', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-menus-nav" name="s[menus_nav]">
 						<option value="tabs" <?php selected( 'tabs', $s['menus_nav'] ); ?>><?php esc_html_e( 'Tabs (buttons with the names)', 'restaurant-menu-manager' ); ?></option>
+						<option value="chips" <?php selected( 'chips', $s['menus_nav'] ); ?>><?php esc_html_e( 'Buttons with a picture (a small picture and the name)', 'restaurant-menu-manager' ); ?></option>
 						<option value="images" <?php selected( 'images', $s['menus_nav'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
+				<?php // Buttons with a picture: the picture of each menu, its size and shape (the rest: the look of the tabs, below). ?>
+				<div class="cmm-row cmm-menus-chips"<?php echo 'chips' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+					<p class="cmm-field"><label for="cmm-menunav-img"><?php esc_html_e( 'Size of the picture (px)', 'restaurant-menu-manager' ); ?></label>
+						<input type="number" id="cmm-menunav-img" name="s[menunav_img]" class="small-text" min="20" max="64" step="1" value="<?php echo (int) $s['menunav_img']; ?>">
+					</p>
+					<p class="cmm-field"><label for="cmm-menunav-shape"><?php esc_html_e( 'Shape of the picture', 'restaurant-menu-manager' ); ?></label>
+						<select id="cmm-menunav-shape" name="s[menunav_shape]">
+							<option value="round" <?php selected( 'round', $s['menunav_shape'] ); ?>><?php esc_html_e( 'Round', 'restaurant-menu-manager' ); ?></option>
+							<option value="rounded" <?php selected( 'rounded', $s['menunav_shape'] ); ?>><?php esc_html_e( 'Rounded square', 'restaurant-menu-manager' ); ?></option>
+						</select>
+					</p>
+				</div>
 			</div>
 			<?php self::tabs_cards( $s ); ?>
 			<?php self::picture_cards( $s ); ?>
@@ -4424,6 +4454,7 @@ class CMM_Admin {
 
 						<?php self::panel_open( 'design' ); ?>
 							<?php self::design_section( $s ); ?>
+							<?php self::preview_aside(); ?>
 						</section>
 
 						<?php self::panel_open( 'prices' ); ?>
@@ -4477,6 +4508,25 @@ class CMM_Admin {
 				</div>
 			</div>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance: the preview, under the tabs on the right of the
+	 * settings, with the settings of the form as they are (admin-preview.js,
+	 * CMM_Preview). The box in it stays on the screen while the settings scroll.
+	 */
+	protected static function preview_aside() {
+		?>
+		<aside class="cmm-pv" id="cmm-pv" data-url="<?php echo esc_url( CMM_Preview::url() ); ?>" data-title="<?php esc_attr_e( 'Preview of the menu', 'restaurant-menu-manager' ); ?>" aria-label="<?php esc_attr_e( 'Preview', 'restaurant-menu-manager' ); ?>" hidden>
+			<div class="cmm-pv__box">
+				<div class="cmm-pv__bar">
+					<strong class="cmm-pv__title"><?php esc_html_e( 'Preview', 'restaurant-menu-manager' ); ?></strong>
+					<?php self::device_switch(); ?>
+				</div>
+				<div class="cmm-pv__screen"><div class="cmm-pv__stage"></div><span class="cmm-pv__busy spinner is-active" aria-hidden="true"></span></div>
+			</div>
+		</aside>
 		<?php
 	}
 
@@ -4598,6 +4648,37 @@ class CMM_Admin {
 	public static function handle_save_settings() {
 		self::guard( 'cmm_save_settings', 'cmm_manage_settings' );
 		$in  = isset( $_POST['s'] ) && is_array( $_POST['s'] ) ? wp_unslash( $_POST['s'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in guard(); every value is sanitized below.
+		$out = self::sanitize_settings( $in );
+		$msg = 'saved';
+		update_option( 'cmm_settings', $out );
+		// Settings → Texts.
+		if ( isset( $_POST['cmm_texts_sent'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+			CMM_Texts::save( isset( $_POST['t'] ) && is_array( $_POST['t'] ) ? wp_unslash( $_POST['t'] ) : array() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in guard(); CMM_Texts::save() sanitizes.
+		}
+
+		// The chosen order form needs a field for the order (WPForms puts only its
+		// own fields into the e-mail and the entries): add it when it is missing.
+		CMM_WPForms::forget();
+		$form = CMM_WPForms::order_form();
+		if ( $form && ! $form['field_id'] && CMM_WPForms::add_order_field( $form['form_id'] ) ) {
+			$msg = 'fieldadded';
+		}
+
+		// Back to the section that was open.
+		$tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
+		self::back( admin_url( 'admin.php?page=cmm-settings' ), $msg, isset( self::settings_tabs()[ $tab ] ) ? 'cmm-tab-' . $tab : '' );
+	}
+
+	/**
+	 * The settings sent with the settings form, checked and cleaned (every
+	 * key of cmm_default_settings(); nothing is saved here). Used to save them
+	 * and by the preview of the appearance (CMM_Preview), with unsaved ones.
+	 *
+	 * @param array $in Sent settings (s[…]), unslashed.
+	 * @return array
+	 */
+	public static function sanitize_settings( $in ) {
+		$in  = is_array( $in ) ? $in : array();
 		$d   = cmm_default_settings();
 		$out = array();
 		foreach ( array( 'accent_color', 'text_color', 'muted_color', 'bg_color', 'card_color' ) as $k ) {
@@ -4665,7 +4746,9 @@ class CMM_Admin {
 			$out['more_count'][ $dev ] = in_array( $one, cmm_more_counts(), true ) ? $one : ( 'd' === $dev ? '8' : '' );
 		}
 		$out['dish_click'] = isset( $in['dish_click'] ) && 'modal' === $in['dish_click'] ? 'modal' : 'expand';
-		$out['menus_nav']  = isset( $in['menus_nav'] ) && 'images' === $in['menus_nav'] ? 'images' : 'tabs';
+		$out['menus_nav']     = isset( $in['menus_nav'] ) && in_array( $in['menus_nav'], array( 'chips', 'images' ), true ) ? $in['menus_nav'] : 'tabs';
+		$out['menunav_img']   = isset( $in['menunav_img'] ) && is_numeric( $in['menunav_img'] ) ? max( 20, min( 64, (int) $in['menunav_img'] ) ) : 32;
+		$out['menunav_shape'] = isset( $in['menunav_shape'] ) && 'rounded' === $in['menunav_shape'] ? 'rounded' : 'round';
 		// The menu pictures, and the category pictures' own (cats_…: the same settings, read as menus_…).
 		$out = array_merge( $out, self::sanitize_pictures( $in ) );
 		$cin = array();
@@ -4724,6 +4807,7 @@ class CMM_Admin {
 				}
 				$out[ $k ] = $box;
 			}
+			$out[ $tp . '_box' ]        = empty( $in[ $tp . '_box' ] ) ? 0 : 1;
 			$out[$tp . '_border_style'] = isset( $in[$tp . '_border_style'] ) && in_array( $in[$tp . '_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in[$tp . '_border_style'] : '';
 			foreach ( array( '', '_hover', '_active' ) as $sfx ) {
 				foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
@@ -5066,23 +5150,6 @@ class CMM_Admin {
 			$v         = isset( $in[ $k ] ) ? (string) $in[ $k ] : '';
 			$out[ $k ] = isset( $languages[ $v ] ) ? $v : '';
 		}
-		$msg = 'saved';
-		update_option( 'cmm_settings', $out );
-		// Settings → Texts.
-		if ( isset( $_POST['cmm_texts_sent'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
-			CMM_Texts::save( isset( $_POST['t'] ) && is_array( $_POST['t'] ) ? wp_unslash( $_POST['t'] ) : array() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in guard(); CMM_Texts::save() sanitizes.
-		}
-
-		// The chosen order form needs a field for the order (WPForms puts only its
-		// own fields into the e-mail and the entries): add it when it is missing.
-		CMM_WPForms::forget();
-		$form = CMM_WPForms::order_form();
-		if ( $form && ! $form['field_id'] && CMM_WPForms::add_order_field( $form['form_id'] ) ) {
-			$msg = 'fieldadded';
-		}
-
-		// Back to the section that was open.
-		$tab = isset( $_POST['tab'] ) ? sanitize_key( wp_unslash( $_POST['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in guard().
-		self::back( admin_url( 'admin.php?page=cmm-settings' ), $msg, isset( self::settings_tabs()[ $tab ] ) ? 'cmm-tab-' . $tab : '' );
+		return $out;
 	}
 }

@@ -45,6 +45,7 @@ require_once CMM_DIR . 'includes/class-cmm-wpforms.php';
 require_once CMM_DIR . 'includes/class-cmm-import-export.php';
 require_once CMM_DIR . 'includes/class-cmm-backup.php';
 require_once CMM_DIR . 'includes/class-cmm-wpbakery.php';
+require_once CMM_DIR . 'includes/class-cmm-preview.php';
 require_once CMM_DIR . 'includes/class-cmm-admin.php';
 
 // Cron interval must exist before activation schedules the event.
@@ -114,6 +115,7 @@ add_action(
 		CMM_Import_Export::init();
 		CMM_Backup::init();
 		CMM_WPBakery::init();
+		CMM_Preview::init();
 
 		if ( is_admin() ) {
 			CMM_Admin::init();
