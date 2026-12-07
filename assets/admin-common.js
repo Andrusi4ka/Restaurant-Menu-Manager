@@ -39,14 +39,18 @@
 		}
 	});
 
-	// Settings → General → Shortcodes: links to a section of the page (data-target="<id>"): its tab
+	// Settings → Shortcodes: links to a section of the page (data-target="<id>"): its tab
 	// opened, the tabs scrolled to (not the address: its #cmm-tab-… is the open settings section).
+	// From another settings section (e.g. Ordering → Cart): that section is opened first.
 	document.addEventListener('click', function (e) {
 		var jump = e.target.closest && e.target.closest('.cmm-sc-jump');
 		if (!jump) { return; }
 		var target = document.getElementById(jump.getAttribute('data-target'));
 		if (!target) { return; }
 		e.preventDefault();
+		var panel = target.closest('.cmm-panel');
+		var link = panel && panel.hidden ? document.querySelector('.cmm-settings__link[data-tab="' + panel.getAttribute('data-panel') + '"]') : null;
+		if (link) { link.click(); }
 		var tab = document.querySelector('[role="tab"][aria-controls="' + target.id + '"]');
 		if (tab) {
 			tab.click();
@@ -56,7 +60,7 @@
 		target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	});
 
-	// Settings → General → Shortcodes: pages under a long table (.cmm-sc-pager[data-table="<id>"]).
+	// Settings → Shortcodes: pages under a long table (.cmm-sc-pager[data-table="<id>"]).
 	// All rows are in the page; one page of the rows the search left (no data-miss) is shown.
 	var pagers = {};
 	function pagerRender(id) {
@@ -131,7 +135,7 @@
 		pagerRender(id);
 	});
 
-	// Settings → General → Shortcodes: a search over a table (data-table="<id>"): the rows with all the words.
+	// Settings → Shortcodes: a search over a table (data-table="<id>"): the rows with all the words.
 	document.addEventListener('input', function (e) {
 		if (!e.target.matches || !e.target.matches('.cmm-sc-find')) { return; }
 		var id = e.target.getAttribute('data-table');

@@ -49,6 +49,26 @@ class AdminTest extends RMM_TestCase {
 		return compact( 'img', 'cat', 'dish', 'menu', 'child', 'fixed', 'group' );
 	}
 
+	public function test_all_shortcodes_are_in_their_own_settings_section() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		// Its own section in the menu on the left, outside the settings form (nothing to save).
+		$this->assertStringContainsString( 'data-tab="shortcodes"', $html );
+		$this->assertMatchesRegularExpression( '/<section class="cmm-panel" id="cmm-tab-shortcodes" data-panel="shortcodes" data-nosave/', $html );
+		$this->assertSame( 1, preg_match( '/<\/form>\s*.*?(<section class="cmm-panel" id="cmm-tab-shortcodes".*?<\/section>)/s', $html, $sc ) );
+		// Menus, categories, dishes, the cart and the reference in it.
+		foreach ( array( 'cmm-sc-sec-menus', 'cmm-sc-sec-cats', 'cmm-sc-sec-dishes', 'cmm-sc-sec-cart', 'cmm-sc-sec-help' ) as $id ) {
+			$this->assertStringContainsString( 'id="' . $id . '"', $sc[1] );
+		}
+		foreach ( array( '[cmm_cart]', '[cmm_cart_button]', '[cmm_cart_button float=&quot;yes&quot;]', '[cmm_cart_icon]' ) as $code ) {
+			$this->assertStringContainsString( 'data-copy="' . $code . '"', $sc[1] );
+		}
+		// Not under General or Ordering any more: there only a link to them.
+		$this->assertStringNotContainsString( 'cmm-gsub-shortcodes', $html );
+		$rest = str_replace( $sc[1], '', $html );
+		$this->assertStringNotContainsString( 'data-copy="[cmm_cart', $rest );
+		$this->assertSame( 2, substr_count( $rest, 'class="cmm-sc-jump" data-target="cmm-sc-sec-cart"' ) );
+	}
+
 	public function test_the_shortcodes_of_the_categories_and_dishes() {
 		$top    = $this->category( array( 'name' => 'Mains', 'image_id' => $this->image() ) );
 		$sub    = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );

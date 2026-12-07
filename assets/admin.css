@@ -429,11 +429,12 @@ form.is-busy { cursor: progress; }
 .cmm-grid td.cmm-col-desc, .cmm-grid th.cmm-col-desc { padding-right: 28px; }
 .cmm-grid td.cmm-col-price, .cmm-grid th.cmm-col-price { padding-left: 12px; }
 
-/* Settings → General: shortcodes of the menus */
+/* Settings → Shortcodes: shortcodes of the menus */
 .cmm-shortcodes { margin: 4px 0 14px; }
 .cmm-shortcodes td { vertical-align: middle; font-size: 15px; }
 .cmm-shortcodes td:last-child:has(> .cmm-btn) { width: 1%; white-space: nowrap; }
-/* Settings → General → Shortcodes: cards in order Menus, Categories, Dishes, Reference; links to them at the top. */
+/* Settings → Shortcodes: cards in order Menus, Categories, Dishes, Cart, Reference; links to them at the top (also from Ordering on the website). */
+.cmm-sc-cart h3:not(:first-child) { margin-top: 28px; }
 .cmm-hint .cmm-sc-jump { display: inline; padding: 0; border: 0; background: none; color: var(--cmm-a); font-size: inherit; text-decoration: underline; }
 /* The menus: a matrix, one column per shortcode; the last row: all menus. A click on a shortcode copies it. */
 .cmm-shortcodes .cmm-sc-menu { width: 180px; font-weight: 600; }
@@ -463,7 +464,7 @@ code.cmm-copy { position: relative; cursor: pointer; border-radius: 3px; transit
 code.cmm-copy:hover, code.cmm-copy:focus-visible { background: #dbe9f6; outline: none; }
 code.cmm-copy.is-copied { background: #d7f0dd; }
 code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f37; font-weight: 700; }
-/* Settings → General → Shortcodes: the categories and the dishes, each with its shortcode; a search over each table. */
+/* Settings → Shortcodes: the categories and the dishes, each with its shortcode; a search over each table. */
 .cmm-sc-find { width: 100%; max-width: 320px; min-height: 36px; }
 .cmm-sc-table { max-width: 1100px; }
 .cmm-sc-table th { font-weight: 600; }
@@ -1161,7 +1162,7 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 /* Narrower screens: the table scrolls in its card, not the page. */
 .cmm-card:has(> .cmm-sc-table), .cmm-card:has(> .cmm-sc-matrix) { overflow-x: auto; }
 
-/* Settings → General → Shortcodes: a table – its title and search on one line, a rounded box with
+/* Settings → Shortcodes: a table – its title and search on one line, a rounded box with
    lines between the columns, and for each row what each shortcode shows next to it. */
 .cmm-sc-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 0 0 14px; }
 .cmm-sc-head h3 { margin: 0; }

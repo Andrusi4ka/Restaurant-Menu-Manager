@@ -10,7 +10,7 @@ Download `restaurant-menu-manager.zip` from the [latest release](https://github.
 
 Show a menu with the shortcode `[catalog_commerce id="1"]` (also `[cmm_menu menu="1"]`; the old `[catering_menu]` still works).
 
-Its parts can also be put on a page one by one, e.g. the search in the header and the categories in a sidebar: `[cmm_dishes]`, `[cmm_dish]`, `[cmm_search]`, `[cmm_categories]`, `[cmm_filters]`, `[cmm_menus]`, `[cmm_menu_price]`. The parts on one page work together (another set on the same page: `group="name"`). Their options are listed under **Settings → General** (`cmm_shortcodes()` in `includes/helpers.php`).
+Its parts can also be put on a page one by one, e.g. the search in the header and the categories in a sidebar: `[cmm_dishes]`, `[cmm_dish]`, `[cmm_search]`, `[cmm_categories]`, `[cmm_filters]`, `[cmm_menus]`, `[cmm_menu_price]`. The parts on one page work together (another set on the same page: `group="name"`). Their options are listed under **Settings → Shortcodes** (`cmm_shortcodes()` in `includes/helpers.php`).
 
 ## Updates
 

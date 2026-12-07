@@ -667,7 +667,7 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → General: how to show a menu on the website, with the
+	 * Settings → Shortcodes: how to show a menu on the website, with the
 	 * shortcode of each menu and the options for whoever builds the site.
 	 */
 	protected static function shortcode_help() {
@@ -691,6 +691,7 @@ class CMM_Admin {
 			'cmm-sc-sec-menus'  => __( 'Menus', 'restaurant-menu-manager' ),
 			'cmm-sc-sec-cats'   => __( 'Categories', 'restaurant-menu-manager' ),
 			'cmm-sc-sec-dishes' => __( 'Dishes', 'restaurant-menu-manager' ),
+			'cmm-sc-sec-cart'   => __( 'Cart', 'restaurant-menu-manager' ),
 			'cmm-sc-sec-help'   => __( 'Reference', 'restaurant-menu-manager' ),
 		);
 		?>
@@ -769,12 +770,72 @@ class CMM_Admin {
 
 		<?php self::shortcode_tables( $menus, $dishes, $chip ); ?>
 
+		<?php self::shortcode_cart(); ?>
+
 		<?php self::shortcode_reference( $codes ); ?>
 		<?php
 	}
 
 	/**
-	 * A shortcode to click and copy (as on Settings → General → Shortcodes).
+	 * Settings → Shortcodes → Cart: the cart, its button and the cart icon
+	 * (how they look and behave: Settings → Ordering on the website).
+	 */
+	protected static function shortcode_cart() {
+		?>
+		<div class="cmm-card cmm-sc-cart" id="cmm-sc-sec-cart" role="tabpanel" aria-labelledby="cmm-sc-sec-cart-tab" hidden>
+			<h3><?php esc_html_e( 'The cart on a page', 'restaurant-menu-manager' ); ?></h3>
+			<?php
+			$codes = array(
+				__( 'The whole cart in the place of the shortcode', 'restaurant-menu-manager' ) => '[cmm_cart]',
+				__( 'Button “Cart” with the number of dishes and the sum, in the place of the shortcode', 'restaurant-menu-manager' ) => '[cmm_cart_button]',
+				__( 'The same button at the bottom of the screen; it appears when something is in the cart', 'restaurant-menu-manager' ) => '[cmm_cart_button float="yes"]',
+			);
+			echo self::sc_list( $codes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list().
+			?>
+
+			<h3><?php esc_html_e( 'Cart icon', 'restaurant-menu-manager' ); ?></h3>
+			<?php echo self::sc_list( array( __( 'The cart icon or text as set under Ordering on the website → Icon, anywhere', 'restaurant-menu-manager' ) => '[cmm_cart_icon]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list(). ?>
+			<p><strong><?php esc_html_e( 'Cart in the menu of the website (Appearance → Menus)', 'restaurant-menu-manager' ); ?></strong></p>
+			<ul class="cmm-steps">
+				<li><?php esc_html_e( 'Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #).', 'restaurant-menu-manager' ); ?></li>
+				<li><?php esc_html_e( 'With “What to show: Text” it looks like a normal menu item.', 'restaurant-menu-manager' ); ?></li>
+			</ul>
+			<details class="cmm-help">
+				<summary><?php esc_html_e( 'Only for one icon', 'restaurant-menu-manager' ); ?></summary>
+				<table class="widefat striped">
+					<tbody>
+						<tr><td><code>view="icon|text|both" text="Kurv"</code></td><td><?php esc_html_e( 'Only for this icon: icon, text or both, and its text', 'restaurant-menu-manager' ); ?></td></tr>
+						<tr><td><code>show="count|total|both|none"</code></td><td><?php esc_html_e( 'Only for this icon: what is shown next to it', 'restaurant-menu-manager' ); ?></td></tr>
+						<tr><td><code>size="28"</code></td><td><?php esc_html_e( 'Only for this icon: size in px', 'restaurant-menu-manager' ); ?></td></tr>
+					</tbody>
+				</table>
+			</details>
+		</div>
+		<?php
+	}
+
+	/**
+	 * A link from another settings section to Settings → Shortcodes → Cart.
+	 */
+	protected static function cart_shortcodes_link() {
+		echo '<p class="cmm-hint">' . wp_kses(
+			sprintf(
+				/* translators: %s: link to Settings → Shortcodes → Cart */
+				__( 'The shortcodes of the cart and the cart icon: %s.', 'restaurant-menu-manager' ),
+				'<a href="#cmm-tab-shortcodes" class="cmm-sc-jump" data-target="cmm-sc-sec-cart">' . esc_html__( 'Settings → Shortcodes → Cart', 'restaurant-menu-manager' ) . '</a>'
+			),
+			array(
+				'a' => array(
+					'href'        => true,
+					'class'       => true,
+					'data-target' => true,
+				),
+			)
+		) . '</p>';
+	}
+
+	/**
+	 * A shortcode to click and copy (as on Settings → Shortcodes).
 	 *
 	 * @param string $code Shortcode.
 	 * @return string
@@ -784,7 +845,7 @@ class CMM_Admin {
 	}
 
 	/**
-	 * A small table of shortcodes in the look of Settings → General →
+	 * A small table of shortcodes in the look of Settings →
 	 * Shortcodes: what each shows, the shortcode next to it (click: copied).
 	 *
 	 * @param array $rows What it shows => shortcode.
@@ -799,7 +860,7 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → General → Shortcodes: the last two cells of a row – what each
+	 * Settings → Shortcodes: the last two cells of a row – what each
 	 * shortcode shows and the shortcode next to it (click: copied). A code
 	 * null: “–” (nothing to show, e.g. no picture); an array: its HTML.
 	 *
@@ -823,7 +884,7 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Pages under a long table of Settings → General → Shortcodes: the rows
+	 * Pages under a long table of Settings → Shortcodes: the rows
 	 * are all in the page, admin-common.js shows one page of them (the search
 	 * goes through all). Hidden while everything fits on one page.
 	 *
@@ -849,7 +910,7 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → General → Shortcodes, the last card: every shortcode, what
+	 * Settings → Shortcodes, the last card: every shortcode, what
 	 * it shows and its options (folded), for building a page from parts.
 	 *
 	 * @param array $codes cmm_shortcodes().
@@ -920,7 +981,7 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → General → Shortcodes: a category of a menu and one dish,
+	 * Settings → Shortcodes: a category of a menu and one dish,
 	 * each with its shortcode ready to copy – only what is on the website
 	 * (a category in a menu where it has dishes, a dish with the menus it is
 	 * in), with a search over each table.
@@ -1277,6 +1338,7 @@ class CMM_Admin {
 			<label class="cmm-choice"><input type="checkbox" name="s[cart_float]" value="1" <?php checked( ! empty( $s['cart_float'] ) ); ?>> <?php esc_html_e( 'A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)', 'restaurant-menu-manager' ); ?></label>
 			<label class="cmm-choice"><input type="checkbox" name="s[cart_dm_button]" value="1" <?php checked( ! empty( $s['cart_dm_button'] ) ); ?>> <?php esc_html_e( 'A “Cart” button in the dish window, by “Add”', 'restaurant-menu-manager' ); ?></label>
 			<label class="cmm-choice"><input type="checkbox" name="s[cart_toast]" value="1" <?php checked( ! empty( $s['cart_toast'] ) ); ?>> <?php esc_html_e( 'A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)', 'restaurant-menu-manager' ); ?></label>
+			<?php self::cart_shortcodes_link(); ?>
 		</div>
 
 		<div class="cmm-card">
@@ -1294,18 +1356,6 @@ class CMM_Admin {
 					<label class="cmm-choice"><input type="checkbox" name="s[cart_show_<?php echo esc_attr( $p ); ?>]" value="1" <?php checked( ! empty( $s[ 'cart_show_' . $p ] ) ); ?>> <?php echo esc_html( $label ); ?></label>
 				<?php endif; ?>
 			<?php endforeach; ?>
-		</div>
-
-		<div class="cmm-card">
-			<h3><?php esc_html_e( 'The cart on a page', 'restaurant-menu-manager' ); ?></h3>
-			<?php
-			$codes = array(
-				__( 'The whole cart in the place of the shortcode', 'restaurant-menu-manager' ) => '[cmm_cart]',
-				__( 'Button “Cart” with the number of dishes and the sum, in the place of the shortcode', 'restaurant-menu-manager' ) => '[cmm_cart_button]',
-				__( 'The same button at the bottom of the screen; it appears when something is in the cart', 'restaurant-menu-manager' ) => '[cmm_cart_button float="yes"]',
-			);
-			echo self::sc_list( $codes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list().
-			?>
 		</div>
 
 		<div class="cmm-card cmm-orderset">
@@ -1483,26 +1533,7 @@ class CMM_Admin {
 			<?php // The text's own font (Settings → Appearance → Basics → Fonts: the main and headings fonts). ?>
 			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Text of the cart icon', 'restaurant-menu-manager' ); ?></h4>
 			<?php self::type_grid( $s, 'carticon' ); ?>
-		</div>
-
-		<div class="cmm-card">
-			<h3><?php esc_html_e( 'Where to show it', 'restaurant-menu-manager' ); ?></h3>
-			<?php echo self::sc_list( array( __( 'The cart icon or text as set above, anywhere', 'restaurant-menu-manager' ) => '[cmm_cart_icon]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list(). ?>
-			<p><strong><?php esc_html_e( 'Cart in the menu of the website (Appearance → Menus)', 'restaurant-menu-manager' ); ?></strong></p>
-			<ul class="cmm-steps">
-				<li><?php esc_html_e( 'Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #).', 'restaurant-menu-manager' ); ?></li>
-				<li><?php esc_html_e( 'With “What to show: Text” it looks like a normal menu item.', 'restaurant-menu-manager' ); ?></li>
-			</ul>
-			<details class="cmm-help">
-				<summary><?php esc_html_e( 'Only for one icon', 'restaurant-menu-manager' ); ?></summary>
-				<table class="widefat striped">
-					<tbody>
-						<tr><td><code>view="icon|text|both" text="Kurv"</code></td><td><?php esc_html_e( 'Only for this icon: icon, text or both, and its text', 'restaurant-menu-manager' ); ?></td></tr>
-						<tr><td><code>show="count|total|both|none"</code></td><td><?php esc_html_e( 'Only for this icon: what is shown next to it', 'restaurant-menu-manager' ); ?></td></tr>
-						<tr><td><code>size="28"</code></td><td><?php esc_html_e( 'Only for this icon: size in px', 'restaurant-menu-manager' ); ?></td></tr>
-					</tbody>
-				</table>
-			</details>
+			<?php self::cart_shortcodes_link(); ?>
 		</div>
 		<?php
 	}
@@ -2101,7 +2132,8 @@ class CMM_Admin {
 			'prices'     => array( __( 'Prices', 'restaurant-menu-manager' ), 'dashicons-money-alt', true ),
 			'ordering'   => array( __( 'Ordering on the website', 'restaurant-menu-manager' ), 'dashicons-cart', true ),
 			'texts'      => array( __( 'Texts', 'restaurant-menu-manager' ), 'dashicons-editor-textcolor', true ),
-			'access'     => array( __( 'Access', 'restaurant-menu-manager' ), 'dashicons-groups', false ),
+			'shortcodes' => array( __( 'Shortcodes', 'restaurant-menu-manager' ), 'dashicons-shortcode', false ),
+			'access'   => array( __( 'Access', 'restaurant-menu-manager' ), 'dashicons-groups', false ),
 			'import'     => array( __( 'Maintenance', 'restaurant-menu-manager' ), 'dashicons-admin-tools', false ),
 		);
 	}
@@ -2789,7 +2821,7 @@ class CMM_Admin {
 		$lstyle = cmm_list_style( $s, 'compact' === $s['default_layout'] ? 'compact' : 'list' );
 		$lines  = 'lines' === $lstyle || 'menu' === $lstyle; // No box of their own.
 		$llook  = cmm_list_looks( $lstyle );
-		$tip   = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General); that page then takes the settings of its view from here.', 'restaurant-menu-manager' );
+		$tip   = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → Shortcodes); that page then takes the settings of its view from here.', 'restaurant-menu-manager' );
 		?>
 		<input type="hidden" name="s[design]" value="<?php echo esc_attr( cmm_design() ); ?>">
 		<div class="cmm-card cmm-dishview" data-looks="<?php echo esc_attr( wp_json_encode( cmm_dish_looks( $s ) ) ); ?>">
@@ -3659,8 +3691,8 @@ class CMM_Admin {
 		?>
 		<?php if ( ! $fx ) : ?><div class="cmm-subpanel" id="cmm-csub-img" role="tabpanel" aria-labelledby="cmm-ctab-img" hidden><?php endif; ?>
 		<?php
-		// The picture of a category: above its dishes and [cmm_category id="…"] (Settings → General → Shortcodes).
-		$tip_ci = $fx ? __( 'The picture of the menu (Menus → the menu → Picture) above its name. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as the design.', 'restaurant-menu-manager' ) : __( 'The picture of a category above its dishes and with the shortcode [cmm_category id="…"] (Settings → General → Shortcodes): for your own layout, e.g. the picture next to the dishes. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as now (a space under it, the corners of Colours and shape).', 'restaurant-menu-manager' );
+		// The picture of a category: above its dishes and [cmm_category id="…"] (Settings → Shortcodes).
+		$tip_ci = $fx ? __( 'The picture of the menu (Menus → the menu → Picture) above its name. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as the design.', 'restaurant-menu-manager' ) : __( 'The picture of a category above its dishes and with the shortcode [cmm_category id="…"] (Settings → Shortcodes): for your own layout, e.g. the picture next to the dishes. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as now (a space under it, the corners of Colours and shape).', 'restaurant-menu-manager' );
 		$ratios = array( 'auto' => __( 'As the picture', 'restaurant-menu-manager' ) ) + cmm_menu_tile_ratios();
 		?>
 		<div class="cmm-card cmm-catimg">
@@ -4114,7 +4146,7 @@ class CMM_Admin {
 
 		<div class="cmm-subpanel" id="cmm-subpanel-menus" role="tabpanel" aria-labelledby="cmm-sub-menus" data-sub="menus" hidden>
 			<div class="cmm-card">
-				<?php $tip = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → General).', 'restaurant-menu-manager' ); ?>
+				<?php $tip = __( 'For all menus. On a single page it can be changed with the shortcode options (Settings → Shortcodes).', 'restaurant-menu-manager' ); ?>
 				<h3 class="cmm-label-row"><?php esc_html_e( 'Several menus on a page', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 				<p class="cmm-field"><label for="cmm-menus-nav" class="screen-reader-text"><?php esc_html_e( 'Several menus on a page: choosing a menu', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-menus-nav" name="s[menus_nav]">
@@ -4142,7 +4174,7 @@ class CMM_Admin {
 		<div class="cmm-subpanel" id="cmm-subpanel-dishes" role="tabpanel" aria-labelledby="cmm-sub-dishes" data-sub="dishes" hidden>
 			<?php self::dish_cards( $s ); ?>
 			<div class="cmm-card cmm-dishcontent">
-				<?php $tip = __( 'What the dish cards show, for all menus. What is off here is still in the dish window (Click on a dish: Open the dish in a window). Photos: on a single page they can be changed with the shortcode options (Settings → General).', 'restaurant-menu-manager' ); ?>
+				<?php $tip = __( 'What the dish cards show, for all menus. What is off here is still in the dish window (Click on a dish: Open the dish in a window). Photos: on a single page they can be changed with the shortcode options (Settings → Shortcodes).', 'restaurant-menu-manager' ); ?>
 				<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the cards', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 				<div class="cmm-dishcontent__list">
 					<label class="cmm-choice"><input type="checkbox" name="s[show_images]" value="1" <?php checked( $s['show_images'] ); ?>> <?php esc_html_e( 'Photo', 'restaurant-menu-manager' ); ?></label>
@@ -4348,7 +4380,6 @@ class CMM_Admin {
 							<?php
 							// In tabs like Appearance (admin-cart.js: subtabs(); the chosen one is remembered).
 							$gtabs = array(
-								'shortcodes'    => __( 'Shortcodes', 'restaurant-menu-manager' ),
 								'features_dish' => __( 'Dish fields', 'restaurant-menu-manager' ),
 								'features_menu' => __( 'Menu fields', 'restaurant-menu-manager' ),
 								'language'      => __( 'Language', 'restaurant-menu-manager' ),
@@ -4360,12 +4391,8 @@ class CMM_Admin {
 									<?php $first = false; endforeach; ?>
 							</div>
 
-							<div class="cmm-subpanel" id="cmm-gsubpanel-shortcodes" role="tabpanel" aria-labelledby="cmm-gsub-shortcodes" data-sub="shortcodes">
-								<?php self::shortcode_help(); ?>
-							</div>
-
 							<?php foreach ( array( 'dish', 'menu' ) as $fgroup ) : ?>
-								<div class="cmm-subpanel" id="cmm-gsubpanel-features_<?php echo esc_attr( $fgroup ); ?>" role="tabpanel" aria-labelledby="cmm-gsub-features_<?php echo esc_attr( $fgroup ); ?>" data-sub="features_<?php echo esc_attr( $fgroup ); ?>" hidden>
+								<div class="cmm-subpanel" id="cmm-gsubpanel-features_<?php echo esc_attr( $fgroup ); ?>" role="tabpanel" aria-labelledby="cmm-gsub-features_<?php echo esc_attr( $fgroup ); ?>" data-sub="features_<?php echo esc_attr( $fgroup ); ?>"<?php echo 'dish' === $fgroup ? '' : ' hidden'; ?>>
 									<?php self::features_card( $s, $fgroup ); ?>
 								</div>
 							<?php endforeach; ?>
@@ -4438,6 +4465,11 @@ class CMM_Admin {
 
 						<div class="cmm-savebar"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Save settings', 'restaurant-menu-manager' ); ?></button></div>
 					</form>
+
+					<?php // Only to read and copy: outside the settings form, no “Save settings”. ?>
+					<?php self::panel_open( 'shortcodes' ); ?>
+						<?php self::shortcode_help(); ?>
+					</section>
 
 					<?php self::panel_open( 'import' ); ?>
 						<?php self::backup_section(); ?>
