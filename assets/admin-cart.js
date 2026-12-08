@@ -9,6 +9,18 @@
 
 	var T = window.CMM_CARTSET || {};
 
+	/* The shadow title's switch in hover / active: on (own), off (none); not set yet: as the normal one.
+	   Its numbers show when it is on (empty: the normal numbers). */
+	function syncShadowState($set) {
+		var normal = $set.find('.cmm-shadow-on').prop('checked');
+		$set.find('.cmm-shadow-state').each(function () {
+			var $mode = $('#' + $(this).data('for')),
+				mode = $mode.val();
+			this.checked = mode === 'own' || (mode === '' && normal);
+			$mode.closest('.cmm-stateonly').find('.cmm-shadow-own').prop('hidden', !this.checked);
+		});
+	}
+
 	/* Tabs inside a settings section (role="tablist"); the chosen tab is remembered. */
 	function subtabs($list) {
 		var key = 'cmm-subtab-' + $list.data('remember');
@@ -195,6 +207,17 @@
 		// hover / active shadow: its own numbers only for “Own”.
 		$(document).on('change', '.cmm-shadow-mode', function () {
 			$(this).closest('.cmm-stateonly').find('.cmm-shadow-own').prop('hidden', this.value !== 'own');
+			syncShadowState($(this).closest('.cmm-shadowset'));
+		});
+		// The title's switch in hover / active: on = a shadow, off = none.
+		$(document).on('change', '.cmm-shadow-state', function () {
+			$('#' + $(this).data('for')).val(this.checked ? 'own' : 'none');
+			syncShadowState($(this).closest('.cmm-shadowset'));
+		});
+		// A number or colour of hover / active typed while “as normal”: from now on its own.
+		$(document).on('input change', '.cmm-shadow-own input', function () {
+			var $mode = $(this).closest('.cmm-stateonly').find('.cmm-shadow-modeval');
+			if ($mode.length && $mode.val() === '') { $mode.val('own'); }
 		});
 		$('.cmm-boxfield').each(function () { syncBox($(this)); });
 	}
@@ -210,7 +233,12 @@
 
 		// Shadow (the menu pictures, the tabs): its fields only when it is on.
 		$('.cmm-shadow-on').on('change', function () {
-			$(this).closest('.cmm-shadowset').find('.cmm-shadowset__more').prop('hidden', !this.checked);
+			var $set = $(this).closest('.cmm-shadowset');
+			$set.find('.cmm-shadowset__more').prop('hidden', !this.checked);
+			// The normal switch is for every state: hover / active follow it again (off: no shadow anywhere);
+			// each may then get its own switch on or off. Their own numbers are kept.
+			$set.find('.cmm-shadow-modeval').val('');
+			syncShadowState($set);
 		});
 
 		// A field that may be empty on each screen (the tabs' gap): the computer's
@@ -377,7 +405,48 @@
 			$('.cmm-search-align').prop('hidden', this.value !== 'narrow');
 		});
 		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
-		$('#cmm-menus-ratio, #cmm-cats-ratio, #cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
+		// Fields of some layouts only (the backgrounds and corners of the label's boxes).
+		$('.cmm-tile-only').each(function () {
+			var $f = $(this), layouts = $f.data('layouts') || [];
+			$('input[name="' + $f.data('tile') + '"]').on('change', function () {
+				$f.prop('hidden', layouts.indexOf(this.value) === -1);
+			});
+		});
+		// The shade of the pictures: only for the name on the picture; how dark: only for Darken.
+		// Its card shows with the pictures' cards (the layout card just before it) and the name on the picture.
+		function syncOverlay() {
+			$('.cmm-tile-overlay').each(function () {
+				var $o = $(this), dark = $o.data('dark') || [];
+				var tile = $('input[name="' + $o.data('tile') + '"]:checked').val();
+				$o.prop('hidden', $o.prevAll('.cmm-card').first().prop('hidden') || dark.indexOf(tile) === -1);
+			});
+		}
+		$('.cmm-tile-overlay').each(function () { $('input[name="' + $(this).data('tile') + '"]').on('change', syncOverlay); });
+		// Its switch (the fields under it: .cmm-box-on), the whole picture: how dark, in each state.
+		$(document).on('change', '.cmm-ovl-type, .cmm-ovl-on', function () {
+			var $c = $(this).closest('.cmm-card');
+			$c.find('h3 .cmm-ovl-flat').prop('hidden', !$c.find('.cmm-ovl-on').prop('checked') || $c.find('.cmm-ovl-type').val() !== 'flat');
+			$c.find('.cmm-ovl-row .cmm-ovl-flat').prop('hidden', $c.find('.cmm-ovl-type').val() !== 'flat');
+		});
+		$(document).on('change', '#cmm-menus-nav, [name="s[cat_view]"]', function () { setTimeout(syncOverlay, 0); });
+		// The pictures' aspect-ratio on each screen: empty numbers greyed, the larger screen's
+		// (the computer: the layout's, 4 : 3; the name on the picture 4 : 5).
+		$('.cmm-tile-ratio').each(function () {
+			var $r = $(this), ratios = $r.data('ratios') || {};
+			var $tile = $('input[name="' + $r.data('tile') + '"]');
+			function sync() {
+				var prev = ratios[$tile.filter(':checked').val()] || [4, 3];
+				$r.find('.cmm-ratio-own__inputs').each(function () {
+					var $n = $(this).find('input');
+					$n.eq(0).attr('placeholder', prev[0]);
+					$n.eq(1).attr('placeholder', prev[1]);
+					if (Number($n.eq(0).val()) > 0 && Number($n.eq(1).val()) > 0) { prev = [$n.eq(0).val(), $n.eq(1).val()]; }
+				});
+			}
+			$tile.on('change', sync);
+			$r.on('input change', 'input', sync);
+		});
+		$('#cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
 			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
 		});
 		// The picture of a category (and of a complex menu as a category): its proportions on each screen, own ones while any screen has them.
@@ -401,7 +470,6 @@
 		// The cards of the pictures or of the tabs, as the menus are shown.
 		$('#cmm-menus-nav').on('change', function () {
 			$('.cmm-menus-allimg').prop('hidden', this.value !== 'images');
-			$('.cmm-menus-chips').prop('hidden', this.value !== 'chips');
 			$('.cmm-menus-tabs').prop('hidden', this.value === 'images');
 		});
 		// Categories: a part off on every screen (its visibility, the empty tablet / phone as the larger

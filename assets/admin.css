@@ -695,21 +695,6 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-tilepick__demo--bottom .cmm-tilepick__cap { position: absolute; left: 0; right: 0; bottom: 0; align-items: flex-start; padding: 16px 8px 7px; background: linear-gradient(transparent, rgba(0, 0, 0, .45)); }
 .cmm-tilepick__demo--bottom .cmm-tilepick__cap b { width: 48%; background: #fff; }
 .cmm-tilepick__demo--bottom .cmm-tilepick__cap i { width: 28%; background: rgba(255, 255, 255, .7); }
-/* On the picture, in the middle. */
-.cmm-tilepick__demo--overlay .cmm-tilepick__pic, .cmm-tilepick__demo--badge .cmm-tilepick__pic, .cmm-tilepick__demo--pill .cmm-tilepick__pic { position: absolute; inset: 0; }
-.cmm-tilepick__demo--overlay .cmm-tilepick__cap, .cmm-tilepick__demo--badge .cmm-tilepick__cap, .cmm-tilepick__demo--pill .cmm-tilepick__cap { position: absolute; inset: 0; justify-content: center; }
-.cmm-tilepick__demo--overlay .cmm-tilepick__pic, .cmm-tilepick__demo--pill .cmm-tilepick__pic { background: #6b6e73; }
-.cmm-tilepick__demo--overlay .cmm-tilepick__pic::before, .cmm-tilepick__demo--overlay .cmm-tilepick__pic::after,
-.cmm-tilepick__demo--pill .cmm-tilepick__pic::before, .cmm-tilepick__demo--pill .cmm-tilepick__pic::after,
-.cmm-tilepick__demo--badge .cmm-tilepick__pic::before, .cmm-tilepick__demo--badge .cmm-tilepick__pic::after { opacity: .35; }
-.cmm-tilepick__demo--overlay .cmm-tilepick__cap b { background: #fff; }
-.cmm-tilepick__demo--overlay .cmm-tilepick__cap i { background: rgba(255, 255, 255, .7); }
-/* A dark box with the name. */
-.cmm-tilepick__demo--badge .cmm-tilepick__cap b { width: 54%; height: 16px; border-radius: 0; background: var(--cmm-a, #2271b1) linear-gradient(#fff, #fff) center / 60% 4px no-repeat; } /* “Coloured”: the admin's own blue, the same on every website. */
-.cmm-tilepick__demo--badge .cmm-tilepick__cap i { display: none; }
-/* A white pill with the name. */
-.cmm-tilepick__demo--pill .cmm-tilepick__cap b { width: 56%; height: 16px; border-radius: 99px; background: #fff linear-gradient(#1d2327, #1d2327) center / 58% 4px no-repeat; }
-.cmm-tilepick__demo--pill .cmm-tilepick__cap i { background: rgba(255, 255, 255, .7); }
 /* The name above the picture. */
 .cmm-tilepick__demo--above .cmm-tilepick__cap { order: -1; }
 
@@ -756,7 +741,7 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
    (sides by its sides, corners at its corners, drawn as they are), in it the
    inner space, the picture in the middle; each layer its name and link. */
 .cmm-boxrow { gap: 28px; align-items: flex-start; }
-.cmm-boxfield { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.cmm-boxfield { flex: 0 1 auto; min-width: 0; max-width: 100%; width: fit-content; } /* The screens on the right edge of the editor. */
 .cmm-bm { max-width: 100%; overflow-x: auto; padding-bottom: 2px; }
 .cmm-bm__layer { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "head head head" "tl top tr" "left mid right" "bl bottom br"; gap: 8px; align-items: center; justify-items: center; padding: 10px; border-radius: 8px; }
 .cmm-bm__layer--margin { width: max-content; border: 1px solid #dcdcde; background: #f6f7f7; }
@@ -1327,9 +1312,87 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-boxset__more[hidden] { display: none; }
 /* The switch by the title of “Margin, border, padding & radius”; under the editor the border's style and colour. */
 h3.cmm-label-row .cmm-boxswitch { display: inline-flex; align-items: center; margin: 0; font-size: inherit; font-weight: inherit; cursor: pointer; }
-.cmm-boxset__border { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 40px; margin-top: 16px; }
-.cmm-boxset__border .cmm-field { margin: 0; }
+h3.cmm-label-row .cmm-boxswitch[hidden] { display: none; }
+.cmm-boxset__border, .cmm-typorow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 40px; margin-top: 16px; }
+.cmm-boxset__border .cmm-field, .cmm-typorow .cmm-field { margin: 0; }
+.cmm-typorow { margin: 0 0 16px; }
+.cmm-admin .cmm-typorow select { min-width: 210px; }
 .cmm-boxset__label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .cmm-boxset__label label { margin: 0; font-weight: 600; }
 .cmm-boxset__label .cmm-states { margin-left: 0; font-size: 13px; }
 .cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
+.cmm-shadowset:has(> [data-state="normal"]:not([hidden]) > .cmm-shadowset__more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
+
+/* ===== Compact look (2026-12-08): the same places, smaller text, fields and spaces – closer to the
+   WordPress block editor's settings. Only sizes here; remove this block to go back. ===== */
+.cmm-admin { font-size: 13px; }
+.cmm-admin .cmm-panel__title { font-size: 18px; margin: 2px 0 10px; }
+.cmm-admin .cmm-card { padding: 16px 18px; margin: 0 0 12px; border-radius: 8px; }
+.cmm-admin .cmm-card h3 { font-size: 15px; font-weight: 600; margin: 0 0 25px; }
+.cmm-admin .cmm-typo .cmm-typo__sub, .cmm-admin .cmm-card h4 { font-size: 13px; }
+.cmm-admin .cmm-tip .dashicons { width: 16px; height: 16px; font-size: 16px; }
+/* Labels of the fields. */
+.cmm-admin .cmm-field > label, .cmm-admin .cmm-field > legend, .cmm-admin .cmm-resp__head label,
+.cmm-admin .cmm-sizegrid .cmm-resp__head, .cmm-admin .cmm-sizegrid > .cmm-field > label, .cmm-admin .cmm-boxset__label label { font-size: 13px; font-weight: 500; }
+.cmm-admin .cmm-sizegrid .cmm-resp__head, .cmm-admin .cmm-sizegrid > .cmm-field > label { min-height: 24px; margin-bottom: 4px; }
+.cmm-admin .cmm-resp__head, .cmm-admin .cmm-boxset__label { margin-bottom: 4px; }
+.cmm-admin .cmm-field > label { margin-bottom: 4px; }
+/* Fields. */
+.cmm-admin .cmm-field input[type=text], .cmm-admin .cmm-field input[type=number], .cmm-admin .cmm-field input[type=date], .cmm-admin .cmm-field input[type=time],
+.cmm-admin .cmm-field input[type=search], .cmm-admin .cmm-field input[type=password], .cmm-admin .cmm-field select,
+.cmm-admin .cmm-sizegrid .cmm-dev-input, .cmm-admin .cmm-sizegrid select { min-height: 32px; font-size: 13px; }
+.cmm-admin .cmm-field textarea { font-size: 13px; }
+.cmm-admin .cmm-field input[type=color] { height: 32px; }
+.cmm-admin .cmm-color-pick__swatch, .cmm-admin .cmm-namepic .cmm-color-pick__swatch, .cmm-admin .cmm-borderlook .cmm-color-pick__swatch,
+.cmm-admin .cmm-shadowset__nums .cmm-color-pick__swatch { width: 52px; height: 32px; }
+.cmm-admin .cmm-sizegrid { gap: 12px 20px; }
+.cmm-admin .cmm-devices__btn { width: 24px; height: 24px; }
+.cmm-admin .cmm-devices__btn .dashicons { width: 16px; height: 16px; font-size: 16px; }
+.cmm-admin .cmm-states__btn { padding: 2px 10px; font-size: 11px; }
+/* Buttons. */
+.cmm-admin .cmm-btn { min-height: 32px; padding: 4px 12px; border-radius: 4px; font-size: 13px; }
+.cmm-admin .cmm-btn--big { min-height: 36px; padding: 6px 16px; font-size: 13px; }
+.cmm-admin .cmm-pv-toggle { padding: 4px 14px; font-size: 13px; }
+/* Switches. */
+.cmm-admin .cmm-switch { gap: 10px; margin: 12px 0 4px; font-size: 13px; }
+.cmm-admin .cmm-switch__track { width: 36px; height: 20px; border-radius: 10px; }
+.cmm-admin .cmm-switch__track::after { top: 3px; left: 3px; width: 14px; height: 14px; }
+.cmm-admin .cmm-switch input:checked + .cmm-switch__track::after { transform: translateX(16px); }
+/* The list of sections and the tabs. */
+.cmm-admin .cmm-subtabs__tab, .cmm-admin .cmm-tabsrow .cmm-subtabs__tab { padding: 7px 14px; font-size: 13px; }
+.cmm-admin .cmm-tabsrow { margin-bottom: 14px; }
+.cmm-admin .cmm-tilepick__item { padding: 6px; gap: 4px; }
+.cmm-admin .cmm-tilepick__label { font-size: 12px; }
+.cmm-admin .cmm-settings .cmm-settings__link { box-sizing: border-box; min-height: 36px; padding: 6px 10px; gap: 8px; font-size: 13px; }
+.cmm-admin .cmm-settings__link .dashicons { width: 18px; height: 18px; font-size: 18px; }
+.cmm-admin .cmm-settings input[type="checkbox"]:not([role="switch"]) { width: 32px; min-width: 32px; height: 18px; border-radius: 9px; }
+.cmm-admin .cmm-settings input[type="checkbox"]:not([role="switch"])::before { width: 14px; height: 14px; margin-left: 2px; }
+.cmm-admin .cmm-settings input[type="checkbox"]:not([role="switch"]):checked::before { transform: translateX(14px); }
+/* All one-line fields and lists of the settings: 32px (many rules above set 40–46px). */
+body .cmm-admin .cmm-settings select:not([size]):not([multiple]),
+body .cmm-admin .cmm-settings input[type="text"], body .cmm-admin .cmm-settings input[type="number"], body .cmm-admin .cmm-settings input[type="search"],
+body .cmm-admin .cmm-settings input[type="url"], body .cmm-admin .cmm-settings input[type="email"], body .cmm-admin .cmm-settings input[type="password"],
+body .cmm-admin .cmm-settings input[type="date"], body .cmm-admin .cmm-settings input[type="time"] { min-height: 32px; font-size: 13px; }
+.cmm-admin .cmm-settings input[type="number"]:not(#cmm-none), .cmm-admin .cmm-settings input[type="text"]:not(#cmm-none) { min-height: 32px; }
+body .cmm-admin .cmm-settings select:not([size]):not([multiple]) { line-height: 30px; padding-top: 0; padding-bottom: 0; }
+body .cmm-admin .cmm-settings label { font-size: 13px; }
+body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
+.cmm-card > .cmm-tilepick:last-child { margin-bottom: 0; }
+.cmm-admin .cmm-ratio-own__label { font-size: 13px; font-weight: 500; }
+.cmm-ratio-own__inputs.cmm-dev-input[hidden] { display: none; }
+.cmm-boxset__border[hidden] { display: none; }
+.cmm-tile-overlay .cmm-field { margin: 0; }
+.cmm-ovl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } /* The kind of shade, and how dark (Darken only). */
+.cmm-ovl-row select { min-width: 150px; }
+.cmm-ovl-flat[hidden] { display: none; }
+.cmm-ovl-num { position: relative; display: inline-block; }
+.cmm-admin .cmm-ovl-num input[type="number"] { width: 150px; padding-right: 30px; box-sizing: border-box; }
+.cmm-ovl-num .cmm-resp__unit { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); pointer-events: none; }
+.cmm-tilelabel [role="tabpanel"] .cmm-sizegrid + .cmm-sizegrid { margin-top: 12px; }
+.cmm-tile-only[hidden] { display: none; }
+/* The label's name / number: three columns, the text first, then the corners and the colour and the box side by side (Settings → Appearance → pictures). */
+.cmm-typogrid { max-width: none; }
+.cmm-typogrid .cmm-field { margin: 0; }
+.cmm-typogrid select { width: 100%; }
+.cmm-typogrid__colors { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.cmm-admin .cmm-typogrid__colors .cmm-boxset__label { min-height: 24px; } /* The same height as the labels beside it, so the swatches stand level with the fields. */

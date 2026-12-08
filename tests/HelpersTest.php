@@ -275,15 +275,19 @@ class HelpersTest extends RMM_TestCase {
 	public function test_shadows_and_tab_colours() {
 		$s = cmm_settings();
 		$css = cmm_shadow_css( $s, 'menus' );
-		$this->assertStringContainsString( '0px 8px 20px 0px', $css['normal'] );
-		$this->assertSame( $css['normal'], $css['hover'] );
+		// The standard: a soft shadow, a stronger one on hover.
+		$this->assertSame( '0px 2px 5px 0px rgba(0,0,0,0.1)', $css['normal'] );
+		$this->assertSame( '0px 2px 5px 0px rgba(0,0,0,0.31)', $css['hover'] );
+		$this->assertSame( '0px 2px 5px 0px rgba(0,0,0,0.31)', $css['active'], 'The chosen one stronger.' );
+		$s['menus_shadow_mode_hover'] = '';
+		$this->assertSame( $css['normal'], cmm_shadow_css( $s, 'menus' )['hover'] );
 		$s['menus_shadow_mode_hover']  = 'none';
 		$s['menus_shadow_mode_active'] = 'own';
 		$s['menus_shadow_y_active']    = '2';
 		$s['menus_shadow_color_active'] = '#ff0000';
 		$css = cmm_shadow_css( $s, 'menus' );
 		$this->assertSame( 'none', $css['hover'] );
-		$this->assertSame( '0px 2px 20px 0px #ff0000', $css['active'] );
+		$this->assertSame( '0px 2px 5px 0px #ff0000', $css['active'], 'Own: its own numbers and colour (the blur: the standard 5).' );
 		$s['menus_shadow'] = 0;
 		$this->assertSame( 'none', cmm_shadow_css( $s, 'menus' )['normal'] );
 		$s['menus_shadow_color']   = '#000000';

@@ -444,8 +444,17 @@ class CMM_Frontend {
 	 */
 	protected static function menu_tabs( $top, $jump = false, $pics = false ) {
 		$s     = cmm_settings();
-		$cls   = self::tabs_classes() . ( $pics ? ' cmm-nav--pics cmm-nav--pics-' . ( 'rounded' === $s['menunav_shape'] ? 'rounded' : 'round' ) : '' );
-		$style = ( $pics ? '--cmm-chip-img:' . max( 20, min( 64, (int) $s['menunav_img'] ) ) . 'px;' : '' ) . self::tabs_vars();
+		$cls   = self::tabs_classes() . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' : '' );
+		$style = '';
+		if ( $pics ) {
+			// The picture's size and shape on each screen (empty: as the larger one).
+			$img   = cmm_dev_chain( $s['menunav_img'], '32' );
+			$shape = cmm_dev_chain( $s['menunav_shape'], 'round' );
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$style .= '--cmm-chip-img-' . $dev . ':' . max( 20, min( 64, (int) $img[ $dev ] ) ) . 'px;--cmm-chip-r-' . $dev . ':' . ( 'rounded' === $shape[ $dev ] ? '22%' : '50%' ) . ';';
+			}
+		}
+		$style .= self::tabs_vars();
 		$name  = static function ( $text, $pic ) use ( $pics ) {
 			return $pics ? $pic . '<span class="cmm-chip__name">' . esc_html( $text ) . '</span>' : esc_html( $text );
 		};
@@ -600,7 +609,7 @@ class CMM_Frontend {
 				return self::part_notice( __( 'none of the menus given is shown on the website: [cmm_menus menus="…"].', 'restaurant-menu-manager' ) );
 			}
 			$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'chips', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
-			return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true, 'chips' === $view ) ) . '</div>';
+			return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true, cmm_menu_pics( $view ) ) ) . '</div>';
 		}
 		$top  = array_values(
 			array_filter(
@@ -614,7 +623,7 @@ class CMM_Frontend {
 			return self::part_notice( __( 'fewer than two menus are shown on the website: nothing to choose.', 'restaurant-menu-manager' ) );
 		}
 		$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'chips', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
-		return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top ) : self::menu_tabs( $top, false, 'chips' === $view ) ) . '</div>';
+		return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top ) : self::menu_tabs( $top, false, cmm_menu_pics( $view ) ) ) . '</div>';
 	}
 
 	/**
@@ -778,28 +787,34 @@ class CMM_Frontend {
 	 * @return string
 	 */
 	protected static function tiles_nav( $s, $tiles, $class, $label, $attrs = '' ) {
+		$s      = cmm_menus_box_view( cmm_tile_migrate( $s ) ); // Its switch off: the standard margin, border, padding & radius.
 		$layout = 'band' === $s['menus_tile'] ? 'above' : $s['menus_tile']; // “band” was the earlier name.
 		$layout = isset( cmm_menu_tile_layouts()[ $layout ] ) ? $layout : 'below';
+		// The name on the picture: the shade of the picture (empty: a gradient after the name).
+		$shade  = 'bottom' === $layout && in_array( $s['menus_shade'], array( 'flat', 'none' ), true ) ? ' is-shade-' . $s['menus_shade'] : '';
 		$cols = (array) $s['menus_cols'];
-		$gap  = (array) $s['menus_gap'];
+		$gap  = cmm_dev_chain( $s['menus_gap'], '16' ); // Empty: the standard 16 px, a tablet / phone the larger screen's.
 		$vars = '';
 		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$vars .= '--cmm-cols-' . $dev . ':' . max( 1, min( 6, (int) ( isset( $cols[ $dev ] ) ? $cols[ $dev ] : 3 ) ) ) . ';--cmm-gap-' . $dev . ':' . max( 0, min( 60, (int) ( isset( $gap[ $dev ] ) ? $gap[ $dev ] : 14 ) ) ) . 'px;';
+			$vars .= '--cmm-cols-' . $dev . ':' . max( 1, min( 6, (int) ( isset( $cols[ $dev ] ) ? $cols[ $dev ] : 3 ) ) ) . ';--cmm-gap-' . $dev . ':' . max( 0, min( 60, (int) $gap[ $dev ] ) ) . 'px;';
 		}
-		// Shape: own ratio (else the layout's own), corners, frame.
-		$ratio = isset( cmm_menu_tile_ratios()[ $s['menus_ratio'] ] ) && 'auto' !== $s['menus_ratio'] ? $s['menus_ratio'] : '';
-		if ( 'custom' === $ratio ) {
-			$ratio = max( 1, min( 50, (int) $s['menus_ratio_w'] ) ) . '/' . max( 1, min( 50, (int) $s['menus_ratio_h'] ) );
-		}
-		if ( '' !== $ratio ) {
-			$vars .= '--cmm-tile-ratio:' . str_replace( '/', ' / ', $ratio ) . ';';
+		// Shape: own ratio on each screen (else the larger screen's, the computer the layout's), corners, frame.
+		$ratio = '';
+		$pairs = cmm_tile_ratio_pairs( $s );
+		if ( array_filter( array_column( $pairs, 0 ) ) ) {
+			$ratio = 'own';
+			$prev  = cmm_tile_layout_ratio( $s['menus_tile'] );
+			foreach ( $pairs as $dev => $pair ) {
+				$prev  = '' !== $pair[0] ? $pair : $prev;
+				$vars .= '--cmm-tile-ratio-' . $dev . ':' . $prev[0] . ' / ' . $prev[1] . ';';
+			}
 		}
 		// Outer space, frame, inner space and corners on each screen (an empty tablet / phone value: the larger screen's).
 		$r_unit  = cmm_box_units( $s['menus_radius_unit'] );
 		$m_unit  = cmm_box_units( $s['menus_margin_unit'] );
 		$p_unit  = cmm_box_units( $s['menus_padding_unit'] );
 		$radius  = cmm_box_resolved( cmm_menus_radius( $s ), 0 );
-		$border  = cmm_box_resolved( cmm_box_value( $s['menus_border'], cmm_box_max() ), 2 );
+		$border  = cmm_box_resolved( cmm_box_value( $s['menus_border'], cmm_box_max() ), 0 );
 		$margin  = cmm_box_resolved( cmm_box_clamp( cmm_box_value( $s['menus_margin'], cmm_box_max() ), $m_unit, 50 ), 0 );
 		$padding = cmm_box_resolved( cmm_box_clamp( cmm_box_value( $s['menus_padding'], cmm_box_max() ), $p_unit, 50 ), 0 );
 		// Four numbers with their own units: “10px 5% 10px 5%”.
@@ -884,7 +899,7 @@ class CMM_Frontend {
 				$vars .= '--cmm-tile-' . $p . 'bc:' . $col . ';';
 			}
 		}
-		// Name & picture: the name's colour (a class, so the layout's own colour stays when empty), darkening, scale.
+		// The name's colour (a class, so the layout's own colour stays when empty), the darkening (Darken).
 		foreach ( array( '' => '', '_hover' => 'h', '_active' => 'a' ) as $sfx => $p ) {
 			$col = cmm_sanitize_color( $s[ 'menus_name_color' . $sfx ] );
 			if ( $col ) {
@@ -893,9 +908,6 @@ class CMM_Frontend {
 			}
 			if ( '' !== (string) $s[ 'menus_overlay' . $sfx ] ) {
 				$vars .= '--cmm-tile-ov' . $p . ':' . round( max( 0, min( 90, (int) $s[ 'menus_overlay' . $sfx ] ) ) / 100, 2 ) . ';';
-			}
-			if ( '' !== (string) $s[ 'menus_scale' . $sfx ] ) {
-				$vars .= '--cmm-tile-sc' . $p . ':' . max( 0.5, min( 2, round( (float) $s[ 'menus_scale' . $sfx ], 2 ) ) ) . ';';
 			}
 		}
 		$bc    = cmm_sanitize_color( $s['menus_border_color'] );
@@ -916,7 +928,7 @@ class CMM_Frontend {
 		$label_css      = cmm_tile_label_css( $s );
 		$vars          .= $label_css[0];
 		$state_classes .= $label_css[1];
-		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav ' . esc_attr( $class ) . ' cmm-menutiles cmm-menutiles--' . esc_attr( $layout ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '"' . $attrs . ' aria-label="' . esc_attr( $label ) . '">' . $tiles . '</nav>';
+		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav ' . esc_attr( $class ) . ' cmm-menutiles cmm-menutiles--' . esc_attr( $layout . $shade ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '"' . $attrs . ' aria-label="' . esc_attr( $label ) . '">' . $tiles . '</nav>';
 	}
 
 	/**
@@ -983,6 +995,9 @@ class CMM_Frontend {
 		$fw    = cmm_dev_chain( $s['tabs_font_weight'] );
 		$tt    = cmm_dev_chain( $s['tabs_transform'] );
 		$ls    = cmm_dev_chain( $s['tabs_letter'] );
+		if ( isset( $s['tabs_font'] ) && in_array( $s['tabs_font'], array( 'main', 'heading' ), true ) ) {
+			$vars .= '--cmm-tab-ff:var(' . ( 'heading' === $s['tabs_font'] ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit);';
+		}
 		// justify-content, the tabs' flex, the segmented box's width and margins.
 		$places = array(
 			'start'   => array( 'flex-start', 'none', 'fit-content', '0', '0' ),
@@ -1075,7 +1090,7 @@ class CMM_Frontend {
 				$out .= $search;
 			}
 			if ( $top_nav && ! $as_images ) {
-				$out .= self::menu_tabs( $top, false, 'chips' === $nav_view );
+				$out .= self::menu_tabs( $top, false, cmm_menu_pics( $nav_view ) );
 			}
 			$out .= $cat_nav;
 			if ( 'below' === $place ) {

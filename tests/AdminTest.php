@@ -250,7 +250,6 @@ class AdminTest extends RMM_TestCase {
 			'menus_shadow_color' => 'nope',
 			'menus_shadow_mode_hover' => 'own',
 			'menus_shadow_y_hover'    => '-99',
-			'menus_scale_hover'  => '5',
 			'menus_cols'         => array( 'd' => 10, 't' => 0, 'm' => 'x' ),
 			'tabs_style'         => 'underline',
 			'tabs_align'         => array( 'd' => 'center', 't' => 'nope' ),
@@ -288,11 +287,24 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'd' => '8', 't' => '12', 'm' => '' ), $s['more_count'], 'Only the numbers of the list; the phone empty: as the larger screen.' );
 		$this->assertSame( 'above', $s['menus_tile'], 'An older layout is taken over.' );
 		$this->assertSame( 'auto', $s['menus_ratio'] );
+		// Aspect-ratio: the two numbers on each screen; both: own (at most 50), one or none: the larger screen's / the layout's.
+		$e = array( 'd' => '', 't' => '', 'm' => '' );
+		$r = CMM_Admin::sanitize_settings( array( 'menus_ratio_w' => array( 'd' => '16', 't' => '3', 'm' => '' ), 'menus_ratio_h' => array( 'd' => '90', 't' => '', 'm' => '' ) ) );
+		$this->assertSame( array( 'custom', array( 'd' => 16, 't' => '', 'm' => '' ), array( 'd' => 50, 't' => '', 'm' => '' ) ), array( $r['menus_ratio'], $r['menus_ratio_w'], $r['menus_ratio_h'] ) );
+		$r = CMM_Admin::sanitize_settings( array( 'menus_ratio_w' => array( 'm' => '1' ), 'menus_ratio_h' => array( 'm' => '1' ) ) );
+		$this->assertSame( array( 'custom', array( 'd' => '', 't' => '', 'm' => 1 ) ), array( $r['menus_ratio'], $r['menus_ratio_w'] ), 'Only the phone: own there.' );
+		$this->assertSame( array( 'auto', $e ), array( CMM_Admin::sanitize_settings( array() )['menus_ratio'], CMM_Admin::sanitize_settings( array() )['menus_ratio_w'] ) );
+		// From before (a backup): a ratio of the list, or one own pair: the computer's.
+		$r = CMM_Admin::sanitize_settings( array( 'menus_ratio' => '3/2', 'menus_ratio_w' => '4', 'menus_ratio_h' => '3' ) );
+		$this->assertSame( array( 'custom', 3, 2 ), array( $r['menus_ratio'], $r['menus_ratio_w']['d'], $r['menus_ratio_h']['d'] ) );
+		$r = CMM_Admin::sanitize_settings( array( 'menus_ratio' => 'custom', 'menus_ratio_w' => '5', 'menus_ratio_h' => '2' ) );
+		$this->assertSame( array( 'custom', 5, 2 ), array( $r['menus_ratio'], $r['menus_ratio_w']['d'], $r['menus_ratio_h']['d'] ) );
+		$this->assertSame( 'auto', CMM_Admin::sanitize_settings( array( 'menus_ratio' => 'auto', 'menus_ratio_w' => '4', 'menus_ratio_h' => '3' ) )['menus_ratio'] );
 		$this->assertSame( array( 50, 50, 50, 50 ), $s['menus_radius']['d'], 'Corners in % at most 50.' );
 		$this->assertSame( 50, $s['menus_shadow_x'] );
 		$this->assertSame( 'rgba(0,0,0,0.1)', $s['menus_shadow_color'] );
 		$this->assertSame( -50, $s['menus_shadow_y_hover'] );
-		$this->assertEquals( 2, $s['menus_scale_hover'] );
+		$this->assertArrayNotHasKey( 'menus_scale_hover', $s, 'No scale any more.' );
 		$this->assertSame( array( 'd' => 6, 't' => 1, 'm' => 1 ), $s['menus_cols'] );
 		$this->assertSame( 'underline', $s['tabs_style'] );
 		$this->assertSame( 0, $s['feat_allergens'] );
@@ -855,14 +867,14 @@ class AdminTest extends RMM_TestCase {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$this->assertStringContainsString( '<select id="cmm-cat-view" name="s[cat_view]">', $html );
 		$this->assertMatchesRegularExpression( '/<div class="cmm-card cmm-cats-img" hidden>/', $html );
-		foreach ( array( 'cats_tile', 'cats_ratio', 'cats_shadow', 'cats_all_img', 'cats_name_color', 'cats_row][d', 'cats_hide_img' ) as $name ) {
+		foreach ( array( 'cats_tile', 'cats_ratio_w', 'cats_ratio_h', 'cats_shadow', 'cats_all_img', 'cats_name_color', 'cats_row][d', 'cats_hide_img' ) as $name ) {
 			$this->assertStringContainsString( 'name="s[' . $name . ']', $html, $name );
 		}
-		$this->assertStringContainsString( 'id="cmm-cats-ratio"', $html );
+		$this->assertStringContainsString( 'id="cmm-cats-ratio-w"', $html );
 		$this->assertStringContainsString( 'data-prefix="cats"', $html );
 		// The menus' own cards are still there once, with their names.
-		$this->assertSame( 1, substr_count( $html, 'id="cmm-menus-ratio"' ) );
-		$this->assertSame( 1, substr_count( $html, 'id="cmm-cats-ratio"' ) );
+		$this->assertSame( 1, substr_count( $html, 'id="cmm-menus-ratio-w"' ) );
+		$this->assertSame( 1, substr_count( $html, 'id="cmm-cats-ratio-w"' ) );
 
 		$save = function ( $values, $copy = false ) {
 			$_POST                = array( 's' => $values );
@@ -885,15 +897,30 @@ class AdminTest extends RMM_TestCase {
 			)
 		);
 		$this->assertSame( 'images', $s['cat_view'] );
-		$this->assertSame( array( 'pill', 'badge' ), array( $s['cats_tile'], $s['menus_tile'] ) );
+		// The white pill and the coloured box from before (a backup): the name on the picture with their look.
+		$this->assertSame( array( 'bottom', 'bottom' ), array( $s['cats_tile'], $s['menus_tile'] ) );
+		$this->assertSame( array( 'flat', 'none' ), array( $s['cats_shade'], $s['menus_shade'] ) );
+		$this->assertSame( array( '#ffffff', 'round', 'center' ), array( $s['cats_name_bg'], $s['cats_name_corners'], $s['cats_cap_valign'] ) );
+		$this->assertSame( array( 'rgba(0,0,0,0.55)', '#ffffff' ), array( $s['menus_count_bg'], $s['menus_name_color'] ) );
+		$this->assertSame( 'uppercase', $s['menus_name_transform']['d'] );
 		$this->assertSame( array( 'd' => 6, 't' => 2, 'm' => 1 ), $s['cats_cols'], 'At most 6 columns.' );
 		$this->assertSame( 'auto', $s['cats_ratio'] );
 		$this->assertSame( array( 'd' => 'row', 't' => '', 'm' => 'grid' ), $s['cats_row'] );
 		$this->assertSame( 1, $s['cats_hide_img'] );
 
 		// No copying from the menu pictures any more: each keeps its own.
-		$s = $save( array( 'cat_view' => 'buttons', 'menus_tile' => 'overlay', 'cats_tile' => 'pill' ), true );
-		$this->assertSame( array( 'buttons', 'pill', 'overlay' ), array( $s['cat_view'], $s['cats_tile'], $s['menus_tile'] ) );
+		$s = $save( array( 'cat_view' => 'buttons', 'menus_tile' => 'above', 'cats_tile' => 'bottom', 'cats_shade' => 'flat', 'menus_shade' => 'nope' ), true );
+		$this->assertSame( array( 'flat', 'flat' ), array( $s['cats_shade'], $s['menus_shade'] ) );
+		// The overlay's switch: off, none; on, the kind chosen; the name on the picture from before it (no switch, no kind): its gradient.
+		$pic = static function ( $in ) {
+			return CMM_Admin::sanitize_settings( $in + array( 'menus_tile' => 'bottom' ) )['menus_shade'];
+		};
+		$this->assertSame( 'none', $pic( array( 'menus_shade_on' => '0', 'menus_shade' => 'flat' ) ) );
+		$this->assertSame( 'gradient', $pic( array( 'menus_shade_on' => '1', 'menus_shade' => 'gradient' ) ) );
+		$this->assertSame( 'flat', $pic( array( 'menus_shade_on' => '1', 'menus_shade' => 'flat' ) ) );
+		$this->assertSame( 'gradient', $pic( array() ) );
+		$this->assertSame( 'none', $pic( array( 'menus_shade' => 'none' ) ) );
+		$this->assertSame( array( 'buttons', 'bottom', 'above' ), array( $s['cat_view'], $s['cats_tile'], $s['menus_tile'] ) );
 		$this->assertStringNotContainsString( 'name="cats_copy"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 		$this->assertStringNotContainsString( 'name="chips_copy"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 

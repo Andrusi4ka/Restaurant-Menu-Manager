@@ -629,16 +629,16 @@ html.cmm-noscroll { overflow: hidden; }
 /* Several menus: the menus as pictures (Settings → Appearance), in layouts */
 /* Pictures in a row and the space between: computer, tablet (up to 1024 px), phone (up to 600 px) – Settings → Appearance. */
 /* Frame, corners and the chosen one's frame on each screen (Settings → Appearance). */
-.cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-d, 2px); --cmm-tile-r: var(--cmm-tile-r-d, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-d, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-d, 0); --cmm-tile-p: var(--cmm-tile-p-d, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-d, 0px); --cmm-tile-afw: var(--cmm-tile-afw-d, 2px); --cmm-tile-hr: var(--cmm-tile-hr-d, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-d, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-d, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-d, var(--cmm-tile-ri)); }
-@media (max-width: 1024px) { .cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-t, 2px); --cmm-tile-r: var(--cmm-tile-r-t, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-t, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-t, 0); --cmm-tile-p: var(--cmm-tile-p-t, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-t, 0px); --cmm-tile-afw: var(--cmm-tile-afw-t, 2px); --cmm-tile-hr: var(--cmm-tile-hr-t, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-t, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-t, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-t, var(--cmm-tile-ri)); } }
-@media (max-width: 600px) { .cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-m, 2px); --cmm-tile-r: var(--cmm-tile-r-m, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-m, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-m, 0); --cmm-tile-p: var(--cmm-tile-p-m, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-m, 0px); --cmm-tile-afw: var(--cmm-tile-afw-m, 2px); --cmm-tile-hr: var(--cmm-tile-hr-m, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-m, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-m, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-m, var(--cmm-tile-ri)); } }
-.cmm-menutiles { display: grid; grid-template-columns: repeat(var(--cmm-cols-d, 4), minmax(0, 1fr)); gap: var(--cmm-gap-d, 16px); margin: 0 0 24px; }
+.cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-d, 0px); --cmm-tile-r: var(--cmm-tile-r-d, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-d, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-d, 0); --cmm-tile-p: var(--cmm-tile-p-d, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-d, 0px); --cmm-tile-afw: var(--cmm-tile-afw-d, 0px); --cmm-tile-hr: var(--cmm-tile-hr-d, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-d, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-d, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-d, var(--cmm-tile-ri)); }
+@media (max-width: 1024px) { .cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-t, 0px); --cmm-tile-r: var(--cmm-tile-r-t, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-t, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-t, 0); --cmm-tile-p: var(--cmm-tile-p-t, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-t, 0px); --cmm-tile-afw: var(--cmm-tile-afw-t, 0px); --cmm-tile-hr: var(--cmm-tile-hr-t, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-t, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-t, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-t, var(--cmm-tile-ri)); } }
+@media (max-width: 600px) { .cmm-menutiles { --cmm-tile-bw: var(--cmm-tile-bw-m, 0px); --cmm-tile-r: var(--cmm-tile-r-m, var(--cmm-radius)); --cmm-tile-ri: var(--cmm-tile-ri-m, var(--cmm-radius)); --cmm-tile-m: var(--cmm-tile-m-m, 0); --cmm-tile-p: var(--cmm-tile-p-m, 0); --cmm-tile-hfw: var(--cmm-tile-hfw-m, 0px); --cmm-tile-afw: var(--cmm-tile-afw-m, 0px); --cmm-tile-hr: var(--cmm-tile-hr-m, var(--cmm-tile-r)); --cmm-tile-hri: var(--cmm-tile-hri-m, var(--cmm-tile-ri)); --cmm-tile-ar: var(--cmm-tile-ar-m, var(--cmm-tile-r)); --cmm-tile-ari: var(--cmm-tile-ari-m, var(--cmm-tile-ri)); } }
+.cmm-menutiles { display: grid; grid-template-columns: repeat(var(--cmm-cols-d, 4), minmax(0, 1fr)); gap: var(--cmm-gap-d, 16px); margin: 0 0 24px; overflow: visible; } /* A grid: nothing to scroll, the shadows are not cut. */
 @media (max-width: 1024px) { .cmm-menutiles { grid-template-columns: repeat(var(--cmm-cols-t, 3), minmax(0, 1fr)); gap: var(--cmm-gap-t, 14px); } }
 @media (max-width: 600px) { .cmm-menutiles { grid-template-columns: repeat(var(--cmm-cols-m, 2), minmax(0, 1fr)); gap: var(--cmm-gap-m, 10px); } }
 .cmm-chip.cmm-menutile { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; padding: 0; overflow: hidden; border: 0 solid var(--cmm-tile-bc, var(--cmm-line)); border-style: var(--cmm-tile-bs, solid); border-width: var(--cmm-tile-bw); border-radius: var(--cmm-tile-r); margin: var(--cmm-tile-m); padding: var(--cmm-tile-p); background: var(--cmm-card); color: var(--cmm-text); white-space: normal; text-align: center; transition: border-color .2s, box-shadow .2s; }
 .cmm-chip.cmm-menutile { box-shadow: var(--cmm-tile-sh, none); }
 .cmm-chip.cmm-menutile:hover { border-color: var(--cmm-tile-hbc, var(--cmm-accent)); border-style: var(--cmm-tile-hbs, var(--cmm-tile-bs, solid)); border-radius: var(--cmm-tile-hr); box-shadow: var(--cmm-tile-shh, 0 8px 20px rgba(0, 0, 0, .1)); } /* hover: Settings → Appearance. */
-/* The chosen one: a frame of the main colour (also when the frame is 0 in the settings). */
+/* The chosen one: its frame (if any) of the main colour; the standard: no frame, the name in the main colour, a little stronger shadow. */
 .cmm-chip.cmm-menutile.is-active { border-color: var(--cmm-tile-abc, var(--cmm-accent)); border-style: var(--cmm-tile-abs, var(--cmm-tile-bs, solid)); border-radius: var(--cmm-tile-ar); box-shadow: var(--cmm-tile-sha, var(--cmm-tile-sh, none)); }
 .cmm-chip.cmm-menutile::after { content: ""; position: absolute; inset: 0; z-index: 2; border: 0 solid transparent; border-radius: inherit; pointer-events: none; }
 .cmm-chip.cmm-menutile:hover::after { border-width: var(--cmm-tile-hfw); border-style: var(--cmm-tile-hbs, var(--cmm-tile-bs, solid)); border-color: var(--cmm-tile-hbc, var(--cmm-accent)); }
@@ -653,46 +653,29 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutile__name { font-weight: 700; line-height: 1.25; }
 .cmm-menutile__count { font-size: .82em; opacity: .75; }
 .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
-
-/* Layouts with the name on the picture: a taller picture, the caption over it. */
-.cmm-menutiles--bottom .cmm-menutile__img, .cmm-menutiles--overlay .cmm-menutile__img,
-.cmm-menutiles--badge .cmm-menutile__img, .cmm-menutiles--pill .cmm-menutile__img { aspect-ratio: 4 / 5; }
-.cmm-menutiles--bottom .cmm-menutile__cap, .cmm-menutiles--overlay .cmm-menutile__cap,
-.cmm-menutiles--badge .cmm-menutile__cap, .cmm-menutiles--pill .cmm-menutile__cap { position: absolute; left: 0; right: 0; color: #fff; }
-.cmm-menutiles--bottom .cmm-menutile__letter, .cmm-menutiles--overlay .cmm-menutile__letter,
-.cmm-menutiles--badge .cmm-menutile__letter, .cmm-menutiles--pill .cmm-menutile__letter { display: none; } /* The name is on the picture already. */
-.cmm-menutiles--bottom .cmm-menutile__img.is-all svg, .cmm-menutiles--overlay .cmm-menutile__img.is-all svg,
-.cmm-menutiles--badge .cmm-menutile__img.is-all svg, .cmm-menutiles--pill .cmm-menutile__img.is-all svg { opacity: .35; width: 56px; height: 56px; }
+/* The name on the picture: a taller picture, the caption over it (full height: it may stand at the top, in the
+   middle or at the bottom, Label → Caption block), the shade of the picture: a gradient after the name (else Darken / none). */
+.cmm-menutiles--bottom .cmm-menutile__img { aspect-ratio: 4 / 5; }
+.cmm-menutiles--bottom .cmm-menutile__cap { position: absolute; top: 0; bottom: 0; left: 0; right: 0; z-index: 1; justify-content: flex-end; align-items: flex-start; padding: 16px 16px 14px; color: #fff; text-align: left; background: linear-gradient(transparent 45%, rgba(0, 0, 0, .65)); }
+.cmm-menutiles--bottom .cmm-menutile__letter { display: none; } /* The name is on the picture already. */
+.cmm-menutiles--bottom .cmm-menutile__img.is-all svg { opacity: .35; width: 56px; height: 56px; }
 /* A picture with no photo: darker colour, so the white name can be read. */
-.cmm-menutiles--bottom .cmm-menutile__img.is-empty, .cmm-menutiles--bottom .cmm-menutile__img.is-all,
-.cmm-menutiles--overlay .cmm-menutile__img.is-empty, .cmm-menutiles--overlay .cmm-menutile__img.is-all,
-.cmm-menutiles--pill .cmm-menutile__img.is-empty, .cmm-menutiles--pill .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 70%, #000); color: #fff; }
-.cmm-menutiles--badge .cmm-menutile__img.is-empty, .cmm-menutiles--badge .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 18%, var(--cmm-bg)); }
-
-/* Name at the bottom, left, on a soft shadow. */
-.cmm-menutiles--bottom .cmm-menutile__cap { bottom: 0; align-items: flex-start; padding: 40px 16px 14px; text-align: left; background: linear-gradient(transparent, rgba(0, 0, 0, .65)); }
-/* Darkened picture, name in the middle. */
-.cmm-menutiles--overlay .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile__img::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--cmm-tile-ov, .4)); transition: background .2s; }
-.cmm-menutiles--overlay .cmm-menutile.is-active .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile.is-active .cmm-menutile__img::after { background: rgba(0, 0, 0, var(--cmm-tile-ova, var(--cmm-tile-ov, .4))); }
-.cmm-menutiles--overlay .cmm-menutile:hover .cmm-menutile__img::after, .cmm-menutiles--pill .cmm-menutile:hover .cmm-menutile__img::after { background: rgba(0, 0, 0, var(--cmm-tile-ovh, .5)); }
-.cmm-menutiles--overlay .cmm-menutile__cap, .cmm-menutiles--badge .cmm-menutile__cap, .cmm-menutiles--pill .cmm-menutile__cap { top: 0; bottom: 0; justify-content: center; z-index: 1; }
-.cmm-menutiles--overlay .cmm-menutile__name { font-size: 1.15em; text-transform: uppercase; letter-spacing: .04em; }
-/* Name in a box of the main colour. */
-.cmm-menutiles--badge .cmm-menutile__name { padding: 8px 16px; background: var(--cmm-accent); color: #fff; text-transform: uppercase; letter-spacing: .04em; }
-.cmm-menutiles--badge .cmm-menutile__count { padding: 2px 8px; background: rgba(0, 0, 0, .55); }
-/* Name in a white pill. */
-.cmm-menutiles--pill .cmm-menutile__name { padding: 8px 18px; border-radius: 999px; background: #fff; color: var(--cmm-text); text-transform: uppercase; letter-spacing: .04em; }
-.cmm-menutiles--pill .cmm-menutile__count { margin-top: 6px; }
+.cmm-menutiles--bottom .cmm-menutile__img.is-empty, .cmm-menutiles--bottom .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 70%, #000); color: #fff; }
+/* Darken: the whole picture, how dark in each state (Settings → Appearance). */
+.cmm-menutiles--bottom.is-shade-flat .cmm-menutile__img::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--cmm-tile-ov, .4)); transition: background .2s; }
+.cmm-menutiles--bottom.is-shade-flat .cmm-menutile.is-active .cmm-menutile__img::after { background: rgba(0, 0, 0, var(--cmm-tile-ova, var(--cmm-tile-ov, .4))); }
+.cmm-menutiles--bottom.is-shade-flat .cmm-menutile:hover .cmm-menutile__img::after { background: rgba(0, 0, 0, var(--cmm-tile-ovh, .5)); }
 /* The active one keeps a readable name on the picture. */
-.cmm-menutiles--bottom .cmm-menutile.is-active .cmm-menutile__name, .cmm-menutiles--overlay .cmm-menutile.is-active .cmm-menutile__name { color: #fff; }
-.cmm-menutiles--badge .cmm-menutile.is-active .cmm-menutile__name { color: #fff; }
-.cmm-menutiles--pill .cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
+.cmm-menutiles--bottom .cmm-menutile.is-active .cmm-menutile__name { color: #fff; }
 /* Own ratio of the pictures (Settings → Appearance) – stronger than the layouts. */
+.cmm-menutiles.has-ratio { --cmm-tile-ratio: var(--cmm-tile-ratio-d); }
+@media (max-width: 1024px) { .cmm-menutiles.has-ratio { --cmm-tile-ratio: var(--cmm-tile-ratio-t); } }
+@media (max-width: 600px) { .cmm-menutiles.has-ratio { --cmm-tile-ratio: var(--cmm-tile-ratio-m); } }
 .cmm-menutiles.has-ratio .cmm-menutile__img { aspect-ratio: var(--cmm-tile-ratio); }
 /* Name above the picture (looks like “name under the picture”, only on top). */
 .cmm-menutiles--above .cmm-menutile__cap { order: -1; }
 
-@media (max-width: 560px) { .cmm-menutile__letter { font-size: 36px; } .cmm-menutile__cap { padding: 10px; } .cmm-menutiles--bottom .cmm-menutile__cap { padding: 30px 10px 10px; } }
+@media (max-width: 560px) { .cmm-menutile__letter { font-size: 36px; } .cmm-menutile__cap { padding: 10px; } .cmm-menutiles--bottom .cmm-menutile__cap { padding: 10px; } }
 @media print { .cmm-menutiles { display: none; } }
 /* Search (Settings → Appearance → Search): width, place, “×”, the number found. */
 .cmm-search__box { position: relative; display: block; }
@@ -748,9 +731,9 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutiles.has-nch .cmm-chip.cmm-menutile:hover .cmm-menutile__name { color: var(--cmm-tile-nch); }
 /* The label (Appearance → … → Label): the name's font on each screen, the box behind it (white pill, coloured
    block) in each state, the number of dishes – only what is set (has-tn-…), the rest as the layout. */
-.cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-d); --cmm-tn-fw: var(--cmm-tn-fw-d); --cmm-tn-tt: var(--cmm-tn-tt-d); --cmm-tn-ls: var(--cmm-tn-ls-d); --cmm-tn-lh: var(--cmm-tn-lh-d); --cmm-tn-cs: var(--cmm-tn-cs-d); --cmm-tn-fst: var(--cmm-tn-fst-d); }
-@media (max-width: 1024px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-t); --cmm-tn-fw: var(--cmm-tn-fw-t); --cmm-tn-tt: var(--cmm-tn-tt-t); --cmm-tn-ls: var(--cmm-tn-ls-t); --cmm-tn-lh: var(--cmm-tn-lh-t); --cmm-tn-cs: var(--cmm-tn-cs-t); --cmm-tn-fst: var(--cmm-tn-fst-t); } }
-@media (max-width: 600px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-m); --cmm-tn-fw: var(--cmm-tn-fw-m); --cmm-tn-tt: var(--cmm-tn-tt-m); --cmm-tn-ls: var(--cmm-tn-ls-m); --cmm-tn-lh: var(--cmm-tn-lh-m); --cmm-tn-cs: var(--cmm-tn-cs-m); --cmm-tn-fst: var(--cmm-tn-fst-m); } }
+.cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-d); --cmm-tn-fw: var(--cmm-tn-fw-d); --cmm-tn-tt: var(--cmm-tn-tt-d); --cmm-tn-ls: var(--cmm-tn-ls-d); --cmm-tn-lh: var(--cmm-tn-lh-d); --cmm-tn-cs: var(--cmm-tn-cs-d); --cmm-tn-cfw: var(--cmm-tn-cfw-d); --cmm-tn-ctt: var(--cmm-tn-ctt-d); --cmm-tn-cfst: var(--cmm-tn-cfst-d); --cmm-tn-cls: var(--cmm-tn-cls-d); --cmm-tn-clh: var(--cmm-tn-clh-d); --cmm-tn-ca: var(--cmm-tn-ca-d); --cmm-tn-fst: var(--cmm-tn-fst-d); }
+@media (max-width: 1024px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-t); --cmm-tn-fw: var(--cmm-tn-fw-t); --cmm-tn-tt: var(--cmm-tn-tt-t); --cmm-tn-ls: var(--cmm-tn-ls-t); --cmm-tn-lh: var(--cmm-tn-lh-t); --cmm-tn-cs: var(--cmm-tn-cs-t); --cmm-tn-cfw: var(--cmm-tn-cfw-t); --cmm-tn-ctt: var(--cmm-tn-ctt-t); --cmm-tn-cfst: var(--cmm-tn-cfst-t); --cmm-tn-cls: var(--cmm-tn-cls-t); --cmm-tn-clh: var(--cmm-tn-clh-t); --cmm-tn-ca: var(--cmm-tn-ca-t); --cmm-tn-fst: var(--cmm-tn-fst-t); } }
+@media (max-width: 600px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-m); --cmm-tn-fw: var(--cmm-tn-fw-m); --cmm-tn-tt: var(--cmm-tn-tt-m); --cmm-tn-ls: var(--cmm-tn-ls-m); --cmm-tn-lh: var(--cmm-tn-lh-m); --cmm-tn-cs: var(--cmm-tn-cs-m); --cmm-tn-cfw: var(--cmm-tn-cfw-m); --cmm-tn-ctt: var(--cmm-tn-ctt-m); --cmm-tn-cfst: var(--cmm-tn-cfst-m); --cmm-tn-cls: var(--cmm-tn-cls-m); --cmm-tn-clh: var(--cmm-tn-clh-m); --cmm-tn-ca: var(--cmm-tn-ca-m); --cmm-tn-fst: var(--cmm-tn-fst-m); } }
 .cmm-menutiles.has-tn-ff .cmm-menutile .cmm-menutile__name { font-family: var(--cmm-tn-ff); }
 .cmm-menutiles.has-tn-fs .cmm-menutile .cmm-menutile__name { font-size: var(--cmm-tn-fs); }
 .cmm-menutiles.has-tn-fw .cmm-menutile .cmm-menutile__name { font-weight: var(--cmm-tn-fw); }
@@ -758,17 +741,50 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutiles.has-tn-fst .cmm-menutile .cmm-menutile__name { font-style: var(--cmm-tn-fst); }
 .cmm-menutiles.has-tn-ls .cmm-menutile .cmm-menutile__name { letter-spacing: var(--cmm-tn-ls); }
 .cmm-menutiles.has-tn-lh .cmm-menutile .cmm-menutile__name { line-height: var(--cmm-tn-lh); }
-.cmm-menutiles--badge.has-tn-bg .cmm-menutile .cmm-menutile__name, .cmm-menutiles--pill.has-tn-bg .cmm-menutile .cmm-menutile__name { background: var(--cmm-tn-bg); }
-.cmm-menutiles--badge.has-tn-bgh .cmm-menutile:hover .cmm-menutile__name, .cmm-menutiles--pill.has-tn-bgh .cmm-menutile:hover .cmm-menutile__name { background: var(--cmm-tn-bgh); }
-.cmm-menutiles--badge.has-tn-bga .cmm-menutile.is-active .cmm-menutile__name, .cmm-menutiles--pill.has-tn-bga .cmm-menutile.is-active .cmm-menutile__name { background: var(--cmm-tn-bga); }
+.cmm-menutiles--bottom.has-tn-bg .cmm-menutile .cmm-menutile__name { background: var(--cmm-tn-bg); }
+.cmm-menutiles--bottom.has-tn-bgh .cmm-menutile:hover .cmm-menutile__name { background: var(--cmm-tn-bgh); }
+.cmm-menutiles--bottom.has-tn-bga .cmm-menutile.is-active .cmm-menutile__name { background: var(--cmm-tn-bga); }
+.cmm-menutiles--bottom:is(.has-tn-bg, .has-tn-bgh, .has-tn-bga) .cmm-menutile .cmm-menutile__name { padding: 8px 16px; }
+.cmm-menutiles--bottom:is(.has-tn-bg, .has-tn-bgh, .has-tn-bga) .cmm-menutile .cmm-menutile__cap { gap: 6px; }
 .cmm-menutiles.has-tn-cs .cmm-menutile .cmm-menutile__count { font-size: var(--cmm-tn-cs); }
 .cmm-menutiles.has-tn-cc .cmm-menutile .cmm-menutile__count { color: var(--cmm-tn-cc); opacity: 1; }
+.cmm-menutiles.has-tn-cch .cmm-menutile:hover .cmm-menutile__count { color: var(--cmm-tn-cch); opacity: 1; }
+.cmm-menutiles.has-tn-cca .cmm-menutile.is-active .cmm-menutile__count { color: var(--cmm-tn-cca); opacity: 1; }
+/* The name on the picture: the boxes of the name and the number in each state (empty: none), their corners. */
+.cmm-menutiles--bottom.has-tn-cbg .cmm-menutile .cmm-menutile__count { background: var(--cmm-tn-cbg); }
+.cmm-menutiles--bottom.has-tn-cbgh .cmm-menutile:hover .cmm-menutile__count { background: var(--cmm-tn-cbgh); }
+.cmm-menutiles--bottom.has-tn-cbga .cmm-menutile.is-active .cmm-menutile__count { background: var(--cmm-tn-cbga); }
+.cmm-menutiles--bottom:is(.has-tn-cbg, .has-tn-cbgh, .has-tn-cbga) .cmm-menutile .cmm-menutile__count { padding: 2px 8px; }
+.cmm-menutiles--bottom.has-tn-nr-rounded .cmm-menutile .cmm-menutile__name, .cmm-menutiles--bottom.has-tn-cr-rounded .cmm-menutile .cmm-menutile__count { border-radius: 6px; }
+.cmm-menutiles--bottom.has-tn-nr-round .cmm-menutile .cmm-menutile__name, .cmm-menutiles--bottom.has-tn-cr-round .cmm-menutile .cmm-menutile__count { border-radius: 999px; }
+.cmm-menutiles.has-tn-cff .cmm-menutile .cmm-menutile__count { font-family: var(--cmm-tn-cff); }
+.cmm-menutiles.has-tn-cfw .cmm-menutile .cmm-menutile__count { font-weight: var(--cmm-tn-cfw); }
+.cmm-menutiles.has-tn-ctt .cmm-menutile .cmm-menutile__count { text-transform: var(--cmm-tn-ctt); }
+.cmm-menutiles.has-tn-cfst .cmm-menutile .cmm-menutile__count { font-style: var(--cmm-tn-cfst); }
+.cmm-menutiles.has-tn-cls .cmm-menutile .cmm-menutile__count { letter-spacing: var(--cmm-tn-cls); }
+.cmm-menutiles.has-tn-clh .cmm-menutile .cmm-menutile__count { line-height: var(--cmm-tn-clh); }
+/* The caption under or above the picture: it takes the rest of the card, so it can stand at the top, middle or bottom. */
+.cmm-menutiles--below .cmm-menutile__cap, .cmm-menutiles--above .cmm-menutile__cap { flex: 1 1 auto; }
+/* Vertical place of the caption (under / above / on the picture; else as the layout). */
+.cmm-menutiles:is(.cmm-menutiles--below, .cmm-menutiles--above, .cmm-menutiles--bottom).has-tn-cva-start .cmm-menutile .cmm-menutile__cap { justify-content: flex-start; }
+.cmm-menutiles:is(.cmm-menutiles--below, .cmm-menutiles--above, .cmm-menutiles--bottom).has-tn-cva-center .cmm-menutile .cmm-menutile__cap { justify-content: center; }
+.cmm-menutiles:is(.cmm-menutiles--below, .cmm-menutiles--above, .cmm-menutiles--bottom).has-tn-cva-end .cmm-menutile .cmm-menutile__cap { justify-content: flex-end; }
+.cmm-menutiles--bottom.has-tn-cva-start .cmm-menutile .cmm-menutile__cap { background: linear-gradient(rgba(0, 0, 0, .65), transparent 55%); }
+.cmm-menutiles--bottom.has-tn-cva-center .cmm-menutile .cmm-menutile__cap { background: linear-gradient(transparent 15%, rgba(0, 0, 0, .55) 50%, transparent 85%); }
+/* No gradient: Darken (the whole picture) or none (the photo as it is). */
+.cmm-menutiles--bottom:is(.is-shade-flat, .is-shade-none) .cmm-menutile .cmm-menutile__cap { background: none; }
+/* The caption's background under / above the picture, each state. */
+.cmm-menutiles:is(.cmm-menutiles--below, .cmm-menutiles--above).has-tn-cpbg .cmm-menutile .cmm-menutile__cap { background: var(--cmm-tn-cpbg); }
+.cmm-menutiles:is(.cmm-menutiles--below, .cmm-menutiles--above).has-tn-cpbgh .cmm-menutile:hover .cmm-menutile__cap { background: var(--cmm-tn-cpbgh); }
+.cmm-menutiles:is(.cmm-menutiles--below, .cmm-menutiles--above).has-tn-cpbga .cmm-menutile.is-active .cmm-menutile__cap { background: var(--cmm-tn-cpbga); }
+/* The whole caption: left, centre or right (else as the layout). */
+.cmm-menutiles.has-tn-ca .cmm-menutile .cmm-menutile__cap { align-items: var(--cmm-tn-ca); text-align: var(--cmm-tn-ca); }
 /* The menus as tabs (Settings → Appearance → Choosing a menu) – and the category and filter buttons when they are set “As the menu tabs”: the look (pills, buttons, underlined, segmented); on each screen
    (computer, tablet up to 1024 px, phone up to 600 px) where they stand, scroll or wrap, gap, margin, border, padding, corners, the text; each state's colours and shadow. */
 .cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-d); --cmm-tab-m: var(--cmm-tab-m-d); --cmm-tab-bw: var(--cmm-tab-bw-d); --cmm-tab-p: var(--cmm-tab-p-d); --cmm-tab-r: var(--cmm-tab-r-d); --cmm-tab-jc: var(--cmm-tab-jc-d); --cmm-tab-fx: var(--cmm-tab-fx-d); --cmm-tab-sw: var(--cmm-tab-sw-d); --cmm-tab-ml: var(--cmm-tab-ml-d); --cmm-tab-mr: var(--cmm-tab-mr-d); --cmm-tab-wr: var(--cmm-tab-wr-d); --cmm-tab-ox: var(--cmm-tab-ox-d); --cmm-tab-fs: var(--cmm-tab-fs-d); --cmm-tab-fw: var(--cmm-tab-fw-d); --cmm-tab-tt: var(--cmm-tab-tt-d); --cmm-tab-ls: var(--cmm-tab-ls-d); gap: var(--cmm-tab-gap, 8px); justify-content: var(--cmm-tab-jc, flex-start); flex-wrap: var(--cmm-tab-wr, nowrap); overflow-x: var(--cmm-tab-ox, auto); }
 @media (max-width: 1024px) { .cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-t); --cmm-tab-m: var(--cmm-tab-m-t); --cmm-tab-bw: var(--cmm-tab-bw-t); --cmm-tab-p: var(--cmm-tab-p-t); --cmm-tab-r: var(--cmm-tab-r-t); --cmm-tab-jc: var(--cmm-tab-jc-t); --cmm-tab-fx: var(--cmm-tab-fx-t); --cmm-tab-sw: var(--cmm-tab-sw-t); --cmm-tab-ml: var(--cmm-tab-ml-t); --cmm-tab-mr: var(--cmm-tab-mr-t); --cmm-tab-wr: var(--cmm-tab-wr-t); --cmm-tab-ox: var(--cmm-tab-ox-t); --cmm-tab-fs: var(--cmm-tab-fs-t); --cmm-tab-fw: var(--cmm-tab-fw-t); --cmm-tab-tt: var(--cmm-tab-tt-t); --cmm-tab-ls: var(--cmm-tab-ls-t); } }
 @media (max-width: 600px) { .cmm-tabs { --cmm-tab-gap: var(--cmm-tab-gap-m); --cmm-tab-m: var(--cmm-tab-m-m); --cmm-tab-bw: var(--cmm-tab-bw-m); --cmm-tab-p: var(--cmm-tab-p-m); --cmm-tab-r: var(--cmm-tab-r-m); --cmm-tab-jc: var(--cmm-tab-jc-m); --cmm-tab-fx: var(--cmm-tab-fx-m); --cmm-tab-sw: var(--cmm-tab-sw-m); --cmm-tab-ml: var(--cmm-tab-ml-m); --cmm-tab-mr: var(--cmm-tab-mr-m); --cmm-tab-wr: var(--cmm-tab-wr-m); --cmm-tab-ox: var(--cmm-tab-ox-m); --cmm-tab-fs: var(--cmm-tab-fs-m); --cmm-tab-fw: var(--cmm-tab-fw-m); --cmm-tab-tt: var(--cmm-tab-tt-m); --cmm-tab-ls: var(--cmm-tab-ls-m); } }
-.cmm-tabs .cmm-chip { flex: var(--cmm-tab-fx, none); justify-content: center; margin: var(--cmm-tab-m, 0); padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-radius: var(--cmm-tab-r, 999px); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); box-shadow: var(--cmm-tab-sh, none); transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+.cmm-tabs .cmm-chip { flex: var(--cmm-tab-fx, none); justify-content: center; margin: var(--cmm-tab-m, 0); padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-radius: var(--cmm-tab-r, 999px); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); font-family: var(--cmm-tab-ff, inherit); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); box-shadow: var(--cmm-tab-sh, none); transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
 .cmm-tabs .cmm-chip:hover { border-color: var(--cmm-tab-hbc); background: var(--cmm-tab-hbg); color: var(--cmm-tab-hc); box-shadow: var(--cmm-tab-shh, none); }
 .cmm-tabs .cmm-chip.is-active { border-color: var(--cmm-tab-abc); background: var(--cmm-tab-abg); color: var(--cmm-tab-ac); box-shadow: var(--cmm-tab-sha, none); }
 /* Underlined: a thin line under the row, the tabs' own line over it. */
@@ -795,7 +811,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-filters.cmm-tabs { flex-wrap: wrap; overflow: visible; }
 .cmm-filters.cmm-tabs--segmented { width: auto; margin: 0; padding: 0; background: none; border-radius: 0; }
 .cmm-filters.cmm-tabs--underline { box-shadow: none; }
-.cmm-filters.cmm-tabs .cmm-allergen-filter summary { padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); border-radius: var(--cmm-tab-r, 999px); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); }
+.cmm-filters.cmm-tabs .cmm-allergen-filter summary { padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); border-radius: var(--cmm-tab-r, 999px); font-family: var(--cmm-tab-ff, inherit); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); }
 /* “Clear filters”: a quiet link-like button while a filter is on. */
 .cmm-filters__clear { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 4px; border: 0; background: none; color: var(--cmm-accent); font: inherit; font-size: .92em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cmm-filters__clear:hover { text-decoration-thickness: 2px; }
@@ -835,18 +851,18 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 /* Category buttons as pictures (Settings → Appearance → Filters and categories → Category buttons):
    the menu pictures' look with their own settings; on each screen a grid or one row scrolling sideways
    (the columns set show at a time). */
-.cmm-cattiles--row-d { display: flex; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.cmm-cattiles--row-d { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
 .cmm-cattiles--row-d > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-d, 4) - 1) * var(--cmm-gap-d, 16px)) / var(--cmm-cols-d, 4)); }
 @media (max-width: 1024px) {
 	.cmm-cattiles--grid-t { display: grid; overflow: visible; padding-bottom: 0; }
 	.cmm-cattiles--grid-t > .cmm-menutile { flex: initial; }
-	.cmm-cattiles--row-t { display: flex; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+	.cmm-cattiles--row-t { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
 	.cmm-cattiles--row-t > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-t, 3) - 1) * var(--cmm-gap-t, 14px)) / var(--cmm-cols-t, 3)); }
 }
 @media (max-width: 600px) {
 	.cmm-cattiles--grid-m { display: grid; overflow: visible; padding-bottom: 0; }
 	.cmm-cattiles--grid-m > .cmm-menutile { flex: initial; }
-	.cmm-cattiles--row-m { display: flex; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+	.cmm-cattiles--row-m { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
 	.cmm-cattiles--row-m > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-m, 2) - 1) * var(--cmm-gap-m, 10px)) / var(--cmm-cols-m, 2)); }
 }
 /* Staying at the top: not the big pictures (they scroll with the page; in the whole menu the tools then
@@ -882,6 +898,11 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-nav--pics .cmm-chip { gap: 8px; }
 .cmm-nav--pics .cmm-chip__img { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--cmm-chip-img, 32px); height: var(--cmm-chip-img, 32px); margin: 2px 0; overflow: hidden; border-radius: 50%; background: color-mix(in srgb, var(--cmm-accent) 14%, var(--cmm-bg, #fff)); color: var(--cmm-accent); font-family: var(--cmm-heading-font, inherit); font-size: calc(var(--cmm-chip-img, 32px) * .45); font-weight: 700; line-height: 1; }
 .cmm-nav--pics-rounded .cmm-chip__img { border-radius: 22%; }
+/* The menus' buttons with a picture: the size and shape on each screen. */
+.cmm-nav--pics-dev { --cmm-chip-img: var(--cmm-chip-img-d); --cmm-chip-r: var(--cmm-chip-r-d); }
+@media (max-width: 1024px) { .cmm-nav--pics-dev { --cmm-chip-img: var(--cmm-chip-img-t); --cmm-chip-r: var(--cmm-chip-r-t); } }
+@media (max-width: 600px) { .cmm-nav--pics-dev { --cmm-chip-img: var(--cmm-chip-img-m); --cmm-chip-r: var(--cmm-chip-r-m); } }
+.cmm-nav--pics-dev .cmm-chip__img { border-radius: var(--cmm-chip-r, 50%); }
 .cmm-nav--pics .cmm-chip__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cmm-nav--pics .cmm-chip__img.is-all svg { width: 55%; height: 55%; }
 .cmm-nav--pics .cmm-chip.is-active .cmm-chip__img.is-empty, .cmm-nav--pics .cmm-chip.is-active .cmm-chip__img.is-all { background: rgba(255, 255, 255, .25); color: inherit; }
