@@ -1608,6 +1608,8 @@ class CMM_Frontend {
 			if ( 'own' !== $s['filt_mode'] ) {
 				return 'design' === $s['filt_mode'] ? array( '', '' ) : self::chips_look();
 			}
+		} elseif ( 'menus' === $s['chips_mode'] ) { // As the menu tabs: their look.
+			return array( ' ' . self::tabs_classes( $s ), ' style="' . esc_attr( self::tabs_vars( $s ) ) . '"' );
 		} elseif ( 'own' !== $s['chips_mode'] ) {
 			return array( '', '' );
 		}
@@ -1653,13 +1655,22 @@ class CMM_Frontend {
 		// Buttons with a picture (Settings → Appearance → Categories): a small picture
 		// before the name, its size and shape as set; the buttons' own look otherwise.
 		$s    = cmm_settings();
-		$pics = 'chips' === $s['cat_view'];
-		$cls  = $look[0] . ( $pics ? ' cmm-nav--pics cmm-nav--pics-' . ( 'rounded' === $s['cat_chip_shape'] ? 'rounded' : 'round' ) : '' );
-		$size = $pics ? ' style="--cmm-chip-img:' . max( 20, min( 64, (int) $s['cat_chip_img'] ) ) . 'px"' : '';
-		if ( $pics && '' !== $look[1] ) {
-			// The buttons' own look already has a style attribute: the size goes into it.
-			$look[1] = str_replace( ' style="', ' style="--cmm-chip-img:' . max( 20, min( 64, (int) $s['cat_chip_img'] ) ) . 'px;', $look[1] );
-			$size    = false !== strpos( $look[1], '--cmm-chip-img' ) ? '' : $size;
+		$pics = cmm_cat_pics( $s );
+		$cls  = $look[0] . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' : '' );
+		$vars = '';
+		if ( $pics ) {
+			// The picture's size and shape on each screen (empty: as the larger one).
+			$img   = cmm_dev_chain( $s['cat_chip_img'], '32' );
+			$shape = cmm_dev_chain( $s['cat_chip_shape'], 'round' );
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$vars .= '--cmm-chip-img-' . $dev . ':' . max( 20, min( 64, (int) $img[ $dev ] ) ) . 'px;--cmm-chip-r-' . $dev . ':' . ( 'rounded' === $shape[ $dev ] ? '22%' : '50%' ) . ';';
+			}
+		}
+		$size = $vars ? ' style="' . esc_attr( $vars ) . '"' : '';
+		if ( $vars && '' !== $look[1] ) {
+			// The buttons' look already has a style attribute: the picture goes into it.
+			$look[1] = str_replace( ' style="', ' style="' . esc_attr( $vars ), $look[1] );
+			$size    = '';
 		}
 		$name = static function ( $text, $pic ) use ( $pics ) {
 			return $pics ? $pic . '<span class="cmm-chip__name">' . esc_html( $text ) . '</span>' : esc_html( $text );

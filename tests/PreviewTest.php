@@ -61,11 +61,16 @@ class PreviewTest extends RMM_TestCase {
 		$this->as_admin();
 		$this->call( 'CMM_Preview', 'pictures_on' );
 		$this->assertTrue( $this->call( 'CMM_Preview', 'demo_on' ) );
+		// The tab Categories open: the demo Dinner alone (id 1, every category), with its category buttons.
+		$one = do_shortcode( '[cmm_menu id="1"]' );
+		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav[^"]*"[^>]*aria-label="Categories"/', $one );
+		$this->assertStringContainsString( 'Dinner', $one );
 		$html = do_shortcode( '[cmm_menu]' );
 		foreach ( array( 'Tomato soup', 'Baked salmon', 'Tapas for the table' ) as $name ) {
 			$this->assertStringContainsString( $name, $html );
 		}
 		$this->assertStringContainsString( 'assets/preview/salmon.webp', $html );
+		$this->call( 'CMM_Preview', 'demo_off' );
 	}
 
 	public function test_the_unsaved_settings_are_cleaned_as_when_saving() {

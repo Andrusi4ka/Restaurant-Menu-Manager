@@ -498,9 +498,10 @@ class AdminTest extends RMM_TestCase {
 
 	public function test_category_buttons_with_a_picture_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$this->assertMatchesRegularExpression( '/<option value="chips"\s*>/', $html );
-		$this->assertMatchesRegularExpression( '/<p class="cmm-field cmm-cats-chips" hidden><label for="cmm-cat-chip-img">/', $html );
-		$this->assertStringContainsString( 'name="s[cat_chip_shape]"', $html );
+		// As the menus' tabs: buttons or pictures; the picture of the buttons: the Image card (switch by the title, each screen).
+		$this->assertDoesNotMatchRegularExpression( '/id="cmm-cat-view"(?:(?!<\/select>).)*value="chips"/s', $html );
+		$this->assertStringContainsString( 'name="s[catnav_pics]"', $html );
+		$this->assertStringContainsString( 'name="s[cat_chip_shape][t]"', $html );
 
 		$save = function ( $values ) {
 			$_POST                = array( 's' => $values );
@@ -508,17 +509,18 @@ class AdminTest extends RMM_TestCase {
 			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 			return get_option( 'cmm_settings' );
 		};
+		// “Buttons with a picture” from before (one number, one shape): buttons with Image on, the computer's.
 		$s = $save( array( 'cat_view' => 'chips', 'cat_chip_img' => '40', 'cat_chip_shape' => 'rounded' ) );
-		$this->assertSame( array( 'chips', 40, 'rounded' ), array( $s['cat_view'], $s['cat_chip_img'], $s['cat_chip_shape'] ) );
-		$s = $save( array( 'cat_view' => 'chips', 'cat_chip_img' => '5', 'cat_chip_shape' => 'star' ) );
-		$this->assertSame( array( 20, 'round' ), array( $s['cat_chip_img'], $s['cat_chip_shape'] ) );
-		$s = $save( array( 'cat_view' => 'chips', 'cat_chip_img' => 'x' ) );
-		$this->assertSame( 32, $s['cat_chip_img'] );
+		$this->assertSame( array( 'buttons', 1, 40, 'rounded' ), array( $s['cat_view'], $s['catnav_pics'], $s['cat_chip_img']['d'], $s['cat_chip_shape']['d'] ) );
+		$s = $save( array( 'cat_view' => 'buttons', 'catnav_pics' => '1', 'cat_chip_img' => array( 'd' => '5', 't' => '99', 'm' => '' ), 'cat_chip_shape' => array( 'd' => 'star', 't' => 'rounded', 'm' => '' ) ) );
+		$this->assertSame( array( array( 'd' => 20, 't' => 64, 'm' => '' ), array( 'd' => 'round', 't' => 'rounded', 'm' => '' ) ), array( $s['cat_chip_img'], $s['cat_chip_shape'] ) );
+		$s = $save( array( 'cat_view' => 'buttons', 'cat_chip_img' => array( 'd' => 'x' ) ) );
+		$this->assertSame( array( 32, 0 ), array( $s['cat_chip_img']['d'], $s['catnav_pics'] ) );
 		// No “Copy from the menu pictures” any more: the choice stays as sent.
 		$_POST                = array( 's' => array( 'cat_view' => 'chips' ), 'cats_copy' => '1' );
 		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
-		$this->assertSame( 'chips', get_option( 'cmm_settings' )['cat_view'] );
+		$this->assertSame( 'buttons', get_option( 'cmm_settings' )['cat_view'] );
 	}
 
 	public function test_sheet_parts_settings() {
@@ -819,10 +821,17 @@ class AdminTest extends RMM_TestCase {
 	}
 
 	public function test_categories_and_filters_tabs() {
-		// Two tabs: the category settings in one, the filters' in the other.
+		// Choosing a category (the buttons, as Choosing a menu), Categories (the parts of a category), Filters: each its own tab.
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$this->assertStringContainsString( 'data-sub="cats"', $html );
-		$cats    = substr( $html, strpos( $html, 'id="cmm-subpanel-cats"' ) );
+		$this->assertStringContainsString( 'data-sub="catnav"', $html );
+		$nav = substr( $html, strpos( $html, 'id="cmm-subpanel-catnav"' ) );
+		$nav = substr( $nav, 0, strpos( $nav, 'id="cmm-subpanel-cats"' ) );
+		foreach ( array( 's[cat_view]', 's[cat_mode]', 's[catnav_pics]', 's[cats_look]', 's[chips_mode]', 's[chips_style]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $nav, $name );
+		}
+		$this->assertStringNotContainsString( 'name="s[catimg_ratio][d]"', $nav, 'The photo above a category: in Categories.' );
+		$cats    = substr( $html, strpos( $html, 'id="cmm-subpanel-catnav"' ) );
 		$cats    = substr( $cats, 0, strpos( $cats, 'id="cmm-subpanel-filters"' ) );
 		$filters = substr( $html, strpos( $html, 'id="cmm-subpanel-filters"' ) );
 		$filters = substr( $filters, 0, strpos( $filters, 'id="cmm-subpanel-dishes"' ) );

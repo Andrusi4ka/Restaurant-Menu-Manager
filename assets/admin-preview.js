@@ -40,6 +40,16 @@
 	var timer = null;
 	var seq = 0;
 	var stale = false; // Changed while not shown: a new page when shown again.
+	var shownView = ''; // The part shown: '' all the menus | cats one menu, so its category buttons are there.
+
+	// The tab of the settings open: Choosing a category or Categories, one menu (the category buttons are not there with all the menus).
+	function view() {
+		var on = ['cmm-subpanel-catnav', 'cmm-subpanel-cats'].some(function (id) {
+			var el = document.getElementById(id);
+			return el && !el.hidden;
+		});
+		return on ? 'cats' : '';
+	}
 
 	// Wide enough for the settings and the preview side by side (admin.css).
 	var wide = window.matchMedia ? window.matchMedia('(min-width: 1280px)') : { matches: true };
@@ -95,6 +105,12 @@
 		post.action = pv.getAttribute('data-url');
 		post.target = name;
 		post.hidden = true;
+		shownView = view();
+		var part = document.createElement('input');
+		part.type = 'hidden';
+		part.name = 'cmm_pv_view';
+		part.value = shownView;
+		post.appendChild(part);
 		new window.FormData(form).forEach(function (value, key) {
 			if (key.indexOf('s[') !== 0 || typeof value !== 'string') { return; }
 			var input = document.createElement('input');
@@ -132,6 +148,11 @@
 	// pickers send a jQuery “change”, which only jQuery hears).
 	$(form).on('input change', function (e) {
 		if (e.target && e.target.name && e.target.name.indexOf('s[') === 0) { later(); }
+	});
+
+	// Another tab of the Appearance: a new page when it needs another part (Categories: one menu).
+	$(panel).on('click', '[role="tab"]', function () {
+		setTimeout(function () { if (view() !== shownView) { later(); } }, 0);
 	});
 
 	// The screen chosen: here or by any field.

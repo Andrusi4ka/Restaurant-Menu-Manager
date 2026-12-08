@@ -467,6 +467,10 @@
 			});
 		});
 		// Categories / Filters: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
+		// The category pictures: their own look's cards only for “Own look”.
+		$('#cmm-cats-look').on('change', function () {
+			$('#cmm-cats-own').prop('hidden', this.value !== 'own');
+		});
 		$('#cmm-chips-mode').on('change', function () {
 			$('#cmm-chips-own').prop('hidden', this.value !== 'own');
 		});
@@ -499,7 +503,7 @@
 		// Categories: the cards of the category pictures, when the categories are pictures.
 		$('#cmm-cat-view').on('change', function () {
 			$('.cmm-cats-img').prop('hidden', this.value !== 'images');
-			$('.cmm-cats-chips').prop('hidden', this.value !== 'chips');
+			$('.cmm-cats-tabs').prop('hidden', this.value === 'images');
 		});
 
 		// “Goes to a page”: the choice of the page.

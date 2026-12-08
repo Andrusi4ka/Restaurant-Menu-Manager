@@ -476,11 +476,13 @@ function cmm_build_default_settings() {
 		'catbox_shadow_blur'   => 20,
 		'catbox_shadow_spread' => 0,
 		'catbox_shadow_color'  => 'rgba(0,0,0,0.15)',
-		'cat_view'             => 'buttons', // buttons | chips (a small picture before the name) | images.
-		'cat_chip_img'         => 32,      // chips: the picture, px (20–64).
-		'cat_chip_shape'       => 'round', // chips: round | rounded.
+		'cat_view'             => 'buttons', // buttons | images ('chips' from before: buttons with a picture).
+		'catnav_pics'          => 0,         // The buttons with a small picture of each category (Image).
+		'cat_chip_img'         => array( 'd' => 32, 't' => '', 'm' => '' ),      // Its size, px (20–64), each screen (one number from before: the computer's).
+		'cat_chip_shape'       => array( 'd' => 'round', 't' => '', 'm' => '' ), // round | rounded, each screen.
 		'cats_row'             => array( 'd' => 'grid', 't' => '', 'm' => '' ),
 		'cats_hide_img'        => 0,
+		'cats_look'            => 'menus', // The category pictures: menus (as the menu pictures) | own (the cats_… settings, cmm_cats_view()).
 		// Icons of the diets and allergens (cmm_filter_icon()).
 		'icon_show'            => 'both', // On the filter buttons: both | icon | text.
 		'icon_cards'           => 'text', // On the dish cards and in the dish window: text | both | icon.
@@ -488,7 +490,7 @@ function cmm_build_default_settings() {
 		'icon_color'           => '',     // '' = the colour of the text.
 		'icon_mode'            => array(), // key => '' (built-in) | own | none.
 		'icon_img'             => array(), // key => attachment id of an own picture.
-		'chips_mode'           => 'design', // The category buttons. design: as the design | own: the chips_… settings (cmm_chips_view()).
+		'chips_mode'           => 'menus',  // The category buttons. menus: as the menu tabs (tabs_…) | design: as the design | own: the chips_… settings (cmm_chips_view()).
 		'filt_mode'            => 'cats',   // The filter buttons. cats: as the category buttons | design | own: the filt_… settings.
 		// Search (Settings → Appearance → Search).
 		'search_show'       => 1,
@@ -754,11 +756,19 @@ function cmm_picture_keys() {
  * (menus_…), for the code that draws pictures (CMM_Frontend::tiles_nav()) and
  * their settings (CMM_Admin::picture_cards()).
  *
- * @param array|null $s Settings (null: the saved ones).
+ * @param array|null $s   Settings (null: the saved ones).
+ * @param bool       $own Their own settings even when they look as the menu pictures (the fields of the settings).
  * @return array
  */
-function cmm_cats_view( $s = null ) {
+function cmm_cats_view( $s = null, $own = false ) {
 	$s = $s ? $s : cmm_settings();
+	// As the menu pictures (the standard): their look; the picture of “All” the categories' own, else the menus'.
+	if ( ! $own && ( ! isset( $s['cats_look'] ) || 'own' !== $s['cats_look'] ) ) {
+		if ( ! empty( $s['cats_all_img'] ) ) {
+			$s['menus_all_img'] = $s['cats_all_img'];
+		}
+		return $s;
+	}
 	foreach ( cmm_picture_keys() as $k ) {
 		$c = 'cats_' . substr( $k, 6 );
 		if ( array_key_exists( $c, $s ) ) {
@@ -1232,6 +1242,20 @@ function cmm_icon_label( $key, $label, $show ) {
  * The menus' tabs with a small picture of each menu: switched on under
  * Appearance → Choosing a menu → Image, or asked for with menus / view="chips"
  * (and "chips" saved before the switch).
+ *
+ * The category buttons with a small picture of each category: switched on
+ * under Appearance → Categories → Image (or "chips" saved before the switch).
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_cat_pics( $s ) {
+	return 'chips' === $s['cat_view'] || ( 'buttons' === $s['cat_view'] && ! empty( $s['catnav_pics'] ) );
+}
+
+/**
+ * The menus' tabs with a small picture of each menu (cmm_menu_pics(), the
+ * categories': cmm_cat_pics()).
  *
  * @param string     $view tabs | chips | images.
  * @param array|null $s    Settings.

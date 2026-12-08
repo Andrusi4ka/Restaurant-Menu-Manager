@@ -3434,7 +3434,7 @@ class CMM_Admin {
 	protected static function picture_cards( $s, $kind = 'menus' ) {
 		$cats = 'menus' !== $kind;
 		if ( 'cats' === $kind ) {
-			$view              = cmm_cats_view( $s );
+			$view              = cmm_cats_view( $s, true ); // The fields: their own values.
 			$view['menus_nav'] = 'images' === $s['cat_view'] ? 'images' : 'tabs';
 			ob_start();
 			self::picture_cards( $view, 'cats-as-menus' );
@@ -3721,26 +3721,16 @@ class CMM_Admin {
 	 *
 	 * @param array $s Settings.
 	 */
-	protected static function cats_cards( $s ) {
+	/**
+	 * Settings → Appearance → Choosing a category: the category buttons or
+	 * pictures (as Choosing a menu): when they show, what a click does, their look.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function catnav_cards( $s ) {
 		$onoff    = array( '1' => __( 'Show', 'restaurant-menu-manager' ), '0' => __( 'Do not show', 'restaurant-menu-manager' ) );
-		$aligns   = array( 'left' => __( 'Left', 'restaurant-menu-manager' ), 'center' => __( 'Centre', 'restaurant-menu-manager' ), 'right' => __( 'Right', 'restaurant-menu-manager' ) );
-		$tabs     = array(
-			'nav'   => __( 'Category buttons', 'restaurant-menu-manager' ),
-			'img'   => __( 'Photo', 'restaurant-menu-manager' ),
-			'title' => __( 'Name', 'restaurant-menu-manager' ),
-			'desc'  => __( 'Description', 'restaurant-menu-manager' ),
-			'box'   => __( 'Block', 'restaurant-menu-manager' ),
-		);
 		$tip_look = __( 'Own look: the category buttons get their own look, colours, text, spaces and shadow – the same settings as the menu tabs, but their own.', 'restaurant-menu-manager' );
 		?>
-		<?php // Top to bottom as on the page: the buttons, the picture, the name, the description. ?>
-		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Categories', 'restaurant-menu-manager' ); ?>" data-remember="cats">
-			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
-				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-ctab-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-csub-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
-				<?php $first = false; endforeach; ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-csub-nav" role="tabpanel" aria-labelledby="cmm-ctab-nav">
 		<?php
 		$tip_sticky = __( 'For the buttons of [cmm_categories]: they stay at the top of the screen while the dishes are scrolled. Put them in the same element as the dishes (e.g. one WPBakery element), or they stop at the end of their own block. In the whole menu ([cmm_menu]) the search and buttons always stay at the top.', 'restaurant-menu-manager' );
 		$tip_mode   = __( 'Filter: only the dishes of the chosen category are shown (“All” shows them all again). Scroll to the category: every category stays, the page goes to the chosen one and the button of the category on the screen lights up while scrolling – like a table of contents. A search or a diet or allergy filter hides dishes in every case.', 'restaurant-menu-manager' );
@@ -3755,19 +3745,8 @@ class CMM_Admin {
 			<div class="cmm-row">
 				<p class="cmm-field"><label for="cmm-cat-view"><?php esc_html_e( 'Show the categories as', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-cat-view" name="s[cat_view]">
-						<option value="buttons" <?php selected( 'buttons', $s['cat_view'] ); ?>><?php esc_html_e( 'Buttons (the names)', 'restaurant-menu-manager' ); ?></option>
-						<option value="chips" <?php selected( 'chips', $s['cat_view'] ); ?>><?php esc_html_e( 'Buttons with a picture (a small picture and the name)', 'restaurant-menu-manager' ); ?></option>
+						<option value="buttons" <?php selected( 'images' !== $s['cat_view'] ); ?>><?php esc_html_e( 'Buttons (the names)', 'restaurant-menu-manager' ); ?></option>
 						<option value="images" <?php selected( 'images', $s['cat_view'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'restaurant-menu-manager' ); ?></option>
-					</select>
-				</p>
-				<?php // Buttons with a picture: its size and shape (the rest: the look of the category buttons, below). ?>
-				<p class="cmm-field cmm-cats-chips"<?php echo 'chips' === $s['cat_view'] ? '' : ' hidden'; ?>><label for="cmm-cat-chip-img"><?php esc_html_e( 'Size of the picture (px)', 'restaurant-menu-manager' ); ?></label>
-					<input type="number" id="cmm-cat-chip-img" name="s[cat_chip_img]" class="small-text" min="20" max="64" step="1" value="<?php echo (int) $s['cat_chip_img']; ?>">
-				</p>
-				<p class="cmm-field cmm-cats-chips"<?php echo 'chips' === $s['cat_view'] ? '' : ' hidden'; ?>><label for="cmm-cat-chip-shape"><?php esc_html_e( 'Shape of the picture', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-cat-chip-shape" name="s[cat_chip_shape]">
-						<option value="round" <?php selected( 'round', $s['cat_chip_shape'] ); ?>><?php esc_html_e( 'Round', 'restaurant-menu-manager' ); ?></option>
-						<option value="rounded" <?php selected( 'rounded', $s['cat_chip_shape'] ); ?>><?php esc_html_e( 'Rounded square', 'restaurant-menu-manager' ); ?></option>
 					</select>
 				</p>
 			</div>
@@ -3792,20 +3771,44 @@ class CMM_Admin {
 		$tip_row = __( 'A grid: the pictures in rows of the number of columns set below. One row: all in one row, the visitor scrolls it sideways (the columns set below show at a time). Empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
 		$tip_cat = __( 'While the category buttons stay at the top (above), the pictures turn small there: a round picture with the name in one row, so they do not cover the dishes.', 'restaurant-menu-manager' );
 		?>
+		<?php // The buttons with a small picture of each category: the switch by the title (as the menus' tabs). ?>
+		<?php $cpics = cmm_cat_pics( $s ); ?>
+		<div class="cmm-card cmm-cats-tabs"<?php echo 'images' === $s['cat_view'] ? ' hidden' : ''; ?>>
+			<?php $tip = __( 'The small picture of each category (Dishes and categories → a category → Image); a category without one shows only its name. On each screen; empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ); ?>
+			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[catnav_pics]" value="1" <?php checked( $cpics ); ?>> <?php echo esc_html( 'Image' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-boxset__more"<?php echo $cpics ? '' : ' hidden'; ?>>
+			<div class="cmm-sizegrid">
+				<?php self::device_field( 'cat_chip_img', __( 'Size of the picture (px)', 'restaurant-menu-manager' ), cmm_dev_values( $s['cat_chip_img'] ), array( 'min' => 20, 'max' => 64, 'chain' => '32' ) ); ?>
+				<?php self::device_field( 'cat_chip_shape', __( 'Shape of the picture', 'restaurant-menu-manager' ), cmm_dev_values( $s['cat_chip_shape'] ), array( 'choices' => array( 'round' => __( 'Round', 'restaurant-menu-manager' ), 'rounded' => __( 'Rounded square', 'restaurant-menu-manager' ) ), 'labels' => true, 'chain' => '' ) ); ?>
+			</div>
+			</div>
+		</div>
 		<div class="cmm-card cmm-cats-img"<?php echo 'images' === $s['cat_view'] ? '' : ' hidden'; ?>>
 			<h3 class="cmm-label-row"><?php esc_html_e( 'Category pictures', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_cat ); ?>" data-tip="<?php echo esc_attr( $tip_cat ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-row cmm-catpics">
 				<?php self::device_field( 'cats_row', __( 'The pictures', 'restaurant-menu-manager' ), cmm_dev_values( $s['cats_row'] ), array( 'choices' => array( 'grid' => __( 'In a grid', 'restaurant-menu-manager' ), 'row' => __( 'In one row', 'restaurant-menu-manager' ) ), 'labels' => true, 'chain' => '', 'tip' => $tip_row ) ); ?>
 			</div>
 			<label class="cmm-choice"><input type="checkbox" name="s[cats_hide_img]" value="1" <?php checked( ! empty( $s['cats_hide_img'] ) ); ?>> <?php esc_html_e( 'No picture above each category (it is on the button)', 'restaurant-menu-manager' ); ?></label>
+			<?php // Their look: as the menu pictures (the standard) or their own (the cards under it). ?>
+			<p class="cmm-field"><label for="cmm-cats-look"><?php esc_html_e( 'Look of the pictures', 'restaurant-menu-manager' ); ?></label>
+				<select id="cmm-cats-look" name="s[cats_look]">
+					<option value="menus" <?php selected( 'menus', $s['cats_look'] ); ?>><?php esc_html_e( 'As the menu pictures', 'restaurant-menu-manager' ); ?></option>
+					<option value="own" <?php selected( 'own', $s['cats_look'] ); ?>><?php esc_html_e( 'Own look (set below)', 'restaurant-menu-manager' ); ?></option>
+				</select>
+			</p>
 		</div>
-		<?php self::picture_cards( $s, 'cats' ); ?>
+		<div id="cmm-cats-own"<?php echo 'own' === $s['cats_look'] ? '' : ' hidden'; ?>>
+			<?php self::picture_cards( $s, 'cats' ); ?>
+		</div>
 
+		<?php // The look of the buttons: only with the buttons (as the menus' tabs' look with tabs). ?>
+		<div class="cmm-cats-tabs"<?php echo 'images' === $s['cat_view'] ? ' hidden' : ''; ?>>
 		<div class="cmm-card">
 			<h3 class="cmm-label-row"><?php esc_html_e( 'Look of the category buttons', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_look ); ?>" data-tip="<?php echo esc_attr( $tip_look ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-row cmm-chipsmode">
 				<p class="cmm-field"><label for="cmm-chips-mode" class="screen-reader-text"><?php esc_html_e( 'Look of the category buttons', 'restaurant-menu-manager' ); ?></label>
 					<select id="cmm-chips-mode" name="s[chips_mode]" data-toggle-own="cmm-chips-own">
+						<option value="menus" <?php selected( 'menus', $s['chips_mode'] ); ?>><?php esc_html_e( 'As the menu tabs', 'restaurant-menu-manager' ); ?></option>
 						<option value="design" <?php selected( 'design', $s['chips_mode'] ); ?>><?php esc_html_e( 'As the design (round buttons)', 'restaurant-menu-manager' ); ?></option>
 						<option value="own" <?php selected( 'own', $s['chips_mode'] ); ?>><?php esc_html_e( 'Own look (set below)', 'restaurant-menu-manager' ); ?></option>
 					</select>
@@ -3816,6 +3819,28 @@ class CMM_Admin {
 			<?php self::tabs_cards( $s, 'chips' ); ?>
 		</div>
 		</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Settings → Appearance → Categories: the parts of a category on the page.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function cats_cards( $s ) {
+		$tabs     = array(
+			'img'   => __( 'Photo', 'restaurant-menu-manager' ),
+			'title' => __( 'Name', 'restaurant-menu-manager' ),
+			'desc'  => __( 'Description', 'restaurant-menu-manager' ),
+			'box'   => __( 'Block', 'restaurant-menu-manager' ),
+		);
+		?>
+		<?php // Top to bottom as on the page: the picture, the name, the description, the block (the buttons: Choosing a category). ?>
+		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Categories', 'restaurant-menu-manager' ); ?>" data-remember="cats">
+			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
+				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-ctab-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-csub-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+				<?php $first = false; endforeach; ?>
 		</div>
 
 		<?php self::catlook_cards( $s ); ?>
@@ -3835,7 +3860,7 @@ class CMM_Admin {
 		$onoff  = array( '1' => __( 'Show', 'restaurant-menu-manager' ), '0' => __( 'Do not show', 'restaurant-menu-manager' ) );
 		$aligns = array( 'left' => __( 'Left', 'restaurant-menu-manager' ), 'center' => __( 'Centre', 'restaurant-menu-manager' ), 'right' => __( 'Right', 'restaurant-menu-manager' ) );
 		?>
-		<?php if ( ! $fx ) : ?><div class="cmm-subpanel" id="cmm-csub-img" role="tabpanel" aria-labelledby="cmm-ctab-img" hidden><?php endif; ?>
+		<?php if ( ! $fx ) : ?><div class="cmm-subpanel" id="cmm-csub-img" role="tabpanel" aria-labelledby="cmm-ctab-img"><?php endif; ?>
 		<?php
 		// The picture of a category: above its dishes and [cmm_category id="…"] (Settings → Shortcodes).
 		$tip_ci = $fx ? __( 'The picture of the menu (Menus → the menu → Picture) above its name. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as the design.', 'restaurant-menu-manager' ) : __( 'The picture of a category above its dishes and with the shortcode [cmm_category id="…"] (Settings → Shortcodes): for your own layout, e.g. the picture next to the dishes. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as now (a space under it, the corners of Colours and shape).', 'restaurant-menu-manager' );
@@ -4252,6 +4277,7 @@ class CMM_Admin {
 			'base'   => __( 'Basics', 'restaurant-menu-manager' ),
 			'menus'  => __( 'Choosing a menu', 'restaurant-menu-manager' ),
 			'search'  => __( 'Search', 'restaurant-menu-manager' ),
+			'catnav'  => __( 'Choosing a category', 'restaurant-menu-manager' ),
 			'cats'    => __( 'Categories', 'restaurant-menu-manager' ),
 			'filters' => __( 'Filters', 'restaurant-menu-manager' ),
 			'dishes'  => __( 'Dish cards', 'restaurant-menu-manager' ),
@@ -4311,6 +4337,10 @@ class CMM_Admin {
 
 		<div class="cmm-subpanel" id="cmm-subpanel-search" role="tabpanel" aria-labelledby="cmm-sub-search" data-sub="search" hidden>
 			<?php self::search_card( $s ); ?>
+		</div>
+
+		<div class="cmm-subpanel" id="cmm-subpanel-catnav" role="tabpanel" aria-labelledby="cmm-sub-catnav" data-sub="catnav" hidden>
+			<?php self::catnav_cards( $s ); ?>
 		</div>
 
 		<div class="cmm-subpanel" id="cmm-subpanel-cats" role="tabpanel" aria-labelledby="cmm-sub-cats" data-sub="cats" hidden>
@@ -5005,7 +5035,8 @@ class CMM_Admin {
 		foreach ( array( 'filter_diets', 'filter_allergens', 'filter_hide_empty', 'filter_clear' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
-		$out['chips_mode'] = isset( $in['chips_mode'] ) && 'own' === $in['chips_mode'] ? 'own' : 'design';
+		$out['chips_mode'] = isset( $in['chips_mode'] ) && in_array( $in['chips_mode'], array( 'own', 'design' ), true ) ? $in['chips_mode'] : 'menus';
+		$out['cats_look']  = isset( $in['cats_look'] ) && 'own' === $in['cats_look'] ? 'own' : 'menus';
 		// The filter buttons: as the category buttons, as the design or their own look.
 		$out['filt_mode'] = isset( $in['filt_mode'] ) && in_array( $in['filt_mode'], array( 'design', 'own' ), true ) ? $in['filt_mode'] : 'cats';
 		$out['allergen_view'] = isset( $in['allergen_view'] ) && 'chips' === $in['allergen_view'] ? 'chips' : 'list';
@@ -5014,10 +5045,16 @@ class CMM_Admin {
 		// As buttons or pictures, a grid or one row
 		// on each screen ('' on a tablet / phone: as the larger screen), the photo above each category.
 		$view            = isset( $in['cat_view'] ) && in_array( $in['cat_view'], array( 'chips', 'images' ), true ) ? $in['cat_view'] : 'buttons';
-		$out['cat_view'] = $view;
+		$out['cat_view'] = 'chips' === $view ? 'buttons' : $view; // “Buttons with a picture” from before: buttons with Image on.
+		$out['catnav_pics'] = ! empty( $in['catnav_pics'] ) || 'chips' === $view ? 1 : 0;
 		// Buttons with a picture: its size and shape.
-		$out['cat_chip_img']   = isset( $in['cat_chip_img'] ) && is_numeric( $in['cat_chip_img'] ) ? max( 20, min( 64, (int) $in['cat_chip_img'] ) ) : 32;
-		$out['cat_chip_shape'] = isset( $in['cat_chip_shape'] ) && 'rounded' === $in['cat_chip_shape'] ? 'rounded' : 'round';
+		// The picture of the buttons with a picture: on each screen; tablet / phone empty: as the larger one.
+		$cimg   = cmm_dev_values( isset( $in['cat_chip_img'] ) ? $in['cat_chip_img'] : '' );
+		$cshape = cmm_dev_values( isset( $in['cat_chip_shape'] ) ? $in['cat_chip_shape'] : '' );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$out['cat_chip_img'][ $dev ]   = is_numeric( $cimg[ $dev ] ) ? max( 20, min( 64, (int) $cimg[ $dev ] ) ) : ( 'd' === $dev ? 32 : '' );
+			$out['cat_chip_shape'][ $dev ] = in_array( $cshape[ $dev ], array( 'round', 'rounded' ), true ) ? $cshape[ $dev ] : ( 'd' === $dev ? 'round' : '' );
+		}
 		foreach ( cmm_dev_values( isset( $in['cats_row'] ) ? $in['cats_row'] : '' ) as $dev => $one ) {
 			$out['cats_row'][ $dev ] = in_array( $one, array( 'grid', 'row' ), true ) ? $one : ( 'd' === $dev ? 'grid' : '' );
 		}
