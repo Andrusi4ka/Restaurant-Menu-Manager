@@ -1321,7 +1321,8 @@ h3.cmm-label-row .cmm-boxswitch[hidden] { display: none; }
 .cmm-boxset__label label { margin: 0; font-weight: 600; }
 .cmm-boxset__label .cmm-states { margin-left: 0; font-size: 13px; }
 .cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
-.cmm-shadowset:has(> [data-state="normal"]:not([hidden]) > .cmm-shadowset__more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
+.cmm-shadowset:has(> [data-state="normal"]:not([hidden]) > .cmm-shadowset__more[hidden]) > h3.cmm-label-row,
+.cmm-shadowset:has(> .cmm-stateonly:not([data-state="normal"]):not([hidden]) > .cmm-shadow-own[hidden]) > h3.cmm-label-row { margin-bottom: 0; } /* Off in the state shown: only the title, the same height in every state. */
 
 /* ===== Compact look (2026-12-08): the same places, smaller text, fields and spaces – closer to the
    WordPress block editor's settings. Only sizes here; remove this block to go back. ===== */
@@ -1385,9 +1386,6 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 .cmm-ovl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } /* The kind of shade, and how dark (Darken only). */
 .cmm-ovl-row select { min-width: 150px; }
 .cmm-ovl-flat[hidden] { display: none; }
-.cmm-ovl-num { position: relative; display: inline-block; }
-.cmm-admin .cmm-ovl-num input[type="number"] { width: 150px; padding-right: 30px; box-sizing: border-box; }
-.cmm-ovl-num .cmm-resp__unit { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); pointer-events: none; }
 .cmm-tilelabel [role="tabpanel"] .cmm-sizegrid + .cmm-sizegrid { margin-top: 12px; }
 .cmm-tile-only[hidden] { display: none; }
 /* The label's name / number: three columns, the text first, then the corners and the colour and the box side by side (Settings → Appearance → pictures). */
@@ -1396,3 +1394,5 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 .cmm-typogrid select { width: 100%; }
 .cmm-typogrid__colors { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .cmm-admin .cmm-typogrid__colors .cmm-boxset__label { min-height: 24px; } /* The same height as the labels beside it, so the swatches stand level with the fields. */
+/* A tab that can't be chosen now (the label's number of dishes not shown). */
+.cmm-subtabs__tab:disabled, .cmm-subtabs__tab:disabled:hover { opacity: .45; cursor: not-allowed; background: none; color: #50575e; }

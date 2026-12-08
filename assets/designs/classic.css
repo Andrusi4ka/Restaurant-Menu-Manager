@@ -647,6 +647,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutile__img img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--cmm-tile-sc, 1)); transition: transform .4s; }
 .cmm-chip.cmm-menutile.is-active .cmm-menutile__img img { transform: scale(var(--cmm-tile-sca, var(--cmm-tile-sc, 1))); }
 .cmm-chip.cmm-menutile:hover .cmm-menutile__img img { transform: scale(var(--cmm-tile-sch, 1.05)); }
+.cmm-menutiles.no-zoom .cmm-chip.cmm-menutile:hover .cmm-menutile__img img { transform: none; } /* Settings → Appearance: no zoom on hover. */
 .cmm-menutile__img.is-empty, .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 14%, var(--cmm-bg)); color: var(--cmm-accent); }
 .cmm-menutile__letter { font-family: var(--cmm-heading-font, inherit); font-size: 48px; font-weight: 700; line-height: 1; }
 .cmm-menutile__cap { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; }
@@ -662,9 +663,9 @@ html.cmm-noscroll { overflow: hidden; }
 /* A picture with no photo: darker colour, so the white name can be read. */
 .cmm-menutiles--bottom .cmm-menutile__img.is-empty, .cmm-menutiles--bottom .cmm-menutile__img.is-all { background: color-mix(in srgb, var(--cmm-accent) 70%, #000); color: #fff; }
 /* Darken: the whole picture, how dark in each state (Settings → Appearance). */
-.cmm-menutiles--bottom.is-shade-flat .cmm-menutile__img::after { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--cmm-tile-ov, .4)); transition: background .2s; }
-.cmm-menutiles--bottom.is-shade-flat .cmm-menutile.is-active .cmm-menutile__img::after { background: rgba(0, 0, 0, var(--cmm-tile-ova, var(--cmm-tile-ov, .4))); }
-.cmm-menutiles--bottom.is-shade-flat .cmm-menutile:hover .cmm-menutile__img::after { background: rgba(0, 0, 0, var(--cmm-tile-ovh, .5)); }
+.cmm-menutiles--bottom.is-shade-flat .cmm-menutile__img::after { content: ""; position: absolute; inset: 0; background: var(--cmm-tile-ovc, rgba(0, 0, 0, .4)); transition: background .2s; } /* Its colour in each state: Settings → Appearance. */
+.cmm-menutiles--bottom.is-shade-flat .cmm-menutile.is-active .cmm-menutile__img::after { background: var(--cmm-tile-ovca, var(--cmm-tile-ovc, rgba(0, 0, 0, .4))); }
+.cmm-menutiles--bottom.is-shade-flat .cmm-menutile:hover .cmm-menutile__img::after { background: var(--cmm-tile-ovch, rgba(0, 0, 0, .5)); }
 /* The active one keeps a readable name on the picture. */
 .cmm-menutiles--bottom .cmm-menutile.is-active .cmm-menutile__name { color: #fff; }
 /* Own ratio of the pictures (Settings → Appearance) – stronger than the layouts. */

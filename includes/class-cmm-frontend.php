@@ -792,6 +792,7 @@ class CMM_Frontend {
 		$layout = isset( cmm_menu_tile_layouts()[ $layout ] ) ? $layout : 'below';
 		// The name on the picture: the shade of the picture (empty: a gradient after the name).
 		$shade  = 'bottom' === $layout && in_array( $s['menus_shade'], array( 'flat', 'none' ), true ) ? ' is-shade-' . $s['menus_shade'] : '';
+		$shade .= empty( $s['menus_zoom'] ) ? ' no-zoom' : ''; // The picture does not grow on hover.
 		$cols = (array) $s['menus_cols'];
 		$gap  = cmm_dev_chain( $s['menus_gap'], '16' ); // Empty: the standard 16 px, a tablet / phone the larger screen's.
 		$vars = '';
@@ -906,8 +907,9 @@ class CMM_Frontend {
 				$vars          .= '--cmm-tile-nc' . $p . ':' . $col . ';';
 				$state_classes .= ' has-nc' . $p;
 			}
-			if ( '' !== (string) $s[ 'menus_overlay' . $sfx ] ) {
-				$vars .= '--cmm-tile-ov' . $p . ':' . round( max( 0, min( 90, (int) $s[ 'menus_overlay' . $sfx ] ) ) / 100, 2 ) . ';';
+			$ovc = cmm_overlay_color( $s[ 'menus_overlay' . $sfx ] );
+			if ( $ovc ) {
+				$vars .= '--cmm-tile-ovc' . $p . ':' . $ovc . ';';
 			}
 		}
 		$bc    = cmm_sanitize_color( $s['menus_border_color'] );

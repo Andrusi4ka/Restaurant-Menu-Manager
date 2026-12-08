@@ -3469,6 +3469,7 @@ class CMM_Admin {
 					<?php endforeach; ?>
 				</div>
 				<label class="cmm-choice"><input type="checkbox" name="s[menus_tile_count]" value="1" <?php checked( ! empty( $s['menus_tile_count'] ) ); ?>> <?php esc_html_e( 'Show the number of dishes', 'restaurant-menu-manager' ); ?></label>
+				<label class="cmm-choice"><input type="hidden" name="s[menus_zoom]" value="0"><input type="checkbox" name="s[menus_zoom]" value="1" <?php checked( ! empty( $s['menus_zoom'] ) ); ?>> <?php esc_html_e( 'Zoom in on hover', 'restaurant-menu-manager' ); ?></label>
 			</fieldset>
 
 		</div>
@@ -3479,8 +3480,10 @@ class CMM_Admin {
 		$dark  = array( 'bottom' );
 		$on    = 'none' !== $s['menus_shade'];
 		$flat  = 'flat' === $s['menus_shade'];
-		$ph    = array( 'normal' => '40', 'hover' => '50', 'active' => '' );
-		$tip   = __( 'A shade over the picture, so the name can be read. Off: the photo as it is (good with a background of the name). Whole picture: in % (empty: 40 normal, 50 hover, as normal active). Gradient: dark behind the name only.', 'restaurant-menu-manager' );
+		// Its colour (and transparency) in each state; empty: black 40 %, hover 50 %, active as normal.
+		$ovc   = cmm_overlay_color( $s['menus_overlay'] );
+		$ph    = array( 'normal' => 'rgba(0,0,0,0.4)', 'hover' => 'rgba(0,0,0,0.5)', 'active' => $ovc ? $ovc : 'rgba(0,0,0,0.4)' );
+		$tip   = __( 'A shade over the picture, so the name can be read. Off: the photo as it is (good with a background of the name). Whole picture: its colour and transparency in each state (empty: black, 40% normal, 50% hover, as normal active). Gradient: dark behind the name only.', 'restaurant-menu-manager' );
 		$shade = array(
 			'flat'     => __( 'Whole picture', 'restaurant-menu-manager' ),
 			'gradient' => __( 'Gradient', 'restaurant-menu-manager' ),
@@ -3500,10 +3503,9 @@ class CMM_Admin {
 			<div class="cmm-ovl-flat"<?php echo $flat || ! $on ? '' : ' hidden'; ?>>
 			<?php foreach ( $ph as $st => $placeholder ) : ?>
 				<?php $sfx = 'normal' === $st ? '' : '_' . $st; ?>
-				<p class="cmm-field cmm-stateonly" data-state="<?php echo esc_attr( $st ); ?>" data-group="ovl"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
-					<label class="screen-reader-text" for="cmm-menus-overlay<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>">Overlay (%)</label>
-					<span class="cmm-ovl-num"><input type="number" id="cmm-menus-overlay<?php echo esc_attr( str_replace( '_', '-', $sfx ) ); ?>" name="s[menus_overlay<?php echo esc_attr( $sfx ); ?>]" min="0" max="90" step="1" value="<?php echo esc_attr( (string) $s[ 'menus_overlay' . $sfx ] ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>"><span class="cmm-resp__unit" aria-hidden="true">%</span></span>
-				</p>
+				<div class="cmm-field cmm-stateonly" data-state="<?php echo esc_attr( $st ); ?>" data-group="ovl"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+					<?php self::color_pick( 's[menus_overlay' . $sfx . ']', cmm_overlay_color( $s[ 'menus_overlay' . $sfx ] ), $placeholder, 'Overlay ' . $st, true ); ?>
+				</div>
 			<?php endforeach; ?>
 			</div>
 			</div>
@@ -3604,7 +3606,8 @@ class CMM_Admin {
 			<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Label', 'restaurant-menu-manager' ); ?>" data-remember="<?php echo esc_attr( $lbl ); ?>">
 				<?php $first = true; ?>
 				<?php foreach ( $parts as $key => $label ) : ?>
-					<button type="button" role="tab" class="cmm-subtabs__tab" id="<?php echo esc_attr( $lbl . '-' . $key ); ?>-tab" aria-controls="<?php echo esc_attr( $lbl . '-' . $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+					<?php $off = 'count' === $key && empty( $s['menus_tile_count'] ); // The number not shown: its tab off (admin-cart.js follows the switch). ?>
+					<button type="button" role="tab" class="cmm-subtabs__tab" id="<?php echo esc_attr( $lbl . '-' . $key ); ?>-tab" aria-controls="<?php echo esc_attr( $lbl . '-' . $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"<?php echo 'count' === $key ? ' data-shown-by="s[menus_tile_count]"' : ''; ?><?php disabled( $off ); ?>><?php echo esc_html( $label ); ?></button>
 					<?php $first = false; ?>
 				<?php endforeach; ?>
 			</div>
@@ -4663,6 +4666,7 @@ class CMM_Admin {
 		$tile                 = 'band' === $tile ? 'above' : $tile;
 		$out['menus_tile']    = isset( cmm_menu_tile_layouts()[ $tile ] ) ? $tile : 'below';
 		$out['menus_tile_count'] = empty( $in['menus_tile_count'] ) ? 0 : 1;
+		$out['menus_zoom']       = isset( $in['menus_zoom'] ) && empty( $in['menus_zoom'] ) ? 0 : 1; // The form sends 0 when off; a backup from before: on, as then.
 		$out['menus_box']        = empty( $in['menus_box'] ) ? 0 : 1;
 		// Aspect-ratio: the two numbers on each screen (the form sends no menus_ratio); a screen with both: own,
 		// else the larger screen's / the layout's. From before (a backup): a ratio of the list or one own pair.
@@ -4759,7 +4763,7 @@ class CMM_Admin {
 		// The name's colour (Label) and the darkening (Layout) – each state.
 		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
 			$out[ 'menus_name_color' . $sfx ] = cmm_sanitize_color( isset( $in[ 'menus_name_color' . $sfx ] ) ? $in[ 'menus_name_color' . $sfx ] : '' );
-			$out[ 'menus_overlay' . $sfx ]    = $num( isset( $in[ 'menus_overlay' . $sfx ] ) ? $in[ 'menus_overlay' . $sfx ] : '', 0, 90 );
+			$out[ 'menus_overlay' . $sfx ]    = cmm_overlay_color( isset( $in[ 'menus_overlay' . $sfx ] ) ? $in[ 'menus_overlay' . $sfx ] : '' ); // A colour (a number from before: black, so dark in %).
 		}
 		$bc                       = cmm_sanitize_color( isset( $in['menus_border_color'] ) ? $in['menus_border_color'] : '' );
 		$out['menus_border_color'] = $bc ? $bc : '#e5e5e5';

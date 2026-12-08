@@ -648,14 +648,25 @@ class FrontendTest extends RMM_TestCase {
 		// One setting of both from before: each box.
 		$s = cmm_tile_migrate( array( 'menus_badge_corners' => 'rounded', 'menus_name_corners' => '', 'menus_count_corners' => 'round' ) );
 		$this->assertSame( array( 'rounded', 'round', false ), array( $s['menus_name_corners'], $s['menus_count_corners'], isset( $s['menus_badge_corners'] ) ) );
+		// Zoom on hover: on by default; off, a class; a backup from before (no setting): on.
+		$this->assertStringNotContainsString( 'no-zoom', $this->sc( '[cmm_menus]' ) );
+		$this->settings( array( 'menus_zoom' => 0 ) );
+		$this->assertStringContainsString( 'no-zoom', $this->sc( '[cmm_menus]' ) );
+		$this->assertSame( 0, CMM_Admin::sanitize_settings( array( 'menus_zoom' => '0' ) )['menus_zoom'] );
+		$this->assertSame( 1, CMM_Admin::sanitize_settings( array() )['menus_zoom'] );
+		$this->settings( array( 'menus_zoom' => 1 ) );
 		// The overlay: the whole picture by default (how dark), a gradient (no class), none; only on the picture.
 		$this->assertStringContainsString( 'is-shade-flat', $this->sc( '[cmm_menus]' ) );
 		$this->settings( array( 'menus_shade' => 'gradient' ) );
 		$this->assertStringNotContainsString( 'is-shade-', $this->sc( '[cmm_menus]' ) );
-		$this->settings( array( 'menus_shade' => 'flat', 'menus_overlay_hover' => 70 ) );
+		$this->settings( array( 'menus_shade' => 'flat', 'menus_overlay_hover' => 70, 'menus_overlay' => 'rgba(120,20,20,0.3)' ) );
 		$html = $this->sc( '[cmm_menus]' );
 		$this->assertStringContainsString( 'cmm-menutiles--bottom is-shade-flat', $html );
-		$this->assertStringContainsString( '--cmm-tile-ovh:0.7;', $html );
+		$this->assertStringContainsString( '--cmm-tile-ovch:rgba(0,0,0,0.7);', $html, 'A number from before: black, so dark.' );
+		$this->assertStringContainsString( '--cmm-tile-ovc:rgba(120,20,20,0.3);', $html, 'Its own colour.' );
+		$this->assertSame( 'rgba(0,0,0,0.25)', CMM_Admin::sanitize_settings( array( 'menus_overlay' => '25' ) )['menus_overlay'] );
+		$this->assertSame( '#123456', CMM_Admin::sanitize_settings( array( 'menus_overlay_active' => '#123456' ) )['menus_overlay_active'] );
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'menus_overlay_hover' => 'dark' ) )['menus_overlay_hover'] );
 		$this->settings( array( 'menus_shade' => 'none' ) );
 		$this->assertStringContainsString( 'is-shade-none', $this->sc( '[cmm_menus]' ) );
 		$this->settings( array( 'menus_tile' => 'below' ) );

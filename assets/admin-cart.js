@@ -36,15 +36,23 @@
 		}
 		$list.on('click', '[role="tab"]', function () { show($(this).data('sub'), false); });
 		$list.on('keydown', '[role="tab"]', function (e) {
-			var i = $tabs.index(this);
-			var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: $tabs.length - 1 }[e.key];
+			var $on = $tabs.not(':disabled'), i = $on.index(this); // A tab off (disabled) is skipped.
+			var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: $on.length - 1 }[e.key];
 			if (to === undefined) { return; }
 			e.preventDefault();
-			show($tabs.eq((to + $tabs.length) % $tabs.length).data('sub'), true);
+			show($on.eq((to + $on.length) % $on.length).data('sub'), true);
 		});
 		var saved = null;
 		try { saved = window.sessionStorage.getItem(key); } catch (e) {}
-		if (saved && $tabs.filter('[data-sub="' + saved + '"]').length) { show(saved, false); }
+		if (saved && $tabs.filter('[data-sub="' + saved + '"]:not(:disabled)').length) { show(saved, false); }
+		// A tab shown by a switch (the label's number of dishes: “Show the number of dishes”): off with it; open, the first tab instead.
+		$tabs.filter('[data-shown-by]').each(function () {
+			var $t = $(this), $sw = $('input[type="checkbox"][name="' + $t.data('shown-by') + '"]');
+			$sw.on('change', function () {
+				$t.prop('disabled', !this.checked);
+				if (!this.checked && $t.attr('aria-selected') === 'true') { show($tabs.first().data('sub'), false); }
+			});
+		});
 	}
 
 	/* Fields with a value on each screen (computer / tablet / phone icons by the

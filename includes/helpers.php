@@ -237,6 +237,7 @@ function cmm_build_default_settings() {
 		'menus_tile'        => 'below', // Layout of the pictures: see cmm_menu_tile_layouts().
 		'menus_shade'       => 'flat',  // Name on the picture, the overlay: flat (the whole picture, menus_overlay…) | gradient (after the name) | none ('' from before: gradient).
 		'menus_tile_count'  => 1,       // The number of dishes on the pictures.
+		'menus_zoom'        => 1,       // The picture grows a little on hover.
 		// Pictures in a row and the space between them: computer, tablet, phone.
 		'menus_cols'        => array( 'd' => 4, 't' => 3, 'm' => 2 ),
 		'menus_gap'         => array( 'd' => 16, 't' => 14, 'm' => 10 ),
@@ -312,7 +313,7 @@ function cmm_build_default_settings() {
 		'menus_cap_bg_active'       => '',
 		'menus_name_color_hover'    => '',
 		'menus_name_color_active'   => '',
-		'menus_overlay'             => '',
+		'menus_overlay'             => '', // The overlay of the whole picture, each state: a colour ('' = black 40 %, hover 50 %, active as normal).
 		'menus_overlay_hover'       => '',
 		'menus_overlay_active'      => '',
 		// Units of each corner and each space: px | % (corners: 50% = a circle or an oval).
@@ -1523,6 +1524,21 @@ function cmm_menu_tile_layouts() {
  */
 function cmm_tile_layout_ratio( $tile ) {
 	return in_array( $tile, array( 'bottom', 'overlay', 'pill', 'badge' ), true ) ? array( 4, 5 ) : array( 4, 3 ); // The name on the picture: a taller picture.
+}
+
+/**
+ * The colour of the overlay of the pictures: a colour, or a number from before
+ * (how dark, %: black so transparent).
+ *
+ * @param mixed $v Saved value.
+ * @return string A colour or ''.
+ */
+function cmm_overlay_color( $v ) {
+	if ( is_numeric( $v ) ) {
+		$a = round( max( 0, min( 90, (float) $v ) ) / 100, 2 );
+		return 'rgba(0,0,0,' . $a . ')';
+	}
+	return cmm_sanitize_color( $v );
 }
 
 /**
