@@ -500,6 +500,39 @@
 			});
 		}
 		$('[id^="cmm-cat-nav-show-"], [id^="cmm-cattitle-show-"], [id^="cmm-catdesc-show-"], [id^="cmm-fxcattitle-show-"], [id^="cmm-fxcatdesc-show-"]').on('change', showDeps);
+		// On / off on each screen as one checkbox (device_check): its tick is the screen chosen's
+		// (an empty tablet / phone: the larger screen's); a dot on a screen with its own.
+		function checkVal($f, dev) {
+			var prev = '1';
+			DEVS.slice(0, DEVS.indexOf(dev) + 1).forEach(function (d) {
+				var v = $f.find('.cmm-dev-input[data-dev="' + d + '"]').val();
+				prev = v ? v : prev;
+			});
+			return prev;
+		}
+		// One value for every screen (data-one, no screen icons): always the computer's.
+		function checkDev($f) { return $f.is('[data-one]') ? 'd' : curDev; }
+		function syncChecks() {
+			$('.cmm-resp--check').each(function () {
+				var $f = $(this);
+				$f.find('.cmm-resp__check').prop('checked', checkVal($f, checkDev($f)) !== '0');
+				$f.find('.cmm-devices__btn').each(function () {
+					var d = $(this).data('dev');
+					$(this).toggleClass('has-value', d !== 'd' && $f.find('.cmm-dev-input[data-dev="' + d + '"]').val() !== '');
+				});
+			});
+		}
+		$('.cmm-resp__check').on('change', function () {
+			var $f = $(this).closest('.cmm-resp--check');
+			var v = this.checked ? '1' : '0';
+			var dev = checkDev($f);
+			// The same as the larger screen: back to “as the larger screen”.
+			var same = dev !== 'd' && checkVal($f, DEVS[DEVS.indexOf(dev) - 1]) === v;
+			$f.find('.cmm-dev-input[data-dev="' + dev + '"]').val(same ? '' : v).trigger('change');
+			syncChecks();
+		});
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(syncChecks, 0); });
+		syncChecks();
 		// Categories: the cards of the category pictures, when the categories are pictures.
 		$('#cmm-cat-view').on('change', function () {
 			$('.cmm-cats-img').prop('hidden', this.value !== 'images');

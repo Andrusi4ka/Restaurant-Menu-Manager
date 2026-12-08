@@ -2180,6 +2180,41 @@ class CMM_Admin {
 	}
 
 	/**
+	 * On / off on each screen as one checkbox, the screen icons to its right:
+	 * it shows and sets the value of the screen chosen (admin-cart.js). A hidden
+	 * field for each screen keeps '1' / '0'; tablet and phone '' = as the larger
+	 * screen (a tick that equals the larger screen's goes back to that).
+	 *
+	 * @param string $key    Setting (an array d / t / m).
+	 * @param string $id     Its id base.
+	 * @param string $label  Text by the checkbox.
+	 * @param array  $values d / t / m => '1' / '0' / ''.
+	 * @param array  $args   tip; one: one value for every screen (no screen icons; the
+	 *                       tablet and phone empty: as the computer).
+	 */
+	protected static function device_check( $key, $id, $label, $values, $args ) {
+		$on  = '0' !== (string) ( isset( $values['d'] ) ? $values['d'] : '1' );
+		$one = ! empty( $args['one'] );
+		?>
+		<div class="cmm-field cmm-resp cmm-resp--check"<?php echo $one ? ' data-one="1"' : ''; ?>>
+			<div class="cmm-resp__head">
+				<label class="cmm-choice"><input type="checkbox" class="cmm-resp__check" id="<?php echo esc_attr( $id ); ?>" <?php checked( $on ); ?>> <?php echo esc_html( $label ); ?></label>
+				<?php if ( ! empty( $args['tip'] ) ) : ?>
+					<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $args['tip'] ); ?>" data-tip="<?php echo esc_attr( $args['tip'] ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
+				<?php endif; ?>
+				<?php if ( ! $one ) : ?>
+					<?php self::device_switch(); ?>
+				<?php endif; ?>
+			</div>
+			<?php foreach ( array_keys( self::devices() ) as $dev ) : ?>
+				<?php $val = $one || ! isset( $values[ $dev ] ) ? '' : (string) $values[ $dev ]; ?>
+				<input type="hidden" id="<?php echo esc_attr( $id . '-' . $dev ); ?>" class="cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>" name="<?php echo esc_attr( 's[' . $key . '][' . $dev . ']' ); ?>" value="<?php echo esc_attr( 'd' === $dev ? ( $on ? '1' : '0' ) : $val ); ?>">
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+
+	/**
 	 * A number (or a list) with its own value on each screen: the label, the
 	 * screen icons, and the field of the screen chosen.
 	 *
@@ -2189,13 +2224,19 @@ class CMM_Admin {
 	 * @param array  $args   min, max, step, unit, choices (a list instead of a number:
 	 *                       values, or value => label with 'labels'), chain (may be
 	 *                       empty: the computer's greyed value, then the larger
-	 *                       screen's; a list: tablet and phone get “as the larger”).
+	 *                       screen's; a list: tablet and phone get “as the larger”),
+	 *                       switch (false: the screen icons are elsewhere in its card,
+	 *                       e.g. at the right of its title).
 	 */
 	protected static function device_field( $key, $label, $values, $args ) {
 		$id     = 'cmm-' . str_replace( '_', '-', $key );
 		$values = cmm_dev_values( $values );
 		$chain  = isset( $args['chain'] );
 		$step   = isset( $args['step'] ) ? $args['step'] : 1;
+		if ( ! empty( $args['check'] ) ) {
+			self::device_check( $key, $id, $label, $values, $args );
+			return;
+		}
 		if ( ! empty( $args['choices'] ) && empty( $args['labels'] ) ) {
 			$args['choices'] = array_combine( array_map( 'strval', $args['choices'] ), array_map( 'strval', $args['choices'] ) );
 		}
@@ -2206,7 +2247,9 @@ class CMM_Admin {
 				<?php if ( ! empty( $args['tip'] ) ) : ?>
 					<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $args['tip'] ); ?>" data-tip="<?php echo esc_attr( $args['tip'] ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
 				<?php endif; ?>
-				<?php self::device_switch(); ?>
+				<?php if ( ! isset( $args['switch'] ) || $args['switch'] ) : ?>
+					<?php self::device_switch(); ?>
+				<?php endif; ?>
 			</div>
 			<div class="cmm-resp__row">
 				<?php foreach ( self::devices() as $dev => $meta ) : ?>
@@ -3728,7 +3771,6 @@ class CMM_Admin {
 	 * @param array $s Settings.
 	 */
 	protected static function catnav_cards( $s ) {
-		$onoff    = array( '1' => __( 'Show', 'restaurant-menu-manager' ), '0' => __( 'Do not show', 'restaurant-menu-manager' ) );
 		$tip_look = __( 'Own look: the category buttons get their own look, colours, text, spaces and shadow – the same settings as the menu tabs, but their own.', 'restaurant-menu-manager' );
 		?>
 		<?php
@@ -3738,18 +3780,14 @@ class CMM_Admin {
 		?>
 		<div class="cmm-card cmm-catset">
 			<h3><?php esc_html_e( 'Category buttons', 'restaurant-menu-manager' ); ?></h3>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php self::device_field( 'cat_nav_show', __( 'Visibility', 'restaurant-menu-manager' ), cmm_dev_values( $s['cat_nav_show'] ), array( 'choices' => $onoff, 'labels' => true, 'chain' => '', 'tip' => __( 'The category buttons (or pictures) above the dishes, on each screen (empty on a tablet or phone: as on the larger screen). In the whole menu nav="no" in the shortcode leaves them out on a page.', 'restaurant-menu-manager' ) ) ); ?>
-			</div>
-			<div data-show-dep="cat_nav_show"<?php echo self::all_off( $s['cat_nav_show'] ) ? ' hidden' : ''; ?>>
-			<div class="cmm-row">
-				<p class="cmm-field"><label for="cmm-cat-view"><?php esc_html_e( 'Show the categories as', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-cat-view" name="s[cat_view]">
-						<option value="buttons" <?php selected( 'images' !== $s['cat_view'] ); ?>><?php esc_html_e( 'Buttons (the names)', 'restaurant-menu-manager' ); ?></option>
-						<option value="images" <?php selected( 'images', $s['cat_view'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'restaurant-menu-manager' ); ?></option>
-					</select>
-				</p>
-			</div>
+			<?php self::device_field( 'cat_nav_show', __( 'Show', 'restaurant-menu-manager' ), cmm_dev_values( $s['cat_nav_show'] ), array( 'check' => true, 'one' => true, 'tip' => __( 'The category buttons (or pictures) above the dishes, on every screen. In the whole menu nav="no" in the shortcode leaves them out on a page.', 'restaurant-menu-manager' ) ) ); ?>
+		</div>
+		<?php // Off on every screen: every card below hidden (as the search's own card). ?>
+		<div data-show-dep="cat_nav_show"<?php echo self::all_off( $s['cat_nav_show'] ) ? ' hidden' : ''; ?>>
+
+		<div class="cmm-card cmm-catset">
+			<?php // What a click does, the space at the top, staying at the top. The screen icons at the right of the title: for the space at the top (each screen its own). ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Behaviour', 'restaurant-menu-manager' ); ?><span class="cmm-card__states"><?php self::device_switch(); ?></span></h3>
 			<div class="cmm-row">
 				<p class="cmm-field"><span class="cmm-label-row"><label for="cmm-cat-mode"><?php esc_html_e( 'A click on a category button', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_mode ); ?>" data-tip="<?php echo esc_attr( $tip_mode ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span>
 					<select id="cmm-cat-mode" name="s[cat_mode]">
@@ -3759,12 +3797,18 @@ class CMM_Admin {
 					</select>
 				</p>
 				<?php // Per screen: an empty tablet / phone takes the larger screen's. ?>
-				<?php self::device_field( 'cat_offset', __( 'Space at the top', 'restaurant-menu-manager' ), cmm_dev_values( $s['cat_offset'] ), array( 'min' => 0, 'max' => 300, 'unit' => 'px', 'chain' => '0', 'tip' => $tip_offset ) ); ?>
+				<?php self::device_field( 'cat_offset', __( 'Space at the top', 'restaurant-menu-manager' ), cmm_dev_values( $s['cat_offset'] ), array( 'min' => 0, 'max' => 300, 'unit' => 'px', 'chain' => '0', 'tip' => $tip_offset, 'switch' => false ) ); ?>
 			</div>
 			<label class="cmm-choice cmm-label-row"><input type="checkbox" name="s[cat_sticky]" value="1" <?php checked( ! empty( $s['cat_sticky'] ) ); ?>> <?php esc_html_e( 'The category buttons stay at the top while scrolling', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_sticky ); ?>" data-tip="<?php echo esc_attr( $tip_sticky ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label>
-			</div>
 		</div>
-		<div data-show-dep="cat_nav_show"<?php echo self::all_off( $s['cat_nav_show'] ) ? ' hidden' : ''; ?>>
+
+		<div class="cmm-card cmm-catset cmm-catview">
+			<h3><label for="cmm-cat-view"><?php esc_html_e( 'Show the categories as', 'restaurant-menu-manager' ); ?></label></h3>
+			<select id="cmm-cat-view" name="s[cat_view]">
+				<option value="buttons" <?php selected( 'images' !== $s['cat_view'] ); ?>><?php esc_html_e( 'Buttons (the names)', 'restaurant-menu-manager' ); ?></option>
+				<option value="images" <?php selected( 'images', $s['cat_view'] ); ?>><?php esc_html_e( 'Pictures (a picture with the name)', 'restaurant-menu-manager' ); ?></option>
+			</select>
+		</div>
 
 		<?php
 		// The categories as pictures: where they go, the photo above each category, their own look (as the menu pictures').

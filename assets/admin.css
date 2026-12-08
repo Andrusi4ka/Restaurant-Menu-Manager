@@ -1156,9 +1156,17 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-req-msg { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid #d63638; background: #fcf0f1; color: #8a2424; }
 .cmm-req-flag { display: inline-block; margin-left: 6px; color: #d63638; cursor: help; }
 
+/* Choosing a category → Show the categories as: the title is the list's label. */
+.cmm-catview h3 label { margin: 0; font: inherit; cursor: default; }
+.cmm-catview select { min-width: 240px; max-width: 100%; }
+
+/* On / off as one checkbox (Choosing a category → Category buttons: one value for every screen). */
+.cmm-resp--check .cmm-resp__head { margin: 0; }
+.cmm-admin .cmm-resp--check .cmm-resp__head label.cmm-choice { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 15px; font-weight: 600; }
+.cmm-resp--check .cmm-resp__check { margin: 0; }
+
 /* Appearance → Categories: the rows of a part apart (its visibility first, then the rest). */
 .cmm-catimg > .cmm-sizegrid + .cmm-sizegrid,
-.cmm-catset > .cmm-sizegrid + [data-show-dep],
 .cmm-cattitle > .cmm-sizegrid + [data-show-dep],
 .cmm-catdesc > .cmm-sizegrid + [data-show-dep],
 [data-show-dep] > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }

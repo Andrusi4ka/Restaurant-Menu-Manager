@@ -775,6 +775,43 @@ class AdminTest extends RMM_TestCase {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$this->assertStringContainsString( '<div data-show-dep="cattitle_show" hidden>', $html );
 		$this->assertStringContainsString( '<div data-show-dep="cat_nav_show">', $html );
+		// The buttons' visibility is a card of its own (as the search's); the rest, from how they work on, under its switch.
+		$this->assertStringContainsString( 'id="cmm-subpanel-catnav"', $html );
+		$nav  = substr( $html, strpos( $html, 'id="cmm-subpanel-catnav"' ) );
+		$nav  = substr( $nav, 0, strpos( $nav, 'id="cmm-subpanel-cats"' ) );
+		$card = substr( $nav, strpos( $nav, '<div class="cmm-card cmm-catset">' ) );
+		$card = substr( $card, 0, strpos( $card, '<div data-show-dep="cat_nav_show">' ) );
+		$this->assertStringNotContainsString( 's[cat_view]', $card );
+		// One checkbox (the computer's on) for every screen, no screen icons: tablet and phone empty (as the computer).
+		$this->assertMatchesRegularExpression( '/<input type="checkbox" class="cmm-resp__check" id="cmm-cat-nav-show"\s+checked=\'checked\'>/', $card );
+		$this->assertStringContainsString( '<h3>Category buttons</h3>', $card );
+		$this->assertStringContainsString( 'data-one="1"', $card );
+		$this->assertStringNotContainsString( 'cmm-devices', $card );
+		$this->assertStringNotContainsString( '<select', $card );
+		$this->assertStringContainsString( '<input type="hidden" id="cmm-cat-nav-show-d" class="cmm-dev-input" data-dev="d" name="s[cat_nav_show][d]" value="1">', $card );
+		$this->assertStringContainsString( '<input type="hidden" id="cmm-cat-nav-show-t" class="cmm-dev-input" data-dev="t" name="s[cat_nav_show][t]" value="">', $card );
+		$this->assertStringContainsString( '<input type="hidden" id="cmm-cat-nav-show-m" class="cmm-dev-input" data-dev="m" name="s[cat_nav_show][m]" value="">', $card );
+		$this->assertSame( 1, substr_count( $nav, 'data-show-dep="cat_nav_show"' ) );
+		$rest = substr( $nav, strpos( $nav, '<div data-show-dep="cat_nav_show">' ) );
+		$this->assertStringContainsString( 'Behaviour', $rest );
+		$this->assertStringContainsString( 'name="s[cat_view]"', $rest );
+		$this->assertStringContainsString( 'name="s[cat_sticky]"', $rest );
+		$this->assertStringContainsString( 'name="s[cats_row][d]"', $rest );
+		// “Show the categories as” is a card of its own, its title the list's label.
+		$view = substr( $rest, strpos( $rest, '<div class="cmm-card cmm-catset cmm-catview">' ) );
+		$view = substr( $view, 0, strpos( $view, '<div class="cmm-card cmm-cats-tabs"' ) );
+		$this->assertStringContainsString( '<h3><label for="cmm-cat-view">Show the categories as</label></h3>', $view );
+		$this->assertStringContainsString( 'name="s[cat_view]"', $view );
+		$this->assertStringNotContainsString( 's[cat_mode]', $view );
+		// Behaviour, above “Show the categories as”: the screen icons at the right of its title, not by the space at the top.
+		$this->assertLessThan( strpos( $rest, 'cmm-catview' ), strpos( $rest, '>Behaviour<' ) );
+		$how = substr( $rest, strpos( $rest, '<div class="cmm-card cmm-catset">' ) );
+		$how = substr( $how, 0, strpos( $how, 's[cat_sticky]' ) );
+		$this->assertMatchesRegularExpression( '#<h3 class="cmm-label-row">Behaviour<span class="cmm-card__states">\s*<span class="cmm-devices"#', $how );
+		$this->assertSame( 1, substr_count( $how, 'class="cmm-devices"' ) );
+		$this->assertStringContainsString( 'name="s[cat_mode]"', $how );
+		$this->assertStringContainsString( 'name="s[cat_offset][d]"', $how );
+		$this->assertStringNotContainsString( 's[cat_view]', $how );
 
 		$_POST                = array(
 			's' => array(
