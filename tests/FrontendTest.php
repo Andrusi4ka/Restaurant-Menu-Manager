@@ -1000,7 +1000,7 @@ class FrontendTest extends RMM_TestCase {
 
 	public function test_filters_and_search_follow_the_settings() {
 		$m = $this->ids['menu'];
-		$this->settings( array( 'allergen_view' => 'chips', 'icon_show' => 'icon', 'chips_mode' => 'own', 'chips_style' => 'buttons', 'search_place' => 'filters', 'search_width' => 'narrow', 'search_align' => 'center', 'search_button' => 1, 'search_btn_view' => 'both', 'search_btn_place' => 'outside', 'search_bg' => '#ffffff', 'search_border' => array( 'd' => array( 2, 2, 2, 2 ) ) ) );
+		$this->settings( array( 'allergen_view' => 'chips', 'icon_show' => 'icon', 'chips_mode' => 'own', 'chips_style' => 'buttons', 'search_place' => 'filters', 'search_button' => 1, 'search_btn_view' => 'both', 'search_btn_place' => 'outside', 'search_bg' => '#ffffff', 'search_border' => array( 'd' => array( 2, 2, 2, 2 ) ) ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringContainsString( 'cmm-chip--allergen', $html );
 		$this->settings( array( 'search_place' => 'top', 'search_btn_place' => 'inside', 'search_btn_view' => 'text', 'search_clear' => 0, 'search_count' => 0 ) );
@@ -1009,6 +1009,41 @@ class FrontendTest extends RMM_TestCase {
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringNotContainsString( 'cmm-allergen-filter', $html, 'Allergens turned off: no allergy filter.' );
 		$this->assertStringNotContainsString( 'data-diet=', $html );
+		// Margin, border, padding & radius: its switch; not chosen, on when set; off, the field as now (the numbers kept).
+		$pad = array( 'd' => array( 30, 30, 30, 30 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
+		$this->settings( array( 'search_box' => '', 'search_padding' => $pad, 'search_border_style' => 'dashed', 'search_bcolor' => '#ff0000' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-sf-p-d:30px 30px 30px 30px;', $html );
+		$this->assertStringContainsString( '--cmm-sf-bs:dashed;', $html );
+		$this->settings( array( 'search_box' => 0 ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-sf-p-d:12px 16px 12px 16px;', $html );
+		$this->assertStringNotContainsString( '--cmm-sf-bs:', $html );
+		$this->assertStringNotContainsString( '#ff0000', $html, 'Off: the border colour as now too.' );
+		$this->assertSame( array( 0, 1 ), array( CMM_Admin::sanitize_settings( array() )['search_box'], CMM_Admin::sanitize_settings( array( 'search_box' => '1' ) )['search_box'] ) );
+		$this->assertSame( 'top', cmm_default_settings()['search_place'], 'The standard: above the choice of menu.' );
+		// The shadow: on by default (a light one, focus as normal); off, none; focus its own.
+		$this->settings( array( 'search_shadow' => 1, 'search_shadow_mode_focus' => '' ) );
+		$this->assertStringContainsString( '--cmm-sf-sh:0px 2px 5px 0px rgba(0,0,0,0.1);--cmm-sf-shf:0px 2px 5px 0px rgba(0,0,0,0.1);', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'search_shadow' => 0, 'search_shadow_mode_focus' => 'own', 'search_shadow_y_focus' => '6' ) );
+		$this->assertStringContainsString( '--cmm-sf-sh:none;--cmm-sf-shf:0px 6px 5px 0px rgba(0,0,0,0.1);', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertSame( 1, cmm_default_settings()['search_shadow'] );
+		$this->settings( array( 'search_shadow' => 1, 'search_shadow_mode_focus' => '' ) );
+		// The search button on each screen: off on one, a class there; off on all, no button; one number from before: all.
+		$this->settings( array( 'search_button' => array( 'd' => 1, 't' => 0, 'm' => 1 ), 'search_btn_place' => 'inside' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( 'cmm-search--btn-inside no-btn-t', $html );
+		$this->assertStringContainsString( 'cmm-search__btn', $html );
+		$this->settings( array( 'search_button' => array( 'd' => 0, 't' => 0, 'm' => 0 ) ) );
+		$this->assertStringNotContainsString( 'cmm-search__btn', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertSame( array( 'd' => true, 't' => true, 'm' => true ), cmm_search_btn_devs( array( 'search_button' => 1 ) ) );
+		$this->assertSame( array( 'd' => 1, 't' => 1, 'm' => 0 ), CMM_Admin::sanitize_settings( array( 'search_button' => array( 'd' => '1', 't' => '', 'm' => '0' ) ) )['search_button'], 'An empty tablet: as the computer.' );
+		// The size of the text on each screen: an empty tablet takes the computer's; all empty, nothing.
+		$this->settings( array( 'search_font_size' => array( 'd' => '18', 't' => '', 'm' => '16' ) ) );
+		$this->assertStringContainsString( '--cmm-sf-fs-d:18px;--cmm-sf-fs-t:18px;--cmm-sf-fs-m:16px;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'search_font_size' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
+		$this->assertStringNotContainsString( '--cmm-sf-fs-', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertSame( array( 'd' => 40, 't' => '', 'm' => 10 ), CMM_Admin::sanitize_settings( array( 'search_font_size' => array( 'd' => '99', 't' => 'x', 'm' => '2' ) ) )['search_font_size'] );
 		$this->settings( array( 'search_show' => 0 ) );
 		$this->assertStringNotContainsString( 'cmm-search__input', $this->sc( "[cmm_menu id=\"$m\" filters=\"no\" nav=\"no\" title=\"no\"]" ) );
 	}

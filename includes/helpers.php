@@ -494,14 +494,12 @@ function cmm_build_default_settings() {
 		'search_show'       => 1,
 		'search_in'         => array( 'name', 'ingredients', 'category', 'allergens' ), // See cmm_search_fields().
 		'search_scope'      => 'all',   // all = in all menus | menu = only in the chosen menu or category.
-		'search_place'      => 'below', // top = above the choice of menu | below = under it | filters = in one row with the filters.
-		'search_width'      => 'full',  // full | narrow.
-		'search_align'      => 'left',  // left | center (narrow only).
+		'search_place'      => 'top',   // top = above the choice of menu | below = under it | filters = in one row with the filters | dishes.
 		'search_clear'      => 1,       // Button “×” to empty the field.
 		'search_count'      => 1,       // “Dishes found: 5”.
 		// The search button (it also searches; the field searches while typing):
 		// icon | text | both, inside the field or next to it; colours '' = main colour / white.
-		'search_button'          => 0,
+		'search_button'          => array( 'd' => 0, 't' => 0, 'm' => 0 ), // On each screen (1 | 0; one number from before: on all).
 		'search_btn_view'        => 'icon',
 		'search_btn_place'       => 'inside',
 		'search_btn_bg'          => '',
@@ -510,6 +508,21 @@ function cmm_build_default_settings() {
 		'search_btn_color_hover' => '',
 		// The search field's margin, border, padding, corners on each screen (empty: as now, see
 		// cmm_search_look()), its border-style, its colours normal / focus ('' = as now).
+		'search_font_size'    => array( 'd' => '', 't' => '', 'm' => '' ), // px on each screen ('' = as now; a tablet / phone: the larger screen's).
+		// The search field's shadow (on by default: a light one), focus: as normal | own | none; the button takes it too.
+		'search_shadow'             => 1,
+		'search_shadow_x'           => 0,
+		'search_shadow_y'           => 2,
+		'search_shadow_blur'        => 5,
+		'search_shadow_spread'      => 0,
+		'search_shadow_color'       => 'rgba(0,0,0,0.1)',
+		'search_shadow_mode_focus'  => '',
+		'search_shadow_x_focus'     => '',
+		'search_shadow_y_focus'     => '',
+		'search_shadow_blur_focus'  => '',
+		'search_shadow_spread_focus' => '',
+		'search_shadow_color_focus' => '',
+		'search_box'          => '', // The switch of margin, border, padding & radius: '' (not chosen: on when set, cmm_box_on()), 1, 0.
 		'search_margin'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 		'search_margin_link'  => 1,
 		'search_border'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -1527,6 +1540,26 @@ function cmm_tile_layout_ratio( $tile ) {
 }
 
 /**
+ * Where the search button is shown: computer, tablet, phone. One number from
+ * before: on every screen; an empty tablet / phone: as the larger screen.
+ *
+ * @param array $s Settings.
+ * @return bool[] d | t | m => shown.
+ */
+function cmm_search_btn_devs( $s ) {
+	$v   = isset( $s['search_button'] ) ? $s['search_button'] : 0;
+	$v   = is_array( $v ) ? $v : array( 'd' => $v, 't' => $v, 'm' => $v );
+	$out = array();
+	$on  = false;
+	foreach ( array( 'd', 't', 'm' ) as $dev ) {
+		$one         = isset( $v[ $dev ] ) && is_scalar( $v[ $dev ] ) ? (string) $v[ $dev ] : '';
+		$on          = '' === $one ? $on : ! empty( $one );
+		$out[ $dev ] = $on;
+	}
+	return $out;
+}
+
+/**
  * The colour of the overlay of the pictures: a colour, or a number from before
  * (how dark, %: black so transparent).
  *
@@ -2189,15 +2222,16 @@ function cmm_shadow_color( $s, $p = 'menus' ) {
  *
  * @param array  $s Settings.
  * @param string $p Prefix.
+ * @param array  $states The other states (the search field: focus).
  * @return array 'normal' | 'hover' | 'active' => CSS.
  */
-function cmm_shadow_css( $s, $p = 'menus' ) {
+function cmm_shadow_css( $s, $p = 'menus', $states = array( 'hover', 'active' ) ) {
 	$sh = 'none';
 	if ( ! empty( $s[ $p . '_shadow' ] ) ) {
 		$sh = (int) $s[ $p . '_shadow_x' ] . 'px ' . (int) $s[ $p . '_shadow_y' ] . 'px ' . max( 0, (int) $s[ $p . '_shadow_blur' ] ) . 'px ' . (int) $s[ $p . '_shadow_spread' ] . 'px ' . cmm_shadow_color( $s, $p );
 	}
 	$out = array( 'normal' => $sh );
-	foreach ( array( 'hover', 'active' ) as $st ) {
+	foreach ( $states as $st ) {
 		$mode = (string) $s[ $p . '_shadow_mode_' . $st ];
 		if ( 'none' === $mode ) {
 			$out[ $st ] = 'none';

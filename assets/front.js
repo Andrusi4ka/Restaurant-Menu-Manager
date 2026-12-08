@@ -68,7 +68,7 @@
 			if (wrap.classList.contains('cmm-search--btn-inside')) {
 				var fit = function () {
 					var w = btn.offsetWidth;
-					if (!w) { return; }
+					if (!w) { input.style.paddingRight = ''; if (clear) { clear.style.right = ''; } return; } // Hidden on this screen: as without it.
 					input.style.paddingRight = (w + 12 + (clear ? 36 : 0)) + 'px';
 					if (clear) { clear.style.right = (w + 10) + 'px'; }
 				};

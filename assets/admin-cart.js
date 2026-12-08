@@ -406,12 +406,13 @@
 		$('#cmm-show-desc').on('change', function () {
 			$('.cmm-desc-more').prop('hidden', !this.checked);
 		});
-		$('#cmm-search-btn').on('change', function () {
-			$('.cmm-searchbtn__more').prop('hidden', !this.checked);
-		});
-		$('#cmm-search-width').on('change', function () {
-			$('.cmm-search-align').prop('hidden', this.value !== 'narrow');
-		});
+		// The search button on each screen: its settings only while it is on for the screen chosen (the icons).
+		function syncSearchBtn() {
+			var $on = $('.cmm-searchbtn-on').not('[hidden]').find('.cmm-search-btn');
+			$('.cmm-searchbtn__more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-search-btn').on('change', syncSearchBtn);
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(syncSearchBtn, 0); });
 		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
 		// Fields of some layouts only (the backgrounds and corners of the label's boxes).
 		$('.cmm-tile-only').each(function () {

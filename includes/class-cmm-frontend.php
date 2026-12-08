@@ -1139,7 +1139,12 @@ class CMM_Frontend {
 		$btn   = '';
 		$vars  = '';
 		$place = '';
-		if ( ! empty( $s['search_button'] ) ) {
+		$devs  = cmm_search_btn_devs( $s ); // On each screen; off on one: hidden there (a class).
+		$nobtn = '';
+		foreach ( $devs as $dev => $on ) {
+			$nobtn .= $on ? '' : ' no-btn-' . $dev;
+		}
+		if ( in_array( true, $devs, true ) ) {
 			$view  = in_array( $s['search_btn_view'], array( 'icon', 'text', 'both' ), true ) ? $s['search_btn_view'] : 'icon';
 			$place = 'outside' === $s['search_btn_place'] ? 'outside' : 'inside';
 			$label = __( 'Search', 'restaurant-menu-manager' );
@@ -1157,9 +1162,8 @@ class CMM_Frontend {
 			}
 		}
 		$vars .= self::search_field_vars( $s );
-		$cls   = 'cmm-search cmm-search--' . ( 'narrow' === $s['search_width'] ? 'narrow' : 'full' ) .
-			( 'narrow' === $s['search_width'] && 'center' === $s['search_align'] ? ' cmm-search--center' : '' ) .
-			( $clear ? ' has-clear' : '' ) . ( $btn ? ' has-btn cmm-search--btn-' . $place : '' );
+		$cls   = 'cmm-search cmm-search--full' . // The whole width (a narrow one was a setting before).
+			( $clear ? ' has-clear' : '' ) . ( $btn ? ' has-btn cmm-search--btn-' . $place . $nobtn : '' );
 		$out   = '<div class="' . esc_attr( $cls ) . '" data-scope="' . ( 'menu' === $s['search_scope'] ? 'menu' : 'all' ) . '"' . ( $vars ? ' style="' . esc_attr( $vars ) . '"' : '' ) . '>' .
 			'<label class="cmm-sr" for="' . esc_attr( $uid ) . '-q">' . esc_html__( 'Search the menu', 'restaurant-menu-manager' ) . '</label>' .
 			( 'outside' === $place ? '<span class="cmm-search__line">' : '' ) .
@@ -1522,6 +1526,15 @@ class CMM_Frontend {
 	 * @return string
 	 */
 	protected static function search_field_vars( $s ) {
+		if ( ! cmm_box_on( $s, 'search' ) ) { // Its switch off: the field as now (the numbers set are kept for later).
+			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
+				$s[ 'search_' . $g ]           = array();
+				$s[ 'search_' . $g . '_unit' ] = 'px';
+			}
+			$s['search_border_style'] = '';
+			$s['search_bcolor']       = ''; // Its colour is in the same card.
+			$s['search_bcolor_focus'] = '';
+		}
 		$look  = cmm_search_look();
 		$vars  = '';
 		$units = array(
@@ -1554,6 +1567,15 @@ class CMM_Frontend {
 				if ( $col ) {
 					$vars .= '--cmm-sf-' . $p . $v . ':' . $col . ';';
 				}
+			}
+		}
+		// The shadow of the field and of its button; focus: its own (or as normal / none).
+		$sh    = cmm_shadow_css( $s, 'search', array( 'focus' ) );
+		$vars .= '--cmm-sf-sh:' . $sh['normal'] . ';--cmm-sf-shf:' . $sh['focus'] . ';';
+		// The size of the text on each screen (an empty tablet / phone: the larger screen's; all empty: as now).
+		foreach ( cmm_dev_chain( $s['search_font_size'], '' ) as $dev => $fs ) {
+			if ( is_numeric( $fs ) ) {
+				$vars .= '--cmm-sf-fs-' . $dev . ':' . max( 10, min( 40, (int) $fs ) ) . 'px;';
 			}
 		}
 		if ( cmm_sanitize_color( $s['search_bcolor_focus'] ) ) {

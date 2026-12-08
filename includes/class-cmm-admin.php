@@ -4409,29 +4409,44 @@ class CMM_Admin {
 							<option value="dishes" <?php selected( 'dishes', $s['search_place'] ); ?>><?php esc_html_e( 'Over the dishes (under the filters)', 'restaurant-menu-manager' ); ?></option>
 						</select>
 					</p>
-					<p class="cmm-field"><label for="cmm-search-width"><?php esc_html_e( 'Width of the field', 'restaurant-menu-manager' ); ?></label>
-						<select id="cmm-search-width" name="s[search_width]">
-							<option value="full" <?php selected( 'full', $s['search_width'] ); ?>><?php esc_html_e( 'Whole width', 'restaurant-menu-manager' ); ?></option>
-							<option value="narrow" <?php selected( 'narrow', $s['search_width'] ); ?>><?php esc_html_e( 'Narrow', 'restaurant-menu-manager' ); ?></option>
-						</select>
-					</p>
-					<p class="cmm-field cmm-search-align"<?php echo 'narrow' === $s['search_width'] ? '' : ' hidden'; ?>><label for="cmm-search-align"><?php esc_html_e( 'Alignment', 'restaurant-menu-manager' ); ?></label>
-						<select id="cmm-search-align" name="s[search_align]">
-							<option value="left" <?php selected( 'left', $s['search_align'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
-							<option value="center" <?php selected( 'center', $s['search_align'] ); ?>><?php esc_html_e( 'Centre', 'restaurant-menu-manager' ); ?></option>
-						</select>
-					</p>
 				</div>
 				<label class="cmm-choice"><input type="checkbox" name="s[search_clear]" value="1" <?php checked( ! empty( $s['search_clear'] ) ); ?>> <?php esc_html_e( 'Button “×” to empty the field', 'restaurant-menu-manager' ); ?></label>
 				<label class="cmm-choice"><input type="checkbox" name="s[search_count]" value="1" <?php checked( ! empty( $s['search_count'] ) ); ?>> <?php esc_html_e( 'Show how many dishes were found', 'restaurant-menu-manager' ); ?></label>
 			</div>
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+				<?php
+				$tip = __( 'Font-size on each screen: empty on the computer, as now (the text of the page); on a tablet or phone, as on the larger screen. Under 16 px on a phone, an iPhone zooms in when the field is touched.', 'restaurant-menu-manager' ) . ' ' .
+					__( 'focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour.', 'restaurant-menu-manager' );
+				$now = array( 'bg' => '#ffffff', 'color' => (string) $s['text_color'] );
+				?>
+				<h3 class="cmm-label-row"><?php echo esc_html( 'Typography' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'focus' ), 'search' ); ?></span></h3>
+				<?php // The size of the text (each screen), its colour and the field's background (normal / focus). ?>
+				<div class="cmm-sizegrid cmm-sizegrid--3 cmm-typogrid">
+					<?php self::device_field( 'search_font_size', 'Font-size', cmm_dev_values( $s['search_font_size'] ), array( 'min' => 10, 'max' => 40, 'unit' => 'px', 'chain' => '' ) ); ?>
+					<div class="cmm-typogrid__colors">
+						<?php foreach ( array( 'normal' => '', 'focus' => '_focus' ) as $st => $sfx ) : ?>
+							<div class="cmm-stateonly cmm-typogrid__colors" data-group="search" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+								<?php foreach ( array( 'color' => 'Color', 'bg' => 'Background' ) as $k => $label ) : ?>
+									<?php $shown = 'normal' === $st || '' === (string) $s[ 'search_' . $k ] ? $now[ $k ] : (string) $s[ 'search_' . $k ]; // Empty: now's colour; focus: normal's. ?>
+									<div class="cmm-field">
+										<span class="cmm-boxset__label"><label><?php echo esc_html( $label ); ?></label></span>
+										<?php self::color_pick( 's[search_' . $k . $sfx . ']', (string) $s[ 'search_' . $k . $sfx ], $shown, $label, true ); ?>
+									</div>
+								<?php endforeach; ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</div>
+
+			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 				<?php $tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field.', 'restaurant-menu-manager' ); ?>
-				<h3 class="cmm-label-row"><?php echo esc_html( 'Margin, border, padding & radius' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-				<div class="cmm-row cmm-boxrow">
+				<?php $box_on = cmm_box_on( $s, 'search' ); // As the menu pictures: the switch by the title; off, the field as now (the ones set are kept). ?>
+				<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[search_box]" value="1" <?php checked( $box_on ); ?>> <?php echo esc_html( 'Margin, border, padding & radius' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'focus' ), 'search' ); ?></span></h3>
+				<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
 					<?php self::frame_field( $s, 'search' ); ?>
-					<div>
+					<div class="cmm-boxset__border">
 						<p class="cmm-field"><label for="cmm-search-border-style">Border-style</label>
 							<select id="cmm-search-border-style" name="s[search_border_style]">
 								<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
@@ -4439,36 +4454,31 @@ class CMM_Admin {
 								<?php endforeach; ?>
 							</select>
 						</p>
+						<?php // The border's colour, normal / focus (empty: as now; focus empty: the main colour, so it shows it is in use). ?>
+						<?php foreach ( array( 'normal' => '', 'focus' => '_focus' ) as $st => $sfx ) : ?>
+							<div class="cmm-stateonly cmm-field" data-group="search" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+								<span class="cmm-boxset__label"><label><?php echo esc_html( 'Border-color' ); ?></label></span>
+								<?php self::color_pick( 's[search_bcolor' . $sfx . ']', (string) $s[ 'search_bcolor' . $sfx ], 'normal' === $st ? 'rgba(0,0,0,0.1)' : ( '' !== (string) $s['search_bcolor'] ? (string) $s['search_bcolor'] : (string) $s['accent_color'] ), 'Border-color', true ); ?>
+							</div>
+						<?php endforeach; ?>
 					</div>
 				</div>
 			</div>
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-				<?php $tip = __( 'focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour.', 'restaurant-menu-manager' ); ?>
-				<h3 class="cmm-label-row"><?php echo esc_html( 'Colors' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'focus' ), 'search' ); ?></span></h3>
-				<?php $now = array( 'bg' => '#ffffff', 'color' => (string) $s['text_color'], 'bcolor' => 'rgba(0,0,0,0.1)' ); ?>
-				<?php foreach ( array( 'normal' => '', 'focus' => '_focus' ) as $st => $sfx ) : ?>
-					<div class="cmm-stateonly cmm-namepic" data-group="search" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
-						<?php foreach ( array( 'bg' => 'Background', 'color' => 'Color', 'bcolor' => 'Border-color' ) as $k => $label ) : ?>
-							<?php
-							// What the empty field shows: now's colour; focus: normal's (the border: the main colour).
-							$normal = '' !== (string) $s[ 'search_' . $k ] ? (string) $s[ 'search_' . $k ] : $now[ $k ];
-							$shown  = 'normal' === $st ? $now[ $k ] : ( 'bcolor' === $k && '' === (string) $s['search_bcolor'] ? (string) $s['accent_color'] : $normal );
-							?>
-							<div class="cmm-field">
-								<label><?php echo esc_html( $label ); ?></label>
-								<?php self::color_pick( 's[search_' . $k . $sfx . ']', (string) $s[ 'search_' . $k . $sfx ], $shown, $label, true ); ?>
-							</div>
-						<?php endforeach; ?>
-					</div>
-				<?php endforeach; ?>
+				<?php $tip = __( 'The shadow of the field (and of the search button, when it is shown). focus: its own switch; on, a shadow while typing (empty numbers: as normal); off, none.', 'restaurant-menu-manager' ); ?>
+				<?php self::shadow_fields( $s, 'search', array( 'focus' ), 'search', array( 'tip' => $tip, 'switch' => array( array( 'normal', 'focus' ), 'search' ) ) ); ?>
 			</div>
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 				<?php $tip = __( 'The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Colours empty: the main colour and white; hover empty: a little darker.', 'restaurant-menu-manager' ); ?>
-				<h3 class="cmm-label-row"><?php esc_html_e( 'Search button', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-				<label class="cmm-choice"><input type="checkbox" id="cmm-search-btn" name="s[search_button]" value="1" <?php checked( ! empty( $s['search_button'] ) ); ?>> <?php esc_html_e( 'Show a search button', 'restaurant-menu-manager' ); ?></label>
-				<div class="cmm-searchbtn__more"<?php echo empty( $s['search_button'] ) ? ' hidden' : ''; ?>>
+				<?php $btn_on = cmm_search_btn_devs( $s ); // Each screen its own switch by the title (the icons choose the screen), as the shadow's. ?>
+				<h3 class="cmm-label-row">
+					<?php foreach ( self::devices() as $dev => $meta ) : ?>
+						<label class="cmm-boxswitch cmm-dev-input cmm-searchbtn-on" data-dev="<?php echo esc_attr( $dev ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>><input type="hidden" name="s[search_button][<?php echo esc_attr( $dev ); ?>]" value="0"><input type="checkbox" class="cmm-search-btn" name="s[search_button][<?php echo esc_attr( $dev ); ?>]" value="1" aria-label="<?php echo esc_attr( __( 'Search button', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>" <?php checked( $btn_on[ $dev ] ); ?>> <?php esc_html_e( 'Search button', 'restaurant-menu-manager' ); ?></label>
+					<?php endforeach; ?>
+					<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::device_switch(); ?></span></h3>
+				<div class="cmm-searchbtn__more cmm-boxset__more"<?php echo $btn_on['d'] ? '' : ' hidden'; ?>>
 					<div class="cmm-sizegrid cmm-sizegrid--search">
 						<p class="cmm-field"><label for="cmm-search-btn-view"><?php esc_html_e( 'Look', 'restaurant-menu-manager' ); ?></label>
 							<select id="cmm-search-btn-view" name="s[search_btn_view]">
@@ -5128,11 +5138,25 @@ class CMM_Admin {
 			}
 		}
 		$out['search_show']  = empty( $in['search_show'] ) ? 0 : 1;
+		// The field's shadow: on / off, its numbers and colour; focus: as normal, own (empty numbers: normal's) or none.
+		$out['search_shadow'] = empty( $in['search_shadow'] ) ? 0 : 1;
+		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 2 ), 'blur' => array( 0, 100, 5 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+			$v = isset( $in[ 'search_shadow_' . $k ] ) ? $in[ 'search_shadow_' . $k ] : '';
+			$out[ 'search_shadow_' . $k ]            = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+			$out[ 'search_shadow_' . $k . '_focus' ] = $num( isset( $in[ 'search_shadow_' . $k . '_focus' ] ) ? $in[ 'search_shadow_' . $k . '_focus' ] : '', $lim[0], $lim[1] );
+		}
+		$ssc                              = cmm_sanitize_color( isset( $in['search_shadow_color'] ) ? $in['search_shadow_color'] : '' );
+		$out['search_shadow_color']       = $ssc ? $ssc : 'rgba(0,0,0,0.1)';
+		$out['search_shadow_mode_focus']  = isset( $in['search_shadow_mode_focus'] ) && in_array( $in['search_shadow_mode_focus'], array( 'own', 'none' ), true ) ? $in['search_shadow_mode_focus'] : '';
+		$out['search_shadow_color_focus'] = cmm_sanitize_color( isset( $in['search_shadow_color_focus'] ) ? $in['search_shadow_color_focus'] : '' );
+		$out['search_box']   = empty( $in['search_box'] ) ? 0 : 1;
+		$fs                  = cmm_dev_values( isset( $in['search_font_size'] ) ? $in['search_font_size'] : '' );
+		foreach ( $fs as $dev => $v ) { // The text in the field, px (10–40) or ''.
+			$out['search_font_size'][ $dev ] = is_numeric( $v ) ? max( 10, min( 40, (int) $v ) ) : '';
+		}
 		$out['search_in']    = array_values( array_unique( array_merge( array( 'name' ), array_intersect( array_map( 'strval', (array) ( isset( $in['search_in'] ) ? $in['search_in'] : array() ) ), array_keys( cmm_search_fields() ) ) ) ) );
 		$out['search_scope'] = isset( $in['search_scope'] ) && 'menu' === $in['search_scope'] ? 'menu' : 'all';
-		$out['search_place'] = isset( $in['search_place'] ) && in_array( $in['search_place'], array( 'top', 'below', 'filters', 'dishes' ), true ) ? $in['search_place'] : 'below';
-		$out['search_width'] = isset( $in['search_width'] ) && 'narrow' === $in['search_width'] ? 'narrow' : 'full';
-		$out['search_align'] = isset( $in['search_align'] ) && 'center' === $in['search_align'] ? 'center' : 'left';
+		$out['search_place'] = isset( $in['search_place'] ) && in_array( $in['search_place'], array( 'top', 'below', 'filters', 'dishes' ), true ) ? $in['search_place'] : 'top';
 		$out['search_clear'] = empty( $in['search_clear'] ) ? 0 : 1;
 		$out['search_count'] = empty( $in['search_count'] ) ? 0 : 1;
 		// Dish cards: the view, grid and list, the card's box, colours, shadow (empty: as now).
@@ -5276,7 +5300,7 @@ class CMM_Admin {
 				$out[ 'search_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ 'search_' . $k . $sfx ] ) ? $in[ 'search_' . $k . $sfx ] : '' );
 			}
 		}
-		$out['search_button']    = empty( $in['search_button'] ) ? 0 : 1;
+		$out['search_button']    = array_map( 'intval', cmm_search_btn_devs( $in ) ); // On each screen.
 		$out['search_btn_view']  = isset( $in['search_btn_view'] ) && in_array( $in['search_btn_view'], array( 'icon', 'text', 'both' ), true ) ? $in['search_btn_view'] : 'icon';
 		$out['search_btn_place'] = isset( $in['search_btn_place'] ) && 'outside' === $in['search_btn_place'] ? 'outside' : 'inside';
 		foreach ( array( 'bg', 'color', 'bg_hover', 'color_hover' ) as $k ) {

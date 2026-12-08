@@ -687,9 +687,6 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-search__clear[hidden], .cmm-search__count[hidden] { display: none; }
 .cmm-search__count { margin: 6px 0 0 16px; font-size: .9em; color: var(--cmm-muted); }
 .cmm-search__count b { color: var(--cmm-text); }
-.cmm-search--narrow { width: 100%; max-width: 420px; }
-.cmm-search--center { margin-left: auto; margin-right: auto; }
-.cmm-search--center .cmm-search__count { text-align: center; margin-left: 0; }
 .cmm-searchtop { margin: 0 0 18px; }
 .cmm-searchrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; }
 .cmm-searchrow > .cmm-search { flex: 1 1 260px; max-width: 420px; }
@@ -710,16 +707,39 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-search--btn-outside .cmm-search__btn--icon { width: 48px; padding: 0; }
 @media (max-width: 480px) { .cmm-search--btn-outside .cmm-search__btn--both span { display: none; } .cmm-search--btn-outside .cmm-search__btn--both { width: 48px; padding: 0; } }
 /* The search field's margin, border, padding, corners on each screen and its colours normal / focus (Settings → Appearance → Search); the button takes its corners. */
-.cmm-search { --cmm-sf-m: var(--cmm-sf-m-d); --cmm-sf-bw: var(--cmm-sf-bw-d); --cmm-sf-p: var(--cmm-sf-p-d); --cmm-sf-r: var(--cmm-sf-r-d); --cmm-sf-mh: var(--cmm-sf-mh-d); }
+.cmm-search { --cmm-sf-fs: var(--cmm-sf-fs-d); --cmm-sf-m: var(--cmm-sf-m-d); --cmm-sf-bw: var(--cmm-sf-bw-d); --cmm-sf-p: var(--cmm-sf-p-d); --cmm-sf-r: var(--cmm-sf-r-d); --cmm-sf-mh: var(--cmm-sf-mh-d); }
 .cmm-search > .cmm-search__box, .cmm-search > .cmm-search__line { margin: var(--cmm-sf-m, 0); }
-@media (max-width: 1024px) { .cmm-search { --cmm-sf-m: var(--cmm-sf-m-t); --cmm-sf-bw: var(--cmm-sf-bw-t); --cmm-sf-p: var(--cmm-sf-p-t); --cmm-sf-r: var(--cmm-sf-r-t); --cmm-sf-mh: var(--cmm-sf-mh-t); } }
-@media (max-width: 600px) { .cmm-search { --cmm-sf-m: var(--cmm-sf-m-m); --cmm-sf-bw: var(--cmm-sf-bw-m); --cmm-sf-p: var(--cmm-sf-p-m); --cmm-sf-r: var(--cmm-sf-r-m); --cmm-sf-mh: var(--cmm-sf-mh-m); } }
-.cmm-search .cmm-search__input { min-height: var(--cmm-sf-mh, 48px); padding: var(--cmm-sf-p, 12px 16px); border-width: var(--cmm-sf-bw, 1px); border-style: var(--cmm-sf-bs, solid); border-color: var(--cmm-sf-bc, var(--cmm-line)); border-radius: var(--cmm-sf-r, 999px); background: var(--cmm-sf-bg, #fff); color: var(--cmm-sf-c, var(--cmm-text)); }
+@media (max-width: 1024px) { .cmm-search { --cmm-sf-fs: var(--cmm-sf-fs-t); --cmm-sf-m: var(--cmm-sf-m-t); --cmm-sf-bw: var(--cmm-sf-bw-t); --cmm-sf-p: var(--cmm-sf-p-t); --cmm-sf-r: var(--cmm-sf-r-t); --cmm-sf-mh: var(--cmm-sf-mh-t); } }
+@media (max-width: 600px) { .cmm-search { --cmm-sf-fs: var(--cmm-sf-fs-m); --cmm-sf-m: var(--cmm-sf-m-m); --cmm-sf-bw: var(--cmm-sf-bw-m); --cmm-sf-p: var(--cmm-sf-p-m); --cmm-sf-r: var(--cmm-sf-r-m); --cmm-sf-mh: var(--cmm-sf-mh-m); } }
+.cmm-search .cmm-search__input { font-size: var(--cmm-sf-fs, 1em); min-height: var(--cmm-sf-mh, 48px); padding: var(--cmm-sf-p, 12px 16px); border-width: var(--cmm-sf-bw, 1px); border-style: var(--cmm-sf-bs, solid); border-color: var(--cmm-sf-bc, var(--cmm-line)); border-radius: var(--cmm-sf-r, 999px); background: var(--cmm-sf-bg, #fff); color: var(--cmm-sf-c, var(--cmm-text)); }
 .cmm-search .cmm-search__input:focus { border-color: var(--cmm-sf-fbc, var(--cmm-sf-bc, var(--cmm-line))); background: var(--cmm-sf-fbg, var(--cmm-sf-bg, #fff)); color: var(--cmm-sf-fc, var(--cmm-sf-c, var(--cmm-text))); outline: var(--cmm-sf-fo, 2px solid var(--cmm-accent)); }
 .cmm-search.has-clear .cmm-search__input { padding-right: 46px; }
 .cmm-search.cmm-search--btn-inside .cmm-search__input { padding-right: 56px; }
 .cmm-search__btn { border-radius: var(--cmm-sf-r, 999px); }
+/* The shadow of the field and of its button (Settings → Appearance → Search); focus: its own. */
+.cmm-search .cmm-search__input { box-shadow: var(--cmm-sf-sh, none); }
+.cmm-search .cmm-search__input:focus { box-shadow: var(--cmm-sf-shf, var(--cmm-sf-sh, none)); }
+.cmm-search .cmm-search__btn { box-shadow: var(--cmm-sf-sh, none); }
 .cmm-search--btn-outside .cmm-search__btn { min-height: 0; }
+/* The search button off on a screen (Settings → Appearance → Search): hidden there, the field as without it. */
+@media (min-width: 1025px) {
+	.cmm-search.no-btn-d .cmm-search__btn { display: none; }
+	.cmm-search.cmm-search--btn-inside.no-btn-d:not(.has-clear) .cmm-search__input { padding: var(--cmm-sf-p, 12px 16px); }
+	.cmm-search.cmm-search--btn-inside.no-btn-d.has-clear .cmm-search__input { padding-right: 46px; }
+	.cmm-search.cmm-search--btn-inside.no-btn-d .cmm-search__clear { right: 8px; }
+}
+@media (min-width: 601px) and (max-width: 1024px) {
+	.cmm-search.no-btn-t .cmm-search__btn { display: none; }
+	.cmm-search.cmm-search--btn-inside.no-btn-t:not(.has-clear) .cmm-search__input { padding: var(--cmm-sf-p, 12px 16px); }
+	.cmm-search.cmm-search--btn-inside.no-btn-t.has-clear .cmm-search__input { padding-right: 46px; }
+	.cmm-search.cmm-search--btn-inside.no-btn-t .cmm-search__clear { right: 8px; }
+}
+@media (max-width: 600px) {
+	.cmm-search.no-btn-m .cmm-search__btn { display: none; }
+	.cmm-search.cmm-search--btn-inside.no-btn-m:not(.has-clear) .cmm-search__input { padding: var(--cmm-sf-p, 12px 16px); }
+	.cmm-search.cmm-search--btn-inside.no-btn-m.has-clear .cmm-search__input { padding-right: 46px; }
+	.cmm-search.cmm-search--btn-inside.no-btn-m .cmm-search__clear { right: 8px; }
+}
 
 /* The picture and the name inside the inner space (the picture's corners: the frame's less that space). */
 .cmm-menutile__in { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; align-items: stretch; min-width: 0; overflow: hidden; border-radius: var(--cmm-tile-ri); }
