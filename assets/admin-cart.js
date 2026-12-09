@@ -466,14 +466,7 @@
 				$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', !own);
 			});
 		});
-		// Categories / Filters: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
-		// The category pictures: their own look's cards only for “Own look”.
-		$('#cmm-cats-look').on('change', function () {
-			$('#cmm-cats-own').prop('hidden', this.value !== 'own');
-		});
-		$('#cmm-chips-mode').on('change', function () {
-			$('#cmm-chips-own').prop('hidden', this.value !== 'own');
-		});
+		// Filters: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
 		$('#cmm-filt-mode').on('change', function () {
 			$('#cmm-filt-own').prop('hidden', this.value !== 'own');
 		});
@@ -533,10 +526,16 @@
 		});
 		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(syncChecks, 0); });
 		syncChecks();
-		// Categories: the cards of the category pictures, when the categories are pictures.
-		$('#cmm-cat-view').on('change', function () {
-			$('.cmm-cats-img').prop('hidden', this.value !== 'images');
-			$('.cmm-cats-tabs').prop('hidden', this.value === 'images');
+		// Categories: the cards of their own tabs or pictures.
+		function syncCatView() {
+			var v = $('#cmm-cat-view').val();
+			$('.cmm-cats-tabs').prop('hidden', v !== 'buttons');
+			$('#cmm-cats-own').prop('hidden', v !== 'images');
+		}
+		$('#cmm-cat-view').on('change', syncCatView);
+		// The space at the top (and its screen icons): only while the buttons stay at the top.
+		$('#cmm-cat-sticky').on('change', function () {
+			$('.cmm-catstick-on').prop('hidden', !this.checked);
 		});
 
 		// “Goes to a page”: the choice of the page.

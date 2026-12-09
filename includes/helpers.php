@@ -241,6 +241,7 @@ function cmm_build_default_settings() {
 		// Pictures in a row and the space between them: computer, tablet, phone.
 		'menus_cols'        => array( 'd' => 4, 't' => 3, 'm' => 2 ),
 		'menus_gap'         => array( 'd' => 16, 't' => 14, 'm' => 10 ),
+		'menus_row'         => array( 'd' => 'grid', 't' => '', 'm' => '' ), // grid | row (one row scrolling sideways); a tablet / phone '' = the larger screen's.
 		// Shape of the pictures: ratio of the picture ('auto' = as the layout), corners in px ('' = as Appearance → Colours and shape), frame.
 		'menus_ratio'       => 'auto', // 'custom': own width : height on a screen at least (cmm_tile_ratio_pairs()).
 		'menus_ratio_w'     => array( 'd' => '', 't' => '', 'm' => '' ), // Each screen; empty: the layout's / the larger screen's.
@@ -401,7 +402,7 @@ function cmm_build_default_settings() {
 		// the category, all stay); [cmm_categories] sticking to the top while scrolling, and the space above both
 		// (px: a sticky header of the theme).
 		'cat_mode'             => 'filter',
-		'cat_sticky'           => 0,
+		'cat_sticky'           => 1, // The search, buttons and filters of the whole menu and [cmm_categories] stay at the top while scrolling.
 		'cat_offset'           => array( 'd' => '', 't' => '', 'm' => '' ), // Per screen (cmm_cat_offsets()).
 		// The category buttons as buttons or pictures (pictures: the cats_… settings, as the menu pictures'),
 		// the pictures in a grid or in one row scrolling sideways (per screen), and the photo above each
@@ -411,9 +412,8 @@ function cmm_build_default_settings() {
 		// now, see cmm_catimg_look()), the border's colour ('' = the line colour), a shadow.
 		'catimg_show'          => array( 'd' => '1', 't' => '', 'm' => '' ), // The picture above each category's dishes on each screen: 1 | 0, '' on a tablet / phone = as the larger screen (a page: cat_image="yes" / "no").
 		'catimg_ratio'         => array( 'd' => 'auto', 't' => '', 'm' => '' ), // On each screen ('' on a tablet / phone: as the larger screen).
-		// Settings → Appearance → Categories, top to bottom: the buttons, the picture, the name, the description.
+		// Settings → Appearance → Categories, top to bottom: the picture, the name, the description.
 		// On each screen ('' on a tablet / phone: as the larger screen); shown: 1 | 0.
-		'cat_nav_show'         => array( 'd' => '1', 't' => '', 'm' => '' ),
 		'catimg_width'         => array( 'd' => '', 't' => '', 'm' => '' ),    // The picture's width ('' = the whole column).
 		'catimg_width_unit'    => 'px',                                         // px | %.
 		'catimg_align'         => array( 'd' => '', 't' => '', 'm' => '' ),    // left | center | right ('' = left).
@@ -476,13 +476,11 @@ function cmm_build_default_settings() {
 		'catbox_shadow_blur'   => 20,
 		'catbox_shadow_spread' => 0,
 		'catbox_shadow_color'  => 'rgba(0,0,0,0.15)',
-		'cat_view'             => 'buttons', // buttons | images ('chips' from before: buttons with a picture).
+		'cat_view'             => 'menus',   // menus (as the menus are chosen: cmm_cat_view()) | buttons | images, the last two with their own look ('chips' from before: buttons with a picture).
 		'catnav_pics'          => 0,         // The buttons with a small picture of each category (Image).
 		'cat_chip_img'         => array( 'd' => 32, 't' => '', 'm' => '' ),      // Its size, px (20–64), each screen (one number from before: the computer's).
 		'cat_chip_shape'       => array( 'd' => 'round', 't' => '', 'm' => '' ), // round | rounded, each screen.
-		'cats_row'             => array( 'd' => 'grid', 't' => '', 'm' => '' ),
 		'cats_hide_img'        => 0,
-		'cats_look'            => 'menus', // The category pictures: menus (as the menu pictures) | own (the cats_… settings, cmm_cats_view()).
 		// Icons of the diets and allergens (cmm_filter_icon()).
 		'icon_show'            => 'both', // On the filter buttons: both | icon | text.
 		'icon_cards'           => 'text', // On the dish cards and in the dish window: text | both | icon.
@@ -490,7 +488,6 @@ function cmm_build_default_settings() {
 		'icon_color'           => '',     // '' = the colour of the text.
 		'icon_mode'            => array(), // key => '' (built-in) | own | none.
 		'icon_img'             => array(), // key => attachment id of an own picture.
-		'chips_mode'           => 'menus',  // The category buttons. menus: as the menu tabs (tabs_…) | design: as the design | own: the chips_… settings (cmm_chips_view()).
 		'filt_mode'            => 'cats',   // The filter buttons. cats: as the category buttons | design | own: the filt_… settings.
 		// Search (Settings → Appearance → Search).
 		'search_show'       => 1,
@@ -763,7 +760,7 @@ function cmm_picture_keys() {
 function cmm_cats_view( $s = null, $own = false ) {
 	$s = $s ? $s : cmm_settings();
 	// As the menu pictures (the standard): their look; the picture of “All” the categories' own, else the menus'.
-	if ( ! $own && ( ! isset( $s['cats_look'] ) || 'own' !== $s['cats_look'] ) ) {
+	if ( ! $own && ( ! isset( $s['cat_view'] ) || 'images' !== $s['cat_view'] ) ) {
 		if ( ! empty( $s['cats_all_img'] ) ) {
 			$s['menus_all_img'] = $s['cats_all_img'];
 		}
@@ -1250,7 +1247,48 @@ function cmm_icon_label( $key, $label, $show ) {
  * @return bool
  */
 function cmm_cat_pics( $s ) {
+	if ( 'menus' === $s['cat_view'] ) { // As the menus' tabs: their picture.
+		return 'images' !== $s['menus_nav'] && cmm_menu_pics( $s['menus_nav'], $s );
+	}
 	return 'chips' === $s['cat_view'] || ( 'buttons' === $s['cat_view'] && ! empty( $s['catnav_pics'] ) );
+}
+
+/**
+ * How the categories are shown (Settings → Appearance → Choosing a category →
+ * Show the categories as): as buttons or pictures. “Repeat the menus' design”
+ * (menus): as the menus are chosen, their tabs or their pictures.
+ *
+ * @param array|null $s Settings (null: the saved ones).
+ * @return string buttons | images.
+ */
+function cmm_cat_view( $s = null ) {
+	$s    = $s ? $s : cmm_settings();
+	$view = 'menus' === $s['cat_view'] ? ( 'images' === $s['menus_nav'] ? 'images' : 'buttons' ) : $s['cat_view'];
+	return 'images' === $view ? 'images' : 'buttons';
+}
+
+/**
+ * The choice of the categories' look from before (cat_view with chips_mode for
+ * the buttons, cats_look for the pictures) as one cat_view: as the menus where
+ * it was so, else buttons or pictures with their own look (the round buttons
+ * of the design: their own look, pills).
+ *
+ * @param array $s Settings, saved or to save.
+ * @return array
+ */
+function cmm_cat_view_migrate( $s ) {
+	if ( isset( $s['cat_view'] ) && 'chips' === $s['cat_view'] ) { // “Buttons with a picture”: buttons with Image on.
+		$s['cat_view']    = 'buttons';
+		$s['catnav_pics'] = 1;
+	}
+	if ( ( array_key_exists( 'chips_mode', $s ) || array_key_exists( 'cats_look', $s ) ) && isset( $s['cat_view'] ) && 'menus' !== $s['cat_view'] ) {
+		$menus_img = isset( $s['menus_nav'] ) && 'images' === $s['menus_nav'];
+		$images    = 'images' === $s['cat_view'];
+		$as_menus  = $images ? isset( $s['cats_look'] ) && 'menus' === $s['cats_look'] && $menus_img : isset( $s['chips_mode'] ) && 'menus' === $s['chips_mode'] && ! $menus_img;
+		$s['cat_view'] = $as_menus ? 'menus' : ( $images ? 'images' : 'buttons' );
+	}
+	unset( $s['chips_mode'], $s['cats_look'] );
+	return $s;
 }
 
 /**
@@ -1770,6 +1808,7 @@ function cmm_settings() {
 				$saved[ $p . 'shade' ] = 'gradient';
 			}
 		}
+		$saved        = cmm_cat_view_migrate( $saved ); // The look of the categories chosen as before.
 		$merged       = cmm_tile_migrate( cmm_tile_migrate( wp_parse_args( $saved, $defaults ) ), 'cats_' ); // The pictures' layouts from before.
 	}
 	return $merged;

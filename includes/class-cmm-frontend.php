@@ -580,7 +580,7 @@ class CMM_Frontend {
 		$mid      = (int) $menu['id'];
 		$column   = 'column' === self::att( $atts, 'layout' );
 		// Staying at the top: the buttons themselves; pictures: a small copy of them (front.js setupCompact()).
-		$sticky   = empty( cmm_settings()['cat_sticky'] ) || $column ? '' : ( 'images' === cmm_settings()['cat_view'] ? ' cmm-part--sticktiles' : ' cmm-part--sticky' );
+		$sticky   = empty( cmm_settings()['cat_sticky'] ) || $column ? '' : ( 'images' === cmm_cat_view() ? ' cmm-part--sticktiles' : ' cmm-part--sticky' );
 		$classes  = trim( ( $column ? 'cmm-part--column' : '' ) . $sticky );
 		return self::part_open( 'categories', $atts, $classes ) . self::category_nav( $mid, $sections, self::sub_menus( $menu ) ) . '</div>';
 	}
@@ -793,6 +793,11 @@ class CMM_Frontend {
 		// The name on the picture: the shade of the picture (empty: a gradient after the name).
 		$shade  = 'bottom' === $layout && in_array( $s['menus_shade'], array( 'flat', 'none' ), true ) ? ' is-shade-' . $s['menus_shade'] : '';
 		$shade .= empty( $s['menus_zoom'] ) ? ' no-zoom' : ''; // The picture does not grow on hover.
+		// A grid or one row scrolling sideways, on each screen (empty: as the larger screen).
+		$rows = '';
+		foreach ( cmm_dev_chain( $s['menus_row'], 'grid' ) as $dev => $row ) {
+			$rows .= ' cmm-menutiles--' . ( 'row' === $row ? 'row' : 'grid' ) . '-' . $dev;
+		}
 		$cols = (array) $s['menus_cols'];
 		$gap  = cmm_dev_chain( $s['menus_gap'], '16' ); // Empty: the standard 16 px, a tablet / phone the larger screen's.
 		$vars = '';
@@ -930,7 +935,7 @@ class CMM_Frontend {
 		$label_css      = cmm_tile_label_css( $s );
 		$vars          .= $label_css[0];
 		$state_classes .= $label_css[1];
-		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav ' . esc_attr( $class ) . ' cmm-menutiles cmm-menutiles--' . esc_attr( $layout . $shade ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '"' . $attrs . ' aria-label="' . esc_attr( $label ) . '">' . $tiles . '</nav>';
+		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav ' . esc_attr( $class ) . ' cmm-menutiles' . esc_attr( $rows ) . ' cmm-menutiles--' . esc_attr( $layout . $shade ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '"' . $attrs . ' aria-label="' . esc_attr( $label ) . '">' . $tiles . '</nav>';
 	}
 
 	/**
@@ -1086,8 +1091,7 @@ class CMM_Frontend {
 		}
 		$filters = 'yes' === $atts['filters'] ? self::filters_html( cmm_diets(), cmm_allergens() ) : '';
 		if ( $search || $filters || ( $top_nav && ! $as_images ) || $cat_nav ) {
-			// With category pictures the tools do not stay at the top: a small copy of the pictures does (front.js setupCompact()).
-			$out .= '<div class="cmm-tools' . ( $cat_nav && 'images' === cmm_settings()['cat_view'] ? ' cmm-tools--tiles' : '' ) . '">';
+			$out .= '<div class="cmm-tools' . self::tools_class( $cat_nav && 'images' === cmm_cat_view() ) . '">';
 			if ( 'top' === $place ) {
 				$out .= $search;
 			}
@@ -1608,42 +1612,24 @@ class CMM_Frontend {
 			if ( 'own' !== $s['filt_mode'] ) {
 				return 'design' === $s['filt_mode'] ? array( '', '' ) : self::chips_look();
 			}
-		} elseif ( 'menus' === $s['chips_mode'] ) { // As the menu tabs: their look.
+		} elseif ( 'menus' === $s['cat_view'] ) { // As the menus: the look of their tabs.
 			return array( ' ' . self::tabs_classes( $s ), ' style="' . esc_attr( self::tabs_vars( $s ) ) . '"' );
-		} elseif ( 'own' !== $s['chips_mode'] ) {
-			return array( '', '' );
 		}
 		$view = cmm_chips_view( $s, $p );
 		return array( ' ' . self::tabs_classes( $view ), ' style="' . esc_attr( self::tabs_vars( $view ) ) . '"' );
 	}
 
 	/**
-	 * The category buttons of a menu (“All · Starters · Mains …”).
-	 *
-	 * @param int   $mid      Menu id.
-	 * @param array $sections Sections of sections().
-	 * @return string
-	 */
-	protected static function category_nav( $mid, $sections, $subs = array() ) {
-		// Shown on the screens set (Settings → Appearance → Categories → Category buttons); off on all: none.
-		$off = cmm_dev_off( cmm_settings()['cat_nav_show'] );
-		if ( 3 === count( $off ) ) {
-			return '';
-		}
-		$html = self::category_nav_html( $mid, $sections, $subs );
-		return $off ? preg_replace( '/^(<nav\b[^>]*?\sclass=")/', '$1' . esc_attr( ltrim( cmm_dev_classes( $off ) ) ) . ' ', $html, 1 ) : $html;
-	}
-
-	/**
-	 * The category buttons or pictures themselves (category_nav()).
+	 * The category buttons of a menu (“All · Starters · Mains …”) or its
+	 * category pictures; on a page nav="no" in the shortcode leaves them out.
 	 *
 	 * @param int   $mid      Menu id.
 	 * @param array $sections Sections of sections().
 	 * @param array $subs     Menus inside.
 	 * @return string
 	 */
-	protected static function category_nav_html( $mid, $sections, $subs = array() ) {
-		if ( 'images' === cmm_settings()['cat_view'] ) {
+	protected static function category_nav( $mid, $sections, $subs = array() ) {
+		if ( 'images' === cmm_cat_view() ) {
 			return self::category_tiles( $mid, $sections, $subs );
 		}
 		$look = self::chips_look();
@@ -1660,8 +1646,9 @@ class CMM_Frontend {
 		$vars = '';
 		if ( $pics ) {
 			// The picture's size and shape on each screen (empty: as the larger one).
-			$img   = cmm_dev_chain( $s['cat_chip_img'], '32' );
-			$shape = cmm_dev_chain( $s['cat_chip_shape'], 'round' );
+			$of    = 'menus' === $s['cat_view'] ? 'menunav_' : 'cat_chip_'; // As the menus: their tabs' picture.
+			$img   = cmm_dev_chain( $s[ $of . 'img' ], '32' );
+			$shape = cmm_dev_chain( $s[ $of . 'shape' ], 'round' );
 			foreach ( array( 'd', 't', 'm' ) as $dev ) {
 				$vars .= '--cmm-chip-img-' . $dev . ':' . max( 20, min( 64, (int) $img[ $dev ] ) ) . 'px;--cmm-chip-r-' . $dev . ':' . ( 'rounded' === $shape[ $dev ] ? '22%' : '50%' ) . ';';
 			}
@@ -1719,12 +1706,28 @@ class CMM_Frontend {
 	}
 
 	/**
+	 * The search, buttons and filters above the dishes (.cmm-tools): staying at
+	 * the top while scrolling, or not (Choosing a category → Behaviour). With
+	 * category pictures they do not: a small copy of the pictures does
+	 * (front.js setupCompact()).
+	 *
+	 * @param bool $tiles The category buttons are pictures.
+	 * @return string ' cmm-tools--tiles', ' cmm-tools--static' or ''.
+	 */
+	protected static function tools_class( $tiles ) {
+		if ( empty( cmm_settings()['cat_sticky'] ) ) {
+			return ' cmm-tools--static';
+		}
+		return $tiles ? ' cmm-tools--tiles' : '';
+	}
+
+	/**
 	 * The category buttons as pictures (Settings → Appearance → Filters and
 	 * categories → Category buttons: Pictures): the category's picture (else
 	 * the first letter), a menu inside with its own, “All” (not for anchors)
 	 * with the picture set; the look of the categories' own picture settings.
 	 * The same data-cat / data-href / data-mode as the buttons, so front.js
-	 * works with them the same; on each screen a grid or one row (cats_row).
+	 * works with them the same; on each screen a grid or one row (tiles_nav()).
 	 *
 	 * @param int   $mid      Menu id.
 	 * @param array $sections Sections of sections().
@@ -1762,12 +1765,7 @@ class CMM_Frontend {
 		if ( ! $anchor ) {
 			$tiles = self::tile( ' data-cat=""', __( 'All', 'restaurant-menu-manager' ), self::tile_pic( $s['menus_all_img'], '', true ), $total, true, $s ) . $tiles;
 		}
-		// A grid or one row scrolling sideways, on each screen (empty: as the larger screen).
-		$rows = '';
-		foreach ( cmm_dev_chain( $s['cats_row'], 'grid' ) as $dev => $row ) {
-			$rows .= ' cmm-cattiles--' . ( 'row' === $row ? 'row' : 'grid' ) . '-' . $dev;
-		}
-		return self::tiles_nav( $s, $tiles, 'cmm-nav--cats cmm-cattiles' . $rows, __( 'Categories', 'restaurant-menu-manager' ), 'filter' === $mode ? '' : ' data-mode="' . esc_attr( $mode ) . '"' );
+		return self::tiles_nav( $s, $tiles, 'cmm-nav--cats cmm-cattiles', __( 'Categories', 'restaurant-menu-manager' ), 'filter' === $mode ? '' : ' data-mode="' . esc_attr( $mode ) . '"' );
 	}
 
 	/**
@@ -2069,8 +2067,8 @@ class CMM_Frontend {
 		$place   = $search ? self::search_place() : '';
 		$filters = 'yes' === $atts['filters'] ? self::filters_html( $diets, $allergen ) : '';
 		if ( $search || $filters || ( 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed ) ) {
-			$tiles_nav = 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed && 'images' === $s['cat_view'];
-			echo '<div class="cmm-tools' . ( $tiles_nav ? ' cmm-tools--tiles' : '' ) . '">';
+			$tiles_nav = 'yes' === $atts['nav'] && count( $sections ) > 1 && ! $fixed && 'images' === cmm_cat_view( $s );
+			echo '<div class="cmm-tools' . esc_attr( self::tools_class( $tiles_nav ) ) . '">';
 			if ( 'top' === $place ) {
 				echo $search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in search_html().
 			}
@@ -2114,7 +2112,7 @@ class CMM_Frontend {
 			if ( ! $flat ) {
 				// The picture is on the category button already (pictures, “photo above the category” off): not twice.
 				$as_menu = ! empty( $cat['menu'] ); // A complex menu as a category: the menu's name, description, picture.
-				self::category_image( $cat, $cat_imgs && $cat_pic && ( $as_menu || ! ( 'images' === $s['cat_view'] && ! empty( $s['cats_hide_img'] ) ) ), 'large', $cat_cls, $sc );
+				self::category_image( $cat, $cat_imgs && $cat_pic && ( $as_menu || ! ( 'images' === cmm_cat_view( $s ) && ! empty( $s['cats_hide_img'] ) ) ), 'large', $cat_cls, $sc );
 				echo 3 === count( $head_off ) ? '' : self::cat_ornament( $sc, $as_menu ? 1 : ( isset( $cat_nums[ $cid ] ) ? $cat_nums[ $cid ] : 0 ), cmm_dev_classes( $head_off ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cat_ornament().
 				$name = $as_menu ? cmm_t( $cat['name'], "menu_{$mid}_name" ) : cmm_t( $cat['name'], "category_{$cid}_name" );
 				echo '<h3 class="cmm-cat__title' . ( '' === cmm_sanitize_color( $sc['cattitle_color'] ) ? '' : ' has-color' ) . esc_attr( $head_cls ) . '">' . esc_html( $name ) . ( empty( $sc['cattitle_anchor'] ) ? '' : ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr( $as_menu ? __( 'Link to the menu', 'restaurant-menu-manager' ) : __( 'Link to the category', 'restaurant-menu-manager' ) ) . '">#</a>' ) . '</h3>';

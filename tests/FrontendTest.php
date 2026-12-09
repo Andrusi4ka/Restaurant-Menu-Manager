@@ -479,7 +479,7 @@ class FrontendTest extends RMM_TestCase {
 		// Not set: as before (a filter with “All” first and lit).
 		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
 		$this->assertStringNotContainsString( 'data-mode', $part );
-		$this->assertStringNotContainsString( 'cmm-part--sticky', $part );
+		$this->assertStringContainsString( 'cmm-part--sticky', $part, 'Staying at the top: on by default.' );
 		$this->assertStringNotContainsString( '--cmm-top', $part );
 		$this->assertMatchesRegularExpression( '/aria-label="Categories"><button type="button" class="cmm-chip is-active" data-cat="">All<\/button>/', $part );
 
@@ -549,11 +549,13 @@ class FrontendTest extends RMM_TestCase {
 	public function test_category_buttons_with_a_picture() {
 		$m = $this->ids['menu'];
 		$this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m, 'settings' => array( 'image_id' => $this->ids['img'] ) ), array( $this->ids['cake'] => null ) );
-		$this->settings( array( 'cat_view' => 'chips', 'chips_mode' => 'design' ) );
+		$this->settings( array( 'cat_view' => 'chips', 'chips_mode' => 'design' ) ); // From before: tabs of their own with Image on.
 
 		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
-		// The buttons as they are, with a small picture before the name; its size on the row; round.
-		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-nav--pics cmm-nav--pics-dev" style="--cmm-chip-img-d:32px;--cmm-chip-r-d:50%;--cmm-chip-img-t:32px;/', $part );
+		// The buttons' own look (pills), with a small picture before the name; its size on the row; round.
+		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-tabs cmm-tabs--pill cmm-nav--pics cmm-nav--pics-dev" style="--cmm-chip-img-d:32px;--cmm-chip-r-d:50%;--cmm-chip-img-t:32px;/', $part );
+		$this->assertSame( array( 'buttons', 1 ), array( cmm_settings()['cat_view'], cmm_settings()['catnav_pics'] ) );
+		$this->assertArrayNotHasKey( 'chips_mode', cmm_settings() );
 		$this->assertStringNotContainsString( 'cmm-menutile', $part );
 		// “All”: four small squares; “Mains”: its picture; the menu inside: its own; buttons keep their data.
 		$this->assertMatchesRegularExpression( '/<button type="button" class="cmm-chip is-active" data-cat=""><span class="cmm-chip__img is-all" aria-hidden="true"><svg/', $part );
@@ -565,17 +567,20 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'cmm-part--sticky"', $part );
 		$this->assertStringContainsString( 'cmm-nav--pics cmm-nav--pics-dev" style="--cmm-chip-img-d:64px;--cmm-chip-r-d:22%;--cmm-chip-img-t:64px;--cmm-chip-r-t:22%;--cmm-chip-img-m:40px;', $part, 'At most 64 px; empty: the larger screen.' );
 		// The buttons' own look: the size goes into its style.
-		$this->settings( array( 'chips_mode' => 'own' ) );
-		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
 		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-tabs cmm-tabs--\w+ cmm-nav--pics cmm-nav--pics-dev" style="--cmm-chip-img-d:64px;[^"]*--cmm-tab-/', $part );
 		$this->assertSame( 1, substr_count( $part, 'style="--cmm-chip-img' ) );
+		// As the menus: their tabs' picture, its size and shape.
+		$this->settings( array( 'cat_view' => 'menus', 'menus_nav' => 'tabs', 'menunav_pics' => 1, 'menunav_img' => array( 'd' => 40, 't' => '', 'm' => '' ), 'catnav_pics' => 0 ) );
+		$this->assertStringContainsString( 'cmm-nav--pics-dev" style="--cmm-chip-img-d:40px;', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		$this->settings( array( 'menunav_pics' => 0 ) );
+		$this->assertStringNotContainsString( 'cmm-chip__img', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 		// The switch Image (as the menus' tabs) does the same as “chips” from before.
 		$this->settings( array( 'cat_view' => 'buttons', 'catnav_pics' => 1 ) );
 		$this->assertStringContainsString( 'cmm-nav--pics-dev', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 		$this->settings( array( 'cat_view' => 'chips', 'catnav_pics' => 0 ) );
 		// The whole menu too; buttons: no pictures.
 		$this->assertStringContainsString( 'cmm-nav--pics', $this->sc( "[cmm_menu id=\"$m\"]" ) );
-		$this->settings( array( 'cat_view' => 'buttons' ) );
+		$this->settings( array( 'cat_view' => 'buttons', 'catnav_pics' => 0 ) );
 		$this->assertStringNotContainsString( 'cmm-chip__img', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 	}
 
@@ -889,27 +894,29 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'cmm-cat__desc', $this->sc( "[cmm_dishes menu=\"$m\" cat_desc=\"yes\"]" ) );
 		$this->settings( array( 'catdesc_show' => array( 'd' => '1', 't' => '', 'm' => '' ) ) );
 		$this->assertStringNotContainsString( 'cmm-cat__desc', $this->sc( "[cmm_dishes menu=\"$m\" cat_desc=\"no\"]" ) );
-		// The buttons: off on a tablet and phone (their classes), off everywhere: none.
-		$this->settings( array( 'cat_nav_show' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) );
-		$this->assertStringContainsString( '<nav class="cmm-hide-t cmm-hide-m cmm-nav', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
-		$this->settings( array( 'cat_view' => 'images' ) );
-		$this->assertMatchesRegularExpression( '/<nav [^>]*class="cmm-hide-t cmm-hide-m cmm-nav [^"]*cmm-menutiles/', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		// The buttons: always, a switch saved from before (off) changes nothing; on a page nav="no" leaves them out.
 		$this->settings( array( 'cat_view' => 'buttons', 'cat_nav_show' => array( 'd' => '0', 't' => '', 'm' => '' ) ) );
-		$this->assertStringNotContainsString( '<nav class="cmm-nav', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertStringContainsString( '<nav class="cmm-nav', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertStringNotContainsString( 'cmm-hide-', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		$this->assertStringNotContainsString( '<nav class="cmm-nav', $this->sc( "[cmm_menu id=\"$m\" nav=\"no\"]" ) );
 	}
 
 	public function test_categories_look_as_the_menus_by_default() {
 		$m = $this->ids['menu'];
-		// The buttons: as the menu tabs (their classes and variables).
-		$this->settings( array( 'cat_view' => 'buttons', 'chips_mode' => 'menus', 'tabs_style' => 'pill' ) );
-		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-tabs cmm-tabs--pill[^"]*" style="--cmm-tab-/', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
-		$this->assertSame( 'menus', cmm_default_settings()['chips_mode'] );
-		// The pictures: as the menu pictures (their own settings kept for “Own look”).
-		$this->settings( array( 'cat_view' => 'images', 'cats_look' => 'menus', 'menus_tile' => 'above', 'cats_tile' => 'below' ) );
+		// Repeat the menus' design (the standard): the menus' tabs, their classes and variables.
+		$this->assertSame( 'menus', cmm_default_settings()['cat_view'] );
+		$this->settings( array( 'menus_nav' => 'tabs', 'tabs_style' => 'underline', 'chips_style' => 'buttons' ) );
+		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-tabs cmm-tabs--underline[^"]*" style="--cmm-tab-/', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		// The menus as pictures: the categories too, with the menu pictures' look.
+		$this->settings( array( 'menus_nav' => 'images', 'menus_tile' => 'above', 'cats_tile' => 'below' ) );
+		$this->assertSame( 'images', cmm_cat_view() );
 		$this->assertStringContainsString( 'cmm-menutiles--above', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
-		$this->settings( array( 'cats_look' => 'own' ) );
+		// Tabs or pictures: their own look, whatever the menus are.
+		$this->settings( array( 'cat_view' => 'images', 'menus_nav' => 'tabs' ) );
 		$this->assertStringContainsString( 'cmm-menutiles--below', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
-		$this->assertSame( array( 'menus', 'own', 'menus' ), array( cmm_default_settings()['cats_look'], CMM_Admin::sanitize_settings( array( 'cats_look' => 'own' ) )['cats_look'], CMM_Admin::sanitize_settings( array() )['cats_look'] ) );
+		$this->settings( array( 'cat_view' => 'buttons', 'menus_nav' => 'images' ) );
+		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-tabs cmm-tabs--buttons[^"]*" style="--cmm-tab-/', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		$this->assertSame( array( 'menus', 'buttons', 'images' ), array( CMM_Admin::sanitize_settings( array() )['cat_view'], CMM_Admin::sanitize_settings( array( 'cat_view' => 'buttons' ) )['cat_view'], CMM_Admin::sanitize_settings( array( 'cat_view' => 'images' ) )['cat_view'] ) );
 	}
 
 	public function test_filter_buttons_own_look() {
@@ -917,11 +924,11 @@ class FrontendTest extends RMM_TestCase {
 			preg_match( '/<div class="cmm-filters[^"]*"[^>]*>/', $this->sc( '[cmm_filters]' ), $m );
 			return $m[0];
 		};
-		// By default as the category buttons: as the design while they are.
-		$this->settings( array( 'chips_mode' => 'design' ) );
-		$this->assertStringNotContainsString( 'cmm-tabs', $row() );
+		// By default as the category buttons: as the menus' tabs while they are.
+		$this->settings( array( 'tabs_style' => 'underline' ) );
+		$this->assertStringContainsString( 'cmm-tabs cmm-tabs--underline', $row() );
 		// The category buttons' own look: the filters take it.
-		$this->settings( array( 'chips_mode' => 'own', 'chips_style' => 'buttons', 'chips_bg' => '#112233' ) );
+		$this->settings( array( 'cat_view' => 'buttons', 'chips_style' => 'buttons', 'chips_bg' => '#112233' ) );
 		$this->assertStringContainsString( 'cmm-tabs cmm-tabs--buttons', $row() );
 		$this->assertStringContainsString( '#112233', $row() );
 		// As the design: no own look, whatever the category buttons have.
@@ -939,7 +946,7 @@ class FrontendTest extends RMM_TestCase {
 	public function test_categories_as_pictures() {
 		$m     = $this->ids['menu'];
 		$child = $this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m, 'settings' => array( 'image_id' => $this->ids['img'] ) ), array( $this->ids['cake'] => null ) );
-		$this->settings( array( 'cat_view' => 'images' ) );
+		$this->settings( array( 'cat_view' => 'menus', 'menus_nav' => 'images' ) );
 
 		$part  = $this->sc( "[cmm_categories menu=\"$m\"]" );
 		$tiles = $this->category_tiles( $part );
@@ -950,23 +957,26 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( 'menu-' . $child, key( $tiles ) );
 		$this->assertStringContainsString( 'data-href="#meny-' . $child . '"', $part );
 		// The row: as the menu pictures by default, a grid on every screen.
-		$this->assertMatchesRegularExpression( '/class="cmm-nav cmm-nav--cats cmm-cattiles cmm-cattiles--grid-d cmm-cattiles--grid-t cmm-cattiles--grid-m cmm-menutiles cmm-menutiles--below"/', $part );
+		$this->assertMatchesRegularExpression( '/class="cmm-nav cmm-nav--cats cmm-cattiles cmm-menutiles cmm-menutiles--grid-d cmm-menutiles--grid-t cmm-menutiles--grid-m cmm-menutiles--below"/', $part );
+		// As the menu pictures: their one row too.
+		$this->settings( array( 'menus_row' => array( 'd' => 'grid', 't' => '', 'm' => 'row' ) ) );
+		$this->assertStringContainsString( 'cmm-menutiles--grid-d cmm-menutiles--grid-t cmm-menutiles--row-m', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 		$this->assertStringContainsString( 'aria-label="Categories"', $part );
 		$this->assertStringNotContainsString( 'cmm-tabs', $part );
 		// A category without a picture: its first letter (the dishes without a category: “Other …”).
 		$this->assertMatchesRegularExpression( '/cmm-menutile__img is-empty" aria-hidden="true"><span class="cmm-menutile__letter">\w</', $part );
 
 		// Their own settings: the layout, columns, one row on the phone, the number of dishes.
-		$this->settings( array( 'cats_look' => 'own', 'cats_tile' => 'pill', 'cats_cols' => array( 'd' => 2, 't' => 2, 'm' => 1 ), 'cats_row' => array( 'd' => 'grid', 't' => '', 'm' => 'row' ), 'cats_tile_count' => 1 ) );
+		$this->settings( array( 'cat_view' => 'images', 'cats_tile' => 'pill', 'cats_cols' => array( 'd' => 2, 't' => 2, 'm' => 1 ), 'cats_row' => array( 'd' => 'row', 't' => 'grid', 'm' => '' ), 'cats_tile_count' => 1 ) );
 		$part = $this->sc( "[cmm_categories menu=\"$m\"]" );
-		$this->assertStringContainsString( 'cmm-cattiles--grid-d cmm-cattiles--grid-t cmm-cattiles--row-m cmm-menutiles cmm-menutiles--bottom is-shade-flat', $part ); // The white pill from before.
+		$this->assertStringContainsString( 'cmm-menutiles cmm-menutiles--row-d cmm-menutiles--grid-t cmm-menutiles--grid-m cmm-menutiles--bottom is-shade-flat', $part ); // The white pill from before.
 		$this->assertStringContainsString( '--cmm-cols-d:2;', $part );
 		$this->assertStringContainsString( '--cmm-cols-m:1;', $part );
 		$this->assertMatchesRegularExpression( '/cmm-menutile__name">Mains<\/span><span class="cmm-menutile__count">2 dishes</', $part );
 		// The menu pictures keep theirs.
-		$this->settings( array( 'menus_nav' => 'images' ) );
+		$this->settings( array( 'menus_nav' => 'images', 'menus_row' => array( 'd' => 'grid', 't' => 'row', 'm' => '' ) ) );
 		$all = $this->sc( '[cmm_menu]' );
-		$this->assertStringContainsString( 'class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--below"', $all );
+		$this->assertStringContainsString( 'class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--grid-d cmm-menutiles--row-t cmm-menutiles--row-m cmm-menutiles--below"', $all, 'One row from the tablet down.' );
 		$this->assertMatchesRegularExpression( '/<button type="button" class="cmm-chip cmm-menutile is-active" data-menu-filter="" aria-pressed="true">/', $all );
 
 		// Staying at the top: not the pictures themselves (front.js shows a small copy), the tools of the whole menu neither.
@@ -978,7 +988,14 @@ class FrontendTest extends RMM_TestCase {
 		$this->settings( array( 'cat_view' => 'buttons' ) );
 		$this->assertStringContainsString( 'cmm-part--sticky"', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 		$this->assertStringContainsString( '<div class="cmm-tools">', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// Off: the whole menu's tools scroll with the page too (buttons or pictures), [cmm_categories] as well.
+		$this->settings( array( 'cat_sticky' => 0 ) );
+		$this->assertStringContainsString( '<div class="cmm-tools cmm-tools--static">', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertStringNotContainsString( 'cmm-part--sticky', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 		$this->settings( array( 'cat_view' => 'images' ) );
+		$this->assertStringContainsString( '<div class="cmm-tools cmm-tools--static">', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertStringNotContainsString( 'cmm-part--sticktiles', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		$this->settings( array( 'cat_sticky' => 1 ) );
 
 		// As anchors: no “All”, the first lit, the mode on the row; the whole menu too.
 		$this->settings( array( 'cat_mode' => 'anchor' ) );
@@ -1019,7 +1036,7 @@ class FrontendTest extends RMM_TestCase {
 
 	public function test_filters_and_search_follow_the_settings() {
 		$m = $this->ids['menu'];
-		$this->settings( array( 'allergen_view' => 'chips', 'icon_show' => 'icon', 'chips_mode' => 'own', 'chips_style' => 'buttons', 'search_place' => 'filters', 'search_button' => 1, 'search_btn_view' => 'both', 'search_btn_place' => 'outside', 'search_bg' => '#ffffff', 'search_border' => array( 'd' => array( 2, 2, 2, 2 ) ) ) );
+		$this->settings( array( 'allergen_view' => 'chips', 'icon_show' => 'icon', 'cat_view' => 'buttons', 'chips_style' => 'buttons', 'search_place' => 'filters', 'search_button' => 1, 'search_btn_view' => 'both', 'search_btn_place' => 'outside', 'search_bg' => '#ffffff', 'search_border' => array( 'd' => array( 2, 2, 2, 2 ) ) ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringContainsString( 'cmm-chip--allergen', $html );
 		$this->settings( array( 'search_place' => 'top', 'search_btn_place' => 'inside', 'search_btn_view' => 'text', 'search_clear' => 0, 'search_count' => 0 ) );
@@ -1274,7 +1291,7 @@ class FrontendTest extends RMM_TestCase {
 	public function test_label_on_the_pictures() {
 		$m = $this->ids['menu'];
 		// The category pictures: nothing set, the layout's own label.
-		$this->settings( array( 'cat_view' => 'images', 'cats_look' => 'own' ) );
+		$this->settings( array( 'cat_view' => 'images' ) );
 		$this->assertStringNotContainsString( 'has-tn-', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 		// Their own label: font on each screen, the box behind the name, the number of dishes.
 		$this->settings(
@@ -1301,7 +1318,7 @@ class FrontendTest extends RMM_TestCase {
 	public function test_category_pictures_take_the_font_of_the_category_name() {
 		$m = $this->ids['menu'];
 		// The name of a category in the headings font, italic: the category pictures' label too.
-		$this->settings( array( 'cat_view' => 'images', 'type_cat_font' => 'heading', 'type_cat_style' => array( 'd' => 'italic', 't' => '', 'm' => '' ), 'menus_nav' => 'images', 'cats_look' => 'own' ) );
+		$this->settings( array( 'cat_view' => 'images', 'type_cat_font' => 'heading', 'type_cat_style' => array( 'd' => 'italic', 't' => '', 'm' => '' ), 'menus_nav' => 'images' ) );
 		$nav = $this->sc( "[cmm_categories menu=\"$m\"]" );
 		$this->assertStringContainsString( '--cmm-tn-ff:var(--cmm-heading-font, inherit);', $nav );
 		$this->assertStringContainsString( '--cmm-tn-fst-d:italic;', $nav );

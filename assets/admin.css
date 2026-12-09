@@ -259,7 +259,8 @@ body.cmm-drawer-open { overflow: hidden; }
 
 /* ---------- Settings: sections menu on the left, one panel each ---------- */
 .cmm-settings { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 16px; }
-.cmm-settings__nav { position: sticky; top: 46px; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: #fff; border: 1px solid var(--cmm-line); border-radius: 10px; }
+.cmm-settings__side { position: sticky; top: 46px; display: flex; flex-direction: column; gap: 14px; }
+.cmm-settings__nav { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: #fff; border: 1px solid var(--cmm-line); border-radius: 10px; }
 .cmm-settings__link { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 6px; color: #1d2327; font-size: 15px; font-weight: 500; line-height: 1.3; text-decoration: none; }
 .cmm-settings__link .dashicons { flex: none; color: #787c82; }
 .cmm-settings__link:hover, .cmm-settings__link:focus { background: var(--cmm-soft); color: var(--cmm-a); }
@@ -272,7 +273,9 @@ body.cmm-drawer-open { overflow: hidden; }
 .cmm-panel + .cmm-panel, .cmm-form + .cmm-panel { margin-top: 32px; } /* without JS all panels are shown */
 .cmm-settings.is-tabs .cmm-panel, .cmm-settings.is-tabs .cmm-form + .cmm-panel { margin-top: 0; }
 .cmm-card h3 { font-size: 17px; margin: 0 0 14px; }
-.cmm-settings .cmm-savebar { position: static; background: none; border: 0; padding: 0; margin: 4px 0 18px; }
+/* “Save settings” under the sections on the left, as wide as them (hidden on Shortcodes and Backup: admin-common.js). */
+.cmm-settings .cmm-savebar { position: static; background: none; border: 0; padding: 0; margin: 0; }
+.cmm-settings .cmm-savebar .cmm-btn--big { width: 100%; min-height: 56px; padding: 10px 12px; border-radius: 10px; font-size: 16px; line-height: 1.25; white-space: normal; text-align: center; justify-content: center; }
 
 /* Settings → Appearance: the preview (admin-preview.js), under the tabs on the right of the
    settings. The page in it is drawn at the width of the screen chosen and made smaller
@@ -313,7 +316,12 @@ body.cmm-drawer-open { overflow: hidden; }
 
 @media (max-width: 782px) {
 	.cmm-settings { grid-template-columns: 1fr; gap: 16px; }
-	.cmm-settings__nav { position: static; flex-direction: row; overflow-x: auto; padding: 6px; }
+	.cmm-settings__side { position: static; }
+	.cmm-settings__nav { flex-direction: row; overflow-x: auto; padding: 6px; }
+	/* A phone: the button at the bottom of the screen. */
+	.cmm-settings .cmm-savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; padding: 10px 16px; background: #fff; border-top: 1px solid var(--cmm-line); }
+	.cmm-settings .cmm-savebar .cmm-btn--big { min-height: 48px; }
+	.cmm-settings__body { padding-bottom: 80px; }
 	.cmm-settings__link { flex: none; white-space: nowrap; }
 }
 
@@ -734,8 +742,17 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-resprow > .cmm-resp { flex: 0 1 240px; }
 /* Settings → Appearance → Filters and categories → Category buttons: the space at the top as narrow as the other per-screen fields (the screen icons next to its label). */
 .cmm-catset .cmm-row > .cmm-field { flex: 0 1 auto; }
-.cmm-catpics > .cmm-field { flex: 0 1 auto; }
-.cmm-catset .cmm-row > .cmm-resp, .cmm-catpics > .cmm-resp { flex: 0 1 240px; }
+.cmm-catset .cmm-row > .cmm-resp { flex: 0 1 240px; }
+/* Staying at the top, its space above at the right, the switch level with the field. */
+.cmm-catstick { flex-wrap: nowrap; align-items: flex-end; }
+.cmm-catstick > .cmm-choice { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; min-width: 0; min-height: 32px; margin: 0; }
+.cmm-catstick { gap: 20px; }
+.cmm-catstick > .cmm-catstick-on { flex: 0 0 230px; }
+.cmm-catstick > .cmm-choice .cmm-tip { vertical-align: middle; }
+.cmm-admin .cmm-catstick .cmm-resp__row > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 32px; padding-right: 38px; }
+.cmm-catstick .cmm-resp__row { position: relative; }
+.cmm-catstick .cmm-resp__unit { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); pointer-events: none; }
+.cmm-catstick > .cmm-catstick-on > .cmm-field { margin: 0; }
 
 /* The menu pictures' box (as WP Banner's): the outer space, in it the frame
    (sides by its sides, corners at its corners, drawn as they are), in it the
@@ -1167,9 +1184,11 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 
 /* Appearance → Categories: the rows of a part apart (its visibility first, then the rest). */
 .cmm-catimg > .cmm-sizegrid + .cmm-sizegrid,
+.cmm-catimg > .cmm-choice + .cmm-sizegrid,
 .cmm-cattitle > .cmm-sizegrid + [data-show-dep],
 .cmm-catdesc > .cmm-sizegrid + [data-show-dep],
 [data-show-dep] > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }
+.cmm-catimg > .cmm-sizegrid + .cmm-choice { display: flex; margin-top: 16px; }
 
 /* Basics → Buttons: the colours as a table (a row for each state), then the rows of sizes apart. */
 .cmm-btnset__colors { display: grid; grid-template-columns: 90px repeat(3, minmax(0, 200px)); gap: 10px 28px; align-items: center; max-width: 860px; margin-bottom: 18px; }

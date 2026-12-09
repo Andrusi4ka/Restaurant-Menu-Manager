@@ -869,28 +869,27 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-dmodal .cmm-dmodal__cart:hover { background: var(--cmm-accent); color: #fff; }
 .cmm-dmodal .cmm-dish__actions:has(.cmm-dmodal__cart) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
-/* Category buttons as pictures (Settings → Appearance → Filters and categories → Category buttons):
-   the menu pictures' look with their own settings; on each screen a grid or one row scrolling sideways
-   (the columns set show at a time). */
-.cmm-cattiles--row-d { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
-.cmm-cattiles--row-d > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-d, 4) - 1) * var(--cmm-gap-d, 16px)) / var(--cmm-cols-d, 4)); }
+/* The menu pictures and the category pictures: on each screen a grid or one row scrolling sideways
+   (the columns set show at a time; Size and shape → The pictures). */
+.cmm-menutiles--row-d { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
+.cmm-menutiles--row-d > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-d, 4) - 1) * var(--cmm-gap-d, 16px)) / var(--cmm-cols-d, 4)); }
 @media (max-width: 1024px) {
-	.cmm-cattiles--grid-t { display: grid; overflow: visible; padding-bottom: 0; }
-	.cmm-cattiles--grid-t > .cmm-menutile { flex: initial; }
-	.cmm-cattiles--row-t { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
-	.cmm-cattiles--row-t > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-t, 3) - 1) * var(--cmm-gap-t, 14px)) / var(--cmm-cols-t, 3)); }
+	.cmm-menutiles--grid-t { display: grid; overflow: visible; padding-bottom: 0; }
+	.cmm-menutiles--grid-t > .cmm-menutile { flex: initial; }
+	.cmm-menutiles--row-t { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
+	.cmm-menutiles--row-t > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-t, 3) - 1) * var(--cmm-gap-t, 14px)) / var(--cmm-cols-t, 3)); }
 }
 @media (max-width: 600px) {
-	.cmm-cattiles--grid-m { display: grid; overflow: visible; padding-bottom: 0; }
-	.cmm-cattiles--grid-m > .cmm-menutile { flex: initial; }
-	.cmm-cattiles--row-m { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
-	.cmm-cattiles--row-m > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-m, 2) - 1) * var(--cmm-gap-m, 10px)) / var(--cmm-cols-m, 2)); }
+	.cmm-menutiles--grid-m { display: grid; overflow: visible; padding-bottom: 0; }
+	.cmm-menutiles--grid-m > .cmm-menutile { flex: initial; }
+	.cmm-menutiles--row-m { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
+	.cmm-menutiles--row-m > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-m, 2) - 1) * var(--cmm-gap-m, 10px)) / var(--cmm-cols-m, 2)); }
 }
 /* Staying at the top: not the big pictures (they scroll with the page; in the whole menu the tools then
    do too) but a small copy of them at the top of the screen (front.js setupCompact(): .cmm-compactbar,
    .is-shown once the pictures have gone up past it) – a round picture and the name in one row, as
    buttons, so they do not cover the dishes. Whatever the layout of the pictures. */
-.cmm-tools.cmm-tools--tiles { position: static; }
+.cmm-tools.cmm-tools--tiles, .cmm-tools.cmm-tools--static { position: static; } /* Not staying at the top: Choosing a category → Behaviour. */
 .cmm.cmm-compactbar { position: fixed; top: var(--cmm-top, 0); left: 0; z-index: 90; margin: 0; padding: 8px 0; background: var(--cmm-bg, #fff); box-shadow: 0 8px 14px -12px rgba(0, 0, 0, .3); visibility: hidden; opacity: 0; transform: translateY(-10px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
 .cmm.cmm-compactbar.is-shown { visibility: visible; opacity: 1; transform: none; transition: opacity .2s, transform .2s; }
 @media print { .cmm.cmm-compactbar { display: none; } }
