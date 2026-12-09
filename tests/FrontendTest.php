@@ -1509,6 +1509,66 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( array( 1, 0 ), array( CMM_Admin::sanitize_settings( array( 'dm_cart_icon' => '1' ) )['dm_cart_icon'], CMM_Admin::sanitize_settings( array() )['dm_cart_icon'] ) );
 	}
 
+	public function test_name_and_description_of_a_menu_as_set() {
+		$m = $this->menu( array( 'name' => 'Dinner', 'description' => 'Our evening menu.' ), array( $this->ids['cake'] => null ) );
+		// Not set: as now (no variables of their own, no hiding classes).
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertMatchesRegularExpression( '/<h2 class="cmm-title">/', $html );
+		$this->assertStringNotContainsString( '--cmm-mt-', $html );
+		// The name off on a phone (only for screen readers there), centred, 30px under it, its colour; the description off on a tablet, 400px wide, centred.
+		$this->settings(
+			array(
+				'menutitle_show'      => array( 'd' => '1', 't' => '', 'm' => '0' ),
+				'menutitle_align'     => array( 'd' => 'center', 't' => '', 'm' => '' ),
+				'menutitle_space'     => array( 'd' => '30', 't' => '', 'm' => '' ),
+				'menutitle_color'     => '#123456',
+				'menudesc_show'       => array( 'd' => '1', 't' => '0', 'm' => '1' ),
+				'menudesc_space'      => array( 'd' => '12', 't' => '', 'm' => '' ),
+				'menudesc_text'       => array( 'd' => 'center', 't' => '', 'm' => '' ),
+				'type_menutitle_size' => array( 'd' => '40', 't' => '', 'm' => '' ),
+			)
+		);
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( '<h2 class="cmm-title cmm-sr-m">', $html );
+		$this->assertStringContainsString( 'cmm-intro cmm-hide-t"', $html );
+		$this->assertStringContainsString( '--cmm-mt-ta-d:center;', $html );
+		$this->assertStringContainsString( '--cmm-mt-mb-d:30px;', $html );
+		$this->assertStringContainsString( '--cmm-mt-c:#123456;', $html );
+		$this->assertStringContainsString( '--cmm-md-mb-d:12px;--cmm-md-mb-t:12px;--cmm-md-mb-m:12px;', $html );
+		$this->assertStringContainsString( '--cmm-md-ta-d:center;--cmm-md-ml-d:auto;--cmm-md-mr-d:auto;', $html, 'One alignment: the text and its block.' );
+		// Its font through the typography of the texts (not under Fonts).
+		$this->assertStringContainsString( '.cmm .cmm-title', cmm_type_css( cmm_settings() ) );
+		$s = CMM_Admin::sanitize_settings( array( 'menutitle_show' => array( 'd' => 'x', 't' => '0', 'm' => '' ), 'menutitle_space' => array( 'd' => '999', 't' => 'a', 'm' => '' ), 'menudesc_space' => array( 'd' => '300' ), 'menudesc_text' => array( 'd' => 'justify' ) ) );
+		$this->assertSame( array( 'd' => '1', 't' => '0', 'm' => '' ), $s['menutitle_show'] );
+		$this->assertSame( array( 'd' => '200', 't' => '', 'm' => '' ), $s['menutitle_space'] );
+		$this->assertSame( array( 'd' => '200', 't' => '', 'm' => '' ), $s['menudesc_space'] );
+		$this->assertSame( '', $s['menudesc_text']['d'] );
+	}
+
+	public function test_photo_of_a_menu_over_its_name() {
+		$m = $this->menu( array( 'name' => 'Dinner', 'settings' => array( 'image_id' => $this->ids['img'] ) ), array( $this->ids['cake'] => null ) );
+		// Off by default: none.
+		$this->assertStringNotContainsString( 'cmm-menu-img', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// On the computer and tablet, over the name; 4 : 3 on the phone (the others 16 : 9), corners, space.
+		$this->settings( array( 'menuimg_show' => array( 'd' => 1, 't' => 1, 'm' => 0 ), 'menuimg_ratio_w' => array( 'd' => '', 't' => '', 'm' => '4' ), 'menuimg_ratio_h' => array( 'd' => '', 't' => '', 'm' => '3' ), 'menuimg_radius' => array( 'd' => '0', 't' => '', 'm' => '' ), 'menuimg_space' => array( 'd' => '24', 't' => '', 'm' => '' ), 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ), 'menuimg_bs' => 'dashed', 'menuimg_bc' => '#abcdef' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertMatchesRegularExpression( '#<header class="cmm-header"><div class="cmm-menu-img cmm-hide-m"><img [^>]+></div><h2 class="cmm-title#', $html );
+		$this->assertStringContainsString( '--cmm-mi-ratio-d:16 / 9;--cmm-mi-ratio-t:16 / 9;--cmm-mi-ratio-m:4 / 3;', $html );
+		$this->assertStringContainsString( '--cmm-mi-r-d:0px;', $html );
+		$this->assertStringContainsString( '--cmm-mi-mb-d:24px;', $html );
+		$this->assertStringContainsString( '--cmm-mi-bw-d:2px;--cmm-mi-bw-t:2px;--cmm-mi-bw-m:2px;', $html, 'One width for every side.' );
+		$this->assertStringContainsString( '--cmm-mi-bs:dashed;--cmm-mi-bc:#abcdef;', $html );
+		$this->assertStringNotContainsString( '--cmm-mi-sh', $html, 'No shadow by default.' );
+		$this->settings( array( 'menuimg_shadow' => 1, 'menuimg_shadow_y' => 6, 'menuimg_shadow_blur' => 20, 'menuimg_shadow_color' => '#000000' ) );
+		$this->assertStringContainsString( '--cmm-mi-sh:0px 6px 20px 0px #000000;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// A menu without a picture: none.
+		$plain = $this->menu( array( 'name' => 'Plain' ), array( $this->ids['cake'] => null ) );
+		$this->assertStringNotContainsString( 'cmm-menu-img', $this->sc( "[cmm_menu id=\"$plain\"]" ) );
+		$s = CMM_Admin::sanitize_settings( array( 'menuimg_show' => array( 'd' => '1', 't' => '0', 'm' => '' ), 'menuimg_ratio_w' => array( 'd' => '3' ), 'menuimg_ratio_h' => array( 'd' => '' ) ) );
+		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 0 ), $s['menuimg_show'] );
+		$this->assertSame( '', $s['menuimg_ratio_w']['d'], 'Both numbers or neither.' );
+	}
+
 	public function test_dish_window_on_a_phone() {
 		$m = $this->ids['menu'];
 		$this->settings( array( 'dish_click' => 'modal' ) );

@@ -207,7 +207,7 @@ class CMM_Frontend {
 		foreach ( cmm_font_sizes( $s ) as $dev => $px ) {
 			$vars[ '--cmm-size-' . $dev ] = $px . 'px';
 		}
-		$vars   += self::catimg_vars( $s );
+		$vars   += self::catimg_vars( $s ) + self::menuhead_vars( $s );
 		$vars   += self::catbox_vars( $s );
 		$vars   += cmm_button_vars( $s ); // The buttons (Appearance → Basics → Buttons).
 		$vars   += cmm_cartv_css( $s )[0]; // The look of the cart (Ordering → Look of the cart).
@@ -1063,6 +1063,7 @@ class CMM_Frontend {
 				'filters' => 'no',
 				'nav'     => 'no',
 				'title'   => 'no',
+				'menu_img' => 'no', // Its photo over its heading in the section (below).
 				'schema'  => $atts['schema'],
 				'group'   => null, // The group is the whole block's (front.js: setupMulti()).
 			)
@@ -1114,8 +1115,11 @@ class CMM_Frontend {
 			$mid      = (int) $m['id'];
 			$children = isset( $kids[ $mid ] ) ? $kids[ $mid ] : array();
 			$out     .= '<section class="cmm-multi__menu" id="meny-' . esc_attr( $mid ) . '" data-menu-id="' . esc_attr( $mid ) . '">';
+			$out .= self::menu_img( $m, cmm_settings() );
 			if ( 'no' !== $atts['title'] ) {
-				$out .= '<h2 class="cmm-multi__title">' . esc_html( cmm_t( $m['name'], "menu_{$mid}_name" ) ) . '</h2>';
+				// As the heading of one menu (Appearance → Menu → Heading): off on a screen, only for screen readers there.
+				$t_off = cmm_dev_off( cmm_settings()['menutitle_show'] );
+				$out  .= '<h2 class="cmm-multi__title' . esc_attr( 3 === count( $t_off ) ? ' cmm-sr' : cmm_dev_classes( $t_off, 'cmm-sr' ) ) . '">' . esc_html( cmm_t( $m['name'], "menu_{$mid}_name" ) ) . '</h2>';
 			}
 			// A menu that only holds other menus has no dishes of its own – no “no dishes yet”.
 			$out .= self::render( $m, array_merge( $inner, array( 'has_children' => $children ? 'yes' : 'no' ) ), false );
@@ -2090,13 +2094,17 @@ class CMM_Frontend {
 		$intro      = $menu['description'] && 'no' !== self::att( $atts, 'intro' );
 		$intro      = $intro && ! $fxcat;
 		$in_block   = $fxcat && $fixed_html && 'sticky' !== $fx_place; // The price inside the block (top or bottom of it).
-		if ( ( 'no' !== $atts['title'] && ! $fxcat ) || $intro || ( $fixed_html && 'top' === $fx_place && ! $in_block ) || 'yes' === $atts['print'] ) {
+		$menu_img = $fxcat || 'no' === self::att( $atts, 'menu_img' ) ? '' : self::menu_img( $menu, $s );
+		if ( ( 'no' !== $atts['title'] && ! $fxcat ) || $intro || $menu_img || ( $fixed_html && 'top' === $fx_place && ! $in_block ) || 'yes' === $atts['print'] ) {
 			echo '<header class="cmm-header">';
+			echo $menu_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in menu_img().
 			if ( 'no' !== $atts['title'] && ! $fxcat ) {
-				echo '<h2 class="cmm-title">' . esc_html( cmm_t( $menu['name'], "menu_{$mid}_name" ) ) . '</h2>';
+				// Off on a screen (Appearance → Menu → Name): only for screen readers there.
+				$t_off = cmm_dev_off( $s['menutitle_show'] );
+				echo '<h2 class="cmm-title' . esc_attr( 3 === count( $t_off ) ? ' cmm-sr' : cmm_dev_classes( $t_off, 'cmm-sr' ) ) . '">' . esc_html( cmm_t( $menu['name'], "menu_{$mid}_name" ) ) . '</h2>';
 			}
 			if ( $intro ) {
-				echo '<div class="cmm-intro">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
+				echo '<div class="cmm-intro' . esc_attr( cmm_dev_classes( cmm_dev_off( $s['menudesc_show'] ) ) ) . '">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
 			}
 			if ( $fixed_html && 'top' === $fx_place && ! $in_block ) {
 				echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
@@ -2413,6 +2421,87 @@ class CMM_Frontend {
 		if ( ! empty( $s['catimg_shadow'] ) ) {
 			$vars['--cmm-ci-sh'] = (int) $s['catimg_shadow_x'] . 'px ' . (int) $s['catimg_shadow_y'] . 'px ' . max( 0, (int) $s['catimg_shadow_blur'] ) . 'px ' . (int) $s['catimg_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'catimg' );
 		}
+		return $vars;
+	}
+
+	/**
+	 * The photo of a menu over its name (Appearance → Menu → Photo): on the
+	 * screens it is on; a menu without a picture, or off everywhere: ''.
+	 *
+	 * @param array $menu Menu.
+	 * @param array $s    Settings.
+	 * @return string
+	 */
+	protected static function menu_img( $menu, $s ) {
+		$on = cmm_dev_bools( $s['menuimg_show'] );
+		$id = empty( $menu['settings']['image_id'] ) ? 0 : cmm_image_id( (int) $menu['settings']['image_id'] );
+		if ( ! $id || ! array_filter( $on ) ) {
+			return '';
+		}
+		$img = wp_get_attachment_image( $id, 'large', false, array( 'alt' => '', 'loading' => 'lazy' ) );
+		if ( ! $img ) {
+			return '';
+		}
+		return '<div class="cmm-menu-img' . esc_attr( cmm_dev_classes( array_keys( $on, false, true ) ) ) . '">' . $img . '</div>';
+	}
+
+	/**
+	 * The name and the description of a menu (Appearance → Menu): the name's
+	 * alignment, space under it and colour; the description's alignment,
+	 * space under it and colour (only what is set).
+	 *
+	 * @param array $s Settings.
+	 * @return array
+	 */
+	protected static function menuhead_vars( $s ) {
+		$vars = array();
+		foreach ( cmm_dev_aligns( $s['menutitle_align'] ) as $dev => $a ) {
+			$vars[ '--cmm-mt-ta-' . $dev ] = $a;
+		}
+		foreach ( cmm_dev_chain( cmm_dev_values( $s['menutitle_space'] ), '' ) as $dev => $px ) {
+			if ( is_numeric( $px ) ) {
+				$vars[ '--cmm-mt-mb-' . $dev ] = max( 0, min( 200, (int) $px ) ) . 'px';
+			}
+		}
+		foreach ( cmm_dev_chain( cmm_dev_values( $s['menudesc_space'] ), '' ) as $dev => $px ) {
+			if ( is_numeric( $px ) ) {
+				$vars[ '--cmm-md-mb-' . $dev ] = max( 0, min( 200, (int) $px ) ) . 'px';
+			}
+		}
+		// One alignment: the text and its block (narrower than the column: Width) the same way.
+		foreach ( cmm_dev_aligns( $s['menudesc_text'] ) as $dev => $a ) {
+			$vars[ '--cmm-md-ta-' . $dev ] = $a;
+			$vars[ '--cmm-md-ml-' . $dev ] = 'left' === $a ? '0px' : 'auto';
+			$vars[ '--cmm-md-mr-' . $dev ] = 'right' === $a ? '0px' : 'auto';
+		}
+		// The photo: width, place, proportions (none set: 16 : 9), corners, the space under it.
+		foreach ( cmm_dev_widths( $s['menuimg_width'], $s['menuimg_width_unit'] ) as $dev => $w ) {
+			$vars[ '--cmm-mi-w-' . $dev ] = $w;
+		}
+		foreach ( cmm_dev_aligns( $s['menuimg_align'] ) as $dev => $a ) {
+			$vars[ '--cmm-mi-ml-' . $dev ] = 'left' === $a ? '0px' : 'auto';
+			$vars[ '--cmm-mi-mr-' . $dev ] = 'right' === $a ? '0px' : 'auto';
+		}
+		$pairs = cmm_dev_pairs( $s['menuimg_ratio_w'], $s['menuimg_ratio_h'] );
+		if ( array_filter( array_column( $pairs, 0 ) ) ) {
+			$prev = array( 16, 9 );
+			foreach ( $pairs as $dev => $pair ) {
+				$prev = '' !== $pair[0] ? $pair : $prev;
+				$vars[ '--cmm-mi-ratio-' . $dev ] = $prev[0] . ' / ' . $prev[1];
+			}
+		}
+		foreach ( array( 'radius' => 'r', 'space' => 'mb', 'bw' => 'bw' ) as $k => $v ) {
+			foreach ( cmm_dev_chain( cmm_dev_values( $s[ 'menuimg_' . $k ] ), '' ) as $dev => $px ) {
+				if ( is_numeric( $px ) ) {
+					$vars[ '--cmm-mi-' . $v . '-' . $dev ] = max( 0, min( 200, (int) $px ) ) . 'px';
+				}
+			}
+		}
+		$vars['--cmm-mi-bs'] = in_array( $s['menuimg_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['menuimg_bs'] : '';
+		$vars['--cmm-mi-bc'] = cmm_sanitize_color( $s['menuimg_bc'] );
+		$vars['--cmm-mi-sh'] = empty( $s['menuimg_shadow'] ) ? '' : cmm_shadow_css( $s, 'menuimg', array() )['normal'];
+		$vars['--cmm-mt-c'] = cmm_sanitize_color( $s['menutitle_color'] );
+		$vars['--cmm-md-c'] = cmm_sanitize_color( $s['menudesc_color'] );
 		return $vars;
 	}
 

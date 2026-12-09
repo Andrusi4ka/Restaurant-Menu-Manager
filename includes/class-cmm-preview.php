@@ -100,8 +100,17 @@ class CMM_Preview {
 		// The menu first: the styles and scripts it needs are then printed in the head. With the tab
 		// Categories open: one demo menu (Dinner, all the categories), so its category buttons are there.
 		$view = isset( $_POST['cmm_pv_view'] ) ? sanitize_key( wp_unslash( $_POST['cmm_pv_view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
-		$html = do_shortcode( in_array( $view, array( 'cats', 'dish' ), true ) && $demo ? '[cmm_menu id="1"]' : '[cmm_menu]' ); // The dish window: one menu, its first dish opened (admin-preview.js).
-		self::page( $html, $demo );
+		// The whole page: all the menus, one for the category tabs and the dish window. A part (p-…): the menu it
+		// is in, the rest hidden by the class of the page (page()); the complex menu its own.
+		$one  = array( 'cats', 'dish', 'p-menu', 'p-search', 'p-catnav', 'p-cats', 'p-filters', 'p-dishes', 'p-window' );
+		$code = '[cmm_menu]';
+		if ( $demo && in_array( $view, $one, true ) ) {
+			$code = '[cmm_menu id="1"]';
+		} elseif ( $demo && 'p-fixed' === $view ) {
+			$code = '[cmm_menu id="3"]';
+		}
+		$html = do_shortcode( $code );
+		self::page( $html, $demo, 0 === strpos( $view, 'p-' ) ? substr( $view, 2 ) : '' );
 		self::demo_off();
 		exit;
 	}
@@ -111,8 +120,9 @@ class CMM_Preview {
 	 *
 	 * @param string $html The menu.
 	 * @param bool   $demo The demo dishes are shown (false: the tables could not be made).
+	 * @param string $part Only this part shown ('' the whole page).
 	 */
-	protected static function page( $html, $demo ) {
+	protected static function page( $html, $demo, $part = '' ) {
 		?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
@@ -127,10 +137,23 @@ html::-webkit-scrollbar { display: none; }
 body.cmm-preview-page { margin: 0; padding: 0; }
 .cmm-preview-page .cmm-preview-bar, .cmm-preview-page .cmm-admin-notice, .cmm-preview-page .cmm-note--admin { display: none !important; }
 .cmm-preview__wrap { max-width: 1240px; margin: 0 auto; padding: 32px 20px 60px; box-sizing: border-box; }
+/* What other plugins and the theme put at the end of every page (a footer, a cookie bar …): not in the preview. */
+body.cmm-preview-page > :not(.cmm-preview__wrap):not([class*="cmm"]):not(script):not(style):not(link) { display: none !important; }
+/* Only the part of the open tab: the rest of the menu hidden (it stays in the page, so filters and buttons work). */
+.cmm-pv-part .cmm-tools { position: static !important; }
+.cmm-pv-part .cmm-compactbar { display: none !important; }
+.cmm-pv-part--menus .cmm-multi__menu, .cmm-pv-part--menus .cmm-search, .cmm-pv-part--menus .cmm-searchtop, .cmm-pv-part--menus .cmm-filters { display: none !important; }
+.cmm-pv-part--search .cmm-header, .cmm-pv-part--search .cmm-body, .cmm-pv-part--search .cmm-tools > :not(.cmm-search):not(.cmm-searchrow), .cmm-pv-part--search .cmm-searchrow > .cmm-filters { display: none !important; }
+.cmm-pv-part--filters .cmm-header, .cmm-pv-part--filters .cmm-body, .cmm-pv-part--filters .cmm-tools > :not(.cmm-filters):not(.cmm-searchrow), .cmm-pv-part--filters .cmm-searchrow > .cmm-search, .cmm-pv-part--filters .cmm-searchtop { display: none !important; }
+.cmm-pv-part--catnav .cmm-header, .cmm-pv-part--catnav .cmm-search, .cmm-pv-part--catnav .cmm-searchtop, .cmm-pv-part--catnav .cmm-filters, .cmm-pv-part--catnav .cmm-cat ~ .cmm-cat ~ .cmm-cat { display: none !important; }
+.cmm-pv-part--cats .cmm-header, .cmm-pv-part--cats .cmm-tools, .cmm-pv-part--cats .cmm-cat ~ .cmm-cat,
+.cmm-pv-part--dishes .cmm-header, .cmm-pv-part--dishes .cmm-tools, .cmm-pv-part--dishes .cmm-cat ~ .cmm-cat,
+.cmm-pv-part--fixed .cmm-tools,
+.cmm-pv-part--menu .cmm-tools, .cmm-pv-part--menu .cmm-body { display: none !important; }
 .cmm-preview__msg { margin: 0 0 20px; padding: 10px 14px; border-left: 4px solid #dba617; background: #fcf9e8; font: 14px/1.5 sans-serif; color: #1d2327; }
 </style>
 </head>
-<body <?php body_class( 'cmm-preview-page' ); ?>>
+<body <?php body_class( 'cmm-preview-page' . ( '' !== $part ? ' cmm-pv-part cmm-pv-part--' . sanitize_html_class( $part ) : '' ) ); ?>>
 <div class="cmm-preview__wrap">
 		<?php if ( ! $demo ) : ?>
 	<p class="cmm-preview__msg"><?php esc_html_e( 'The demo dishes could not be made on this server, so the dishes of your website are shown.', 'restaurant-menu-manager' ); ?></p>

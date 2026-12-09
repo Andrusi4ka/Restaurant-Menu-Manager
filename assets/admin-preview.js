@@ -48,9 +48,52 @@
 		var el = document.getElementById(id);
 		return el && !el.hidden;
 	}
+	// The tab open: base | menus | search | catnav | cats | filters | dishes | window | fixed.
+	var TABS = ['base', 'menus', 'menu', 'search', 'catnav', 'cats', 'filters', 'dishes', 'window', 'fixed'];
+	function tab() {
+		for (var i = 0; i < TABS.length; i++) {
+			if (shown('cmm-subpanel-' + TABS[i])) { return TABS[i]; }
+		}
+		return 'base';
+	}
+	// Only the part of the open tab (p-…), or the whole page: all the menus; one menu for the category
+	// tabs (its buttons) and the dish window (its first dish opened). Basics: the whole page always.
+	var MODE_KEY = 'cmm-pv-whole';
+	var whole = false;
+	try { whole = window.localStorage.getItem(MODE_KEY) === '1'; } catch (e) {}
 	function view() {
-		if (shown('cmm-subpanel-window')) { return 'dish'; }
-		return shown('cmm-subpanel-catnav') || shown('cmm-subpanel-cats') ? 'cats' : '';
+		var t = tab();
+		if (whole || t === 'base') {
+			if (t === 'window') { return 'dish'; }
+			return t === 'catnav' || t === 'cats' ? 'cats' : '';
+		}
+		return 'p-' + t;
+	}
+	var modeBtns = pv.querySelectorAll('[data-pv-mode]');
+	function syncMode() {
+		var base = tab() === 'base';
+		modeBtns.forEach(function (b) {
+			b.setAttribute('aria-pressed', (b.getAttribute('data-pv-mode') === 'whole') === (whole || base) ? 'true' : 'false');
+			b.disabled = base; // Basics: the whole page (the colours and fonts are everywhere).
+		});
+	}
+	modeBtns.forEach(function (b) {
+		b.addEventListener('click', function () {
+			whole = b.getAttribute('data-pv-mode') === 'whole';
+			try {
+				if (whole) { window.localStorage.setItem(MODE_KEY, '1'); } else { window.localStorage.removeItem(MODE_KEY); }
+			} catch (e) {}
+			syncMode();
+			if (view() !== shownView) { later(); }
+		});
+	});
+	syncMode();
+	// The filters' part: the allergy filter's list opened, to see its ticks.
+	function openFilters(frame) {
+		try {
+			var t = frame.contentDocument.querySelector('.cmm-allergen-filter__toggle[aria-expanded="false"]');
+			if (t) { t.click(); }
+		} catch (e) {}
 	}
 	// The dish window tab: the first dish opened, as a click on it does (only while a click opens the window).
 	function openDish(frame) {
@@ -134,7 +177,8 @@
 
 		frame.addEventListener('load', function () {
 			post.remove();
-			if (shownView === 'dish') { openDish(frame); }
+			if (shownView === 'dish' || shownView === 'p-window') { openDish(frame); }
+			if (shownView === 'p-filters') { openFilters(frame); }
 			// The same place of the page as before.
 			var y = 0;
 			try { y = current ? current.contentWindow.scrollY : 0; } catch (e) {}
@@ -164,7 +208,7 @@
 
 	// Another tab of the Appearance: a new page when it needs another part (Categories: one menu).
 	$(panel).on('click', '[role="tab"]', function () {
-		setTimeout(function () { if (view() !== shownView) { later(); } }, 0);
+		setTimeout(function () { syncMode(); if (view() !== shownView) { later(); } }, 0);
 	});
 
 	// The screen chosen: here or by any field.

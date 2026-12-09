@@ -279,6 +279,12 @@ body.cmm-drawer-open { overflow: hidden; }
 .cmm-settings .cmm-savebar { position: static; background: none; border: 0; padding: 0; margin: 0; }
 .cmm-settings .cmm-savebar .cmm-btn--big { width: 100%; min-height: 56px; padding: 10px 12px; border-radius: 10px; font-size: 16px; line-height: 1.25; white-space: normal; text-align: center; justify-content: center; }
 
+/* The preview's switch: only the part of the open tab, or the whole page. */
+.cmm-pv__mode { display: inline-flex; margin-left: auto; margin-right: 10px; border: 1px solid #c3c4c7; border-radius: 6px; overflow: hidden; }
+.cmm-pv__mode button { margin: 0; padding: 3px 10px; border: 0; background: #fff; color: #50575e; font-size: 12px; line-height: 1.6; cursor: pointer; }
+.cmm-pv__mode button + button { border-left: 1px solid #c3c4c7; }
+.cmm-pv__mode button[aria-pressed="true"] { background: var(--cmm-a); color: #fff; }
+.cmm-pv__mode button:disabled { cursor: default; opacity: .6; }
 /* Settings → Appearance: the preview (admin-preview.js), under the tabs on the right of the
    settings. The page in it is drawn at the width of the screen chosen and made smaller
    (transform) to fit. Its box stays on the screen while the settings scroll: as high as
@@ -1005,6 +1011,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dmc-head > .cmm-choice { margin: 0; }
 .cmm-dmc-photo-more { margin-top: 12px; }
 .cmm-dmc-ldhead { margin-top: 22px; }
+.cmm-mi-shadow { margin-top: 22px; } /* Menu → Photo: its shadow under the frame. */
+.cmm-mi-shadow h3 { font-size: 15px; }
 /* Size and background of the dish window: one row (the numbers wide, the colours as their swatches), the fields level. */
 .cmm-dm-sizebg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto 76px; gap: 12px 18px; align-items: end; }
 .cmm-dm-sizebg > .cmm-field { margin: 0; }
@@ -1017,6 +1025,11 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dmc-cartrow { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 32px; }
 .cmm-dmc-cartrow > .cmm-choice { display: flex; flex-wrap: nowrap; align-items: center; flex: 0 1 auto; min-width: 0; }
 .cmm-dmc-cartrow > .cmm-choice > input { flex: none; }
+/* A number with its unit chosen in the field, at the right (Width: px | %). */
+.cmm-resp__row:has(> .cmm-resp__unitsel) { position: relative; }
+.cmm-admin .cmm-resp__row:has(> .cmm-resp__unitsel) > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; padding-right: 58px; }
+.cmm-admin select.cmm-resp__unitsel { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: auto; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 2px 26px 2px 8px; background-position: right 6px center; background-size: 14px 14px; border: 0; background-color: transparent; box-shadow: none; font-size: 13px; line-height: 1.4; cursor: pointer; }
+.cmm-admin select.cmm-resp__unitsel:focus { box-shadow: none; outline: 2px solid #2271b1; outline-offset: 0; border-radius: 4px; }
 .cmm-dmc-sub.is-off { opacity: .4; pointer-events: none; }
 .cmm-dmc-ld-more { margin-top: 12px; }
 .cmm-dmcontent [role="tabpanel"] > .cmm-choice + .cmm-sizegrid { margin-top: 14px; }
@@ -1374,7 +1387,7 @@ h3.cmm-label-row .cmm-boxswitch[hidden] { display: none; }
 .cmm-boxset__label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .cmm-boxset__label label { margin: 0; font-weight: 600; }
 .cmm-boxset__label .cmm-states { margin-left: 0; font-size: 13px; }
-.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
+.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mt-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-md-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mi-more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
 .cmm-shadowset:has(> [data-state="normal"]:not([hidden]) > .cmm-shadowset__more[hidden]) > h3.cmm-label-row,
 .cmm-shadowset:has(> .cmm-stateonly:not([data-state="normal"]):not([hidden]) > .cmm-shadow-own[hidden]) > h3.cmm-label-row { margin-bottom: 0; } /* Off in the state shown: only the title, the same height in every state. */
 

@@ -42,8 +42,18 @@
 
 /* Header */
 .cmm-header { margin-bottom: 18px; }
-.cmm-title { font-size: 1.9em; margin: 0 0 .3em; }
-.cmm-intro { color: var(--cmm-muted); max-width: 70ch; }
+/* The name and the description of a menu (Appearance → Menu): as set on each screen, else as the design. */
+.cmm { --cmm-mt-ta: var(--cmm-mt-ta-d, start); --cmm-mt-mb: var(--cmm-mt-mb-d, .3em); --cmm-md-ml: var(--cmm-md-ml-d, 0); --cmm-md-mr: var(--cmm-md-mr-d, 0); --cmm-md-ta: var(--cmm-md-ta-d, start); --cmm-md-mb: var(--cmm-md-mb-d, 0); }
+@media (max-width: 1024px) { .cmm { --cmm-mt-ta: var(--cmm-mt-ta-t, var(--cmm-mt-ta-d, start)); --cmm-mt-mb: var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .3em)); --cmm-md-ml: var(--cmm-md-ml-t, var(--cmm-md-ml-d, 0)); --cmm-md-mr: var(--cmm-md-mr-t, var(--cmm-md-mr-d, 0)); --cmm-md-ta: var(--cmm-md-ta-t, var(--cmm-md-ta-d, start)); --cmm-md-mb: var(--cmm-md-mb-t, var(--cmm-md-mb-d, 0)); } }
+@media (max-width: 600px) { .cmm { --cmm-mt-ta: var(--cmm-mt-ta-m, var(--cmm-mt-ta-t, var(--cmm-mt-ta-d, start))); --cmm-mt-mb: var(--cmm-mt-mb-m, var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .3em))); --cmm-md-ml: var(--cmm-md-ml-m, var(--cmm-md-ml-t, var(--cmm-md-ml-d, 0))); --cmm-md-mr: var(--cmm-md-mr-m, var(--cmm-md-mr-t, var(--cmm-md-mr-d, 0))); --cmm-md-ta: var(--cmm-md-ta-m, var(--cmm-md-ta-t, var(--cmm-md-ta-d, start))); --cmm-md-mb: var(--cmm-md-mb-m, var(--cmm-md-mb-t, var(--cmm-md-mb-d, 0))); } }
+/* The photo of a menu over its name (Appearance → Menu → Photo): 16 : 9 unless set, the corners of Basics, 16px under it. */
+.cmm { --cmm-mi-w: var(--cmm-mi-w-d, 100%); --cmm-mi-ml: var(--cmm-mi-ml-d, 0); --cmm-mi-mr: var(--cmm-mi-mr-d, 0); --cmm-mi-ratio: var(--cmm-mi-ratio-d, 16 / 9); --cmm-mi-r: var(--cmm-mi-r-d, var(--cmm-radius)); --cmm-mi-mb: var(--cmm-mi-mb-d, 16px); --cmm-mi-bw: var(--cmm-mi-bw-d, 0px); }
+@media (max-width: 1024px) { .cmm { --cmm-mi-w: var(--cmm-mi-w-t, var(--cmm-mi-w-d, 100%)); --cmm-mi-ml: var(--cmm-mi-ml-t, var(--cmm-mi-ml-d, 0)); --cmm-mi-mr: var(--cmm-mi-mr-t, var(--cmm-mi-mr-d, 0)); --cmm-mi-ratio: var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9)); --cmm-mi-r: var(--cmm-mi-r-t, var(--cmm-mi-r-d, var(--cmm-radius))); --cmm-mi-mb: var(--cmm-mi-mb-t, var(--cmm-mi-mb-d, 16px)); --cmm-mi-bw: var(--cmm-mi-bw-t, var(--cmm-mi-bw-d, 0px)); } }
+@media (max-width: 600px) { .cmm { --cmm-mi-w: var(--cmm-mi-w-m, var(--cmm-mi-w-t, var(--cmm-mi-w-d, 100%))); --cmm-mi-ml: var(--cmm-mi-ml-m, var(--cmm-mi-ml-t, var(--cmm-mi-ml-d, 0))); --cmm-mi-mr: var(--cmm-mi-mr-m, var(--cmm-mi-mr-t, var(--cmm-mi-mr-d, 0))); --cmm-mi-ratio: var(--cmm-mi-ratio-m, var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9))); --cmm-mi-r: var(--cmm-mi-r-m, var(--cmm-mi-r-t, var(--cmm-mi-r-d, var(--cmm-radius)))); --cmm-mi-mb: var(--cmm-mi-mb-m, var(--cmm-mi-mb-t, var(--cmm-mi-mb-d, 16px))); --cmm-mi-bw: var(--cmm-mi-bw-m, var(--cmm-mi-bw-t, var(--cmm-mi-bw-d, 0px))); } }
+.cmm-menu-img { box-sizing: border-box; width: var(--cmm-mi-w); max-width: 100%; margin: 0 var(--cmm-mi-mr) var(--cmm-mi-mb) var(--cmm-mi-ml); overflow: hidden; border: var(--cmm-mi-bw) var(--cmm-mi-bs, solid) var(--cmm-mi-bc, var(--cmm-line)); border-radius: var(--cmm-mi-r); box-shadow: var(--cmm-mi-sh, none); }
+.cmm-menu-img img { display: block; width: 100%; height: auto; aspect-ratio: var(--cmm-mi-ratio); object-fit: cover; border-radius: 0; }
+.cmm-title { font-size: 1.9em; margin: 0 0 var(--cmm-mt-mb); text-align: var(--cmm-mt-ta); color: var(--cmm-mt-c, inherit); }
+.cmm-intro { color: var(--cmm-md-c, var(--cmm-muted)); max-width: 70ch; margin-left: var(--cmm-md-ml); margin-right: var(--cmm-md-mr); margin-bottom: var(--cmm-md-mb); text-align: var(--cmm-md-ta); }
 .cmm-intro p { margin: 0 0 .6em; }
 /* [cmm_menu_info]: the picture of a menu on its own. */
 .cmm-menu__img, .cmm-dishinfo__img { overflow: hidden; border-radius: var(--cmm-radius); }
@@ -676,7 +686,10 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-nav--menus .cmm-chip { font-weight: 600; }
 .cmm-multi__menu { margin: 0 0 48px; scroll-margin-top: 80px; }
 .cmm-multi__menu:last-of-type { margin-bottom: 0; }
-.cmm-multi__title { margin: 0 0 .5em; padding-bottom: .3em; border-bottom: 2px solid var(--cmm-accent); color: var(--cmm-text); font-size: 1.7em; line-height: 1.25; }
+.cmm-multi__title { margin: 0 0 var(--cmm-mtx-mb); padding-bottom: .3em; border-bottom: 2px solid var(--cmm-accent); color: var(--cmm-mt-c, var(--cmm-text)); font-size: 1.7em; line-height: 1.25; text-align: var(--cmm-mt-ta); } /* All the menus: each one's heading (Appearance → Menu → Heading). */
+.cmm { --cmm-mtx-mb: var(--cmm-mt-mb-d, .5em); }
+@media (max-width: 1024px) { .cmm { --cmm-mtx-mb: var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .5em)); } }
+@media (max-width: 600px) { .cmm { --cmm-mtx-mb: var(--cmm-mt-mb-m, var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .5em))); } }
 .cmm-multi > .cmm-noresults { margin-top: 16px; }
 @media print { .cmm-multi .cmm-tools { display: none; } .cmm-multi__menu[hidden] { display: block; } }
 /* Menus inside a menu (“Breakfasts” → complex breakfasts): under its own dishes, each in a soft box. */

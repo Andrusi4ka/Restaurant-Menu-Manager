@@ -449,6 +449,32 @@ function cmm_build_default_settings() {
 		'cattitle_ornament_text' => 'N°',  // Before the number.
 		'cattitle_ornament_color' => '',   // '' = the main colour.
 		'catimg_lift'          => array( 'd' => '', 't' => '', 'm' => '' ), // The picture over the top edge of the block, px.
+		// Appearance → Menu: the photo, the name and the description of a menu (its header), as the category's.
+		'menuimg_show'         => array( 'd' => 0, 't' => 0, 'm' => 0 ),    // Over the name, each screen; off by default.
+		'menuimg_width'        => array( 'd' => '', 't' => '', 'm' => '' ),  // '' = the whole column.
+		'menuimg_width_unit'   => 'px',
+		'menuimg_align'        => array( 'd' => '', 't' => '', 'm' => '' ),  // left | center | right.
+		'menuimg_ratio_w'      => array( 'd' => '', 't' => '', 'm' => '' ),  // width : height on each screen ('' = 16 : 9 / the larger screen's).
+		'menuimg_ratio_h'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menuimg_radius'       => array( 'd' => '', 't' => '', 'm' => '' ),  // px ('' = the corners of Basics).
+		'menuimg_space'        => array( 'd' => '', 't' => '', 'm' => '' ),  // The space under it, px ('' = 16).
+		'menuimg_bw'           => array( 'd' => '', 't' => '', 'm' => '' ),  // A frame: one width for every side, px ('' = none).
+		'menuimg_bs'           => '',  // '' (solid) | dashed | dotted | double.
+		'menuimg_bc'           => '',  // '' = the colour of the lines.
+		'menuimg_shadow'        => 0,   // Its shadow, off by default.
+		'menuimg_shadow_x'      => 0,
+		'menuimg_shadow_y'      => 4,
+		'menuimg_shadow_blur'   => 16,
+		'menuimg_shadow_spread' => 0,
+		'menuimg_shadow_color'  => 'rgba(0,0,0,0.15)',
+		'menutitle_show'       => array( 'd' => '1', 't' => '', 'm' => '' ), // Off: only for screen readers.
+		'menutitle_align'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menutitle_space'      => array( 'd' => '', 't' => '', 'm' => '' ),  // The space under it, px ('' = as the design).
+		'menutitle_color'      => '',
+		'menudesc_show'        => array( 'd' => '1', 't' => '', 'm' => '' ),
+		'menudesc_space'       => array( 'd' => '', 't' => '', 'm' => '' ),  // The space under it, px ('' = as the design).
+		'menudesc_text'        => array( 'd' => '', 't' => '', 'm' => '' ),  // The text and its block: left | center | right.
+		'menudesc_color'       => '',
 		'catdesc_show'         => array( 'd' => '1', 't' => '', 'm' => '' ),
 		'catdesc_width'        => array( 'd' => '', 't' => '', 'm' => '' ),
 		'catdesc_width_unit'   => 'px',
@@ -1386,6 +1412,9 @@ function cmm_type_elements() {
 		'name'  => array( __( 'Dish name', 'restaurant-menu-manager' ), '.cmm .cmm-dish__name, .cmm-dmodal .cmm-dish__name' ),
 		'desc'  => array( __( 'Description', 'restaurant-menu-manager' ), '.cmm .cmm-dish__desc, .cmm-dmodal .cmm-dish__desc' ),
 		'price' => array( __( 'Price', 'restaurant-menu-manager' ), '.cmm .cmm-dish__price, .cmm-dmodal .cmm-dish__price, .cmm .cmm-fixed-price' ),
+		// menu: set under Appearance → Menu (the name and the description of a menu), not under Fonts.
+		'menutitle' => array( __( 'Name of the menu', 'restaurant-menu-manager' ), '.cmm .cmm-title, .cmm .cmm-multi__title', 'menu' ),
+		'menudesc'  => array( __( 'Description of the menu', 'restaurant-menu-manager' ), '.cmm .cmm-intro', 'menu' ),
 		// cats: set under Appearance → Categories (the name, the description), not under Fonts.
 		'cat'     => array( __( 'Category name', 'restaurant-menu-manager' ), '.cmm .cmm-cat__title', 'cats' ),
 		'catdesc' => array( __( 'Description of a category', 'restaurant-menu-manager' ), '.cmm .cmm-cat__desc', 'cats' ),
@@ -2880,6 +2909,24 @@ function cmm_dm_text_css( $s ) {
 		}
 	}
 	return array( $vars, $cls );
+}
+
+/**
+ * Two numbers (width : height) on each screen as pairs: [ w, h ], or
+ * [ '', '' ] where not both are set.
+ *
+ * @param mixed $w Widths on each screen.
+ * @param mixed $h Heights on each screen.
+ * @return array 'd' | 't' | 'm' => [ w, h ].
+ */
+function cmm_dev_pairs( $w, $h ) {
+	$w   = cmm_dev_values( $w );
+	$h   = cmm_dev_values( $h );
+	$out = array();
+	foreach ( array( 'd', 't', 'm' ) as $dev ) {
+		$out[ $dev ] = absint( $w[ $dev ] ) > 0 && absint( $h[ $dev ] ) > 0 ? array( min( 50, absint( $w[ $dev ] ) ), min( 50, absint( $h[ $dev ] ) ) ) : array( '', '' );
+	}
+	return $out;
 }
 
 /**

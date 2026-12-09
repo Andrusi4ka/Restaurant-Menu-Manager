@@ -545,6 +545,22 @@
 			$('.cmm-dmc-photo-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-dm-img').on('change', syncDmImg);
+		// The heading of a menu: its settings only while it is on for the screen chosen.
+		function syncMt() {
+			var $on = $('.cmm-mt-on').not('[hidden]').find('.cmm-mt-show');
+			$('.cmm-mt-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-mt-show').on('change', syncMt);
+		function syncMi() {
+			var $on = $('.cmm-mi-on').not('[hidden]').find('.cmm-mi-show');
+			$('.cmm-mi-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-mi-show').on('change', syncMi);
+		function syncMd() {
+			var $on = $('.cmm-md-on').not('[hidden]').find('.cmm-md-show');
+			$('.cmm-md-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-md-show').on('change', syncMd);
 		// The “Cart” button in the dish window: one setting in two places, kept the same.
 		$(document).on('change', '.cmm-cartdm', function () {
 			$('.cmm-cartdm').prop('checked', this.checked);
@@ -557,7 +573,7 @@
 			$('.cmm-dmc-ld-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-dm-ld').on('change', syncDmLd);
-		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); }, 0); });
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncMt(); syncMd(); syncMi(); }, 0); });
 		// The space at the top (and its screen icons): only while the buttons stay at the top.
 		$('#cmm-cat-sticky').on('change', function () {
 			$('.cmm-catstick-on').prop('hidden', !this.checked);
