@@ -4173,8 +4173,6 @@ class CMM_Admin {
 	 */
 	protected static function filters_cards( $s ) {
 		$tip_empty = __( 'E.g. no vegan dish in the menu: no “Vegan” button. An allergen no dish contains is left out of the allergy filter.', 'restaurant-menu-manager' );
-		$tip_look  = __( 'As the category buttons: the diet and allergen buttons look like the category buttons (Settings → Appearance → Categories). Own look: their own colours, text, spaces and shadow – the same settings as the menu tabs, but their own.', 'restaurant-menu-manager' );
-		$mode      = in_array( $s['filt_mode'], array( 'design', 'own' ), true ) ? $s['filt_mode'] : 'cats';
 		?>
 		<div class="cmm-card cmm-filtset">
 			<h3><?php esc_html_e( 'What the filters show', 'restaurant-menu-manager' ); ?></h3>
@@ -4194,21 +4192,8 @@ class CMM_Admin {
 
 		<?php self::icons_card( $s ); ?>
 
-		<div class="cmm-card">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Look of the filter buttons', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_look ); ?>" data-tip="<?php echo esc_attr( $tip_look ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<div class="cmm-row cmm-chipsmode">
-				<p class="cmm-field"><label for="cmm-filt-mode" class="screen-reader-text"><?php esc_html_e( 'Look of the filter buttons', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-filt-mode" name="s[filt_mode]">
-						<option value="cats" <?php selected( 'cats', $mode ); ?>><?php esc_html_e( 'As the category buttons', 'restaurant-menu-manager' ); ?></option>
-						<option value="design" <?php selected( 'design', $mode ); ?>><?php esc_html_e( 'As the design (round buttons)', 'restaurant-menu-manager' ); ?></option>
-						<option value="own" <?php selected( 'own', $mode ); ?>><?php esc_html_e( 'Own look (set below)', 'restaurant-menu-manager' ); ?></option>
-					</select>
-				</p>
-			</div>
-		</div>
-		<div id="cmm-filt-own"<?php echo 'own' === $mode ? '' : ' hidden'; ?>>
-			<?php self::tabs_cards( $s, 'filt' ); ?>
-		</div>
+		<?php // Their look: always their own (the same kinds of settings as the menu tabs). ?>
+		<?php self::tabs_cards( $s, 'filt' ); ?>
 		<?php
 	}
 	/**
@@ -4236,16 +4221,7 @@ class CMM_Admin {
 						<?php endforeach; ?>
 					</select>
 				</p>
-				<p class="cmm-field"><label for="cmm-icon-cards"><?php esc_html_e( 'On the dish cards', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-icon-cards" name="s[icon_cards]">
-						<?php foreach ( $show_opts as $k => $label ) : ?>
-							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['icon_cards'] ); ?>><?php echo esc_html( 'text' === $k ? __( 'Text only (as before)', 'restaurant-menu-manager' ) : $label ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</p>
-				<div class="cmm-field"><div class="cmm-resp__head"><label for="cmm-icon-size"><?php esc_html_e( 'Size of the icons', 'restaurant-menu-manager' ); ?></label></div>
-					<div class="cmm-resp__row"><input type="number" id="cmm-icon-size" name="s[icon_size]" min="10" max="48" value="<?php echo esc_attr( (string) $s['icon_size'] ); ?>"><span class="cmm-resp__unit" aria-hidden="true">px</span></div>
-				</div>
+				<?php self::device_field( 'icon_size', __( 'Size of the icons', 'restaurant-menu-manager' ), cmm_dev_values( $s['icon_size'] ), array( 'min' => 10, 'max' => 48, 'unit' => 'px', 'chain' => '18' ) ); ?>
 				<div class="cmm-field"><label><?php esc_html_e( 'Colour of the icons', 'restaurant-menu-manager' ); ?></label>
 					<?php self::color_pick( 's[icon_color]', (string) $s['icon_color'], '#222222', __( 'Colour of the icons', 'restaurant-menu-manager' ), true ); ?>
 				</div>
@@ -4392,6 +4368,16 @@ class CMM_Admin {
 					</div>
 					<label class="cmm-choice"><input type="checkbox" name="s[show_ingr]" value="1" <?php checked( ! empty( $s['show_ingr'] ) ); ?>> <?php esc_html_e( 'Ingredients', 'restaurant-menu-manager' ); ?></label>
 					<label class="cmm-choice"><input type="checkbox" name="s[show_allergens]" value="1" <?php checked( ! empty( $s['show_allergens'] ) ); ?>> <?php esc_html_e( 'Allergens', 'restaurant-menu-manager' ); ?></label>
+					<?php // How the diets and allergens show on the cards and in the dish window (their icons: Filters → Icons). ?>
+					<div class="cmm-dishcontent__sub">
+						<p class="cmm-field"><label for="cmm-icon-cards"><?php esc_html_e( 'Diets and allergens on the cards', 'restaurant-menu-manager' ); ?></label>
+							<select id="cmm-icon-cards" name="s[icon_cards]">
+								<?php foreach ( array( 'text' => __( 'Text only', 'restaurant-menu-manager' ), 'both' => __( 'Icon and text', 'restaurant-menu-manager' ), 'icon' => __( 'Icon only (the name as a tip)', 'restaurant-menu-manager' ) ) as $k => $label ) : ?>
+									<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $s['icon_cards'] ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</p>
+					</div>
 					<label class="cmm-choice"><input type="checkbox" name="s[show_add]" value="1" <?php checked( ! empty( $s['show_add'] ) ); ?>> <?php esc_html_e( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ); ?></label>
 				</div>
 			</div>
@@ -4897,6 +4883,7 @@ class CMM_Admin {
 	 */
 	public static function sanitize_settings( $in ) {
 		$in  = is_array( $in ) ? $in : array();
+		$in  = cmm_filt_migrate( cmm_cat_view_migrate( $in ) ); // Looks chosen as before (a backup): the categories', the filter buttons'.
 		$d   = cmm_default_settings();
 		$out = array();
 		foreach ( array( 'accent_color', 'text_color', 'muted_color', 'bg_color', 'card_color' ) as $k ) {
@@ -5059,9 +5046,7 @@ class CMM_Admin {
 		foreach ( array( 'filter_diets', 'filter_allergens', 'filter_hide_empty', 'filter_clear' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
-		$in = cmm_cat_view_migrate( $in ); // The look of the categories chosen as before (a backup).
 		// The filter buttons: as the category buttons, as the design or their own look.
-		$out['filt_mode'] = isset( $in['filt_mode'] ) && in_array( $in['filt_mode'], array( 'design', 'own' ), true ) ? $in['filt_mode'] : 'cats';
 		$out['allergen_view'] = isset( $in['allergen_view'] ) && 'chips' === $in['allergen_view'] ? 'chips' : 'list';
 		// Category buttons: scrolling to the dishes, sticking, the space at the top.
 		$out['cat_mode']   = cmm_cat_mode( $in );
@@ -5176,7 +5161,9 @@ class CMM_Admin {
 		// Icons: how they show, size, colour; for each diet and allergen built-in / own picture / none.
 		$out['icon_show']  = isset( $in['icon_show'] ) && in_array( $in['icon_show'], array( 'both', 'icon', 'text' ), true ) ? $in['icon_show'] : 'both';
 		$out['icon_cards'] = isset( $in['icon_cards'] ) && in_array( $in['icon_cards'], array( 'both', 'icon', 'text' ), true ) ? $in['icon_cards'] : 'text';
-		$out['icon_size']  = max( 10, min( 48, absint( isset( $in['icon_size'] ) ? $in['icon_size'] : 18 ) ) );
+		foreach ( cmm_dev_values( isset( $in['icon_size'] ) ? $in['icon_size'] : '' ) as $dev => $one ) { // Each screen; a tablet / phone empty: the larger screen's.
+			$out['icon_size'][ $dev ] = is_numeric( $one ) ? (string) max( 10, min( 48, (int) $one ) ) : ( 'd' === $dev ? '18' : '' );
+		}
 		$out['icon_color'] = cmm_sanitize_color( isset( $in['icon_color'] ) ? $in['icon_color'] : '' );
 		$out['icon_mode']  = array();
 		$out['icon_img']   = array();

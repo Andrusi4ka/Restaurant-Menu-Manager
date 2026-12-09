@@ -250,14 +250,39 @@
 		var formState = function () {
 			var out = [];
 			new FormData(watched).forEach(function (v, k) {
-				if (typeof v === 'string') { out.push(k + '=' + v); }
+				// The open section is sent too, but is no change.
+				if (typeof v === 'string' && k !== 'tab') { out.push(k + '=' + v); }
 			});
 			return out.join('&');
 		};
 		var savedState = null;
 		var leaving = false;
+		/*
+		 * “Save settings” (in the form or for it: form="…"): greyed out while
+		 * nothing differs from what was saved. Checked after every change (the
+		 * page's own scripts change fields too, so also now and then); without
+		 * JS, or before the page is counted, it stays usable.
+		 */
+		var saveButtons = Array.prototype.slice.call(watched.querySelectorAll('button[type="submit"]'));
+		if (watched.id) {
+			saveButtons = saveButtons.concat(Array.prototype.slice.call(document.querySelectorAll('button[type="submit"][form="' + watched.id + '"]')));
+		}
+		var syncSave = function () {
+			if (savedState === null) { return; }
+			var same = formState() === savedState;
+			saveButtons.forEach(function (b) { b.disabled = same; });
+		};
+		var later = function () { setTimeout(syncSave, 0); };
+		['input', 'change', 'click', 'keyup'].forEach(function (type) {
+			document.addEventListener(type, later, true);
+		});
+		if (window.jQuery) { window.jQuery(document).on('change input', later); }
 		window.addEventListener('load', function () {
-			setTimeout(function () { savedState = formState(); }, 300);
+			setTimeout(function () {
+				savedState = formState();
+				syncSave();
+				setInterval(function () { if (!document.hidden) { syncSave(); } }, 1000);
+			}, 300);
 		});
 		// Saving (or another form of the page sent on purpose): no question.
 		document.addEventListener('submit', function () {

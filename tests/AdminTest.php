@@ -889,13 +889,18 @@ class AdminTest extends RMM_TestCase {
 			$this->assertStringContainsString( 'name="' . $name . '"', $cats, $name );
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $filters, $name );
 		}
-		foreach ( array( 's[filter_diets]', 's[allergen_view]', 's[icon_show]', 's[filt_mode]', 's[filt_style]' ) as $name ) {
+		foreach ( array( 's[filter_diets]', 's[allergen_view]', 's[icon_show]', 's[filt_style]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $filters, $name );
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $cats, $name );
 		}
-		// The filters' own look: hidden while they are as the category buttons (the default).
-		$this->assertStringContainsString( '<div id="cmm-filt-own" hidden>', $filters );
-		$this->assertMatchesRegularExpression( '/<option value="cats"\s+selected/', $filters );
+		// Diets and allergens on the cards: with the content of the cards (Dish cards), not under Filters.
+		$this->assertStringNotContainsString( 'name="s[icon_cards]"', $filters );
+		$dishes = substr( $html, strpos( $html, 'id="cmm-subpanel-dishes"' ) );
+		$dishes = substr( $dishes, 0, strpos( $dishes, 'id="cmm-subpanel-window"' ) );
+		$this->assertLessThan( strpos( $dishes, 'name="s[icon_cards]"' ), strpos( $dishes, 'name="s[show_allergens]"' ) );
+		// The filters' look: always their own, its cards shown (no choice of it).
+		$this->assertStringNotContainsString( 'filt_mode', $html );
+		$this->assertStringNotContainsString( 'cmm-filt-own', $filters );
 		$this->assertStringContainsString( 'data-prefix="filt"', $filters );
 
 		$save = function ( $post ) {
@@ -904,12 +909,19 @@ class AdminTest extends RMM_TestCase {
 			$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 			return get_option( 'cmm_settings' );
 		};
-		$s = $save( array( 's' => array( 'filt_mode' => 'own', 'filt_style' => 'underline', 'filt_bg' => '#123456' ) ) );
-		$this->assertSame( array( 'own', 'underline', '#123456' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'] ) );
-		$this->assertSame( 'cats', $save( array( 's' => array( 'filt_mode' => 'nope' ) ) )['filt_mode'] );
-		// No copying from the menu tabs or the category buttons any more: the filter buttons keep their own.
-		$s = $save( array( 's' => array( 'filt_mode' => 'own', 'filt_style' => 'underline', 'filt_bg' => '#123456', 'tabs_style' => 'buttons', 'tabs_bg' => '#aa0000' ), 'filt_copy' => 'tabs' ) );
-		$this->assertSame( array( 'own', 'underline', '#123456' ), array( $s['filt_mode'], $s['filt_style'], $s['filt_bg'] ) );
+		$s = $save( array( 's' => array( 'filt_style' => 'underline', 'filt_bg' => '#123456' ) ) );
+		$this->assertSame( array( 'underline', '#123456' ), array( $s['filt_style'], $s['filt_bg'] ) );
+		$this->assertArrayNotHasKey( 'filt_mode', $s );
+		// A backup from before, “As the category buttons”: the look they had copied (the category buttons' own; as the menus: the menu tabs').
+		$of = CMM_Admin::sanitize_settings( array( 'filt_mode' => 'cats', 'cat_view' => 'buttons', 'chips_style' => 'segmented', 'filt_style' => 'underline' ) );
+		$this->assertSame( 'segmented', $of['filt_style'] );
+		$of = CMM_Admin::sanitize_settings( array( 'filt_mode' => 'cats', 'cat_view' => 'menus', 'tabs_style' => 'buttons', 'chips_style' => 'segmented' ) );
+		$this->assertSame( 'buttons', $of['filt_style'] );
+		// Their own (or “As the design”): as it is.
+		$this->assertSame( 'underline', CMM_Admin::sanitize_settings( array( 'filt_mode' => 'design', 'cat_view' => 'buttons', 'chips_style' => 'segmented', 'filt_style' => 'underline' ) )['filt_style'] );
+		// No copying from the menu tabs or the category buttons on saving: the filter buttons keep their own.
+		$s = $save( array( 's' => array( 'filt_style' => 'underline', 'filt_bg' => '#123456', 'tabs_style' => 'buttons', 'tabs_bg' => '#aa0000' ), 'filt_copy' => 'tabs' ) );
+		$this->assertSame( array( 'underline', '#123456' ), array( $s['filt_style'], $s['filt_bg'] ) );
 		$this->assertStringNotContainsString( 'name="filt_copy"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 	}
 

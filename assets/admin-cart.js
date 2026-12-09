@@ -466,10 +466,7 @@
 				$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', !own);
 			});
 		});
-		// Filters: the buttons' own look only when chosen; an icon's own picture only for “Own picture”.
-		$('#cmm-filt-mode').on('change', function () {
-			$('#cmm-filt-own').prop('hidden', this.value !== 'own');
-		});
+		// Filters: an icon's own picture only for “Own picture”.
 		$('.cmm-icon-mode').on('change', function () {
 			$(this).closest('.cmm-iconrow').find('.cmm-iconrow__pic').prop('hidden', this.value !== 'own');
 		});

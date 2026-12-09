@@ -484,11 +484,10 @@ function cmm_build_default_settings() {
 		// Icons of the diets and allergens (cmm_filter_icon()).
 		'icon_show'            => 'both', // On the filter buttons: both | icon | text.
 		'icon_cards'           => 'text', // On the dish cards and in the dish window: text | both | icon.
-		'icon_size'            => 18,     // px.
+		'icon_size'            => array( 'd' => '18', 't' => '', 'm' => '' ), // px, each screen ('' on a tablet / phone: the larger screen's; one number from before: the computer's).
 		'icon_color'           => '',     // '' = the colour of the text.
 		'icon_mode'            => array(), // key => '' (built-in) | own | none.
 		'icon_img'             => array(), // key => attachment id of an own picture.
-		'filt_mode'            => 'cats',   // The filter buttons. cats: as the category buttons | design | own: the filt_… settings.
 		// Search (Settings → Appearance → Search).
 		'search_show'       => 1,
 		'search_in'         => array( 'name', 'ingredients', 'category', 'allergens' ), // See cmm_search_fields().
@@ -1268,6 +1267,33 @@ function cmm_cat_view( $s = null ) {
 }
 
 /**
+ * The filter buttons “As the category buttons” from before (filt_mode cats,
+ * the standard): the look they had then copied into their own settings
+ * (filt_…), so they look the same and it can be changed there. The
+ * categories as the menus or pictures: the menu tabs' look, else the
+ * category buttons' own (chips_…). Their own look (“As the design” from
+ * before too: own, pills): as it is.
+ *
+ * @param array $s Settings (all of them: the look copied comes from them).
+ * @return array
+ */
+function cmm_filt_migrate( $s ) {
+	if ( ! array_key_exists( 'filt_mode', $s ) ) {
+		return $s;
+	}
+	if ( ! in_array( $s['filt_mode'], array( 'own', 'design' ), true ) && isset( $s['cat_view'] ) ) {
+		$from = 'buttons' === $s['cat_view'] ? 'chips_' : 'tabs_';
+		foreach ( $s as $k => $v ) {
+			if ( 0 === strpos( $k, $from ) ) {
+				$s[ 'filt_' . substr( $k, strlen( $from ) ) ] = $v;
+			}
+		}
+	}
+	unset( $s['filt_mode'] );
+	return $s;
+}
+
+/**
  * The choice of the categories' look from before (cat_view with chips_mode for
  * the buttons, cats_look for the pictures) as one cat_view: as the menus where
  * it was so, else buttons or pictures with their own look (the round buttons
@@ -1810,6 +1836,7 @@ function cmm_settings() {
 		}
 		$saved        = cmm_cat_view_migrate( $saved ); // The look of the categories chosen as before.
 		$merged       = cmm_tile_migrate( cmm_tile_migrate( wp_parse_args( $saved, $defaults ) ), 'cats_' ); // The pictures' layouts from before.
+		$merged       = cmm_filt_migrate( $merged ); // The filter buttons as the category buttons from before.
 	}
 	return $merged;
 }
@@ -2924,6 +2951,22 @@ function cmm_look_box( $s, $p, $g, $look ) {
 }
 
 /**
+ * A colour as "#rrggbb": from "#rgb" / "#rrggbb" or "rgb(r, g, b)" / "rgba(…)"
+ * (the opacity left out); anything else: ''.
+ *
+ * @param mixed $v Colour.
+ * @return string
+ */
+function cmm_css_color_hex( $v ) {
+	$v = is_string( $v ) ? trim( $v ) : '';
+	if ( preg_match( '/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i', $v, $m ) ) {
+		return sprintf( '#%02x%02x%02x', min( 255, (int) $m[1] ), min( 255, (int) $m[2] ), min( 255, (int) $m[3] ) );
+	}
+	$hex = (string) sanitize_hex_color( $v );
+	return 4 === strlen( $hex ) ? '#' . $hex[1] . $hex[1] . $hex[2] . $hex[2] . $hex[3] . $hex[3] : $hex;
+}
+
+/**
  * Colour palette for the colour pickers: the theme's colours first, then
  * black, white and greys. Each colour once (its first name).
  *
@@ -2946,6 +2989,23 @@ function cmm_palette() {
 			$colors[] = array(
 				'color' => is_array( $rd ) && isset( $rd[ $key ] ) ? (string) sanitize_hex_color( $rd[ $key ] ) : '',
 				'name'  => $name,
+			);
+		}
+	}
+
+	// Woodmart (its options "xts-woodmart-options": { idle, hover } each, rgb() or #hex). Copied as they are now: no link to the theme.
+	if ( 'woodmart' === get_template() ) {
+		$wm    = get_option( 'xts-woodmart-options' );
+		$names = array(
+			'primary-color'   => array( 'idle', __( 'Theme primary colour', 'restaurant-menu-manager' ) ),
+			'secondary-color' => array( 'idle', __( 'Theme secondary colour', 'restaurant-menu-manager' ) ),
+			'link-color'      => array( 'idle', __( 'Theme link colour', 'restaurant-menu-manager' ) ),
+		);
+		foreach ( $names as $key => $pair ) {
+			$v        = is_array( $wm ) && isset( $wm[ $key ][ $pair[0] ] ) ? $wm[ $key ][ $pair[0] ] : '';
+			$colors[] = array(
+				'color' => cmm_css_color_hex( $v ),
+				'name'  => $pair[1],
 			);
 		}
 	}

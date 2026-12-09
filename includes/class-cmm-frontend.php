@@ -189,7 +189,6 @@ class CMM_Frontend {
 			'--cmm-card'   => cmm_sanitize_color( $s['card_color'] ),
 			'--cmm-radius' => max( 0, min( 30, (int) $s['radius'] ) ) . 'px',
 			// Icons of the diets and allergens: size and colour ('' = the text's).
-			'--cmm-ico'    => max( 10, min( 48, (int) $s['icon_size'] ) ) . 'px',
 			'--cmm-ico-c'  => cmm_sanitize_color( $s['icon_color'] ),
 		);
 		// Space above the sticky buttons and the dishes scrolled to (a sticky header of the theme),
@@ -199,6 +198,10 @@ class CMM_Frontend {
 			foreach ( $top as $dev => $px ) {
 				$vars[ '--cmm-top-' . $dev ] = $px . 'px';
 			}
+		}
+		// The icons of the diets and allergens on each screen (the design's CSS takes the screen's as --cmm-ico).
+		foreach ( cmm_dev_chain( cmm_dev_values( $s['icon_size'] ), '18' ) as $dev => $px ) {
+			$vars[ '--cmm-ico-' . $dev ] = max( 10, min( 48, (int) $px ) ) . 'px';
 		}
 		// The base size on each screen (the design's CSS takes the screen's as --cmm-size).
 		foreach ( cmm_font_sizes( $s ) as $dev => $px ) {
@@ -1598,21 +1601,16 @@ class CMM_Frontend {
 
 	/**
 	 * Classes and style attribute of a row of category or filter buttons:
-	 * their own look (Settings → Appearance → Categories, the chips_…
-	 * settings, or → Filters, the filt_… settings – the same kinds as the menu
-	 * tabs'); otherwise as the design. The filter buttons can also take the
-	 * category buttons' look (filt_mode cats, the default).
+	 * their own look (Choosing a category: as the menu tabs or the chips_…
+	 * settings; Filters: always the filt_… settings – the same kinds as the
+	 * menu tabs').
 	 *
 	 * @param string $p chips (the category buttons) | filt (the filter buttons).
 	 * @return array [ classes, ' style="…"' or '' ].
 	 */
 	protected static function chips_look( $p = 'chips' ) {
 		$s = cmm_settings();
-		if ( 'filt' === $p ) {
-			if ( 'own' !== $s['filt_mode'] ) {
-				return 'design' === $s['filt_mode'] ? array( '', '' ) : self::chips_look();
-			}
-		} elseif ( 'menus' === $s['cat_view'] ) { // As the menus: the look of their tabs.
+		if ( 'filt' !== $p && 'menus' === $s['cat_view'] ) { // As the menus: the look of their tabs.
 			return array( ' ' . self::tabs_classes( $s ), ' style="' . esc_attr( self::tabs_vars( $s ) ) . '"' );
 		}
 		$view = cmm_chips_view( $s, $p );
@@ -1802,7 +1800,9 @@ class CMM_Frontend {
 			if ( $chips ) {
 				$out .= '<div class="cmm-allergen-filter cmm-allergen-filter--chips"><p>' . esc_html__( 'Hide dishes that contain:', 'restaurant-menu-manager' ) . '</p><div class="cmm-allergen-filter__list">' . $items . '</div></div>';
 			} else {
-				$out .= '<details class="cmm-allergen-filter"><summary>' . esc_html__( 'Allergy filter', 'restaurant-menu-manager' ) . '</summary><p>' . esc_html__( 'Hide dishes that contain:', 'restaurant-menu-manager' ) . '</p><div class="cmm-allergen-filter__list">' . $items . '</div></details>';
+				// The button stays in the row of buttons; its list opens as a row of its own under them (front.js).
+				$pid  = wp_unique_id( 'cmm-allergens-' );
+				$out .= '<div class="cmm-allergen-filter"><button type="button" class="cmm-allergen-filter__toggle" aria-expanded="false" aria-controls="' . esc_attr( $pid ) . '">' . esc_html__( 'Allergy filter', 'restaurant-menu-manager' ) . '</button><div class="cmm-allergen-filter__panel" id="' . esc_attr( $pid ) . '" hidden><p>' . esc_html__( 'Hide dishes that contain:', 'restaurant-menu-manager' ) . '</p><div class="cmm-allergen-filter__list">' . $items . '</div></div></div>';
 			}
 		}
 		if ( ! empty( $s['filter_clear'] ) ) {

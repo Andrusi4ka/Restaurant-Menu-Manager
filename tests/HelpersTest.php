@@ -353,4 +353,26 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertIsString( $php['textcolor_map'] );
 		$this->assertStringContainsString( 'cmmmedia', $js['toolbar2'] );
 	}
+
+	public function test_woodmart_colours_in_the_palette() {
+		$this->assertSame( array( '#e84b3a', '#aabbcc', '#ffffff', '' ), array( cmm_css_color_hex( 'rgb(232, 75, 58)' ), cmm_css_color_hex( '#abc' ), cmm_css_color_hex( 'rgba(255,255,255,.5)' ), cmm_css_color_hex( 'red' ) ) );
+		// Not Woodmart: none of its colours.
+		update_option( 'xts-woodmart-options', array( 'primary-color' => array( 'idle' => 'rgb(232,75,58)' ) ) );
+		$this->assertNotContains( '#e84b3a', wp_list_pluck( cmm_palette(), 'color' ) );
+		// Woodmart: its primary, secondary and link colours first (copied, as #hex), then the greys.
+		$theme = static function () {
+			return 'woodmart';
+		};
+		add_filter( 'template', $theme );
+		update_option( 'xts-woodmart-options', array( 'primary-color' => array( 'idle' => 'rgb(232,75,58)' ), 'secondary-color' => array( 'idle' => '#FBE6E2' ), 'link-color' => array( 'idle' => '#333', 'hover' => '#242424' ) ) );
+		$palette = cmm_palette();
+		remove_filter( 'template', $theme );
+		$this->assertSame( array( '#e84b3a', '#fbe6e2', '#333333' ), array_slice( wp_list_pluck( $palette, 'color' ), 0, 3 ) );
+		$this->assertSame( 'Theme primary colour', $palette[0]['name'] );
+		// Its options missing: only the greys.
+		add_filter( 'template', $theme );
+		delete_option( 'xts-woodmart-options' );
+		$this->assertSame( '#000000', cmm_palette()[0]['color'] );
+		remove_filter( 'template', $theme );
+	}
 }

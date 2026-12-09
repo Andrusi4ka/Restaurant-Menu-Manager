@@ -175,7 +175,7 @@
 			chip.classList.remove('is-active');
 		});
 		f.all('.cmm-allergen-filter input:checked').forEach(function (cb) { cb.checked = false; });
-		f.all('.cmm-allergen-filter summary').forEach(function (sum) { sum.classList.remove('is-active'); });
+		f.all('.cmm-allergen-filter__toggle').forEach(function (sum) { sum.classList.remove('is-active'); });
 	}
 
 	// The “Clear filters” buttons show while a filter is on.
@@ -292,7 +292,7 @@
 		f.all('.cmm-allergen-filter input').forEach(function (cb) {
 			cb.addEventListener('change', function () {
 				without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
-				f.all('.cmm-allergen-filter summary').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
+				f.all('.cmm-allergen-filter__toggle').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
 				apply();
 			});
 		});
@@ -552,6 +552,17 @@
 	function scrollUnder(el, limit) {
 		window.scrollTo({ top: window.pageYOffset + el.getBoundingClientRect().top - limit - 8, behavior: 'smooth' });
 	}
+
+	// The allergy filter's button: its list opens and closes under the row of buttons (the button stays where it is).
+	document.addEventListener('click', function (e) {
+		var t = e.target.closest && e.target.closest('.cmm-allergen-filter__toggle');
+		if (!t) { return; }
+		var panel = document.getElementById(t.getAttribute('aria-controls'));
+		if (!panel) { return; }
+		var open = panel.hidden;
+		panel.hidden = !open;
+		t.setAttribute('aria-expanded', open ? 'true' : 'false');
+	});
 
 	// [cmm_menus menus="…"]: a card goes down to its menu on the same page (under the space at the top set).
 	document.addEventListener('click', function (e) {
@@ -1119,7 +1130,7 @@
 		f.all('.cmm-allergen-filter input').forEach(function (cb) {
 			cb.addEventListener('change', function () {
 				without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
-				f.all('.cmm-allergen-filter summary').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
+				f.all('.cmm-allergen-filter__toggle').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
 				apply();
 			});
 		});

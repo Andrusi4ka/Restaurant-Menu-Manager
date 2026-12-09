@@ -8,6 +8,7 @@
 	--cmm-card: #faf7f2;
 	--cmm-line: rgba(0, 0, 0, .1);
 	--cmm-size: var(--cmm-size-d, 16px); /* The base size on each screen (Settings → Appearance → Fonts). */
+	--cmm-ico: var(--cmm-ico-d, 18px);   /* The icons of the diets and allergens on each screen (Filters → Icons). */
 	--cmm-radius: 10px;
 	--cmm-font: inherit;
 	--cmm-heading-font: inherit;
@@ -61,15 +62,27 @@
 .cmm-chip { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--cmm-line); background: #fff; color: var(--cmm-text); font: inherit; font-size: .92em; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .cmm-chip:hover { border-color: var(--cmm-accent); color: var(--cmm-accent); }
 .cmm-chip.is-active { background: var(--cmm-accent); border-color: var(--cmm-accent); color: #fff; }
-.cmm-allergen-filter { position: relative; }
-.cmm-allergen-filter summary { list-style: none; display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 1px dashed var(--cmm-line); cursor: pointer; font-size: .92em; }
-.cmm-allergen-filter summary::-webkit-details-marker { display: none; }
-.cmm-allergen-filter summary::after { content: '▾'; margin-left: 6px; }
-.cmm-allergen-filter summary.is-active { border-style: solid; border-color: var(--cmm-accent); color: var(--cmm-accent); }
-.cmm-allergen-filter[open] { flex-basis: 100%; }
+/* The allergy filter: its button in the row of buttons, its list a row of its own under them (last),
+   so the button does not move when it opens (front.js). */
+.cmm-allergen-filter:not(.cmm-allergen-filter--chips) { display: contents; }
+.cmm-allergen-filter[hidden] { display: none; }
+.cmm-allergen-filter__toggle { display: inline-flex; align-items: center; min-height: 40px; margin: 0; padding: 6px 16px; border-radius: 999px; border: 1px dashed var(--cmm-line); background: none; color: inherit; font: inherit; font-size: .92em; line-height: 1.2; cursor: pointer; }
+.cmm-allergen-filter__toggle::after { content: '▾'; margin-left: 6px; transition: transform .15s; }
+.cmm-allergen-filter__toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+.cmm-allergen-filter__toggle:focus-visible { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
+.cmm-allergen-filter__toggle.is-active { border-style: solid; border-color: var(--cmm-accent); color: var(--cmm-accent); }
+.cmm-allergen-filter__panel { flex-basis: 100%; order: 99; }
+.cmm-allergen-filter__panel[hidden] { display: none; }
 .cmm-allergen-filter p { margin: 10px 0 6px; font-size: .9em; color: var(--cmm-muted); }
 .cmm-allergen-filter__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
 .cmm-allergen-filter__list label { display: flex; gap: 8px; align-items: center; font-size: .92em; cursor: pointer; padding: 4px 0; }
+/* Its ticks: round, in the main colour (a ring with a dot when ticked). */
+.cmm-allergen-filter__panel input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-content: center; width: 18px; height: 18px; margin: 0; border: 2px solid rgba(0, 0, 0, .28); border-radius: 50%; background: #fff; cursor: pointer; transition: border-color .15s; }
+.cmm-allergen-filter__panel input[type="checkbox"]::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cmm-accent); transform: scale(0); transition: transform .15s; }
+.cmm-allergen-filter__panel input[type="checkbox"]:hover { border-color: var(--cmm-accent); }
+.cmm-allergen-filter__panel input[type="checkbox"]:checked { border-color: var(--cmm-accent); }
+.cmm-allergen-filter__panel input[type="checkbox"]:checked::before { transform: scale(1); }
+.cmm-allergen-filter__panel input[type="checkbox"]:focus-visible { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
 
 /* Sections */
 .cmm-cat { margin: 0 0 36px; scroll-margin-top: 140px; }
@@ -832,7 +845,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-filters.cmm-tabs { flex-wrap: wrap; overflow: visible; }
 .cmm-filters.cmm-tabs--segmented { width: auto; margin: 0; padding: 0; background: none; border-radius: 0; }
 .cmm-filters.cmm-tabs--underline { box-shadow: none; }
-.cmm-filters.cmm-tabs .cmm-allergen-filter summary { padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); border-radius: var(--cmm-tab-r, 999px); font-family: var(--cmm-tab-ff, inherit); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); }
+.cmm-filters.cmm-tabs .cmm-allergen-filter__toggle { padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); border-radius: var(--cmm-tab-r, 999px); font-family: var(--cmm-tab-ff, inherit); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); }
 /* “Clear filters”: a quiet link-like button while a filter is on. */
 .cmm-filters__clear { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 4px; border: 0; background: none; color: var(--cmm-accent); font: inherit; font-size: .92em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .cmm-filters__clear:hover { text-decoration-thickness: 2px; }
@@ -1039,8 +1052,8 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 }
 
 /* The base size of the texts on a tablet and a phone (empty: as the larger screen). */
-@media (max-width: 1024px) { .cmm { --cmm-size: var(--cmm-size-t, var(--cmm-size-d, 16px)); } }
-@media (max-width: 600px) { .cmm { --cmm-size: var(--cmm-size-m, var(--cmm-size-t, var(--cmm-size-d, 16px))); } }
+@media (max-width: 1024px) { .cmm { --cmm-size: var(--cmm-size-t, var(--cmm-size-d, 16px)); --cmm-ico: var(--cmm-ico-t, var(--cmm-ico-d, 18px)); } }
+@media (max-width: 600px) { .cmm { --cmm-size: var(--cmm-size-m, var(--cmm-size-t, var(--cmm-size-d, 16px))); --cmm-ico: var(--cmm-ico-m, var(--cmm-ico-t, var(--cmm-ico-d, 18px))); } }
 
 /* Phones: the cart (window or side panel) with less space around its parts, so the dishes and the fields of the
    order form get the width (the cart's own frame – Ordering → Look of the cart – stays as set). */

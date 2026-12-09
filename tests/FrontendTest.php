@@ -924,21 +924,22 @@ class FrontendTest extends RMM_TestCase {
 			preg_match( '/<div class="cmm-filters[^"]*"[^>]*>/', $this->sc( '[cmm_filters]' ), $m );
 			return $m[0];
 		};
-		// By default as the category buttons: as the menus' tabs while they are.
-		$this->settings( array( 'tabs_style' => 'underline' ) );
-		$this->assertStringContainsString( 'cmm-tabs cmm-tabs--underline', $row() );
-		// The category buttons' own look: the filters take it.
-		$this->settings( array( 'cat_view' => 'buttons', 'chips_style' => 'buttons', 'chips_bg' => '#112233' ) );
-		$this->assertStringContainsString( 'cmm-tabs cmm-tabs--buttons', $row() );
-		$this->assertStringContainsString( '#112233', $row() );
-		// As the design: no own look, whatever the category buttons have.
-		$this->settings( array( 'filt_mode' => 'design' ) );
-		$this->assertStringNotContainsString( 'cmm-tabs', $row() );
-		// Their own: the filt_… settings, not the category buttons'.
-		$this->settings( array( 'filt_mode' => 'own', 'filt_style' => 'underline', 'filt_bg' => '#445566' ) );
+		// Their own look always: pills by default, whatever the menu tabs or category buttons have.
+		$this->settings( array( 'tabs_style' => 'underline', 'cat_view' => 'buttons', 'chips_style' => 'buttons', 'chips_bg' => '#112233' ) );
+		$this->assertStringContainsString( 'cmm-tabs cmm-tabs--pill', $row() );
+		$this->assertStringNotContainsString( '#112233', $row() );
+		$this->settings( array( 'filt_style' => 'underline', 'filt_bg' => '#445566' ) );
 		$this->assertStringContainsString( 'cmm-tabs cmm-tabs--underline', $row() );
 		$this->assertStringContainsString( '#445566', $row() );
-		$this->assertStringNotContainsString( '#112233', $row() );
+		// Saved “As the category buttons” from before: they look as then (the category buttons' own look copied), not saved again yet.
+		update_option( 'cmm_settings', array_merge( get_option( 'cmm_settings' ), array( 'filt_mode' => 'cats' ) ) );
+		$this->assertStringContainsString( 'cmm-tabs cmm-tabs--buttons', $row() );
+		$this->assertStringContainsString( '#112233', $row() );
+		$this->assertArrayNotHasKey( 'filt_mode', cmm_settings() );
+		// The categories as pictures then: the menu tabs' look.
+		update_option( 'cmm_settings', array_merge( get_option( 'cmm_settings' ), array( 'filt_mode' => 'cats', 'cat_view' => 'images' ) ) );
+		$this->assertStringContainsString( 'cmm-tabs cmm-tabs--underline', $row() );
+		update_option( 'cmm_settings', array_merge( get_option( 'cmm_settings' ), array( 'cat_view' => 'buttons' ) ) );
 		// The category buttons keep theirs.
 		$this->assertStringContainsString( 'cmm-tabs--buttons', $this->sc( '[cmm_categories menu="' . $this->ids['menu'] . '"]' ) );
 	}
@@ -1039,6 +1040,11 @@ class FrontendTest extends RMM_TestCase {
 		$this->settings( array( 'allergen_view' => 'chips', 'icon_show' => 'icon', 'cat_view' => 'buttons', 'chips_style' => 'buttons', 'search_place' => 'filters', 'search_button' => 1, 'search_btn_view' => 'both', 'search_btn_place' => 'outside', 'search_bg' => '#ffffff', 'search_border' => array( 'd' => array( 2, 2, 2, 2 ) ) ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringContainsString( 'cmm-chip--allergen', $html );
+		// As a list: a button in the row and its list closed under it (no <details>: the button does not move).
+		$this->settings( array( 'allergen_view' => 'list' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringNotContainsString( '<details class="cmm-allergen-filter', $html );
+		$this->assertMatchesRegularExpression( '#<div class="cmm-allergen-filter"><button type="button" class="cmm-allergen-filter__toggle" aria-expanded="false" aria-controls="(cmm-allergens-\d+)">Allergy filter</button><div class="cmm-allergen-filter__panel" id="\1" hidden><p>Hide dishes that contain:</p><div class="cmm-allergen-filter__list">#', $html, 'What ticking does, above the list.' );
 		$this->settings( array( 'search_place' => 'top', 'search_btn_place' => 'inside', 'search_btn_view' => 'text', 'search_clear' => 0, 'search_count' => 0 ) );
 		$this->assertNotSame( '', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->settings( array( 'feat_diets' => 0, 'feat_allergens' => 0 ) );
@@ -1329,6 +1335,20 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( '--cmm-tn-ff:var(--cmm-font, inherit);', $nav );
 		$this->assertStringContainsString( '--cmm-tn-fst-d:normal;', $nav );
 		$this->assertStringNotContainsString( '--cmm-tn-ff', $this->sc( '[cmm_menus]' ) );
+	}
+
+	public function test_size_of_the_diet_and_allergen_icons_on_each_screen() {
+		$m = $this->ids['menu'];
+		// The standard: 18 px on every screen.
+		$this->assertStringContainsString( '--cmm-ico-d:18px;--cmm-ico-t:18px;--cmm-ico-m:18px;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// Each screen its own; an empty tablet: as the computer; at most 48 px.
+		$this->settings( array( 'icon_size' => array( 'd' => '24', 't' => '', 'm' => '99' ) ) );
+		$this->assertStringContainsString( '--cmm-ico-d:24px;--cmm-ico-t:24px;--cmm-ico-m:48px;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// One number from before: the computer's, the others as it.
+		$this->settings( array( 'icon_size' => 20 ) );
+		$this->assertStringContainsString( '--cmm-ico-d:20px;--cmm-ico-t:20px;--cmm-ico-m:20px;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertSame( array( 'd' => '20', 't' => '', 'm' => '' ), CMM_Admin::sanitize_settings( array( 'icon_size' => '20' ) )['icon_size'] );
+		$this->assertSame( array( 'd' => '18', 't' => '10', 'm' => '' ), CMM_Admin::sanitize_settings( array( 'icon_size' => array( 'd' => 'x', 't' => '2', 'm' => '' ) ) )['icon_size'] );
 	}
 
 	public function test_cart_icon_on_each_screen() {
