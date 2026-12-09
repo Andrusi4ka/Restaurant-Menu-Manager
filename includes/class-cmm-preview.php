@@ -100,7 +100,7 @@ class CMM_Preview {
 		// The menu first: the styles and scripts it needs are then printed in the head. With the tab
 		// Categories open: one demo menu (Dinner, all the categories), so its category buttons are there.
 		$view = isset( $_POST['cmm_pv_view'] ) ? sanitize_key( wp_unslash( $_POST['cmm_pv_view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
-		$html = do_shortcode( 'cats' === $view && $demo ? '[cmm_menu id="1"]' : '[cmm_menu]' );
+		$html = do_shortcode( in_array( $view, array( 'cats', 'dish' ), true ) && $demo ? '[cmm_menu id="1"]' : '[cmm_menu]' ); // The dish window: one menu, its first dish opened (admin-preview.js).
 		self::page( $html, $demo );
 		self::demo_off();
 		exit;

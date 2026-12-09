@@ -1000,6 +1000,28 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dishcontent__sub { margin: -2px 0 10px 52px; }
 .cmm-dishcontent__sub .cmm-field { margin: 0; }
 .cmm-dishcontent__sub .cmm-field > label { display: block; margin-bottom: 4px; }
+/* Content of the window: the switches of a tab, then its fields; the photo's switch with the screen icons at its right. */
+.cmm-dmc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cmm-dmc-head > .cmm-choice { margin: 0; }
+.cmm-dmc-photo-more { margin-top: 12px; }
+.cmm-dmc-ldhead { margin-top: 22px; }
+/* Size and background of the dish window: one row (the numbers wide, the colours as their swatches), the fields level. */
+.cmm-dm-sizebg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto 76px; gap: 12px 18px; align-items: end; }
+.cmm-dm-sizebg > .cmm-field { margin: 0; }
+.cmm-admin .cmm-dm-sizebg select, .cmm-admin .cmm-dm-sizebg input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; }
+.cmm-dm-sizebg .cmm-resp__row { position: relative; }
+.cmm-dm-sizebg .cmm-resp__unit { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); pointer-events: none; }
+.cmm-admin .cmm-dm-sizebg .cmm-resp__row > input[type="number"] { padding-right: 32px; }
+@media (max-width: 960px) { .cmm-dm-sizebg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* The “Cart” button and its icon in one row; the icon greyed while the button is off. */
+.cmm-dmc-cartrow { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 32px; }
+.cmm-dmc-cartrow > .cmm-choice { display: flex; flex-wrap: nowrap; align-items: center; flex: 0 1 auto; min-width: 0; }
+.cmm-dmc-cartrow > .cmm-choice > input { flex: none; }
+.cmm-dmc-sub.is-off { opacity: .4; pointer-events: none; }
+.cmm-dmc-ld-more { margin-top: 12px; }
+.cmm-dmcontent [role="tabpanel"] > .cmm-choice + .cmm-sizegrid { margin-top: 14px; }
+/* The dish window as a side panel: no corners, their fields greyed (admin-cart.js). */
+.cmm-boxfield.is-no-radius .cmm-bm__part:has(input[data-group="radius"]), .cmm-boxfield.is-no-radius .cmm-quad__link[data-group="radius"] { opacity: .35; pointer-events: none; }
 /* Dish cards → Grid: the four styles drawn small (two cards each). */
 .cmm-gridstyles { margin-bottom: 18px; }
 .cmm-gsdemo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 100px; padding: 8px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
@@ -1330,6 +1352,7 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 @container cmm-design (max-width: 800px) {
 	.cmm-subtabs__tab { padding: 8px 12px; font-size: 14px; }
 	.cmm-panel[data-panel="design"] .cmm-sizegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+	.cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-price { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.cmm-bm__layer { gap: 4px; padding: 6px; }
 	.cmm-bm__part { width: 62px; }
 	.cmm-bm__part--tl, .cmm-bm__part--tr, .cmm-bm__part--br, .cmm-bm__part--bl { width: 80px; }
@@ -1423,6 +1446,8 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 .cmm-typogrid { max-width: none; }
 .cmm-typogrid .cmm-field { margin: 0; }
 .cmm-typogrid select { width: 100%; }
+/* Content of the window → Price: the colour in the row of the font, its size and weight. */
+.cmm-typogrid.cmm-dmc-price { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; }
 .cmm-typogrid__colors { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .cmm-admin .cmm-typogrid__colors .cmm-boxset__label { min-height: 24px; } /* The same height as the labels beside it, so the swatches stand level with the fields. */
 /* A tab that can't be chosen now (the label's number of dishes not shown). */

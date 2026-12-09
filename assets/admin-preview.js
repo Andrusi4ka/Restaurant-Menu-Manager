@@ -42,13 +42,24 @@
 	var stale = false; // Changed while not shown: a new page when shown again.
 	var shownView = ''; // The part shown: '' all the menus | cats one menu, so its category buttons are there.
 
-	// The tab of the settings open: Choosing a category or Categories, one menu (the category buttons are not there with all the menus).
+	// The tab of the settings open: Choosing a category or Categories, one menu (the category buttons are not
+	// there with all the menus); the dish window: one menu with its first dish opened in the window.
+	function shown(id) {
+		var el = document.getElementById(id);
+		return el && !el.hidden;
+	}
 	function view() {
-		var on = ['cmm-subpanel-catnav', 'cmm-subpanel-cats'].some(function (id) {
-			var el = document.getElementById(id);
-			return el && !el.hidden;
-		});
-		return on ? 'cats' : '';
+		if (shown('cmm-subpanel-window')) { return 'dish'; }
+		return shown('cmm-subpanel-catnav') || shown('cmm-subpanel-cats') ? 'cats' : '';
+	}
+	// The dish window tab: the first dish opened, as a click on it does (only while a click opens the window).
+	function openDish(frame) {
+		try {
+			var doc = frame.contentDocument;
+			var root = doc.querySelector('.cmm[data-dish-open="modal"]');
+			var name = root && root.querySelector('.cmm-dish .cmm-dish__name');
+			if (name) { name.click(); }
+		} catch (e) {}
 	}
 
 	// Wide enough for the settings and the preview side by side (admin.css).
@@ -123,6 +134,7 @@
 
 		frame.addEventListener('load', function () {
 			post.remove();
+			if (shownView === 'dish') { openDish(frame); }
 			// The same place of the page as before.
 			var y = 0;
 			try { y = current ? current.contentWindow.scrollY : 0; } catch (e) {}

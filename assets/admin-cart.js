@@ -376,10 +376,19 @@
 		$('#cmm-dm-on').on('change', function () {
 			$('.cmm-dm-more').prop('hidden', !this.checked);
 		});
+		// The side panel has no rounded corners (against the edge of the screen): its corners greyed, not to be changed.
+		function syncDmCorners() {
+			var panel = $('.cmm-dm-layout:checked').val() === 'panel';
+			var $f = $('.cmm-boxfield[data-prefix="dm"]');
+			$f.toggleClass('is-no-radius', panel);
+			$f.find('input[data-group="radius"]').prop('readonly', panel).attr('tabindex', panel ? '-1' : null);
+		}
+		syncDmCorners();
+		$('.cmm-dm-layout').on('change', syncDmCorners);
 		$('.cmm-dm-layout').on('change', function () {
 			var $c = $(this).closest('.cmm-dmlayout');
 			var look = ($c.data('looks') || {})[this.value];
-			$('#cmm-dm-width').attr('placeholder', String(($c.data('widths') || {})[this.value] || ''));
+			$('#cmm-dm-width-d').attr('placeholder', String(($c.data('widths') || {})[this.value] || ''));
 			if (!look) { return; }
 			var $f = $('.cmm-boxfield[data-prefix="dm"]');
 			GROUPS.forEach(function (g) {
@@ -455,7 +464,7 @@
 			$tile.on('change', sync);
 			$r.on('input change', 'input', sync);
 		});
-		$('#cmm-grid-ratio, #cmm-dm-ratio').on('change', function () {
+		$('#cmm-grid-ratio').on('change', function () {
 			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
 		});
 		// The picture of a category (and of a complex menu as a category): its proportions on each screen, own ones while any screen has them.
@@ -530,6 +539,25 @@
 			$('#cmm-cats-own').prop('hidden', v !== 'images');
 		}
 		$('#cmm-cat-view').on('change', syncCatView);
+		// The dish window's photo: its proportions only while it is shown.
+		function syncDmImg() {
+			var $on = $('.cmm-dm-img-on').not('[hidden]').find('.cmm-dm-img');
+			$('.cmm-dmc-photo-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-dm-img').on('change', syncDmImg);
+		// The “Cart” button in the dish window: one setting in two places, kept the same.
+		$(document).on('change', '.cmm-cartdm', function () {
+			$('.cmm-cartdm').prop('checked', this.checked);
+			// Its icon: greyed while the button is off (its value kept).
+			$('.cmm-dmc-sub').toggleClass('is-off', !this.checked).find('input').attr('tabindex', this.checked ? null : '-1');
+		});
+		// The dots between the name and the price: their look only while they are on the screen chosen.
+		function syncDmLd() {
+			var $on = $('.cmm-dm-ld-on').not('[hidden]').find('.cmm-dm-ld');
+			$('.cmm-dmc-ld-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-dm-ld').on('change', syncDmLd);
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); }, 0); });
 		// The space at the top (and its screen icons): only while the buttons stay at the top.
 		$('#cmm-cat-sticky').on('change', function () {
 			$('.cmm-catstick-on').prop('hidden', !this.checked);

@@ -393,7 +393,8 @@
 			dishModal.hidden = true;
 			dishModal.innerHTML = '<div class="cmm-dmodal__backdrop"></div>' +
 				'<div class="cmm-dmodal__box" role="dialog" aria-modal="true" tabindex="-1">' +
-				'<button type="button" class="cmm-dmodal__close">×</button>' +
+				// The cross drawn (a × letter sits off the middle in many fonts).
+				'<button type="button" class="cmm-dmodal__close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>' +
 				'<div class="cmm-dmodal__body"></div></div>' +
 				// ‹ › at the sides of the screen (in the window they would scroll away).
 				'<button type="button" class="cmm-dmodal__nav cmm-dmodal__nav--prev" data-dm-go="-1"><span aria-hidden="true">‹</span></button>' +
@@ -447,13 +448,6 @@
 		dishModal.setAttribute('style', root.getAttribute('style') || '');
 		var closeBtn = $('.cmm-dmodal__close', dishModal);
 		closeBtn.setAttribute('aria-label', root.getAttribute('data-close') || 'Close');
-		// The “×” over the window (outside it) or in it.
-		var boxEl = $('.cmm-dmodal__box', dishModal);
-		if (dishModal.classList.contains('cmm-dmodal--close-out')) {
-			if (closeBtn.parentNode !== dishModal) { dishModal.appendChild(closeBtn); }
-		} else if (closeBtn.parentNode !== boxEl) {
-			boxEl.insertBefore(closeBtn, boxEl.firstChild);
-		}
 
 		$$('button', art).forEach(function (b, i) { b.setAttribute('data-cmm-b', String(i)); });
 		var copy = art.cloneNode(true);
@@ -483,9 +477,12 @@
 			var label = root.getAttribute('data-qty-label') || 'Quantity';
 			var qty = document.createElement('div');
 			qty.className = 'cmm-stepper cmm-dmodal__qty';
-			qty.innerHTML = '<button type="button" class="cmm-step" data-dm-q="-1" aria-label="−">−</button>' +
+			// − and + drawn (the letters sit low in many fonts), in the middle of the box.
+			var minus = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+			var plus = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+			qty.innerHTML = '<button type="button" class="cmm-step" data-dm-q="-1" aria-label="−">' + minus + '</button>' +
 				'<input type="number" class="cmm-input" min="' + min + '" step="1" value="' + min + '" inputmode="numeric">' +
-				'<button type="button" class="cmm-step" data-dm-q="1" aria-label="+">+</button>';
+				'<button type="button" class="cmm-step" data-dm-q="1" aria-label="+">' + plus + '</button>';
 			$('input', qty).setAttribute('aria-label', label);
 			qty.hidden = add.classList.contains('is-added');
 			actions.insertBefore(qty, add);
@@ -497,7 +494,15 @@
 			cartBtn.type = 'button';
 			cartBtn.className = 'cmm-btn cmm-dmodal__cart';
 			cartBtn.setAttribute('data-cmm-open', '');
-			cartBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></svg>';
+			// Its icon: the cart icon of the website (Settings → Ordering → Icon), unless switched off.
+			var cartIcon = root.getAttribute('data-dm-cart-icon');
+			if (cartIcon) {
+				var ico = document.createElement('span');
+				ico.className = 'cmm-dmodal__cartico';
+				ico.setAttribute('aria-hidden', 'true');
+				ico.innerHTML = cartIcon;
+				cartBtn.appendChild(ico);
+			}
 			cartBtn.appendChild(document.createTextNode(cartLabel));
 			actions.appendChild(cartBtn);
 		}

@@ -162,13 +162,12 @@ function cmm_build_default_settings() {
 		'fx_shadow_spread_active' => '',
 		'fx_shadow_color_active'  => '',
 		// The dish window (Settings → Appearance → Dish window; dish_click 'modal'). Empty: as now.
-		'dm_layout'         => 'classic', // classic | side (photo on the left) | panel (from the right) | text; see cmm_dm_layouts().
-		'dm_phone'          => 'sheet',   // On a phone: sheet (from the bottom) | full (the whole screen).
-		'dm_width'          => '',        // px ('' = the layout's).
-		'dm_ratio'          => '',        // The photo: '' = as now, or cmm_dish_ratios().
-		'dm_ratio_w'        => 4,         // For 'custom': width : height.
-		'dm_ratio_h'        => 3,
-		'dm_close'          => 'inside',  // The “×”: inside | outside (over the window).
+		'dm_layout'         => 'classic', // classic | side (photo on the left) | panel (from the right); see cmm_dm_layouts() ('text' from before: classic without the photo).
+		'dm_phone'          => 'sheet',   // On a phone: sheet (from the bottom) | center (in the middle, a little space round it) | full (the whole screen).
+		'dm_width'          => array( 'd' => '', 't' => '', 'm' => '' ), // px, each screen (the computer '': the layout's; a tablet / phone '': the larger screen's; one number from before: the computer's).
+		// The photo's proportions, width : height on each screen (empty: the larger screen's; the computer: 4 : 3).
+		'dm_ratio_w'        => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_ratio_h'        => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_margin'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 		'dm_margin_link'    => 1,
 		'dm_border'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -180,18 +179,42 @@ function cmm_build_default_settings() {
 		'dm_margin_unit'    => array( 'px', 'px', 'px', 'px' ),
 		'dm_padding_unit'   => array( 'px', 'px', 'px', 'px' ),
 		'dm_radius_unit'    => array( 'px', 'px', 'px', 'px' ),
+		'dm_box'            => '', // The switch of margin, border, padding & radius: '' (not chosen: on when set, cmm_box_on()), 1, 0.
 		'dm_border_style'   => '',
-		'dm_show_images'    => 1,
+		'dm_show_images'    => array( 'd' => 1, 't' => 1, 'm' => 1 ), // Each screen (one value from before: every screen).
 		'dm_show_prices'    => 1,
-		'dm_show_badges'    => 1,
+		'dm_show_badges'    => 0, // Not in the window for now (no setting).
 		'dm_show_desc'      => 1,
 		'dm_show_ingr'      => 1,
 		'dm_show_allergens' => 1,
 		'dm_show_add'       => 1,
 		'dm_qty'            => 1, // − 1 + by “Add” (not for dishes counted per person).
-		'dm_arrows'         => 1, // ‹ › to the dish before / after.
+		'dm_arrows'         => 0, // ‹ › to the dish before / after: not for now (no setting).
+		// The text in the window (Content of the window → Name, Price, Text): each screen ('' = as now; a tablet / phone: the larger screen's).
+		'dm_name_font'      => '', // '' | main | heading.
+		'dm_name_size'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_name_weight'    => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_name_transform' => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_name_style'     => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_name_letter'    => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_name_line'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_name_color'     => '',
+		'dm_price_font'     => '', // '' | main | heading.
+		'dm_price_size'     => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_price_weight'   => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_price_line'     => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_price_color'    => '',
+		'dm_cart_icon'      => 1, // The icon on the “Cart” button of the window (the cart icon of the website).
+		'dm_btn_full'       => array( 'd' => 0, 't' => 0, 'm' => 0 ), // “Add” as wide as the window (“Cart” a row of its own), each screen.
+		'dm_leader'         => array( 'd' => 0, 't' => 0, 'm' => 0 ), // The dots between the name and the price, each screen.
+		'dm_leader_style'   => '', // '' (dotted) | dashed | solid.
+		'dm_leader_width'   => '', // px ('' = 2).
+		'dm_leader_color'   => '',
+		'dm_leader_pos'     => '', // '' (bottom) | middle | top.
+		'dm_text_size'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_text_line'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_text_color'     => '',
 		'dm_bg'             => '',
-		'dm_color'          => '',
 		'dm_bcolor'         => '',
 		'dm_overlay'        => '', // The backdrop ('' = rgba(0,0,0,0.55)).
 		'dm_blur'           => '', // The page behind blurred, px.
@@ -1628,14 +1651,14 @@ function cmm_tile_layout_ratio( $tile ) {
 }
 
 /**
- * Where the search button is shown: computer, tablet, phone. One number from
- * before: on every screen; an empty tablet / phone: as the larger screen.
+ * A switch on each screen (the search button, the dish window's photo):
+ * computer, tablet, phone. One value from before: on every screen; an empty
+ * tablet / phone: as the larger screen.
  *
- * @param array $s Settings.
- * @return bool[] d | t | m => shown.
+ * @param mixed $v The saved value.
+ * @return bool[] d | t | m => on.
  */
-function cmm_search_btn_devs( $s ) {
-	$v   = isset( $s['search_button'] ) ? $s['search_button'] : 0;
+function cmm_dev_bools( $v ) {
 	$v   = is_array( $v ) ? $v : array( 'd' => $v, 't' => $v, 'm' => $v );
 	$out = array();
 	$on  = false;
@@ -1645,6 +1668,16 @@ function cmm_search_btn_devs( $s ) {
 		$out[ $dev ] = $on;
 	}
 	return $out;
+}
+
+/**
+ * The search button on each screen (cmm_dev_bools()).
+ *
+ * @param array $s Settings.
+ * @return array 'd' | 't' | 'm' => bool.
+ */
+function cmm_search_btn_devs( $s ) {
+	return cmm_dev_bools( isset( $s['search_button'] ) ? $s['search_button'] : 0 );
 }
 
 /**
@@ -1834,7 +1867,7 @@ function cmm_settings() {
 				$saved[ $p . 'shade' ] = 'gradient';
 			}
 		}
-		$saved        = cmm_cat_view_migrate( $saved ); // The look of the categories chosen as before.
+		$saved        = cmm_dm_migrate( cmm_cat_view_migrate( $saved ) ); // The look of the categories chosen as before; the dish window “Text only”.
 		$merged       = cmm_tile_migrate( cmm_tile_migrate( wp_parse_args( $saved, $defaults ) ), 'cats_' ); // The pictures' layouts from before.
 		$merged       = cmm_filt_migrate( $merged ); // The filter buttons as the category buttons from before.
 	}
@@ -2758,8 +2791,162 @@ function cmm_dm_layouts() {
 		'classic' => array( __( 'Classic', 'restaurant-menu-manager' ), 640 ),
 		'side'    => array( __( 'Photo at the side', 'restaurant-menu-manager' ), 900 ),
 		'panel'   => array( __( 'Side panel', 'restaurant-menu-manager' ), 460 ),
-		'text'    => array( __( 'Text only', 'restaurant-menu-manager' ), 520 ),
 	);
+}
+
+/**
+ * The texts of the dish window that can be set (Content of the window): key
+ * (dm_…) => [ CSS variable (--cmm-dmt-…), the allowed values, or min, max,
+ * unit, decimals ].
+ *
+ * @return array
+ */
+function cmm_dm_text_props() {
+	$weights = array( '300', '400', '500', '600', '700', '800' );
+	return array(
+		'name_size'      => array( 'fs', 10, 60, 'px', false ),
+		'name_weight'    => array( 'fw', $weights ),
+		'name_transform' => array( 'tt', array( 'none', 'uppercase', 'capitalize' ) ),
+		'name_style'     => array( 'fst', array( 'normal', 'italic' ) ),
+		'name_letter'    => array( 'ls', -2, 10, 'px', true ),
+		'name_line'      => array( 'lh', 0.8, 3, '', true ),
+		'price_size'     => array( 'ps', 10, 48, 'px', false ),
+		'price_weight'   => array( 'pfw', $weights ),
+		'price_line'     => array( 'plh', 0.8, 3, '', true ),
+		'text_size'      => array( 'xs', 10, 30, 'px', false ),
+		'text_line'      => array( 'xlh', 0.8, 3, '', true ),
+	);
+}
+
+/**
+ * One value of cmm_dm_text_props() checked: in its list, or a number in its
+ * range with its unit (the unit left out: $bare); else ''.
+ *
+ * @param array  $p    Its definition.
+ * @param string $v    Value.
+ * @param bool   $bare Without the unit (to save).
+ * @return string
+ */
+function cmm_dm_text_value( $p, $v, $bare = false ) {
+	$v = trim( (string) $v );
+	if ( '' === $v ) {
+		return '';
+	}
+	if ( is_array( $p[1] ) ) {
+		return in_array( $v, $p[1], true ) ? $v : '';
+	}
+	if ( ! is_numeric( $v ) ) {
+		return '';
+	}
+	$n = max( $p[1], min( $p[2], $p[4] ? round( (float) $v, 2 ) : (int) $v ) );
+	return $n . ( $bare ? '' : $p[3] );
+}
+
+/**
+ * The dish window's texts as CSS variables and classes: only what is set,
+ * the rest as now.
+ *
+ * @param array $s Settings.
+ * @return array [ variables, classes ].
+ */
+function cmm_dm_text_css( $s ) {
+	$vars = '';
+	$cls  = array();
+	foreach ( cmm_dm_text_props() as $k => $p ) {
+		$any = false;
+		foreach ( cmm_dev_chain( isset( $s[ 'dm_' . $k ] ) ? $s[ 'dm_' . $k ] : '' ) as $dev => $one ) {
+			$val = cmm_dm_text_value( $p, $one );
+			if ( '' !== $val ) {
+				$vars .= '--cmm-dmt-' . $p[0] . '-' . $dev . ':' . $val . ';';
+				$any   = true;
+			}
+		}
+		if ( $any ) {
+			$cls[] = 'has-dmt-' . $p[0];
+		}
+	}
+	foreach ( array( 'name_font' => 'ff', 'price_font' => 'pff' ) as $k => $v ) {
+		$font = isset( $s[ 'dm_' . $k ] ) ? (string) $s[ 'dm_' . $k ] : '';
+		if ( in_array( $font, array( 'main', 'heading' ), true ) ) {
+			$vars .= '--cmm-dmt-' . $v . ':var(' . ( 'heading' === $font ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit);';
+			$cls[] = 'has-dmt-' . $v;
+		}
+	}
+	foreach ( array( 'name_color' => 'nc', 'price_color' => 'pc', 'text_color' => 'xc' ) as $k => $v ) {
+		$c = cmm_sanitize_color( isset( $s[ 'dm_' . $k ] ) ? $s[ 'dm_' . $k ] : '' );
+		if ( $c ) {
+			$vars .= '--cmm-dmt-' . $v . ':' . $c . ';';
+			$cls[] = 'has-dmt-' . $v;
+		}
+	}
+	return array( $vars, $cls );
+}
+
+/**
+ * The dish window photo's own proportions on each screen: [ width, height ]
+ * or [ '', '' ] (empty: the larger screen's; the computer: 4 : 3).
+ *
+ * @param array $s Settings.
+ * @return array 'd' | 't' | 'm' => [ w, h ].
+ */
+function cmm_dm_ratio_pairs( $s ) {
+	$w   = cmm_dev_values( isset( $s['dm_ratio_w'] ) ? $s['dm_ratio_w'] : '' );
+	$h   = cmm_dev_values( isset( $s['dm_ratio_h'] ) ? $s['dm_ratio_h'] : '' );
+	$out = array();
+	foreach ( array( 'd', 't', 'm' ) as $dev ) {
+		$out[ $dev ] = absint( $w[ $dev ] ) > 0 && absint( $h[ $dev ] ) > 0 ? array( min( 50, absint( $w[ $dev ] ) ), min( 50, absint( $h[ $dev ] ) ) ) : array( '', '' );
+	}
+	return $out;
+}
+
+/**
+ * The dish window “Text only” from before: the classic one without the photo,
+ * as narrow as it was (520 px, unless its width was set).
+ *
+ * @param array $s Settings, saved or to save.
+ * @return array
+ */
+function cmm_dm_migrate( $s ) {
+	// The window's text colour from before (Colors → Color): the name's and the text's, where they have none.
+	if ( array_key_exists( 'dm_color', $s ) ) {
+		if ( '' !== (string) $s['dm_color'] ) {
+			foreach ( array( 'dm_name_color', 'dm_text_color' ) as $k ) {
+				if ( empty( $s[ $k ] ) ) {
+					$s[ $k ] = $s['dm_color'];
+				}
+			}
+		}
+		unset( $s['dm_color'] );
+	}
+	// The photo's proportions chosen from a list before (dm_ratio: '4/3' … or 'custom' with one width : height): the two numbers on each screen.
+	if ( array_key_exists( 'dm_ratio', $s ) ) {
+		$ow = isset( $s['dm_ratio_w'] ) && ! is_array( $s['dm_ratio_w'] ) ? (int) $s['dm_ratio_w'] : 4;
+		$oh = isset( $s['dm_ratio_h'] ) && ! is_array( $s['dm_ratio_h'] ) ? (int) $s['dm_ratio_h'] : 3;
+		$w  = array( 'd' => '', 't' => '', 'm' => '' );
+		$h  = $w;
+		foreach ( cmm_dev_values( $s['dm_ratio'] ) as $dev => $r ) {
+			if ( 'custom' === $r ) {
+				$w[ $dev ] = (string) max( 1, min( 50, $ow ) );
+				$h[ $dev ] = (string) max( 1, min( 50, $oh ) );
+			} elseif ( preg_match( '~^(\d+)/(\d+)$~', $r, $m ) ) {
+				$w[ $dev ] = $m[1];
+				$h[ $dev ] = $m[2];
+			}
+		}
+		$s['dm_ratio_w'] = $w;
+		$s['dm_ratio_h'] = $h;
+		unset( $s['dm_ratio'] );
+	}
+	if ( isset( $s['dm_layout'] ) && 'text' === $s['dm_layout'] ) {
+		$s['dm_layout']      = 'classic';
+		$s['dm_show_images'] = 0;
+		$w = cmm_dev_values( isset( $s['dm_width'] ) ? $s['dm_width'] : '' );
+		if ( '' === $w['d'] ) {
+			$w['d']        = '520';
+			$s['dm_width'] = $w;
+		}
+	}
+	return $s;
 }
 
 /**

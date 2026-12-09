@@ -266,6 +266,18 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertArrayHasKey( 'panel', cmm_dm_looks( $s ) );
 		$this->assertSame( 'list', cmm_fx_layout( array( 'fx_layout' => 'x' ) ) );
 		$this->assertSame( 'side', cmm_dm_layout( array( 'dm_layout' => 'side' ) ) );
+		// “Text only” from before: the classic window without the photo, as narrow as it was.
+		$this->assertSame( array( 'classic', 'side', 'panel' ), array_keys( cmm_dm_layouts() ) );
+		$this->assertSame( array( 'dm_layout' => 'classic', 'dm_width' => array( 'd' => '520', 't' => '', 'm' => '' ), 'dm_show_images' => 0 ), cmm_dm_migrate( array( 'dm_layout' => 'text', 'dm_width' => '' ) ) );
+		$this->assertSame( 700, cmm_dm_migrate( array( 'dm_layout' => 'text', 'dm_width' => 700 ) )['dm_width'] );
+		$this->assertSame( array( 'd' => '', 't' => '600', 'm' => '' ), cmm_dm_migrate( array( 'dm_layout' => 'side', 'dm_width' => array( 'd' => '', 't' => '600', 'm' => '' ) ) )['dm_width'] );
+		$this->assertSame( array( 'dm_layout' => 'side' ), cmm_dm_migrate( array( 'dm_layout' => 'side' ) ) );
+		// The window's text colour from before: the name's and the text's where they have none (their own kept).
+		$this->assertSame( array( 'dm_name_color' => '#111111', 'dm_text_color' => '#222222' ), cmm_dm_migrate( array( 'dm_color' => '#222222', 'dm_name_color' => '#111111', 'dm_text_color' => '' ) ) );
+		$this->assertSame( array(), cmm_dm_migrate( array( 'dm_color' => '' ) ) );
+		update_option( 'cmm_settings', array( 'dm_layout' => 'text', 'dm_show_images' => 1 ) );
+		$this->assertSame( array( 'classic', 0 ), array( cmm_settings()['dm_layout'], cmm_settings()['dm_show_images'] ) );
+		$this->assertSame( array( 'classic', array( 'd' => 0, 't' => 0, 'm' => 0 ) ), array_values( array_intersect_key( CMM_Admin::sanitize_settings( array( 'dm_layout' => 'text', 'dm_show_images' => '1' ) ), array_flip( array( 'dm_layout', 'dm_show_images' ) ) ) ) );
 		$this->assertSame( 64, cmm_list_looks( 'menu' )['img']['d'] );
 		$this->assertSame( '', cmm_dish_ratio_css( array( 'grid_ratio' => '' ), 'grid' ) );
 		$this->assertSame( '4 / 3', cmm_dish_ratio_css( array( 'grid_ratio' => '4/3' ), 'grid' ) );
