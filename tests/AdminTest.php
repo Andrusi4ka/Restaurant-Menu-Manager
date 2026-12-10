@@ -414,8 +414,10 @@ class AdminTest extends RMM_TestCase {
 		// Saved apart from the categories'.
 		$_POST['s']           = array(
 			'fx_layout'           => 'category',
-			'catimg_ratio'        => '16/9',
-			'fxcatimg_ratio'      => '1/1',
+			'catimg_ratio_w'      => array( 'd' => '16', 't' => '', 'm' => '' ),
+			'catimg_ratio_h'      => array( 'd' => '9', 't' => '', 'm' => '' ),
+			'fxcatimg_ratio_w'    => array( 'd' => '1', 't' => '', 'm' => '' ),
+			'fxcatimg_ratio_h'    => array( 'd' => '1', 't' => '', 'm' => '' ),
 			'fxcattitle_show'     => array( 'd' => '0', 't' => 'x', 'm' => '1' ),
 			'fxcatbox_padding'    => array( 'd' => array( '30', '30', '30', '30' ) ),
 			'fxcatbox_padding_link' => '1',
@@ -428,8 +430,8 @@ class AdminTest extends RMM_TestCase {
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		$s = get_option( 'cmm_settings' );
 		$this->assertSame( 'category', $s['fx_layout'] );
-		$this->assertSame( array( 'd' => '16/9', 't' => '', 'm' => '' ), $s['catimg_ratio'] );
-		$this->assertSame( array( 'd' => '1/1', 't' => '', 'm' => '' ), $s['fxcatimg_ratio'] );
+		$this->assertSame( array( 'd' => '16', 't' => '', 'm' => '' ), $s['catimg_ratio_w'] );
+		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['fxcatimg_ratio_w'] );
 		$this->assertSame( array( 'd' => '0', 't' => '', 'm' => '1' ), $s['fxcattitle_show'] );
 		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['cattitle_show'], 'The categories’ name stays.' );
 		$this->assertSame( 30, (int) $s['fxcatbox_padding']['d'][2] );
@@ -441,35 +443,46 @@ class AdminTest extends RMM_TestCase {
 		// A copy request is not done any more: each keeps its own.
 		$_POST['s']          = array(
 			'fx_layout'      => 'category',
-			'catimg_ratio'   => '4/3',
-			'fxcatimg_ratio' => '1/1',
+			'catimg_ratio_w'   => array( 'd' => '4', 't' => '', 'm' => '' ),
+			'catimg_ratio_h'   => array( 'd' => '3', 't' => '', 'm' => '' ),
+			'fxcatimg_ratio_w' => array( 'd' => '1', 't' => '', 'm' => '' ),
+			'fxcatimg_ratio_h' => array( 'd' => '1', 't' => '', 'm' => '' ),
 		);
 		$_POST['fxcat_copy'] = '1';
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		unset( $_POST['fxcat_copy'] );
-		$this->assertSame( array( 'd' => '1/1', 't' => '', 'm' => '' ), get_option( 'cmm_settings' )['fxcatimg_ratio'] );
+		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), get_option( 'cmm_settings' )['fxcatimg_ratio_w'] );
 	}
 
 	public function test_picture_of_a_category_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		foreach ( array( 'catimg_ratio', 'catdesc_show' ) as $k ) {
+		foreach ( array( 'catimg_show', 'catimg_ratio_w', 'catimg_ratio_h', 'catimg_lift', 'catdesc_show' ) as $k ) {
 			foreach ( array( 'd', 't', 'm' ) as $dev ) {
-				$this->assertStringContainsString( 'name="s[' . $k . '][' . $dev . ']"', $html );
+				$this->assertStringContainsString( 'name="s[' . $k . '][' . $dev . ']"', $html, $k );
 			}
 		}
-		$this->assertMatchesRegularExpression( '/<p class="cmm-field cmm-ratio-own" hidden>/', $html );
+		// The switch in the title, the settings under it; the box behind its own switch (off: nothing set).
+		$this->assertStringContainsString( '<input type="checkbox" class="cmm-ci-show" name="s[catimg_show][d]" value="1"', $html );
+		$this->assertStringContainsString( '<div class="cmm-ci-more">', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="s[catimg_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[catimg_box]" value="1" >', $html );
 		$this->assertStringContainsString( 'data-prefix="catimg"', $html );
+		$this->assertStringContainsString( 'placeholder="13"', $html, 'The space under it as now, greyed.' );
+		$this->assertStringContainsString( 'name="s[catimg_bs]"', $html );
 		$this->assertStringContainsString( 'name="s[catimg_shadow]"', $html );
 		$this->assertStringContainsString( 'name="s[catimg_border_color]"', $html );
+		$this->assertStringNotContainsString( 'name="s[catimg_ratio][d]"', $html );
 
 		$_POST['s']           = array(
-			'catimg_ratio'        => '1/1',
-			'catimg_ratio_w'      => '99',
+			'catimg_show'         => array( 'd' => '0', 't' => '1', 'm' => '' ),
+			'catimg_ratio_w'      => array( 'd' => '99', 't' => '3', 'm' => '' ),
+			'catimg_ratio_h'      => array( 'd' => '2', 't' => '', 'm' => '' ),
+			'catimg_box'          => '1',
 			'catimg_radius'       => array( 'd' => array( '40', '500', '4000', 'x' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 			'catimg_radius_link'  => '',
 			'catimg_border'       => array( 'd' => array( '5000', '', '', '' ) ),
 			'catimg_margin'       => array( 'd' => array( '120', '', '', '' ) ),
 			'catimg_border_link'  => '1',
+			'catimg_bs'           => 'dashed',
 			'catimg_border_color' => 'red;}',
 			'catimg_shadow'       => '1',
 			'catimg_shadow_blur'  => '999',
@@ -477,29 +490,38 @@ class AdminTest extends RMM_TestCase {
 		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		$s = get_option( 'cmm_settings' );
-		$this->assertSame( array( 'd' => '1/1', 't' => '', 'm' => '' ), $s['catimg_ratio'] );
-		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['catdesc_show'] );
-		$this->assertSame( 50, $s['catimg_ratio_w'] );
+		$this->assertSame( array( 'd' => '0', 't' => '1', 'm' => '' ), $s['catimg_show'] );
+		$this->assertSame( array( 'd' => '50', 't' => '', 'm' => '' ), $s['catimg_ratio_w'], 'Both numbers or none; at most 50.' );
+		$this->assertSame( array( 'd' => '2', 't' => '', 'm' => '' ), $s['catimg_ratio_h'] );
+		$this->assertSame( 1, $s['catimg_box'] );
 		$this->assertSame( array( 40, 500, 999, 0 ), array_map( 'intval', $s['catimg_radius']['d'] ), 'Corners at most 999px (a pill).' );
 		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['catimg_border']['d'] ), 'A border at most 999px, the four together.' );
-		$this->assertSame( 120, (int) $s['catimg_margin']['d'][0], 'A margin over the old 60px.' );
+		$this->assertSame( 120, (int) $s['catimg_margin']['d'][0] );
+		$this->assertSame( 'dashed', $s['catimg_bs'] );
 		$this->assertSame( '', $s['catimg_border_color'] );
 		$this->assertSame( array( 1, 100 ), array( $s['catimg_shadow'], $s['catimg_shadow_blur'] ) );
+		$this->assertArrayNotHasKey( 'catimg_ratio', $s );
+		$this->assertMatchesRegularExpression( '/class="cmm-box-on" name="s\[catimg_box\]" value="1"\s+checked=/', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 
-		$_POST['s'] = array( 'catimg_ratio' => 'nope' );
-		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
-		$this->assertSame( 'auto', get_option( 'cmm_settings' )['catimg_ratio']['d'] );
-		// On each screen; the description too.
-		$_POST['s'] = array( 'catimg_ratio' => array( 'd' => '16/9', 't' => 'nope', 'm' => 'custom' ), 'catdesc_show' => array( 'd' => '1', 't' => '0', 'm' => 'x' ) );
+		// A backup from before: the list of proportions as numbers on each screen; its box kept, its switch on (a number set).
+		$_POST['s'] = array(
+			'catimg_ratio'   => array( 'd' => 'auto', 't' => 'custom', 'm' => '1/1' ),
+			'catimg_ratio_w' => '5',
+			'catimg_ratio_h' => '2',
+			'catimg_border'  => array( 'd' => array( '1', '3', '1', '1' ) ),
+		);
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		$s = get_option( 'cmm_settings' );
-		$this->assertSame( array( 'd' => '16/9', 't' => '', 'm' => 'custom' ), $s['catimg_ratio'] );
-		$this->assertSame( array( 'd' => '1', 't' => '0', 'm' => '' ), $s['catdesc_show'] );
-		// Own proportions on a screen: their fields shown.
-		$this->assertMatchesRegularExpression( '/<p class="cmm-field cmm-ratio-own"><span/', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
-	}
-
-	public function test_category_buttons_with_a_picture_settings() {
+		$this->assertSame( array( 'd' => '', 't' => '5', 'm' => '1' ), $s['catimg_ratio_w'], 'As the picture: 16 : 9 now; own: its numbers.' );
+		$this->assertSame( array( 'd' => '', 't' => '2', 'm' => '1' ), $s['catimg_ratio_h'] );
+		$this->assertSame( '', $s['catimg_box'], 'Not chosen yet.' );
+		$this->assertSame( array( 1, 3, 1, 1 ), array_map( 'intval', $s['catimg_border']['d'] ) );
+		$this->assertTrue( cmm_box_on( $s, 'catimg' ), 'Saved before the switch: on, as a number is set.' );
+		// The form: its hidden 0 when the tick is off.
+		$_POST['s'] = array( 'catimg_box' => '0', 'catimg_border' => array( 'd' => array( '1', '3', '1', '1' ) ) );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$this->assertFalse( cmm_box_on( get_option( 'cmm_settings' ), 'catimg' ) );
+	}	public function test_category_buttons_with_a_picture_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		// As the menus' tabs: buttons or pictures; the picture of the buttons: the Image card (switch by the title, each screen).
 		$this->assertDoesNotMatchRegularExpression( '/id="cmm-cat-view"(?:(?!<\/select>).)*value="chips"/s', $html );
@@ -759,7 +781,7 @@ class AdminTest extends RMM_TestCase {
 		// Top to bottom: buttons, picture, name, description – each with its visibility on each screen first.
 		$this->assertStringContainsString( 'data-remember="cats"', $html );
 		$parts = array(
-			array( 'cmm-csub-img', 'cmm-csub-title', 'catimg_show', array( 's[catimg_width][d]', 's[catimg_width_unit]', 's[catimg_align][d]', 's[catimg_ratio][d]', 's[catimg_shadow]' ) ),
+			array( 'cmm-csub-img', 'cmm-csub-title', 'catimg_show', array( 's[catimg_width][d]', 's[catimg_width_unit]', 's[catimg_align][d]', 's[catimg_ratio_w][d]', 's[catimg_shadow]' ) ),
 			array( 'cmm-csub-title', 'cmm-csub-desc', 'cattitle_show', array( 's[cattitle_align][d]', 's[cattitle_space][d]', 's[cattitle_anchor]', 's[cattitle_color]', 's[type_cat_font]' ) ),
 			array( 'cmm-csub-desc', 'cmm-subpanel-filters', 'catdesc_show', array( 's[catdesc_width][d]', 's[catdesc_align][d]', 's[catdesc_text][d]', 's[catdesc_color]', 's[type_catdesc_font]' ) ),
 		);
@@ -857,7 +879,7 @@ class AdminTest extends RMM_TestCase {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		// On each screen, with the screens' switch.
 		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$this->assertStringContainsString( 'id="cmm-catimg-show-' . $dev . '" class="cmm-dev-input" data-dev="' . $dev . '" name="s[catimg_show][' . $dev . ']"', $html );
+			$this->assertStringContainsString( 'data-dev="' . $dev . '"' . ( 'd' === $dev ? '' : ' hidden' ) . '><input type="hidden" name="s[catimg_show][' . $dev . ']" value="0"><input type="checkbox" class="cmm-ci-show" name="s[catimg_show][' . $dev . ']"', $html );
 		}
 		$save = function ( $values ) {
 			$_POST                = array( 's' => $values );
@@ -880,12 +902,12 @@ class AdminTest extends RMM_TestCase {
 		foreach ( array( 's[cat_view]', 's[cat_mode]', 's[catnav_pics]', 's[cats_tile]', 's[chips_style]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $nav, $name );
 		}
-		$this->assertStringNotContainsString( 'name="s[catimg_ratio][d]"', $nav, 'The photo above a category: in Categories.' );
+		$this->assertStringNotContainsString( 'name="s[catimg_ratio_w][d]"', $nav, 'The photo above a category: in Categories.' );
 		$cats    = substr( $html, strpos( $html, 'id="cmm-subpanel-catnav"' ) );
 		$cats    = substr( $cats, 0, strpos( $cats, 'id="cmm-subpanel-filters"' ) );
 		$filters = substr( $html, strpos( $html, 'id="cmm-subpanel-filters"' ) );
 		$filters = substr( $filters, 0, strpos( $filters, 'id="cmm-subpanel-dishes"' ) );
-		foreach ( array( 's[cat_view]', 's[cat_mode]', 's[catimg_ratio][d]', 's[cats_tile]', 's[chips_style]' ) as $name ) {
+		foreach ( array( 's[cat_view]', 's[cat_mode]', 's[catimg_ratio_w][d]', 's[cats_tile]', 's[chips_style]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $cats, $name );
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $filters, $name );
 		}

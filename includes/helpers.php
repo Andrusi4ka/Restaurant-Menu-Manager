@@ -430,11 +430,26 @@ function cmm_build_default_settings() {
 		// The category buttons as buttons or pictures (pictures: the cats_… settings, as the menu pictures'),
 		// the pictures in a grid or in one row scrolling sideways (per screen), and the photo above each
 		// category left out when it is on the button already.
-		// The picture of a category (above its dishes and [cmm_category]): its proportions ('auto' = as the
-		// picture; see cmm_menu_tile_ratios()), margin, border, padding, corners on each screen (empty: as
-		// now, see cmm_catimg_look()), the border's colour ('' = the line colour), a shadow.
+		// The picture of a category (above its dishes and [cmm_category]): on each screen its proportions
+		// (cmm_catimg_migrate(): the list from before); its margin, border, padding, corners on each screen
+		// behind a switch (empty: as now, see cmm_catimg_look()), the border's style and colour ('' = the
+		// line colour), a shadow.
 		'catimg_show'          => array( 'd' => '1', 't' => '', 'm' => '' ), // The picture above each category's dishes on each screen: 1 | 0, '' on a tablet / phone = as the larger screen (a page: cat_image="yes" / "no").
-		'catimg_ratio'         => array( 'd' => 'auto', 't' => '', 'm' => '' ), // On each screen ('' on a tablet / phone: as the larger screen).
+		'catimg_ratio_w'       => array( 'd' => '', 't' => '', 'm' => '' ), // width : height on each screen ('' = 16 : 9 / the larger screen's).
+		'catimg_ratio_h'       => array( 'd' => '', 't' => '', 'm' => '' ),
+		'catimg_box'           => '', // The switch of margin, border, padding & radius: '' (not chosen: on when set, cmm_box_on()), 1, 0.
+		'catimg_bs'            => '', // '' (solid) | dashed | dotted | double.
+		'catimg_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catimg_margin_link'   => 0,
+		'catimg_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catimg_border_link'   => 1,
+		'catimg_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catimg_padding_link'  => 1,
+		'catimg_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'catimg_radius_link'   => 1,
+		'catimg_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'catimg_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'catimg_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
 		// Settings → Appearance → Categories, top to bottom: the picture, the name, the description.
 		// On each screen ('' on a tablet / phone: as the larger screen); shown: 1 | 0.
 		'catimg_width'         => array( 'd' => '', 't' => '', 'm' => '' ),    // The picture's width ('' = the whole column).
@@ -458,7 +473,8 @@ function cmm_build_default_settings() {
 		'menuimg_ratio_h'      => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menuimg_radius'       => array( 'd' => '', 't' => '', 'm' => '' ),  // px ('' = the corners of Basics).
 		'menuimg_space'        => array( 'd' => '', 't' => '', 'm' => '' ),  // The space under it, px ('' = 16).
-		'menuimg_bw'           => array( 'd' => '', 't' => '', 'm' => '' ),  // A frame: one width for every side, px ('' = none).
+		'menuimg_border_on'    => array( 'd' => 0, 't' => 0, 'm' => 0 ),    // A frame on each screen; off by default.
+		'menuimg_bw'           => array( 'd' => '', 't' => '', 'm' => '' ),  // A frame: one width for every side, px ('' = 1).
 		'menuimg_bs'           => '',  // '' (solid) | dashed | dotted | double.
 		'menuimg_bc'           => '',  // '' = the colour of the lines.
 		'menuimg_shadow'        => 0,   // Its shadow, off by default.
@@ -481,19 +497,6 @@ function cmm_build_default_settings() {
 		'catdesc_align'        => array( 'd' => '', 't' => '', 'm' => '' ),    // The block: left | center | right.
 		'catdesc_text'         => array( 'd' => '', 't' => '', 'm' => '' ),    // The text in it: left | center | right.
 		'catdesc_color'        => '',                                           // '' = the muted text colour.
-		'catimg_ratio_w'       => 4,
-		'catimg_ratio_h'       => 3,
-		'catimg_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
-		'catimg_margin_link'   => 0,
-		'catimg_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
-		'catimg_border_link'   => 1,
-		'catimg_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
-		'catimg_padding_link'  => 1,
-		'catimg_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
-		'catimg_radius_link'   => 1,
-		'catimg_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
-		'catimg_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
-		'catimg_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
 		'catimg_border_color'  => '',
 		'catimg_shadow'        => 0,
 		'catimg_shadow_x'      => 0,
@@ -1896,7 +1899,7 @@ function cmm_settings() {
 				$saved[ $p . 'shade' ] = 'gradient';
 			}
 		}
-		$saved        = cmm_dm_migrate( cmm_cat_view_migrate( $saved ) ); // The look of the categories chosen as before; the dish window “Text only”.
+		$saved        = cmm_catimg_migrate( cmm_dm_migrate( cmm_cat_view_migrate( $saved ) ) ); // The look of the categories chosen as before; the dish window “Text only”.
 		$merged       = cmm_tile_migrate( cmm_tile_migrate( wp_parse_args( $saved, $defaults ) ), 'cats_' ); // The pictures' layouts from before.
 		$merged       = cmm_filt_migrate( $merged ); // The filter buttons as the category buttons from before.
 	}
@@ -3126,38 +3129,42 @@ function cmm_catimg_look( $s = null ) {
 }
 
 /**
- * The proportions set for the picture of a category, as CSS ('' = as the picture).
+ * The proportions of the picture of a category saved before they were two
+ * numbers on each screen (a backup, the saved settings): from the list (“as
+ * the picture”: none, 16 : 9 now; “own”: the width : height); the same for a
+ * complex menu as a category (fx…). The frame of the menu photo saved
+ * before its switch: on when a width is set.
  *
- * @param array|null $s Settings (null: the saved ones).
- * @param string     $dev d | t | m: the screen (empty on a tablet / phone: the larger screen's).
- * @return string E.g. "4 / 3".
+ * @param array $s Settings.
+ * @return array
  */
-function cmm_catimg_ratio( $s = null, $dev = 'd' ) {
-	$s     = null === $s ? cmm_settings() : $s;
-	$all   = cmm_dev_chain( isset( $s['catimg_ratio'] ) ? $s['catimg_ratio'] : '', 'auto' );
-	$ratio = isset( $all[ $dev ] ) && isset( cmm_menu_tile_ratios()[ $all[ $dev ] ] ) ? $all[ $dev ] : 'auto';
-	if ( 'auto' === $ratio ) {
-		return '';
+function cmm_catimg_migrate( $s ) {
+	if ( ! is_array( $s ) ) {
+		return $s;
 	}
-	if ( 'custom' === $ratio ) {
-		$ratio = max( 1, min( 50, (int) $s['catimg_ratio_w'] ) ) . '/' . max( 1, min( 50, (int) $s['catimg_ratio_h'] ) );
-	}
-	return str_replace( '/', ' / ', $ratio );
-}
-
-/**
- * Whether the picture of a category is cut to a shape on any screen.
- *
- * @param array|null $s Settings.
- * @return bool
- */
-function cmm_catimg_has_ratio( $s = null ) {
-	foreach ( array( 'd', 't', 'm' ) as $dev ) {
-		if ( '' !== cmm_catimg_ratio( $s, $dev ) ) {
-			return true;
+	foreach ( array( '', 'fx' ) as $p ) {
+		$k = $p . 'catimg_';
+		if ( isset( $s[ $k . 'ratio_w' ] ) && ! is_array( $s[ $k . 'ratio_w' ] ) || isset( $s[ $k . 'ratio' ] ) ) {
+			$w   = isset( $s[ $k . 'ratio_w' ] ) && is_scalar( $s[ $k . 'ratio_w' ] ) ? max( 1, min( 50, absint( $s[ $k . 'ratio_w' ] ) ) ) : 4;
+			$h   = isset( $s[ $k . 'ratio_h' ] ) && is_scalar( $s[ $k . 'ratio_h' ] ) ? max( 1, min( 50, absint( $s[ $k . 'ratio_h' ] ) ) ) : 3;
+			$all = cmm_dev_values( isset( $s[ $k . 'ratio' ] ) ? $s[ $k . 'ratio' ] : '' );
+			$rw  = array();
+			$rh  = array();
+			foreach ( $all as $dev => $one ) {
+				$pair       = 'custom' === $one ? array( $w, $h ) : ( preg_match( '#^(\d{1,2})/(\d{1,2})$#', (string) $one, $m ) ? array( (int) $m[1], (int) $m[2] ) : array( '', '' ) );
+				$rw[ $dev ] = (string) $pair[0];
+				$rh[ $dev ] = (string) $pair[1];
+			}
+			$s[ $k . 'ratio_w' ] = $rw;
+			$s[ $k . 'ratio_h' ] = $rh;
+			unset( $s[ $k . 'ratio' ] );
 		}
 	}
-	return false;
+	// The frame of the menu photo saved before its switch: on where a width was set.
+	if ( ! isset( $s['menuimg_border_on'] ) && isset( $s['menuimg_bw'] ) && is_array( $s['menuimg_bw'] ) && array_filter( array_map( 'intval', $s['menuimg_bw'] ) ) ) {
+		$s['menuimg_border_on'] = array( 'd' => 1, 't' => 1, 'm' => 1 );
+	}
+	return $s;
 }
 
 /**

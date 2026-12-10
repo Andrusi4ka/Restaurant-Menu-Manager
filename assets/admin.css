@@ -1011,7 +1011,9 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dmc-head > .cmm-choice { margin: 0; }
 .cmm-dmc-photo-more { margin-top: 12px; }
 .cmm-dmc-ldhead { margin-top: 22px; }
-.cmm-mi-shadow { margin-top: 22px; } /* Menu → Photo: its shadow under the frame. */
+.cmm-mi-shadow, .cmm-mi-border { margin-top: 22px; } /* Menu → Photo: its frame and shadow (switches). */
+.cmm-mi-border h3 { font-size: 15px; }
+.cmm-mi-border:has(> .cmm-mib-more[hidden]) > h3 { margin-bottom: 0; }
 .cmm-mi-shadow h3 { font-size: 15px; }
 /* Size and background of the dish window: one row (the numbers wide, the colours as their swatches), the fields level. */
 .cmm-dm-sizebg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto 76px; gap: 12px 18px; align-items: end; }
@@ -1027,7 +1029,7 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dmc-cartrow > .cmm-choice > input { flex: none; }
 /* A number with its unit chosen in the field, at the right (Width: px | %). */
 .cmm-resp__row:has(> .cmm-resp__unitsel) { position: relative; }
-.cmm-admin .cmm-resp__row:has(> .cmm-resp__unitsel) > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; padding-right: 58px; }
+.cmm-admin .cmm-resp__row:has(> .cmm-resp__unitsel) > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; padding-right: 68px; }
 .cmm-admin select.cmm-resp__unitsel { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: auto; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 2px 26px 2px 8px; background-position: right 6px center; background-size: 14px 14px; border: 0; background-color: transparent; box-shadow: none; font-size: 13px; line-height: 1.4; cursor: pointer; }
 .cmm-admin select.cmm-resp__unitsel:focus { box-shadow: none; outline: 2px solid #2271b1; outline-offset: 0; border-radius: 4px; }
 .cmm-dmc-sub.is-off { opacity: .4; pointer-events: none; }
@@ -1228,6 +1230,11 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-catdesc > .cmm-sizegrid + [data-show-dep],
 [data-show-dep] > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }
 .cmm-catimg > .cmm-sizegrid + .cmm-choice { display: flex; margin-top: 16px; }
+.cmm-ci-more > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; } /* Categories → Photo: size, place, frame. */
+.cmm-ci-more > .cmm-sizegrid + .cmm-choice { display: flex; margin-top: 16px; }
+.cmm-ci-box { margin-top: 22px; } /* Categories → Photo: its margin, border, padding & radius (a switch, as the shadow's). */
+.cmm-ci-box h3 { font-size: 15px; }
+.cmm-ci-box:has(> .cmm-boxset__more[hidden]) > h3 { margin-bottom: 0; }
 
 /* Basics → Buttons: the colours as a table (a row for each state), then the rows of sizes apart. */
 .cmm-btnset__colors { display: grid; grid-template-columns: 90px repeat(3, minmax(0, 200px)); gap: 10px 28px; align-items: center; max-width: 860px; margin-bottom: 18px; }
@@ -1387,7 +1394,7 @@ h3.cmm-label-row .cmm-boxswitch[hidden] { display: none; }
 .cmm-boxset__label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .cmm-boxset__label label { margin: 0; font-weight: 600; }
 .cmm-boxset__label .cmm-states { margin-left: 0; font-size: 13px; }
-.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mt-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-md-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mi-more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
+.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mt-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-md-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mi-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-ci-more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
 .cmm-shadowset:has(> [data-state="normal"]:not([hidden]) > .cmm-shadowset__more[hidden]) > h3.cmm-label-row,
 .cmm-shadowset:has(> .cmm-stateonly:not([data-state="normal"]):not([hidden]) > .cmm-shadow-own[hidden]) > h3.cmm-label-row { margin-bottom: 0; } /* Off in the state shown: only the title, the same height in every state. */
 

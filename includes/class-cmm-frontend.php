@@ -2232,7 +2232,7 @@ class CMM_Frontend {
 		$image = $images && ! empty( $cat['image_id'] ) ? cmm_image_id( $cat['image_id'] ) : 0;
 		if ( $image ) {
 			// Decorative: the category name follows as the heading.
-			echo '<div class="cmm-cat__img' . ( cmm_catimg_has_ratio( $s ) ? ' has-ratio' : '' ) . esc_attr( $cls ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
+			echo '<div class="cmm-cat__img' . esc_attr( $cls ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
 		}
 	}
 
@@ -2326,16 +2326,25 @@ class CMM_Frontend {
 	}
 
 	/**
-	 * The look of the picture of a category (Settings → Appearance → Filters
-	 * and categories → Picture of a category): margin, border, padding and
-	 * corners on each screen (the picture's corners inside the padding), its
-	 * proportions, the border's colour, a shadow. The design's CSS takes the
-	 * screen's (.cmm-cat__img).
+	 * The look of the picture of a category (Settings → Appearance →
+	 * Categories → Photo): on each screen its proportions, width, place;
+	 * behind its switch margin, border, padding and corners on each screen
+	 * (the picture's corners inside the padding), the border's style and
+	 * colour; a shadow. The design's CSS takes the screen's (.cmm-cat__img).
 	 *
 	 * @param array $s Settings.
 	 * @return array CSS variable => value.
 	 */
 	protected static function catimg_vars( $s ) {
+		// Its switch off: margin, border, padding & radius as now (the numbers set are kept for later).
+		if ( ! cmm_box_on( $s, 'catimg' ) ) {
+			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
+				$s[ 'catimg_' . $g ]           = array();
+				$s[ 'catimg_' . $g . '_unit' ] = 'px';
+			}
+			$s['catimg_bs']           = '';
+			$s['catimg_border_color'] = '';
+		}
 		$look  = cmm_catimg_look( $s );
 		$units = array(
 			'margin'  => cmm_box_units( $s['catimg_margin_unit'] ),
@@ -2367,11 +2376,11 @@ class CMM_Frontend {
 			}
 			$vars[ '--cmm-ci-ri-' . $dev ] = implode( ' ', $inner );
 		}
-		// Proportions on each screen, when any is set (as the picture: auto, at most 280px high as before).
-		foreach ( cmm_catimg_has_ratio( $s ) ? array( 'd', 't', 'm' ) : array() as $dev ) {
-			$ratio                          = cmm_catimg_ratio( $s, $dev );
-			$vars[ '--cmm-ci-ratio-' . $dev ] = '' === $ratio ? 'auto' : $ratio;
-			$vars[ '--cmm-ci-mh-' . $dev ]    = '' === $ratio ? '280px' : 'none';
+		// Proportions on each screen (none set: 16 : 9; an empty tablet / phone: the larger screen's).
+		$prev = array( 16, 9 );
+		foreach ( cmm_dev_pairs( $s['catimg_ratio_w'], $s['catimg_ratio_h'] ) as $dev => $pair ) {
+			$prev = '' !== $pair[0] ? $pair : $prev;
+			$vars[ '--cmm-ci-ratio-' . $dev ] = $prev[0] . ' / ' . $prev[1];
 		}
 		// The picture's width and its place (its margin's sides auto), on each screen.
 		foreach ( cmm_dev_widths( $s['catimg_width'], $s['catimg_width_unit'] ) as $dev => $w ) {
@@ -2418,6 +2427,7 @@ class CMM_Frontend {
 		}
 		$vars['--cmm-cd-c']  = cmm_sanitize_color( $s['catdesc_color'] );
 		$vars['--cmm-ci-bc'] = cmm_sanitize_color( $s['catimg_border_color'] );
+		$vars['--cmm-ci-bs'] = in_array( $s['catimg_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['catimg_bs'] : '';
 		if ( ! empty( $s['catimg_shadow'] ) ) {
 			$vars['--cmm-ci-sh'] = (int) $s['catimg_shadow_x'] . 'px ' . (int) $s['catimg_shadow_y'] . 'px ' . max( 0, (int) $s['catimg_shadow_blur'] ) . 'px ' . (int) $s['catimg_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'catimg' );
 		}
@@ -2490,7 +2500,15 @@ class CMM_Frontend {
 				$vars[ '--cmm-mi-ratio-' . $dev ] = $prev[0] . ' / ' . $prev[1];
 			}
 		}
-		foreach ( array( 'radius' => 'r', 'space' => 'mb', 'bw' => 'bw' ) as $k => $v ) {
+		// The frame on the screens it is on (1px unless set); each screen given, so one without it does not take the larger screen's.
+		$on = cmm_dev_bools( cmm_dev_chain( isset( $s['menuimg_border_on'] ) ? $s['menuimg_border_on'] : 0, '0' ) );
+		if ( array_filter( $on ) ) {
+			$bw = cmm_dev_chain( cmm_dev_values( $s['menuimg_bw'] ), '' );
+			foreach ( $on as $dev => $yes ) {
+				$vars[ '--cmm-mi-bw-' . $dev ] = ( $yes ? ( is_numeric( $bw[ $dev ] ) ? max( 0, min( 20, (int) $bw[ $dev ] ) ) : 1 ) : 0 ) . 'px';
+			}
+		}
+		foreach ( array( 'radius' => 'r', 'space' => 'mb' ) as $k => $v ) {
 			foreach ( cmm_dev_chain( cmm_dev_values( $s[ 'menuimg_' . $k ] ), '' ) as $dev => $px ) {
 				if ( is_numeric( $px ) ) {
 					$vars[ '--cmm-mi-' . $v . '-' . $dev ] = max( 0, min( 200, (int) $px ) ) . 'px';
@@ -2696,7 +2714,7 @@ class CMM_Frontend {
 				return '';
 			}
 			// On its own: the category's name as its text.
-			$html = '<div class="cmm-cat__img' . ( cmm_catimg_has_ratio() ? ' has-ratio' : '' ) . '">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
+			$html = '<div class="cmm-cat__img">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
 			$show = 'image';
 		}
 		return self::part_open( 'category', $atts, 'cmm-part--category-' . $show ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above (cmm_rich_html(): wp_kses_post).

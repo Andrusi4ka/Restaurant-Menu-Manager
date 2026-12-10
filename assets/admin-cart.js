@@ -109,9 +109,8 @@
 		['Top', 'Right', 'Bottom', 'Left'].forEach(function (side, part) {
 			var w = boxValue($f, 'border', part, curDev);
 			frame.style['border' + side] = w ? Math.min(6, w) + 'px solid ' + (other ? 'var(--cmm-a, #2271b1)' : '#50575e') : '1px dashed #c3c4c7';
-			var r = boxValue($f, 'radius', part, curDev);
-			var pct = $f.find('.cmm-bm__uval[data-group="radius"][data-part="' + part + '"]').val() === '%';
-			frame.style['border' + ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'][part] + 'Radius'] = pct ? Math.min(50, r) + '%' : Math.min(30, r) + 'px';
+			// A corner only shown as round or not (its size not drawn).
+			frame.style['border' + ['TopLeft', 'TopRight', 'BottomRight', 'BottomLeft'][part] + 'Radius'] = boxValue($f, 'radius', part, curDev) > 0 ? '14px' : '0';
 		});
 		$f.find('.cmm-bm').toggleClass('is-other-state', other);
 		// A dot on tablet / phone when that screen has its own numbers.
@@ -467,14 +466,6 @@
 		$('#cmm-grid-ratio').on('change', function () {
 			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
 		});
-		// The picture of a category (and of a complex menu as a category): its proportions on each screen, own ones while any screen has them.
-		['catimg', 'fxcatimg'].forEach(function (p) {
-			var sel = '#cmm-' + p + '-ratio-d, #cmm-' + p + '-ratio-t, #cmm-' + p + '-ratio-m';
-			$(sel).on('change', function () {
-				var own = $(sel).filter(function () { return this.value === 'custom'; }).length > 0;
-				$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', !own);
-			});
-		});
 		// Filters: an icon's own picture only for “Own picture”.
 		$('.cmm-icon-mode').on('change', function () {
 			$(this).closest('.cmm-iconrow').find('.cmm-iconrow__pic').prop('hidden', this.value !== 'own');
@@ -556,6 +547,34 @@
 			$('.cmm-mi-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-mi-show').on('change', syncMi);
+		// The frame of the menu photo: its settings while it is on the screen chosen.
+		function syncMib() {
+			$('.cmm-mib-more').prop('hidden', !$('.cmm-mib-on').not('[hidden]').find('.cmm-mib-show').prop('checked'));
+		}
+		$('.cmm-mib-show').on('change', syncMib);
+		// The photo of a category (and of a complex menu as a category): its settings while it is on the screen chosen.
+		function syncCi() {
+			$('.cmm-ci-card').each(function () {
+				var $on = $(this).find('.cmm-ci-on').not('[hidden]').find('.cmm-ci-show');
+				$(this).find('.cmm-ci-more').prop('hidden', !$on.prop('checked'));
+			});
+		}
+		$('.cmm-ci-show').on('change', syncCi);
+		// Aspect-ratio on each screen (the dish window, the menu and category photos): an empty tablet / phone shows the larger screen's.
+		$('.cmm-resp').not('.cmm-tile-ratio').has('.cmm-ratio-own__inputs').each(function () {
+			var $r = $(this);
+			var $first = $r.find('.cmm-ratio-own__inputs').first().find('input');
+			var def = [$first.eq(0).attr('placeholder'), $first.eq(1).attr('placeholder')];
+			$r.on('input change', 'input', function () {
+				var prev = def;
+				$r.find('.cmm-ratio-own__inputs').each(function () {
+					var $n = $(this).find('input');
+					$n.eq(0).attr('placeholder', prev[0]);
+					$n.eq(1).attr('placeholder', prev[1]);
+					if (Number($n.eq(0).val()) > 0 && Number($n.eq(1).val()) > 0) { prev = [$n.eq(0).val(), $n.eq(1).val()]; }
+				});
+			});
+		});
 		function syncMd() {
 			var $on = $('.cmm-md-on').not('[hidden]').find('.cmm-md-show');
 			$('.cmm-md-more').prop('hidden', !$on.prop('checked'));
@@ -573,7 +592,7 @@
 			$('.cmm-dmc-ld-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-dm-ld').on('change', syncDmLd);
-		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncMt(); syncMd(); syncMi(); }, 0); });
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncMt(); syncMd(); syncMi(); syncMib(); syncCi(); }, 0); });
 		// The space at the top (and its screen icons): only while the buttons stay at the top.
 		$('#cmm-cat-sticky').on('change', function () {
 			$('.cmm-catstick-on').prop('hidden', !this.checked);

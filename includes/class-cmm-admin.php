@@ -2650,7 +2650,7 @@ class CMM_Admin {
 		$stated = 'menus' === $p ? array( 'border', 'radius' ) : array();
 		if ( 'menus' !== $p ) {
 			// Empty on the computer: the look's / as now (its numbers greyed).
-			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( in_array( $p, array( 'chips', 'filt' ), true ) ? cmm_tab_style( cmm_chips_view( $s, $p ) ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : ( 'catimg' === $p ? cmm_catimg_look( $s ) : ( 'catbox' === $p ? cmm_catbox_look() : ( 'cartv' === $p ? cmm_cartv_look() : cmm_search_look() ) ) ) ) ) ) );
+			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( in_array( $p, array( 'chips', 'filt' ), true ) ? cmm_tab_style( cmm_chips_view( $s, $p ) ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : ( in_array( $p, array( 'catimg', 'fxcatimg' ), true ) ? cmm_catimg_look( $s ) : ( 'catbox' === $p ? cmm_catbox_look() : ( 'cartv' === $p ? cmm_cartv_look() : cmm_search_look() ) ) ) ) ) ) );
 			foreach ( $gr as $g => $grp ) {
 				$gr[ $g ]['ph'] = $look[ $g ];
 			}
@@ -3225,7 +3225,7 @@ class CMM_Admin {
 						$prev  = array( 4, 3 );
 						?>
 						<div class="cmm-field cmm-resp cmm-tile-ratio" data-tile="s[dm_layout]" data-ratios="{}">
-							<div class="cmm-resp__head"><label for="cmm-dm-ratio-w"><?php echo esc_html( 'Aspect-ratio' ); ?></label></div>
+							<div class="cmm-resp__head"><label for="cmm-dm-ratio-w"><?php echo esc_html( 'Aspect-ratio' ); ?></label><?php self::device_switch(); ?></div>
 							<div class="cmm-resp__row">
 								<?php foreach ( self::devices() as $dev => $meta ) : ?>
 									<span class="cmm-ratio-own__inputs cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>><input type="number"<?php echo 'd' === $dev ? ' id="cmm-dm-ratio-w"' : ''; ?> name="s[dm_ratio_w][<?php echo esc_attr( $dev ); ?>]" min="1" max="50" step="1" value="<?php echo esc_attr( (string) $pairs[ $dev ][0] ); ?>" placeholder="<?php echo (int) $prev[0]; ?>" class="small-text" aria-label="<?php echo esc_attr( __( 'Width', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[dm_ratio_h][<?php echo esc_attr( $dev ); ?>]" min="1" max="50" step="1" value="<?php echo esc_attr( (string) $pairs[ $dev ][1] ); ?>" placeholder="<?php echo (int) $prev[1]; ?>" class="small-text" aria-label="<?php echo esc_attr( __( 'Height', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>"></span>
@@ -4023,7 +4023,7 @@ class CMM_Admin {
 						<?php self::width_fields( $s, 'menuimg' ); ?>
 						<?php self::device_field( 'menuimg_align', __( 'Alignment', 'restaurant-menu-manager' ), cmm_dev_values( $s['menuimg_align'] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
 						<div class="cmm-field cmm-resp">
-							<div class="cmm-resp__head"><label for="cmm-menuimg-ratio-w"><?php echo esc_html( 'Aspect-ratio' ); ?></label></div>
+							<div class="cmm-resp__head"><label for="cmm-menuimg-ratio-w"><?php echo esc_html( 'Aspect-ratio' ); ?></label><?php self::device_switch(); ?></div>
 							<div class="cmm-resp__row">
 								<?php foreach ( self::devices() as $dev => $meta ) : ?>
 									<span class="cmm-ratio-own__inputs cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>><input type="number"<?php echo 'd' === $dev ? ' id="cmm-menuimg-ratio-w"' : ''; ?> name="s[menuimg_ratio_w][<?php echo esc_attr( $dev ); ?>]" min="1" max="50" step="1" value="<?php echo esc_attr( (string) $pairs[ $dev ][0] ); ?>" placeholder="<?php echo (int) $prev[0]; ?>" class="small-text" aria-label="<?php echo esc_attr( __( 'Width', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[menuimg_ratio_h][<?php echo esc_attr( $dev ); ?>]" min="1" max="50" step="1" value="<?php echo esc_attr( (string) $pairs[ $dev ][1] ); ?>" placeholder="<?php echo (int) $prev[1]; ?>" class="small-text" aria-label="<?php echo esc_attr( __( 'Height', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>"></span>
@@ -4037,18 +4037,38 @@ class CMM_Admin {
 						</div>
 						<?php self::device_field( 'menuimg_radius', 'Border-radius', cmm_dev_values( $s['menuimg_radius'] ), array( 'min' => 0, 'max' => 200, 'unit' => 'px', 'chain' => (string) max( 0, min( 30, (int) $s['radius'] ) ) ) ); ?>
 						<?php self::device_field( 'menuimg_space', 'Margin-bottom', cmm_dev_values( $s['menuimg_space'] ), array( 'min' => 0, 'max' => 200, 'unit' => 'px', 'chain' => '16' ) ); ?>
-						<?php // A frame round it: one width for every side (each screen), its style and colour. ?>
-						<?php self::device_field( 'menuimg_bw', 'Border-width', cmm_dev_values( $s['menuimg_bw'] ), array( 'min' => 0, 'max' => 20, 'unit' => 'px', 'chain' => '0' ) ); ?>
-						<p class="cmm-field"><label for="cmm-menuimg-bs">Border-style</label>
-							<select id="cmm-menuimg-bs" name="s[menuimg_bs]">
-								<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
-									<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['menuimg_bs'] ? 'solid' : $s['menuimg_bs'] ); ?>><?php echo esc_html( $bs ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						</p>
-						<div class="cmm-field">
-							<div class="cmm-resp__head"><span>Border-color</span></div>
-							<?php self::color_pick( 's[menuimg_bc]', (string) $s['menuimg_bc'], 'rgba(0,0,0,0.1)', 'Border-color', true ); ?>
+					</div>
+					<?php
+					// A frame round it: its switch in the title, each screen its own (as the photo's); then one width for
+					// every side, its style and colour (admin-cart.js: hidden while off on the screen chosen).
+					$mb_on = cmm_dev_bools( cmm_dev_chain( $s['menuimg_border_on'], '0' ) );
+					$tip   = __( 'A frame round the photo, on each screen (the icons at the right choose the screen); off by default.', 'restaurant-menu-manager' );
+					?>
+					<div class="cmm-mi-border">
+						<h3 class="cmm-label-row cmm-dmc-head">
+							<span>
+							<?php foreach ( self::devices() as $dev => $meta ) : ?>
+								<label class="cmm-boxswitch cmm-dev-input cmm-mib-on" data-dev="<?php echo esc_attr( $dev ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>><input type="hidden" name="s[menuimg_border_on][<?php echo esc_attr( $dev ); ?>]" value="0"><input type="checkbox" class="cmm-mib-show" name="s[menuimg_border_on][<?php echo esc_attr( $dev ); ?>]" value="1" aria-label="<?php echo esc_attr( 'Border – ' . $meta[0] ); ?>" <?php checked( $mb_on[ $dev ] ); ?>> Border</label>
+							<?php endforeach; ?>
+							<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
+							</span>
+							<span class="cmm-card__states"><?php self::device_switch(); ?></span>
+						</h3>
+						<div class="cmm-mib-more"<?php echo $mb_on['d'] ? '' : ' hidden'; ?>>
+							<div class="cmm-sizegrid cmm-sizegrid--4">
+								<?php self::device_field( 'menuimg_bw', 'Border-width', cmm_dev_values( $s['menuimg_bw'] ), array( 'min' => 0, 'max' => 20, 'unit' => 'px', 'chain' => '1' ) ); ?>
+								<p class="cmm-field"><label for="cmm-menuimg-bs">Border-style</label>
+									<select id="cmm-menuimg-bs" name="s[menuimg_bs]">
+										<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+											<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['menuimg_bs'] ? 'solid' : $s['menuimg_bs'] ); ?>><?php echo esc_html( $bs ); ?></option>
+										<?php endforeach; ?>
+									</select>
+								</p>
+								<div class="cmm-field">
+									<div class="cmm-resp__head"><span>Border-color</span></div>
+									<?php self::color_pick( 's[menuimg_bc]', (string) $s['menuimg_bc'], 'rgba(0,0,0,0.1)', 'Border-color', true ); ?>
+								</div>
+							</div>
 						</div>
 					</div>
 					<?php // Its shadow: the switch, then the numbers and colour (as the other cards' Box-shadow). ?>
@@ -4174,43 +4194,80 @@ class CMM_Admin {
 		<?php if ( ! $fx ) : ?><div class="cmm-subpanel" id="cmm-csub-img" role="tabpanel" aria-labelledby="cmm-ctab-img"><?php endif; ?>
 		<?php
 		// The picture of a category: above its dishes and [cmm_category id="…"] (Settings → Shortcodes).
-		$tip_ci = $fx ? __( 'The picture of the menu (Menus → the menu → Picture) above its name. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as the design.', 'restaurant-menu-manager' ) : __( 'The picture of a category above its dishes and with the shortcode [cmm_category id="…"] (Settings → Shortcodes): for your own layout, e.g. the picture next to the dishes. Proportions: as the picture, or cut to the shape chosen. Empty numbers: as now (a space under it, the corners of Colours and shape).', 'restaurant-menu-manager' );
-		$ratios = array( 'auto' => __( 'As the picture', 'restaurant-menu-manager' ) ) + cmm_menu_tile_ratios();
+		$tip_ci = $fx ? __( 'The picture of the menu (Menus → the menu → Picture) above its name, on each screen (the icons at the right choose the screen). Aspect-ratio: empty, 16 : 9; the picture is cut to it. Empty numbers: as the design.', 'restaurant-menu-manager' ) : __( 'The picture of each category above its dishes, on each screen (the icons at the right choose the screen); on a single page cat_image="yes" or cat_image="no" in the shortcode changes it. The shortcode [cmm_category id="…"] (Settings → Shortcodes) shows the picture in either case, with these settings. Aspect-ratio: empty, 16 : 9; the picture is cut to it. Empty numbers: as the design.', 'restaurant-menu-manager' );
 		?>
-		<div class="cmm-card cmm-catimg">
-			<h3 class="cmm-label-row"><?php echo esc_html( $fx ? __( 'Picture of the menu', 'restaurant-menu-manager' ) : __( 'Picture of a category', 'restaurant-menu-manager' ) ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_ci ); ?>" data-tip="<?php echo esc_attr( $tip_ci ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<?php
-			$tip_show = $fx ? __( 'On each screen (empty on a tablet or phone: as on the larger screen).', 'restaurant-menu-manager' ) : __( 'Above the dishes of each category, in all menus, on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_image="yes" or cat_image="no" in the shortcode. [cmm_category id="…"] shows the picture in either case, with the settings below – so they stay when it is off.', 'restaurant-menu-manager' );
-			$own      = in_array( 'custom', cmm_dev_values( $s[ $p . 'catimg_ratio' ] ), true );
-			?>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php // On each screen; tablet / phone empty: as the larger screen. ?>
-				<?php self::device_field( $p . 'catimg_show', __( 'Visibility', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_show' ] ), array( 'choices' => $onoff, 'labels' => true, 'chain' => '', 'tip' => $tip_show ) ); ?>
-				<?php self::width_fields( $s, $p . 'catimg' ); ?>
-				<?php self::device_field( $p . 'catimg_align', __( 'Alignment', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_align' ] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
-			</div>
-			<?php if ( ! $fx ) : ?>
-				<?php // The same picture on the category buttons (Choosing a category → as pictures): not twice. ?>
-				<label class="cmm-choice"><input type="checkbox" name="s[cats_hide_img]" value="1" <?php checked( ! empty( $s['cats_hide_img'] ) ); ?>> <?php esc_html_e( 'Not while the category buttons are pictures (the picture is on its button)', 'restaurant-menu-manager' ); ?></label>
-			<?php endif; ?>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php // Own proportions: when a screen has them. ?>
-				<?php self::device_field( $p . 'catimg_ratio', 'Aspect-ratio', cmm_dev_values( $s[ $p . 'catimg_ratio' ] ), array( 'choices' => $ratios, 'labels' => true, 'chain' => '' ) ); ?>
-				<?php self::device_field( $p . 'catimg_lift', __( 'Over the top edge', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_lift' ] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '0', 'tip' => __( 'The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above.', 'restaurant-menu-manager' ) ) ); ?>
-				<p class="cmm-field cmm-ratio-own"<?php echo $own ? '' : ' hidden'; ?>><span class="cmm-ratio-own__label"><?php echo esc_html( 'Width : height' ); ?></span>
-					<span class="cmm-ratio-own__inputs"><input type="number" name="s[<?php echo esc_attr( $p ); ?>catimg_ratio_w]" min="1" max="50" step="1" value="<?php echo absint( $s[ $p . 'catimg_ratio_w' ] ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Width', 'restaurant-menu-manager' ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[<?php echo esc_attr( $p ); ?>catimg_ratio_h]" min="1" max="50" step="1" value="<?php echo absint( $s[ $p . 'catimg_ratio_h' ] ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Height', 'restaurant-menu-manager' ); ?>"></span>
-				</p>
-			</div>
-			<div class="cmm-row cmm-boxrow">
-				<?php self::frame_field( $s, $p . 'catimg' ); ?>
-				<div class="cmm-field cmm-boxrow__color">
-					<label><?php echo esc_html( 'Border-color' ); ?></label>
-					<?php self::color_pick( 's[' . $p . 'catimg_border_color]', (string) $s[ $p . 'catimg_border_color' ], 'rgba(0,0,0,0.1)', 'border-color', true ); ?>
+		<?php
+		// Its switch in the title, each screen its own (the screen icons at the right); off on the screen chosen: none of
+		// its settings shown (admin-cart.js). Then its size and proportions (16 : 9 unless set), its place, its frame.
+		$ci_on = cmm_dev_bools( cmm_dev_chain( $s[ $p . 'catimg_show' ], '1' ) );
+		$pairs = cmm_dev_pairs( $s[ $p . 'catimg_ratio_w' ], $s[ $p . 'catimg_ratio_h' ] );
+		$prev  = array( 16, 9 );
+		?>
+		<div class="cmm-card cmm-catimg cmm-ci-card">
+			<h3 class="cmm-label-row cmm-dmc-head">
+				<span>
+				<?php foreach ( self::devices() as $dev => $meta ) : ?>
+					<label class="cmm-boxswitch cmm-dev-input cmm-ci-on" data-dev="<?php echo esc_attr( $dev ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>><input type="hidden" name="s[<?php echo esc_attr( $p ); ?>catimg_show][<?php echo esc_attr( $dev ); ?>]" value="0"><input type="checkbox" class="cmm-ci-show" name="s[<?php echo esc_attr( $p ); ?>catimg_show][<?php echo esc_attr( $dev ); ?>]" value="1" aria-label="<?php echo esc_attr( __( 'Photo', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>" <?php checked( $ci_on[ $dev ] ); ?>> <?php esc_html_e( 'Photo', 'restaurant-menu-manager' ); ?></label>
+				<?php endforeach; ?>
+				<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_ci ); ?>" data-tip="<?php echo esc_attr( $tip_ci ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
+				</span>
+				<span class="cmm-card__states"><?php self::device_switch(); ?></span>
+			</h3>
+			<div class="cmm-ci-more"<?php echo $ci_on['d'] ? '' : ' hidden'; ?>>
+				<div class="cmm-sizegrid cmm-sizegrid--4">
+					<?php self::width_fields( $s, $p . 'catimg' ); ?>
+					<?php self::device_field( $p . 'catimg_align', __( 'Alignment', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_align' ] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
+					<div class="cmm-field cmm-resp">
+						<div class="cmm-resp__head"><label for="cmm-<?php echo esc_attr( $p ); ?>catimg-ratio-w"><?php echo esc_html( 'Aspect-ratio' ); ?></label><?php self::device_switch(); ?></div>
+						<div class="cmm-resp__row">
+							<?php foreach ( self::devices() as $dev => $meta ) : ?>
+								<span class="cmm-ratio-own__inputs cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>><input type="number"<?php echo 'd' === $dev ? ' id="cmm-' . esc_attr( $p ) . 'catimg-ratio-w"' : ''; ?> name="s[<?php echo esc_attr( $p ); ?>catimg_ratio_w][<?php echo esc_attr( $dev ); ?>]" min="1" max="50" step="1" value="<?php echo esc_attr( (string) $pairs[ $dev ][0] ); ?>" placeholder="<?php echo (int) $prev[0]; ?>" class="small-text" aria-label="<?php echo esc_attr( __( 'Width', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>"> <b aria-hidden="true">:</b> <input type="number" name="s[<?php echo esc_attr( $p ); ?>catimg_ratio_h][<?php echo esc_attr( $dev ); ?>]" min="1" max="50" step="1" value="<?php echo esc_attr( (string) $pairs[ $dev ][1] ); ?>" placeholder="<?php echo (int) $prev[1]; ?>" class="small-text" aria-label="<?php echo esc_attr( __( 'Height', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>"></span>
+								<?php
+								if ( '' !== $pairs[ $dev ][0] ) {
+									$prev = $pairs[ $dev ];
+								}
+								?>
+							<?php endforeach; ?>
+						</div>
+					</div>
+					<?php // Its place: up over the top edge of the block (the space under it: Margin below). ?>
+					<?php self::device_field( $p . 'catimg_lift', __( 'Over the top edge', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_lift' ] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '0', 'tip' => __( 'The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above.', 'restaurant-menu-manager' ) ) ); ?>
+				</div>
+				<?php if ( ! $fx ) : ?>
+					<?php // The same picture on the category buttons (Choosing a category → as pictures): not twice. ?>
+					<label class="cmm-choice"><input type="checkbox" name="s[cats_hide_img]" value="1" <?php checked( ! empty( $s['cats_hide_img'] ) ); ?>> <?php esc_html_e( 'Not while the category buttons are pictures (the picture is on its button)', 'restaurant-menu-manager' ); ?></label>
+				<?php endif; ?>
+				<?php
+				// Its margin, border, padding & radius: the switch by the title (as the menu pictures'); off, as now (the
+				// ones set are kept). The box on each screen, then the border's style and colour.
+				$box_on = cmm_box_on( $s, $p . 'catimg' );
+				$tip    = __( 'The box of the photo on each screen (the icons choose the screen): Margin round it (Bottom: the space to the name), Border, Padding – the space between the border and the picture, a frame inside – and the corners. Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. Off: as now.', 'restaurant-menu-manager' );
+				?>
+				<div class="cmm-ci-box">
+					<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s[<?php echo esc_attr( $p ); ?>catimg_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[<?php echo esc_attr( $p ); ?>catimg_box]" value="1" <?php checked( $box_on ); ?>> <?php echo esc_html( 'Margin, border, padding & radius' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+					<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
+						<?php self::frame_field( $s, $p . 'catimg' ); ?>
+						<div class="cmm-boxset__border">
+							<p class="cmm-field"><label for="cmm-<?php echo esc_attr( $p ); ?>catimg-bs">Border-style</label>
+								<select id="cmm-<?php echo esc_attr( $p ); ?>catimg-bs" name="s[<?php echo esc_attr( $p ); ?>catimg_bs]">
+									<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+										<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s[ $p . 'catimg_bs' ] ? 'solid' : $s[ $p . 'catimg_bs' ] ); ?>><?php echo esc_html( $bs ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</p>
+							<div class="cmm-field">
+								<span class="cmm-boxset__label"><label><?php echo esc_html( 'Border-color' ); ?></label></span>
+								<?php self::color_pick( 's[' . $p . 'catimg_border_color]', (string) $s[ $p . 'catimg_border_color' ], 'rgba(0,0,0,0.1)', 'Border-color', true ); ?>
+							</div>
+						</div>
+					</div>
+				</div>
+				<?php // Its shadow: the switch, then the numbers and colour. ?>
+				<div class="cmm-mi-shadow">
+					<?php self::shadow_fields( $s, $p . 'catimg', array(), $p . 'catimg', array( 'tip' => __( 'The shadow of the photo; off by default.', 'restaurant-menu-manager' ), 'switch' => false ) ); ?>
 				</div>
 			</div>
-			<?php self::shadow_fields( $s, $p . 'catimg', array() ); ?>
 		</div>
-
 		<?php if ( ! $fx ) : ?></div><?php endif; ?>
 
 		<?php
@@ -4348,10 +4405,32 @@ class CMM_Admin {
 		foreach ( $show as $dev => $one ) {
 			$out[ $p . 'catimg_show' ][ $dev ] = in_array( $one, array( '0', '1' ), true ) ? $one : ( 'd' === $dev ? '1' : '' );
 		}
-		// On each screen ('' on a tablet / phone: as the larger screen): the proportions, the description.
-		foreach ( cmm_dev_values( isset( $in[ $p . 'catimg_ratio' ] ) ? $in[ $p . 'catimg_ratio' ] : array() ) as $dev => $one ) {
-			$out[ $p . 'catimg_ratio' ][ $dev ] = isset( cmm_menu_tile_ratios()[ $one ] ) ? $one : ( 'd' === $dev ? 'auto' : '' );
+		// On each screen ('' on a tablet / phone: as the larger screen): the proportions (both numbers or none),
+		// the space under it, the frame, the space inside it, the corners.
+		foreach ( cmm_dev_pairs( isset( $in[ $p . 'catimg_ratio_w' ] ) ? $in[ $p . 'catimg_ratio_w' ] : '', isset( $in[ $p . 'catimg_ratio_h' ] ) ? $in[ $p . 'catimg_ratio_h' ] : '' ) as $dev => $pair ) {
+			$out[ $p . 'catimg_ratio_w' ][ $dev ] = (string) $pair[0];
+			$out[ $p . 'catimg_ratio_h' ][ $dev ] = (string) $pair[1];
 		}
+		// Margin, border, padding & radius: the switch ('' = not chosen yet, e.g. a backup from before: on when set), each box on each screen.
+		$out[ $p . 'catimg_box' ] = isset( $in[ $p . 'catimg_box' ] ) && '' !== (string) $in[ $p . 'catimg_box' ] ? ( empty( $in[ $p . 'catimg_box' ] ) ? 0 : 1 ) : '';
+		foreach ( array( $p . 'catimg_margin' => array( cmm_box_max(), true ), $p . 'catimg_border' => array( cmm_box_max(), false ), $p . 'catimg_padding' => array( cmm_box_max(), true ), $p . 'catimg_radius' => array( cmm_radius_max(), true ) ) as $k => $def ) {
+			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
+			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
+			if ( $out[ $k . '_link' ] ) {
+				$units = array_fill( 0, 4, $units[0] );
+			}
+			if ( $def[1] ) {
+				$out[ $k . '_unit' ] = $units;
+			}
+			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
+			if ( $out[ $k . '_link' ] ) {
+				foreach ( $box as $dev => $parts ) {
+					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
+				}
+			}
+			$out[ $k ] = $box;
+		}
+		$out[ $p . 'catimg_bs' ] = isset( $in[ $p . 'catimg_bs' ] ) && in_array( $in[ $p . 'catimg_bs' ], array( 'dashed', 'dotted', 'double' ), true ) ? $in[ $p . 'catimg_bs' ] : '';
 		foreach ( array( $p . 'catimg_align', $p . 'cattitle_align', $p . 'catdesc_align', $p . 'catdesc_text' ) as $k ) {
 			$out[ $k ] = $pick( $k, array( 'left', 'center', 'right' ), '' );
 		}
@@ -4377,25 +4456,6 @@ class CMM_Admin {
 		$out[ $p . 'cattitle_anchor' ] = isset( $in[ $p . 'cattitle_anchor' ] ) && '0' === (string) $in[ $p . 'cattitle_anchor' ] ? 0 : 1;
 		$out[ $p . 'cattitle_color' ]  = cmm_sanitize_color( isset( $in[ $p . 'cattitle_color' ] ) ? $in[ $p . 'cattitle_color' ] : '' );
 		$out[ $p . 'catdesc_color' ]   = cmm_sanitize_color( isset( $in[ $p . 'catdesc_color' ] ) ? $in[ $p . 'catdesc_color' ] : '' );
-		$out[ $p . 'catimg_ratio_w' ]  = max( 1, min( 50, absint( isset( $in[ $p . 'catimg_ratio_w' ] ) && is_scalar( $in[ $p . 'catimg_ratio_w' ] ) ? $in[ $p . 'catimg_ratio_w' ] : 4 ) ) );
-		$out[ $p . 'catimg_ratio_h' ]  = max( 1, min( 50, absint( isset( $in[ $p . 'catimg_ratio_h' ] ) && is_scalar( $in[ $p . 'catimg_ratio_h' ] ) ? $in[ $p . 'catimg_ratio_h' ] : 3 ) ) );
-		foreach ( array( $p . 'catimg_margin' => array( cmm_box_max(), true ), $p . 'catimg_border' => array( cmm_box_max(), false ), $p . 'catimg_padding' => array( cmm_box_max(), true ), $p . 'catimg_radius' => array( cmm_radius_max(), true ) ) as $k => $def ) {
-			$out[ $k . '_link' ] = empty( $in[ $k . '_link' ] ) ? 0 : 1;
-			$units               = cmm_box_units( $def[1] && isset( $in[ $k . '_unit' ] ) ? $in[ $k . '_unit' ] : 'px' );
-			if ( $out[ $k . '_link' ] ) {
-				$units = array_fill( 0, 4, $units[0] );
-			}
-			if ( $def[1] ) {
-				$out[ $k . '_unit' ] = $units;
-			}
-			$box = cmm_box_clamp( cmm_box_value( isset( $in[ $k ] ) && is_array( $in[ $k ] ) ? $in[ $k ] : array(), $def[0] ), $units, 50 );
-			if ( $out[ $k . '_link' ] ) {
-				foreach ( $box as $dev => $parts ) {
-					$box[ $dev ] = array_fill( 0, 4, $parts[0] );
-				}
-			}
-			$out[ $k ] = $box;
-		}
 		$out[ $p . 'catimg_border_color' ] = cmm_sanitize_color( isset( $in[ $p . 'catimg_border_color' ] ) ? $in[ $p . 'catimg_border_color' ] : '' );
 		// The block of a category: its box on each screen, background, border colour, shadow.
 		foreach ( array( $p . 'catbox_margin' => array( cmm_box_max(), true ), $p . 'catbox_border' => array( cmm_box_max(), false ), $p . 'catbox_padding' => array( cmm_box_max(), true ), $p . 'catbox_radius' => array( cmm_radius_max(), true ) ) as $k => $def ) {
@@ -5183,7 +5243,7 @@ class CMM_Admin {
 	 */
 	public static function sanitize_settings( $in ) {
 		$in  = is_array( $in ) ? $in : array();
-		$in  = cmm_dm_migrate( cmm_filt_migrate( cmm_cat_view_migrate( $in ) ) ); // Looks chosen as before (a backup): the categories', the filter buttons', the dish window's.
+		$in  = cmm_catimg_migrate( cmm_dm_migrate( cmm_filt_migrate( cmm_cat_view_migrate( $in ) ) ) ); // Looks chosen as before (a backup): the categories', the filter buttons', the dish window's, the category photo's four sides.
 		$d   = cmm_default_settings();
 		$out = array();
 		foreach ( array( 'accent_color', 'text_color', 'muted_color', 'bg_color', 'card_color' ) as $k ) {
@@ -5645,6 +5705,9 @@ class CMM_Admin {
 		}
 		foreach ( cmm_dev_values( isset( $in['menuimg_align'] ) ? $in['menuimg_align'] : array() ) as $dev => $one ) {
 			$out['menuimg_align'][ $dev ] = in_array( $one, array( 'left', 'center', 'right' ), true ) ? $one : '';
+		}
+		foreach ( cmm_dev_bools( isset( $in['menuimg_border_on'] ) ? $in['menuimg_border_on'] : 0 ) as $dev => $on ) {
+			$out['menuimg_border_on'][ $dev ] = $on ? 1 : 0;
 		}
 		foreach ( cmm_dev_values( isset( $in['menuimg_bw'] ) ? $in['menuimg_bw'] : array() ) as $dev => $one ) {
 			$out['menuimg_bw'][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 20, (int) $one ) ) : '';

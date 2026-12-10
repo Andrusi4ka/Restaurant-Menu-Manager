@@ -667,17 +667,16 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-dish__desc hr, .cmm-cat__desc hr { border: 0; border-top: 1px solid var(--cmm-line); margin: .6em 0; }
 
 /* Category image (above the heading) */
-/* The picture of a category (above its dishes, [cmm_category]): its box on each screen, proportions, border colour and
-   shadow from Settings → Appearance → Filters and categories → Picture of a category (CMM_Frontend::catimg_vars()). */
-.cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-d, auto); --cmm-ci-mh: var(--cmm-ci-mh-d, 280px); --cmm-ci-m: var(--cmm-ci-m-d, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-d, 0); --cmm-ci-p: var(--cmm-ci-p-d, 0); --cmm-ci-r: var(--cmm-ci-r-d, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-d, var(--cmm-radius)); }
-@media (max-width: 1024px) { .cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-t, auto); --cmm-ci-mh: var(--cmm-ci-mh-t, 280px); --cmm-ci-m: var(--cmm-ci-m-t, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-t, 0); --cmm-ci-p: var(--cmm-ci-p-t, 0); --cmm-ci-r: var(--cmm-ci-r-t, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-t, var(--cmm-radius)); } }
-@media (max-width: 600px) { .cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-m, auto); --cmm-ci-mh: var(--cmm-ci-mh-m, 280px); --cmm-ci-m: var(--cmm-ci-m-m, 0 0 .8em); --cmm-ci-bw: var(--cmm-ci-bw-m, 0); --cmm-ci-p: var(--cmm-ci-p-m, 0); --cmm-ci-r: var(--cmm-ci-r-m, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-m, var(--cmm-radius)); } }
-.cmm-cat__img { margin: var(--cmm-ci-m); padding: var(--cmm-ci-p); border: 0 solid var(--cmm-ci-bc, var(--cmm-line)); border-width: var(--cmm-ci-bw); border-radius: var(--cmm-ci-r); box-shadow: var(--cmm-ci-sh, none); overflow: hidden; }
-.cmm-cat__img img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: cover; border-radius: var(--cmm-ci-ri); }
+/* The picture of a category (above its dishes, [cmm_category]): on each screen (an empty tablet / phone: the larger
+   screen's) its proportions, width, place, its margin, border, padding and corners (the picture's own inside the padding),
+   the border's style and colour, a shadow – Settings → Appearance → Categories → Photo (CMM_Frontend::catimg_vars()). Over
+   the top edge of the block: its margin at the top less that. */
+.cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-d, 16 / 9); --cmm-ci-w: var(--cmm-ci-w-d, auto); --cmm-ci-m: var(--cmm-ci-m-d, 0 0 .8em); --cmm-ci-mt: var(--cmm-ci-mt-d, 0px); --cmm-ci-bw: var(--cmm-ci-bw-d, 0); --cmm-ci-p: var(--cmm-ci-p-d, 0); --cmm-ci-r: var(--cmm-ci-r-d, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-d, var(--cmm-radius)); }
+@media (max-width: 1024px) { .cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-t, var(--cmm-ci-ratio-d, 16 / 9)); --cmm-ci-w: var(--cmm-ci-w-t, var(--cmm-ci-w-d, auto)); --cmm-ci-m: var(--cmm-ci-m-t, var(--cmm-ci-m-d, 0 0 .8em)); --cmm-ci-mt: var(--cmm-ci-mt-t, var(--cmm-ci-mt-d, 0px)); --cmm-ci-bw: var(--cmm-ci-bw-t, var(--cmm-ci-bw-d, 0)); --cmm-ci-p: var(--cmm-ci-p-t, var(--cmm-ci-p-d, 0)); --cmm-ci-r: var(--cmm-ci-r-t, var(--cmm-ci-r-d, var(--cmm-radius))); --cmm-ci-ri: var(--cmm-ci-ri-t, var(--cmm-ci-ri-d, var(--cmm-radius))); } }
+@media (max-width: 600px) { .cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-m, var(--cmm-ci-ratio-t, var(--cmm-ci-ratio-d, 16 / 9))); --cmm-ci-w: var(--cmm-ci-w-m, var(--cmm-ci-w-t, var(--cmm-ci-w-d, auto))); --cmm-ci-m: var(--cmm-ci-m-m, var(--cmm-ci-m-t, var(--cmm-ci-m-d, 0 0 .8em))); --cmm-ci-mt: var(--cmm-ci-mt-m, var(--cmm-ci-mt-t, var(--cmm-ci-mt-d, 0px))); --cmm-ci-bw: var(--cmm-ci-bw-m, var(--cmm-ci-bw-t, var(--cmm-ci-bw-d, 0))); --cmm-ci-p: var(--cmm-ci-p-m, var(--cmm-ci-p-t, var(--cmm-ci-p-d, 0))); --cmm-ci-r: var(--cmm-ci-r-m, var(--cmm-ci-r-t, var(--cmm-ci-r-d, var(--cmm-radius)))); --cmm-ci-ri: var(--cmm-ci-ri-m, var(--cmm-ci-ri-t, var(--cmm-ci-ri-d, var(--cmm-radius)))); } }
+.cmm-cat__img { box-sizing: border-box; width: var(--cmm-ci-w); max-width: 100%; margin: var(--cmm-ci-m); padding: var(--cmm-ci-p); border: 0 var(--cmm-ci-bs, solid) var(--cmm-ci-bc, var(--cmm-line)); border-width: var(--cmm-ci-bw); border-radius: var(--cmm-ci-r); box-shadow: var(--cmm-ci-sh, none); overflow: hidden; }
+.cmm-cat__img img { display: block; width: 100%; height: auto; aspect-ratio: var(--cmm-ci-ratio); object-fit: cover; border-radius: var(--cmm-ci-ri); }
 .cmm-subcat .cmm-cat__img img { max-height: 180px; }
-/* Its own proportions: cut to them, whatever its height. On its own ([cmm_category]): as large as its place. */
-.cmm-cat__img.has-ratio img { aspect-ratio: var(--cmm-ci-ratio); max-height: var(--cmm-ci-mh); }
-.cmm-part--category-image .cmm-cat__img img { max-height: none; }
 .cmm.cmm-part--category { margin-bottom: 0; }
 
 /* Several menus on one page ([catalog_commerce] without id): shared search and filters,
@@ -1009,10 +1008,9 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 
 /* Settings → Appearance → Categories: the picture's width and place, the name's alignment, space and colour,
    the description's width, place, text and colour – on each screen (style_vars(): -d / -t / -m). */
-.cmm { --cmm-ci-w: var(--cmm-ci-w-d, auto); --cmm-ct-ta: var(--cmm-ct-ta-d, start); --cmm-ct-mb: var(--cmm-ct-mb-d, .4em); --cmm-cd-w: var(--cmm-cd-w-d, auto); --cmm-cd-ml: var(--cmm-cd-ml-d, 0); --cmm-cd-mr: var(--cmm-cd-mr-d, 0); --cmm-cd-ta: var(--cmm-cd-ta-d, start); }
-@media (max-width: 1024px) { .cmm { --cmm-ci-w: var(--cmm-ci-w-t, auto); --cmm-ct-ta: var(--cmm-ct-ta-t, start); --cmm-ct-mb: var(--cmm-ct-mb-t, .4em); --cmm-cd-w: var(--cmm-cd-w-t, auto); --cmm-cd-ml: var(--cmm-cd-ml-t, 0); --cmm-cd-mr: var(--cmm-cd-mr-t, 0); --cmm-cd-ta: var(--cmm-cd-ta-t, start); } }
-@media (max-width: 600px) { .cmm { --cmm-ci-w: var(--cmm-ci-w-m, auto); --cmm-ct-ta: var(--cmm-ct-ta-m, start); --cmm-ct-mb: var(--cmm-ct-mb-m, .4em); --cmm-cd-w: var(--cmm-cd-w-m, auto); --cmm-cd-ml: var(--cmm-cd-ml-m, 0); --cmm-cd-mr: var(--cmm-cd-mr-m, 0); --cmm-cd-ta: var(--cmm-cd-ta-m, start); } }
-.cmm-cat__img { box-sizing: border-box; width: var(--cmm-ci-w); max-width: 100%; }
+.cmm { --cmm-ct-ta: var(--cmm-ct-ta-d, start); --cmm-ct-mb: var(--cmm-ct-mb-d, .4em); --cmm-cd-w: var(--cmm-cd-w-d, auto); --cmm-cd-ml: var(--cmm-cd-ml-d, 0); --cmm-cd-mr: var(--cmm-cd-mr-d, 0); --cmm-cd-ta: var(--cmm-cd-ta-d, start); }
+@media (max-width: 1024px) { .cmm { --cmm-ct-ta: var(--cmm-ct-ta-t, start); --cmm-ct-mb: var(--cmm-ct-mb-t, .4em); --cmm-cd-w: var(--cmm-cd-w-t, auto); --cmm-cd-ml: var(--cmm-cd-ml-t, 0); --cmm-cd-mr: var(--cmm-cd-mr-t, 0); --cmm-cd-ta: var(--cmm-cd-ta-t, start); } }
+@media (max-width: 600px) { .cmm { --cmm-ct-ta: var(--cmm-ct-ta-m, start); --cmm-ct-mb: var(--cmm-ct-mb-m, .4em); --cmm-cd-w: var(--cmm-cd-w-m, auto); --cmm-cd-ml: var(--cmm-cd-ml-m, 0); --cmm-cd-mr: var(--cmm-cd-mr-m, 0); --cmm-cd-ta: var(--cmm-cd-ta-m, start); } }
 .cmm-cat__title, .cmm-subcat__title { text-align: var(--cmm-ct-ta); }
 .cmm-cat__title { margin-bottom: var(--cmm-ct-mb); }
 .cmm-cat__title.has-color { color: var(--cmm-ct-c); }
@@ -1024,9 +1022,6 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-cat__orn-in b { font-weight: inherit; }
 @media (max-width: 600px) { .cmm-cat__orn-in::before, .cmm-cat__orn-in::after { width: 48px; } }
 /* The picture over the top edge of the block (Appearance → Categories → Photo), on each screen. */
-.cmm { --cmm-ci-mt: var(--cmm-ci-mt-d, 0px); }
-@media (max-width: 1024px) { .cmm { --cmm-ci-mt: var(--cmm-ci-mt-t, var(--cmm-ci-mt-d, 0px)); } }
-@media (max-width: 600px) { .cmm { --cmm-ci-mt: var(--cmm-ci-mt-m, var(--cmm-ci-mt-d, 0px)); } }
 .cmm-cat > .cmm-cat__img { position: relative; z-index: 1; margin-top: var(--cmm-ci-mt); }
 .cmm-cat__desc { box-sizing: border-box; width: var(--cmm-cd-w); max-width: 100%; margin-left: var(--cmm-cd-ml); margin-right: var(--cmm-cd-mr); text-align: var(--cmm-cd-ta); color: var(--cmm-cd-c, var(--cmm-muted)); }
 /* Only for screen readers on a screen as set (the name of a category off there). */

@@ -161,14 +161,16 @@ class FrontendTest extends RMM_TestCase {
 				'catbox_bg'           => '#eeeeee',
 				'fxcatbox_radius'     => array( 'd' => array( 30, 30, 30, 30 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 				'fxcattitle_ornament' => 'number',
-				'fxcatimg_ratio'      => array( 'd' => '1/1', 't' => '', 'm' => '' ),
+				'fxcatimg_ratio_w'    => array( 'd' => '1', 't' => '', 'm' => '' ),
+				'fxcatimg_ratio_h'    => array( 'd' => '1', 't' => '', 'm' => '' ),
 			)
 		);
 		$html = $this->sc( "[cmm_menu id=\"$id\"]" );
 		$this->assertStringContainsString( 'cmm--fx-category', $html );
 		$this->assertStringNotContainsString( 'cmm-cat--flat', $html, 'One block, as a category.' );
 		$this->assertStringNotContainsString( '<h2 class="cmm-title">', $html, 'The name is in the block.' );
-		$this->assertMatchesRegularExpression( '/<div class="cmm-cat__img has-ratio[^"]*"><img/', $html, 'The menu’s picture, its own proportions.' );
+		$this->assertStringContainsString( '<div class="cmm-cat__img"><img', $html );
+		$this->assertStringContainsString( '--cmm-ci-ratio-d:1 / 1;', $html, 'The menu’s picture, its own proportions.' );
 		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title[^"]*">Tapas/', $html );
 		$this->assertStringContainsString( '<div class="cmm-cat__desc"><p>Small dishes</p>', $html );
 		$this->assertStringContainsString( 'N° 01', $html );
@@ -293,48 +295,43 @@ class FrontendTest extends RMM_TestCase {
 	}
 
 	public function test_the_look_of_the_picture_of_a_category() {
-		// Nothing set: as now (a space under it, the corners of Colours and shape), no proportions, no shadow.
+		// Nothing set: as now (a space under it, the corners of Colours and shape), 16 : 9, no shadow.
 		$vars = CMM_Frontend::style_vars();
 		$this->assertStringContainsString( '--cmm-ci-m-d:0px 0px 13px 0px;', $vars );
 		$this->assertStringContainsString( '--cmm-ci-r-d:10px 10px 10px 10px;', $vars );
-		$this->assertStringNotContainsString( '--cmm-ci-ratio', $vars );
+		$this->assertStringContainsString( '--cmm-ci-ratio-d:16 / 9;--cmm-ci-ratio-t:16 / 9;--cmm-ci-ratio-m:16 / 9;', $vars );
 		$this->assertStringNotContainsString( '--cmm-ci-sh', $vars );
-		$this->assertStringNotContainsString( 'has-ratio', $this->sc( "[cmm_category id=\"{$this->ids['top']}\"]" ) );
+		$this->assertStringContainsString( '<div class="cmm-cat__img">', $this->sc( "[cmm_category id=\"{$this->ids['top']}\"]" ) );
 
-		// Set: square, own corners (the phone its own), padding (the picture's corners inside it), border colour, shadow.
-		$this->settings(
-			array(
-				'catimg_ratio'        => '1/1',
-				'catimg_radius'       => array( 'd' => array( 40, 100, 40, 100 ), 't' => array( '', '', '', '' ), 'm' => array( 20, 20, 20, 20 ) ),
-				'catimg_padding'      => array( 'd' => array( 10, 10, 10, 10 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
-				'catimg_border_color' => '#ff0000',
-				'catimg_shadow'       => 1,
-			)
+		// Set: own proportions, corners (the phone its own), padding (the picture's corners inside it), border style and colour, shadow.
+		$box = array(
+			'catimg_ratio_w'      => array( 'd' => '1', 't' => '', 'm' => '5' ),
+			'catimg_ratio_h'      => array( 'd' => '1', 't' => '', 'm' => '2' ),
+			'catimg_radius'       => array( 'd' => array( 40, 100, 40, 100 ), 't' => array( '', '', '', '' ), 'm' => array( 20, 20, 20, 20 ) ),
+			'catimg_padding'      => array( 'd' => array( 10, 10, 10, 10 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+			'catimg_bs'           => 'dotted',
+			'catimg_border_color' => '#ff0000',
+			'catimg_shadow'       => 1,
 		);
+		$this->settings( $box );
 		$vars = CMM_Frontend::style_vars();
+		$this->assertStringContainsString( '--cmm-ci-ratio-d:1 / 1;--cmm-ci-ratio-t:1 / 1;--cmm-ci-ratio-m:5 / 2;', $vars, 'An empty tablet: as the computer.' );
 		$this->assertStringContainsString( '--cmm-ci-r-d:40px 100px 40px 100px;', $vars );
 		$this->assertStringContainsString( '--cmm-ci-r-t:40px 100px 40px 100px;', $vars, 'An empty tablet: as the computer.' );
 		$this->assertStringContainsString( '--cmm-ci-r-m:20px 20px 20px 20px;', $vars );
 		$this->assertStringContainsString( '--cmm-ci-ri-d:30px 90px 30px 90px;', $vars, 'The picture inside the padding.' );
-		$this->assertStringContainsString( '--cmm-ci-ratio-d:1 / 1;--cmm-ci-mh-d:none;', $vars );
-		$this->assertStringContainsString( '--cmm-ci-ratio-m:1 / 1;', $vars, 'An empty phone: as the larger screen.' );
+		$this->assertStringContainsString( '--cmm-ci-bs:dotted;', $vars );
 		$this->assertStringContainsString( '--cmm-ci-bc:#ff0000;', $vars );
 		$this->assertStringContainsString( '--cmm-ci-sh:0px 8px 20px 0px rgba(0,0,0,0.15);', $vars );
-		// The picture with its proportions, above the dishes and on its own.
-		$this->assertStringContainsString( '<div class="cmm-cat__img has-ratio">', $this->sc( "[cmm_category id=\"{$this->ids['top']}\"]" ) );
-		$this->assertStringContainsString( '<div class="cmm-cat__img has-ratio">', $this->sc( "[cmm_dishes menu=\"{$this->ids['menu']}\"]" ) );
-		// Own proportions.
-		$this->settings( array( 'catimg_ratio' => 'custom', 'catimg_ratio_w' => 5, 'catimg_ratio_h' => 2 ) );
-		$this->assertStringContainsString( '--cmm-ci-ratio-d:5 / 2;', CMM_Frontend::style_vars() );
-		// On each screen: as the picture on a computer, square on a phone (has-ratio, the computer's auto).
-		$this->settings( array( 'catimg_ratio' => array( 'd' => 'auto', 't' => '', 'm' => '1/1' ) ) );
+		// Its switch off: the box as now, its numbers kept.
+		$this->settings( array( 'catimg_box' => 0 ) + $box );
 		$vars = CMM_Frontend::style_vars();
-		$this->assertStringContainsString( '--cmm-ci-ratio-d:auto;--cmm-ci-mh-d:280px;', $vars );
-		$this->assertStringContainsString( '--cmm-ci-ratio-t:auto;', $vars );
-		$this->assertStringContainsString( '--cmm-ci-ratio-m:1 / 1;--cmm-ci-mh-m:none;', $vars );
-		$this->assertStringContainsString( '<div class="cmm-cat__img has-ratio">', $this->sc( "[cmm_category id=\"{$this->ids['top']}\"]" ) );
+		$this->assertStringContainsString( '--cmm-ci-r-d:10px 10px 10px 10px;', $vars );
+		$this->assertStringNotContainsString( '--cmm-ci-bs', $vars );
+		$this->assertStringNotContainsString( '--cmm-ci-bc', $vars );
+		$this->assertSame( 40, (int) cmm_settings()['catimg_radius']['d'][0] );
+		$this->assertStringContainsString( '<div class="cmm-cat__img">', $this->sc( "[cmm_dishes menu=\"{$this->ids['menu']}\"]" ) );
 	}
-
 	/**
 	 * Change a category.
 	 *
@@ -1550,13 +1547,21 @@ class FrontendTest extends RMM_TestCase {
 		// Off by default: none.
 		$this->assertStringNotContainsString( 'cmm-menu-img', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		// On the computer and tablet, over the name; 4 : 3 on the phone (the others 16 : 9), corners, space.
-		$this->settings( array( 'menuimg_show' => array( 'd' => 1, 't' => 1, 'm' => 0 ), 'menuimg_ratio_w' => array( 'd' => '', 't' => '', 'm' => '4' ), 'menuimg_ratio_h' => array( 'd' => '', 't' => '', 'm' => '3' ), 'menuimg_radius' => array( 'd' => '0', 't' => '', 'm' => '' ), 'menuimg_space' => array( 'd' => '24', 't' => '', 'm' => '' ), 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ), 'menuimg_bs' => 'dashed', 'menuimg_bc' => '#abcdef' ) );
+		$this->settings( array( 'menuimg_show' => array( 'd' => 1, 't' => 1, 'm' => 0 ), 'menuimg_ratio_w' => array( 'd' => '', 't' => '', 'm' => '4' ), 'menuimg_ratio_h' => array( 'd' => '', 't' => '', 'm' => '3' ), 'menuimg_radius' => array( 'd' => '0', 't' => '', 'm' => '' ), 'menuimg_space' => array( 'd' => '24', 't' => '', 'm' => '' ), 'menuimg_border_on' => array( 'd' => 1, 't' => '', 'm' => '' ), 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ), 'menuimg_bs' => 'dashed', 'menuimg_bc' => '#abcdef' ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertMatchesRegularExpression( '#<header class="cmm-header"><div class="cmm-menu-img cmm-hide-m"><img [^>]+></div><h2 class="cmm-title#', $html );
 		$this->assertStringContainsString( '--cmm-mi-ratio-d:16 / 9;--cmm-mi-ratio-t:16 / 9;--cmm-mi-ratio-m:4 / 3;', $html );
 		$this->assertStringContainsString( '--cmm-mi-r-d:0px;', $html );
 		$this->assertStringContainsString( '--cmm-mi-mb-d:24px;', $html );
 		$this->assertStringContainsString( '--cmm-mi-bw-d:2px;--cmm-mi-bw-t:2px;--cmm-mi-bw-m:2px;', $html, 'One width for every side.' );
+		// Saved before its switch: on where a width was set.
+		$this->assertSame( array( 'd' => 1, 't' => 1, 'm' => 1 ), cmm_catimg_migrate( array( 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ) ) )['menuimg_border_on'] );
+		$this->assertArrayNotHasKey( 'menuimg_border_on', cmm_catimg_migrate( array( 'menuimg_bw' => array( 'd' => '', 't' => '0', 'm' => '' ) ) ) );
+		// Its switch: off on a phone (0 there, not the larger screen's); on without a width: 1px; off everywhere: none.
+		$this->settings( array( 'menuimg_border_on' => array( 'd' => 1, 't' => '', 'm' => 0 ), 'menuimg_bw' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
+		$this->assertStringContainsString( '--cmm-mi-bw-d:1px;--cmm-mi-bw-t:1px;--cmm-mi-bw-m:0px;', CMM_Frontend::style_vars() );
+		$this->settings( array( 'menuimg_border_on' => array( 'd' => 0, 't' => 0, 'm' => 0 ), 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ) ) );
+		$this->assertStringNotContainsString( '--cmm-mi-bw-', CMM_Frontend::style_vars() );
 		$this->assertStringContainsString( '--cmm-mi-bs:dashed;--cmm-mi-bc:#abcdef;', $html );
 		$this->assertStringNotContainsString( '--cmm-mi-sh', $html, 'No shadow by default.' );
 		$this->settings( array( 'menuimg_shadow' => 1, 'menuimg_shadow_y' => 6, 'menuimg_shadow_blur' => 20, 'menuimg_shadow_color' => '#000000' ) );
