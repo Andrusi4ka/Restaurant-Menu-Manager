@@ -59,9 +59,8 @@ function cmm_build_default_settings() {
 		// Dish cards as a grid (Settings → Appearance → Dish cards); empty: as now.
 		'grid_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // '' / 'auto' = auto (cards at least 250 px); the tablet's and phone's '' = the larger screen's.
 		'grid_gap'          => array( 'd' => '', 't' => '', 'm' => '' ),
-		'grid_ratio'        => '', // '' = 190 px high; or a ratio of cmm_dish_ratios().
-		'grid_ratio_w'      => 4, // For 'custom': width : height.
-		'grid_ratio_h'      => 3,
+		'grid_ratio_w'      => array( 'd' => '', 't' => '', 'm' => '' ), // The pictures' width : height on each screen; empty: 190 px high (the tablet's and phone's: the larger screen's).
+		'grid_ratio_h'      => array( 'd' => '', 't' => '', 'm' => '' ),
 		'grid_price'        => 'name', // name: under the name | image: on the picture.
 		'grid_style'        => 'classic', // classic | overlay (text over the photo) | minimal | horizontal; see cmm_grid_styles().
 		'grid_plus'         => 0, // A round “+” on the photo instead of “Add” under the text.
@@ -72,6 +71,7 @@ function cmm_build_default_settings() {
 		'list_divider'      => 0,  // A line between the columns of the list.
 		'list_divider_color' => '', // '' = the line colour.
 		// The dots between the name and the price (Restaurant menu, price on the right): '' = the line colour, 2px, dotted.
+		'list_leader'       => array( 'd' => '', 't' => '', 'm' => '' ), // The dots between the name and the price, each screen ('' everywhere: not chosen, cmm_list_leader()).
 		'list_leader_color' => '',
 		'list_leader_width' => '',
 		'list_leader_style' => '', // '' (dotted) | dashed | solid.
@@ -94,6 +94,7 @@ function cmm_build_default_settings() {
 		'dish_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
 		'dish_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
 		'dish_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'dish_box'          => '', // The switch of margin, border, padding & radius (with the colours): '' (not chosen: on when set, cmm_dish_box_on()), 1, 0.
 		'dish_border_style'  => '',
 		'dish_bg'            => '',
 		'dish_bcolor'        => '',
@@ -124,7 +125,7 @@ function cmm_build_default_settings() {
 		'fx_show_desc'      => 1,
 		'fx_show_ingr'      => 1,
 		'fx_show_allergens' => 1,
-		'fx_show_badges'    => 1,
+		'fx_show_diets'     => 1, // The diets of the dishes (Vegetarian, Vegan …).
 		'fx_show_min'       => 1, // “minimum N persons”.
 		'fx_show_child'     => 1, // The children's price.
 		'fx_persons'        => 1, // − N + by “Add the menu”.
@@ -183,10 +184,10 @@ function cmm_build_default_settings() {
 		'dm_border_style'   => '',
 		'dm_show_images'    => array( 'd' => 1, 't' => 1, 'm' => 1 ), // Each screen (one value from before: every screen).
 		'dm_show_prices'    => 1,
-		'dm_show_badges'    => 0, // Not in the window for now (no setting).
 		'dm_show_desc'      => 1,
 		'dm_show_ingr'      => 1,
 		'dm_show_allergens' => 1,
+		'dm_show_diets'     => 0, // The diets (Vegetarian, Vegan …): off as before (there was no setting).
 		'dm_show_add'       => 1,
 		'dm_qty'            => 1, // − 1 + by “Add” (not for dishes counted per person).
 		'dm_arrows'         => 0, // ‹ › to the dish before / after: not for now (no setting).
@@ -204,6 +205,10 @@ function cmm_build_default_settings() {
 		'dm_price_weight'   => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_price_line'     => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_price_color'    => '',
+		'card_qty'          => 0, // − 1 + by “Add” on the dish cards (not for dishes counted per person).
+		'cart_card_button'  => 0, // A “Cart” button on the dish cards, by “Add”.
+		'card_cart_icon'    => 1, // The icon on it (the cart icon of the website).
+		'card_btn_full'     => array( 'd' => 0, 't' => 0, 'm' => 0 ), // “Add” as wide as the card (“Cart” a row of its own), each screen.
 		'dm_cart_icon'      => 1, // The icon on the “Cart” button of the window (the cart icon of the website).
 		'dm_btn_full'       => array( 'd' => 0, 't' => 0, 'm' => 0 ), // “Add” as wide as the window (“Cart” a row of its own), each screen.
 		'dm_leader'         => array( 'd' => 0, 't' => 0, 'm' => 0 ), // The dots between the name and the price, each screen.
@@ -241,7 +246,7 @@ function cmm_build_default_settings() {
 		'show_desc'         => 1,
 		'show_ingr'         => 1,
 		'show_allergens'    => 1,
-		'show_badges'       => 1,
+		'show_diets'        => 1, // The diets of the dishes (Vegetarian, Vegan …) on the cards.
 		'show_add'          => 1, // The “Add” button (only in menus taking orders).
 		'show_prices'       => 1,
 		// Dish description in the card: lines shown (0 = all), click on a dish: 'expand' | 'modal'.
@@ -857,7 +862,7 @@ function cmm_shortcodes() {
 		'cmm_menus'      => array( __( 'Choice of menu', 'restaurant-menu-manager' ), __( 'The menus to choose one, for [cmm_dishes] without menu. With menus="1,2": the cards of these menus only, a click goes down to the menu on the same page.', 'restaurant-menu-manager' ), '' ),
 		'cmm_dish'       => array( __( 'One dish', 'restaurant-menu-manager' ), __( 'One dish card (id = the dish).', 'restaurant-menu-manager' ), 'dish' ),
 		'cmm_menu_info'  => array( __( 'Of a menu', 'restaurant-menu-manager' ), __( 'The picture of a menu; show="name" or show="description": its name or description.', 'restaurant-menu-manager' ), 'required' ),
-		'cmm_dish_info'  => array( __( 'Of a dish', 'restaurant-menu-manager' ), __( 'The photo of a dish; show="name", "description", "price", "add", "ingredients", "allergens" or "badges": that, as on its card. menu="…": the price and “Add” of that menu.', 'restaurant-menu-manager' ), 'dish' ),
+		'cmm_dish_info'  => array( __( 'Of a dish', 'restaurant-menu-manager' ), __( 'The photo of a dish; show="name", "description", "price", "add", "ingredients", "allergens" or "diets": that, as on its card. menu="…": the price and “Add” of that menu.', 'restaurant-menu-manager' ), 'dish' ),
 		'cmm_category'   => array( __( 'One category', 'restaurant-menu-manager' ), __( 'The picture of a category (id = the category), as set under Appearance; show="name" or show="description": its name or description.', 'restaurant-menu-manager' ), 'category' ),
 	);
 }
@@ -879,7 +884,6 @@ function cmm_shortcode_options() {
 		array( 'images="no"', $cards, __( 'Hide images', 'restaurant-menu-manager' ) ),
 		array( 'order="no"', array( 'cmm_menu', 'cmm_dishes', 'cmm_dish', 'cmm_menu_price' ), __( 'Show the menu without ordering', 'restaurant-menu-manager' ) ),
 		array( 'category="5"', $pick, __( 'Only these categories (ids, comma-separated)', 'restaurant-menu-manager' ) ),
-		array( 'badge="popular"', $pick, __( 'Only dishes with this badge: popular, recommended or new', 'restaurant-menu-manager' ) ),
 		array( 'dish="3,7"', $pick, __( 'Only these dishes (ids)', 'restaurant-menu-manager' ) ),
 		array( 'limit="6"', $pick, __( 'At most this many dishes', 'restaurant-menu-manager' ) ),
 		array( 'more="6"', $pick, __( 'Long categories: the first 6 dishes and a button for the rest (more="no": all dishes)', 'restaurant-menu-manager' ) ),
@@ -1060,7 +1064,6 @@ function cmm_features() {
 		'price_child'    => array( __( 'Price for children', 'restaurant-menu-manager' ), 'dish', __( 'A second price for children.', 'restaurant-menu-manager' ) ),
 		'min_qty'        => array( __( 'Minimum quantity', 'restaurant-menu-manager' ), 'dish', __( 'The least a customer can order of a dish.', 'restaurant-menu-manager' ) ),
 		'price_groups'   => array( __( 'Price groups', 'restaurant-menu-manager' ), 'dish', __( 'Several dishes with one price, changed in one place.', 'restaurant-menu-manager' ) ),
-		'badges'         => array( __( 'Labels', 'restaurant-menu-manager' ), 'dish', __( 'Popular, We recommend, New.', 'restaurant-menu-manager' ) ),
 		'dish_season'    => array( __( 'Season of a dish', 'restaurant-menu-manager' ), 'dish', __( 'A dish shown only in a period.', 'restaurant-menu-manager' ) ),
 		'addons'         => array( __( 'Add-ons', 'restaurant-menu-manager' ), 'dish', __( 'Extras a customer can choose with a dish.', 'restaurant-menu-manager' ) ),
 		'recommend'      => array( __( 'Recommendations', 'restaurant-menu-manager' ), 'dish', __( '“With this we suggest …” for dishes and categories.', 'restaurant-menu-manager' ) ),
@@ -1132,7 +1135,6 @@ function cmm_field_table( $group ) {
 	$add( 'price_child', 'more', 'opt' );
 	$add( 'min_qty', 'more', 'opt' );
 	$add( 'price_groups', 'more', '' );
-	$add( 'badges', 'more', '' );
 	$add( 'dish_season', 'more', '' );
 	$add( 'addons', 'more', '' );
 	$add( 'recommend', 'more', '' );
@@ -1424,9 +1426,10 @@ function cmm_chips_view( $s = null, $p = 'chips' ) {
  */
 function cmm_type_elements() {
 	$items = array(
-		'name'  => array( __( 'Dish name', 'restaurant-menu-manager' ), '.cmm .cmm-dish__name, .cmm-dmodal .cmm-dish__name' ),
-		'desc'  => array( __( 'Description', 'restaurant-menu-manager' ), '.cmm .cmm-dish__desc, .cmm-dmodal .cmm-dish__desc' ),
-		'price' => array( __( 'Price', 'restaurant-menu-manager' ), '.cmm .cmm-dish__price, .cmm-dmodal .cmm-dish__price, .cmm .cmm-fixed-price' ),
+		// dishes: set under Appearance → Dish cards → Content of the cards (the dish window takes them too, unless it has its own).
+		'name'  => array( __( 'Dish name', 'restaurant-menu-manager' ), '.cmm .cmm-dish__name, .cmm-dmodal .cmm-dish__name', 'dishes' ),
+		'desc'  => array( __( 'Description', 'restaurant-menu-manager' ), '.cmm .cmm-dish__desc, .cmm-dmodal .cmm-dish__desc', 'dishes' ),
+		'price' => array( __( 'Price', 'restaurant-menu-manager' ), '.cmm .cmm-dish__price, .cmm-dmodal .cmm-dish__price, .cmm .cmm-fixed-price', 'dishes' ),
 		// menu: set under Appearance → Menu (the name and the description of a menu), not under Fonts.
 		'menutitle' => array( __( 'Name of the menu', 'restaurant-menu-manager' ), '.cmm .cmm-title, .cmm .cmm-multi__title', 'menu' ),
 		'menudesc'  => array( __( 'Description of the menu', 'restaurant-menu-manager' ), '.cmm .cmm-intro', 'menu' ),
@@ -1490,6 +1493,8 @@ function cmm_type_defaults() {
 		}
 	}
 	$out['type_price_color'] = ''; // Colour of the prices ('' = the main colour).
+	$out['type_name_color']  = ''; // Colour of the dish names ('' = the text colour).
+	$out['type_desc_color']  = ''; // Colour of the description, ingredients, allergens ('' = the muted colour).
 	return $out;
 }
 
@@ -1619,10 +1624,18 @@ function cmm_type_css( $s = null ) {
 	if ( $theme ) {
 		$rules['d'] .= '.cmm-th .cmm,.cmm-th .cmm-dmodal,.cmm-th .cmm-drawer{--cmm-heading-font:var(--cmm-theme-heading)}' . $th;
 	}
-	// Colour of the prices: the dishes, the dish window, a menu's fixed price (on a photo: the badge too).
+	// Colour of the prices: the dishes, the dish window, a menu's fixed price (on a photo: its round label too).
 	$pc = isset( $s['type_price_color'] ) ? cmm_sanitize_color( $s['type_price_color'] ) : '';
 	if ( $pc ) {
 		$rules['d'] .= '.cmm .cmm-dish__price,.cmm-dmodal .cmm-dish__price,.cmm .cmm-fixed-price strong,.cmm--gs-overlay.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price{color:' . $pc . '}';
+	}
+	// Colour of the dish names and of their texts (description, ingredients, allergens): the cards and the dish window
+	// (its own colours are stronger); on a photo (Text over the photo) they stay white.
+	foreach ( array( 'type_name_color' => '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name', 'type_desc_color' => '.cmm :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens),.cmm-dmodal :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)' ) as $k => $sel ) {
+		$c = isset( $s[ $k ] ) ? cmm_sanitize_color( $s[ $k ] ) : '';
+		if ( $c ) {
+			$rules['d'] .= $sel . '{color:' . $c . '}';
+		}
 	}
 	return cmm_title_line_css( $s ) . $rules['d'] .
 		( '' !== $rules['t'] ? '@media (max-width:1024px){' . $rules['t'] . '}' : '' ) .
@@ -1959,17 +1972,6 @@ function cmm_diets() {
 		'vegan'       => __( 'Vegan', 'restaurant-menu-manager' ),
 		'glutenfree'  => __( 'Gluten-free', 'restaurant-menu-manager' ),
 		'lactosefree' => __( 'Lactose-free', 'restaurant-menu-manager' ),
-	);
-}
-
-/**
- * Highlight badges.
- */
-function cmm_badges() {
-	return array(
-		'popular'     => __( 'Popular', 'restaurant-menu-manager' ),
-		'recommended' => __( 'We recommend', 'restaurant-menu-manager' ),
-		'new'         => __( 'New', 'restaurant-menu-manager' ),
 	);
 }
 
@@ -2595,17 +2597,23 @@ function cmm_dev_chain( $v, $first = '' ) {
  * above the box editor. Not chosen yet: on when some number or a border
  * style is set, so what was set before stays.
  *
- * @param array  $s   Settings.
- * @param string $pre tabs | chips | filt.
+ * @param array  $s    Settings.
+ * @param string $pre  tabs | chips | filt | dish ….
+ * @param array  $more More keys of the same card that count as set (e.g. its colours).
  * @return bool
  */
-function cmm_box_on( $s, $pre = 'tabs' ) {
+function cmm_box_on( $s, $pre = 'tabs', $more = array() ) {
 	$on = isset( $s[ $pre . '_box' ] ) ? (string) $s[ $pre . '_box' ] : '';
 	if ( '' !== $on ) {
 		return '1' === $on;
 	}
 	if ( ! empty( $s[ $pre . '_border_style' ] ) ) {
 		return true;
+	}
+	foreach ( $more as $k ) {
+		if ( ! empty( $s[ $k ] ) ) {
+			return true;
+		}
 	}
 	foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
 		foreach ( (array) ( isset( $s[ $pre . '_' . $g ] ) ? $s[ $pre . '_' . $g ] : array() ) as $parts ) {
@@ -2619,6 +2627,17 @@ function cmm_box_on( $s, $pre = 'tabs' ) {
 	return false;
 }
 
+/**
+ * Own box of the dish cards (Dish cards → Margin, border, padding & radius):
+ * its switch, with the card's colours in the same card. Not chosen yet: on
+ * when something of it is set.
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_dish_box_on( $s ) {
+	return cmm_box_on( $s, 'dish', array( 'dish_bg', 'dish_bcolor', 'dish_bg_hover', 'dish_bcolor_hover' ) );
+}
 /**
  * The settings of the pictures' margin, border, padding & radius (with the
  * units, hover / active, the border's style and colour): menus_… keys.
@@ -2696,40 +2715,21 @@ function cmm_tab_box( $s, $g ) {
 }
 
 /**
- * Ratios of the dish pictures in a grid ('' = as now, 190 px high).
+ * The dish grid pictures' proportions on each screen as CSS (“4 / 3”): a
+ * screen without its own takes the larger screen's; '' where none is set
+ * up to it (190 px high).
  *
- * @return array value => label.
+ * @param array $s Settings.
+ * @return array 'd' | 't' | 'm' => string.
  */
-function cmm_dish_ratios() {
-	return array(
-		''     => __( 'As now (190 px high)', 'restaurant-menu-manager' ),
-		'1/1'  => __( 'Square 1:1', 'restaurant-menu-manager' ),
-		'4/3'  => __( 'Landscape 4:3', 'restaurant-menu-manager' ),
-		'3/2'  => __( 'Landscape 3:2', 'restaurant-menu-manager' ),
-		'16/9' => __( 'Wide 16:9', 'restaurant-menu-manager' ),
-		'4/5'  => __( 'Portrait 4:5', 'restaurant-menu-manager' ),
-		'3/4'  => __( 'Portrait 3:4', 'restaurant-menu-manager' ),
-		'custom' => __( 'Own (width : height)', 'restaurant-menu-manager' ),
-	);
-}
-
-/**
- * A ratio of cmm_dish_ratios() as CSS (“4 / 3”); 'custom': its width and
- * height ({$p}_ratio_w, _h); '' or unknown: ''.
- *
- * @param array  $s Settings.
- * @param string $p grid | dm.
- * @return string
- */
-function cmm_dish_ratio_css( $s, $p ) {
-	$r = (string) $s[ $p . '_ratio' ];
-	if ( '' === $r || ! isset( cmm_dish_ratios()[ $r ] ) ) {
-		return '';
+function cmm_grid_ratio_css( $s ) {
+	$out  = array();
+	$prev = null;
+	foreach ( cmm_dev_pairs( isset( $s['grid_ratio_w'] ) ? $s['grid_ratio_w'] : '', isset( $s['grid_ratio_h'] ) ? $s['grid_ratio_h'] : '' ) as $dev => $pair ) {
+		$prev        = '' !== $pair[0] ? $pair : $prev;
+		$out[ $dev ] = $prev ? $prev[0] . ' / ' . $prev[1] : '';
 	}
-	if ( 'custom' === $r ) {
-		return max( 1, min( 50, (int) $s[ $p . '_ratio_w' ] ) ) . ' / ' . max( 1, min( 50, (int) $s[ $p . '_ratio_h' ] ) );
-	}
-	return str_replace( '/', ' / ', $r );
+	return $out;
 }
 
 /**
@@ -3071,6 +3071,24 @@ function cmm_list_style( $s, $layout = 'list' ) {
 }
 
 /**
+ * The dots between the name and the price on the dish cards (a list with the
+ * price on the right), on each screen. Not chosen yet: as before, on in the
+ * look “Restaurant menu” only.
+ *
+ * @param array  $s     Settings.
+ * @param string $style The list's look (cmm_list_style()); '' = as set.
+ * @return array 'd' | 't' | 'm' => bool.
+ */
+function cmm_list_leader( $s, $style = '' ) {
+	$v = isset( $s['list_leader'] ) ? $s['list_leader'] : '';
+	if ( '' === implode( '', array_map( 'strval', cmm_dev_values( $v ) ) ) ) {
+		$style = '' !== $style ? $style : cmm_list_style( $s, isset( $s['default_layout'] ) && 'compact' === $s['default_layout'] ? 'compact' : 'list' );
+		return array_fill_keys( array( 'd', 't', 'm' ), 'menu' === $style );
+	}
+	return cmm_dev_bools( $v );
+}
+
+/**
  * A list style's standard picture size and gap on each screen.
  *
  * @param string $style cmm_list_styles() key.
@@ -3171,6 +3189,26 @@ function cmm_catimg_migrate( $s ) {
 			$s[ $k . 'ratio_h' ] = $rh;
 			unset( $s[ $k . 'ratio' ] );
 		}
+	}
+	// The markers of the dishes are gone; their switch showed the diets too: now the diets' own (the cards, a complex menu).
+	foreach ( array( 'show_' => 'show_diets', 'fx_show_' => 'fx_show_diets' ) as $p => $k ) {
+		if ( array_key_exists( $p . 'badges', $s ) ) {
+			if ( ! array_key_exists( $k, $s ) ) {
+				$s[ $k ] = empty( $s[ $p . 'badges' ] ) ? 0 : 1;
+			}
+			unset( $s[ $p . 'badges' ] );
+		}
+	}
+	unset( $s['dm_show_badges'] );
+	// The dish grid's proportions from before (a ratio of a list or “own” width : height, one for all screens): the computer's.
+	if ( isset( $s['grid_ratio_w'] ) && ! is_array( $s['grid_ratio_w'] ) || isset( $s['grid_ratio'] ) ) {
+		$one  = isset( $s['grid_ratio'] ) && is_scalar( $s['grid_ratio'] ) ? (string) $s['grid_ratio'] : '';
+		$w    = isset( $s['grid_ratio_w'] ) && is_scalar( $s['grid_ratio_w'] ) ? max( 1, min( 50, absint( $s['grid_ratio_w'] ) ) ) : 4;
+		$h    = isset( $s['grid_ratio_h'] ) && is_scalar( $s['grid_ratio_h'] ) ? max( 1, min( 50, absint( $s['grid_ratio_h'] ) ) ) : 3;
+		$pair = 'custom' === $one ? array( $w, $h ) : ( preg_match( '#^(\d{1,2})/(\d{1,2})$#', $one, $m ) ? array( (int) $m[1], (int) $m[2] ) : array( '', '' ) );
+		$s['grid_ratio_w'] = array( 'd' => (string) $pair[0], 't' => '', 'm' => '' );
+		$s['grid_ratio_h'] = array( 'd' => (string) $pair[1], 't' => '', 'm' => '' );
+		unset( $s['grid_ratio'] );
 	}
 	// “Not while the category buttons are pictures” from before: the photo off on every screen while they are.
 	if ( array_key_exists( 'cats_hide_img', $s ) ) {

@@ -836,10 +836,55 @@ class AdminTest extends RMM_TestCase {
 				$this->assertStringContainsString( 'name="' . $name . '"', $p, $name );
 			}
 		}
-		// The name's font is no longer under Fonts.
+		// The category name's font is no longer under Fonts; nor the dishes' texts (Dish cards → Content of the cards): no Typography there.
 		$fonts = $panel( 'cmm-subpanel-fonts', 'cmm-subpanel-menus' );
-		$this->assertStringContainsString( 'name="s[type_name_font]"', $fonts );
-		$this->assertStringNotContainsString( 'name="s[type_cat_font]"', $fonts );
+		foreach ( array( 'type_cat_font', 'type_name_font', 'type_desc_font', 'type_price_font', 'type_price_color' ) as $name ) {
+			$this->assertStringNotContainsString( 'name="s[' . $name . ']"', $fonts, $name );
+		}
+		$this->assertStringNotContainsString( 'cmm-typo__sub', substr( $fonts, 0, strpos( $fonts, 'id="cmm-subpanel-buttons"' ) ) );
+		$this->assertStringContainsString( 'name="s[title_line]"', $fonts );
+		// The content of the cards in tabs, as the dish window's: each part its switch and its look.
+		$cards = $panel( 'cmm-subpanel-dishes', 'cmm-subpanel-window' );
+		// Behaviour (as Choosing a category's): the click opening the window, the card rising under the mouse (each view).
+		$behave = substr( $cards, strpos( $cards, '<h3>Behaviour</h3>' ) );
+		$behave = substr( $behave, 0, strpos( $behave, '</div>' . "\n\n" ) ?: strlen( $behave ) );
+		foreach ( array( 's[dish_click]', 's[grid_lift]', 's[list_lift]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $behave, $name );
+		}
+		$this->assertStringNotContainsString( 'name="s[dish_click]"', $panel( 'cmm-subpanel-window', 'cmm-subpanel-fixed' ) );
+		// Allergens and the look of the diets and allergens in one row, in the cards and the window (one setting, two places).
+		$this->assertMatchesRegularExpression( '#name="s\[show_allergens\]"[^\n]*</label>\s*<p class="cmm-field cmm-allergens-more">.*?name="s\[icon_cards\]"#s', $cards );
+		$this->assertMatchesRegularExpression( '#name="s\[dm_show_allergens\]"[^\n]*</label>\s*<p class="cmm-field cmm-dm-allergens-more">.*?name="s\[icon_cards\]"#s', $panel( 'cmm-subpanel-window', 'cmm-subpanel-fixed' ) );
+		$this->assertLessThan( strpos( $cards, 'cmm-dishview' ), strpos( $cards, '<h3>Behaviour</h3>' ), 'Behaviour first.' );
+		$this->assertStringContainsString( '<div class="cmm-card cmm-catset">', $behave === '' ? '' : substr( $cards, 0, strpos( $cards, '<h3>Behaviour</h3>' ) ) );
+		// The Dish window tab: off while a click does not open the window (it follows the switch).
+		$this->assertMatchesRegularExpression( '#data-sub="window" data-shown-by="s\[dish_click\]" disabled=\'disabled\'>#', $html );
+		$this->settings( array( 'dish_click' => 'modal' ) );
+		$on = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( 'data-sub="window" data-shown-by="s[dish_click]">', $on );
+		// The card's colours (normal and hover) under its box, in one row with the border style; no card of their own.
+		$box = substr( $cards, strpos( $cards, 'cmm-dishbox' ) );
+		$box = substr( $box, strpos( $box, 'class="cmm-boxset__border"' ) );
+		$box = substr( $box, 0, strpos( $box, 'cmm-shadowset' ) ?: strlen( $box ) );
+		foreach ( array( 's[dish_border_style]', 's[dish_bcolor]', 's[dish_bg]', 's[dish_bcolor_hover]', 's[dish_bg_hover]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $box, $name );
+		}
+		$this->assertStringNotContainsString( '<h3 class="cmm-label-row">Colors', $cards );		$tabs  = array(
+			'photo'  => array( 's[show_images]', 's[grid_ratio_w][d]', 's[grid_ratio_h][m]' ),
+			'name'   => array( 's[type_name_font]', 's[type_name_size][m]', 's[type_name_color]' ),
+			'price'  => array( 's[show_prices]', 's[grid_price]', 's[type_price_font]', 's[type_price_color]', 's[list_leader][d]', 's[list_leader][m]', 's[list_leader_style]', 's[list_leader_width]', 's[list_leader_color]', 's[list_leader_pos]' ),
+			'text'   => array( 's[show_desc]', 's[desc_lines]', 's[show_ingr]', 's[show_allergens]', 's[icon_cards]', 's[show_diets]', 's[type_desc_size][d]', 's[type_desc_line][m]', 's[type_desc_color]' ),
+			'button' => array( 's[show_add]', 's[grid_plus]', 's[list_plus]', 's[card_qty]', 's[cart_card_button]', 's[card_cart_icon]', 's[card_btn_full][d]', 's[card_btn_full][m]' ),
+		);
+		$keys  = array_keys( $tabs );
+		foreach ( $keys as $i => $tab ) {
+			$this->assertStringContainsString( 'aria-controls="cmm-dcc-' . $tab . '"', $cards, $tab );
+			$p = substr( $cards, strpos( $cards, 'id="cmm-dcc-' . $tab . '"' ) );
+			$p = isset( $keys[ $i + 1 ] ) ? substr( $p, 0, strpos( $p, 'id="cmm-dcc-' . $keys[ $i + 1 ] . '"' ) ) : $p;
+			foreach ( $tabs[ $tab ] as $name ) {
+				$this->assertStringContainsString( 'name="' . $name . '"', $p, $tab . ': ' . $name );
+			}
+		}
 		// Off on every screen: the rest hidden (the picture's never: [cmm_category] uses them).
 		// The name: its switch in the card title on each screen (a hidden 0 first), then the rest, hidden while off on the computer.
 		$title = $panel( 'cmm-csub-title', 'cmm-csub-desc' );

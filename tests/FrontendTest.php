@@ -19,9 +19,9 @@ class FrontendTest extends RMM_TestCase {
 		$img   = $this->image();
 		$top   = $this->category( array( 'name' => 'Mains', 'image_id' => $img, 'description' => 'Hot food' ) );
 		$sub   = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );
-		$cod   = $this->dish( array( 'name' => 'Cod <b>&</b> chips', 'category_id' => $sub, 'image_id' => $img, 'description' => '<p>Fresh cod</p>', 'ingredients' => 'Cod, potatoes', 'allergens' => 'fisk,gluten', 'diets' => 'lactosefree', 'badges' => 'popular', 'price' => 189, 'price_child' => 99, 'min_qty' => 1, 'addons' => array( array( 'name' => 'Peas', 'price' => 15 ) ) ) );
+		$cod   = $this->dish( array( 'name' => 'Cod <b>&</b> chips', 'category_id' => $sub, 'image_id' => $img, 'description' => '<p>Fresh cod</p>', 'ingredients' => 'Cod, potatoes', 'allergens' => 'fisk,gluten', 'diets' => 'lactosefree', 'price' => 189, 'price_child' => 99, 'min_qty' => 1, 'addons' => array( array( 'name' => 'Peas', 'price' => 15 ) ) ) );
 		$soup  = $this->dish( array( 'name' => 'Soup', 'category_id' => $top, 'price_unit' => 'request', 'price_from' => 1 ) );
-		$cake  = $this->dish( array( 'name' => 'Cake', 'badges' => 'new', 'price_unit' => 'kg', 'recommend_ids' => array( $cod ) ) );
+		$cake  = $this->dish( array( 'name' => 'Cake', 'price_unit' => 'kg', 'recommend_ids' => array( $cod ) ) );
 		$menu  = $this->menu( array( 'name' => 'Dinner', 'description' => '<p>Evening</p>', 'settings' => array( 'image_id' => $img, 'children_enabled' => 1 ) ), array( $cod => null, $soup => null, $cake => 300 ) );
 		$fixed = $this->menu( array( 'name' => 'Banquet', 'menu_type' => 'fixed', 'fixed_price' => 450, 'fixed_price_child' => 200, 'min_persons' => 10 ), array( $cod => null, $soup => null ) );
 		$this->ids = compact( 'img', 'top', 'sub', 'cod', 'soup', 'cake', 'menu', 'fixed' );
@@ -75,8 +75,22 @@ class FrontendTest extends RMM_TestCase {
 			$this->assertStringContainsString( 'cmm--' . $layout, $this->sc( "[cmm_menu id=\"$id\" layout=\"$layout\"]" ), $layout );
 		}
 		foreach ( array( 'overlay', 'minimal', 'horizontal' ) as $style ) {
-			$this->settings( array( 'grid_style' => $style, 'grid_plus' => 1, 'grid_lift' => 1, 'grid_ratio' => 'custom', 'grid_price' => 'image', 'grid_cols' => array( 'd' => 3, 't' => 2, 'm' => 1 ), 'dish_shadow' => 1, 'dish_bg' => '#eeeeee', 'dish_border' => array( 'd' => array( 1, 1, 1, 1 ) ) ) );
-			$this->assertNotSame( '', $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" ) );
+			$this->settings( array( 'grid_style' => $style, 'grid_plus' => 1, 'grid_lift' => 1, 'grid_ratio_w' => array( 'd' => 4, 't' => '', 'm' => 1 ), 'grid_ratio_h' => array( 'd' => 3, 't' => '', 'm' => 1 ), 'grid_price' => 'image', 'grid_cols' => array( 'd' => 3, 't' => 2, 'm' => 1 ), 'dish_shadow' => 1, 'dish_bg' => '#eeeeee', 'dish_border' => array( 'd' => array( 1, 1, 1, 1 ) ) ) );
+			$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+			$this->assertStringContainsString( 'has-g-ratio', $html );
+			$this->assertStringContainsString( '--cmm-g-ratio-t:4 / 3;--cmm-g-ih-t:auto;--cmm-g-ratio-m:1 / 1;', $html, 'An empty tablet: the computer’s.' );
+		}
+		// The cards' box and colours: their switch off, as now (the ones set kept); on, as set.
+		$box = array( 'dish_bg' => '#eeeeee', 'dish_bcolor_hover' => '#ff0000', 'dish_border_style' => 'dashed', 'dish_padding' => array( 'd' => array( 9, 9, 9, 9 ) ) );
+		$this->settings( array_merge( $box, array( 'dish_box' => 0 ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		foreach ( array( 'has-dish-bg', 'has-dish-hbc', 'has-dish-p', '--cmm-dish-bs' ) as $off ) {
+			$this->assertStringNotContainsString( $off, $html, $off );
+		}
+		$this->settings( array_merge( $box, array( 'dish_box' => 1 ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		foreach ( array( 'has-dish-bg', 'has-dish-hbc', 'has-dish-p', '--cmm-dish-bs:dashed' ) as $on ) {
+			$this->assertStringContainsString( $on, $html, $on );
 		}
 		foreach ( array( 'lines', 'menu', 'compact', 'cards' ) as $style ) {
 			$this->settings( array( 'list_style' => $style, 'list_plus' => 1, 'list_img_pos' => 'right', 'list_price' => 'name', 'list_cols' => array( 'd' => 2 ), 'list_img' => array( 'd' => 90 ) ) );
@@ -229,7 +243,6 @@ class FrontendTest extends RMM_TestCase {
 		$dishes = $this->sc( "[cmm_dishes menu=\"$m\" category=\"{$this->ids['sub']}\" limit=\"1\"]" );
 		$this->assertStringContainsString( 'Cod', $dishes );
 		$this->assertStringNotContainsString( 'Cake', $dishes );
-		$this->assertStringContainsString( 'Cake', $this->sc( "[cmm_dishes menu=\"$m\" badge=\"new\"]" ) );
 		$this->assertStringContainsString( 'Soup', $this->sc( "[cmm_dish id=\"{$this->ids['soup']}\"]" ) );
 		$this->assertStringContainsString( 'Soup', $this->sc( "[cmm_dish id=\"{$this->ids['soup']}\" menu=\"$m\"]" ) );
 		// Missing or wrong: a note for the staff only.
@@ -404,9 +417,9 @@ class FrontendTest extends RMM_TestCase {
 		$child = $this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m ), array( $this->ids['cod'] => null, $this->ids['cake'] => null ) );
 		// The whole menu: with the menu inside.
 		$this->assertStringContainsString( 'id="meny-' . $child . '"', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
-		// One category, some dishes, a badge, a limit (e.g. a block per category with the page's own
+		// One category, some dishes, a limit (e.g. a block per category with the page's own
 		// pictures between them): not a piece of the menu inside – only what was asked for.
-		foreach ( array( 'category="' . $this->ids['sub'] . '"', 'dish="' . $this->ids['cod'] . '"', 'badge="popular"', 'limit="1"' ) as $att ) {
+		foreach ( array( 'category="' . $this->ids['sub'] . '"', 'dish="' . $this->ids['cod'] . '"', 'limit="1"' ) as $att ) {
 			$html = $this->sc( "[cmm_dishes menu=\"$m\" $att]" );
 			$this->assertStringNotContainsString( 'cmm-multi', $html, $att );
 			$this->assertStringNotContainsString( 'Breakfast package', $html, $att );
@@ -807,7 +820,8 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertMatchesRegularExpression( '/<button type="button" class="cmm-btn cmm-btn--primary cmm-add" data-menu="' . $this->ids['menu'] . '" data-id="' . $cod . '"/', $sc( 'add' ) );
 		$this->assertStringContainsString( '<span>Ingredients:</span> Cod, potatoes', $sc( 'ingredients' ) );
 		$this->assertStringContainsString( 'Fish', $sc( 'allergens' ) );
-		$this->assertMatchesRegularExpression( '/cmm-badge--popular">Popular<\/span>.*cmm-badge--lactosefree/', $sc( 'badges' ) );
+		$this->assertStringContainsString( '<div class="cmm-dish__diets"><span class="cmm-diet cmm-diet--lactosefree">', $sc( 'diets' ) );
+		$this->assertStringNotContainsString( 'cmm-badge', $sc( 'diets' ) . $this->sc( "[cmm_menu id=\"{$this->ids['menu']}\"]" ) );
 		// In a complex menu: no price of its own and no “Add”.
 		$this->assertSame( '', $sc( 'price', ' menu="' . $this->ids['fixed'] . '"' ) );
 		$this->assertSame( '', $sc( 'add', ' menu="' . $this->ids['fixed'] . '"' ) );
@@ -1284,9 +1298,25 @@ class FrontendTest extends RMM_TestCase {
 
 	public function test_place_of_the_dots_between_name_and_price() {
 		$m = $this->ids['menu'];
-		// At the bottom (as before): no class.
+		// At the bottom (as before): no class of its place.
 		$this->settings( array( 'list_style' => 'menu' ) );
-		$this->assertStringNotContainsString( 'cmm--ld-', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		$html = $this->sc( "[cmm_dishes menu=\"$m\"]" );
+		$this->assertStringNotContainsString( 'cmm--ld-middle', $html );
+		$this->assertStringNotContainsString( 'cmm--ld-top', $html );
+		// Their switch not chosen yet: on every screen in the look Restaurant menu only (as before).
+		$this->assertStringContainsString( 'cmm--ld-on-d cmm--ld-on-t cmm--ld-on-m', $html );
+		$this->settings( array( 'list_style' => 'cards' ) );
+		$this->assertStringNotContainsString( 'cmm--ld-on-', $this->sc( "[cmm_dishes menu=\"$m\" layout=\"list\"]" ) );
+		// Chosen: in any look of the list, on the screens chosen (an empty one: the larger screen's).
+		$this->settings( array( 'list_style' => 'cards', 'list_leader' => array( 'd' => 1, 't' => '', 'm' => 0 ) ) );
+		$html = $this->sc( "[cmm_dishes menu=\"$m\" layout=\"list\"]" );
+		$this->assertStringContainsString( 'cmm--ld-on-d cmm--ld-on-t', $html );
+		$this->assertStringNotContainsString( 'cmm--ld-on-m', $html );
+		$this->settings( array( 'list_style' => 'menu', 'list_leader' => array( 'd' => 0, 't' => 0, 'm' => 0 ) ) );
+		$this->assertStringNotContainsString( 'cmm--ld-on-', $this->sc( "[cmm_dishes menu=\"$m\"]" ), 'Restaurant menu without them.' );
+		$this->assertStringNotContainsString( 'cmm--ld-on-', $this->sc( "[cmm_dishes menu=\"$m\" layout=\"grid\"]" ), 'Not in a grid.' );
+		$s = CMM_Admin::sanitize_settings( array( 'list_leader' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) );
+		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 0 ), $s['list_leader'] );
 		foreach ( array( 'middle', 'top' ) as $pos ) {
 			$this->settings( array( 'list_style' => 'menu', 'list_leader_pos' => $pos ) );
 			$this->assertStringContainsString( 'cmm--ld-' . $pos, $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
@@ -1445,15 +1475,19 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( array( 1, 0 ), array( CMM_Admin::sanitize_settings( array( 'dm_box' => '1' ) )['dm_box'], CMM_Admin::sanitize_settings( array() )['dm_box'] ) );
 	}
 
-	public function test_dish_window_without_markers_and_arrows() {
+	public function test_dish_window_diets_and_no_arrows() {
 		$m = $this->ids['menu'];
-		// Saved on from before: still none (no setting for now).
+		// The diets: off as before (the markers' old switch does not turn them on); on with their own switch.
 		$this->settings( array( 'dish_click' => 'modal', 'dm_show_badges' => 1, 'dm_arrows' => 1 ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
-		$this->assertStringContainsString( 'cmm-dm--no-badges', $html );
+		$this->assertStringContainsString( 'cmm-dm--no-diets', $html );
 		$this->assertStringContainsString( 'data-dm-arrows="0"', $html );
+		$this->settings( array( 'dm_show_diets' => 1 ) );
+		$this->assertStringNotContainsString( 'cmm-dm--no-diets', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$s = CMM_Admin::sanitize_settings( array( 'dm_show_badges' => '1', 'dm_arrows' => '1' ) );
 		$this->assertArrayNotHasKey( 'dm_show_badges', $s );
+		$this->assertSame( 0, $s['dm_show_diets'] );
+		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'dm_show_diets' => '1' ) )['dm_show_diets'] );
 		$this->assertArrayNotHasKey( 'dm_arrows', $s );
 	}
 
@@ -1541,6 +1575,35 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'cmm-dm--bf-t cmm-dm--bf-m', $html, 'An empty phone: as the tablet.' );
 		$this->assertStringNotContainsString( 'cmm-dm--bf-d', $html );
 		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 0 ), CMM_Admin::sanitize_settings( array( 'dm_btn_full' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) )['dm_btn_full'] );
+	}
+
+	public function test_card_button_as_the_dish_windows() {
+		$m = $this->ids['menu'];
+		// Nothing set: “Add” alone, as before.
+		$html = $this->sc( "[cmm_menu id=\"$m\" layout=\"list\"]" );
+		foreach ( array( 'cmm-dish__qty', 'cmm-dish__cart', 'cmm--bf-' ) as $no ) {
+			$this->assertStringNotContainsString( $no, $html, $no );
+		}
+		// − 1 + before “Add” (from its least), “Cart” after it, the width on the screens chosen.
+		$this->settings( array( 'card_qty' => 1, 'cart_enabled' => 1, 'cart_card_button' => 1, 'card_btn_full' => array( 'd' => 0, 't' => 1, 'm' => '' ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\" layout=\"list\"]" );
+		$this->assertMatchesRegularExpression( '#<div class="cmm-stepper cmm-dish__qty"><button type="button" class="cmm-step" data-card-q="-1"[^>]*>.*?<input type="number" class="cmm-input" min="1" step="1" value="1"#s', $html );
+		$this->assertMatchesRegularExpression( '#cmm-dish__qty">.*?</div><button type="button" class="cmm-btn cmm-btn--primary cmm-add"#s', $html, '− 1 + before “Add”.' );
+		$this->assertStringContainsString( 'cmm--bf-t cmm--bf-m', $html, 'An empty phone: as the tablet.' );
+		$this->assertStringNotContainsString( 'cmm--bf-d', $html );
+		if ( CMM_Cart::active() ) {
+			$this->assertMatchesRegularExpression( '#<button type="button" class="cmm-btn cmm-dish__cart" data-cmm-open><span class="cmm-dish__cartico" aria-hidden="true"><svg #', $html );
+			$this->settings( array( 'card_cart_icon' => 0 ) );
+			$this->assertStringContainsString( 'class="cmm-btn cmm-dish__cart" data-cmm-open>Cart</button>', $this->sc( "[cmm_menu id=\"$m\" layout=\"list\"]" ) );
+		}
+		// With the round “+” on the photo: no text button, so none of it (a dish without a photo: “Add” alone).
+		$this->settings( array( 'list_plus' => 1 ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\" layout=\"list\"]" );
+		foreach ( array( 'cmm-dish__qty', 'cmm-dish__cart', 'cmm--bf-' ) as $no ) {
+			$this->assertStringNotContainsString( $no, $html, 'With the “+”: ' . $no );
+		}
+		$s = CMM_Admin::sanitize_settings( array( 'card_qty' => '1', 'card_btn_full' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) );
+		$this->assertSame( array( 1, 0, 0, array( 'd' => 1, 't' => 0, 'm' => 0 ) ), array( $s['card_qty'], $s['cart_card_button'], $s['card_cart_icon'], $s['card_btn_full'] ) );
 	}
 
 	public function test_dish_window_cart_button_icon() {

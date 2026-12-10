@@ -111,7 +111,6 @@
 
 /* Dish */
 .cmm-dish { display: flex; gap: 16px; background: var(--cmm-card); border-radius: var(--cmm-radius); padding: 16px; height: 100%; scroll-margin-top: 140px; transition: box-shadow .3s; }
-.cmm-dish--highlight { box-shadow: inset 4px 0 0 var(--cmm-accent); }
 .cmm-dish.cmm-target, .cmm-cat.cmm-target { box-shadow: 0 0 0 3px var(--cmm-accent); }
 .cmm-dish__img { flex: 0 0 120px; }
 .cmm-dish__img img { width: 120px; height: 120px; object-fit: cover; border-radius: calc(var(--cmm-radius) - 2px); display: block; }
@@ -119,11 +118,9 @@
 .cmm-dish__head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .cmm-dish__name { font-size: 1.1em; margin: 0; font-weight: 700; }
 .cmm-dish__price { font-weight: 700; color: var(--cmm-accent); white-space: nowrap; text-align: right; }
-.cmm-dish__badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
-.cmm-badge { display: inline-block; font-size: .75em; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--cmm-accent); color: #fff; letter-spacing: .01em; }
-.cmm-badge--diet { background: #e3f1e0; color: #24622a; }
-.cmm-badge--vegan { background: #cfe9c8; color: #1d5321; }
-.cmm-badge--new { background: #2b6cb0; }
+.cmm-dish__diets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.cmm-diet { display: inline-block; font-size: .75em; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #e3f1e0; color: #24622a; letter-spacing: .01em; }
+.cmm-diet--vegan { background: #cfe9c8; color: #1d5321; }
 .cmm-dish__desc { margin: .5em 0 0; }
 
 /* Description shortened to some lines (Settings → Appearance); “Read more” shows it all. */
@@ -141,7 +138,6 @@
 /* A click on a dish opens it in a window (Settings → Appearance). */
 .cmm--dish-modal .cmm-dish { cursor: pointer; }
 .cmm--dish-modal .cmm-dish:hover { box-shadow: 0 2px 14px rgba(0, 0, 0, .09); }
-.cmm--dish-modal .cmm-dish--highlight:hover { box-shadow: inset 4px 0 0 var(--cmm-accent), 0 2px 14px rgba(0, 0, 0, .09); }
 .cmm--dish-modal .cmm-dish__name:focus-visible { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
 .cmm--dish-modal .cmm-dish__desc.is-cut { cursor: inherit; }
 html.cmm-noscroll { overflow: hidden; }
@@ -207,7 +203,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-dmodal.has-dmt-xlh :is(.cmm-dish__desc, .cmm-dish__ingr, .cmm-dish__allergens) { line-height: var(--cmm-dmt-xlh); }
 .cmm-dmodal.has-dmt-xc :is(.cmm-dish__desc, .cmm-dish__ingr, .cmm-dish__allergens) { color: var(--cmm-dmt-xc); }
 /* What the window shows. */
-.cmm-dm--no-images .cmm-dish__img, .cmm-dm--no-prices .cmm-dish__price, .cmm-dm--no-badges .cmm-dish__badges, .cmm-dm--no-desc .cmm-dish__desc, .cmm-dm--no-ingr .cmm-dish__ingr, .cmm-dm--no-allergens .cmm-dish__allergens, .cmm-dm--no-add .cmm-dish__actions { display: none; }
+.cmm-dm--no-images .cmm-dish__img, .cmm-dm--no-prices .cmm-dish__price, .cmm-dm--no-diets .cmm-dish__diets, .cmm-dm--no-desc .cmm-dish__desc, .cmm-dm--no-ingr .cmm-dish__ingr, .cmm-dm--no-allergens .cmm-dish__allergens, .cmm-dm--no-add .cmm-dish__actions { display: none; }
 .cmm-dm--no-images .cmm-dish__head { padding-right: 40px; }
 /* The photo not on some screens (Content of the window → Photo). */
 @media (min-width: 1025px) { .cmm-dm--no-images-d .cmm-dish__img { display: none; } .cmm-dm--no-images-d .cmm-dish__head { padding-right: 40px; } .cmm-dmodal--side.cmm-dm--no-images-d .cmm-dish { flex-direction: column; } }
@@ -298,15 +294,14 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--compact .cmm-dish__img { display: none; }
 .cmm--compact .cmm-dish__desc { font-size: .92em; color: var(--cmm-muted); margin-top: .2em; }
 .cmm--compact .cmm-dish__actions { padding-top: 6px; }
-.cmm--compact .cmm-dish--highlight { box-shadow: none; }
 /* Dish cards (Settings → Appearance → Dish cards): only what is set (a has-… class each). On each screen (computer, tablet up to 1024 px, phone up to 600 px). */
-.cmm { --cmm-g-cols: var(--cmm-g-cols-d); --cmm-l-cols: var(--cmm-l-cols-d); --cmm-g-gap: var(--cmm-g-gap-d); --cmm-l-img: var(--cmm-l-img-d); --cmm-l-gap: var(--cmm-l-gap-d); --cmm-dish-m: var(--cmm-dish-m-d); --cmm-dish-bw: var(--cmm-dish-bw-d); --cmm-dish-p: var(--cmm-dish-p-d); --cmm-dish-r: var(--cmm-dish-r-d); }
-@media (max-width: 1024px) { .cmm { --cmm-g-cols: var(--cmm-g-cols-t); --cmm-l-cols: var(--cmm-l-cols-t); --cmm-g-gap: var(--cmm-g-gap-t); --cmm-l-img: var(--cmm-l-img-t); --cmm-l-gap: var(--cmm-l-gap-t); --cmm-dish-m: var(--cmm-dish-m-t); --cmm-dish-bw: var(--cmm-dish-bw-t); --cmm-dish-p: var(--cmm-dish-p-t); --cmm-dish-r: var(--cmm-dish-r-t); } }
-@media (max-width: 600px) { .cmm { --cmm-g-cols: var(--cmm-g-cols-m); --cmm-l-cols: var(--cmm-l-cols-m); --cmm-g-gap: var(--cmm-g-gap-m); --cmm-l-img: var(--cmm-l-img-m); --cmm-l-gap: var(--cmm-l-gap-m); --cmm-dish-m: var(--cmm-dish-m-m); --cmm-dish-bw: var(--cmm-dish-bw-m); --cmm-dish-p: var(--cmm-dish-p-m); --cmm-dish-r: var(--cmm-dish-r-m); } }
+.cmm { --cmm-g-ratio: var(--cmm-g-ratio-d); --cmm-g-ih: var(--cmm-g-ih-d); --cmm-g-cols: var(--cmm-g-cols-d); --cmm-l-cols: var(--cmm-l-cols-d); --cmm-g-gap: var(--cmm-g-gap-d); --cmm-l-img: var(--cmm-l-img-d); --cmm-l-gap: var(--cmm-l-gap-d); --cmm-dish-m: var(--cmm-dish-m-d); --cmm-dish-bw: var(--cmm-dish-bw-d); --cmm-dish-p: var(--cmm-dish-p-d); --cmm-dish-r: var(--cmm-dish-r-d); }
+@media (max-width: 1024px) { .cmm { --cmm-g-ratio: var(--cmm-g-ratio-t); --cmm-g-ih: var(--cmm-g-ih-t); --cmm-g-cols: var(--cmm-g-cols-t); --cmm-l-cols: var(--cmm-l-cols-t); --cmm-g-gap: var(--cmm-g-gap-t); --cmm-l-img: var(--cmm-l-img-t); --cmm-l-gap: var(--cmm-l-gap-t); --cmm-dish-m: var(--cmm-dish-m-t); --cmm-dish-bw: var(--cmm-dish-bw-t); --cmm-dish-p: var(--cmm-dish-p-t); --cmm-dish-r: var(--cmm-dish-r-t); } }
+@media (max-width: 600px) { .cmm { --cmm-g-ratio: var(--cmm-g-ratio-m); --cmm-g-ih: var(--cmm-g-ih-m); --cmm-g-cols: var(--cmm-g-cols-m); --cmm-l-cols: var(--cmm-l-cols-m); --cmm-g-gap: var(--cmm-g-gap-m); --cmm-l-img: var(--cmm-l-img-m); --cmm-l-gap: var(--cmm-l-gap-m); --cmm-dish-m: var(--cmm-dish-m-m); --cmm-dish-bw: var(--cmm-dish-bw-m); --cmm-dish-p: var(--cmm-dish-p-m); --cmm-dish-r: var(--cmm-dish-r-m); } }
 .cmm--grid.has-g-cols .cmm-dishes { grid-template-columns: var(--cmm-g-cols); }
 .cmm--grid.has-g-gap .cmm-dishes { gap: var(--cmm-g-gap); }
 .cmm--list.has-l-gap .cmm-dishes { gap: var(--cmm-l-gap); }
-.cmm--grid.has-g-ratio .cmm-dish__img img { height: auto; aspect-ratio: var(--cmm-g-ratio); }
+/* The pictures' proportions where set (Size and shape); a screen without: 190 px high (--cmm-g-ih unset). */
 /* Grid: the price on the picture. */
 .cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) { position: relative; }
 .cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 4px 11px; border-radius: 999px; background: var(--cmm-bg, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
@@ -318,7 +313,6 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--list.cmm--price-name .cmm-dish__price { text-align: left; }
 .cmm--lines .cmm-dishes { gap: 0; }
 .cmm--lines .cmm-dish { background: none; border-radius: 0; padding: 10px 0; border-bottom: 1px dotted var(--cmm-line); }
-.cmm--lines .cmm-dish--highlight { box-shadow: none; }
 /* The card's box, colours, shadow. */
 /* The card's margin on its place in the list, not on the card: the card keeps the height of its row, so its
    “Add” stays under the text (with the margin on the card the row grew by it and the button moved away). */
@@ -333,7 +327,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm.has-dish-hbg .cmm-dish:hover { background: var(--cmm-dish-hbg); }
 .cmm.has-dish-hbc .cmm-dish:hover { border-color: var(--cmm-dish-hbc); }
 /* Parts the cards leave out (Settings → Appearance → Dish cards); the dish window (no such class) shows them. */
-.cmm--no-desc .cmm-dish__desc, .cmm--no-desc .cmm-more, .cmm--no-ingr .cmm-dish__ingr, .cmm--no-allergens .cmm-dish__allergens, .cmm--no-badges .cmm-dish__badges, .cmm--no-add .cmm-dish__actions { display: none; }
+.cmm--no-desc .cmm-dish__desc, .cmm--no-desc .cmm-more, .cmm--no-ingr .cmm-dish__ingr, .cmm--no-allergens .cmm-dish__allergens, .cmm--no-diets .cmm-dish__diets, .cmm--no-add .cmm-dish__actions { display: none; }
 /* The whole description in the card (front.js): the card opens over the dishes under it; its place keeps its height. */
 .cmm-dishes__item { position: relative; }
 .cmm-dishes__item.is-expanded { z-index: 3; } /* Under the sticky search and filters (5). */
@@ -359,9 +353,9 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--gs-horizontal .cmm-dish { flex-direction: row; gap: 12px; padding: 12px; }
 .cmm--gs-horizontal .cmm-dish__img { flex: 0 0 110px; }
 .cmm--grid.cmm--gs-horizontal .cmm-dish__img img { width: 110px; height: 110px; border-radius: calc(var(--cmm-radius) - 2px); }
-.cmm--grid.cmm--gs-horizontal.has-g-ratio .cmm-dish__img img { height: auto; }
+.cmm--grid.cmm--gs-horizontal.has-g-ratio .cmm-dish__img img { height: var(--cmm-g-ih, 110px); }
 .cmm--gs-horizontal .cmm-dish__body { padding: 0; }
-@media (max-width: 560px) { .cmm--gs-horizontal .cmm-dish__img { flex-basis: 84px; } .cmm--grid.cmm--gs-horizontal .cmm-dish__img img { width: 84px; height: 84px; } }
+@media (max-width: 560px) { .cmm--gs-horizontal .cmm-dish__img { flex-basis: 84px; } .cmm--grid.cmm--gs-horizontal .cmm-dish__img img { width: 84px; height: 84px; } .cmm--grid.cmm--gs-horizontal.has-g-ratio .cmm-dish__img img { height: var(--cmm-g-ih, 84px); } }
 /* “Add” as a round “+” on the photo (bottom right); “✓” when in the cart. */
 .cmm-dish__img { position: relative; }
 .cmm-dish__img .cmm-add--plus { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; line-height: 1; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); }
@@ -376,6 +370,24 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--gs-overlay.cmm--price-img .cmm-dish__img .cmm-add--plus { top: 10px; left: 10px; right: auto; bottom: auto; }
 .cmm--no-add .cmm-dish__img .cmm-add--plus { display: none; }
 .cmm-dish__actions:empty { display: none; }
+/* By “Add” on the card (Content of the cards → Button), as in the dish window: − 1 + (hidden once it is in the cart), a “Cart”
+   button, the buttons as wide as the card on the screens chosen (“Add” by the quantity, “Cart” under them). Not in the window. */
+.cmm:not(.cmm-dmodal) .cmm-dish__actions .cmm-add { flex: var(--cmm-bf-add, 0 1 auto); justify-content: center; }
+.cmm:not(.cmm-dmodal) .cmm-dish__actions .cmm-dish__cart { flex: var(--cmm-bf-cart, 0 1 auto); justify-content: center; }
+@media (min-width: 1025px) { .cmm--bf-d { --cmm-bf-add: 1 1 0; --cmm-bf-cart: 1 1 100%; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm--bf-t { --cmm-bf-add: 1 1 0; --cmm-bf-cart: 1 1 100%; } }
+@media (max-width: 600px) { .cmm--bf-m { --cmm-bf-add: 1 1 0; --cmm-bf-cart: 1 1 100%; } }
+.cmm-dish__actions:has(.cmm-dish__qty, .cmm-dish__cart) { flex-wrap: wrap; align-items: stretch; } /* The buttons and − 1 + of one row: the same height. */
+.cmm-dish__actions:has(.cmm-add.is-added) .cmm-dish__qty { display: none; }
+.cmm .cmm-dish__qty { min-height: var(--cmm-b2-h, 44px); border: var(--cmm-b2-bw, 1px) solid var(--cmm-b2-bc, var(--cmm-accent)); border-radius: var(--cmm-b2-r, var(--cmm-radius)); background: var(--cmm-b2-bg, #fff); box-shadow: var(--cmm-b2-sh, none); }
+.cmm .cmm-dish__qty .cmm-step { display: flex; align-items: center; justify-content: center; width: 40px; height: auto; min-height: 0; padding: 0; background: transparent; color: var(--cmm-b2-c, var(--cmm-accent)); font-weight: var(--cmm-b2-fw, 600); }
+.cmm .cmm-dish__qty .cmm-step svg { display: block; flex: none; }
+.cmm .cmm-dish__qty .cmm-step:hover { background: var(--cmm-b2-bg-h, var(--cmm-b2-bg, #fff)); color: var(--cmm-b2-c-h, var(--cmm-b2-c, var(--cmm-accent))); filter: var(--cmm-b2-filter, brightness(.95)); }
+.cmm .cmm-dish__qty .cmm-input { width: 44px; height: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; line-height: 1; background: transparent; color: var(--cmm-b2-c, var(--cmm-accent)); font-size: var(--cmm-b2-fs, inherit); font-weight: var(--cmm-b2-fw, 600); }
+.cmm .cmm-dish__cart { background: transparent; color: var(--cmm-accent); }
+.cmm .cmm-dish__cart:hover { background: var(--cmm-accent); color: #fff; }
+.cmm-dish__cartico { display: inline-flex; flex: none; }
+.cmm-dish__cartico svg, .cmm-dish__cartico img { display: block; width: 18px; height: 18px; object-fit: contain; }
 /* The card rises a little under the mouse. */
 .cmm--lift .cmm-dish { transition: transform .25s, box-shadow .25s, background-color .2s, border-color .2s; }
 .cmm--lift .cmm-dish:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0, 0, 0, .12); }
@@ -387,14 +399,18 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--ls-menu .cmm-dishes { gap: 0; }
 .cmm--ls-menu .cmm-dish { background: none; border-radius: 0; padding: 8px 0; }
 .cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head { align-items: baseline; }
-.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head .cmm-dish__name { flex: 0 1 auto; }
-.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head::after { content: ""; order: 1; flex: 1 1 24px; min-width: 24px; margin: 0 2px; border-bottom: var(--cmm-ld-w, 2px) var(--cmm-ld-s, dotted) var(--cmm-ld-c, var(--cmm-line)); transform: translateY(-5px); }
-.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__price { order: 2; }
+/* The dots between the name and the price (Dish cards → Content of the cards → Price): a list with the price on the right,
+   on the screens chosen (cmm--ld-on-d / -t / -m). */
+.cmm--list:not(.cmm--price-name) .cmm-dish__head .cmm-dish__name { flex: 0 1 auto; }
+.cmm--list:not(.cmm--price-name) .cmm-dish__head::after { content: ""; display: var(--cmm-ld, none); order: 1; flex: 1 1 24px; min-width: 24px; margin: 0 2px; border-bottom: var(--cmm-ld-w, 2px) var(--cmm-ld-s, dotted) var(--cmm-ld-c, var(--cmm-line)); transform: translateY(-5px); }
+.cmm--list:not(.cmm--price-name) .cmm-dish__price { order: 2; }
+@media (min-width: 1025px) { .cmm--ld-on-d { --cmm-ld: block; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm--ld-on-t { --cmm-ld: block; } }
+@media (max-width: 600px) { .cmm--ld-on-m { --cmm-ld: block; } }
 /* The line between the name and the price in the middle or at the top of the name's row. */
-.cmm--ls-menu.cmm--ld-middle:not(.cmm--price-name) .cmm-dish__head::after { align-self: center; transform: none; }
-.cmm--ls-menu.cmm--ld-top:not(.cmm--price-name) .cmm-dish__head::after { align-self: flex-start; transform: translateY(.45em); }
+.cmm--list.cmm--ld-middle:not(.cmm--price-name) .cmm-dish__head::after { align-self: center; transform: none; }
+.cmm--list.cmm--ld-top:not(.cmm--price-name) .cmm-dish__head::after { align-self: flex-start; transform: translateY(.45em); }
 .cmm--ls-menu .cmm-dish__desc { margin-top: .25em; font-size: .94em; color: var(--cmm-muted); }
-.cmm--ls-menu .cmm-dish--highlight { box-shadow: none; }
 /* Compact: a small photo, less space. */
 .cmm--ls-compact .cmm-dishes { gap: 8px; }
 .cmm--ls-compact .cmm-dish { gap: 12px; padding: 10px; }
@@ -643,9 +659,9 @@ html.cmm-noscroll { overflow: hidden; }
 	.cmm-dish__head { flex-direction: column; gap: 2px; }
 	.cmm-dish__price { text-align: left; }
 	.cmm--grid .cmm-dishes { grid-template-columns: 1fr; }
-	/* Restaurant menu with the price on the right: name ···· price stays one row on a phone (a long name goes on to two lines). */
-	.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head { flex-direction: row; gap: 8px; }
-	.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__price { text-align: right; }
+	/* Restaurant menu, or the dots on a phone, with the price on the right: name ···· price stays one row (a long name goes on to two lines). */
+	.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head, .cmm--list.cmm--ld-on-m:not(.cmm--price-name) .cmm-dish__head { flex-direction: row; gap: 8px; }
+	.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__price, .cmm--list.cmm--ld-on-m:not(.cmm--price-name) .cmm-dish__price { text-align: right; }
 }
 
 @media print {
@@ -925,8 +941,8 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-chip--allergen:has(input:checked) .cmm-ilabel__text { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .cmm-tabs .cmm-chip--allergen:has(input:checked) { border-color: var(--cmm-tab-abc); background: var(--cmm-tab-abg); color: var(--cmm-tab-ac); box-shadow: var(--cmm-tab-sha, none); }
 /* On the dish cards and in the dish window: the diets and allergens with their icons. */
-.cmm-badge.has-ico { display: inline-flex; align-items: center; gap: 0; }
-.cmm-badge.has-ico .cmm-ico { width: 1.25em; height: 1.25em; }
+.cmm-diet.has-ico { display: inline-flex; align-items: center; gap: 0; }
+.cmm-diet.has-ico .cmm-ico { width: 1.25em; height: 1.25em; }
 .cmm-dish__allergens.has-ico .cmm-allergen { display: inline-flex; align-items: center; padding: 1px 6px; }
 .cmm-dish__allergens.has-ico .cmm-ico { width: 1.15em; height: 1.15em; }
 

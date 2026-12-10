@@ -95,7 +95,7 @@ class DBTest extends RMM_TestCase {
 				'min_qty'        => '-2',
 				'allergens'      => 'gluten,nope',
 				'diets'          => array( 'vegan' ),
-				'badges'         => 'new',
+				'badges'         => 'new', // The markers are gone: ignored.
 				'image_id'       => '12abc',
 				'is_hidden'      => '',
 				'available_from' => '1.6.2026',
@@ -115,7 +115,7 @@ class DBTest extends RMM_TestCase {
 		$this->assertNull( $d['min_qty'] );
 		$this->assertSame( array( 'gluten' ), $d['allergens'] );
 		$this->assertSame( array( 'vegan', 'vegetarian' ), $d['diets'], 'Vegan is vegetarian too.' );
-		$this->assertSame( array( 'new' ), $d['badges'] );
+		$this->assertArrayNotHasKey( 'badges', $d );
 		$this->assertSame( 0, $d['image_id'] );
 		$this->assertSame( '2026-06-01', $d['available_from'] );
 		$this->assertSame( '', $d['available_to'] );
@@ -265,7 +265,7 @@ class DBTest extends RMM_TestCase {
 
 	public function test_website_does_not_see_features_turned_off() {
 		$img  = $this->image();
-		$id   = $this->dish( array( 'description' => 'Text', 'allergens' => 'egg', 'diets' => 'vegan', 'price_child' => '5', 'image_id' => $img, 'badges' => 'new', 'available_from' => '2026-01-01' ) );
+		$id   = $this->dish( array( 'description' => 'Text', 'allergens' => 'egg', 'diets' => 'vegan', 'price_child' => '5', 'image_id' => $img, 'available_from' => '2026-01-01' ) );
 		$cat  = $this->category( array( 'recommend_ids' => array( $id ) ) );
 		$menu = $this->menu( array( 'description' => 'Menu text', 'menu_type' => 'fixed', 'active_to' => '2030-01-01', 'settings' => array( 'image_id' => $img ) ) );
 		$off  = array();
@@ -308,4 +308,14 @@ class DBTest extends RMM_TestCase {
 		$this->assertContains( $a, CMM_DB::ids( 'dishes' ) );
 		$this->assertSame( current_time( 'mysql' ), CMM_DB::now() );
 	}
-}
+
+	public function test_the_markers_column_is_dropped() {
+		global $wpdb;
+		$t = $wpdb->prefix . 'cmm_dishes';
+		$this->assertNull( $wpdb->get_var( "SHOW COLUMNS FROM $t LIKE 'badges'" ), 'Not in a new table.' );
+		$wpdb->query( "ALTER TABLE $t ADD COLUMN badges varchar(255) NOT NULL DEFAULT ''" );
+		CMM_Install::drop_old_columns();
+		$this->assertNull( $wpdb->get_var( "SHOW COLUMNS FROM $t LIKE 'badges'" ), 'An old table loses it.' );
+		CMM_Install::drop_old_columns(); // Again: nothing to do, no error.
+		$this->assertSame( '', $wpdb->last_error );
+	}}

@@ -371,10 +371,7 @@
 		$('#cmm-search-show').on('change', function () {
 			$('.cmm-searchset__more').prop('hidden', !this.checked);
 		});
-		// Dish window: its settings only when it is on; a layout: its width and box numbers greyed.
-		$('#cmm-dm-on').on('change', function () {
-			$('.cmm-dm-more').prop('hidden', !this.checked);
-		});
+		// Dish window: a layout: its width and box numbers greyed (its switch: Dish cards → Behaviour; off, its tab is off).
 		// The side panel has no rounded corners (against the edge of the screen): its corners greyed, not to be changed.
 		function syncDmCorners() {
 			var panel = $('.cmm-dm-layout:checked').val() === 'panel';
@@ -411,6 +408,15 @@
 		});
 
 		// Dish cards → Content: the description's lines only when it is shown.
+		// Content of the cards → Photo: its proportions only while it is shown (as the dish window's).
+		$('#cmm-show-images').on('change', function () {
+			$('.cmm-dcc-photo-more').prop('hidden', !this.checked);
+		});
+		// The allergens (the cards, the window): the look of the diets and allergens beside them only while they are on;
+		// that look is one setting in both places, kept the same.
+		$('#cmm-show-allergens').on('change', function () { $('.cmm-allergens-more').prop('hidden', !this.checked); });
+		$('#cmm-dm-show-allergens').on('change', function () { $('.cmm-dm-allergens-more').prop('hidden', !this.checked); });
+		$(document).on('change', '.cmm-iconcards', function () { $('.cmm-iconcards').val(this.value); });
 		$('#cmm-show-desc').on('change', function () {
 			$('.cmm-desc-more').prop('hidden', !this.checked);
 		});
@@ -462,9 +468,6 @@
 			}
 			$tile.on('change', sync);
 			$r.on('input change', 'input', sync);
-		});
-		$('#cmm-grid-ratio').on('change', function () {
-			$(this).closest('.cmm-sizegrid').find('.cmm-ratio-own').prop('hidden', this.value !== 'custom');
 		});
 		// Filters: an icon's own picture only for “Own picture”.
 		$('.cmm-icon-mode').on('change', function () {
@@ -600,15 +603,32 @@
 		$(document).on('change', '.cmm-cartdm', function () {
 			$('.cmm-cartdm').prop('checked', this.checked);
 			// Its icon: greyed while the button is off (its value kept).
-			$('.cmm-dmc-sub').toggleClass('is-off', !this.checked).find('input').attr('tabindex', this.checked ? null : '-1');
+			$('.cmm-dmc-sub').not('.cmm-cardcart-sub').toggleClass('is-off', !this.checked).find('input').attr('tabindex', this.checked ? null : '-1');
 		});
+		// The dish cards' Button tab: without “Add” the rest greyed; with the round “+” (of the view chosen) its text
+		// button's − 1 +, “Cart” and width greyed; the “Cart” icon greyed while the button is off. Their values kept.
+		function syncCardBtn() {
+			var view = $('.cmm-dish-view:checked').val() || 'list';
+			var off = function ($el, yes) { $el.toggleClass('is-off', yes).find('input').attr('tabindex', yes ? '-1' : null); };
+			var plus = $('.cmm-plus-on[name="s[' + view + '_plus]"]').prop('checked');
+			off($('.cmm-dcc-addmore'), !$('#cmm-show-add').prop('checked'));
+			off($('.cmm-dcc-textadd'), !!plus);
+			off($('.cmm-cardcart-sub'), !$('.cmm-cartcard').prop('checked'));
+		}
+		$(document).on('change', '#cmm-show-add, .cmm-plus-on, .cmm-cartcard, .cmm-dish-view', syncCardBtn);
 		// The dots between the name and the price: their look only while they are on the screen chosen.
 		function syncDmLd() {
 			var $on = $('.cmm-dm-ld-on').not('[hidden]').find('.cmm-dm-ld');
 			$('.cmm-dmc-ld-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-dm-ld').on('change', syncDmLd);
-		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncMt(); syncMd(); syncMi(); syncMib(); syncCi(); syncCt(); syncCd(); }, 0); });
+		// The same for the dish cards' dots (Content of the cards → Price).
+		function syncCardLd() {
+			var $on = $('.cmm-card-ld-on').not('[hidden]').find('.cmm-card-ld');
+			$('.cmm-cardld-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-card-ld').on('change', syncCardLd);
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncMib(); syncCi(); syncCt(); syncCd(); }, 0); });
 		// The space at the top (and its screen icons): only while the buttons stay at the top.
 		$('#cmm-cat-sticky').on('change', function () {
 			$('.cmm-catstick-on').prop('hidden', !this.checked);

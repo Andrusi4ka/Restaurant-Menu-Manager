@@ -464,6 +464,8 @@
 		});
 		// A dish of a menu put together: chosen on its card, not in the window.
 		$$('.cmm-pick', copy).forEach(function (b) { b.parentNode.removeChild(b); });
+		// The card's own − 1 + and “Cart” (Content of the cards → Button): the window has its own (its settings).
+		$$('.cmm-dish__qty, .cmm-dish__cart', copy).forEach(function (x) { x.parentNode.removeChild(x); });
 		// The round “+” of the card: a button under the text in the window.
 		var actions = $('.cmm-dish__actions', copy);
 		$$('.cmm-add--plus', copy).forEach(function (b) {

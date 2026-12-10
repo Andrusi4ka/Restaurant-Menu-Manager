@@ -349,7 +349,7 @@
 	}
 
 	function tagLabels() {
-		return $.extend({}, C.diets, C.badges);
+		return $.extend({}, C.diets);
 	}
 
 	/** Price as text, with the currency on the side chosen in the settings. */
@@ -406,7 +406,7 @@
 			'<td class="cmm-col-price cmm-open-cell">' + priceCell + '</td>' +
 			'<td class="cmm-col-unit cmm-open-cell">' + unit + '</td>' +
 			'<td class="cmm-col-all cmm-open-cell">' + summary(d.allergens, C.allergens) + '</td>' +
-			'<td class="cmm-col-tags cmm-open-cell">' + summary(d.diets.concat(d.badges), tagLabels()) + '</td>' +
+			'<td class="cmm-col-tags cmm-open-cell">' + summary(d.diets, tagLabels()) + '</td>' +
 			'<td class="cmm-col-vis cmm-open-cell"><span class="cmm-pill' + (d.is_hidden ? '' : ' cmm-pill--published') + '">' + esc(d.is_hidden ? T.hidden : T.visible) + '</span></td>' +
 			'<td class="cmm-col-act"><div class="cmm-row-actions">' +
 			'<button type="button" class="cmm-btn cmm-btn--small" data-act="copy">' + esc(T.copy) + '</button>' +
@@ -542,12 +542,12 @@
 		var has = function (list, k) { return !!(list && list.indexOf(k) !== -1); };
 		var hasRecs = !!(d && d.recommend_ids && d.recommend_ids.length);
 		// “Advanced” opens by itself when something in it is in use (of the features turned on).
-		var advanced = !!(d && ((on('recommend') && hasRecs) || (on('badges') && d.badges.length) || (on('price_from') && d.price_from) ||
+		var advanced = !!(d && ((on('recommend') && hasRecs) || (on('price_from') && d.price_from) ||
 			(on('price_child') && d.price_child !== null) || (on('min_qty') && d.min_qty !== null) || (on('price_groups') && d.price_group_id) ||
 			(on('dish_season') && (d.available_from || d.available_to)) || (on('addons') && d.addons && d.addons.length)));
 		var canRecommend = hasRecs || state.dishes.some(function (x) { return x.id !== id; });
 		// Anything to show under “Advanced” (of the features turned on)?
-		var advAny = ['price_from', 'price_child', 'min_qty', 'price_groups', 'badges', 'dish_season', 'addons', 'dish_menus'].some(on) ||
+		var advAny = ['price_from', 'price_child', 'min_qty', 'price_groups', 'dish_season', 'addons', 'dish_menus'].some(on) ||
 			(canRecommend && on('recommend')) || (!isNew && on('price_schedule'));
 		advanced = advanced && advAny;
 		var formId = 'cmm-dish-form-' + (++editorSeq);
@@ -597,7 +597,6 @@
 			featBox(['image'], field(T.image, imageFieldHtml(d ? d.image_id : 0, d ? d.image_url : '')), 'cmm-area-photo') +
 			featBox(['ingredients'], field(T.ingredients, '<textarea name="ingredients" rows="2" placeholder="' + esc(T.ingredientsExample) + '">' + esc(d ? d.ingredients : '') + '</textarea>'), 'cmm-area-ingr') +
 			featBox(['diets', 'allergens'],
-				// Diets belong to the dish; badges like “Popular” are under “Advanced”.
 				feat('diets', field(T.diet, checks('diets', C.diets, d && d.diets, 'cmm-checks--diets'))) +
 				feat('allergens', field(T.colAllergens, checks('allergens', C.allergens, d && d.allergens) + allergenHintHtml())), 'cmm-box--allergens cmm-area-allergens') +
 			'</div></div>' +
@@ -615,8 +614,7 @@
 							feat('min_qty', field(T.minQty, '<input type="text" inputmode="decimal" name="min_qty" value="' + esc(d ? fmt(d.min_qty) : '') + '">')) +
 						'</div>' +
 						feat('price_groups', field(T.priceGroup, '<select name="price_group_id">' + groupOpts + '</select>', T.groupHelp))) +
-					featBox(['badges', 'dish_season'],
-						feat('badges', field(T.colTags, checks('badges', C.badges, d && d.badges))) +
+					featBox(['dish_season'],
 						feat('dish_season', '<fieldset class="cmm-field"><legend>' + esc(T.season) + '</legend><div class="cmm-row">' +
 							field(T.from, '<input type="date" name="available_from" value="' + esc(d ? d.available_from || '' : '') + '">') +
 							field(T.to, '<input type="date" name="available_to" value="' + esc(d ? d.available_to || '' : '') + '">') +
@@ -733,7 +731,6 @@
 				ingredients: $form.find('[name="ingredients"]').val(),
 				diets: checked('diets'),
 				allergens: checked('allergens'),
-				badges: checked('badges'),
 				price_from: $form.find('[name="price_from"]').is(':checked') ? 1 : 0,
 				price_child: $form.find('[name="price_child"]').val(),
 				min_qty: $form.find('[name="min_qty"]').val(),

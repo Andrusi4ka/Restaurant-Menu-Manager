@@ -1033,8 +1033,22 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-admin select.cmm-resp__unitsel { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: auto; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 2px 26px 2px 8px; background-position: right 6px center; background-size: 14px 14px; border: 0; background-color: transparent; box-shadow: none; font-size: 13px; line-height: 1.4; cursor: pointer; }
 .cmm-admin select.cmm-resp__unitsel:focus { box-shadow: none; outline: 2px solid #2271b1; outline-offset: 0; border-radius: 4px; }
 .cmm-dmc-sub.is-off { opacity: .4; pointer-events: none; }
+/* Dish cards → Content of the cards → Button: what does not apply now (no “Add”; the round “+” instead of it), greyed. */
+.cmm-dcc-dep.is-off { opacity: .4; pointer-events: none; }
+.cmm-dcc-dep .cmm-dcc-dep.is-off { opacity: 1; } /* Inside a greyed one: greyed once. */
+.cmm-dcc-dep:not(.is-off) .cmm-dcc-dep.is-off { opacity: .4; }
 .cmm-dmc-ld-more { margin-top: 12px; }
 .cmm-dmcontent [role="tabpanel"] > .cmm-choice + .cmm-sizegrid { margin-top: 14px; }
+/* A switch and its choice in one row (Content of the cards / window → Text), as “Cart” and its icon. */
+/* Even: every switch of the tab the same height (with a choice beside it or not), the choices starting at one line
+   (the switches' text in a column of one width) and as wide as each other. */
+.cmm-dmcontent [role="tabpanel"] > .cmm-choice, .cmm-choicerow { display: flex; align-items: center; min-height: 46px; box-sizing: border-box; }
+.cmm-dmcontent [role="tabpanel"] > .cmm-choice { padding-top: 0; padding-bottom: 0; } .cmm-dmcontent [role="tabpanel"] > .cmm-choice[hidden] { display: none; }
+.cmm-choicerow > .cmm-choice { flex: 0 0 auto; min-width: 150px; padding-top: 0; padding-bottom: 0; }
+.cmm-choicerow > .cmm-field select { width: 260px; max-width: 100%; }
+.cmm-choicerow > .cmm-field { flex: none; margin: 0; }
+.cmm-choicerow > .cmm-field[hidden] { display: none; }
+.cmm-dmcontent [role="tabpanel"] > .cmm-choicerow + .cmm-sizegrid { margin-top: 14px; }
 /* The dish window as a side panel: no corners, their fields greyed (admin-cart.js). */
 .cmm-boxfield.is-no-radius .cmm-bm__part:has(input[data-group="radius"]), .cmm-boxfield.is-no-radius .cmm-quad__link[data-group="radius"] { opacity: .35; pointer-events: none; }
 /* Dish cards → Grid: the four styles drawn small (two cards each). */
@@ -1372,6 +1386,9 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 	.cmm-subtabs__tab { padding: 8px 12px; font-size: 14px; }
 	.cmm-panel[data-panel="design"] .cmm-sizegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
 	.cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-price { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* The text of the cards and of the window (Content → Text): Font-size, Line-height and Color in one row. */
+.cmm-panel[data-panel="design"] .cmm-typogrid.cmm-textrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
+@media (max-width: 960px) { .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-textrow { grid-template-columns: minmax(0, 1fr); } }
 	.cmm-bm__layer { gap: 4px; padding: 6px; }
 	.cmm-bm__part { width: 62px; }
 	.cmm-bm__part--tl, .cmm-bm__part--tr, .cmm-bm__part--br, .cmm-bm__part--bl { width: 80px; }
@@ -1387,7 +1404,11 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 h3.cmm-label-row .cmm-boxswitch { display: inline-flex; align-items: center; margin: 0; font-size: inherit; font-weight: inherit; cursor: pointer; }
 h3.cmm-label-row .cmm-boxswitch[hidden] { display: none; }
 .cmm-boxset__border, .cmm-typorow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 40px; margin-top: 16px; }
+/* Under the box editor (its links): the border's row as far from them everywhere as under Choosing a menu (its 14px and 16px apart, 30px; here the margins meet in one). */
+.cmm-boxfield + .cmm-boxset__border { margin-top: 30px; }
 .cmm-boxset__border .cmm-field, .cmm-typorow .cmm-field { margin: 0; }
+/* Colours of one state (normal / hover) in the same row, as far apart as the fields beside them (Dish cards → Margin, border, padding & radius). */
+.cmm-boxset__border > .cmm-stateonly { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 40px; } .cmm-boxset__border > .cmm-stateonly[hidden] { display: none; }
 .cmm-typorow { margin: 0 0 16px; }
 .cmm-admin .cmm-typorow select { min-width: 210px; }
 .cmm-boxset__label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }

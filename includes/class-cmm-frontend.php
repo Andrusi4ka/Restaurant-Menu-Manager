@@ -253,7 +253,6 @@ class CMM_Frontend {
 				'schema'   => 'yes', // The menu for search engines (JSON-LD).
 				'price'    => 'yes', // A complex menu's price and “Add the menu”.
 				'category' => '',    // Only these categories (ids, comma-separated; a top one with its sub-categories).
-				'badge'    => '',    // Only dishes with this badge (cmm_badges(): popular, recommended …).
 				'dish'     => '',    // Only these dishes (ids).
 				'limit'    => '',    // At most this many dishes.
 				'group'    => null,  // Works together with [cmm_search], [cmm_categories] … of this group.
@@ -292,9 +291,9 @@ class CMM_Frontend {
 		}
 
 		// A menu with shown menus inside it (“Breakfasts”): together with them – not when only some of
-		// its dishes are asked for (category, dish, badge, limit: a menu inside is not part of those; it
+		// its dishes are asked for (category, dish, limit: a menu inside is not part of those; it
 		// can have a block of its own, [cmm_dishes menu="…"], which its category button finds).
-		$some     = '' !== self::att( $atts, 'category' ) || '' !== self::att( $atts, 'dish' ) || '' !== self::att( $atts, 'badge' ) || '' !== self::att( $atts, 'limit' );
+		$some     = '' !== self::att( $atts, 'category' ) || '' !== self::att( $atts, 'dish' ) || '' !== self::att( $atts, 'limit' );
 		$children = $some ? array() : self::sub_menus( $menu );
 		if ( $children ) {
 			return self::render_group( array( $menu ), array( (int) $menu['id'] => $children ), $atts );
@@ -377,7 +376,7 @@ class CMM_Frontend {
 	}
 
 	/**
-	 * Only some of the dishes (category, badge, dish, limit of the shortcode).
+	 * Only some of the dishes (category, dish, limit of the shortcode).
 	 * A chosen sub-category becomes a section of its own.
 	 *
 	 * @param array $sections Sections of sections().
@@ -387,9 +386,8 @@ class CMM_Frontend {
 	protected static function pick_sections( $sections, $atts ) {
 		$cats  = cmm_parse_ids( self::att( $atts, 'category' ) );
 		$dish  = cmm_parse_ids( self::att( $atts, 'dish' ) );
-		$badge = sanitize_key( self::att( $atts, 'badge' ) );
 		$limit = absint( self::att( $atts, 'limit' ) );
-		if ( ! $cats && ! $dish && '' === $badge && ! $limit ) {
+		if ( ! $cats && ! $dish && ! $limit ) {
 			return $sections;
 		}
 		if ( $cats ) {
@@ -407,8 +405,8 @@ class CMM_Frontend {
 			}
 			$sections = $picked;
 		}
-		$keep = static function ( $d ) use ( $dish, $badge ) {
-			return ( ! $dish || in_array( (int) $d['id'], $dish, true ) ) && ( '' === $badge || in_array( $badge, (array) $d['badges'], true ) );
+		$keep = static function ( $d ) use ( $dish ) {
+			return ! $dish || in_array( (int) $d['id'], $dish, true );
 		};
 		$left = $limit ? $limit : PHP_INT_MAX;
 		$out  = array();
@@ -487,7 +485,7 @@ class CMM_Frontend {
 	}
 
 	/**
-	 * [cmm_dishes menu="1" category="5" badge="popular" dish="3,7" limit="6"
+	 * [cmm_dishes menu="1" category="5" dish="3,7" limit="6"
 	 * layout="grid" images="yes" order="yes" price="yes" group=""]: the dish
 	 * cards only. Without menu: all menus shown on the website, chosen with
 	 * [cmm_menus]. Search, categories and filters: [cmm_search],
@@ -498,7 +496,7 @@ class CMM_Frontend {
 	 */
 	public static function shortcode_dishes( $atts ) {
 		$atts  = (array) $atts;
-		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'badge', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print', 'heading', 'cat_image', 'cat_desc', 'more' ) ) );
+		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print', 'heading', 'cat_image', 'cat_desc', 'more' ) ) );
 		return self::shortcode(
 			array_merge(
 				array(
@@ -1220,6 +1218,15 @@ class CMM_Frontend {
 		$px  = static function ( $n ) {
 			return max( 0, (int) $n ) . 'px';
 		};
+		if ( ! cmm_dish_box_on( $s ) ) { // Its switch off: the cards as now, their colours too (the ones set are kept for later).
+			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
+				$s[ 'dish_' . $g ]           = array();
+				$s[ 'dish_' . $g . '_unit' ] = 'px';
+			}
+			foreach ( array( 'border_style', 'bg', 'bcolor', 'bg_hover', 'bcolor_hover' ) as $k ) {
+				$s[ 'dish_' . $k ] = '';
+			}
+		}
 		$box_look = cmm_dish_looks( $s );
 		if ( 'grid' === $layout ) {
 			$box_look = $box_look[ cmm_dish_look_key( $s, 'grid' ) ];
@@ -1236,10 +1243,13 @@ class CMM_Frontend {
 				}
 			);
 			$per_dev( 'g-gap', $s['grid_gap'], array( 'd' => 14, 't' => 14, 'm' => 14 ), $px );
-			$ratio = cmm_dish_ratio_css( $s, 'grid' );
-			if ( '' !== $ratio ) {
+			// The pictures' proportions on the screens they are set for (and the smaller ones); the others: 190 px high.
+			$ratios = array_filter( cmm_grid_ratio_css( $s ) );
+			if ( $ratios ) {
 				$cls[] = 'has-g-ratio';
-				$vars .= '--cmm-g-ratio:' . $ratio . ';';
+				foreach ( $ratios as $dev => $ratio ) {
+					$vars .= '--cmm-g-ratio-' . $dev . ':' . $ratio . ';--cmm-g-ih-' . $dev . ':auto;';
+				}
 			}
 			if ( 'image' === $s['grid_price'] ) {
 				$cls[] = 'cmm--price-img';
@@ -1278,7 +1288,13 @@ class CMM_Frontend {
 					$vars .= '--cmm-dv-c:' . $dc . ';';
 				}
 			}
-			// The dots between the name and the price: colour, width, kind (only what is set).
+			// The dots between the name and the price (with the price on the right): the screens they are on, then
+			// their colour, width, kind (only what is set).
+			foreach ( cmm_list_leader( $s, $style ) as $dev => $on ) {
+				if ( $on ) {
+					$cls[] = 'cmm--ld-on-' . $dev;
+				}
+			}
 			$lc = cmm_sanitize_color( $s['list_leader_color'] );
 			$vars .= $lc ? '--cmm-ld-c:' . $lc . ';' : '';
 			$vars .= '' !== (string) $s['list_leader_width'] ? '--cmm-ld-w:' . max( 1, min( 4, (int) $s['list_leader_width'] ) ) . 'px;' : '';
@@ -1360,8 +1376,7 @@ class CMM_Frontend {
 		}
 		$layout = cmm_dm_layout( $s );
 		$cls    = array( 'cmm-dmodal--' . $layout, 'cmm-dmodal--phone-' . ( in_array( $s['dm_phone'], array( 'center', 'full' ), true ) ? $s['dm_phone'] : 'sheet' ) );
-		$s['dm_show_badges'] = 0; // No markers in the window for now (no setting).
-		$text                = cmm_dm_text_css( $s ); // Its name, price and text, as set (only what is set).
+		$text               = cmm_dm_text_css( $s ); // Its name, price and text, as set (only what is set).
 		// The photo on each screen: none anywhere, or not on some (cmm-dm--no-images-d / -t / -m).
 		$img = cmm_dev_bools( $s['dm_show_images'] );
 		if ( ! array_filter( $img ) ) {
@@ -1373,7 +1388,7 @@ class CMM_Frontend {
 				}
 			}
 		}
-		foreach ( array( 'prices', 'badges', 'desc', 'ingr', 'allergens', 'add' ) as $part ) {
+		foreach ( array( 'prices', 'diets', 'desc', 'ingr', 'allergens', 'add' ) as $part ) {
 			if ( empty( $s[ 'dm_show_' . $part ] ) ) {
 				$cls[] = 'cmm-dm--no-' . $part;
 			}
@@ -2034,7 +2049,6 @@ class CMM_Frontend {
 		$ordering = $menu['ordering'] && 'yes' === $atts['order'] && ( 'published' === $menu['status'] || $preview );
 		$allergen = cmm_allergens();
 		$diets    = cmm_diets();
-		$badges   = cmm_badges();
 
 		$classes = array( 'cmm', 'cmm-design-' . cmm_design(), 'cmm--' . $layout, $images ? 'cmm--images' : 'cmm--no-images' );
 		if ( 'link' === $s['add_view'] ) {
@@ -2042,6 +2056,14 @@ class CMM_Frontend {
 		}
 		$view    = self::dish_view( $s, $layout );
 		self::$plus = 'grid' === $layout ? ! empty( $s['grid_plus'] ) : ! empty( $s['list_plus'] );
+		// The buttons as wide as the card (Content of the cards → Button), on the screens chosen: not with the round “+”.
+		if ( $ordering && ! $fixed && ! self::$plus ) {
+			foreach ( cmm_dev_bools( $s['card_btn_full'] ) as $dev => $on ) {
+				if ( $on ) {
+					$classes[] = 'cmm--bf-' . $dev;
+				}
+			}
+		}
 		$classes = array_merge( $classes, $view[0] );
 		// Dish description: shortened to some lines; a click shows it all in the card or opens the dish in a window.
 		$lines     = (int) $s['desc_lines'];
@@ -2054,8 +2076,8 @@ class CMM_Frontend {
 		}
 		// Parts the cards leave out (the dish window shows them): Settings → Appearance → Dish cards.
 		$parts = $fixed
-			? array( 'desc' => 'fx_show_desc', 'ingr' => 'fx_show_ingr', 'allergens' => 'fx_show_allergens', 'badges' => 'fx_show_badges' )
-			: array( 'desc' => 'show_desc', 'ingr' => 'show_ingr', 'allergens' => 'show_allergens', 'badges' => 'show_badges', 'add' => 'show_add' );
+			? array( 'desc' => 'fx_show_desc', 'ingr' => 'fx_show_ingr', 'allergens' => 'fx_show_allergens', 'diets' => 'fx_show_diets' )
+			: array( 'desc' => 'show_desc', 'ingr' => 'show_ingr', 'allergens' => 'show_allergens', 'diets' => 'show_diets', 'add' => 'show_add' );
 		if ( $fixed ) {
 			$fxv       = $fxcat ? array( array(), self::fxcat_vars( $s ) ) : self::fx_view( $s );
 			$classes[] = 'cmm--fixed';
@@ -2562,7 +2584,7 @@ class CMM_Frontend {
 	}
 
 	/**
-	 * [cmm_dish_info id="11" show="image|name|description|price|add|ingredients|allergens|badges"]:
+	 * [cmm_dish_info id="11" show="image|name|description|price|add|ingredients|allergens|diets"]:
 	 * one thing of a dish on its own, as on its card – e.g. your own layout. The
 	 * price and “Add” of the menu given (menu="…") or the first one shown with
 	 * it. Nothing to show (no photo, no description, a field turned off): nothing.
@@ -2634,17 +2656,13 @@ class CMM_Frontend {
 					$html .= '</p>';
 				}
 				break;
-			case 'badges':
-				// The markers and the diets, as on the card.
-				$badges = cmm_badges();
-				$diets  = cmm_diets();
-				foreach ( $d['badges'] as $b ) {
-					$html .= '<span class="cmm-badge cmm-badge--' . esc_attr( $b ) . '">' . esc_html( $badges[ $b ] ) . '</span>';
-				}
+			case 'diets':
+				// The diets, as on the card.
+				$diets = cmm_diets();
 				foreach ( $d['diets'] as $k ) {
-					$html .= '<span class="cmm-badge cmm-badge--diet cmm-badge--' . esc_attr( $k ) . ( 'text' === $ico ? '' : ' has-ico' ) . '"' . ( 'icon' === $ico ? ' title="' . esc_attr( $diets[ $k ] ) . '"' : '' ) . '>' . cmm_icon_label( $k, $diets[ $k ], $ico ) . '</span>';
+					$html .= '<span class="cmm-diet cmm-diet--' . esc_attr( $k ) . ( 'text' === $ico ? '' : ' has-ico' ) . '"' . ( 'icon' === $ico ? ' title="' . esc_attr( $diets[ $k ] ) . '"' : '' ) . '>' . cmm_icon_label( $k, $diets[ $k ], $ico ) . '</span>';
 				}
-				$html = $html ? '<div class="cmm-dish__badges">' . $html . '</div>' : '';
+				$html = $html ? '<div class="cmm-dish__diets">' . $html . '</div>' : '';
 				break;
 			default:
 				// On its own: the dish's name as its text.
@@ -2785,7 +2803,6 @@ class CMM_Frontend {
 		}
 		$allergen = cmm_allergens();
 		$diets    = cmm_diets();
-		$badges   = cmm_badges();
 		$units    = cmm_units();
 		$mid      = (int) $menu['id'];
 		$fixed    = 'fixed' === $menu['menu_type'];
@@ -2795,6 +2812,14 @@ class CMM_Frontend {
 		$look     = array_flip( (array) cmm_settings()['search_in'] ); // Where the search looks.
 		$card_ico = cmm_settings()['icon_cards'];
 		$card_ico = in_array( $card_ico, array( 'both', 'icon' ), true ) ? $card_ico : 'text';
+		// By “Add” on the card (Content of the cards → Button), as in the dish window: − 1 + and a “Cart” button. Only by the
+		// “Add” button with its text: not with the round “+” on the photo (a dish without a photo then gets “Add” alone).
+		$cs        = cmm_settings();
+		$text_add  = $ordering && ! $fixed && ! self::$plus;
+		$card_qty  = $text_add && ! empty( $cs['card_qty'] );
+		$card_cart = $text_add && ! empty( $cs['cart_card_button'] ) && CMM_Cart::active()
+			? '<button type="button" class="cmm-btn cmm-dish__cart" data-cmm-open>' . ( empty( $cs['card_cart_icon'] ) ? '' : '<span class="cmm-dish__cartico" aria-hidden="true">' . CMM_Cart::icon_picture( 18 ) . '</span>' ) . esc_html__( 'Cart', 'restaurant-menu-manager' ) . '</button>'
+			: '';
 
 		echo '<ul class="cmm-dishes">';
 		foreach ( $dishes as $d ) {
@@ -2817,7 +2842,7 @@ class CMM_Frontend {
 			);
 
 			echo '<li class="cmm-dishes__item">';
-			echo '<article class="cmm-dish' . ( in_array( 'popular', $d['badges'], true ) || in_array( 'recommended', $d['badges'], true ) ? ' cmm-dish--highlight' : '' ) . '" id="meny-' . esc_attr( $mid ) . '-rett-' . esc_attr( $id ) . '" data-id="' . esc_attr( $id ) . '" data-diets="' . esc_attr( implode( ' ', $d['diets'] ) ) . '" data-allergens="' . esc_attr( implode( ' ', $d['allergens'] ) ) . '" data-search="' . esc_attr( $key ) . '">';
+			echo '<article class="cmm-dish" id="meny-' . esc_attr( $mid ) . '-rett-' . esc_attr( $id ) . '" data-id="' . esc_attr( $id ) . '" data-diets="' . esc_attr( implode( ' ', $d['diets'] ) ) . '" data-allergens="' . esc_attr( implode( ' ', $d['allergens'] ) ) . '" data-search="' . esc_attr( $key ) . '">';
 
 			// “Add”: under the text, or a round “+” on the photo (Settings → Appearance → Dish cards → Grid).
 			$plus = self::$plus && $images && $d['image_id'] && $ordering && ! $fixed;
@@ -2833,15 +2858,12 @@ class CMM_Frontend {
 			echo '</div>';
 
 			$tags = '';
-			foreach ( $d['badges'] as $b ) {
-				$tags .= '<span class="cmm-badge cmm-badge--' . esc_attr( $b ) . '">' . esc_html( $badges[ $b ] ) . '</span>';
-			}
 			foreach ( $d['diets'] as $k ) {
 				// With its icon as set (Settings → Appearance → Filters → Icons).
-				$tags .= '<span class="cmm-badge cmm-badge--diet cmm-badge--' . esc_attr( $k ) . ( 'text' === $card_ico ? '' : ' has-ico' ) . '"' . ( 'icon' === $card_ico ? ' title="' . esc_attr( $diets[ $k ] ) . '"' : '' ) . '>' . cmm_icon_label( $k, $diets[ $k ], $card_ico ) . '</span>';
+				$tags .= '<span class="cmm-diet cmm-diet--' . esc_attr( $k ) . ( 'text' === $card_ico ? '' : ' has-ico' ) . '"' . ( 'icon' === $card_ico ? ' title="' . esc_attr( $diets[ $k ] ) . '"' : '' ) . '>' . cmm_icon_label( $k, $diets[ $k ], $card_ico ) . '</span>';
 			}
 			if ( $tags ) {
-				echo '<div class="cmm-dish__badges">' . $tags . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo '<div class="cmm-dish__diets">' . $tags . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			}
 			if ( $desc ) {
 				echo '<div class="cmm-dish__desc">' . cmm_rich_html( $desc ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
@@ -2876,7 +2898,15 @@ class CMM_Frontend {
 
 			echo '<div class="cmm-dish__actions">';
 			if ( $add && ! $plus ) {
+				// − 1 + (not for dishes counted per person: they follow the number of persons), as the dish window's.
+				if ( $card_qty && ! in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ) {
+					$qmin  = max( 1, (int) ceil( (float) $d['min_qty'] ) );
+					$minus = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+					$plus_i = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+					echo '<div class="cmm-stepper cmm-dish__qty"><button type="button" class="cmm-step" data-card-q="-1" aria-label="−">' . $minus . '</button><input type="number" class="cmm-input" min="' . esc_attr( $qmin ) . '" step="1" value="' . esc_attr( $qmin ) . '" inputmode="numeric" aria-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-step" data-card-q="1" aria-label="+">' . $plus_i . '</button></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG, escaped values.
+				}
 				echo $add; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+				echo $card_cart; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the cart icon of the plugin, escaped text.
 			}
 			if ( $choose ) {
 				/* translators: %s: dish */

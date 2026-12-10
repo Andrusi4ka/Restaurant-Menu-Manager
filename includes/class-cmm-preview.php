@@ -322,8 +322,7 @@ body.cmm-preview-page > :not(.cmm-preview__wrap):not([class*="cmm"]):not(script)
 					'price_unit'  => $d[6],
 					'diets'       => $d[7],
 					'allergens'   => $d[8],
-					'badges'      => $d[9],
-					'image_id'    => self::picture( $d[10] ),
+					'image_id'    => self::picture( $d[9] ),
 					'sort_order'  => $i,
 					'created_at'  => $now,
 					'updated_at'  => $now,
@@ -385,7 +384,7 @@ body.cmm-preview-page > :not(.cmm-preview__wrap):not([class*="cmm"]):not(script)
 	 * menu the customer puts together.
 	 *
 	 * @return array categories: [ id, parent, name, description, picture ];
-	 *               dishes: [ id, category, name, description, ingredients, price, unit, diets, allergens, badges, picture ];
+	 *               dishes: [ id, category, name, description, ingredients, price, unit, diets, allergens, picture ];
 	 *               menus: [ id, name, description, type, price, min, choice, image, items ].
 	 */
 	public static function demo_data() {
@@ -397,18 +396,19 @@ body.cmm-preview-page > :not(.cmm-preview__wrap):not([class*="cmm"]):not(script)
 			array( 5, 0, __( 'Desserts', 'restaurant-menu-manager' ), __( 'Something sweet to finish.', 'restaurant-menu-manager' ), 'cake' ),
 			array( 6, 0, __( 'Drinks', 'restaurant-menu-manager' ), '', 'coffee' ),
 		);
+		// Most per portion (they follow the number of persons), some per piece: with − 1 + by “Add” when it is on.
 		$dishes     = array(
-			array( 1, 1, __( 'Tomato soup', 'restaurant-menu-manager' ), __( 'Creamy soup of roasted tomatoes with fresh basil.', 'restaurant-menu-manager' ), __( 'Tomatoes, cream, onion, garlic, basil', 'restaurant-menu-manager' ), 129, 'portion', 'vegetarian,glutenfree', 'melk,selleri', 'popular', 'soup' ),
-			array( 2, 1, __( 'Bruschetta', 'restaurant-menu-manager' ), __( 'Toasted bread with tomatoes, garlic and olive oil.', 'restaurant-menu-manager' ), __( 'Bread, tomatoes, garlic, olive oil, basil', 'restaurant-menu-manager' ), 99, 'portion', 'vegan', 'gluten', '', 'bread' ),
-			array( 3, 1, __( 'Caesar salad', 'restaurant-menu-manager' ), __( 'Crisp lettuce, croutons and parmesan with our own dressing.', 'restaurant-menu-manager' ), __( 'Romaine lettuce, croutons, parmesan, anchovies, egg', 'restaurant-menu-manager' ), 149, 'portion', '', 'gluten,egg,fisk,melk', 'recommended', 'salad' ),
-			array( 11, 1, __( 'Tapas board', 'restaurant-menu-manager' ), __( 'Olives, cheese, ham and bread to share.', 'restaurant-menu-manager' ), __( 'Olives, cheese, cured ham, bread, tomatoes', 'restaurant-menu-manager' ), 189, 'portion', '', 'gluten,melk', 'popular', 'tapas' ),
-			array( 4, 3, __( 'Baked salmon', 'restaurant-menu-manager' ), __( 'Oven-baked salmon with green asparagus and lemon.', 'restaurant-menu-manager' ), __( 'Salmon, asparagus, potatoes, lemon, butter', 'restaurant-menu-manager' ), 289, 'portion', 'glutenfree', 'fisk,melk', 'new', 'salmon' ),
-			array( 5, 4, __( 'Beef steak', 'restaurant-menu-manager' ), __( 'Grilled steak with fries and herb butter.', 'restaurant-menu-manager' ), __( 'Beef, potatoes, butter, rosemary', 'restaurant-menu-manager' ), 349, 'portion', 'glutenfree', 'melk', 'popular', 'steak' ),
-			array( 6, 4, __( 'Pasta carbonara', 'restaurant-menu-manager' ), __( 'Spaghetti with bacon, egg yolk and parmesan.', 'restaurant-menu-manager' ), __( 'Spaghetti, bacon, egg, parmesan, black pepper', 'restaurant-menu-manager' ), 219, 'portion', '', 'gluten,egg,melk', '', 'pasta' ),
-			array( 7, 5, __( 'Chocolate cake', 'restaurant-menu-manager' ), __( 'Rich chocolate cake with fresh raspberries.', 'restaurant-menu-manager' ), __( 'Chocolate, butter, eggs, flour, raspberries', 'restaurant-menu-manager' ), 119, 'piece', 'vegetarian', 'gluten,egg,melk,notter', 'recommended', 'cake' ),
-			array( 8, 5, __( 'Ice cream', 'restaurant-menu-manager' ), __( 'Three scoops: vanilla, strawberry and chocolate.', 'restaurant-menu-manager' ), __( 'Milk, cream, sugar, strawberries, cocoa', 'restaurant-menu-manager' ), 89, 'portion', 'vegetarian,glutenfree', 'melk', '', 'icecream' ),
-			array( 9, 6, __( 'Cappuccino', 'restaurant-menu-manager' ), __( 'Espresso with steamed milk.', 'restaurant-menu-manager' ), __( 'Espresso, milk', 'restaurant-menu-manager' ), 45, 'piece', 'vegetarian,glutenfree', 'melk', '', 'coffee' ),
-			array( 10, 6, __( 'Homemade lemonade', 'restaurant-menu-manager' ), __( 'Fresh lemons, mint and a little sugar.', 'restaurant-menu-manager' ), __( 'Lemons, mint, sugar, water', 'restaurant-menu-manager' ), 59, 'piece', 'vegan,glutenfree,lactosefree', '', 'new', 'lemonade' ),
+			array( 1, 1, __( 'Tomato soup', 'restaurant-menu-manager' ), __( 'Creamy soup of roasted tomatoes with fresh basil.', 'restaurant-menu-manager' ), __( 'Tomatoes, cream, onion, garlic, basil', 'restaurant-menu-manager' ), 129, 'portion', 'vegetarian,glutenfree', 'melk,selleri', 'soup' ),
+			array( 2, 1, __( 'Bruschetta', 'restaurant-menu-manager' ), __( 'Toasted bread with tomatoes, garlic and olive oil.', 'restaurant-menu-manager' ), __( 'Bread, tomatoes, garlic, olive oil, basil', 'restaurant-menu-manager' ), 99, 'piece', 'vegan', 'gluten', 'bread' ),
+			array( 3, 1, __( 'Caesar salad', 'restaurant-menu-manager' ), __( 'Crisp lettuce, croutons and parmesan with our own dressing.', 'restaurant-menu-manager' ), __( 'Romaine lettuce, croutons, parmesan, anchovies, egg', 'restaurant-menu-manager' ), 149, 'portion', '', 'gluten,egg,fisk,melk', 'salad' ),
+			array( 11, 1, __( 'Tapas board', 'restaurant-menu-manager' ), __( 'Olives, cheese, ham and bread to share.', 'restaurant-menu-manager' ), __( 'Olives, cheese, cured ham, bread, tomatoes', 'restaurant-menu-manager' ), 189, 'piece', '', 'gluten,melk', 'tapas' ),
+			array( 4, 3, __( 'Baked salmon', 'restaurant-menu-manager' ), __( 'Oven-baked salmon with green asparagus and lemon.', 'restaurant-menu-manager' ), __( 'Salmon, asparagus, potatoes, lemon, butter', 'restaurant-menu-manager' ), 289, 'portion', 'glutenfree', 'fisk,melk', 'salmon' ),
+			array( 5, 4, __( 'Beef steak', 'restaurant-menu-manager' ), __( 'Grilled steak with fries and herb butter.', 'restaurant-menu-manager' ), __( 'Beef, potatoes, butter, rosemary', 'restaurant-menu-manager' ), 349, 'portion', 'glutenfree', 'melk', 'steak' ),
+			array( 6, 4, __( 'Pasta carbonara', 'restaurant-menu-manager' ), __( 'Spaghetti with bacon, egg yolk and parmesan.', 'restaurant-menu-manager' ), __( 'Spaghetti, bacon, egg, parmesan, black pepper', 'restaurant-menu-manager' ), 219, 'portion', '', 'gluten,egg,melk', 'pasta' ),
+			array( 7, 5, __( 'Chocolate cake', 'restaurant-menu-manager' ), __( 'Rich chocolate cake with fresh raspberries.', 'restaurant-menu-manager' ), __( 'Chocolate, butter, eggs, flour, raspberries', 'restaurant-menu-manager' ), 119, 'piece', 'vegetarian', 'gluten,egg,melk,notter', 'cake' ),
+			array( 8, 5, __( 'Ice cream', 'restaurant-menu-manager' ), __( 'Three scoops: vanilla, strawberry and chocolate.', 'restaurant-menu-manager' ), __( 'Milk, cream, sugar, strawberries, cocoa', 'restaurant-menu-manager' ), 89, 'portion', 'vegetarian,glutenfree', 'melk', 'icecream' ),
+			array( 9, 6, __( 'Cappuccino', 'restaurant-menu-manager' ), __( 'Espresso with steamed milk.', 'restaurant-menu-manager' ), __( 'Espresso, milk', 'restaurant-menu-manager' ), 45, 'piece', 'vegetarian,glutenfree', 'melk', 'coffee' ),
+			array( 10, 6, __( 'Homemade lemonade', 'restaurant-menu-manager' ), __( 'Fresh lemons, mint and a little sugar.', 'restaurant-menu-manager' ), __( 'Lemons, mint, sugar, water', 'restaurant-menu-manager' ), 59, 'piece', 'vegan,glutenfree,lactosefree', '', 'lemonade' ),
 		);
 		$all        = array_fill_keys( wp_list_pluck( $dishes, 0 ), null );
 		$menus      = array(

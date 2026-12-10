@@ -118,7 +118,7 @@ class CMM_Import_Export {
 			$menus = array_values( array_filter( $menus, static function ( $m ) use ( $menu_id ) { return (int) $m['id'] === (int) $menu_id; } ) );
 		}
 		$allergens = cmm_allergens();
-		$tags      = array_merge( cmm_diets(), cmm_badges() );
+		$tags      = cmm_diets(); // The Labels column: the diets.
 		$num       = static function ( $v ) {
 			return null === $v ? '' : str_replace( '.', ',', (string) ( 0.0 === fmod( (float) $v, 1.0 ) ? (int) $v : (float) $v ) );
 		};
@@ -156,7 +156,7 @@ class CMM_Import_Export {
 				$d['price_from'] ? self::yes_word() : self::no_word(),
 				$num( $d['min_qty'] ),
 				implode( ', ', array_intersect_key( $allergens, array_flip( $d['allergens'] ) ) ),
-				implode( ', ', array_intersect_key( $tags, array_flip( array_merge( $d['diets'], $d['badges'] ) ) ) ),
+				implode( ', ', array_intersect_key( $tags, array_flip( $d['diets'] ) ) ),
 				$d['is_hidden'] ? self::yes_word() : self::no_word(),
 				$d['available_from'] ? CMM_Quote::format_date( $d['available_from'] ) : '',
 				$d['available_to'] ? CMM_Quote::format_date( $d['available_to'] ) : '',
@@ -381,11 +381,7 @@ class CMM_Import_Export {
 		$created = 0;
 		$updated = 0;
 		$skipped = 0;
-		$tags      = self::labels(
-			static function () {
-				return array_merge( cmm_diets(), cmm_badges() );
-			}
-		);
+		$tags      = self::labels( 'cmm_diets' );
 		$allergens = self::labels( 'cmm_allergens' );
 		$units     = self::labels(
 			static function () {
@@ -434,9 +430,7 @@ class CMM_Import_Export {
 				$data['allergens'] = self::keys_from_labels( $get( $row, 'allergens' ), $allergens );
 			}
 			if ( isset( $map['tags'] ) ) {
-				$keys           = self::keys_from_labels( $get( $row, 'tags' ), $tags );
-				$data['diets']  = array_values( array_intersect( $keys, array_keys( cmm_diets() ) ) );
-				$data['badges'] = array_values( array_intersect( $keys, array_keys( cmm_badges() ) ) );
+				$data['diets'] = self::keys_from_labels( $get( $row, 'tags' ), $tags );
 			}
 			foreach ( array( 'available_from', 'available_to' ) as $k ) {
 				if ( isset( $map[ $k ] ) ) {

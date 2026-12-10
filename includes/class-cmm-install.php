@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CMM_Install {
 
-	const DB_VERSION = '1.0.2'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id
+	const DB_VERSION = '1.0.3'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed
 
 	/**
 	 * Activation.
@@ -37,6 +37,7 @@ class CMM_Install {
 	 */
 	public static function maybe_upgrade() {
 		if ( get_option( 'cmm_db_version' ) !== self::DB_VERSION ) {
+			self::drop_old_columns();
 			self::activate();
 		}
 		self::schedule();
@@ -115,7 +116,6 @@ class CMM_Install {
   min_qty decimal(10,2) NULL,
   allergens varchar(255) NOT NULL DEFAULT '',
   diets varchar(255) NOT NULL DEFAULT '',
-  badges varchar(255) NOT NULL DEFAULT '',
   image_id bigint(20) unsigned NOT NULL DEFAULT 0,
   is_hidden tinyint(1) NOT NULL DEFAULT 0,
   available_from date NULL,
@@ -232,6 +232,18 @@ class CMM_Install {
 
 		foreach ( $sql as $statement ) {
 			dbDelta( $statement );
+		}
+	}
+
+	/**
+	 * Columns no longer used (dbDelta only adds): the markers of the dishes
+	 * (Popular, We recommend, New), removed in 1.0.3.
+	 */
+	public static function drop_old_columns() {
+		global $wpdb;
+		$t = $wpdb->prefix . 'cmm_dishes';
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t && $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM $t LIKE %s", 'badges' ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->query( "ALTER TABLE $t DROP COLUMN badges" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
 		}
 	}
 

@@ -32,7 +32,7 @@ class DataTransferTest extends RMM_TestCase {
 	public function test_export_rows() {
 		$top  = $this->category( array( 'name' => 'Mains' ) );
 		$sub  = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );
-		$a    = $this->dish( array( 'name' => 'Cod', 'category_id' => $sub, 'price' => '249.5', 'allergens' => 'fisk', 'diets' => 'glutenfree', 'badges' => 'new', 'price_from' => 1, 'available_from' => '2026-05-01' ) );
+		$a    = $this->dish( array( 'name' => 'Cod', 'category_id' => $sub, 'price' => '249.5', 'allergens' => 'fisk', 'diets' => 'glutenfree', 'price_from' => 1, 'available_from' => '2026-05-01' ) );
 		$b    = $this->dish( array( 'name' => 'Soup' ) );
 		$menu = $this->menu( array( 'name' => 'Dinner' ), array( $a => 199 ) );
 		$rows = CMM_Import_Export::rows();
@@ -43,7 +43,7 @@ class DataTransferTest extends RMM_TestCase {
 		$this->assertSame( '249,5', $cod[6] );
 		$this->assertSame( 'yes', $cod[9] );
 		$this->assertSame( 'Fish', $cod[11] );
-		$this->assertSame( 'Gluten-free, New', $cod[12] );
+		$this->assertSame( 'Gluten-free', $cod[12] );
 		$this->assertSame( '01.05.2026', $cod[14] );
 		$this->assertSame( '199', end( $cod ) );
 		$this->assertSame( '', end( $rows[2] ) );
@@ -67,7 +67,7 @@ class DataTransferTest extends RMM_TestCase {
 	public function test_import_creates_and_updates() {
 		$existing = $this->dish( array( 'name' => 'Soup', 'price' => 10 ) );
 		$file     = "ID;Category;Subcategory;Name;Price;Price unit;From price;Allergens;Labels;Hidden;Season from;Menu: Lunch;Menu: New one\n"
-			. "$existing;;;Soup;99,50;per kg;yes;Egg, Milk;Vegan, Popular;no;01.06.2026;yes;\n"
+			. "$existing;;;Soup;99,50;per kg;yes;Egg, Milk;Vegan;no;01.06.2026;yes;\n"
 			. ";Mains;Fish;'=Cod;120;;no;fisk;;ja;;150;x\n"
 			. ";;;;;;;;;;;;\n";
 		$result = CMM_Import_Export::import_file( $this->csv( "\xEF\xBB\xBF" . $file ) );
@@ -79,7 +79,7 @@ class DataTransferTest extends RMM_TestCase {
 		$this->assertSame( 1, $soup['price_from'] );
 		$this->assertSame( array( 'egg', 'melk' ), $soup['allergens'] );
 		$this->assertSame( array( 'vegan', 'vegetarian' ), $soup['diets'] );
-		$this->assertSame( array( 'popular' ), $soup['badges'] );
+		$this->assertArrayNotHasKey( 'badges', $soup );
 		$this->assertSame( '2026-06-01', $soup['available_from'] );
 
 		$all = CMM_DB::dishes();

@@ -129,7 +129,6 @@ class CMM_DB {
 			'price_child'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_child IS NOT NULL" ),
 			'min_qty'        => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE min_qty IS NOT NULL" ),
 			'price_groups'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_group_id > 0" ),
-			'badges'         => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'badges' ) ),
 			'dish_season'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE available_from IS NOT NULL OR available_to IS NOT NULL" ),
 			'addons'         => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'addons' ) . " AND addons <> '[]'" ),
 			'recommend'      => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'recommend_ids' ) ) + (int) $wpdb->get_var( "SELECT COUNT(*) FROM $c WHERE " . $set( 'recommend_ids' ) ),
@@ -174,7 +173,6 @@ class CMM_DB {
 				'price_child'  => array( 'price_child' => null ),
 				'min_qty'      => array( 'min_qty' => null ),
 				'price_groups' => array( 'price_group_id' => 0 ),
-				'badges'       => array( 'badges' => array() ),
 				'dish_season'  => array( 'available_from' => '', 'available_to' => '' ),
 				'addons'       => array( 'addons' => array() ),
 				'recommend'    => array( 'recommend_ids' => array() ),
@@ -403,7 +401,6 @@ class CMM_DB {
 			'min_qty'        => null === $row['min_qty'] ? null : (float) $row['min_qty'],
 			'allergens'      => cmm_parse_keys( $row['allergens'], cmm_allergens() ),
 			'diets'          => cmm_parse_keys( $row['diets'], cmm_diets() ),
-			'badges'         => cmm_parse_keys( $row['badges'], cmm_badges() ),
 			'image_id'       => (int) $row['image_id'],
 			'is_hidden'      => (int) $row['is_hidden'],
 			'available_from' => $row['available_from'] ? (string) $row['available_from'] : '',
@@ -467,9 +464,6 @@ class CMM_DB {
 			},
 			'diets'          => static function ( $v ) {
 				return implode( ',', cmm_parse_keys( $v, cmm_diets() ) );
-			},
-			'badges'         => static function ( $v ) {
-				return implode( ',', cmm_parse_keys( $v, cmm_badges() ) );
 			},
 			'image_id'       => 'cmm_image_id',
 			'is_hidden'      => static function ( $v ) {

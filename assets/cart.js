@@ -505,7 +505,9 @@
 		if (find(menu, dish)) { open(); return; } // Already in the cart: show it.
 		var min = Number(btn.getAttribute('data-min')) || 0;
 		var pp = isSet || btn.getAttribute('data-pp') === '1'; // Counted per person.
-		var want = Number(btn.getAttribute('data-qty')) || 1; // The dish window's − 1 +.
+		// The dish window's − 1 +, or the card's (by its “Add”).
+		var cardQty = btn.closest('.cmm-dish__actions') && $('.cmm-dish__qty input', btn.closest('.cmm-dish__actions'));
+		var want = Number(btn.getAttribute('data-qty')) || (cardQty ? Math.max(1, Math.round(Number(cardQty.value) || 1)) : 1);
 		// A complex menu with its own number of persons (− N + by “Add the menu”): that many, not following the cart's persons.
 		var box = isSet && btn.closest('.cmm-fixed');
 		var persons = box && $('.cmm-fixed__persons input', box);
@@ -575,6 +577,13 @@
 	document.addEventListener('click', function (e) {
 		var t = e.target;
 		if (!t.closest) { return; }
+		// − 1 + by “Add” on a dish card.
+		var cq = t.closest('[data-card-q]');
+		if (cq) {
+			var cin = cq.parentNode && $('input', cq.parentNode);
+			if (cin) { cin.value = Math.max(Number(cin.min) || 1, (Number(cin.value) || 1) + Number(cq.getAttribute('data-card-q'))); }
+			return;
+		}
 		// − N + of a complex menu's persons.
 		var fq = t.closest('[data-fx-q]');
 		if (fq) {

@@ -137,7 +137,21 @@ class HelpersTest extends RMM_TestCase {
 	public function test_lists_of_choices() {
 		$this->assertCount( 14, cmm_allergens() );
 		$this->assertCount( 4, cmm_diets() );
-		$this->assertCount( 3, cmm_badges() );
+		$this->assertFalse( function_exists( 'cmm_badges' ), 'The markers are gone.' );
+		// The dish cards' own box: off unless something of it is set (its colours too) or it is switched on.
+		$this->assertFalse( cmm_dish_box_on( cmm_default_settings() ) );
+		$this->assertTrue( cmm_dish_box_on( array_merge( cmm_default_settings(), array( 'dish_bg_hover' => '#eeeeee' ) ) ) );
+		$this->assertFalse( cmm_dish_box_on( array_merge( cmm_default_settings(), array( 'dish_bg' => '#eeeeee', 'dish_box' => 0 ) ) ) );
+		$this->assertTrue( cmm_dish_box_on( array_merge( cmm_default_settings(), array( 'dish_box' => '1' ) ) ) );
+		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['dish_box'] );
+		// Their switch showed the diets too: now the diets' own, as it was (the cards, a complex menu).
+		$s = cmm_catimg_migrate( array( 'show_badges' => 0, 'fx_show_badges' => '1', 'dm_show_badges' => 1 ) );
+		$this->assertSame( array( 'show_diets' => 0, 'fx_show_diets' => 1 ), $s );
+		update_option( 'cmm_settings', array( 'show_badges' => 0 ) );
+		$this->assertSame( array( 0, 1 ), array( cmm_settings()['show_diets'], cmm_settings()['fx_show_diets'] ) );
+		$saved = CMM_Admin::sanitize_settings( array( 'show_badges' => '1' ) );
+		$this->assertSame( 1, $saved['show_diets'] );
+		$this->assertArrayNotHasKey( 'show_badges', $saved );
 		$this->assertArrayHasKey( 'request', cmm_units() );
 		$this->assertArrayHasKey( 'cmm_menu', cmm_shortcodes() );
 		$this->assertNotEmpty( cmm_shortcode_options() );
@@ -146,7 +160,7 @@ class HelpersTest extends RMM_TestCase {
 		$this->settings( array( 'design' => 'gone' ) );
 		$this->assertSame( 'classic', cmm_design() );
 		$this->assertArrayHasKey( 'name', cmm_search_fields() );
-		foreach ( array( 'cmm_menu_tile_layouts', 'cmm_menu_tile_ratios', 'cmm_dish_ratios', 'cmm_grid_styles', 'cmm_fx_layouts', 'cmm_list_styles', 'cmm_tab_styles', 'cmm_dm_layouts', 'cmm_fonts', 'cmm_type_elements' ) as $fn ) {
+		foreach ( array( 'cmm_menu_tile_layouts', 'cmm_menu_tile_ratios', 'cmm_grid_styles', 'cmm_fx_layouts', 'cmm_list_styles', 'cmm_tab_styles', 'cmm_dm_layouts', 'cmm_fonts', 'cmm_type_elements' ) as $fn ) {
 			$this->assertNotEmpty( call_user_func( $fn ), $fn );
 		}
 	}
@@ -210,6 +224,15 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'line-height:3', $css, 'A line height is kept between 0.8 and 3.' );
 		$this->assertStringContainsString( '@media (max-width:600px){', $css );
 		$this->assertStringContainsString( 'Georgia', $css );
+		// The dishes' name and text colours: the cards and the window; none set, none.
+		$this->assertStringNotContainsString( '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name{color', cmm_type_css( cmm_settings() ) );
+		$s['type_name_color'] = '#112233';
+		$s['type_desc_color'] = 'nonsense';
+		$css                  = cmm_type_css( $s );
+		$this->assertStringContainsString( '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name{color:#112233}', $css );
+		$this->assertStringNotContainsString( 'cmm-dish__ingr', $css );
+		$saved = CMM_Admin::sanitize_settings( array( 'type_name_color' => '#abcdef', 'type_desc_color' => 'red; x' ) );
+		$this->assertSame( array( '#abcdef', '' ), array( $saved['type_name_color'], $saved['type_desc_color'] ) );
 		$this->assertSame( '', cmm_type_value( 'weight', '950' ) );
 		$this->assertSame( '80', cmm_type_value( 'size', '500' ) );
 		$this->assertSame( '', cmm_type_value( 'size', 'big' ) );
@@ -279,9 +302,22 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( array( 'classic', 0 ), array( cmm_settings()['dm_layout'], cmm_settings()['dm_show_images'] ) );
 		$this->assertSame( array( 'classic', array( 'd' => 0, 't' => 0, 'm' => 0 ) ), array_values( array_intersect_key( CMM_Admin::sanitize_settings( array( 'dm_layout' => 'text', 'dm_show_images' => '1' ) ), array_flip( array( 'dm_layout', 'dm_show_images' ) ) ) ) );
 		$this->assertSame( 64, cmm_list_looks( 'menu' )['img']['d'] );
-		$this->assertSame( '', cmm_dish_ratio_css( array( 'grid_ratio' => '' ), 'grid' ) );
-		$this->assertSame( '4 / 3', cmm_dish_ratio_css( array( 'grid_ratio' => '4/3' ), 'grid' ) );
-		$this->assertSame( '50 / 1', cmm_dish_ratio_css( array( 'grid_ratio' => 'custom', 'grid_ratio_w' => 99, 'grid_ratio_h' => 0 ), 'grid' ) );
+		// The grid pictures' proportions on each screen: empty, the larger screen's; none set: ''.
+		$this->assertSame( array( 'd' => '', 't' => '', 'm' => '' ), cmm_grid_ratio_css( cmm_default_settings() ) );
+		$this->assertSame( array( 'd' => '4 / 3', 't' => '4 / 3', 'm' => '1 / 1' ), cmm_grid_ratio_css( array( 'grid_ratio_w' => array( 'd' => 4, 't' => '', 'm' => 1 ), 'grid_ratio_h' => array( 'd' => 3, 't' => '', 'm' => 1 ) ) ) );
+		$this->assertSame( array( 'd' => '', 't' => '50 / 9', 'm' => '50 / 9' ), cmm_grid_ratio_css( array( 'grid_ratio_w' => array( 'd' => 5, 't' => 99, 'm' => '' ), 'grid_ratio_h' => array( 'd' => '', 't' => 9, 'm' => '' ) ) ) );
+		// From before: one ratio for all screens (of a list or “own”), now the computer's.
+		$pairs = static function ( $s ) {
+			$s = cmm_catimg_migrate( $s );
+			return array( $s['grid_ratio_w'], $s['grid_ratio_h'], array_key_exists( 'grid_ratio', $s ) );
+		};
+		$this->assertSame( array( array( 'd' => '16', 't' => '', 'm' => '' ), array( 'd' => '9', 't' => '', 'm' => '' ), false ), $pairs( array( 'grid_ratio' => '16/9', 'grid_ratio_w' => 4, 'grid_ratio_h' => 3 ) ) );
+		$this->assertSame( array( array( 'd' => '50', 't' => '', 'm' => '' ), array( 'd' => '1', 't' => '', 'm' => '' ), false ), $pairs( array( 'grid_ratio' => 'custom', 'grid_ratio_w' => 99, 'grid_ratio_h' => 0 ) ) );
+		$this->assertSame( array( array( 'd' => '', 't' => '', 'm' => '' ), array( 'd' => '', 't' => '', 'm' => '' ), false ), $pairs( array( 'grid_ratio' => '', 'grid_ratio_w' => 4, 'grid_ratio_h' => 3 ) ) );
+		update_option( 'cmm_settings', array( 'grid_ratio' => '3/2', 'grid_ratio_w' => 4, 'grid_ratio_h' => 3 ) );
+		$this->assertSame( array( 'd' => '3 / 2', 't' => '3 / 2', 'm' => '3 / 2' ), cmm_grid_ratio_css( cmm_settings() ) );
+		$saved = CMM_Admin::sanitize_settings( array( 'grid_ratio_w' => array( 'd' => '7', 't' => '2', 'm' => '' ), 'grid_ratio_h' => array( 'd' => '5', 't' => '', 'm' => '' ) ) );
+		$this->assertSame( array( array( 'd' => '7', 't' => '', 'm' => '' ), array( 'd' => '5', 't' => '', 'm' => '' ) ), array( $saved['grid_ratio_w'], $saved['grid_ratio_h'] ) );
 	}
 
 	public function test_shadows_and_tab_colours() {
