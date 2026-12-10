@@ -2163,12 +2163,15 @@ class CMM_Frontend {
 			$flat = ! empty( $cat['flat'] ); // Complex menu: one list, no category heading.
 			echo '<section class="cmm-cat' . ( $flat ? ' cmm-cat--flat' : '' ) . '" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
 			if ( ! $flat ) {
-				// The picture is on the category button already (pictures, “photo above the category” off): not twice.
 				$as_menu = ! empty( $cat['menu'] ); // A complex menu as a category: the menu's name, description, picture.
-				self::category_image( $cat, $cat_imgs && $cat_pic && ( $as_menu || ! ( 'images' === cmm_cat_view( $s ) && ! empty( $s['cats_hide_img'] ) ) ), 'large', $cat_cls, $sc );
-				echo 3 === count( $head_off ) ? '' : self::cat_ornament( $sc, $as_menu ? 1 : ( isset( $cat_nums[ $cid ] ) ? $cat_nums[ $cid ] : 0 ), cmm_dev_classes( $head_off ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cat_ornament().
+				self::category_image( $cat, $cat_imgs && $cat_pic, 'large', $cat_cls, $sc );
+				// The ornament over the name or under it (Categories → Name → Ornament → Place).
+				$orn   = 3 === count( $head_off ) ? '' : self::cat_ornament( $sc, $as_menu ? 1 : ( isset( $cat_nums[ $cid ] ) ? $cat_nums[ $cid ] : 0 ), cmm_dev_classes( $head_off ) );
+				$below = isset( $sc['cattitle_orn_pos'] ) && 'below' === $sc['cattitle_orn_pos'];
+				echo $below ? '' : $orn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cat_ornament().
 				$name = $as_menu ? cmm_t( $cat['name'], "menu_{$mid}_name" ) : cmm_t( $cat['name'], "category_{$cid}_name" );
-				echo '<h3 class="cmm-cat__title' . ( '' === cmm_sanitize_color( $sc['cattitle_color'] ) ? '' : ' has-color' ) . esc_attr( $head_cls ) . '">' . esc_html( $name ) . ( empty( $sc['cattitle_anchor'] ) ? '' : ' <a class="cmm-anchor" href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" aria-label="' . esc_attr( $as_menu ? __( 'Link to the menu', 'restaurant-menu-manager' ) : __( 'Link to the category', 'restaurant-menu-manager' ) ) . '">#</a>' ) . '</h3>';
+				echo '<h3 class="cmm-cat__title' . ( '' === cmm_sanitize_color( $sc['cattitle_color'] ) ? '' : ' has-color' ) . esc_attr( $head_cls ) . '">' . esc_html( $name ) . '</h3>';
+				echo $below ? $orn : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in cat_ornament().
 				if ( $desc_on && ! empty( $cat['description'] ) ) {
 					$desc = $as_menu ? wp_kses_post( wpautop( cmm_t( $cat['description'], "menu_{$mid}_description" ) ) ) : cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) );
 					echo '<div class="cmm-cat__desc' . esc_attr( $desc_cls ) . '">' . $desc . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
@@ -2248,14 +2251,25 @@ class CMM_Frontend {
 	 */
 	protected static function cat_ornament( $s, $num, $cls ) {
 		$kind = isset( $s['cattitle_ornament'] ) ? (string) $s['cattitle_ornament'] : '';
-		if ( ! in_array( $kind, array( 'number', 'diamond' ), true ) ) {
+		if ( ! in_array( $kind, array( 'number', 'diamond', 'line', 'image' ), true ) || ( isset( $s['cattitle_orn_on'] ) && '' !== (string) $s['cattitle_orn_on'] && empty( $s['cattitle_orn_on'] ) ) ) {
 			return '';
 		}
 		$mid = '<i></i>';
+		if ( 'image' === $kind ) {
+			// Its own picture (a flourish, a leaf…) between the lines.
+			$url = empty( $s['cattitle_orn_img'] ) ? '' : wp_get_attachment_image_url( (int) $s['cattitle_orn_img'], 'medium' );
+			if ( ! $url ) {
+				return '';
+			}
+			$mid = '<img class="cmm-cat__orn-img" src="' . esc_url( $url ) . '" alt="" loading="lazy">';
+		}
+		if ( 'line' === $kind ) {
+			$mid = ''; // Just a line: one, no diamond.
+		}
 		if ( 'number' === $kind && $num ) {
 			$mid = '<i></i><b>' . esc_html( trim( trim( (string) $s['cattitle_ornament_text'] ) . ' ' . str_pad( (string) $num, 2, '0', STR_PAD_LEFT ) ) ) . '</b><i></i>';
 		}
-		return '<div class="cmm-cat__orn' . esc_attr( $cls ) . '" aria-hidden="true"><span class="cmm-cat__orn-in">' . $mid . '</span></div>';
+		return '<div class="cmm-cat__orn' . ( 'line' === $kind ? ' cmm-cat__orn--line' : '' ) . esc_attr( $cls ) . '" aria-hidden="true"><span class="cmm-cat__orn-in">' . $mid . '</span></div>';
 	}
 
 	/**
@@ -2295,7 +2309,7 @@ class CMM_Frontend {
 			'radius'  => cmm_box_units( $s['catbox_radius_unit'] ),
 		);
 		$vars  = array();
-		$set   = '' !== cmm_sanitize_color( $s['catbox_bg'] ) || '' !== cmm_sanitize_color( $s['catbox_border_color'] ) || ! empty( $s['catbox_shadow'] ) || (int) $s['catbox_inner'] > 0;
+		$set   = '' !== cmm_sanitize_color( $s['catbox_bg'] ) || '' !== cmm_sanitize_color( $s['catbox_border_color'] ) || ! empty( $s['catbox_shadow'] ) || cmm_catbox_inner( $s ) > 0;
 		foreach ( array_keys( $units ) as $g ) {
 			$set = $set || '' !== implode( '', array_map( 'implode', cmm_box_value( $s[ 'catbox_' . $g ], cmm_box_max() ) ) );
 		}
@@ -2312,13 +2326,14 @@ class CMM_Frontend {
 			}
 		}
 		// A thin line inside, this far from the edge (the second frame of a sheet).
-		if ( (int) $s['catbox_inner'] > 0 ) {
+		if ( cmm_catbox_inner( $s ) > 0 ) {
 			$ic                  = cmm_sanitize_color( $s['catbox_inner_color'] );
 			$vars['--cmm-cb-ol'] = max( 1, min( 10, (int) $s['catbox_inner_width'] ) ) . 'px solid ' . ( $ic ? $ic : 'var(--cmm-line)' );
-			$vars['--cmm-cb-oo'] = '-' . min( 200, (int) $s['catbox_inner'] ) . 'px';
+			$vars['--cmm-cb-oo'] = '-' . cmm_catbox_inner( $s ) . 'px';
 		}
 		$vars['--cmm-cb-bg'] = cmm_sanitize_color( $s['catbox_bg'] );
 		$vars['--cmm-cb-bc'] = cmm_sanitize_color( $s['catbox_border_color'] );
+		$vars['--cmm-cb-bs'] = in_array( $s['catbox_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['catbox_bs'] : '';
 		if ( ! empty( $s['catbox_shadow'] ) ) {
 			$vars['--cmm-cb-sh'] = (int) $s['catbox_shadow_x'] . 'px ' . (int) $s['catbox_shadow_y'] . 'px ' . max( 0, (int) $s['catbox_shadow_blur'] ) . 'px ' . (int) $s['catbox_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'catbox' );
 		}
@@ -2399,16 +2414,39 @@ class CMM_Frontend {
 		foreach ( cmm_dev_aligns( $s['cattitle_align'] ) as $dev => $a ) {
 			$vars[ '--cmm-ct-ta-' . $dev ] = $a;
 		}
-		$space = cmm_dev_values( $s['cattitle_space'] );
-		if ( '' !== implode( '', $space ) ) {
-			foreach ( cmm_dev_chain( $space, '' ) as $dev => $px ) {
-				if ( is_numeric( $px ) ) {
-					$vars[ '--cmm-ct-mb-' . $dev ] = max( 0, min( 200, (int) $px ) ) . 'px';
+		// The space under the name and under the description, on each screen.
+		foreach ( array( 'cattitle_space' => '--cmm-ct-mb-', 'catdesc_space' => '--cmm-cd-mb-' ) as $k => $var ) {
+			$space = cmm_dev_values( $s[ $k ] );
+			if ( '' !== implode( '', $space ) ) {
+				foreach ( cmm_dev_chain( $space, '' ) as $dev => $px ) {
+					if ( is_numeric( $px ) ) {
+						$vars[ $var . $dev ] = max( 0, min( 200, (int) $px ) ) . 'px';
+					}
 				}
 			}
 		}
 		$vars['--cmm-ct-c'] = cmm_sanitize_color( $s['cattitle_color'] );
 		$vars['--cmm-co-c'] = cmm_sanitize_color( $s['cattitle_ornament_color'] ); // The ornament over the name.
+		// Its lines (length, thickness, opacity, style), the diamond, the number, its own picture: set on a screen, else the standard.
+		// Its place: its own on a screen (an empty tablet / phone: as the larger screen), else as the name.
+		foreach ( cmm_dev_chain( cmm_dev_values( $s['cattitle_orn_align'] ), '' ) as $dev => $a ) {
+			if ( in_array( $a, array( 'left', 'center', 'right' ), true ) ) {
+				$vars[ '--cmm-co-ta-' . $dev ] = $a;
+			}
+		}
+		$vars['--cmm-co-ls'] = in_array( $s['cattitle_orn_style'], array( 'double', 'dashed', 'dotted' ), true ) ? $s['cattitle_orn_style'] : '';
+		foreach ( cmm_orn_limits() as $k => $lim ) {
+			$one = cmm_dev_values( $s[ 'cattitle_orn_' . $k ] );
+			if ( '' === implode( '', $one ) ) {
+				continue;
+			}
+			foreach ( cmm_dev_chain( $one, '' ) as $dev => $v ) {
+				if ( is_numeric( $v ) ) {
+					$v = max( $lim[0], min( $lim[1], (int) $v ) );
+					$vars[ '--cmm-co-' . $k . '-' . $dev ] = '%' === $lim[4] ? (string) ( $v / 100 ) : $v . 'px';
+				}
+			}
+		}
 		foreach ( cmm_dev_widths( $s['catdesc_width'], $s['catdesc_width_unit'] ) as $dev => $w ) {
 			$vars[ '--cmm-cd-w-' . $dev ] = $w;
 		}

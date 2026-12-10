@@ -100,10 +100,8 @@
 .cmm { --cmm-cb-m: var(--cmm-cb-m-d, 0 0 36px); --cmm-cb-bw: var(--cmm-cb-bw-d, 0); --cmm-cb-p: var(--cmm-cb-p-d, 0); --cmm-cb-r: var(--cmm-cb-r-d, 0); }
 @media (max-width: 1024px) { .cmm { --cmm-cb-m: var(--cmm-cb-m-t, var(--cmm-cb-m-d, 0 0 36px)); --cmm-cb-bw: var(--cmm-cb-bw-t, var(--cmm-cb-bw-d, 0)); --cmm-cb-p: var(--cmm-cb-p-t, var(--cmm-cb-p-d, 0)); --cmm-cb-r: var(--cmm-cb-r-t, var(--cmm-cb-r-d, 0)); } }
 @media (max-width: 600px) { .cmm { --cmm-cb-m: var(--cmm-cb-m-m, var(--cmm-cb-m-d, 0 0 36px)); --cmm-cb-bw: var(--cmm-cb-bw-m, var(--cmm-cb-bw-d, 0)); --cmm-cb-p: var(--cmm-cb-p-m, var(--cmm-cb-p-d, 0)); --cmm-cb-r: var(--cmm-cb-r-m, var(--cmm-cb-r-d, 0)); } }
-.cmm-cat:not(.cmm-cat--flat) { box-sizing: border-box; margin: var(--cmm-cb-m); padding: var(--cmm-cb-p); border: 0 solid var(--cmm-cb-bc, var(--cmm-line)); border-width: var(--cmm-cb-bw); border-radius: var(--cmm-cb-r); background: var(--cmm-cb-bg, transparent); box-shadow: var(--cmm-cb-sh, none); }
+.cmm-cat:not(.cmm-cat--flat) { box-sizing: border-box; margin: var(--cmm-cb-m); padding: var(--cmm-cb-p); border: 0 var(--cmm-cb-bs, solid) var(--cmm-cb-bc, var(--cmm-line)); border-width: var(--cmm-cb-bw); border-radius: var(--cmm-cb-r); background: var(--cmm-cb-bg, transparent); box-shadow: var(--cmm-cb-sh, none); }
 .cmm-cat__title { font-size: 1.5em; margin: 0 0 .4em; padding-bottom: .3em; border-bottom: 2px solid var(--cmm-accent); }
-.cmm-anchor { opacity: 0; color: var(--cmm-muted); text-decoration: none; font-size: .7em; margin-left: 4px; }
-.cmm-cat__title:hover .cmm-anchor, .cmm-anchor:focus { opacity: 1; }
 .cmm-cat__desc { color: var(--cmm-muted); margin: 0 0 1em; }
 .cmm-subcat { margin: 22px 0 0; scroll-margin-top: 140px; }
 .cmm-subcat__title { font-size: 1.2em; margin: 0 0 .5em; color: var(--cmm-accent); }
@@ -459,7 +457,7 @@ html.cmm-noscroll { overflow: hidden; }
 /* By courses: the categories as courses (small headings), the dishes under each with a line between. */
 .cmm--fx-courses .cmm-cat { margin-bottom: 18px; }
 .cmm--fx-courses .cmm-cat__title { font-size: .85em; text-transform: uppercase; letter-spacing: .08em; color: var(--cmm-accent); border-bottom: 1px solid var(--cmm-line); }
-.cmm--fx-courses .cmm-anchor, .cmm--fx-courses .cmm-cat__img, .cmm--fx-courses .cmm-cat__desc { display: none; }
+.cmm--fx-courses .cmm-cat__img, .cmm--fx-courses .cmm-cat__desc { display: none; }
 .cmm--fx-courses .cmm-dishes { gap: 0; }
 .cmm--fx-courses .cmm-dish { background: none; border-radius: 0; padding: 10px 0; }
 /* Compact: the dishes in one line with “·” between, names only. */
@@ -1008,22 +1006,27 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 
 /* Settings → Appearance → Categories: the picture's width and place, the name's alignment, space and colour,
    the description's width, place, text and colour – on each screen (style_vars(): -d / -t / -m). */
-.cmm { --cmm-ct-ta: var(--cmm-ct-ta-d, start); --cmm-ct-mb: var(--cmm-ct-mb-d, .4em); --cmm-cd-w: var(--cmm-cd-w-d, auto); --cmm-cd-ml: var(--cmm-cd-ml-d, 0); --cmm-cd-mr: var(--cmm-cd-mr-d, 0); --cmm-cd-ta: var(--cmm-cd-ta-d, start); }
-@media (max-width: 1024px) { .cmm { --cmm-ct-ta: var(--cmm-ct-ta-t, start); --cmm-ct-mb: var(--cmm-ct-mb-t, .4em); --cmm-cd-w: var(--cmm-cd-w-t, auto); --cmm-cd-ml: var(--cmm-cd-ml-t, 0); --cmm-cd-mr: var(--cmm-cd-mr-t, 0); --cmm-cd-ta: var(--cmm-cd-ta-t, start); } }
-@media (max-width: 600px) { .cmm { --cmm-ct-ta: var(--cmm-ct-ta-m, start); --cmm-ct-mb: var(--cmm-ct-mb-m, .4em); --cmm-cd-w: var(--cmm-cd-w-m, auto); --cmm-cd-ml: var(--cmm-cd-ml-m, 0); --cmm-cd-mr: var(--cmm-cd-mr-m, 0); --cmm-cd-ta: var(--cmm-cd-ta-m, start); } }
+.cmm { --cmm-ct-ta: var(--cmm-ct-ta-d, start); --cmm-ct-mb: var(--cmm-ct-mb-d, .4em); --cmm-cd-mb: var(--cmm-cd-mb-d, 1em); --cmm-cd-w: var(--cmm-cd-w-d, auto); --cmm-cd-ml: var(--cmm-cd-ml-d, 0); --cmm-cd-mr: var(--cmm-cd-mr-d, 0); --cmm-cd-ta: var(--cmm-cd-ta-d, start); }
+@media (max-width: 1024px) { .cmm { --cmm-ct-ta: var(--cmm-ct-ta-t, start); --cmm-ct-mb: var(--cmm-ct-mb-t, .4em); --cmm-cd-mb: var(--cmm-cd-mb-t, 1em); --cmm-cd-w: var(--cmm-cd-w-t, auto); --cmm-cd-ml: var(--cmm-cd-ml-t, 0); --cmm-cd-mr: var(--cmm-cd-mr-t, 0); --cmm-cd-ta: var(--cmm-cd-ta-t, start); } }
+@media (max-width: 600px) { .cmm { --cmm-ct-ta: var(--cmm-ct-ta-m, start); --cmm-ct-mb: var(--cmm-ct-mb-m, .4em); --cmm-cd-mb: var(--cmm-cd-mb-m, 1em); --cmm-cd-w: var(--cmm-cd-w-m, auto); --cmm-cd-ml: var(--cmm-cd-ml-m, 0); --cmm-cd-mr: var(--cmm-cd-mr-m, 0); --cmm-cd-ta: var(--cmm-cd-ta-m, start); } }
 .cmm-cat__title, .cmm-subcat__title { text-align: var(--cmm-ct-ta); }
 .cmm-cat__title { margin-bottom: var(--cmm-ct-mb); }
 .cmm-cat__title.has-color { color: var(--cmm-ct-c); }
 /* Over the name: “◆ N° 01 ◆” or “◆” between two lines (Appearance → Categories → Name). */
-.cmm-cat__orn { margin: 0 0 .6em; text-align: var(--cmm-ct-ta, start); color: var(--cmm-co-c, var(--cmm-accent)); line-height: 1; }
-.cmm-cat__orn-in { display: inline-flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
-.cmm-cat__orn-in::before, .cmm-cat__orn-in::after { content: ""; display: block; width: 150px; height: 1px; background: currentColor; opacity: .45; }
-.cmm-cat__orn-in i { display: block; width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); }
-.cmm-cat__orn-in b { font-weight: inherit; }
-@media (max-width: 600px) { .cmm-cat__orn-in::before, .cmm-cat__orn-in::after { width: 48px; } }
+.cmm-cat__orn { margin: 0 0 .6em; text-align: var(--cmm-co-ta, var(--cmm-ct-ta, start)); color: var(--cmm-co-c, var(--cmm-accent)); line-height: 1; }
+/* Its numbers (Categories → Name → Ornament) on each screen: set, else the standard. */
+.cmm { --cmm-co-ta: var(--cmm-co-ta-d); --cmm-co-len: var(--cmm-co-len-d, 150px); --cmm-co-thick: var(--cmm-co-thick-d, 1px); --cmm-co-opacity: var(--cmm-co-opacity-d, .45); --cmm-co-size: var(--cmm-co-size-d, 6px); --cmm-co-fsize: var(--cmm-co-fsize-d, 13px); --cmm-co-h: var(--cmm-co-h-d, 40px); }
+@media (max-width: 1024px) { .cmm { --cmm-co-ta: var(--cmm-co-ta-t); --cmm-co-len: var(--cmm-co-len-t, 150px); --cmm-co-thick: var(--cmm-co-thick-t, 1px); --cmm-co-opacity: var(--cmm-co-opacity-t, .45); --cmm-co-size: var(--cmm-co-size-t, 6px); --cmm-co-fsize: var(--cmm-co-fsize-t, 13px); --cmm-co-h: var(--cmm-co-h-t, 40px); } }
+@media (max-width: 600px) { .cmm { --cmm-co-ta: var(--cmm-co-ta-m); --cmm-co-len: var(--cmm-co-len-m, 48px); --cmm-co-thick: var(--cmm-co-thick-m, 1px); --cmm-co-opacity: var(--cmm-co-opacity-m, .45); --cmm-co-size: var(--cmm-co-size-m, 6px); --cmm-co-fsize: var(--cmm-co-fsize-m, 13px); --cmm-co-h: var(--cmm-co-h-m, 40px); } }
+.cmm-cat__orn-in { display: inline-flex; align-items: center; gap: 14px; max-width: 100%; font-size: var(--cmm-co-fsize); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.cmm-cat__orn-in::before, .cmm-cat__orn-in::after { content: ""; display: block; width: var(--cmm-co-len); flex: 0 1 auto; min-width: 0; height: 0; border-top: var(--cmm-co-thick) var(--cmm-co-ls, solid) currentColor; opacity: var(--cmm-co-opacity); }
+.cmm-cat__orn-in i { display: block; flex: none; width: var(--cmm-co-size); height: var(--cmm-co-size); background: currentColor; transform: rotate(45deg); }
+.cmm-cat__orn-in b { font-weight: inherit; flex: none; }
+.cmm-cat__orn--line .cmm-cat__orn-in::after { display: none; } /* Just a line: one. */
+.cmm-cat__orn-img { display: block; flex: none; height: var(--cmm-co-h); width: auto; max-width: 100%; }
 /* The picture over the top edge of the block (Appearance → Categories → Photo), on each screen. */
 .cmm-cat > .cmm-cat__img { position: relative; z-index: 1; margin-top: var(--cmm-ci-mt); }
-.cmm-cat__desc { box-sizing: border-box; width: var(--cmm-cd-w); max-width: 100%; margin-left: var(--cmm-cd-ml); margin-right: var(--cmm-cd-mr); text-align: var(--cmm-cd-ta); color: var(--cmm-cd-c, var(--cmm-muted)); }
+.cmm-cat__desc { box-sizing: border-box; width: var(--cmm-cd-w); max-width: 100%; margin-left: var(--cmm-cd-ml); margin-right: var(--cmm-cd-mr); margin-bottom: var(--cmm-cd-mb); text-align: var(--cmm-cd-ta); color: var(--cmm-cd-c, var(--cmm-muted)); }
 /* Only for screen readers on a screen as set (the name of a category off there). */
 @media (min-width: 1025px) { .cmm-sr-d { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media (min-width: 601px) and (max-width: 1024px) { .cmm-sr-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }

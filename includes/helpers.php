@@ -458,10 +458,21 @@ function cmm_build_default_settings() {
 		'cattitle_show'        => array( 'd' => '1', 't' => '', 'm' => '' ),    // Off: only for screen readers.
 		'cattitle_align'       => array( 'd' => '', 't' => '', 'm' => '' ),    // left | center | right.
 		'cattitle_space'       => array( 'd' => '', 't' => '', 'm' => '' ),    // The space under it, px ('' = as the design).
-		'cattitle_anchor'      => 1,                                            // The “#” link to the category.
+		'catdesc_space'        => array( 'd' => '', 't' => '', 'm' => '' ),    // The space under the description, px ('' = as the design).
 		'cattitle_color'       => '',
-		'cattitle_ornament'    => '',      // Over the name: '' | number (◆ N° 01 ◆ between lines) | diamond (◆ between lines).
+		'cattitle_ornament'    => '',      // Over the name: '' | number (◆ N° 01 ◆ between lines) | diamond (◆ between lines) | line (just a line) | image (its own picture between lines).
 		'cattitle_ornament_text' => 'N°',  // Before the number.
+		'cattitle_orn_pos'     => '',      // Its place: '' (over the name) | below (under it).
+		'cattitle_orn_align'   => array( 'd' => '', 't' => '', 'm' => '' ), // left | center | right; '' = as the name (Text-align).
+		'cattitle_orn_img'     => 0,       // Its own picture (kind image): an attachment.
+		'cattitle_orn_style'   => '',      // Its lines: '' (solid) | double | dashed | dotted.
+		'cattitle_orn_len'     => array( 'd' => '', 't' => '', 'm' => '' ), // Each line's length, px on each screen ('' = 150, a phone 48; 0 = no lines).
+		'cattitle_orn_thick'   => array( 'd' => '', 't' => '', 'm' => '' ), // The lines' thickness, px ('' = 1).
+		'cattitle_orn_opacity' => array( 'd' => '', 't' => '', 'm' => '' ), // The lines' opacity, % ('' = 45).
+		'cattitle_orn_size'    => array( 'd' => '', 't' => '', 'm' => '' ), // The diamond, px ('' = 6).
+		'cattitle_orn_fsize'   => array( 'd' => '', 't' => '', 'm' => '' ), // The number's font size, px ('' = 13).
+		'cattitle_orn_h'       => array( 'd' => '', 't' => '', 'm' => '' ), // Its own picture's height, px ('' = 40).
+		'cattitle_orn_on'      => '',      // The ornament's switch: 1 | 0; '' (from before it) = on while a kind is chosen (the kind kept while off).
 		'cattitle_ornament_color' => '',   // '' = the main colour.
 		'catimg_lift'          => array( 'd' => '', 't' => '', 'm' => '' ), // The picture over the top edge of the block, px.
 		// Appearance → Menu: the photo, the name and the description of a menu (its header), as the category's.
@@ -520,8 +531,10 @@ function cmm_build_default_settings() {
 		'catbox_bg'            => '',
 		'catbox_inner'         => '',  // A thin line inside the block, this far from its edge (px; '' / 0: none).
 		'catbox_inner_width'   => 1,
+		'catbox_inner_on'      => '',  // Its switch: 1 | 0; '' (from before it) = on while a distance is set.
 		'catbox_inner_color'   => '',  // '' = the line colour.
 		'catbox_border_color'  => '',
+		'catbox_bs'            => '',  // The border's style: '' (solid) | dashed | dotted | double.
 		'catbox_shadow'        => 0,
 		'catbox_shadow_x'      => 0,
 		'catbox_shadow_y'      => 8,
@@ -532,7 +545,6 @@ function cmm_build_default_settings() {
 		'catnav_pics'          => 0,         // The buttons with a small picture of each category (Image).
 		'cat_chip_img'         => array( 'd' => 32, 't' => '', 'm' => '' ),      // Its size, px (20–64), each screen (one number from before: the computer's).
 		'cat_chip_shape'       => array( 'd' => 'round', 't' => '', 'm' => '' ), // round | rounded, each screen.
-		'cats_hide_img'        => 0,
 		// Icons of the diets and allergens (cmm_filter_icon()).
 		'icon_show'            => 'both', // On the filter buttons: both | icon | text.
 		'icon_cards'           => 'text', // On the dish cards and in the dish window: text | both | icon.
@@ -3160,11 +3172,54 @@ function cmm_catimg_migrate( $s ) {
 			unset( $s[ $k . 'ratio' ] );
 		}
 	}
+	// “Not while the category buttons are pictures” from before: the photo off on every screen while they are.
+	if ( array_key_exists( 'cats_hide_img', $s ) ) {
+		$view = isset( $s['cat_view'] ) ? $s['cat_view'] : 'menus';
+		$view = 'menus' === $view ? ( isset( $s['menus_nav'] ) && 'images' === $s['menus_nav'] ? 'images' : 'buttons' ) : $view;
+		if ( ! empty( $s['cats_hide_img'] ) && 'images' === $view ) {
+			$s['catimg_show'] = array( 'd' => '0', 't' => '', 'm' => '' );
+		}
+		unset( $s['cats_hide_img'] );
+	}
 	// The frame of the menu photo saved before its switch: on where a width was set.
 	if ( ! isset( $s['menuimg_border_on'] ) && isset( $s['menuimg_bw'] ) && is_array( $s['menuimg_bw'] ) && array_filter( array_map( 'intval', $s['menuimg_bw'] ) ) ) {
 		$s['menuimg_border_on'] = array( 'd' => 1, 't' => 1, 'm' => 1 );
 	}
 	return $s;
+}
+
+/**
+ * The thin line inside the block of a category: its distance from the edge
+ * in px, 0 = none (its switch off; on without a distance: 8).
+ *
+ * @param array  $s Settings.
+ * @param string $p '' | 'fx'.
+ * @return int
+ */
+function cmm_catbox_inner( $s, $p = '' ) {
+	$dist = isset( $s[ $p . 'catbox_inner' ] ) ? (int) $s[ $p . 'catbox_inner' ] : 0;
+	$on   = isset( $s[ $p . 'catbox_inner_on' ] ) && '' !== (string) $s[ $p . 'catbox_inner_on' ] ? ! empty( $s[ $p . 'catbox_inner_on' ] ) : $dist > 0;
+	if ( ! $on ) {
+		return 0;
+	}
+	return $dist > 0 ? min( 200, $dist ) : 8;
+}
+
+/**
+ * The numbers of the ornament over a category's name: key => [min, max,
+ * standard on a computer / tablet, on a phone, CSS unit].
+ *
+ * @return array
+ */
+function cmm_orn_limits() {
+	return array(
+		'len'     => array( 0, 600, 150, 48, 'px' ),
+		'thick'   => array( 1, 10, 1, 1, 'px' ),
+		'opacity' => array( 0, 100, 45, 45, '%' ),
+		'size'    => array( 2, 40, 6, 6, 'px' ),
+		'fsize'   => array( 8, 60, 13, 13, 'px' ),
+		'h'       => array( 8, 300, 40, 40, 'px' ),
+	);
 }
 
 /**

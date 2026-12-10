@@ -1116,15 +1116,15 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-iconrow__name { flex: 1 1 auto; min-width: 0; font-weight: 600; }
 .cmm-iconrow select { flex: none; width: 180px; }
 .cmm-iconrow__pic { flex: none; }
-.cmm-settings .cmm-iconrow .cmm-tilepicker { margin: 0; }
-.cmm-iconrow .cmm-tile { width: 42px; height: 42px; }
-.cmm-iconrow .cmm-tile__label, .cmm-iconrow .cmm-tile__change, .cmm-iconrow .cmm-tile__plus { display: none !important; }
-.cmm-iconrow .cmm-tile .cmm-image-preview img { object-fit: contain; padding: 4px; box-sizing: border-box; background: #fff; }
+.cmm-settings .cmm-iconrow .cmm-tilepicker, .cmm-settings .cmm-orn-pic .cmm-tilepicker { margin: 0; }
+.cmm-iconrow .cmm-tile, .cmm-orn-pic .cmm-tile { width: 42px; height: 42px; }
+.cmm-iconrow .cmm-tile__label, .cmm-iconrow .cmm-tile__change, .cmm-iconrow .cmm-tile__plus, .cmm-orn-pic .cmm-tile__label, .cmm-orn-pic .cmm-tile__change, .cmm-orn-pic .cmm-tile__plus { display: none !important; }
+.cmm-iconrow .cmm-tile .cmm-image-preview img, .cmm-orn-pic .cmm-tile .cmm-image-preview img { object-fit: contain; padding: 4px; box-sizing: border-box; background: #fff; }
 /* The small remove button: centred on the corner, the cross in its middle. */
-.cmm-iconrow .cmm-tile__remove { box-sizing: border-box; width: 20px; height: 20px; top: -9px; right: -9px; border-width: 1.5px; }
-.cmm-iconrow .cmm-tile__remove .dashicons { width: 14px; height: 14px; font-size: 14px; line-height: 14px; }
+.cmm-iconrow .cmm-tile__remove, .cmm-orn-pic .cmm-tile__remove { box-sizing: border-box; width: 20px; height: 20px; top: -9px; right: -9px; border-width: 1.5px; }
+.cmm-iconrow .cmm-tile__remove .dashicons, .cmm-orn-pic .cmm-tile__remove .dashicons { width: 14px; height: 14px; font-size: 14px; line-height: 14px; }
 @media (max-width: 782px) { .cmm-icons__list { grid-template-columns: minmax(0, 1fr); } }
-.cmm-iconrow .cmm-tile__icon .dashicons { width: 20px; height: 20px; font-size: 20px; }
+.cmm-iconrow .cmm-tile__icon .dashicons, .cmm-orn-pic .cmm-tile__icon .dashicons { width: 20px; height: 20px; font-size: 20px; }
 
 /* Settings → General → Dish features / Menu features: a switch per feature with what it is and how much it is in use. */
 .cmm-features__list { max-width: 720px; }
@@ -1223,17 +1223,17 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-admin .cmm-resp--check .cmm-resp__head label.cmm-choice { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 15px; font-weight: 600; }
 .cmm-resp--check .cmm-resp__check { margin: 0; }
 
-/* Appearance → Categories: the rows of a part apart (its visibility first, then the rest). */
-.cmm-catimg > .cmm-sizegrid + .cmm-sizegrid,
-.cmm-catimg > .cmm-choice + .cmm-sizegrid,
-.cmm-cattitle > .cmm-sizegrid + [data-show-dep],
-.cmm-catdesc > .cmm-sizegrid + [data-show-dep],
-[data-show-dep] > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }
-.cmm-catimg > .cmm-sizegrid + .cmm-choice { display: flex; margin-top: 16px; }
 .cmm-ci-more > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; } /* Categories → Photo: size, place, frame. */
-.cmm-ci-more > .cmm-sizegrid + .cmm-choice { display: flex; margin-top: 16px; }
 .cmm-ci-box { margin-top: 22px; } /* Categories → Photo: its margin, border, padding & radius (a switch, as the shadow's). */
 .cmm-ci-box h3 { font-size: 15px; }
+.cmm-cb-inner { margin-top: 22px; } /* Categories → Block: the inner line (a switch, as the shadow's). */
+.cmm-cb-inner h3 { font-size: 15px; }
+.cmm-cb-inner:has(> .cmm-cbi__more[hidden]) > h3 { margin-bottom: 0; }
+.cmm-ct-orn { margin-top: 22px; } /* Categories → Name: the ornament over it (a switch, as the shadow's). */
+.cmm-ct-orn h3 { font-size: 15px; }
+.cmm-ct-orn:has(> .cmm-orn__more[hidden]) > h3 { margin-bottom: 0; }
+.cmm-orn-for { display: contents; } /* A field of one kind of ornament, in the grid as the others. */
+.cmm-orn-for[hidden] { display: none; }
 .cmm-ci-box:has(> .cmm-boxset__more[hidden]) > h3 { margin-bottom: 0; }
 
 /* Basics → Buttons: the colours as a table (a row for each state), then the rows of sizes apart. */
@@ -1335,7 +1335,6 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-tilelabel > .cmm-sizegrid + .cmm-typo__sub { margin-top: 22px; }
 
 /* Categories → Block: its two colours apart. */
-.cmm-catbox .cmm-boxrow__color .cmm-color-pick + label { display: block; margin-top: 16px; }
 
 /* Settings → Ordering → Look of the cart: room between the rows of fields. */
 .cmm-cartlook .cmm-sizegrid + .cmm-sizegrid,
@@ -1394,7 +1393,7 @@ h3.cmm-label-row .cmm-boxswitch[hidden] { display: none; }
 .cmm-boxset__label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .cmm-boxset__label label { margin: 0; font-weight: 600; }
 .cmm-boxset__label .cmm-states { margin-left: 0; font-size: 13px; }
-.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mt-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-md-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mi-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-ci-more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
+.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mt-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-md-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mi-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-ci-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-ct-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-cd-more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
 .cmm-shadowset:has(> [data-state="normal"]:not([hidden]) > .cmm-shadowset__more[hidden]) > h3.cmm-label-row,
 .cmm-shadowset:has(> .cmm-stateonly:not([data-state="normal"]):not([hidden]) > .cmm-shadow-own[hidden]) > h3.cmm-label-row { margin-bottom: 0; } /* Off in the state shown: only the title, the same height in every state. */
 

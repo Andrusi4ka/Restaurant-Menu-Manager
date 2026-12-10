@@ -407,7 +407,7 @@ class AdminTest extends RMM_TestCase {
 			$this->assertStringContainsString( 'name="s[' . $k . ']"', $html );
 		}
 		$this->assertStringContainsString( 'data-prefix="fxcatbox"', $html );
-		$this->assertStringContainsString( 'data-show-dep="fxcattitle_show"', $html );
+		$this->assertSame( 2, substr_count( $html, 'class="cmm-ct-more"' ), 'The name of the complex menu: its own switch, as the categories’.' );
 		$this->assertStringNotContainsString( '_copy"', $html, 'No buttons that copy one look into another.' );
 		$this->assertSame( 1, substr_count( $html, 'id="cmm-csub-img"' ), 'The categories keep their sub-panels; the menu has none.' );
 
@@ -573,7 +573,51 @@ class AdminTest extends RMM_TestCase {
 		$s = get_option( 'cmm_settings' );
 		$this->assertSame( array( 'd' => '999', 't' => '', 'm' => '40' ), $s['catimg_lift'] );
 		$this->assertSame( array( '', '', 10, 1, 'link', 'Bestill' ), array( $s['cattitle_ornament'], $s['catbox_inner'], $s['catbox_inner_width'], $s['list_divider'], $s['add_view'], $s['add_text'] ) );
+		$this->assertSame( '', $s['catbox_inner_on'], 'Not posted (a backup from before): on while a distance is set.' );
+		// The inner line: its own switch (a hidden 0 first), its fields hidden while off.
+		$this->assertMatchesRegularExpression( '#<div class="cmm-cb-inner">\s*<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s\[catbox_inner_on\]" value="0"><input type="checkbox" class="cmm-cbi-on" name="s\[catbox_inner_on\]" value="1" > Inner line</label>#', $html );
+		$this->assertStringContainsString( '<div class="cmm-cbi__more cmm-sizegrid cmm-sizegrid--4" hidden>', $html );
+		$this->assertStringContainsString( 'name="s[catbox_bs]"', $html );
+		$this->assertStringContainsString( 'name="s[fxcatbox_bs]"', $html );
 		$this->assertSame( array( 'd' => 'italic', 't' => '', 'm' => '' ), $s['type_cat_style'] );
+		$this->assertSame( '', $s['cattitle_orn_on'], 'Not posted (a backup from before): on while a kind is chosen.' );
+		// The ornament: its own switch (a hidden 0 first), its fields hidden while off; the kind kept.
+		$this->assertMatchesRegularExpression( '#<div class="cmm-ct-orn">\s*<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s\[cattitle_orn_on\]" value="0"><input type="checkbox" class="cmm-orn-on" name="s\[cattitle_orn_on\]" value="1" > Ornament</label>#', $html );
+		$this->assertStringContainsString( '<div class="cmm-orn__more" hidden>', $html );
+		$this->assertStringNotContainsString( '<option value="" ', substr( $html, strpos( $html, 'id="cmm-cattitle-ornament"' ), 300 ), 'No “Nothing”: the switch is.' );
+		$this->settings( array( 'cattitle_ornament' => 'diamond' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '#name="s\[cattitle_orn_on\]" value="1"  checked=\'checked\'> Ornament#', $html );
+		$this->settings( array( 'cattitle_orn_on' => 0 ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( '<div class="cmm-orn__more" hidden>', $html );
+		$this->assertStringContainsString( '<option value="diamond"  selected=\'selected\'>', $html );
+		$_POST['s'] = array( 'cattitle_orn_on' => '0', 'cattitle_ornament' => 'diamond' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$o = get_option( 'cmm_settings' );
+		$this->assertSame( array( 0, 'diamond' ), array( $o['cattitle_orn_on'], $o['cattitle_ornament'] ) );
+		// Its own picture, the lines, the diamond, the number on each screen; the fields of another kind hidden.
+		foreach ( array( 'cattitle_orn_pos', 'cattitle_orn_align][t', 'cattitle_orn_len][d', 'cattitle_orn_thick][t', 'cattitle_orn_opacity][m', 'cattitle_orn_size][d', 'cattitle_orn_fsize][d', 'cattitle_orn_h][d', 'cattitle_orn_style', 'cattitle_orn_img', 'fxcattitle_orn_len][d' ) as $name ) {
+			$this->assertStringContainsString( 'name="s[' . $name . ']"', $html, $name );
+		}
+		$this->assertStringContainsString( '<option value="image" >Own picture between lines</option>', $html );
+		$this->assertStringContainsString( '<div class="cmm-orn-for" data-orn="image" hidden>', $html );
+		$this->assertStringContainsString( '<div class="cmm-orn-for" data-orn="number diamond">', $html, 'A diamond: its size.' );
+		$this->assertStringContainsString( '<div class="cmm-orn-for" data-orn="number" hidden>', $html );
+		$_POST['s'] = array(
+			'cattitle_ornament'    => 'image',
+			'cattitle_orn_img'     => '77',
+			'cattitle_orn_style'   => 'wavy',
+			'cattitle_orn_len'     => array( 'd' => '9999', 't' => 'x', 'm' => '0' ),
+			'cattitle_orn_thick'   => array( 'd' => '0' ),
+			'cattitle_orn_opacity' => array( 'd' => '150' ),
+		);
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$o = get_option( 'cmm_settings' );
+		$this->assertSame( array( 'image', 77, '' ), array( $o['cattitle_ornament'], $o['cattitle_orn_img'], $o['cattitle_orn_style'] ) );
+		$this->assertSame( array( 'd' => '600', 't' => '', 'm' => '0' ), $o['cattitle_orn_len'], '0: no lines.' );
+		$this->assertSame( array( '1', '100' ), array( $o['cattitle_orn_thick']['d'], $o['cattitle_orn_opacity']['d'] ) );
+		$this->assertSame( array( 'd' => '', 't' => '', 'm' => '' ), $o['cattitle_orn_h'] );
 		$this->assertSame( array( '4', '', '#c8b8a2' ), array( $s['list_leader_width'], $s['list_leader_style'], $s['list_leader_color'] ) );
 	}
 
@@ -782,8 +826,8 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'data-remember="cats"', $html );
 		$parts = array(
 			array( 'cmm-csub-img', 'cmm-csub-title', 'catimg_show', array( 's[catimg_width][d]', 's[catimg_width_unit]', 's[catimg_align][d]', 's[catimg_ratio_w][d]', 's[catimg_shadow]' ) ),
-			array( 'cmm-csub-title', 'cmm-csub-desc', 'cattitle_show', array( 's[cattitle_align][d]', 's[cattitle_space][d]', 's[cattitle_anchor]', 's[cattitle_color]', 's[type_cat_font]' ) ),
-			array( 'cmm-csub-desc', 'cmm-subpanel-filters', 'catdesc_show', array( 's[catdesc_width][d]', 's[catdesc_align][d]', 's[catdesc_text][d]', 's[catdesc_color]', 's[type_catdesc_font]' ) ),
+			array( 'cmm-csub-title', 'cmm-csub-desc', 'cattitle_show', array( 's[cattitle_align][d]', 's[cattitle_space][d]', 's[cattitle_color]', 's[type_cat_font]' ) ),
+			array( 'cmm-csub-desc', 'cmm-subpanel-filters', 'catdesc_show', array( 's[catdesc_width][d]', 's[catdesc_align][d]', 's[catdesc_text][d]', 's[catdesc_space][d]', 's[catdesc_color]', 's[type_catdesc_font]' ) ),
 		);
 		foreach ( $parts as $part ) {
 			$p = $panel( $part[0], $part[1] );
@@ -797,10 +841,32 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'name="s[type_name_font]"', $fonts );
 		$this->assertStringNotContainsString( 'name="s[type_cat_font]"', $fonts );
 		// Off on every screen: the rest hidden (the picture's never: [cmm_category] uses them).
-		$this->assertStringContainsString( '<div data-show-dep="cattitle_show">', $html );
-		$this->settings( array( 'cattitle_show' => array( 'd' => '0', 't' => '', 'm' => '' ) ) );
+		// The name: its switch in the card title on each screen (a hidden 0 first), then the rest, hidden while off on the computer.
+		$title = $panel( 'cmm-csub-title', 'cmm-csub-desc' );
+		$this->assertMatchesRegularExpression( '#<h3 class="cmm-label-row cmm-dmc-head">\s*<span>\s*<label class="cmm-boxswitch cmm-dev-input cmm-ct-on" data-dev="d"><input type="hidden" name="s\[cattitle_show\]\[d\]" value="0"><input type="checkbox" class="cmm-ct-show" name="s\[cattitle_show\]\[d\]" value="1" aria-label="Category name – [^"]+"  checked=\'checked\'> Category name</label>#', $title );
+		$this->assertStringContainsString( 'data-dev="m" hidden>', $title );
+		$this->assertStringContainsString( '<div class="cmm-ct-more">', $title );
+		$this->assertStringNotContainsString( 'data-show-dep', $title );
+		$this->assertSame( 1, substr_count( $title, 'cmm-typo__grid' ), 'All its fields in one grid.' );
+		$this->settings( array( 'cattitle_show' => array( 'd' => '0', 't' => '', 'm' => '1' ) ) );
+		$html  = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$title = substr( $html, strpos( $html, 'id="cmm-csub-title"' ) );
+		$title = substr( $title, 0, strpos( $title, 'id="cmm-csub-desc"' ) );
+		$this->assertStringContainsString( '<div class="cmm-ct-more" hidden>', $title );
+		$this->assertMatchesRegularExpression( '#name="s\[cattitle_show\]\[t\]" value="1" aria-label="[^"]+" >#', $title, 'The tablet as the computer: off.' );
+		$this->assertMatchesRegularExpression( '#name="s\[cattitle_show\]\[m\]" value="1" aria-label="[^"]+"  checked#', $title );
+		// The description: the same – its switch in the card title, then all its fields in one grid.
+		$desc = substr( $html, strpos( $html, 'id="cmm-csub-desc"' ) );
+		$desc = substr( $desc, 0, strpos( $desc, 'id="cmm-csub-box"' ) );
+		$this->assertMatchesRegularExpression( '#<label class="cmm-boxswitch cmm-dev-input cmm-cd-on" data-dev="d"><input type="hidden" name="s\[catdesc_show\]\[d\]" value="0"><input type="checkbox" class="cmm-cd-show" name="s\[catdesc_show\]\[d\]" value="1" aria-label="Description of a category – [^"]+"  checked=\'checked\'> Description of a category</label>#', $desc );
+		$this->assertStringContainsString( '<div class="cmm-cd-more">', $desc );
+		$this->assertSame( 1, substr_count( $desc, 'cmm-typo__grid' ), 'All its fields in one grid.' );
+		$this->assertStringNotContainsString( 'cmm-typo__sub', $desc );
+		$this->assertLessThan( strpos( $desc, 'name="s[catdesc_color]"' ), strpos( $desc, 'name="s[type_catdesc_font]"' ), 'Its font first.' );
+		$this->settings( array( 'catdesc_show' => array( 'd' => '0', 't' => '', 'm' => '' ) ) );
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$this->assertStringContainsString( '<div data-show-dep="cattitle_show" hidden>', $html );
+		$this->assertStringContainsString( '<div class="cmm-cd-more" hidden>', $html );
+		$this->assertStringNotContainsString( 'data-show-dep', $html );
 		// Choosing a category: no switch of its own for the buttons (nav="no" in the shortcode on a page), how they work first.
 		$this->assertStringContainsString( 'id="cmm-subpanel-catnav"', $html );
 		$nav  = substr( $html, strpos( $html, 'id="cmm-subpanel-catnav"' ) );
@@ -826,12 +892,8 @@ class AdminTest extends RMM_TestCase {
 		// Their own cards hidden while the categories repeat the menus' design.
 		$this->assertStringContainsString( '<div class="cmm-cats-tabs" hidden>', $rest );
 		$this->assertStringContainsString( '<div id="cmm-cats-own" hidden>', $rest );
-		// The picture above each category not twice: with the picture of a category (Categories), not here.
-		$this->assertStringNotContainsString( 's[cats_hide_img]', $nav );
-		$img = substr( $html, strpos( $html, 'id="cmm-csub-img"' ) );
-		$img = substr( $img, 0, strpos( $img, 'id="cmm-csub-title"' ) );
-		$this->assertStringContainsString( 'name="s[cats_hide_img]"', $img );
-		$this->assertSame( 1, substr_count( $html, 'name="s[cats_hide_img]"' ), 'Not for the complex menu.' );
+		// No “not while the category buttons are pictures” any more: the photo's own switch.
+		$this->assertStringNotContainsString( 's[cats_hide_img]', $html );
 		$this->assertStringContainsString( 'name="s[cat_view]"', $view );
 		$this->assertStringNotContainsString( 's[cat_mode]', $view );
 		// Behaviour, above “Show the categories as”: the screen icons over the space at the top, not in its title.
@@ -855,7 +917,6 @@ class AdminTest extends RMM_TestCase {
 				'catimg_width_unit' => '%',
 				'catimg_align'      => array( 'd' => 'center', 't' => 'nope', 'm' => 'right' ),
 				'cattitle_space'    => array( 'd' => '500', 't' => '', 'm' => '4' ),
-				'cattitle_anchor'   => '0',
 				'cattitle_color'    => 'red;}',
 				'catdesc_text'      => array( 'd' => 'right' ),
 				'catdesc_color'     => '#123456',
@@ -869,7 +930,8 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( '%', $s['catimg_width_unit'] );
 		$this->assertSame( array( 'd' => 'center', 't' => '', 'm' => 'right' ), $s['catimg_align'] );
 		$this->assertSame( array( 'd' => '200', 't' => '', 'm' => '4' ), $s['cattitle_space'] );
-		$this->assertSame( array( 0, '', '#123456' ), array( $s['cattitle_anchor'], $s['cattitle_color'], $s['catdesc_color'] ) );
+		$this->assertSame( array( '', '#123456' ), array( $s['cattitle_color'], $s['catdesc_color'] ) );
+		$this->assertArrayNotHasKey( 'cattitle_anchor', $s, 'No “#” link by the name any more.' );
 		$this->assertSame( array( 'd' => 'right', 't' => '', 'm' => '' ), $s['catdesc_text'] );
 		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['cattitle_show'] );
 	}
@@ -960,7 +1022,7 @@ class AdminTest extends RMM_TestCase {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$this->assertStringContainsString( '<select id="cmm-cat-view" name="s[cat_view]">', $html );
 		$this->assertStringContainsString( '<div id="cmm-cats-own" hidden>', $html );
-		foreach ( array( 'cats_tile', 'cats_ratio_w', 'cats_ratio_h', 'cats_shadow', 'cats_all_img', 'cats_name_color', 'cats_row][d', 'menus_row][d', 'cats_hide_img' ) as $name ) {
+		foreach ( array( 'cats_tile', 'cats_ratio_w', 'cats_ratio_h', 'cats_shadow', 'cats_all_img', 'cats_name_color', 'cats_row][d', 'menus_row][d' ) as $name ) {
 			$this->assertStringContainsString( 'name="s[' . $name . ']', $html, $name );
 		}
 		$this->assertStringContainsString( 'id="cmm-cats-ratio-w"', $html );
@@ -985,7 +1047,6 @@ class AdminTest extends RMM_TestCase {
 				'cats_cols'     => array( 'd' => '9', 't' => '2', 'm' => '1' ),
 				'cats_ratio'    => 'nope',
 				'cats_row'      => array( 'd' => 'row', 't' => 'x', 'm' => 'grid' ),
-				'cats_hide_img' => '1',
 				'menus_tile'    => 'badge',
 				'menus_row'     => array( 'd' => 'x', 't' => 'row', 'm' => '' ),
 			)
@@ -1001,7 +1062,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( 'auto', $s['cats_ratio'] );
 		$this->assertSame( array( 'd' => 'row', 't' => '', 'm' => 'grid' ), $s['cats_row'] );
 		$this->assertSame( array( 'd' => 'grid', 't' => 'row', 'm' => '' ), $s['menus_row'], 'The menu pictures too: a grid or one row on each screen.' );
-		$this->assertSame( 1, $s['cats_hide_img'] );
+		$this->assertArrayNotHasKey( 'cats_hide_img', $s );
 
 		// No copying from the menu pictures any more: each keeps its own.
 		$s = $save( array( 'cat_view' => 'buttons', 'menus_tile' => 'above', 'cats_tile' => 'bottom', 'cats_shade' => 'flat', 'menus_shade' => 'nope' ), true );

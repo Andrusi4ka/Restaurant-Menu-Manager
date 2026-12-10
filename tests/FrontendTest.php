@@ -349,7 +349,7 @@ class FrontendTest extends RMM_TestCase {
 		$this->menu( array( 'name' => 'Breakfast package', 'parent_id' => $m ), array( $this->ids['cake'] => null ) );
 		// As they are: “Mains” with its picture, “Fish” under it, the menu inside with its name.
 		$html = $this->sc( "[cmm_dishes menu=\"$m\"]" );
-		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title">Mains /', $html );
+		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title">Mains</', $html );
 		$this->assertMatchesRegularExpression( '/<h4 class="cmm-subcat__title">Fish</', $html );
 		$this->assertMatchesRegularExpression( '/<h3 class="cmm-multi__subtitle">Breakfast package</', $html );
 		$this->assertStringContainsString( 'class="cmm-cat__img"', $html );
@@ -357,7 +357,7 @@ class FrontendTest extends RMM_TestCase {
 		// heading="no": the names only for screen readers (the structure stays); the picture stays.
 		foreach ( array( "[cmm_dishes menu=\"$m\" heading=\"no\"]", "[cmm_menu id=\"$m\" heading=\"no\"]", "[catalog_commerce id=\"$m\" heading=\"no\"]" ) as $code ) {
 			$html = $this->sc( $code );
-			$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title cmm-sr">Mains /', $html, $code );
+			$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title cmm-sr">Mains</', $html, $code );
 			$this->assertMatchesRegularExpression( '/<h4 class="cmm-subcat__title cmm-sr">Fish</', $html, $code );
 			$this->assertMatchesRegularExpression( '/<h3 class="cmm-multi__subtitle cmm-sr">Breakfast package</', $html, $code );
 			$this->assertStringContainsString( 'class="cmm-cat__img"', $html, $code );
@@ -365,7 +365,7 @@ class FrontendTest extends RMM_TestCase {
 		// cat_image="no": no picture; the names stay. Both, for one category with the page's own heading.
 		$html = $this->sc( "[cmm_dishes menu=\"$m\" cat_image=\"no\"]" );
 		$this->assertStringNotContainsString( 'class="cmm-cat__img"', $html );
-		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title">Mains /', $html );
+		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title">Mains</', $html );
 		$html = $this->sc( "[cmm_dishes menu=\"$m\" category=\"{$this->ids['top']}\" heading=\"no\" cat_image=\"no\"]" );
 		$this->assertStringNotContainsString( 'class="cmm-cat__img"', $html );
 		$this->assertStringContainsString( 'cmm-cat__title cmm-sr', $html );
@@ -857,15 +857,16 @@ class FrontendTest extends RMM_TestCase {
 
 	public function test_category_parts_on_each_screen() {
 		$m = $this->ids['menu'];
-		// By default: as before (the name with its #, no own widths or places).
+		// By default: as before (the name alone – no “#” link by it any more, no own widths or places).
 		$html = $this->sc( "[cmm_dishes menu=\"$m\"]" );
-		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title">Mains <a class="cmm-anchor"/', $html );
+		$this->assertStringContainsString( '<h3 class="cmm-cat__title">Mains</h3>', $html );
+		$this->assertStringNotContainsString( 'cmm-anchor', $html );
 		$vars = CMM_Frontend::style_vars();
 		foreach ( array( '--cmm-ci-w-', '--cmm-ct-', '--cmm-cd-' ) as $v ) {
 			$this->assertStringNotContainsString( $v, $vars, $v );
 		}
-		// The name: off on a phone (screen readers keep it), no #, own colour; off everywhere: only for screen readers.
-		$this->settings( array( 'cattitle_show' => array( 'd' => '1', 't' => '', 'm' => '0' ), 'cattitle_anchor' => 0, 'cattitle_color' => '#ff0000' ) );
+		// The name: off on a phone (screen readers keep it), own colour; off everywhere: only for screen readers.
+		$this->settings( array( 'cattitle_show' => array( 'd' => '1', 't' => '', 'm' => '0' ), 'cattitle_color' => '#ff0000' ) );
 		$html = $this->sc( "[cmm_dishes menu=\"$m\"]" );
 		$this->assertStringContainsString( '<h3 class="cmm-cat__title has-color cmm-sr-m">Mains</h3>', $html );
 		$this->assertStringContainsString( '<h4 class="cmm-subcat__title cmm-sr-m">Fish</h4>', $html );
@@ -881,11 +882,12 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertMatchesRegularExpression( '/--cmm-ci-m-m:(\S+) (\S+) (\S+) auto;/', $vars );
 		$this->assertDoesNotMatchRegularExpression( '/--cmm-ci-m-m:\S+ auto /', $vars );
 		// The name's place and space; the description's width, place, text and colour.
-		$this->settings( array( 'cattitle_align' => array( 'd' => 'center' ), 'cattitle_space' => array( 'd' => '20', 't' => '', 'm' => '8' ), 'catdesc_width' => array( 'd' => '600' ), 'catdesc_align' => array( 'd' => 'right' ), 'catdesc_text' => array( 'd' => 'center' ), 'catdesc_color' => '#00ff00' ) );
+		$this->settings( array( 'cattitle_align' => array( 'd' => 'center' ), 'cattitle_space' => array( 'd' => '20', 't' => '', 'm' => '8' ), 'catdesc_width' => array( 'd' => '600' ), 'catdesc_align' => array( 'd' => 'right' ), 'catdesc_text' => array( 'd' => 'center' ), 'catdesc_color' => '#00ff00', 'catdesc_space' => array( 'd' => '', 't' => '30', 'm' => '' ) ) );
 		$vars = CMM_Frontend::style_vars();
-		foreach ( array( '--cmm-ct-ta-d:center;', '--cmm-ct-ta-m:center;', '--cmm-ct-mb-d:20px;', '--cmm-ct-mb-t:20px;', '--cmm-ct-mb-m:8px;', '--cmm-cd-w-d:600px;', '--cmm-cd-ml-d:auto;', '--cmm-cd-mr-d:0px;', '--cmm-cd-ta-d:center;', '--cmm-cd-c:#00ff00;' ) as $v ) {
+		foreach ( array( '--cmm-ct-ta-d:center;', '--cmm-ct-ta-m:center;', '--cmm-ct-mb-d:20px;', '--cmm-ct-mb-t:20px;', '--cmm-ct-mb-m:8px;', '--cmm-cd-w-d:600px;', '--cmm-cd-ml-d:auto;', '--cmm-cd-mr-d:0px;', '--cmm-cd-ta-d:center;', '--cmm-cd-c:#00ff00;', '--cmm-cd-mb-t:30px;', '--cmm-cd-mb-m:30px;' ) as $v ) {
 			$this->assertStringContainsString( $v, $vars, $v );
 		}
+		$this->assertStringNotContainsString( '--cmm-cd-mb-d', $vars, 'An empty computer: as the design.' );
 		// The description: cat_desc="no" / "yes" on a page.
 		$this->settings( array( 'catdesc_show' => array( 'd' => '0', 't' => '', 'm' => '' ) ) );
 		$this->assertStringContainsString( 'cmm-cat__desc', $this->sc( "[cmm_dishes menu=\"$m\" cat_desc=\"yes\"]" ) );
@@ -1009,15 +1011,17 @@ class FrontendTest extends RMM_TestCase {
 
 	public function test_the_picture_above_a_category_when_it_is_on_its_button() {
 		$m = $this->ids['menu'];
-		// Buttons: the picture above “Mains”; pictures, as set: still; “no picture above”: none.
-		$this->assertStringContainsString( 'class="cmm-cat__img"', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// Pictures on the category buttons: the photo above “Mains” still, as its switch says.
 		$this->settings( array( 'cat_view' => 'images' ) );
 		$this->assertStringContainsString( 'class="cmm-cat__img"', $this->sc( "[cmm_menu id=\"$m\"]" ) );
-		$this->settings( array( 'cats_hide_img' => 1 ) );
-		$this->assertStringNotContainsString( 'class="cmm-cat__img"', $this->sc( "[cmm_menu id=\"$m\"]" ) );
-		// Buttons again: the setting does nothing then.
-		$this->settings( array( 'cat_view' => 'buttons' ) );
-		$this->assertStringContainsString( 'class="cmm-cat__img"', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// “Not while the category buttons are pictures” from before: the photo off while they are, the key gone.
+		$this->assertSame( array( 'd' => '0', 't' => '', 'm' => '' ), cmm_catimg_migrate( array( 'cat_view' => 'images', 'cats_hide_img' => 1 ) )['catimg_show'] );
+		$this->assertSame( array( 'd' => '0', 't' => '', 'm' => '' ), cmm_catimg_migrate( array( 'menus_nav' => 'images', 'cats_hide_img' => 1 ) )['catimg_show'] );
+		foreach ( array( array( 'cat_view' => 'buttons', 'cats_hide_img' => 1 ), array( 'cat_view' => 'images', 'cats_hide_img' => 0 ), array( 'cats_hide_img' => 1 ) ) as $old ) {
+			$new = cmm_catimg_migrate( $old );
+			$this->assertArrayNotHasKey( 'catimg_show', $new );
+			$this->assertArrayNotHasKey( 'cats_hide_img', $new );
+		}
 	}
 
 	public function test_hidden_draft_and_seasonal_menus() {
@@ -1176,11 +1180,59 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( 2, substr_count( $html, 'cmm-cat__orn"' ) );
 		// One category on its own: still its number in the menu.
 		$this->assertStringContainsString( '<b>Nr. 01</b>', $this->sc( "[cmm_dishes menu=\"$m\" category=\"{$this->ids['top']}\"]" ) );
+		// Its switch: off, none (the kind kept); on, as chosen.
+		$this->settings( array( 'cattitle_orn_on' => 0 ) );
+		$this->assertStringNotContainsString( 'cmm-cat__orn', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		$this->settings( array( 'cattitle_orn_on' => 1 ) );
+		$this->assertStringContainsString( '<b>Nr. 01</b>', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		// Its numbers: none set, none (the standard in the design); set, on each screen (an empty one: as the larger screen).
+		$this->assertStringNotContainsString( '--cmm-co-len-', CMM_Frontend::style_vars() );
+		$this->settings(
+			array(
+				'cattitle_orn_len'     => array( 'd' => '220', 't' => '', 'm' => '60' ),
+				'cattitle_orn_thick'   => array( 'd' => '3', 't' => '', 'm' => '' ),
+				'cattitle_orn_opacity' => array( 'd' => '80', 't' => '', 'm' => '' ),
+				'cattitle_orn_style'   => 'double',
+			)
+		);
+		$vars = CMM_Frontend::style_vars();
+		foreach ( array( '--cmm-co-len-d:220px;', '--cmm-co-len-t:220px;', '--cmm-co-len-m:60px;', '--cmm-co-thick-m:3px;', '--cmm-co-opacity-d:0.8;', '--cmm-co-ls:double;' ) as $v ) {
+			$this->assertStringContainsString( $v, $vars, $v );
+		}
+		$this->assertStringNotContainsString( '--cmm-co-size-', $vars );
+		// Its own picture between the lines; none chosen: no ornament.
+		$this->settings( array( 'cattitle_ornament' => 'image', 'cattitle_orn_img' => 0 ) );
+		$this->assertStringNotContainsString( 'cmm-cat__orn', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		$img = self::factory()->attachment->create_object( array( 'file' => 'flourish.png', 'post_mime_type' => 'image/png' ) );
+		$this->settings( array( 'cattitle_orn_img' => $img ) );
+		$this->assertMatchesRegularExpression( '#<span class="cmm-cat__orn-in"><img class="cmm-cat__orn-img" src="[^"]*flourish\.png" alt="" loading="lazy"></span>#', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		// Under the name.
+		$this->settings( array( 'cattitle_ornament' => 'diamond', 'cattitle_orn_pos' => 'below' ) );
+		$this->assertMatchesRegularExpression( '#<h3 class="cmm-cat__title">Mains</h3><div class="cmm-cat__orn" aria-hidden="true">#', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		$this->settings( array( 'cattitle_orn_pos' => '' ) );
+		// Just a line: one, nothing in it.
+		$this->settings( array( 'cattitle_ornament' => 'line' ) );
+		$this->assertStringContainsString( '<div class="cmm-cat__orn cmm-cat__orn--line" aria-hidden="true"><span class="cmm-cat__orn-in"></span></div>', $this->sc( "[cmm_dishes menu=\"$m\"]" ) );
+		// Its place: as the name (none of its own), else its own on each screen.
+		$this->assertStringNotContainsString( '--cmm-co-ta-', CMM_Frontend::style_vars() );
+		$this->settings( array( 'cattitle_orn_align' => array( 'd' => 'left', 't' => '', 'm' => 'center' ) ) );
+		$vars = CMM_Frontend::style_vars();
+		$this->assertStringContainsString( '--cmm-co-ta-d:left;--cmm-co-ta-t:left;--cmm-co-ta-m:center;', $vars );
+		$this->settings( array( 'cattitle_ornament' => 'number', 'cattitle_orn_img' => 0, 'cattitle_orn_align' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
 		// The picture over the block's edge; the inner line.
 		$vars = CMM_Frontend::style_vars();
 		$this->assertMatchesRegularExpression( '/--cmm-ci-mt-d:calc\(\S+ - 180px\);/', $vars );
 		$this->assertMatchesRegularExpression( '/--cmm-ci-mt-m:calc\(\S+ - 90px\);/', $vars );
 		$this->assertStringContainsString( '--cmm-cb-ol:1px solid #e5ddd0;--cmm-cb-oo:-12px;', $vars );
+		// Its switch: off, none (the distance kept); on without a distance: 8px; from before it (no switch): on while a distance is set.
+		$this->assertSame( array( 12, 0, 8, 0, 5 ), array( cmm_catbox_inner( array( 'catbox_inner' => '12', 'catbox_inner_on' => '' ) ), cmm_catbox_inner( array( 'catbox_inner' => '12', 'catbox_inner_on' => 0 ) ), cmm_catbox_inner( array( 'catbox_inner' => '', 'catbox_inner_on' => 1 ) ), cmm_catbox_inner( array( 'catbox_inner' => '' ) ), cmm_catbox_inner( array( 'fxcatbox_inner' => '5' ), 'fx' ) ) );
+		$this->settings( array( 'catbox_inner_on' => 0 ) );
+		$this->assertStringNotContainsString( '--cmm-cb-ol', CMM_Frontend::style_vars() );
+		$this->settings( array( 'catbox_inner_on' => 1 ) );
+		// The border's style.
+		$this->settings( array( 'catbox_bs' => 'dashed' ) );
+		$this->assertStringContainsString( '--cmm-cb-bs:dashed;', CMM_Frontend::style_vars() );
+		$this->settings( array( 'catbox_bs' => '' ) );
 		// The divider with the columns on each screen; “Add” as a link with its own text.
 		$this->assertMatchesRegularExpression( '/class="cmm [^"]*cmm--add-link[^"]*cmm--divider cmm--lc-d2 cmm--lc-t2 cmm--lc-m1/', $html );
 		$this->assertStringContainsString( '>Bestill</button>', $html );

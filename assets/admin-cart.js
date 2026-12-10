@@ -475,21 +475,6 @@
 			$('.cmm-menus-allimg').prop('hidden', this.value !== 'images');
 			$('.cmm-menus-tabs').prop('hidden', this.value === 'images');
 		});
-		// Categories: a part off on every screen (its visibility, the empty tablet / phone as the larger
-		// screen) hides its other settings ([data-show-dep]).
-		function showDeps() {
-			$('[data-show-dep]').each(function () {
-				var key = String($(this).data('show-dep')).replace(/_/g, '-');
-				var prev = '1';
-				var off = DEVS.every(function (dev) {
-					var v = $('#cmm-' + key + '-' + dev).val();
-					prev = v ? v : prev;
-					return prev === '0';
-				});
-				$(this).prop('hidden', off);
-			});
-		}
-		$('[id^="cmm-cat-nav-show-"], [id^="cmm-cattitle-show-"], [id^="cmm-catdesc-show-"], [id^="cmm-fxcattitle-show-"], [id^="cmm-fxcatdesc-show-"]').on('change', showDeps);
 		// On / off on each screen as one checkbox (device_check): its tick is the screen chosen's
 		// (an empty tablet / phone: the larger screen's); a dot on a screen with its own.
 		function checkVal($f, dev) {
@@ -560,6 +545,37 @@
 			});
 		}
 		$('.cmm-ci-show').on('change', syncCi);
+		// The name of a category (and of a complex menu as a category): its settings while it is on the screen chosen.
+		function syncCt() {
+			$('.cmm-ct-card').each(function () {
+				var $on = $(this).find('.cmm-ct-on').not('[hidden]').find('.cmm-ct-show');
+				$(this).find('.cmm-ct-more').prop('hidden', !$on.prop('checked'));
+			});
+		}
+		$('.cmm-ct-show').on('change', syncCt);
+		// The description of a category (and of a complex menu as a category): the same.
+		function syncCd() {
+			$('.cmm-cd-card').each(function () {
+				var $on = $(this).find('.cmm-cd-on').not('[hidden]').find('.cmm-cd-show');
+				$(this).find('.cmm-cd-more').prop('hidden', !$on.prop('checked'));
+			});
+		}
+		$('.cmm-cd-show').on('change', syncCd);
+		// The ornament over the name: its fields while it is on.
+		$('.cmm-orn-on').on('change', function () {
+			$(this).closest('.cmm-ct-orn').find('.cmm-orn__more').prop('hidden', !this.checked);
+		});
+		// The inner line of a category's block: its fields while it is on.
+		$('.cmm-cbi-on').on('change', function () {
+			$(this).closest('.cmm-cb-inner').find('.cmm-cbi__more').prop('hidden', !this.checked);
+		});
+		// Its kind: the fields of that kind only (the text before the number, the diamond, its own picture).
+		$('.cmm-orn-kind').on('change', function () {
+			var kind = this.value;
+			$(this).closest('.cmm-ct-orn').find('.cmm-orn-for').each(function () {
+				$(this).prop('hidden', String($(this).data('orn')).split(' ').indexOf(kind) < 0);
+			});
+		});
 		// Aspect-ratio on each screen (the dish window, the menu and category photos): an empty tablet / phone shows the larger screen's.
 		$('.cmm-resp').not('.cmm-tile-ratio').has('.cmm-ratio-own__inputs').each(function () {
 			var $r = $(this);
@@ -592,7 +608,7 @@
 			$('.cmm-dmc-ld-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-dm-ld').on('change', syncDmLd);
-		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncMt(); syncMd(); syncMi(); syncMib(); syncCi(); }, 0); });
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncMt(); syncMd(); syncMi(); syncMib(); syncCi(); syncCt(); syncCd(); }, 0); });
 		// The space at the top (and its screen icons): only while the buttons stay at the top.
 		$('#cmm-cat-sticky').on('change', function () {
 			$('.cmm-catstick-on').prop('hidden', !this.checked);
