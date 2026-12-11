@@ -285,8 +285,10 @@
 			var view = $('.cmm-dish-view:checked').val() || 'list';
 			var ls = $('.cmm-list-style:checked').val() || 'cards';
 			$('.cmm-dish-for').each(function () { this.hidden = $(this).data('view') !== view; });
-			var gs = $('.cmm-grid-style:checked').val() || 'classic';
-			var key = view === 'grid' ? (gs === 'classic' ? 'grid' : 'grid_' + gs) : (ls === 'cards' ? 'list' : (ls === 'lines' ? 'lines' : 'list_' + ls));
+			applyType();
+			// Layout → Placement: the text on the photo, its own look.
+			syncGov();
+			var key = view === 'grid' ? (gridPick('#cmm-grid-text') === 'photo' ? 'grid_overlay' : 'grid') : (ls === 'cards' ? 'list' : (ls === 'lines' ? 'lines' : 'list_' + ls));
 			var look = ($('.cmm-dishview').data('looks') || {})[key];
 			if (!look) { return; }
 			var $f = $('.cmm-boxfield[data-prefix="dish"]');
@@ -298,10 +300,67 @@
 			var small = ls === 'menu' || ls === 'compact';
 			var imgs = small ? { d: 64, t: 64, m: 56 } : { d: 120, t: 120, m: 84 };
 			DEVS.forEach(function (d) { $('#cmm-list-img-' + d).data('look', imgs[d]).attr('data-look', imgs[d]); });
-			$('#cmm-list-gap-d').attr('placeholder', ls === 'cards' ? '14' : (ls === 'compact' ? '8' : '0'));
+			var gap = ls === 'cards' ? 14 : (ls === 'compact' ? 8 : 0);
+			DEVS.forEach(function (d) { $('#cmm-list-gap-' + d).data('look', gap).attr('data-look', gap); });
 			chainResp();
 		}
-		$('.cmm-dish-view, .cmm-list-style, .cmm-grid-style').on('change', dishView);
+		$('.cmm-dish-view, .cmm-list-style, #cmm-grid-text').on('change', function () { dishView(); });
+		// Dish cards → Behaviour: how many dishes at first, greyed while its switch is off.
+		function syncMore() {
+			var on = $('.cmm-more-on').prop('checked');
+			$('#cmm-more-count').toggleClass('is-off', !on).find('input, select, button').attr('tabindex', on ? null : '-1');
+		}
+		$('.cmm-more-on').on('change', syncMore);
+		syncMore();
+		// The type left as Default: the preset's of the view chosen (a grid's preset, a list's style), greyed.
+		function applyType() {
+			var view = $('.cmm-dish-view:checked').val() || 'list';
+			var all = view === 'grid' ? ($('.cmm-dish-presets').data('presets') || {}) : ($('.cmm-list-presets').data('presets') || {});
+			var key = view === 'grid' ? $('.cmm-dish-preset:checked').val() : $('.cmm-list-style:checked').val();
+			var p = all[key] || all[view === 'grid' ? 'classic' : 'cards'];
+			if (!p || !p.type) { return; }
+			DEVS.forEach(function (d) {
+				if (p.ir) { $('#cmm-dish-img-radius-' + d).attr('data-look', p.ir[d]).data('look', p.ir[d]); }
+				['name', 'price', 'desc'].forEach(function (el) {
+					['size', 'line'].forEach(function (prop) {
+						$('[name="s[type_' + el + '_' + prop + '][' + d + ']"]').attr('data-look', p.type[el][prop][d]).data('look', p.type[el][prop][d]);
+					});
+				});
+			});
+		}
+		// Dish cards → Preset: its Default values greyed at once (the columns, gap, placement, overlay, photos, type, box).
+		function applyPreset() {
+			var all = $('.cmm-dish-presets').data('presets') || {};
+			var p = all[$('.cmm-dish-preset:checked').val()] || all.classic;
+			if (!p) { return; }
+			$('#cmm-grid-text').attr('data-preset', p.values.grid_text).data('preset', p.values.grid_text);
+			$('#cmm-grid-shade').attr('data-preset', p.values.grid_shade).data('preset', p.values.grid_shade);
+			DEVS.forEach(function (d) {
+				$('#cmm-grid-gap-' + d).attr('data-look', p.gap[d]).data('look', p.gap[d]);
+			});
+			var $r = $('.cmm-grid-ratio').attr('data-def', p.ratio.join(':'));
+			$r.find('input').first().trigger('change');
+			var looks = $('.cmm-dishview').data('looks') || {};
+			looks.grid = p.look;
+			$('.cmm-dishview').data('looks', looks);
+			chainResp();
+			dishView();
+		}
+		$('.cmm-dish-preset').on('change', applyPreset);
+		// Text and photo: the overlay's kind greyed under the photo; the whole photo's colour in each state.
+		// A choice of the grid's cards; Default (''): the preset's.
+		function gridPick(sel) {
+			var $sel = $(sel);
+			return $sel.val() || String($sel.data('preset') || '');
+		}
+		function syncGov() {
+			var photo = gridPick('#cmm-grid-text') === 'photo', flat = photo && gridPick('.cmm-gov-type') === 'flat';
+			$('.cmm-gov').toggleClass('is-off', !photo).find('select').attr('tabindex', photo ? null : '-1');
+			$('.cmm-gov-states').prop('hidden', !flat);
+			$('.cmm-gtext .cmm-gov-flat').each(function () { this.hidden = !flat || $(this).data('state') !== ($('.cmm-states[data-group="gov"] .is-active').data('state') || 'normal'); });
+		}
+		$('.cmm-gov-type').on('change', syncGov);
+		$(document).on('click', '.cmm-states[data-group="gov"] .cmm-states__btn', function () { setTimeout(syncGov, 0); });
 
 		// The look of the tabs: the numbers and colours left empty show the new look's.
 		function hexOf(c) {
@@ -585,7 +644,8 @@
 			var $first = $r.find('.cmm-ratio-own__inputs').first().find('input');
 			var def = [$first.eq(0).attr('placeholder'), $first.eq(1).attr('placeholder')];
 			$r.on('input change', 'input', function () {
-				var prev = def;
+				// The dish cards' photos: the preset's (data-def, changed with it).
+				var prev = $r.is('[data-def]') ? String($r.attr('data-def')).split(':') : def;
 				$r.find('.cmm-ratio-own__inputs').each(function () {
 					var $n = $(this).find('input');
 					$n.eq(0).attr('placeholder', prev[0]);
@@ -628,6 +688,24 @@
 			$('.cmm-cardld-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-card-ld').on('change', syncCardLd);
+		// Never switched (Default): they follow the list's preset (on in Restaurant menu only) and are not sent, so they
+		// stay the preset's; the first switch by hand makes them the visitor's own.
+		var ldAuto = $('.cmm-dmc-ldhead').is('[data-auto]');
+		function ldNames(on) {
+			$('.cmm-card-ld-on input').each(function () {
+				var $i = $(this);
+				if (on) { if ($i.data('n')) { $i.attr('name', $i.data('n')); } } else if ($i.attr('name')) { $i.data('n', $i.attr('name')).removeAttr('name'); }
+			});
+		}
+		if (ldAuto) { ldNames(false); }
+		$('.cmm-card-ld').on('change', function (e, auto) {
+			if (auto || !ldAuto) { return; }
+			ldAuto = false;
+			ldNames(true);
+		});
+		$('.cmm-list-style').on('change', function () {
+			if (ldAuto) { $('.cmm-card-ld').prop('checked', this.value === 'menu').trigger('change', [true]); }
+		});
 		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncMib(); syncCi(); syncCt(); syncCd(); }, 0); });
 		// The space at the top (and its screen icons): only while the buttons stay at the top.
 		$('#cmm-cat-sticky').on('change', function () {

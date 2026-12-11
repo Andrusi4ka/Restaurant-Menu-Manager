@@ -661,16 +661,36 @@ class AdminTest extends RMM_TestCase {
 		}
 	}
 
+	public function test_the_preset_type_of_the_grid_cards() {
+		// A grid: the name, price and text show the Classic preset's numbers greyed, the lists' empty choice is Default.
+		$this->settings( array( 'default_layout' => 'grid' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '/name="s\[type_name_size\]\[d\]"[^>]*data-look="18"/', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[type_price_size\]\[m\]"[^>]*data-look="15"/', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[type_desc_line\]\[d\]"[^>]*data-look="1.5"/', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[type_name_weight\]\[d\]".*?<option value=""[^>]*>Default</s', $html );
+		// A list: its style's (Restaurant menu: the name 17); its layout's choices Default.
+		$this->settings( array( 'default_layout' => 'list', 'list_style' => 'menu' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '/name="s\[type_name_size\]\[d\]"[^>]*data-look="17"/', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[list_price\]">\s*<option value=""\s+selected=.selected.>Default/', $html );
+		$this->assertStringContainsString( 'cmm-list-presets', $html );
+		$this->settings( array( 'default_layout' => 'grid' ) );
+		$this->assertSame( array( 18, 17, 16 ), array_values( cmm_dish_type_preset( cmm_settings() )['name']['size'] ) );
+		$this->assertStringContainsString( '.cmm--grid .cmm-dish__name { font-size: 18px; font-weight: 600; line-height: 1.3; }', (string) file_get_contents( CMM_DIR . 'assets/designs/classic.css' ), 'The same numbers in the design.' );
+	}
+
 	public function test_columns_choices_on_each_screen() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		// One column / Auto can be chosen on a tablet and a phone too (empty there: as the larger screen).
 		$this->assertMatchesRegularExpression( '/name="s\[list_cols\]\[t\]".*?<option value="1"/s', $html );
 		$this->assertMatchesRegularExpression( '/name="s\[grid_cols\]\[m\]".*?<option value="auto"/s', $html );
-		$_POST                = array( 's' => array( 'grid_cols' => array( 'd' => '3', 't' => 'auto', 'm' => 'x' ), 'list_cols' => array( 'd' => '2', 't' => '1', 'm' => '' ) ) );
+		$this->assertDoesNotMatchRegularExpression( '/name="s\[grid_cols\]\[d\]"[^>]*>(?:(?!<\/select>).)*<option value="auto"/s', $html, 'The computer: Default, no Auto.' );
+		$_POST                = array( 's' => array( 'grid_cols' => array( 'd' => 'auto', 't' => 'auto', 'm' => 'x' ), 'list_cols' => array( 'd' => '2', 't' => '1', 'm' => '' ) ) );
 		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		$s = get_option( 'cmm_settings' );
-		$this->assertSame( array( '3', 'auto', '' ), array_values( $s['grid_cols'] ) );
+		$this->assertSame( array( '', 'auto', '' ), array_values( $s['grid_cols'] ) );
 		$this->assertSame( array( '2', '1', '' ), array_values( $s['list_cols'] ) );
 	}
 
@@ -872,7 +892,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( '<h3 class="cmm-label-row">Colors', $cards );		$tabs  = array(
 			'photo'  => array( 's[show_images]', 's[grid_ratio_w][d]', 's[grid_ratio_h][m]' ),
 			'name'   => array( 's[type_name_font]', 's[type_name_size][m]', 's[type_name_color]' ),
-			'price'  => array( 's[show_prices]', 's[grid_price]', 's[type_price_font]', 's[type_price_color]', 's[list_leader][d]', 's[list_leader][m]', 's[list_leader_style]', 's[list_leader_width]', 's[list_leader_color]', 's[list_leader_pos]' ),
+			'price'  => array( 's[show_prices]', 's[grid_price]', 's[list_price]', 's[type_price_font]', 's[type_price_color]', 's[list_leader][d]', 's[list_leader][m]', 's[list_leader_style]', 's[list_leader_width]', 's[list_leader_color]', 's[list_leader_pos]' ),
 			'text'   => array( 's[show_desc]', 's[desc_lines]', 's[show_ingr]', 's[show_allergens]', 's[icon_cards]', 's[show_diets]', 's[type_desc_size][d]', 's[type_desc_line][m]', 's[type_desc_color]' ),
 			'button' => array( 's[show_add]', 's[grid_plus]', 's[list_plus]', 's[card_qty]', 's[cart_card_button]', 's[card_cart_icon]', 's[card_btn_full][d]', 's[card_btn_full][m]' ),
 		);
@@ -1120,6 +1140,11 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( 'gradient', $pic( array( 'menus_shade_on' => '1', 'menus_shade' => 'gradient' ) ) );
 		$this->assertSame( 'flat', $pic( array( 'menus_shade_on' => '1', 'menus_shade' => 'flat' ) ) );
 		$this->assertSame( 'gradient', $pic( array() ) );
+		// Dish cards → Text and photo: the place and the overlay's kind (gradient by default), the whole photo's colours.
+		$g = CMM_Admin::sanitize_settings( array( 'grid_style' => 'minimal', 'grid_text' => 'photo', 'grid_shade' => 'none', 'grid_overlay' => '50', 'grid_overlay_hover' => '#ff0000' ) );
+		$this->assertSame( array( 'classic', 'photo', 'none', 'rgba(0,0,0,0.5)', '#ff0000' ), array( $g['grid_style'], $g['grid_text'], $g['grid_shade'], $g['grid_overlay'], $g['grid_overlay_hover'] ) );
+		$g = CMM_Admin::sanitize_settings( array( 'grid_text' => 'x', 'grid_shade' => 'x', 'dish_preset' => 'x' ) );
+		$this->assertSame( array( '', '', 'classic' ), array( $g['grid_text'], $g['grid_shade'], $g['dish_preset'] ), 'Default: the preset\'s.' );
 		$this->assertSame( 'none', $pic( array( 'menus_shade' => 'none' ) ) );
 		$this->assertSame( array( 'buttons', 'bottom', 'above' ), array( $s['cat_view'], $s['cats_tile'], $s['menus_tile'] ) );
 		$this->assertStringNotContainsString( 'name="cats_copy"', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );

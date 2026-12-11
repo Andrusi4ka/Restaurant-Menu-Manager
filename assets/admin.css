@@ -751,6 +751,13 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 /* Settings → Appearance → Filters and categories → Category buttons: the space at the top as narrow as the other per-screen fields (the screen icons next to its label). */
 .cmm-catset .cmm-row > .cmm-field { flex: 0 1 auto; }
 .cmm-catset .cmm-row > .cmm-resp { flex: 0 1 240px; }
+/* Dish cards → Behaviour: the switch for the first dishes and, beside it, how many (as wide as a field in the rows of four); greyed while off. */
+.cmm-catset .cmm-row.cmm-morerow { flex-wrap: nowrap; align-items: flex-end; gap: 0 32px; margin-top: -26px; padding-bottom: 4px; } /* The field's label in the free space above: the switches the same distance apart as the others. */
+.cmm-catset .cmm-morerow > .cmm-choice { flex: 0 1 auto; display: flex; align-items: center; min-height: 32px; margin: 0; padding: 0; } /* As high as the field beside it: the switch level with it. */
+.cmm-catset .cmm-morerow > .cmm-morerow__count { display: block; flex: 0 0 230px; max-width: none; }
+.cmm-catset .cmm-morerow select { width: 100%; }
+.cmm-morerow__count.is-off { opacity: .4; pointer-events: none; }
+@media (max-width: 960px) { .cmm-catset .cmm-row.cmm-morerow { flex-wrap: wrap; margin-top: 0; } }
 /* Staying at the top, its space above at the right, the switch level with the field. */
 .cmm-catstick { flex-wrap: nowrap; align-items: flex-end; }
 .cmm-catstick > .cmm-choice { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; min-width: 0; min-height: 32px; margin: 0; }
@@ -998,6 +1005,21 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dishdemo--grid > i { flex-direction: column; }
 .cmm-dishdemo--grid b { height: 42%; }
 .cmm-dishdemo--grid u { margin: 4px; }
+.cmm-dishdemo--preset { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* A preset: two cards. */
+/* A part of a row of fields shown for one view only (its fields stay in the row's grid). */
+.cmm-contents { display: contents; }
+/* List → Layout: the line between the columns under the fields, its switch and colour side by side. */
+.cmm-divider-row { flex-wrap: nowrap; align-items: center; gap: 0 16px; margin-top: 14px; }
+.cmm-divider-row > * { flex: 0 0 auto; }
+.cmm-dishdemo--overlay > i { position: relative; }
+.cmm-dishdemo--overlay b { position: absolute; inset: 0; height: auto; background: #8c8f94; }
+.cmm-dishdemo--overlay u { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; height: 42%; background: linear-gradient(#fff, #fff) 5px 6px / 60% 4px no-repeat, linear-gradient(#fff, #fff) 5px 14px / 30% 4px no-repeat, linear-gradient(transparent, rgba(0, 0, 0, .55)); }
+.cmm-dishdemo--minimal > i { background: none; }
+.cmm-dishdemo--minimal b { border-radius: 3px; }
+.cmm-dishdemo--minimal u { margin: 5px 0; }
+.cmm-dishdemo--compact { gap: 4px; }
+.cmm-dishdemo--compact b { height: 30%; }
+.cmm-dishdemo--compact u { margin: 3px; }
 .cmm-dishdemo--list { grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .cmm-dishdemo--list b { width: 22px; }
 .cmm-dishdemo--list u { margin: 4px 6px; background-size: 45% 4px, 70% 3px, 18% 4px; background-position: 0 0, 0 8px, 100% 0; }
@@ -1035,6 +1057,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dmc-sub.is-off { opacity: .4; pointer-events: none; }
 /* Dish cards → Content of the cards → Button: what does not apply now (no “Add”; the round “+” instead of it), greyed. */
 .cmm-dcc-dep.is-off { opacity: .4; pointer-events: none; }
+/* Dish cards → Text and photo: the overlay's kind under the photo, greyed. */
+.cmm-gov.is-off { opacity: .4; pointer-events: none; }
 .cmm-dcc-dep .cmm-dcc-dep.is-off { opacity: 1; } /* Inside a greyed one: greyed once. */
 .cmm-dcc-dep:not(.is-off) .cmm-dcc-dep.is-off { opacity: .4; }
 .cmm-dmc-ld-more { margin-top: 12px; }
@@ -1049,23 +1073,16 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-choicerow > .cmm-field { flex: none; margin: 0; }
 .cmm-choicerow > .cmm-field[hidden] { display: none; }
 .cmm-dmcontent [role="tabpanel"] > .cmm-choicerow + .cmm-sizegrid { margin-top: 14px; }
+/* The choice beside a switch stands in the second column of the fields below (as wide as one). */
+.cmm-dmc-cartrow.cmm-choicerow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; max-width: 980px; }
+.cmm-dmc-cartrow.cmm-choicerow > .cmm-choice { min-width: 0; }
+.cmm-dmc-cartrow.cmm-choicerow > .cmm-field select { width: 100%; }
+@container cmm-design (max-width: 800px) { .cmm-dmc-cartrow.cmm-choicerow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .cmm-dmc-cartrow.cmm-choicerow { display: flex; } .cmm-dmc-cartrow.cmm-choicerow > .cmm-field select { width: 260px; } }
 /* The dish window as a side panel: no corners, their fields greyed (admin-cart.js). */
 .cmm-boxfield.is-no-radius .cmm-bm__part:has(input[data-group="radius"]), .cmm-boxfield.is-no-radius .cmm-quad__link[data-group="radius"] { opacity: .35; pointer-events: none; }
 /* Dish cards → Grid: the four styles drawn small (two cards each). */
 .cmm-gridstyles { margin-bottom: 18px; }
-.cmm-gsdemo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 100px; padding: 8px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
-.cmm-gsdemo > i { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 4px; background: #f0f0f1; overflow: hidden; }
-.cmm-gsdemo b { flex: 0 0 48%; background: #c3c4c7; }
-.cmm-gsdemo u { flex: 1; display: block; margin: 5px; text-decoration: none; background: linear-gradient(#50575e, #50575e) 0 0 / 70% 4px no-repeat, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 0 9px / 35% 4px no-repeat, linear-gradient(#a7aaad, #a7aaad) 0 17px / 90% 3px no-repeat; }
-.cmm-gsdemo--overlay b { position: absolute; inset: 0; background: #8c8f94; }
-.cmm-gsdemo--overlay u { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; height: 40%; background: linear-gradient(#fff, #fff) 5px 6px / 60% 4px no-repeat, linear-gradient(#fff, #fff) 5px 14px / 30% 4px no-repeat, linear-gradient(transparent, rgba(0, 0, 0, .55)); }
-.cmm-gsdemo--minimal > i { background: none; }
-.cmm-gsdemo--minimal b { border-radius: 4px; }
-.cmm-gsdemo--minimal u { margin: 5px 0; }
-.cmm-gsdemo--horizontal { grid-template-columns: 1fr; }
-.cmm-gsdemo--horizontal > i { flex-direction: row; }
-.cmm-gsdemo--horizontal b { flex: 0 0 34px; margin: 4px; border-radius: 3px; }
-.cmm-gsdemo--horizontal u { margin: 6px 6px 6px 2px; }
 .cmm-dish-for .cmm-sizegrid + .cmm-choice { margin-top: 16px; }
 /* Dish cards → List: the four styles drawn small (three rows each). */
 .cmm-lsdemo { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 5px; height: 100px; padding: 8px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
@@ -1386,9 +1403,7 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 	.cmm-subtabs__tab { padding: 8px 12px; font-size: 14px; }
 	.cmm-panel[data-panel="design"] .cmm-sizegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
 	.cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-price { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-/* The text of the cards and of the window (Content → Text): Font-size, Line-height and Color in one row. */
-.cmm-panel[data-panel="design"] .cmm-typogrid.cmm-textrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
-@media (max-width: 960px) { .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-textrow { grid-template-columns: minmax(0, 1fr); } }
+	.cmm-panel[data-panel="design"] .cmm-typogrid.cmm-textrow { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
 	.cmm-bm__layer { gap: 4px; padding: 6px; }
 	.cmm-bm__part { width: 62px; }
 	.cmm-bm__part--tl, .cmm-bm__part--tr, .cmm-bm__part--br, .cmm-bm__part--bl { width: 80px; }
@@ -1486,8 +1501,10 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 .cmm-typogrid { max-width: none; }
 .cmm-typogrid .cmm-field { margin: 0; }
 .cmm-typogrid select { width: 100%; }
-/* Content of the window → Price: the colour in the row of the font, its size and weight. */
-.cmm-typogrid.cmm-dmc-price { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; }
+/* The window's Name and Price, the Text of the cards and the window: the columns as wide as in the rows of four. */
+.cmm-typogrid.cmm-textrow, .cmm-typogrid.cmm-dmc-type, .cmm-typogrid.cmm-dmc-price { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; }
+.cmm-typogrid.cmm-textrow { align-items: end; }
+@media (max-width: 960px) { .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-textrow, .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-type, .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-price { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
 .cmm-typogrid__colors { display: flex; flex-wrap: wrap; gap: 12px 32px; }
 .cmm-admin .cmm-typogrid__colors .cmm-boxset__label { min-height: 24px; } /* The same height as the labels beside it, so the swatches stand level with the fields. */
 /* A tab that can't be chosen now (the label's number of dishes not shown). */

@@ -62,7 +62,15 @@ function cmm_build_default_settings() {
 		'grid_ratio_w'      => array( 'd' => '', 't' => '', 'm' => '' ), // The pictures' width : height on each screen; empty: 190 px high (the tablet's and phone's: the larger screen's).
 		'grid_ratio_h'      => array( 'd' => '', 't' => '', 'm' => '' ),
 		'grid_price'        => 'name', // name: under the name | image: on the picture.
-		'grid_style'        => 'classic', // classic | overlay (text over the photo) | minimal | horizontal; see cmm_grid_styles().
+		'grid_style'        => 'classic', // Only classic now (cmm_grid_styles(); overlay, minimal and horizontal from before: cmm_grid_migrate()).
+		// The preset of the grid's cards (cmm_dish_presets()): the numbers and choices left as Default take its.
+		'dish_preset'       => 'classic',
+		// The text under the photo or on it (grid_text below | photo); on it, the overlay: gradient (behind the text) |
+		// flat (the whole photo, its colour in each state; '' = black 40 %, hover 50 %) | none. '' = Default: the preset's.
+		'grid_text'         => '',
+		'grid_shade'        => '',
+		'grid_overlay'      => '',
+		'grid_overlay_hover' => '',
 		'grid_plus'         => 0, // A round “+” on the photo instead of “Add” under the text.
 		'grid_lift'         => 0, // The card rises a little under the mouse.
 		// Dish cards as a list.
@@ -79,8 +87,9 @@ function cmm_build_default_settings() {
 		'list_plus'         => 0, // A round “+” on the photo instead of “Add” under the text.
 		'list_lift'         => 0, // The card rises a little under the mouse.
 		'list_img'          => array( 'd' => '', 't' => '', 'm' => '' ), // Picture size, px ('' = 120, phone 84).
-		'list_img_pos'      => 'left',
-		'list_price'        => 'right', // right | name: under the name.
+		'dish_img_radius'   => array( 'd' => '', 't' => '', 'm' => '' ), // The photo's corners, px, each screen ('' = Default: the preset's, cmm_dish_img_radius_look()).
+		'list_img_pos'      => '', // left | right; '' = Default: the list preset's (cmm_list_presets()).
+		'list_price'        => '', // right | name: under the name; '' = Default: the preset's.
 		'list_gap'          => array( 'd' => '', 't' => '', 'm' => '' ),
 		// Both: the card's box on each screen, its colours and shadow normal / hover (empty: as now).
 		'dish_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -1924,7 +1933,7 @@ function cmm_settings() {
 				$saved[ $p . 'shade' ] = 'gradient';
 			}
 		}
-		$saved        = cmm_catimg_migrate( cmm_dm_migrate( cmm_cat_view_migrate( $saved ) ) ); // The look of the categories chosen as before; the dish window “Text only”.
+		$saved        = cmm_grid_migrate( cmm_catimg_migrate( cmm_dm_migrate( cmm_cat_view_migrate( $saved ) ) ) ); // The look of the categories chosen as before; the dish window “Text only”.
 		$merged       = cmm_tile_migrate( cmm_tile_migrate( wp_parse_args( $saved, $defaults ) ), 'cats_' ); // The pictures' layouts from before.
 		$merged       = cmm_filt_migrate( $merged ); // The filter buttons as the category buttons from before.
 	}
@@ -2724,12 +2733,24 @@ function cmm_tab_box( $s, $g ) {
  */
 function cmm_grid_ratio_css( $s ) {
 	$out  = array();
-	$prev = null;
+	$prev = cmm_dish_preset( $s )['ratio']; // Empty: the preset's.
 	foreach ( cmm_dev_pairs( isset( $s['grid_ratio_w'] ) ? $s['grid_ratio_w'] : '', isset( $s['grid_ratio_h'] ) ? $s['grid_ratio_h'] : '' ) as $dev => $pair ) {
 		$prev        = '' !== $pair[0] ? $pair : $prev;
 		$out[ $dev ] = $prev ? $prev[0] . ' / ' . $prev[1] : '';
 	}
 	return $out;
+}
+
+/**
+ * The box of a grid card in a preset: its text's padding, its corners.
+ *
+ * @param array $preset As cmm_dish_presets().
+ * @param int   $r      The radius of Basics.
+ * @return array margin | border | padding | radius => [4].
+ */
+function cmm_dish_preset_look( $preset, $r ) {
+	$rad = 'r' === $preset['radius'] ? $r : (int) $preset['radius'];
+	return array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => $preset['padding'], 'radius' => array( $rad, $rad, $rad, $rad ) );
 }
 
 /**
@@ -2742,10 +2763,9 @@ function cmm_grid_ratio_css( $s ) {
 function cmm_dish_looks( $s ) {
 	$r = max( 0, min( 30, (int) $s['radius'] ) );
 	return array(
-		'grid'  => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 0, 0, 0, 0 ), 'radius' => array( $r, $r, $r, $r ) ),
-		'grid_overlay'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 0, 0, 0, 0 ), 'radius' => array( $r, $r, $r, $r ) ),
-		'grid_minimal'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 0, 0, 0, 0 ), 'radius' => array( 0, 0, 0, 0 ) ),
-		'grid_horizontal' => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 12, 12, 12, 12 ), 'radius' => array( $r, $r, $r, $r ) ),
+		// The grid: the padding is the text's under the photo (on the photo: room above it for the gradient).
+		'grid'  => cmm_dish_preset_look( cmm_dish_preset( $s ), $r ),
+		'grid_overlay'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 56, 16, 16, 16 ), 'radius' => array( $r, $r, $r, $r ) ),
 		'list'  => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 16, 16, 16, 16 ), 'radius' => array( $r, $r, $r, $r ) ),
 		'lines' => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 1, 0 ), 'padding' => array( 10, 0, 10, 0 ), 'radius' => array( 0, 0, 0, 0 ) ),
 		'list_menu'    => array( 'margin' => array( 0, 0, 0, 0 ), 'border' => array( 0, 0, 0, 0 ), 'padding' => array( 8, 0, 8, 0 ), 'radius' => array( 0, 0, 0, 0 ) ),
@@ -2761,10 +2781,139 @@ function cmm_dish_looks( $s ) {
 function cmm_grid_styles() {
 	return array(
 		'classic'    => __( 'Classic', 'restaurant-menu-manager' ),
-		'overlay'    => __( 'Text over the photo', 'restaurant-menu-manager' ),
-		'minimal'    => __( 'Minimal', 'restaurant-menu-manager' ),
-		'horizontal' => __( 'Horizontal', 'restaurant-menu-manager' ),
 	);
+}
+
+/**
+ * The text of the grid's cards on the photo (Dish cards → Layout → Placement).
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_grid_on_photo( $s ) {
+	return 'photo' === cmm_dish_pick( $s, 'grid_text' );
+}
+
+/**
+ * The presets of the grid's cards: their name and the values of the choices left as Default (the numbers of the
+ * card's box: cmm_dish_looks()). Only Classic for now.
+ *
+ * @return array key => array( 'label', 'values' ).
+ */
+function cmm_dish_presets() {
+	// Each: its name, its choices left as Default (values), the columns ('' = Auto), the gap and the photos'
+	// width : height on each screen, the text's padding and the card's corners ('r': the radius of Basics), the type
+	// (cmm_dish_type_preset()). The same numbers in classic.css (.cmm--gp-…): change them together.
+	$type = static function ( $name, $price, $desc, $wn = '600', $wp = '600' ) {
+		return array(
+			'name'  => array( 'font' => 'heading', 'weight' => $wn, 'size' => array_combine( array( 'd', 't', 'm' ), $name ), 'line' => array( 'd' => 1.3, 't' => 1.3, 'm' => 1.3 ) ),
+			'price' => array( 'font' => 'main', 'weight' => $wp, 'size' => array_combine( array( 'd', 't', 'm' ), $price ), 'line' => array( 'd' => 1.2, 't' => 1.2, 'm' => 1.2 ) ),
+			'desc'  => array( 'font' => '', 'weight' => '', 'size' => array_combine( array( 'd', 't', 'm' ), $desc ), 'line' => array( 'd' => 1.5, 't' => 1.5, 'm' => 1.5 ) ),
+		);
+	};
+	return array(
+		'classic' => array(
+			'label'   => __( 'Classic', 'restaurant-menu-manager' ),
+			'values'  => array( 'grid_text' => 'below', 'grid_shade' => 'gradient' ),
+			'cols'    => array( 'd' => '', 't' => '', 'm' => '1' ),
+			'gap'     => array( 'd' => 14, 't' => 14, 'm' => 14 ),
+			'ratio'   => array( 4, 3 ),
+			'padding' => array( 14, 16, 16, 16 ),
+			'radius'  => 'r',
+			'type'    => $type( array( 18, 17, 16 ), array( 17, 16, 15 ), array( 15, 14, 14 ) ),
+		),
+		'overlay' => array(
+			'label'   => __( 'Text over the photo', 'restaurant-menu-manager' ),
+			'values'  => array( 'grid_text' => 'photo', 'grid_shade' => 'gradient' ),
+			'cols'    => array( 'd' => '', 't' => '', 'm' => '1' ),
+			'gap'     => array( 'd' => 14, 't' => 14, 'm' => 14 ),
+			'ratio'   => array( 3, 4 ),
+			'padding' => array( 56, 16, 16, 16 ),
+			'radius'  => 'r',
+			'type'    => $type( array( 20, 18, 17 ), array( 18, 17, 16 ), array( 14, 14, 14 ) ),
+		),
+		'minimal' => array(
+			'label'   => __( 'Minimal', 'restaurant-menu-manager' ),
+			'values'  => array( 'grid_text' => 'below', 'grid_shade' => 'gradient' ),
+			'cols'    => array( 'd' => '', 't' => '', 'm' => '1' ),
+			'gap'     => array( 'd' => 24, 't' => 20, 'm' => 16 ),
+			'ratio'   => array( 4, 3 ),
+			'padding' => array( 12, 0, 0, 0 ),
+			'radius'  => 0,
+			'type'    => $type( array( 17, 16, 16 ), array( 16, 15, 15 ), array( 14, 14, 14 ), '500', '500' ),
+		),
+		'compact' => array(
+			'label'   => __( 'Compact', 'restaurant-menu-manager' ),
+			'values'  => array( 'grid_text' => 'below', 'grid_shade' => 'gradient' ),
+			'cols'    => array( 'd' => '4', 't' => '3', 'm' => '2' ),
+			'gap'     => array( 'd' => 12, 't' => 12, 'm' => 10 ),
+			'ratio'   => array( 16, 9 ),
+			'padding' => array( 10, 12, 12, 12 ),
+			'radius'  => 'r',
+			'type'    => $type( array( 16, 15, 15 ), array( 15, 14, 14 ), array( 13, 13, 13 ) ),
+		),
+	);
+}
+
+/**
+ * The preset of the grid's cards chosen (an unknown one: Classic).
+ *
+ * @param array $s Settings.
+ * @return array As cmm_dish_presets().
+ */
+function cmm_dish_preset( $s ) {
+	$presets = cmm_dish_presets();
+	return isset( $s['dish_preset'], $presets[ $s['dish_preset'] ] ) ? $presets[ $s['dish_preset'] ] : $presets['classic'];
+}
+
+/**
+ * The type of the dish cards in the preset chosen (a grid's preset, a list's style): the name, the price and the description, each screen. Shown
+ * greyed in the empty fields (Default); a value set wins.
+ *
+ * @param array $s Settings.
+ * @return array el => array( 'font', 'weight', 'size' => dev values, 'line' => dev values ).
+ */
+function cmm_dish_type_preset( $s ) {
+	if ( isset( $s['default_layout'] ) && 'grid' !== $s['default_layout'] ) {
+		return cmm_list_presets()[ cmm_list_style( $s, 'list' ) ]['type']; // A list: its style's.
+	}
+	return cmm_dish_preset( $s )['type'];
+}
+
+/**
+ * A choice of the grid's cards: the one set, or Default (''): the preset's.
+ *
+ * @param array  $s   Settings.
+ * @param string $key Setting.
+ * @return string
+ */
+function cmm_dish_pick( $s, $key ) {
+	$v = isset( $s[ $key ] ) ? (string) $s[ $key ] : '';
+	if ( '' !== $v ) {
+		return $v;
+	}
+	$preset = cmm_dish_preset( $s );
+	return isset( $preset['values'][ $key ] ) ? (string) $preset['values'][ $key ] : '';
+}
+
+/**
+ * The grid styles from before as now: Text over the photo = Classic with the text on the photo (its gradient,
+ * as then); the computer's Auto columns = Default; Minimal and Horizontal = Classic (their look: Margin, border, padding & radius; a horizontal card: the list).
+ *
+ * @param array $s Saved settings.
+ * @return array
+ */
+function cmm_grid_migrate( $s ) {
+	if ( isset( $s['grid_cols']['d'] ) && 'auto' === $s['grid_cols']['d'] ) {
+		$s['grid_cols']['d'] = ''; // Auto on the computer: Default (as the preset).
+	}
+	if ( isset( $s['grid_style'] ) && in_array( $s['grid_style'], array( 'overlay', 'minimal', 'horizontal' ), true ) ) {
+		if ( 'overlay' === $s['grid_style'] && ! isset( $s['grid_text'] ) ) {
+			$s['grid_text'] = 'photo';
+		}
+		$s['grid_style'] = 'classic';
+	}
+	return $s;
 }
 
 /**
@@ -2776,7 +2925,7 @@ function cmm_grid_styles() {
  */
 function cmm_dish_look_key( $s, $layout ) {
 	if ( 'grid' === $layout ) {
-		return isset( cmm_grid_styles()[ $s['grid_style'] ] ) && 'classic' !== $s['grid_style'] ? 'grid_' . $s['grid_style'] : 'grid';
+		return cmm_grid_on_photo( $s ) ? 'grid_overlay' : 'grid';
 	}
 	$style = cmm_list_style( $s, $layout );
 	return 'cards' === $style ? 'list' : ( 'lines' === $style ? 'lines' : 'list_' . $style );
@@ -3054,6 +3203,69 @@ function cmm_list_styles() {
 		'menu'    => __( 'Restaurant menu', 'restaurant-menu-manager' ),
 		'compact' => __( 'Compact', 'restaurant-menu-manager' ),
 	);
+}
+
+/**
+ * The photo's corners in the preset of the view (Default): a grid's photo to the card's edges (0; its corners cut by
+ * the card), Minimal's rounded as Basics; a list's picture rounded a little less than the card.
+ *
+ * @param array $s Settings.
+ * @return array d | t | m => px.
+ */
+function cmm_dish_img_radius_look( $s ) {
+	$r = max( 0, min( 30, (int) $s['radius'] ) );
+	if ( isset( $s['default_layout'] ) && 'grid' === $s['default_layout'] ) {
+		$v = 'minimal' === ( isset( $s['dish_preset'] ) ? $s['dish_preset'] : '' ) ? $r : 0;
+	} else {
+		$v = max( 0, $r - 2 );
+	}
+	return array( 'd' => $v, 't' => $v, 'm' => $v );
+}
+
+/**
+ * The type of a preset: the name (the headings font), the price (the main font) and the description, each screen.
+ *
+ * @param int[]  $name  Sizes of the name: computer, tablet, phone.
+ * @param int[]  $price Sizes of the price.
+ * @param int[]  $desc  Sizes of the description.
+ * @param string $wn    Weight of the name.
+ * @param string $wp    Weight of the price.
+ * @param float  $ld    Line-height of the description.
+ * @return array el => array( 'font', 'weight', 'size', 'line' ).
+ */
+function cmm_preset_type( $name, $price, $desc, $wn = '600', $wp = '600', $ld = 1.5 ) {
+	$dev = static function ( $a ) {
+		return array_combine( array( 'd', 't', 'm' ), $a );
+	};
+	return array(
+		'name'  => array( 'font' => 'heading', 'weight' => $wn, 'size' => $dev( $name ), 'line' => $dev( array( 1.3, 1.3, 1.3 ) ) ),
+		'price' => array( 'font' => 'main', 'weight' => $wp, 'size' => $dev( $price ), 'line' => $dev( array( 1.2, 1.2, 1.2 ) ) ),
+		'desc'  => array( 'font' => '', 'weight' => '', 'size' => $dev( $desc ), 'line' => $dev( array( $ld, $ld, $ld ) ) ),
+	);
+}
+
+/**
+ * The presets of a list (its styles, cmm_list_styles()): the choices left as Default and the type. Their pictures'
+ * size and gap: cmm_list_looks(); their box: cmm_dish_looks(). The same numbers in classic.css (.cmm--ls-…).
+ *
+ * @return array style => array( 'label', 'values', 'type' ).
+ */
+function cmm_list_presets() {
+	$types = array(
+		'cards'   => cmm_preset_type( array( 18, 17, 16 ), array( 17, 16, 15 ), array( 15, 14, 14 ) ),
+		'lines'   => cmm_preset_type( array( 18, 17, 16 ), array( 17, 16, 15 ), array( 15, 14, 14 ) ),
+		'menu'    => cmm_preset_type( array( 17, 16, 16 ), array( 17, 16, 16 ), array( 14, 14, 13 ), '600', '600', 1.45 ),
+		'compact' => cmm_preset_type( array( 16, 15, 15 ), array( 15, 14, 14 ), array( 13, 13, 13 ), '600', '600', 1.45 ),
+	);
+	$out = array();
+	foreach ( cmm_list_styles() as $k => $label ) {
+		$out[ $k ] = array(
+			'label'  => $label,
+			'values' => array( 'list_img_pos' => 'left', 'list_price' => 'right' ),
+			'type'   => $types[ $k ],
+		);
+	}
+	return $out;
 }
 
 /**

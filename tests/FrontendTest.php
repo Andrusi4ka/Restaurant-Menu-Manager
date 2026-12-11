@@ -74,12 +74,56 @@ class FrontendTest extends RMM_TestCase {
 		foreach ( array( 'grid', 'list', 'compact' ) as $layout ) {
 			$this->assertStringContainsString( 'cmm--' . $layout, $this->sc( "[cmm_menu id=\"$id\" layout=\"$layout\"]" ), $layout );
 		}
-		foreach ( array( 'overlay', 'minimal', 'horizontal' ) as $style ) {
-			$this->settings( array( 'grid_style' => $style, 'grid_plus' => 1, 'grid_lift' => 1, 'grid_ratio_w' => array( 'd' => 4, 't' => '', 'm' => 1 ), 'grid_ratio_h' => array( 'd' => 3, 't' => '', 'm' => 1 ), 'grid_price' => 'image', 'grid_cols' => array( 'd' => 3, 't' => 2, 'm' => 1 ), 'dish_shadow' => 1, 'dish_bg' => '#eeeeee', 'dish_border' => array( 'd' => array( 1, 1, 1, 1 ) ) ) );
+		foreach ( array( 'photo', 'below' ) as $place ) {
+			$this->settings( array( 'grid_style' => 'classic', 'grid_text' => $place, 'grid_plus' => 1, 'grid_lift' => 1, 'grid_ratio_w' => array( 'd' => 4, 't' => '', 'm' => 1 ), 'grid_ratio_h' => array( 'd' => 3, 't' => '', 'm' => 1 ), 'grid_price' => 'image', 'grid_cols' => array( 'd' => 3, 't' => 2, 'm' => 1 ), 'dish_shadow' => 1, 'dish_bg' => '#eeeeee', 'dish_border' => array( 'd' => array( 1, 1, 1, 1 ) ) ) );
 			$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
 			$this->assertStringContainsString( 'has-g-ratio', $html );
 			$this->assertStringContainsString( '--cmm-g-ratio-t:4 / 3;--cmm-g-ih-t:auto;--cmm-g-ratio-m:1 / 1;', $html, 'An empty tablet: the computer’s.' );
 		}
+		// Text and photo: on the photo its overlay (gradient: no class; the whole photo: its colours; none); under it, none of it.
+		$this->settings( array( 'grid_style' => 'classic', 'grid_text' => 'photo', 'grid_shade' => 'gradient', 'grid_overlay' => 'rgba(255,0,0,0.3)' ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		$this->assertStringContainsString( 'cmm--gs-overlay', $html );
+		$this->assertStringNotContainsString( 'cmm--gov-', $html );
+		$this->assertStringNotContainsString( '--cmm-g-ovc', $html, 'The colour only for the whole photo.' );
+		$this->settings( array( 'grid_style' => 'classic', 'grid_text' => 'photo', 'grid_shade' => 'flat', 'grid_overlay' => 'rgba(255,0,0,0.3)', 'grid_overlay_hover' => '#000000' ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		$this->assertStringContainsString( 'cmm--gov-flat', $html );
+		$this->assertStringContainsString( '--cmm-g-ovc:rgba(255,0,0,0.3);--cmm-g-ovch:#000000;', $html );
+		$this->settings( array( 'grid_style' => 'classic', 'grid_text' => 'photo', 'grid_shade' => '' ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		$this->assertStringContainsString( 'cmm--gs-overlay', $html );
+		$this->assertStringNotContainsString( 'cmm--gov-', $html, 'Default: the preset\'s gradient.' );
+		$this->settings( array( 'grid_style' => 'classic', 'grid_text' => 'photo', 'grid_shade' => 'none' ) );
+		$this->assertStringContainsString( 'cmm--gov-none', $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" ) );
+		$this->settings( array( 'grid_style' => 'classic', 'grid_text' => 'below', 'grid_shade' => 'flat' ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		$this->assertStringContainsString( 'cmm--gs-classic', $html );
+		$this->assertStringNotContainsString( 'cmm--gov-', $html );
+		$old = cmm_settings();
+		unset( $old['grid_text'] ); // Saved before the choice was there.
+		$old['grid_style'] = 'overlay';
+		update_option( 'cmm_settings', $old );
+		$this->assertStringContainsString( 'cmm--gs-overlay', $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" ), 'Text over the photo from before: on the photo.' );
+		// The presets: their class, their columns and gap where none are set (Compact: 4 / 3 / 2), their photos.
+		$this->settings( array( 'dish_preset' => 'compact', 'grid_cols' => array( 'd' => '', 't' => '', 'm' => '' ), 'grid_gap' => array( 'd' => '', 't' => '', 'm' => '' ), 'grid_ratio_w' => array( 'd' => '', 't' => '', 'm' => '' ), 'grid_ratio_h' => array( 'd' => '', 't' => '', 'm' => '' ), 'grid_text' => '' ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		$this->assertStringContainsString( 'cmm--gp-compact', $html );
+		$this->assertStringContainsString( '--cmm-g-cols-d:repeat(4, minmax(0, 1fr));--cmm-g-cols-t:repeat(3, minmax(0, 1fr));--cmm-g-cols-m:repeat(2, minmax(0, 1fr));', $html );
+		$this->assertStringContainsString( '--cmm-g-gap-d:12px;--cmm-g-gap-t:12px;--cmm-g-gap-m:10px;', $html );
+		$this->assertStringContainsString( '--cmm-g-ratio-d:16 / 9;', $html );
+		$this->settings( array( 'dish_preset' => 'overlay', 'grid_cols' => array( 'd' => '3', 't' => '', 'm' => '' ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		$this->assertStringContainsString( 'cmm--gs-overlay', $html, 'Text over the photo: the text on the photo by Default.' );
+		$this->assertStringContainsString( '--cmm-g-cols-d:repeat(3, minmax(0, 1fr));--cmm-g-cols-t:repeat(3, minmax(0, 1fr));', $html, 'Columns set: the smaller screens take them.' );
+		// The photo's corners: only when set; empty smaller screens the larger one's.
+		$this->settings( array( 'dish_preset' => 'classic', 'dish_img_radius' => array( 'd' => '12', 't' => '', 'm' => '4' ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" );
+		$this->assertStringContainsString( 'has-dish-ir', $html );
+		$this->assertStringContainsString( '--cmm-dish-ir-d:12px;--cmm-dish-ir-t:12px;--cmm-dish-ir-m:4px;', $html );
+		$this->settings( array( 'dish_img_radius' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
+		$this->assertStringNotContainsString( 'has-dish-ir', $this->sc( "[cmm_menu id=\"$id\" layout=\"grid\"]" ), 'Default: as the preset, from the design.' );
+		$this->settings( array( 'dish_preset' => 'classic' ) );
 		// The cards' box and colours: their switch off, as now (the ones set kept); on, as set.
 		$box = array( 'dish_bg' => '#eeeeee', 'dish_bcolor_hover' => '#ff0000', 'dish_border_style' => 'dashed', 'dish_padding' => array( 'd' => array( 9, 9, 9, 9 ) ) );
 		$this->settings( array_merge( $box, array( 'dish_box' => 0 ) ) );

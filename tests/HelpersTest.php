@@ -278,8 +278,49 @@ class HelpersTest extends RMM_TestCase {
 	public function test_looks() {
 		$s = cmm_settings();
 		$this->assertSame( 'grid', cmm_dish_look_key( $s, 'grid' ) );
-		$s['grid_style'] = 'overlay';
-		$this->assertSame( 'grid_overlay', cmm_dish_look_key( $s, 'grid' ) );
+		$s['grid_text'] = 'photo';
+		$this->assertSame( 'grid_overlay', cmm_dish_look_key( $s, 'grid' ), 'The text on the photo.' );
+		$this->assertSame( array( 'classic' ), array_keys( cmm_grid_styles() ) );
+		// The styles from before: Text over the photo = Classic on the photo, Minimal and Horizontal = Classic.
+		$this->assertSame( array( 'grid_style' => 'classic', 'grid_text' => 'photo' ), cmm_grid_migrate( array( 'grid_style' => 'overlay' ) ) );
+		$this->assertSame( array( 'grid_style' => 'classic' ), cmm_grid_migrate( array( 'grid_style' => 'minimal' ) ) );
+		$this->assertSame( array( 'grid_style' => 'classic' ), cmm_grid_migrate( array( 'grid_style' => 'horizontal' ) ) );
+		$this->assertSame( array( 'grid_cols' => array( 'd' => '', 't' => 'auto' ) ), cmm_grid_migrate( array( 'grid_cols' => array( 'd' => 'auto', 't' => 'auto' ) ) ) );
+		// Default (''): the preset's; a choice of its own wins.
+		$s['grid_text']  = '';
+		$s['grid_shade'] = '';
+		$this->assertSame( array( 'below', 'gradient' ), array( cmm_dish_pick( $s, 'grid_text' ), cmm_dish_pick( $s, 'grid_shade' ) ) );
+		$this->assertFalse( cmm_grid_on_photo( $s ) );
+		$s['grid_shade']  = 'none';
+		$s['dish_preset'] = 'nope';
+		$this->assertSame( array( 'none', 'below' ), array( cmm_dish_pick( $s, 'grid_shade' ), cmm_dish_pick( $s, 'grid_text' ) ), 'An unknown preset: Classic.' );
+		$this->assertSame( array( 'classic', 'overlay', 'minimal', 'compact' ), array_keys( cmm_dish_presets() ) );
+		foreach ( cmm_dish_presets() as $k => $p ) {
+			foreach ( array( 'label', 'values', 'cols', 'gap', 'ratio', 'padding', 'radius', 'type' ) as $part ) {
+				$this->assertArrayHasKey( $part, $p, "$k: $part" );
+			}
+		}
+		$m = array( 'dish_preset' => 'minimal', 'default_layout' => 'grid' ) + $s;
+		$this->assertSame( array( 12, 0, 0, 0 ), cmm_dish_looks( $m )['grid']['padding'] );
+		$this->assertSame( array( 0, 0, 0, 0 ), cmm_dish_looks( $m )['grid']['radius'] );
+		$this->assertSame( 17, cmm_dish_type_preset( $m )['name']['size']['d'] );
+		// The photo's corners by Default: a grid's 0 (Minimal: Basics'), a list's Basics' less 2.
+		$this->assertSame( array( 'd' => 10, 't' => 10, 'm' => 10 ), cmm_dish_img_radius_look( array( 'radius' => 10 ) + $m ) );
+		$this->assertSame( 0, cmm_dish_img_radius_look( array( 'radius' => 10, 'dish_preset' => 'classic', 'default_layout' => 'grid' ) )['d'] );
+		$this->assertSame( 8, cmm_dish_img_radius_look( array( 'radius' => 10, 'default_layout' => 'list' ) )['m'] );
+		// A list: its style's type; the presets the styles, their choices Default left / right.
+		$this->assertSame( array_keys( cmm_list_styles() ), array_keys( cmm_list_presets() ) );
+		$this->assertSame( 16, cmm_dish_type_preset( array( 'default_layout' => 'list', 'list_style' => 'compact' ) )['name']['size']['d'] );
+		$this->assertSame( array( 'list_img_pos' => 'left', 'list_price' => 'right' ), cmm_list_presets()['menu']['values'] );
+		$this->assertSame( array( '', '' ), array( cmm_default_settings()['list_img_pos'], cmm_default_settings()['list_price'] ) );
+		// The dots never switched (not sent): unchosen, as the preset; switched: as set.
+		$this->assertSame( array( 'd' => '', 't' => '', 'm' => '' ), CMM_Admin::sanitize_settings( array() )['list_leader'] );
+		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 0 ), CMM_Admin::sanitize_settings( array( 'list_leader' => array( 'd' => '1', 't' => '0', 'm' => '0' ) ) )['list_leader'] );
+		$this->assertSame( 'photo', cmm_dish_pick( array( 'dish_preset' => 'overlay', 'grid_text' => '' ), 'grid_text' ), 'Text over the photo: on the photo by Default.' );
+		$this->assertSame( 'below', cmm_dish_pick( array( 'dish_preset' => 'overlay', 'grid_text' => 'below' ), 'grid_text' ), 'A choice of its own wins.' );
+		// The grid's padding: its text's (on the photo with room for the gradient above).
+		$this->assertSame( array( 14, 16, 16, 16 ), cmm_dish_looks( $s )['grid']['padding'] );
+		$this->assertSame( array( 56, 16, 16, 16 ), cmm_dish_looks( $s )['grid_overlay']['padding'] );
 		$this->assertSame( 'list', cmm_dish_look_key( $s, 'list' ) );
 		$this->assertSame( 'lines', cmm_dish_look_key( $s, 'compact' ) );
 		$s['list_style'] = 'menu';
@@ -302,10 +343,11 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( array( 'classic', 0 ), array( cmm_settings()['dm_layout'], cmm_settings()['dm_show_images'] ) );
 		$this->assertSame( array( 'classic', array( 'd' => 0, 't' => 0, 'm' => 0 ) ), array_values( array_intersect_key( CMM_Admin::sanitize_settings( array( 'dm_layout' => 'text', 'dm_show_images' => '1' ) ), array_flip( array( 'dm_layout', 'dm_show_images' ) ) ) ) );
 		$this->assertSame( 64, cmm_list_looks( 'menu' )['img']['d'] );
-		// The grid pictures' proportions on each screen: empty, the larger screen's; none set: ''.
-		$this->assertSame( array( 'd' => '', 't' => '', 'm' => '' ), cmm_grid_ratio_css( cmm_default_settings() ) );
+		// The grid pictures' proportions on each screen: empty, the larger screen's; none set: the preset's.
+		$this->assertSame( array( 'd' => '4 / 3', 't' => '4 / 3', 'm' => '4 / 3' ), cmm_grid_ratio_css( cmm_default_settings() ) );
+		$this->assertSame( array( 'd' => '16 / 9', 't' => '16 / 9', 'm' => '16 / 9' ), cmm_grid_ratio_css( array( 'dish_preset' => 'compact' ) + cmm_default_settings() ) );
 		$this->assertSame( array( 'd' => '4 / 3', 't' => '4 / 3', 'm' => '1 / 1' ), cmm_grid_ratio_css( array( 'grid_ratio_w' => array( 'd' => 4, 't' => '', 'm' => 1 ), 'grid_ratio_h' => array( 'd' => 3, 't' => '', 'm' => 1 ) ) ) );
-		$this->assertSame( array( 'd' => '', 't' => '50 / 9', 'm' => '50 / 9' ), cmm_grid_ratio_css( array( 'grid_ratio_w' => array( 'd' => 5, 't' => 99, 'm' => '' ), 'grid_ratio_h' => array( 'd' => '', 't' => 9, 'm' => '' ) ) ) );
+		$this->assertSame( array( 'd' => '4 / 3', 't' => '50 / 9', 'm' => '50 / 9' ), cmm_grid_ratio_css( array( 'grid_ratio_w' => array( 'd' => 5, 't' => 99, 'm' => '' ), 'grid_ratio_h' => array( 'd' => '', 't' => 9, 'm' => '' ) ) ) );
 		// From before: one ratio for all screens (of a list or “own”), now the computer's.
 		$pairs = static function ( $s ) {
 			$s = cmm_catimg_migrate( $s );

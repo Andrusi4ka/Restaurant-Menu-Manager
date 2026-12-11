@@ -286,7 +286,15 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--grid .cmm-dish__img { flex: none; }
 .cmm--grid .cmm-dish__img img { width: 100%; height: 190px; border-radius: 0; }
 .cmm--grid .cmm-dish__body { padding: 14px 16px 16px; }
-.cmm--grid .cmm-dish__head { flex-direction: column; gap: 2px; }
+.cmm--grid .cmm-dish__head { flex-direction: column; gap: 4px; }
+/* Preset Classic (the grid): the name above all, the price its accent, the text quieter (cmm_dish_type_preset(): the
+   same numbers, shown greyed in the settings; the type set there wins, its CSS comes after this). */
+.cmm--grid .cmm-dish__name { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.cmm--grid .cmm-dish__price { font-family: var(--cmm-font, inherit); font-size: 17px; font-weight: 600; line-height: 1.2; }
+.cmm--grid .cmm-dish__desc { --cmm-type-lh: 1.5; font-size: 15px; line-height: 1.5; }
+.cmm--grid :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 14px; line-height: 1.45; }
+@media (max-width: 1024px) { .cmm--grid .cmm-dish__name { font-size: 17px; } .cmm--grid .cmm-dish__price { font-size: 16px; } .cmm--grid .cmm-dish__desc { font-size: 14px; } .cmm--grid :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 13px; } }
+@media (max-width: 600px) { .cmm--grid .cmm-dish__name { font-size: 16px; } .cmm--grid .cmm-dish__price { font-size: 15px; } }
 .cmm--grid .cmm-dish__price { text-align: left; }
 .cmm--list .cmm-dish__head .cmm-dish__name { flex: 1; }
 .cmm--compact .cmm-dishes { gap: 0; }
@@ -301,7 +309,33 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--grid.has-g-cols .cmm-dishes { grid-template-columns: var(--cmm-g-cols); }
 .cmm--grid.has-g-gap .cmm-dishes { gap: var(--cmm-g-gap); }
 .cmm--list.has-l-gap .cmm-dishes { gap: var(--cmm-l-gap); }
-/* The pictures' proportions where set (Size and shape); a screen without: 190 px high (--cmm-g-ih unset). */
+/* The photos' proportions (Content of the cards → Photo; empty: the preset's). */
+.cmm--grid.has-g-ratio .cmm-dish__img img { height: auto; aspect-ratio: var(--cmm-g-ratio); object-fit: cover; }
+/* The photo's corners (Content of the cards → Photo), each screen. */
+.cmm { --cmm-dish-ir: var(--cmm-dish-ir-d); }
+@media (max-width: 1024px) { .cmm { --cmm-dish-ir: var(--cmm-dish-ir-t); } }
+@media (max-width: 600px) { .cmm { --cmm-dish-ir: var(--cmm-dish-ir-m); } }
+.cmm.has-dish-ir .cmm-dish__img img { border-radius: var(--cmm-dish-ir); }
+/* The other presets of the grid (cmm_dish_presets(): the same numbers). :where() keeps them as weak as Classic's, so
+   the type and box set in the settings still win. */
+.cmm--grid:where(.cmm--gp-overlay) .cmm-dish__name { font-size: 20px; }
+.cmm--grid:where(.cmm--gp-overlay) .cmm-dish__price { font-size: 18px; }
+.cmm--grid:where(.cmm--gp-overlay) .cmm-dish__desc { font-size: 14px; }
+@media (max-width: 1024px) { .cmm--grid:where(.cmm--gp-overlay) .cmm-dish__name { font-size: 18px; } .cmm--grid:where(.cmm--gp-overlay) .cmm-dish__price { font-size: 17px; } }
+@media (max-width: 600px) { .cmm--grid:where(.cmm--gp-overlay) .cmm-dish__name { font-size: 17px; } .cmm--grid:where(.cmm--gp-overlay) .cmm-dish__price { font-size: 16px; } }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish { background: none; border-radius: 0; overflow: visible; }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__img img { border-radius: var(--cmm-radius); }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__body { padding: 12px 0 0; }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__name { font-size: 17px; font-weight: 500; }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__price { font-size: 16px; font-weight: 500; }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__desc { font-size: 14px; }
+@media (max-width: 1024px) { .cmm--grid:where(.cmm--gp-minimal) .cmm-dish__name { font-size: 16px; } .cmm--grid:where(.cmm--gp-minimal) .cmm-dish__price { font-size: 15px; } }
+.cmm--grid:where(.cmm--gp-compact) .cmm-dish__body { padding: 10px 12px 12px; }
+.cmm--grid:where(.cmm--gp-compact) .cmm-dish__name { font-size: 16px; }
+.cmm--grid:where(.cmm--gp-compact) .cmm-dish__price { font-size: 15px; }
+.cmm--grid:where(.cmm--gp-compact) .cmm-dish__desc { font-size: 13px; }
+.cmm--grid:where(.cmm--gp-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 12px; }
+@media (max-width: 1024px) { .cmm--grid:where(.cmm--gp-compact) .cmm-dish__name { font-size: 15px; } .cmm--grid:where(.cmm--gp-compact) .cmm-dish__price { font-size: 14px; } .cmm--grid:where(.cmm--gp-compact) .cmm-dish__desc { font-size: 13px; } .cmm--grid:where(.cmm--gp-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 12px; } }
 /* Grid: the price on the picture. */
 .cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) { position: relative; }
 .cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 4px 11px; border-radius: 999px; background: var(--cmm-bg, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
@@ -319,6 +353,9 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm.has-dish-m .cmm-dishes__item { margin: var(--cmm-dish-m); }
 .cmm.has-dish-bw .cmm-dish { border-width: var(--cmm-dish-bw); border-style: var(--cmm-dish-bs, solid); border-color: var(--cmm-dish-bc, var(--cmm-line)); }
 .cmm.has-dish-p .cmm-dish { padding: var(--cmm-dish-p); }
+/* The grid: the padding of the text (the photo stays at the card's edges). */
+.cmm--grid.has-dish-p .cmm-dish { padding: 0; }
+.cmm--grid.has-dish-p .cmm-dish__body, .cmm--grid.has-dish-p.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__body { padding: var(--cmm-dish-p); }
 .cmm.has-dish-r .cmm-dish { border-radius: var(--cmm-dish-r); }
 .cmm.has-dish-bg .cmm-dish { background: var(--cmm-dish-bg); }
 .cmm.has-dish-bc .cmm-dish { border-color: var(--cmm-dish-bc); }
@@ -345,17 +382,11 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__desc.is-cut { -webkit-mask-image: none; mask-image: none; }
 .cmm--gs-overlay.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { color: var(--cmm-accent); }
 /* Minimal: no box, the photo with rounded corners, the text under it. */
-.cmm--gs-minimal .cmm-dish { background: none; overflow: visible; }
-.cmm--gs-minimal .cmm-dish__img img { border-radius: var(--cmm-radius); }
-.cmm--gs-minimal .cmm-dish__body { padding: 12px 2px 4px; }
+/* The text on the photo, its overlay: the whole photo (its colour in each state: Settings → Appearance → Dish cards) or none. */
+.cmm--gov-flat .cmm-dish:has(.cmm-dish__img) .cmm-dish__body, .cmm--gov-none .cmm-dish:has(.cmm-dish__img) .cmm-dish__body { background: none; }
+.cmm--gov-flat .cmm-dish__img::before { content: ""; position: absolute; inset: 0; background: var(--cmm-g-ovc, rgba(0, 0, 0, .4)); transition: background .2s; pointer-events: none; }
+.cmm--gov-flat .cmm-dish:hover .cmm-dish__img::before { background: var(--cmm-g-ovch, rgba(0, 0, 0, .5)); }
 /* Horizontal: a small photo on the left, the text on the right; cards at least 340 px wide. */
-.cmm--gs-horizontal .cmm-dishes { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
-.cmm--gs-horizontal .cmm-dish { flex-direction: row; gap: 12px; padding: 12px; }
-.cmm--gs-horizontal .cmm-dish__img { flex: 0 0 110px; }
-.cmm--grid.cmm--gs-horizontal .cmm-dish__img img { width: 110px; height: 110px; border-radius: calc(var(--cmm-radius) - 2px); }
-.cmm--grid.cmm--gs-horizontal.has-g-ratio .cmm-dish__img img { height: var(--cmm-g-ih, 110px); }
-.cmm--gs-horizontal .cmm-dish__body { padding: 0; }
-@media (max-width: 560px) { .cmm--gs-horizontal .cmm-dish__img { flex-basis: 84px; } .cmm--grid.cmm--gs-horizontal .cmm-dish__img img { width: 84px; height: 84px; } .cmm--grid.cmm--gs-horizontal.has-g-ratio .cmm-dish__img img { height: var(--cmm-g-ih, 84px); } }
 /* “Add” as a round “+” on the photo (bottom right); “✓” when in the cart. */
 .cmm-dish__img { position: relative; }
 .cmm-dish__img .cmm-add--plus { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; line-height: 1; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); }
@@ -1141,4 +1172,36 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 	.cmm-drawer__foot { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); }
 	.cmm-drawer__panel .cmm-orderstep { padding: 10px 14px calc(14px + env(safe-area-inset-bottom)); }
 	.cmm-orderstep .wpforms-container .wpforms-field { padding: 8px 0; }
+}
+
+/* The presets of a list (cmm_list_presets(): the same numbers): Cards and Lines, Restaurant menu, Compact. After the
+   styles' own sizes; :where() keeps them as weak, so the type set in the settings (its CSS comes later) still wins. */
+.cmm--list .cmm-dish__name { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.cmm--list .cmm-dish__price { font-family: var(--cmm-font, inherit); font-size: 17px; font-weight: 600; line-height: 1.2; }
+.cmm--list .cmm-dish__desc { --cmm-type-lh: 1.5; font-size: 15px; line-height: 1.5; }
+.cmm--list :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 14px; line-height: 1.45; }
+.cmm--list:where(.cmm--ls-menu) .cmm-dish__name { font-size: 17px; }
+.cmm--list:where(.cmm--ls-menu) .cmm-dish__desc { --cmm-type-lh: 1.45; font-size: 14px; line-height: 1.45; }
+.cmm--list:where(.cmm--ls-menu) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 13px; }
+.cmm--list:where(.cmm--ls-compact) .cmm-dish__name { font-size: 16px; }
+.cmm--list:where(.cmm--ls-compact) .cmm-dish__price { font-size: 15px; }
+.cmm--list:where(.cmm--ls-compact) .cmm-dish__desc { --cmm-type-lh: 1.45; font-size: 13px; line-height: 1.45; }
+.cmm--list:where(.cmm--ls-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 12px; }
+@media (max-width: 1024px) {
+	.cmm--list .cmm-dish__name { font-size: 17px; }
+	.cmm--list .cmm-dish__price { font-size: 16px; }
+	.cmm--list .cmm-dish__desc { font-size: 14px; }
+	.cmm--list :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 13px; }
+	.cmm--list:where(.cmm--ls-menu) .cmm-dish__name, .cmm--list:where(.cmm--ls-menu) .cmm-dish__price { font-size: 16px; }
+	.cmm--list:where(.cmm--ls-compact) .cmm-dish__name { font-size: 15px; }
+	.cmm--list:where(.cmm--ls-compact) .cmm-dish__price { font-size: 14px; }
+	.cmm--list:where(.cmm--ls-compact) .cmm-dish__desc { font-size: 13px; }
+	.cmm--list:where(.cmm--ls-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 12px; }
+}
+@media (max-width: 600px) {
+	.cmm--list .cmm-dish__name { font-size: 16px; }
+	.cmm--list .cmm-dish__price { font-size: 15px; }
+	.cmm--list:where(.cmm--ls-menu) .cmm-dish__price { font-size: 16px; }
+	.cmm--list:where(.cmm--ls-menu) .cmm-dish__desc { font-size: 13px; }
+	.cmm--list:where(.cmm--ls-compact) .cmm-dish__price { font-size: 14px; }
 }

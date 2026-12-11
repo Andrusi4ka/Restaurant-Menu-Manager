@@ -1230,20 +1230,34 @@ class CMM_Frontend {
 		$box_look = cmm_dish_looks( $s );
 		if ( 'grid' === $layout ) {
 			$box_look = $box_look[ cmm_dish_look_key( $s, 'grid' ) ];
-			$cls[]    = 'cmm--gs-' . ( isset( cmm_grid_styles()[ $s['grid_style'] ] ) ? $s['grid_style'] : 'classic' );
+			// The text on the photo: its own class (as the style “Text over the photo” before), its overlay and its colours.
+			$cls[]    = 'cmm--gs-' . ( cmm_grid_on_photo( $s ) ? 'overlay' : ( isset( cmm_grid_styles()[ $s['grid_style'] ] ) ? $s['grid_style'] : 'classic' ) );
+			$gshade = cmm_dish_pick( $s, 'grid_shade' );
+			if ( cmm_grid_on_photo( $s ) && in_array( $gshade, array( 'flat', 'none' ), true ) ) {
+				$cls[] = 'cmm--gov-' . $gshade;
+				foreach ( array( '' => '', '_hover' => 'h' ) as $sfx => $p ) {
+					$ovc = cmm_overlay_color( $s[ 'grid_overlay' . $sfx ] );
+					if ( $ovc && 'flat' === $gshade ) {
+						$vars .= '--cmm-g-ovc' . $p . ':' . $ovc . ';';
+					}
+				}
+			}
 			if ( ! empty( $s['grid_lift'] ) ) {
 				$cls[] = 'cmm--lift';
 			}
-			$per_dev(
-				'g-cols',
-				$s['grid_cols'],
-				array( 'd' => '', 't' => '', 'm' => '1' ),
-				static function ( $n ) {
-					return '' === $n || 'auto' === $n ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(' . max( 1, min( 6, (int) $n ) ) . ', minmax(0, 1fr))';
+			// The preset: its class, its columns and gap where none are set (always written: they differ by preset).
+			$preset = cmm_dish_preset( $s );
+			$cls[]  = 'cmm--gp-' . ( isset( cmm_dish_presets()[ $s['dish_preset'] ] ) ? $s['dish_preset'] : 'classic' );
+			$cols   = static function ( $n ) {
+				return '' === $n || 'auto' === $n ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(' . max( 1, min( 6, (int) $n ) ) . ', minmax(0, 1fr))';
+			};
+			foreach ( array( 'g-cols' => array( $s['grid_cols'], $preset['cols'], $cols ), 'g-gap' => array( $s['grid_gap'], $preset['gap'], $px ) ) as $key => $one ) {
+				$cls[] = 'has-' . $key;
+				foreach ( cmm_dev_chain_look( $one[0], $one[1] ) as $dev => $pair ) {
+					$vars .= '--cmm-' . $key . '-' . $dev . ':' . $one[2]( $pair[0] ) . ';';
 				}
-			);
-			$per_dev( 'g-gap', $s['grid_gap'], array( 'd' => 14, 't' => 14, 'm' => 14 ), $px );
-			// The pictures' proportions on the screens they are set for (and the smaller ones); the others: 190 px high.
+			}
+			// The pictures' proportions on each screen (empty: the larger screen's, or the preset's).
 			$ratios = array_filter( cmm_grid_ratio_css( $s ) );
 			if ( $ratios ) {
 				$cls[] = 'has-g-ratio';
@@ -1311,6 +1325,9 @@ class CMM_Frontend {
 				$cls[] = 'cmm--price-name';
 			}
 		}
+		// The photo's corners, each screen: only when set (empty: the larger screen's, else the preset's).
+		$ir_look = cmm_dish_img_radius_look( array( 'default_layout' => 'grid' === $layout ? 'grid' : 'list' ) + $s );
+		$per_dev( 'dish-ir', isset( $s['dish_img_radius'] ) ? $s['dish_img_radius'] : '', $ir_look, $px );
 		// The card's box: a group only when something of it is set.
 		$units = array(
 			'margin'  => cmm_box_units( $s['dish_margin_unit'] ),
