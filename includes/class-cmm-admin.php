@@ -2603,7 +2603,7 @@ class CMM_Admin {
 				}
 				?>
 				<?php foreach ( self::devices() as $dev => $meta ) : ?>
-					<input type="number" id="<?php echo esc_attr( 'cmm-' . str_replace( '_', '-', $key ) . '-' . $dev . '-' . $i ); ?>" class="cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>" data-state="<?php echo esc_attr( $st ); ?>" data-group="<?php echo esc_attr( $g ); ?>" data-part="<?php echo (int) $i; ?>" name="s[<?php echo esc_attr( $key ); ?>][<?php echo esc_attr( $dev ); ?>][<?php echo (int) $i; ?>]" value="<?php echo esc_attr( (string) $box[ $dev ][ $i ] ); ?>" min="0" max="<?php echo (int) $max; ?>" data-px-max="<?php echo (int) $grp['max']; ?>" step="1"<?php echo 'd' === $dev ? ' placeholder="' . esc_attr( isset( $grp['ph'] ) ? (string) $grp['ph'][ $i ] : $grp['empty'] ) . '"' : ''; ?><?php echo 'd' === $dev && 'normal' === $st ? '' : ' hidden'; ?> aria-label="<?php echo esc_attr( $grp['what'] . ' – ' . $grp['names'][ $i ] . ' – ' . $meta[0] . ( 'normal' === $st ? '' : ' – ' . $st ) ); ?>">
+					<input type="number" id="<?php echo esc_attr( 'cmm-' . str_replace( '_', '-', $key ) . '-' . $dev . '-' . $i ); ?>" class="cmm-dev-input" data-dev="<?php echo esc_attr( $dev ); ?>" data-state="<?php echo esc_attr( $st ); ?>" data-group="<?php echo esc_attr( $g ); ?>" data-part="<?php echo (int) $i; ?>" name="s[<?php echo esc_attr( $key ); ?>][<?php echo esc_attr( $dev ); ?>][<?php echo (int) $i; ?>]" value="<?php echo esc_attr( (string) $box[ $dev ][ $i ] ); ?>" min="0" max="<?php echo (int) $max; ?>" data-px-max="<?php echo (int) $grp['max']; ?>" step="1"<?php echo 'd' === $dev ? ' placeholder="' . esc_attr( isset( $grp['ph'] ) ? (string) $grp['ph'][ $i ] : $grp['empty'] ) . '"' : ''; ?><?php echo 'd' !== $dev && isset( $grp['dev'] ) ? ' data-look="' . esc_attr( (string) $grp['dev'][ $dev ][ $i ] ) . '"' : ''; ?><?php echo 'd' === $dev && 'normal' === $st ? '' : ' hidden'; ?> aria-label="<?php echo esc_attr( $grp['what'] . ' – ' . $grp['names'][ $i ] . ' – ' . $meta[0] . ( 'normal' === $st ? '' : ' – ' . $st ) ); ?>">
 				<?php endforeach; ?>
 			<?php endforeach; ?>
 			<?php if ( $grp['units'] ) : ?>
@@ -2651,9 +2651,14 @@ class CMM_Admin {
 		$stated = 'menus' === $p ? array( 'border', 'radius' ) : array();
 		if ( 'menus' !== $p ) {
 			// Empty on the computer: the look's / as now (its numbers greyed).
-			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( in_array( $p, array( 'chips', 'filt' ), true ) ? cmm_tab_style( cmm_chips_view( $s, $p ) ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : ( in_array( $p, array( 'catimg', 'fxcatimg' ), true ) ? cmm_catimg_look( $s ) : ( 'catbox' === $p ? cmm_catbox_look() : ( 'cartv' === $p ? cmm_cartv_look() : cmm_search_look() ) ) ) ) ) ) );
+			$look = 'tabs' === $p ? cmm_tab_style( $s ) : ( in_array( $p, array( 'chips', 'filt' ), true ) ? cmm_tab_style( cmm_chips_view( $s, $p ) ) : ( 'dish' === $p ? cmm_dish_looks( $s )[ self::dish_look_key( $s ) ] : ( 'dm' === $p ? cmm_dm_looks( $s )[ cmm_dm_layout( $s ) ] : ( 'fx' === $p ? cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ] : ( in_array( $p, array( 'catimg', 'fxcatimg' ), true ) ? cmm_catimg_look( $s ) : ( 'fxcatbox' === $p ? cmm_fxcat_look( $s )['catbox'] : ( 'catbox' === $p ? cmm_catbox_look() : ( 'cartv' === $p ? cmm_cartv_look() : cmm_search_look() ) ) ) ) ) ) ) );
 			foreach ( $gr as $g => $grp ) {
-				$gr[ $g ]['ph'] = $look[ $g ];
+				if ( isset( $look[ $g ]['d'] ) ) { // Its own number on each screen (a complex menu's sheet).
+					$gr[ $g ]['ph']  = $look[ $g ]['d'];
+					$gr[ $g ]['dev'] = $look[ $g ];
+				} else {
+					$gr[ $g ]['ph'] = $look[ $g ];
+				}
 			}
 		}
 		?>
@@ -3386,11 +3391,12 @@ class CMM_Admin {
 			$widths[ $k ] = $def[1];
 		}
 		?>
-		<div class="cmm-card cmm-dm-more cmm-dmlayout" data-looks="<?php echo esc_attr( wp_json_encode( cmm_dm_looks( $s ) ) ); ?>" data-widths="<?php echo esc_attr( wp_json_encode( $widths ) ); ?>"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+		<?php $dmp = cmm_dm_presets(); // Its numbers greyed below (the photo, the type), as the dish cards' presets. ?>
+		<div class="cmm-card cmm-dm-more cmm-dmlayout" data-presets="<?php echo esc_attr( wp_json_encode( $dmp ) ); ?>" data-looks="<?php echo esc_attr( wp_json_encode( cmm_dm_looks( $s ) ) ); ?>" data-widths="<?php echo esc_attr( wp_json_encode( $widths ) ); ?>"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php $tip = __( 'Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s.', 'restaurant-menu-manager' ); ?>
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Layout', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Preset', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
-				<legend class="screen-reader-text"><?php esc_html_e( 'Layout', 'restaurant-menu-manager' ); ?></legend>
+				<legend class="screen-reader-text"><?php esc_html_e( 'Preset', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( cmm_dm_layouts() as $k => $def ) : ?>
 						<label class="cmm-tilepick__item">
@@ -3484,7 +3490,7 @@ class CMM_Admin {
 						<?php
 						// Aspect-ratio as the menu pictures': the two numbers on each screen; empty: greyed, the larger screen's (the computer: 4 : 3).
 						$pairs = cmm_dm_ratio_pairs( $s );
-						$prev  = array( 4, 3 );
+						$prev  = $dmp[ $layout ]['ratio']; // Empty: the preset's.
 						?>
 						<div class="cmm-field cmm-resp cmm-tile-ratio" data-tile="s[dm_layout]" data-ratios="{}">
 							<div class="cmm-resp__head"><label for="cmm-dm-ratio-w"><?php echo esc_html( 'Aspect-ratio' ); ?></label><?php self::device_switch(); ?></div>
@@ -3512,7 +3518,7 @@ class CMM_Admin {
 							<?php endforeach; ?>
 						</select>
 					</p>
-					<?php self::device_field( 'dm_name_size', 'Font-size', cmm_dev_values( $s['dm_name_size'] ), array( 'min' => 10, 'max' => 60, 'unit' => 'px', 'chain' => '' ) ); ?>
+					<?php self::device_field( 'dm_name_size', 'Font-size', cmm_dev_values( $s['dm_name_size'] ), array( 'min' => 10, 'max' => 60, 'unit' => 'px', 'chain' => '' ) + array( 'looks' => $dmp[ $layout ]['ns'] ) ); ?>
 					<?php self::device_field( 'dm_name_weight', 'Font-weight', cmm_dev_values( $s['dm_name_weight'] ), array( 'choices' => $wts, 'labels' => true, 'chain' => '' ) ); ?>
 					<?php self::device_field( 'dm_name_transform', 'Text-transform', cmm_dev_values( $s['dm_name_transform'] ), array( 'choices' => array( '' => $as_now, 'none' => 'none', 'uppercase' => 'uppercase', 'capitalize' => 'capitalize' ), 'labels' => true, 'chain' => '' ) ); ?>
 					<?php self::device_field( 'dm_name_letter', 'Letter-spacing', cmm_dev_values( $s['dm_name_letter'] ), array( 'min' => -2, 'max' => 10, 'step' => 0.1, 'unit' => 'px', 'chain' => '' ) ); ?>
@@ -3532,7 +3538,7 @@ class CMM_Admin {
 							<?php endforeach; ?>
 						</select>
 					</p>
-					<?php self::device_field( 'dm_price_size', 'Font-size', cmm_dev_values( $s['dm_price_size'] ), array( 'min' => 10, 'max' => 48, 'unit' => 'px', 'chain' => '' ) ); ?>
+					<?php self::device_field( 'dm_price_size', 'Font-size', cmm_dev_values( $s['dm_price_size'] ), array( 'min' => 10, 'max' => 48, 'unit' => 'px', 'chain' => '' ) + array( 'looks' => $dmp[ $layout ]['ps'] ) ); ?>
 					<?php self::device_field( 'dm_price_weight', 'Font-weight', cmm_dev_values( $s['dm_price_weight'] ), array( 'choices' => $wts, 'labels' => true, 'chain' => '' ) ); ?>
 					<?php self::device_field( 'dm_price_line', 'Line-height', cmm_dev_values( $s['dm_price_line'] ), array( 'min' => 0.8, 'max' => 3, 'step' => 0.05, 'chain' => '' ) ); ?>
 					<?php $color( 'dm_price_color', '' !== (string) $s['type_price_color'] ? (string) $s['type_price_color'] : (string) $s['accent_color'] ); ?>
@@ -3592,8 +3598,8 @@ class CMM_Admin {
 				</div>
 				<?php $choice( 'dm_show_diets', __( 'Diets', 'restaurant-menu-manager' ) ); ?>
 				<div class="cmm-sizegrid cmm-sizegrid--4 cmm-typogrid cmm-textrow">
-					<?php self::device_field( 'dm_text_size', 'Font-size', cmm_dev_values( $s['dm_text_size'] ), array( 'min' => 10, 'max' => 30, 'unit' => 'px', 'chain' => '' ) ); ?>
-					<?php self::device_field( 'dm_text_line', 'Line-height', cmm_dev_values( $s['dm_text_line'] ), array( 'min' => 0.8, 'max' => 3, 'step' => 0.05, 'chain' => '' ) ); ?>
+					<?php self::device_field( 'dm_text_size', 'Font-size', cmm_dev_values( $s['dm_text_size'] ), array( 'min' => 10, 'max' => 30, 'unit' => 'px', 'chain' => '' ) + array( 'looks' => $dmp[ $layout ]['xs'] ) ); ?>
+					<?php self::device_field( 'dm_text_line', 'Line-height', cmm_dev_values( $s['dm_text_line'] ), array( 'min' => 0.8, 'max' => 3, 'step' => 0.05, 'chain' => '' ) + array( 'looks' => $dmp[ $layout ]['xlh'] ) ); ?>
 					<?php $color( 'dm_text_color', '' !== (string) $s['type_desc_color'] ? (string) $s['type_desc_color'] : (string) $s['muted_color'] ); ?>
 				</div>
 			</div>
@@ -3625,7 +3631,7 @@ class CMM_Admin {
 		<div class="cmm-card cmm-dm-more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php $tip = __( 'Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ); ?>
 			<?php $box_on = cmm_box_on( $s, 'dm' ); // As the menu pictures: the switch by the title; off, the window as now (the ones set are kept). ?>
-			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[dm_box]" value="1" <?php checked( $box_on ); ?>> <?php echo esc_html( 'Margin, border, padding & radius' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[dm_box]" value="1" <?php checked( $box_on ); ?>> <?php esc_html_e( 'Style of the dish window', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
 				<?php self::frame_field( $s, 'dm' ); ?>
 				<div class="cmm-boxset__border">
@@ -3641,12 +3647,10 @@ class CMM_Admin {
 						<?php self::color_pick( 's[dm_bcolor]', (string) $s['dm_bcolor'], 'rgba(0,0,0,0.1)', 'Border-color', true ); ?>
 					</div>
 				</div>
+				<div class="cmm-mi-shadow">
+					<?php self::shadow_fields( $s, 'dm', array(), 'dm', array( 'tip' => __( 'The window’s shadow; on by default, as now.', 'restaurant-menu-manager' ), 'switch' => false ) ); ?>
+				</div>
 			</div>
-		</div>
-
-		<div class="cmm-card cmm-dm-more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
-			<?php $tip = __( 'The window’s shadow; on by default, as now.', 'restaurant-menu-manager' ); ?>
-			<?php self::shadow_fields( $s, 'dm', array(), 'dm', array( 'tip' => $tip, 'switch' => false ) ); ?>
 		</div>
 		<?php
 	}
@@ -4597,7 +4601,8 @@ class CMM_Admin {
 		// its settings shown (admin-cart.js). Then its size and proportions (16 : 9 unless set), its place, its frame.
 		$ci_on = cmm_dev_bools( cmm_dev_chain( $s[ $p . 'catimg_show' ], '1' ) );
 		$pairs = cmm_dev_pairs( $s[ $p . 'catimg_ratio_w' ], $s[ $p . 'catimg_ratio_h' ] );
-		$prev  = array( 16, 9 );
+		$fxl   = $fx ? cmm_fxcat_look( $s ) : null; // A complex menu: its sheet's numbers greyed.
+		$prev  = $fx ? $fxl['catimg_ratio']['d'] : array( 16, 9 );
 		?>
 		<div class="cmm-card cmm-catimg cmm-ci-card">
 			<h3 class="cmm-label-row cmm-dmc-head">
@@ -4611,7 +4616,7 @@ class CMM_Admin {
 			</h3>
 			<div class="cmm-ci-more"<?php echo $ci_on['d'] ? '' : ' hidden'; ?>>
 				<div class="cmm-sizegrid cmm-sizegrid--4">
-					<?php self::width_fields( $s, $p . 'catimg' ); ?>
+					<?php self::width_fields( $s, $p . 'catimg', $fx ? $fxl['catimg_width'] : null ); ?>
 					<?php self::device_field( $p . 'catimg_align', __( 'Alignment', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_align' ] ), array( 'choices' => $aligns, 'labels' => true, 'chain' => '' ) ); ?>
 					<div class="cmm-field cmm-resp">
 						<div class="cmm-resp__head"><label for="cmm-<?php echo esc_attr( $p ); ?>catimg-ratio-w"><?php echo esc_html( 'Aspect-ratio' ); ?></label><?php self::device_switch(); ?></div>
@@ -4627,7 +4632,7 @@ class CMM_Admin {
 						</div>
 					</div>
 					<?php // Its place: up over the top edge of the block (the space under it: Margin below). ?>
-					<?php self::device_field( $p . 'catimg_lift', __( 'Over the top edge', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_lift' ] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '0', 'tip' => __( 'The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above.', 'restaurant-menu-manager' ) ) ); ?>
+					<?php self::device_field( $p . 'catimg_lift', __( 'Over the top edge', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_lift' ] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '0', 'tip' => __( 'The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above.', 'restaurant-menu-manager' ) ) + ( $fx ? array( 'looks' => $fxl['catimg_lift'] ) : array() ) ); ?>
 				</div>
 				<?php
 				// Its margin, border, padding & radius: the switch by the title (as the menu pictures'); off, as now (the
@@ -4699,7 +4704,8 @@ class CMM_Admin {
 								<?php self::color_pick( 's[' . $p . 'cattitle_color]', (string) $s[ $p . 'cattitle_color' ], (string) $s['text_color'], __( 'Colour', 'restaurant-menu-manager' ), true ); ?>
 							</div>
 							<?php
-						}
+						},
+						$fx ? array( 'size' => cmm_fxcat_look( $s )['cat_size'] ) : null // A complex menu: its sheet's size greyed, “Default” in the lists.
 					);
 					self::ornament_fields( $s, $p . 'cattitle' );
 					?>
@@ -4778,7 +4784,7 @@ class CMM_Admin {
 					</p>
 					<div class="cmm-field">
 						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Background-color' ); ?></label></span>
-						<?php self::color_pick( 's[' . $p . 'catbox_bg]', (string) $s[ $p . 'catbox_bg' ], 'rgba(0,0,0,0)', 'background-color', true ); ?>
+						<?php self::color_pick( 's[' . $p . 'catbox_bg]', (string) $s[ $p . 'catbox_bg' ], $fx ? cmm_fxcat_look( $s )['catbox_bg'] : 'rgba(0,0,0,0)', 'background-color', true ); ?>
 					</div>
 					<div class="cmm-field">
 						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Border-color' ); ?></label></span>
@@ -4795,7 +4801,7 @@ class CMM_Admin {
 					<div class="cmm-cbi__more cmm-sizegrid cmm-sizegrid--4"<?php echo $in_on ? '' : ' hidden'; ?>>
 						<div class="cmm-field cmm-resp">
 							<div class="cmm-resp__head"><label for="cmm-<?php echo esc_attr( $p ); ?>catbox-inner"><?php esc_html_e( 'Distance from the edge', 'restaurant-menu-manager' ); ?></label></div>
-							<span class="cmm-resp__row"><input type="number" id="cmm-<?php echo esc_attr( $p ); ?>catbox-inner" name="s[<?php echo esc_attr( $p ); ?>catbox_inner]" min="0" max="200" step="1" value="<?php echo esc_attr( (string) $s[ $p . 'catbox_inner' ] ); ?>" placeholder="8"><span class="cmm-resp__unit" aria-hidden="true">px</span></span>
+							<span class="cmm-resp__row"><input type="number" id="cmm-<?php echo esc_attr( $p ); ?>catbox-inner" name="s[<?php echo esc_attr( $p ); ?>catbox_inner]" min="0" max="200" step="1" value="<?php echo esc_attr( (string) $s[ $p . 'catbox_inner' ] ); ?>" placeholder="<?php echo $fx ? (int) cmm_fxcat_look( $s )['catbox_inner'] : 8; ?>"><span class="cmm-resp__unit" aria-hidden="true">px</span></span>
 						</div>
 						<div class="cmm-field cmm-resp">
 							<div class="cmm-resp__head"><label for="cmm-<?php echo esc_attr( $p ); ?>catbox-inner-width"><?php esc_html_e( 'Line thickness', 'restaurant-menu-manager' ); ?></label></div>
@@ -5061,9 +5067,9 @@ class CMM_Admin {
 	 * @param array  $s Settings.
 	 * @param string $p catimg | catdesc.
 	 */
-	protected static function width_fields( $s, $p ) {
+	protected static function width_fields( $s, $p, $looks = null ) {
 		// One field: the number, its unit (px | %) chosen in it at the right.
-		self::device_field( $p . '_width', __( 'Width', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . '_width' ] ), array( 'min' => 0, 'max' => 3000, 'chain' => '', 'tip' => __( 'Empty: the whole column. In % of the column or in px; never wider than the column.', 'restaurant-menu-manager' ), 'unit_select' => array( 's[' . $p . '_width_unit]', (string) $s[ $p . '_width_unit' ], array( 'px', '%' ) ) ) );
+		self::device_field( $p . '_width', __( 'Width', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . '_width' ] ), array( 'min' => 0, 'max' => 3000, 'chain' => '', 'tip' => __( 'Empty: the whole column. In % of the column or in px; never wider than the column.', 'restaurant-menu-manager' ), 'unit_select' => array( 's[' . $p . '_width_unit]', (string) $s[ $p . '_width_unit' ], array( 'px', '%' ) ) ) + ( $looks ? array( 'looks' => $looks ) : array() ) );
 	}
 
 	/**	 * Settings → Appearance → Filters: which filters the website shows, their

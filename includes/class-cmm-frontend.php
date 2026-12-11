@@ -1390,6 +1390,11 @@ class CMM_Frontend {
 			}
 			$s['dm_border_style'] = '';
 			$s['dm_bcolor']       = ''; // Its colour is in the same card.
+			foreach ( cmm_default_settings() as $k => $v ) {
+				if ( 0 === strpos( $k, 'dm_shadow' ) ) {
+					$s[ $k ] = $v; // Its shadow (in the same card): the standard one, as now.
+				}
+			}
 		}
 		$layout = cmm_dm_layout( $s );
 		$cls    = array( 'cmm-dmodal--' . $layout, 'cmm-dmodal--phone-' . ( in_array( $s['dm_phone'], array( 'center', 'full' ), true ) ? $s['dm_phone'] : 'sheet' ) );
@@ -1440,13 +1445,13 @@ class CMM_Frontend {
 		// The photo's proportions (none set: 4 : 3 everywhere, the design's).
 		$pairs = cmm_dm_ratio_pairs( $s );
 		if ( array_filter( array_column( $pairs, 0 ) ) ) {
-			$prev = array( 4, 3 );
+			$prev = cmm_dm_presets()[ $layout ]['ratio']; // Empty: the preset's.
 			foreach ( $pairs as $dev => $pair ) {
 				$prev  = '' !== $pair[0] ? $pair : $prev;
 				$vars .= '--cmm-dm-ratio-' . $dev . ':' . $prev[0] . ' / ' . $prev[1] . ';';
 			}
 		}
-		// The box: a group only when something of it is set.
+		// The box: a group only when something of it is set (the padding always: the preset's where empty).
 		$look  = cmm_dm_looks( $s )[ $layout ];
 		$units = array(
 			'margin'  => cmm_box_units( $s['dm_margin_unit'] ),
@@ -1461,8 +1466,8 @@ class CMM_Frontend {
 					$own = $own || '' !== $n;
 				}
 			}
-			if ( ! $own ) {
-				continue;
+			if ( ! $own && 'padding' !== $g ) {
+				continue; // The others as the design draws them; the padding: the preset's (cmm_dm_looks()).
 			}
 			$cls[] = 'has-dm-' . $v;
 			$box   = cmm_look_box( $s, 'dm', $g, $look );
@@ -2378,8 +2383,8 @@ class CMM_Frontend {
 	protected static function fxcat_vars( $s ) {
 		$cats = self::catimg_vars( $s ) + self::catbox_vars( $s );
 		$own  = cmm_fxcat_settings( $s );
-		// Style of the complex menu off: its block as the design draws it (the values set are kept).
-		$own  = self::catimg_vars( $own ) + ( cmm_fxstyle_on( $s ) ? self::catbox_vars( $own ) : array() );
+		// Style of the complex menu off: its sheet by default (cmm_fxcat_settings(): the look's; the values set are kept).
+		$own  = self::catimg_vars( $own ) + self::catbox_vars( $own );
 		$css  = '';
 		foreach ( array_keys( $cats + $own ) as $k ) {
 			$v    = isset( $own[ $k ] ) ? (string) $own[ $k ] : '';

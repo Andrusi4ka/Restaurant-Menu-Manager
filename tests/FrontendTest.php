@@ -187,7 +187,7 @@ class FrontendTest extends RMM_TestCase {
 			array( $this->ids['cod'] => null, $this->ids['soup'] => null )
 		);
 		$html = $this->sc( "[cmm_menu id=\"$id\"]" );
-		$this->assertSame( 2, substr_count( $html, 'class="cmm-btn cmm-pick" aria-pressed="false"' ), '“Choose” on each dish.' );
+		$this->assertSame( 2, substr_count( $html, 'class="cmm-btn cmm-pick cmm-pick--btn" aria-pressed="false"' ), '“Choose” on each dish: by default the second button, as the dish cards’.' );
 		$this->assertStringContainsString( 'data-id="' . $this->ids['soup'] . '" data-on="✓ Chosen" data-off="Choose"', $html );
 		$this->assertStringContainsString( '<strong>Choose 7, 8 or 9 dishes</strong>', $html );
 		$this->assertStringContainsString( "<span class=\"cmm-choice__tier\">8 dishes: 485\u{a0}kr</span>", $html );
@@ -281,12 +281,24 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( '<div class="cmm-cat__desc"><p>Small dishes</p>', $html );
 		$this->assertStringContainsString( 'N° 01', $html );
 		$this->assertMatchesRegularExpression( '/<section class="cmm-cat"[^>]*>.*<div class="cmm-fixed.*<\/section>/s', $html );
-		// Style of the complex menu: by its switch (not chosen: on, its radius being set); off: the design's block.
+		// Style of the complex menu: by its switch (not chosen: on, its radius being set) – its own numbers over its sheet's
+		// (cmm_fxcat_look()); off: the sheet's (the values set kept). Its background: the card colour, its inner line: the line colour.
+		$card = cmm_settings()['card_color'];
 		$this->assertStringContainsString( '--cmm-cb-r-d:30px 30px 30px 30px', $html );
-		$this->assertStringContainsString( '--cmm-cb-bg:initial;', $html, 'The categories’ background taken back.' );
+		$this->assertStringContainsString( '--cmm-cb-m-d:230px 15px 36px 15px;', $html );
+		$this->assertStringContainsString( '--cmm-cb-bg:' . $card . ';', $html, 'Not the categories’ background.' );
 		$this->settings( array( 'fxcatbox_box' => 0 ) );
-		$this->assertStringContainsString( '--cmm-cb-r-d:initial', $this->sc( "[cmm_menu id=\"$id\"]" ) );
-		$this->assertFalse( cmm_fxstyle_on( cmm_default_settings() ), 'Nothing of its own: off.' );
+		$off = $this->sc( "[cmm_menu id=\"$id\"]" );
+		foreach ( array( '--cmm-cb-r-d:25px 25px 25px 25px;', '--cmm-cb-p-d:40px 64px 48px 64px;', '--cmm-cb-p-t:40px 50px 48px 50px;', '--cmm-cb-p-m:20px 0px 20px 0px;', '--cmm-cb-m-m:170px 15px 36px 15px;', '--cmm-cb-ol:1px solid var(--cmm-line);--cmm-cb-oo:-14px;', '--cmm-cb-bg:' . $card . ';', '--cmm-ci-w-d:330px;', '--cmm-ci-w-m:220px;' ) as $part ) {
+			$this->assertStringContainsString( $part, $off, $part );
+		}
+		// Its own numbers: on the screens chosen, the larger screen's after, else the sheet's.
+		$own = cmm_fxcat_settings( array( 'fxcatimg_width' => array( 'd' => '', 't' => '400', 'm' => '' ), 'fxcatbox_box' => 1, 'fxcatbox_padding' => array( 'd' => array( '', 10, '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ) ) + cmm_settings() );
+		$this->assertSame( array( 'd' => '330', 't' => '400', 'm' => '400' ), $own['catimg_width'] );
+		$this->assertSame( array( 40, 10, 48, 64 ), array_map( 'intval', $own['catbox_padding']['d'] ) );
+		$this->assertSame( array( 20, 10, 20, 0 ), array_map( 'intval', $own['catbox_padding']['m'] ), 'The phone: the larger screen’s own, else the sheet’s.' );
+		$this->assertFalse( cmm_fxstyle_on( cmm_default_settings() ), 'Nothing of its own: off (its sheet).' );
+		$this->assertSame( array( 'bottom', 'secondary', 'diamond', 1 ), array( cmm_default_settings()['fx_place'], cmm_default_settings()['fx_pick_style'], cmm_default_settings()['fxcattitle_ornament'], cmm_default_settings()['fxcattitle_orn_on'] ) );
 		$this->settings( array( 'fxcatbox_box' => '' ) );
 		// The fonts of its dishes and its price: their own CSS.
 		$this->settings( array( 'type_fxname_size' => array( 'd' => 21, 't' => '', 'm' => '' ), 'type_fxprice_weight' => array( 'd' => '700', 't' => '', 'm' => '' ) ) );
@@ -1527,11 +1539,11 @@ class FrontendTest extends RMM_TestCase {
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringNotContainsString( '--cmm-dm-w-', $html );
 		$this->assertStringNotContainsString( '--cmm-dm-ratio-', $html );
-		// Each screen; a tablet empty: as the computer (the computer empty: 4 : 3).
+		// Each screen; a tablet empty: as the computer (the computer empty: the preset's, Classic 3 : 2).
 		$this->settings( array( 'dm_width' => array( 'd' => '900', 't' => '', 'm' => '400' ), 'dm_ratio_w' => array( 'd' => '', 't' => '16', 'm' => '5' ), 'dm_ratio_h' => array( 'd' => '', 't' => '9', 'm' => '2' ) ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringContainsString( '--cmm-dm-w-d:900px;--cmm-dm-w-t:900px;--cmm-dm-w-m:400px;', $html );
-		$this->assertStringContainsString( '--cmm-dm-ratio-d:4 / 3;--cmm-dm-ratio-t:16 / 9;--cmm-dm-ratio-m:5 / 2;', $html );
+		$this->assertStringContainsString( '--cmm-dm-ratio-d:3 / 2;--cmm-dm-ratio-t:16 / 9;--cmm-dm-ratio-m:5 / 2;', $html );
 		// From before: one width, a ratio chosen from the list (and “own” with its one width : height).
 		update_option( 'cmm_settings', array( 'dish_click' => 'modal', 'dm_width' => 700, 'dm_ratio' => array( 'd' => '1/1', 't' => 'custom', 'm' => '' ), 'dm_ratio_w' => 5, 'dm_ratio_h' => 4 ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
@@ -1550,17 +1562,31 @@ class FrontendTest extends RMM_TestCase {
 		$m   = $this->ids['menu'];
 		$pad = array( 'd' => array( 9, 9, 9, 9 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
 		// Not chosen yet: on when something is set (sites from before keep their look).
-		$this->settings( array( 'dish_click' => 'modal', 'dm_box' => '', 'dm_padding' => $pad, 'dm_border_style' => 'dashed', 'dm_bcolor' => '#ff0000' ) );
+		$this->settings( array( 'dish_click' => 'modal', 'dm_box' => '', 'dm_padding' => $pad, 'dm_border_style' => 'dashed', 'dm_bcolor' => '#ff0000', 'dm_shadow_blur' => 55 ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringContainsString( 'has-dm-p', $html );
 		$this->assertStringContainsString( '--cmm-dm-bs:dashed;', $html );
 		$this->assertStringContainsString( '#ff0000', $html );
-		// Off: the window as now (the numbers kept), its border colour too.
+		$this->assertStringContainsString( ' 55px ', $html, 'Its shadow (in Style of the dish window).' );
+		// Off: the window as now (the numbers kept), its border colour and shadow too.
 		$this->settings( array( 'dm_box' => 0 ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
-		$this->assertStringNotContainsString( 'has-dm-p', $html );
+		$this->assertStringContainsString( '--cmm-dm-p-d:28px 32px 32px 32px;', $html, 'Its padding: the preset’s.' );
+		// The presets: their padding, photo proportions and type (Dish window → Preset).
+		$this->settings( array( 'dm_layout' => 'side' ) );
+		$this->assertStringContainsString( '--cmm-dm-p-d:40px 40px 36px 40px;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'dm_layout' => 'classic' ) );
+		$pre = cmm_dm_presets();
+		$this->assertSame( array( 'classic', 'side', 'panel' ), array_keys( $pre ) );
+		$this->assertSame( array( 3, 2 ), $pre['classic']['ratio'] );
+		$this->assertSame( array( 'd' => 32, 't' => 28, 'm' => 24 ), $pre['side']['ns'] );
+		$css = file_get_contents( CMM_DIR . 'assets/designs/classic.css' );
+		$this->assertStringContainsString( '.cmm-dmodal--panel { --cmm-dmp-ratio: 4 / 3; --cmm-dmp-ns: 26px;', $css );
+		$this->assertStringContainsString( '.cmm-dmodal .cmm-dish__name { font-size: var(--cmm-dmp-ns, 1.35em); }', $css );
 		$this->assertStringNotContainsString( '--cmm-dm-bs:', $html );
 		$this->assertStringNotContainsString( '#ff0000', $html );
+		$this->assertStringNotContainsString( ' 55px ', $html );
+		$this->assertStringContainsString( '--cmm-dm-sh:' . cmm_shadow_css( cmm_default_settings(), 'dm' )['normal'] . ';', $html, 'The standard shadow.' );
 		$this->assertSame( $pad, cmm_settings()['dm_padding'] );
 		$this->assertSame( array( 1, 0 ), array( CMM_Admin::sanitize_settings( array( 'dm_box' => '1' ) )['dm_box'], CMM_Admin::sanitize_settings( array() )['dm_box'] ) );
 	}

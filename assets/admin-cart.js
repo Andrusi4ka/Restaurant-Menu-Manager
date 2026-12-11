@@ -97,9 +97,18 @@
 					if (st !== 'normal' && g === 'radius') {
 						boxInput($f, g, part, 'd', st).attr('placeholder', String(boxValue($f, g, part, 'd', 'normal')));
 					}
-					// Tablet and phone: the larger screen's number greyed, while empty.
-					boxInput($f, g, part, 't', st).attr('placeholder', String(boxValue($f, g, part, 'd', st)));
-					boxInput($f, g, part, 'm', st).attr('placeholder', String(boxValue($f, g, part, 't', st)));
+					// Tablet and phone: the larger screen's number greyed, while empty (a look of their own: the larger
+					// screen's own number, else theirs – data-look).
+					var $t = boxInput($f, g, part, 't', st), $m = boxInput($f, g, part, 'm', st);
+					var dOwn = boxInput($f, g, part, 'd', st).val();
+					if ($t.is('[data-look]')) {
+						var tOwn = $t.val() !== '' ? $t.val() : dOwn;
+						$t.attr('placeholder', dOwn !== '' ? dOwn : String($t.data('look')));
+						$m.attr('placeholder', tOwn !== '' ? tOwn : String($m.data('look')));
+					} else {
+						$t.attr('placeholder', String(boxValue($f, g, part, 'd', st)));
+						$m.attr('placeholder', String(boxValue($f, g, part, 't', st)));
+					}
 				});
 			});
 		});
@@ -444,6 +453,22 @@
 			var $c = $(this).closest('.cmm-dmlayout');
 			var look = ($c.data('looks') || {})[this.value];
 			$('#cmm-dm-width-d').attr('placeholder', String(($c.data('widths') || {})[this.value] || ''));
+			// Its type and photo proportions (the preset's, greyed where empty).
+			var pre = ($c.data('presets') || {})[this.value];
+			if (pre) {
+				[['name-size', 'ns'], ['price-size', 'ps'], ['text-size', 'xs'], ['text-line', 'xlh']].forEach(function (f) {
+					DEVS.forEach(function (d) { $('#cmm-dm-' + f[0] + '-' + d).attr('data-look', String(pre[f[1]][d])).data('look', pre[f[1]][d]); });
+				});
+				$('#cmm-dm-name-size-d').trigger('change');
+				var own = null;
+				DEVS.forEach(function (d) {
+					var $n = $('input[name="s[dm_ratio_w][' + d + ']"], input[name="s[dm_ratio_h][' + d + ']"]');
+					if ($n.eq(0).val() !== '') { own = [$n.eq(0).val(), $n.eq(1).val()]; return; }
+					var ph = own || pre.ratio;
+					$n.eq(0).attr('placeholder', ph[0]);
+					$n.eq(1).attr('placeholder', ph[1]);
+				});
+			}
 			if (!look) { return; }
 			var $f = $('.cmm-boxfield[data-prefix="dm"]');
 			GROUPS.forEach(function (g) {

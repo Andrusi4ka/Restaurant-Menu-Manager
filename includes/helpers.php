@@ -128,7 +128,7 @@ function cmm_build_default_settings() {
 		'dish_shadow_spread_active' => '',
 		'dish_shadow_color_active'  => '',
 		// Complex menus (fixed price; Settings → Appearance → Complex menu). Empty: as now.
-		'fx_place'          => 'top',  // The price and “Add the menu”: top | bottom | sticky (at the bottom of the screen).
+		'fx_place'          => 'bottom', // The price and “Add the menu”: top | bottom (in the sheet) | sticky (at the bottom of the screen).
 		'fx_show_images'    => 1,
 		'fx_show_desc'      => 1,
 		'fx_show_ingr'      => 1,
@@ -151,7 +151,7 @@ function cmm_build_default_settings() {
 		// “Choose” on the dishes of a menu put together by the customer (Content of the dishes → Button).
 		'fx_pick_text'      => '', // Its text ('' the plugin's).
 		'fx_pick_on_text'   => '', // Chosen ('' the plugin's).
-		'fx_pick_style'     => '', // '' (as now: a small round one) | primary | secondary (Basics → Buttons).
+		'fx_pick_style'     => 'secondary', // '' (a small round one) | primary | secondary (Basics → Buttons; as the dish cards' button).
 		'fx_pick_full'      => array( 'd' => 0, 't' => 0, 'm' => 0 ), // As wide as the card, each screen.
 		'fx_pick_plus'      => 0, // A round “+” on the photo instead (as the dish cards' grid_plus / list_plus).
 		'fx_margin'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -743,6 +743,17 @@ function cmm_build_default_settings() {
 		$d[ 'fx' . $k ] = $d[ $k ];
 	}
 	$d['fxcatbox_box'] = ''; // Its Style switch: '' on when something of its own is set (cmm_fxstyle_on()).
+	// Its look by default (a sheet: the picture over its edge, the name centred with a diamond over it, the price at the
+	// bottom); its numbers: cmm_fxcat_look() (greyed, used where empty).
+	foreach ( array( 'fxcatimg_align', 'fxcattitle_align', 'fxcatdesc_text' ) as $k ) {
+		$d[ $k ] = array( 'd' => 'center', 't' => '', 'm' => '' );
+	}
+	$d['fxcattitle_orn_on']    = 1;
+	$d['fxcattitle_ornament'] = 'diamond';
+	$d['fxcatbox_inner_on']    = 1;
+	$d['fxcatbox_shadow']      = 1;
+	$d['type_fxcat_font']      = 'heading';
+	$d['type_fxcat_weight']    = array( 'd' => '400', 't' => '', 'm' => '' );
 	return $d;
 }
 
@@ -852,7 +863,52 @@ function cmm_fxbox_on( $s ) {
  * @return bool
  */
 function cmm_fxstyle_on( $s ) {
-	return cmm_box_on( $s, 'fxcatbox', array( 'fxcatbox_bs', 'fxcatbox_bg', 'fxcatbox_border_color', 'fxcatbox_shadow', 'fxcatbox_inner_on' ) );
+	// Its shadow and inner line are on by default (cmm_fxcat_look()): only numbers and colours of its own count.
+	return cmm_box_on( $s, 'fxcatbox', array( 'fxcatbox_bs', 'fxcatbox_bg', 'fxcatbox_border_color', 'fxcatbox_inner', 'fxcatbox_inner_color' ) );
+}
+
+/**
+ * A complex menu's look by default (a sheet): the numbers its empty fields show greyed and take, on each screen;
+ * its background: the card colour of Basics, its inner line: the line colour.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_fxcat_look( $s ) {
+	$dev = static function ( $d, $t, $m ) {
+		return array( 'd' => $d, 't' => $t, 'm' => $m );
+	};
+	return array(
+		'catimg_width' => $dev( 330, 330, 220 ),
+		'catimg_ratio' => $dev( array( 1, 1 ), array( 1, 1 ), array( 1, 1 ) ),
+		'catimg_lift'  => $dev( 205, 205, 150 ),
+		'cat_size'     => $dev( 70, 70, 40 ),
+		'catbox_inner' => 14,
+		'catbox_bg'    => (string) $s['card_color'],
+		'catbox'       => array(
+			'margin'  => $dev( array( 230, 15, 36, 15 ), array( 230, 15, 36, 15 ), array( 170, 15, 36, 15 ) ),
+			'border'  => $dev( array( 0, 0, 0, 0 ), array( 0, 0, 0, 0 ), array( 0, 0, 0, 0 ) ),
+			'padding' => $dev( array( 40, 64, 48, 64 ), array( 40, 50, 48, 50 ), array( 20, 0, 20, 0 ) ),
+			'radius'  => $dev( array( 25, 25, 25, 25 ), array( 25, 25, 25, 25 ), array( 25, 25, 25, 25 ) ),
+		),
+	);
+}
+
+/**
+ * On each screen: its own value, else the larger screen's own, else the look's (cmm_fxcat_look()).
+ *
+ * @param mixed $own  Its own values (d, t, m).
+ * @param array $look The look's (d, t, m).
+ * @return array
+ */
+function cmm_fx_chain_look( $own, $look ) {
+	$out  = array();
+	$prev = '';
+	foreach ( cmm_dev_values( $own ) as $dev => $v ) {
+		$prev        = '' !== $v ? $v : $prev;
+		$out[ $dev ] = '' !== $prev ? $prev : (string) $look[ $dev ];
+	}
+	return $out;
 }
 
 /**
@@ -928,10 +984,63 @@ function cmm_catlook_keys( $s ) {
  * @return array
  */
 function cmm_fxcat_settings( $s ) {
+	$on = cmm_fxstyle_on( $s );
 	foreach ( cmm_catlook_keys( $s ) as $k ) {
 		if ( array_key_exists( 'fx' . $k, $s ) ) {
 			$s[ $k ] = $s[ 'fx' . $k ];
 		}
+	}
+	$look = cmm_fxcat_look( $s );
+	// The picture's width, place over the edge, proportions.
+	if ( '' === implode( '', cmm_dev_values( $s['catimg_width'] ) ) ) {
+		$s['catimg_width_unit'] = 'px';
+	}
+	$s['catimg_width'] = cmm_fx_chain_look( $s['catimg_width'], $look['catimg_width'] );
+	$s['catimg_lift']  = cmm_fx_chain_look( $s['catimg_lift'], $look['catimg_lift'] );
+	$w = cmm_dev_values( $s['catimg_ratio_w'] );
+	$h = cmm_dev_values( $s['catimg_ratio_h'] );
+	$prev = null;
+	foreach ( cmm_dev_pairs( $s['catimg_ratio_w'], $s['catimg_ratio_h'] ) as $dev => $pair ) {
+		$prev      = '' !== (string) $pair[0] ? $pair : $prev;
+		$use       = null !== $prev ? $prev : $look['catimg_ratio'][ $dev ];
+		$w[ $dev ] = (string) $use[0];
+		$h[ $dev ] = (string) $use[1];
+	}
+	$s['catimg_ratio_w'] = $w;
+	$s['catimg_ratio_h'] = $h;
+	// Its block: off, the look's; on, its own over the look's.
+	if ( ! $on ) {
+		foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
+			$s[ 'catbox_' . $g ] = array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
+			if ( 'border' !== $g ) {
+				$s[ 'catbox_' . $g . '_unit' ] = 'px';
+			}
+		}
+		$s['catbox_bg']           = '';
+		$s['catbox_border_color'] = '';
+		$s['catbox_bs']           = '';
+		$s['catbox_inner']        = '';
+		$s['catbox_inner_on']     = 1;
+		$s['catbox_inner_width']  = 1;
+		$s['catbox_inner_color']  = '';
+		$s['catbox_shadow']       = 1;
+	}
+	foreach ( $look['catbox'] as $g => $devs ) {
+		$box  = cmm_box_value( $s[ 'catbox_' . $g ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() );
+		$prev = array( '', '', '', '' );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			foreach ( array( 0, 1, 2, 3 ) as $i ) {
+				$prev[ $i ]        = '' !== (string) $box[ $dev ][ $i ] ? $box[ $dev ][ $i ] : $prev[ $i ];
+				$box[ $dev ][ $i ] = '' !== (string) $prev[ $i ] ? $prev[ $i ] : $devs[ $dev ][ $i ];
+			}
+		}
+		$s[ 'catbox_' . $g ] = $box;
+	}
+	if ( '' === cmm_sanitize_color( $s['catbox_bg'] ) ) {
+		$s['catbox_bg'] = $look['catbox_bg'];
+	}
+	if ( '' === (string) $s['catbox_inner'] ) {
+		$s['catbox_inner'] = (string) $look['catbox_inner'];
 	}
 	return $s;
 }
@@ -3305,11 +3414,29 @@ function cmm_dm_looks( $s ) {
 		$out[ $k ] = array(
 			'margin'  => 'panel' === $k ? array( 0, 0, 0, 0 ) : array( 20, 20, 20, 20 ),
 			'border'  => array( 0, 0, 0, 0 ),
-			'padding' => array( 22, 24, 20, 24 ),
+			'padding' => 'side' === $k ? array( 40, 40, 36, 40 ) : ( 'panel' === $k ? array( 28, 28, 28, 28 ) : array( 28, 32, 32, 32 ) ),
 			'radius'  => 'panel' === $k ? array( 0, 0, 0, 0 ) : array( $r, $r, $r, $r ),
 		);
 	}
 	return $out;
+}
+
+/**
+ * The presets of the dish window (its layouts): the photo's proportions and the type of the name, the price
+ * and the texts on each screen – greyed in the empty fields, used where empty (the dish cards' fonts, when set,
+ * and the window's own win). Their box: cmm_dm_looks(); their width: cmm_dm_layouts().
+ *
+ * @return array layout => ratio [w, h] | ns | ps | xs | xlh => [ d, t, m ].
+ */
+function cmm_dm_presets() {
+	$dev = static function ( $d, $t, $m ) {
+		return array( 'd' => $d, 't' => $t, 'm' => $m );
+	};
+	return array(
+		'classic' => array( 'ratio' => array( 3, 2 ), 'ns' => $dev( 28, 26, 22 ), 'ps' => $dev( 20, 20, 18 ), 'xs' => $dev( 15, 15, 15 ), 'xlh' => $dev( 1.6, 1.6, 1.6 ) ),
+		'side'    => array( 'ratio' => array( 4, 3 ), 'ns' => $dev( 32, 28, 24 ), 'ps' => $dev( 22, 20, 18 ), 'xs' => $dev( 16, 15, 15 ), 'xlh' => $dev( 1.65, 1.65, 1.6 ) ),
+		'panel'   => array( 'ratio' => array( 4, 3 ), 'ns' => $dev( 26, 24, 22 ), 'ps' => $dev( 20, 19, 18 ), 'xs' => $dev( 15, 15, 15 ), 'xlh' => $dev( 1.6, 1.6, 1.6 ) ),
+	);
 }
 
 /**

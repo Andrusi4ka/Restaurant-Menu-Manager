@@ -209,8 +209,11 @@ class HelpersTest extends RMM_TestCase {
 	}
 
 	public function test_typography_css() {
-		// Nothing set: only the theme's headings font for the texts set to the headings font.
-		$this->assertSame( 0, strpos( cmm_type_css( cmm_settings() ), '.cmm-th .cmm,.cmm-th .cmm-dmodal,.cmm-th .cmm-drawer{--cmm-heading-font:var(--cmm-theme-heading)}' ) );
+		// Nothing set: the theme's headings font for the texts set to the headings font; the complex menu's name by default
+		// (its sheet: the headings font, 400).
+		$this->assertStringContainsString( '.cmm-th .cmm,.cmm-th .cmm-dmodal,.cmm-th .cmm-drawer{--cmm-heading-font:var(--cmm-theme-heading)}', cmm_type_css( cmm_settings() ) );
+		$this->assertStringContainsString( '.cmm.cmm--fx-category .cmm-cat__title{font-weight:400;}', cmm_type_css( cmm_settings() ) );
+		$this->assertStringContainsString( '.cmm-th .cmm.cmm--fx-category .cmm-cat__title{font-family:var(--cmm-theme-heading)}', cmm_type_css( cmm_settings() ) );
 		$this->assertStringNotContainsString( 'font-size', cmm_type_css( cmm_settings() ) );
 		$s                     = cmm_settings();
 		$s['type_name_size']   = array( 'd' => '20', 't' => '', 'm' => '14' );

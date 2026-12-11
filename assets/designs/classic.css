@@ -151,10 +151,12 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-dmodal__close:hover { background: #fff; }
 .cmm-dmodal .cmm-dish { flex-direction: column; gap: 0; padding: 0; background: none; box-shadow: none; height: auto; cursor: default; }
 .cmm-dmodal .cmm-dish__img { flex: none; }
-.cmm-dmodal .cmm-dish__img img { width: 100%; height: auto; max-height: none; aspect-ratio: var(--cmm-dm-ratio, 4 / 3); object-fit: cover; border-radius: 0; } /* Content of the window → Photo: 4 : 3 unless set. */
+.cmm-dmodal .cmm-dish__img img { width: 100%; height: auto; max-height: none; aspect-ratio: var(--cmm-dm-ratio, var(--cmm-dmp-ratio, 4 / 3)); object-fit: cover; border-radius: 0; } /* Content of the window → Photo: 4 : 3 unless set. */
 .cmm-dmodal .cmm-dish__body { padding: 22px 24px 20px; }
 .cmm-dmodal .cmm-dish:not(:has(.cmm-dish__img)) .cmm-dish__head { padding-right: 40px; }
-.cmm-dmodal .cmm-dish__name { font-size: 1.35em; }
+.cmm-dmodal .cmm-dish__name { font-size: var(--cmm-dmp-ns, 1.35em); }
+.cmm-dmodal .cmm-dish__price { font-size: var(--cmm-dmp-ps, inherit); }
+.cmm-dmodal :is(.cmm-dish__desc, .cmm-dish__ingr, .cmm-dish__allergens) { font-size: var(--cmm-dmp-xs, inherit); line-height: var(--cmm-dmp-xlh, inherit); }
 .cmm-dmodal .cmm-dish__desc { max-height: none; -webkit-mask-image: none; mask-image: none; }
 @media (max-width: 640px) {
 	.cmm-dmodal { padding: 0; align-items: flex-end; }
@@ -242,7 +244,7 @@ html.cmm-noscroll { overflow: hidden; }
 @container (max-width: 639px) {
 	.cmm-dmodal--side .cmm-dish:has(.cmm-dish__img) { flex-direction: column; }
 	.cmm-dmodal--side .cmm-dish__img { flex: none; }
-	.cmm-dmodal--side .cmm-dish__img img { height: auto; min-height: 0; aspect-ratio: var(--cmm-dm-ratio, 4 / 3); }
+	.cmm-dmodal--side .cmm-dish__img img { height: auto; min-height: 0; aspect-ratio: var(--cmm-dm-ratio, var(--cmm-dmp-ratio, 4 / 3)); }
 }
 .cmm-dmodal--side .cmm-dish__head { padding-right: 40px; }
 /* Side panel: from the right, the whole height. */
@@ -258,7 +260,7 @@ html.cmm-noscroll { overflow: hidden; }
 	.cmm-dmodal.has-dm-m { padding: 0; }
 	.cmm-dmodal.has-dm-m .cmm-dmodal__box { max-height: 92vh; }
 	.cmm-dmodal--side .cmm-dish:has(.cmm-dish__img) { flex-direction: column; }
-	.cmm-dmodal--side .cmm-dish__img img { height: auto; min-height: 0; aspect-ratio: var(--cmm-dm-ratio, 4 / 3); }
+	.cmm-dmodal--side .cmm-dish__img img { height: auto; min-height: 0; aspect-ratio: var(--cmm-dm-ratio, var(--cmm-dmp-ratio, 4 / 3)); }
 	.cmm-dmodal--panel { justify-content: center; align-items: flex-end; }
 	.cmm-dmodal--panel .cmm-dmodal__box { max-height: 92vh; border-radius: var(--cmm-radius) var(--cmm-radius) 0 0; animation-name: cmm-dmodal-in; }
 	.cmm-dmodal--phone-full { align-items: stretch; }
@@ -1201,3 +1203,18 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm .cmm-fixed.cmm-fixed--al-right .cmm-fixed-add { justify-content: flex-end; }
 .cmm .cmm-fixed.cmm-fixed--btn-full .cmm-fixed-add { flex: 1 1 100%; }
 .cmm .cmm-fixed.cmm-fixed--btn-full .cmm-add-set { flex: 1 1 auto; }
+
+/* A complex menu's name by default (its sheet, cmm_fxcat_look()): its own size (Content of the complex menu → Name) wins. */
+.cmm.cmm--fx-category h3:where(.cmm-cat__title) { font-size: 70px; }
+@media (max-width: 600px) { .cmm.cmm--fx-category h3:where(.cmm-cat__title) { font-size: 40px; } }
+
+/* The presets of the dish window (Dish window → Preset, cmm_dm_presets()): the photo's proportions, the type of the name, the price, the texts. */
+.cmm-dmodal--classic { --cmm-dmp-ratio: 3 / 2; --cmm-dmp-ns: 28px; --cmm-dmp-ps: 20px; --cmm-dmp-xs: 15px; --cmm-dmp-xlh: 1.6; }
+.cmm-dmodal--side { --cmm-dmp-ratio: 4 / 3; --cmm-dmp-ns: 32px; --cmm-dmp-ps: 22px; --cmm-dmp-xs: 16px; --cmm-dmp-xlh: 1.65; }
+.cmm-dmodal--panel { --cmm-dmp-ratio: 4 / 3; --cmm-dmp-ns: 26px; --cmm-dmp-ps: 20px; --cmm-dmp-xs: 15px; --cmm-dmp-xlh: 1.6; }
+@media (max-width: 1024px) { .cmm-dmodal--classic { --cmm-dmp-ns: 26px; --cmm-dmp-ps: 20px; --cmm-dmp-xs: 15px; --cmm-dmp-xlh: 1.6; } }
+@media (max-width: 1024px) { .cmm-dmodal--side { --cmm-dmp-ns: 28px; --cmm-dmp-ps: 20px; --cmm-dmp-xs: 15px; --cmm-dmp-xlh: 1.65; } }
+@media (max-width: 1024px) { .cmm-dmodal--panel { --cmm-dmp-ns: 24px; --cmm-dmp-ps: 19px; --cmm-dmp-xs: 15px; --cmm-dmp-xlh: 1.6; } }
+@media (max-width: 600px) { .cmm-dmodal--classic { --cmm-dmp-ns: 22px; --cmm-dmp-ps: 18px; --cmm-dmp-xs: 15px; --cmm-dmp-xlh: 1.6; } }
+@media (max-width: 600px) { .cmm-dmodal--side { --cmm-dmp-ns: 24px; --cmm-dmp-ps: 18px; --cmm-dmp-xs: 15px; --cmm-dmp-xlh: 1.6; } }
+@media (max-width: 600px) { .cmm-dmodal--panel { --cmm-dmp-ns: 22px; --cmm-dmp-ps: 18px; --cmm-dmp-xs: 15px; --cmm-dmp-xlh: 1.6; } }
