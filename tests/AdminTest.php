@@ -45,7 +45,7 @@ class AdminTest extends RMM_TestCase {
 		$child = $this->menu( array( 'name' => 'Inside', 'parent_id' => $menu, 'status' => 'draft' ) );
 		$fixed = $this->menu( array( 'name' => 'Set', 'menu_type' => 'fixed', 'fixed_price' => 300 ) );
 		$group = CMM_DB::save_price_group( array( 'name' => 'Cakes', 'price' => 50 ) );
-		CMM_Prices::schedule( array( 'type' => 'all' ), 'percent', 5, 'none', true, '2999-01-01 00:00', 'Later' );
+		CMM_Prices::schedule( array( 'type' => 'all' ), 'percent', 5, 'none', '2999-01-01 00:00', 'Later' );
 		return compact( 'img', 'cat', 'dish', 'menu', 'child', 'fixed', 'group' );
 	}
 
@@ -170,7 +170,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'Cakes', $html );
 		$this->assertStringContainsString( 'Later', $html );
 		$this->assertStringContainsString( 'notice-error', $html );
-		$this->settings( array( 'feat_price_child' => 0, 'feat_price_groups' => 0, 'feat_price_schedule' => 0 ) );
+		$this->settings( array( 'feat_price_groups' => 0, 'feat_price_schedule' => 0 ) );
 		$this->assertNotSame( '', $this->out( array( 'CMM_Admin', 'page_prices' ) ) );
 	}
 
@@ -386,72 +386,79 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( 1, get_option( 'cmm_settings' )['cart_toast'] );
 	}
 
-	public function test_complex_menu_as_a_category_settings() {
-		$this->assertArrayHasKey( 'category', cmm_fx_layouts() );
-		$d = cmm_default_settings();
-		foreach ( cmm_catlook_keys( $d ) as $k ) {
-			$this->assertSame( $d[ $k ], $d[ 'fx' . $k ], 'Its own setting, the default as the categories’: ' . $k );
-		}
-		$this->assertArrayHasKey( 'type_fxcat_size', $d );
-		$this->assertArrayHasKey( 'type_fxcatdesc_size', $d );
-
-		// Its own fields under Complex menu, shown only as a category.
-		$this->settings( array( 'fx_layout' => 'list' ) );
+	public function test_complex_menu_settings_in_the_new_look() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$this->assertStringContainsString( '<div class="cmm-fx-cat" hidden>', $html );
-		$this->assertStringContainsString( '<div class="cmm-fx-notcat">', $html );
-		foreach ( array( 'fxcatimg_show', 'fxcattitle_show', 'fxcatdesc_show', 'fxcatimg_lift' ) as $k ) {
-			$this->assertStringContainsString( 'name="s[' . $k . '][d]"', $html );
+		// Preset, its box behind a switch, the content of the dishes in tabs with their fonts (Default).
+		foreach ( array( 'name="s[fxcatbox_box]"', 'id="cmm-fxc-name-tab"', 'name="s[type_fxname_size][d]"', 'name="s[type_fxprice_weight][d]"', 'name="s[type_fxdesc_line][d]"' ) as $part ) {
+			$this->assertStringContainsString( $part, $html, $part );
 		}
-		foreach ( array( 'fxcatbox_inner', 'fxcatimg_border_color', 'fxcattitle_ornament', 'fxcatbox_shadow', 'type_fxcat_font', 'type_fxcatdesc_font' ) as $k ) {
-			$this->assertStringContainsString( 'name="s[' . $k . ']"', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[type_fxname_weight\]\[d\]".*?<option value=""[^>]*>Default/s', $html );
+		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['fx_box'] );
+		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'fx_box' => '1' ) )['fx_box'] );
+		// Price and ordering: the block's alignment, the price's font, the button's text, width and look; no Price tab in the dishes'.
+		foreach ( array( 'name="s[fx_place]"', 'name="s[fx_align]"', 'name="s[fx_btn_text]"', 'name="s[fx_btn_width]"', 'name="s[fx_btn_style]"' ) as $part ) {
+			$this->assertStringContainsString( $part, $html, $part );
 		}
-		$this->assertStringContainsString( 'data-prefix="fxcatbox"', $html );
-		$this->assertSame( 2, substr_count( $html, 'class="cmm-ct-more"' ), 'The name of the complex menu: its own switch, as the categories’.' );
-		$this->assertStringNotContainsString( '_copy"', $html, 'No buttons that copy one look into another.' );
-		$this->assertSame( 1, substr_count( $html, 'id="cmm-csub-img"' ), 'The categories keep their sub-panels; the menu has none.' );
+		$this->assertStringNotContainsString( 'id="cmm-fxc-price-tab"', $html );
+		$this->assertMatchesRegularExpression( '/class="cmm-card cmm-fxcontent".*name="s\[type_fxprice_weight\]\[d\]".*name="s\[fx_btn_text\]"/s', $html );
+		$out = CMM_Admin::sanitize_settings( array( 'fx_align' => 'center', 'fx_btn_text' => ' <b>Order</b> ', 'fx_btn_width' => 'full', 'fx_btn_style' => 'outline' ) );
+		$this->assertSame( array( 'center', 'Order', 'full', 'outline' ), array( $out['fx_align'], $out['fx_btn_text'], $out['fx_btn_width'], $out['fx_btn_style'] ) );
+		foreach ( array( 'id="cmm-fx-show-images"', 'name="s[fx_img_pos]"', 'name="s[fx_img][d]"', 'name="s[fx_img_radius][m]"' ) as $part ) {
+			$this->assertStringContainsString( $part, $html, $part );
+		}
+		$out = CMM_Admin::sanitize_settings( array( 'fx_img_pos' => 'right', 'fx_img' => array( 'd' => '999', 't' => 'x' ), 'fx_img_radius' => array( 'm' => '12' ), 'fx_ratio_w' => array( 'd' => '4' ), 'fx_ratio_h' => array( 'd' => '3' ) ) );
+		$this->assertSame( array( 'right', '300', '', '12', '4', '3' ), array( $out['fx_img_pos'], (string) $out['fx_img']['d'], (string) $out['fx_img']['t'], (string) $out['fx_img_radius']['m'], $out['fx_ratio_w']['d'], $out['fx_ratio_h']['d'] ) );
+		// Content of the dishes → Name, Text: as the dish cards' (Default: theirs).
+		foreach ( array( 'name="s[fx_desc_lines]"', 'name="s[fx_icon_cards]"', 'name="s[type_fxname_color]"', 'name="s[type_fxdesc_color]"', 'name="s[type_fxdesc_size][d]"' ) as $part ) {
+			$this->assertStringContainsString( $part, $html, $part );
+		}
+		$this->assertStringNotContainsString( 'name="s[type_fxdesc_font]"', $html, 'The description: size, line height, colour (as the cards).' );
+		$out = CMM_Admin::sanitize_settings( array( 'fx_desc_lines' => '0', 'fx_icon_cards' => 'icon', 'type_fxname_color' => '#112233' ) );
+		$this->assertSame( array( '0', 'icon', '#112233' ), array( $out['fx_desc_lines'], $out['fx_icon_cards'], $out['type_fxname_color'] ) );
+		foreach ( array( 'id="cmm-fxc-button-tab"', 'class="cmm-fxpick-plus" name="s[fx_pick_plus]"', 'class="cmm-dcc-dep cmm-fxpick-text"', 'name="s[fx_pick_text]"', 'name="s[fx_pick_on_text]"', 'name="s[fx_pick_style]"', 'name="s[fx_pick_full][t]"' ) as $part ) {
+			$this->assertStringContainsString( $part, $html, $part );
+		}
+		$out = CMM_Admin::sanitize_settings( array( 'fx_pick_text' => ' <i>Pick</i> ', 'fx_pick_style' => 'primary', 'fx_pick_full' => array( 'd' => '1' ) ) );
+		$this->assertSame( array( 'Pick', '', 'primary', array( 'd' => 1, 't' => 0, 'm' => 0 ) ), array( $out['fx_pick_text'], $out['fx_pick_on_text'], $out['fx_pick_style'], $out['fx_pick_full'] ) );
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'fx_pick_style' => 'x' ) )['fx_pick_style'] );
+		$this->assertSame( array( 1, 0 ), array( CMM_Admin::sanitize_settings( array( 'fx_pick_plus' => '1' ) )['fx_pick_plus'], CMM_Admin::sanitize_settings( array() )['fx_pick_plus'] ) );
+		$out = CMM_Admin::sanitize_settings( array( 'fx_desc_lines' => '9', 'fx_icon_cards' => 'x' ) );
+		$this->assertSame( array( '', '' ), array( $out['fx_desc_lines'], $out['fx_icon_cards'] ) );
+		$out = CMM_Admin::sanitize_settings( array( 'fx_align' => 'x', 'fx_btn_width' => 'x', 'fx_btn_style' => 'x' ) );
+		$this->assertSame( array( '', '', '', '' ), array( $out['fx_align'], $out['fx_btn_text'], $out['fx_btn_width'], $out['fx_btn_style'] ) );
+	}
 
-		// Saved apart from the categories'.
-		$_POST['s']           = array(
-			'fx_layout'           => 'category',
-			'catimg_ratio_w'      => array( 'd' => '16', 't' => '', 'm' => '' ),
-			'catimg_ratio_h'      => array( 'd' => '9', 't' => '', 'm' => '' ),
-			'fxcatimg_ratio_w'    => array( 'd' => '1', 't' => '', 'm' => '' ),
-			'fxcatimg_ratio_h'    => array( 'd' => '1', 't' => '', 'm' => '' ),
-			'fxcattitle_show'     => array( 'd' => '0', 't' => 'x', 'm' => '1' ),
-			'fxcatbox_padding'    => array( 'd' => array( '30', '30', '30', '30' ) ),
-			'fxcatbox_padding_link' => '1',
-			'fxcatbox_inner'      => '12',
-			'fxcatimg_border_color' => 'red;}',
-			'fxcattitle_ornament' => 'diamond',
-			'type_fxcat_size'     => array( 'd' => '40', 't' => '', 'm' => '' ),
-		);
-		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
-		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
-		$s = get_option( 'cmm_settings' );
-		$this->assertSame( 'category', $s['fx_layout'] );
-		$this->assertSame( array( 'd' => '16', 't' => '', 'm' => '' ), $s['catimg_ratio_w'] );
-		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['fxcatimg_ratio_w'] );
-		$this->assertSame( array( 'd' => '0', 't' => '', 'm' => '1' ), $s['fxcattitle_show'] );
-		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), $s['cattitle_show'], 'The categories’ name stays.' );
-		$this->assertSame( 30, (int) $s['fxcatbox_padding']['d'][2] );
-		$this->assertSame( array( '12', '', 'diamond', '' ), array( $s['fxcatbox_inner'], $s['catbox_inner'], $s['fxcattitle_ornament'], $s['cattitle_ornament'] ) );
-		$this->assertSame( '', $s['fxcatimg_border_color'] );
-		$this->assertSame( '40', (string) $s['type_fxcat_size']['d'] );
-		$this->assertStringContainsString( '<div class="cmm-fx-cat">', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
-
-		// A copy request is not done any more: each keeps its own.
-		$_POST['s']          = array(
-			'fx_layout'      => 'category',
-			'catimg_ratio_w'   => array( 'd' => '4', 't' => '', 'm' => '' ),
-			'catimg_ratio_h'   => array( 'd' => '3', 't' => '', 'm' => '' ),
-			'fxcatimg_ratio_w' => array( 'd' => '1', 't' => '', 'm' => '' ),
-			'fxcatimg_ratio_h' => array( 'd' => '1', 't' => '', 'm' => '' ),
-		);
-		$_POST['fxcat_copy'] = '1';
-		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
-		unset( $_POST['fxcat_copy'] );
-		$this->assertSame( array( 'd' => '1', 't' => '', 'm' => '' ), get_option( 'cmm_settings' )['fxcatimg_ratio_w'] );
+	public function test_complex_menu_without_presets_and_the_menus_ornament() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		// No presets: its photo, name, description and price tabs always on; its block's style.
+		$this->assertStringNotContainsString( 'name="s[fx_layout]"', $html );
+		$this->assertStringNotContainsString( 'cmm-fx-notcat', $html );
+		foreach ( array( 'img', 'title', 'desc', 'price' ) as $tab ) {
+			$this->assertMatchesRegularExpression( '/id="cmm-fxm-' . $tab . '-tab"[^>]*>/', $html );
+			$this->assertDoesNotMatchRegularExpression( '/id="cmm-fxm-' . $tab . '-tab"[^>]*disabled/', $html, $tab );
+		}
+		foreach ( array( 'fxcatimg_show', 'fxcattitle_show', 'fxcatdesc_show', 'fxcatimg_lift', 'fxcattitle_orn_len' ) as $k ) {
+			$this->assertStringContainsString( 'name="s[' . $k . '][d]"', $html, $k );
+		}
+		foreach ( array( 'fxcatbox_box', 'fxcatbox_inner_on', 'fxcatbox_bg', 'fxcatbox_shadow', 'type_fxcat_font', 'type_fxcatdesc_font' ) as $k ) {
+			$this->assertStringContainsString( 'name="s[' . $k . ']"', $html, $k );
+		}
+		// The ornament over the menu's name: as the categories', without their number.
+		foreach ( array( 'name="s[menutitle_orn_on]"', 'name="s[menutitle_ornament]"', 'name="s[menutitle_orn_len][d]"', 'name="s[menutitle_orn_align][m]"', 'name="s[menutitle_ornament_color]"' ) as $part ) {
+			$this->assertStringContainsString( $part, $html, $part );
+		}
+		$this->assertMatchesRegularExpression( '/id="cmm-menutitle-ornament"[^>]*>\s*<option value="diamond"/', $html, 'The menu: no number.' );
+		$this->assertMatchesRegularExpression( '/id="cmm-cattitle-ornament"[^>]*>\s*<option value="number"/', $html, 'The categories: their number.' );
+		$this->assertMatchesRegularExpression( '/id="cmm-fxcattitle-ornament"[^>]*>\s*<option value="number"/', $html, 'The complex menu’s name: as before.' );
+		$d = cmm_default_settings();
+		$this->assertSame( array( '', 'N°', '' ), array( $d['menutitle_ornament'], $d['menutitle_ornament_text'], $d['menutitle_orn_on'] ) );
+		$this->assertArrayNotHasKey( 'fx_layout', $d );
+		$out = CMM_Admin::sanitize_settings( array( 'fx_layout' => 'card', 'menutitle_orn_on' => '1', 'menutitle_ornament' => 'line', 'menutitle_orn_len' => array( 'd' => '9999', 'm' => '40' ), 'menutitle_orn_align' => array( 'd' => 'center', 't' => 'x' ), 'fxcattitle_ornament' => 'diamond', 'fxcatbox_inner' => '12' ) );
+		$this->assertSame( array( 1, 'line', 'center', '' ), array( $out['menutitle_orn_on'], $out['menutitle_ornament'], $out['menutitle_orn_align']['d'], $out['menutitle_orn_align']['t'] ) );
+		$this->assertSame( '40', $out['menutitle_orn_len']['m'] );
+		$this->assertSame( array( 'diamond', '12' ), array( $out['fxcattitle_ornament'], $out['fxcatbox_inner'] ) );
+		$this->assertArrayNotHasKey( 'fx_layout', $out );
+		$this->assertSame( 'diamond', CMM_Admin::sanitize_settings( array( 'cattitle_ornament' => 'diamond' ) )['cattitle_ornament'] );
 	}
 
 	public function test_picture_of_a_category_settings() {
@@ -578,7 +585,6 @@ class AdminTest extends RMM_TestCase {
 		$this->assertMatchesRegularExpression( '#<div class="cmm-cb-inner">\s*<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s\[catbox_inner_on\]" value="0"><input type="checkbox" class="cmm-cbi-on" name="s\[catbox_inner_on\]" value="1" > Inner line</label>#', $html );
 		$this->assertStringContainsString( '<div class="cmm-cbi__more cmm-sizegrid cmm-sizegrid--4" hidden>', $html );
 		$this->assertStringContainsString( 'name="s[catbox_bs]"', $html );
-		$this->assertStringContainsString( 'name="s[fxcatbox_bs]"', $html );
 		$this->assertSame( array( 'd' => 'italic', 't' => '', 'm' => '' ), $s['type_cat_style'] );
 		$this->assertSame( '', $s['cattitle_orn_on'], 'Not posted (a backup from before): on while a kind is chosen.' );
 		// The ornament: its own switch (a hidden 0 first), its fields hidden while off; the kind kept.
@@ -597,7 +603,7 @@ class AdminTest extends RMM_TestCase {
 		$o = get_option( 'cmm_settings' );
 		$this->assertSame( array( 0, 'diamond' ), array( $o['cattitle_orn_on'], $o['cattitle_ornament'] ) );
 		// Its own picture, the lines, the diamond, the number on each screen; the fields of another kind hidden.
-		foreach ( array( 'cattitle_orn_pos', 'cattitle_orn_align][t', 'cattitle_orn_len][d', 'cattitle_orn_thick][t', 'cattitle_orn_opacity][m', 'cattitle_orn_size][d', 'cattitle_orn_fsize][d', 'cattitle_orn_h][d', 'cattitle_orn_style', 'cattitle_orn_img', 'fxcattitle_orn_len][d' ) as $name ) {
+		foreach ( array( 'cattitle_orn_pos', 'cattitle_orn_align][t', 'cattitle_orn_len][d', 'cattitle_orn_thick][t', 'cattitle_orn_opacity][m', 'cattitle_orn_size][d', 'cattitle_orn_fsize][d', 'cattitle_orn_h][d', 'cattitle_orn_style', 'cattitle_orn_img', 'menutitle_orn_len][d' ) as $name ) {
 			$this->assertStringContainsString( 'name="s[' . $name . ']"', $html, $name );
 		}
 		$this->assertStringContainsString( '<option value="image" >Own picture between lines</option>', $html );

@@ -89,7 +89,6 @@ class DBTest extends RMM_TestCase {
 				'description'    => '<p onclick="x()">Good</p>',
 				'ingredients'    => "<b>flour</b>\nwater",
 				'price'          => '129,50',
-				'price_child'    => '',
 				'price_unit'     => 'bogus',
 				'price_from'     => 'yes',
 				'min_qty'        => '-2',
@@ -109,7 +108,7 @@ class DBTest extends RMM_TestCase {
 		$this->assertSame( '<p>Good</p>', $d['description'] );
 		$this->assertSame( "flour\nwater", $d['ingredients'] );
 		$this->assertSame( 129.5, $d['price'] );
-		$this->assertNull( $d['price_child'] );
+		$this->assertArrayNotHasKey( 'price_child', $d, 'No children’s prices.' );
 		$this->assertSame( 'person', $d['price_unit'] );
 		$this->assertSame( 1, $d['price_from'] );
 		$this->assertNull( $d['min_qty'] );
@@ -127,15 +126,15 @@ class DBTest extends RMM_TestCase {
 
 	public function test_price_changes_are_logged() {
 		$this->as_admin();
-		$id = $this->dish( array( 'price' => '100', 'price_child' => '50' ) );
+		$id = $this->dish( array( 'price' => '100' ) );
 		CMM_DB::update_dish( $id, array( 'price' => '100.0001' ) ); // The same price.
-		CMM_DB::update_dish( $id, array( 'price' => '120', 'price_child' => '' ), 'bulk', 'Spring' );
+		CMM_DB::update_dish( $id, array( 'price' => '120' ), 'bulk', 'Spring' );
 		$h = CMM_DB::price_history( $id );
-		$this->assertCount( 4, $h );
+		$this->assertCount( 2, $h );
 		$this->assertSame( 'bulk', $h[0]['source'] );
 		$this->assertSame( 'Spring', $h[0]['note'] );
 		$this->assertNotSame( 'System', $h[0]['user_name'] );
-		$this->assertCount( 4, CMM_DB::price_history() );
+		$this->assertCount( 2, CMM_DB::price_history() );
 		$this->assertSame( 'Bulk change', CMM_DB::source_label( 'bulk' ) );
 		$this->assertSame( 'other', CMM_DB::source_label( 'other' ) );
 		$this->assertFalse( CMM_DB::update_dish( 999999, array( 'price' => 1 ) ) );
@@ -201,7 +200,6 @@ class DBTest extends RMM_TestCase {
 				'active_from' => '2026-01-01',
 				'settings'    => array(
 					'min_order_amount' => '500',
-					'children_enabled' => 1,
 					'discounts'        => "10=5\n20: 10\nnonsense\n30=150",
 					'image_id'         => 'x',
 				),
@@ -265,7 +263,7 @@ class DBTest extends RMM_TestCase {
 
 	public function test_website_does_not_see_features_turned_off() {
 		$img  = $this->image();
-		$id   = $this->dish( array( 'description' => 'Text', 'allergens' => 'egg', 'diets' => 'vegan', 'price_child' => '5', 'image_id' => $img, 'available_from' => '2026-01-01' ) );
+		$id   = $this->dish( array( 'description' => 'Text', 'allergens' => 'egg', 'diets' => 'vegan', 'image_id' => $img, 'available_from' => '2026-01-01' ) );
 		$cat  = $this->category( array( 'recommend_ids' => array( $id ) ) );
 		$menu = $this->menu( array( 'description' => 'Menu text', 'menu_type' => 'fixed', 'active_to' => '2030-01-01', 'settings' => array( 'image_id' => $img ) ) );
 		$off  = array();
@@ -282,7 +280,6 @@ class DBTest extends RMM_TestCase {
 		$this->assertSame( '', $d['description'] );
 		$this->assertSame( array(), $d['allergens'] );
 		$this->assertSame( array(), $d['diets'] );
-		$this->assertNull( $d['price_child'] );
 		$this->assertSame( 0, $d['image_id'] );
 		$this->assertSame( '', $d['available_from'] );
 		$this->assertSame( array(), CMM_DB::category( $cat )['recommend_ids'] );
@@ -295,12 +292,12 @@ class DBTest extends RMM_TestCase {
 	}
 
 	public function test_feature_usage_and_ids() {
-		$a = $this->dish( array( 'description' => 'x', 'price_child' => '10', 'addons' => array( array( 'name' => 'A' ) ) ) );
+		$a = $this->dish( array( 'description' => 'x', 'addons' => array( array( 'name' => 'A' ) ) ) );
 		$this->dish();
 		$this->menu( array( 'menu_type' => 'fixed' ) );
 		$use = CMM_DB::feature_usage();
 		$this->assertSame( 1, $use['description'] );
-		$this->assertSame( 1, $use['price_child'] );
+		$this->assertArrayNotHasKey( 'price_child', $use );
 		$this->assertSame( 1, $use['addons'] );
 		$this->assertSame( 1, $use['menu_complex'] );
 		$this->assertSame( 0, $use['menu_image'] );

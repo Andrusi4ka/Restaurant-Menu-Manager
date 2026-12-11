@@ -126,7 +126,6 @@ class CMM_DB {
 			'menu_desc'      => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE " . $set( 'description' ) ),
 			'menu_image'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE settings REGEXP '\"image_id\":[1-9]'" ),
 			'price_from'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_from = 1" ),
-			'price_child'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_child IS NOT NULL" ),
 			'min_qty'        => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE min_qty IS NOT NULL" ),
 			'price_groups'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_group_id > 0" ),
 			'dish_season'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE available_from IS NOT NULL OR available_to IS NOT NULL" ),
@@ -170,7 +169,6 @@ class CMM_DB {
 				'diets'        => array( 'diets' => array() ),
 				'allergens'    => array( 'allergens' => array() ),
 				'price_from'   => array( 'price_from' => 0 ),
-				'price_child'  => array( 'price_child' => null ),
 				'min_qty'      => array( 'min_qty' => null ),
 				'price_groups' => array( 'price_group_id' => 0 ),
 				'dish_season'  => array( 'available_from' => '', 'available_to' => '' ),
@@ -395,7 +393,6 @@ class CMM_DB {
 			'description'    => (string) $row['description'],
 			'ingredients'    => (string) $row['ingredients'],
 			'price'          => null === $row['price'] ? null : (float) $row['price'],
-			'price_child'    => null === $row['price_child'] ? null : (float) $row['price_child'],
 			'price_unit'     => cmm_unit( $row['price_unit'] ),
 			'price_from'     => (int) $row['price_from'],
 			'min_qty'        => null === $row['min_qty'] ? null : (float) $row['min_qty'],
@@ -450,7 +447,6 @@ class CMM_DB {
 			'ingredients'    => 'sanitize_textarea_field',
 			'category_id'    => 'absint',
 			'price'          => 'cmm_parse_decimal',
-			'price_child'    => 'cmm_parse_decimal',
 			'price_unit'     => 'cmm_unit',
 			'price_from'     => static function ( $v ) {
 				return empty( $v ) ? 0 : 1;
@@ -518,10 +514,8 @@ class CMM_DB {
 		$wpdb->insert( self::t( 'dishes' ), $row );
 		$id = (int) $wpdb->insert_id;
 		if ( $id ) {
-			foreach ( array( 'price', 'price_child' ) as $f ) {
-				if ( isset( $row[ $f ] ) && null !== $row[ $f ] ) {
-					self::log_price( $id, $f, null, $row[ $f ], $source );
-				}
+			if ( isset( $row['price'] ) && null !== $row['price'] ) {
+				self::log_price( $id, 'price', null, $row['price'], $source );
 			}
 			self::register_dish_strings( $id, $row );
 		}
@@ -553,13 +547,11 @@ class CMM_DB {
 		$row['updated_by'] = get_current_user_id();
 		$wpdb->update( self::t( 'dishes' ), $row, array( 'id' => $id ) );
 
-		foreach ( array( 'price', 'price_child' ) as $f ) {
-			if ( array_key_exists( $f, $row ) ) {
-				$o = $old[ $f ];
-				$n = null === $row[ $f ] ? null : (float) $row[ $f ];
-				if ( ( null === $o ) !== ( null === $n ) || ( null !== $o && abs( $o - $n ) > 0.001 ) ) {
-					self::log_price( $id, $f, $o, $n, $source, $note );
-				}
+		if ( array_key_exists( 'price', $row ) ) {
+			$o = $old['price'];
+			$n = null === $row['price'] ? null : (float) $row['price'];
+			if ( ( null === $o ) !== ( null === $n ) || ( null !== $o && abs( $o - $n ) > 0.001 ) ) {
+				self::log_price( $id, 'price', $o, $n, $source, $note );
 			}
 		}
 		self::register_dish_strings( $id, $row );
@@ -733,7 +725,6 @@ class CMM_DB {
 				'id'          => (int) $r['id'],
 				'name'        => (string) $r['name'],
 				'price'       => null === $r['price'] ? null : (float) $r['price'],
-				'price_child' => null === $r['price_child'] ? null : (float) $r['price_child'],
 				'price_unit'  => cmm_unit( $r['price_unit'] ),
 				'description' => (string) $r['description'],
 			);
@@ -752,7 +743,6 @@ class CMM_DB {
 		$row = array(
 			'name'        => sanitize_text_field( isset( $data['name'] ) ? $data['name'] : '' ),
 			'price'       => cmm_parse_decimal( isset( $data['price'] ) ? $data['price'] : null ),
-			'price_child' => cmm_parse_decimal( isset( $data['price_child'] ) ? $data['price_child'] : null ),
 			'price_unit'  => cmm_unit( isset( $data['price_unit'] ) ? $data['price_unit'] : 'person' ),
 			'description' => sanitize_textarea_field( isset( $data['description'] ) ? $data['description'] : '' ),
 		);
@@ -788,7 +778,6 @@ class CMM_DB {
 	public static function default_menu_settings() {
 		return array(
 			'min_order_amount'  => 0,
-			'children_enabled'  => 0,
 			'discounts'         => array(),
 			'upsell'            => 1,
 			'image_id'          => 0, // Picture of the menu (the menus as pictures on the website).
@@ -840,7 +829,6 @@ class CMM_DB {
 			'status'            => 'published' === $row['status'] ? 'published' : 'draft',
 			'menu_type'         => 'fixed' === $row['menu_type'] ? 'fixed' : 'alacarte',
 			'fixed_price'       => null === $row['fixed_price'] ? null : (float) $row['fixed_price'],
-			'fixed_price_child' => null === $row['fixed_price_child'] ? null : (float) $row['fixed_price_child'],
 			'min_persons'       => (int) $row['min_persons'],
 			'ordering'          => (int) $row['ordering'],
 			'wpforms_id'        => (int) $row['wpforms_id'],
@@ -865,7 +853,6 @@ class CMM_DB {
 		$out = array();
 
 		$out['min_order_amount']   = max( 0, (float) cmm_parse_decimal( isset( $s['min_order_amount'] ) ? $s['min_order_amount'] : 0 ) );
-		$out['children_enabled']   = empty( $s['children_enabled'] ) ? 0 : 1;
 		$out['upsell']             = empty( $s['upsell'] ) ? 0 : 1;
 		$out['image_id']           = cmm_image_id( isset( $s['image_id'] ) ? $s['image_id'] : 0 );
 
@@ -943,7 +930,6 @@ class CMM_DB {
 			// A menu with menus inside it keeps its own prices (it can't become a complex menu).
 			'menu_type'         => ( isset( $data['menu_type'] ) && 'fixed' === $data['menu_type'] && ! self::has_child_menus( $id ) ) ? 'fixed' : 'alacarte',
 			'fixed_price'       => cmm_parse_decimal( isset( $data['fixed_price'] ) ? $data['fixed_price'] : null ),
-			'fixed_price_child' => cmm_parse_decimal( isset( $data['fixed_price_child'] ) ? $data['fixed_price_child'] : null ),
 			'min_persons'       => absint( isset( $data['min_persons'] ) ? $data['min_persons'] : 0 ),
 			'ordering'          => isset( $data['ordering'] ) && empty( $data['ordering'] ) ? 0 : 1, // On unless turned off.
 			'wpforms_id'        => absint( isset( $data['wpforms_id'] ) ? $data['wpforms_id'] : 0 ),
@@ -1104,7 +1090,7 @@ class CMM_DB {
 	 * Log a price change.
 	 *
 	 * @param int        $dish_id Dish.
-	 * @param string     $field   price|price_child.
+	 * @param string     $field   price.
 	 * @param float|null $old     Old.
 	 * @param float|null $new     New.
 	 * @param string     $source  Source.
@@ -1128,7 +1114,7 @@ class CMM_DB {
 	}
 
 	/**
-	 * Price history rows.
+	 * Price history rows (the price; the children's prices of old are left out).
 	 *
 	 * @param int $dish_id Dish (0 = all).
 	 * @param int $limit   Limit.
@@ -1138,9 +1124,9 @@ class CMM_DB {
 		$t  = self::t( 'price_history' );
 		$td = self::t( 'dishes' );
 		if ( $dish_id ) {
-			$sql = $wpdb->prepare( "SELECT h.*, d.name AS dish_name FROM $t h LEFT JOIN $td d ON d.id = h.dish_id WHERE h.dish_id = %d ORDER BY h.id DESC LIMIT %d", $dish_id, $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$sql = $wpdb->prepare( "SELECT h.*, d.name AS dish_name FROM $t h LEFT JOIN $td d ON d.id = h.dish_id WHERE h.dish_id = %d AND h.field = 'price' ORDER BY h.id DESC LIMIT %d", $dish_id, $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		} else {
-			$sql = $wpdb->prepare( "SELECT h.*, d.name AS dish_name FROM $t h LEFT JOIN $td d ON d.id = h.dish_id ORDER BY h.id DESC LIMIT %d", $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$sql = $wpdb->prepare( "SELECT h.*, d.name AS dish_name FROM $t h LEFT JOIN $td d ON d.id = h.dish_id WHERE h.field = 'price' ORDER BY h.id DESC LIMIT %d", $limit ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
 		$rows = (array) $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		foreach ( $rows as &$r ) {

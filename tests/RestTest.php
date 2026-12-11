@@ -185,9 +185,9 @@ class RestTest extends RMM_TestCase {
 		$this->assertSame( 100.0, CMM_DB::dish( $a )['price'] );
 		$this->assertSame( 400, $this->rest( 'POST', '/prices/undo' )->get_status() );
 
-		$r = $this->rest( 'POST', '/prices/save', array( 'items' => array( array( 'id' => $a, 'price' => '120', 'price_child' => '60' ), array( 'id' => 999999, 'price' => 1 ), array( 'id' => $b ) ) ) )->get_data();
+		$r = $this->rest( 'POST', '/prices/save', array( 'items' => array( array( 'id' => $a, 'price' => '120' ), array( 'id' => 999999, 'price' => 1 ), array( 'id' => $b ) ) ) )->get_data();
 		$this->assertSame( 'Saved: 1 dish.', $r['message'] );
-		$this->assertSame( 60.0, CMM_DB::dish( $a )['price_child'] );
+		$this->assertSame( 120.0, CMM_DB::dish( $a )['price'] );
 	}
 
 	public function test_cart_is_public_and_calculated_on_the_server() {

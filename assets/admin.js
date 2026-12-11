@@ -371,7 +371,6 @@
 			['description', !plain(d.description), T.description],
 			['image', !d.image_id, T.image],
 			['ingredients', blank(d.ingredients), T.ingredients],
-			['price_child', blank(d.price_child), T.priceChild],
 			['min_qty', blank(d.min_qty), T.minQty],
 			['dish_menus', state.menus.length > 0 && !(d.menu_ids && d.menu_ids.length), T.inMenus]
 		];
@@ -543,11 +542,11 @@
 		var hasRecs = !!(d && d.recommend_ids && d.recommend_ids.length);
 		// “Advanced” opens by itself when something in it is in use (of the features turned on).
 		var advanced = !!(d && ((on('recommend') && hasRecs) || (on('price_from') && d.price_from) ||
-			(on('price_child') && d.price_child !== null) || (on('min_qty') && d.min_qty !== null) || (on('price_groups') && d.price_group_id) ||
+			(on('min_qty') && d.min_qty !== null) || (on('price_groups') && d.price_group_id) ||
 			(on('dish_season') && (d.available_from || d.available_to)) || (on('addons') && d.addons && d.addons.length)));
 		var canRecommend = hasRecs || state.dishes.some(function (x) { return x.id !== id; });
 		// Anything to show under “Advanced” (of the features turned on)?
-		var advAny = ['price_from', 'price_child', 'min_qty', 'price_groups', 'dish_season', 'addons', 'dish_menus'].some(on) ||
+		var advAny = ['price_from', 'min_qty', 'price_groups', 'dish_season', 'addons', 'dish_menus'].some(on) ||
 			(canRecommend && on('recommend')) || (!isNew && on('price_schedule'));
 		advanced = advanced && advAny;
 		var formId = 'cmm-dish-form-' + (++editorSeq);
@@ -607,10 +606,9 @@
 			(advAny ? switchHtml('advanced', T.advanced, advanced) : '') +
 			'<div class="cmm-advanced"' + (advanced ? '' : ' hidden') + '>' +
 				'<div class="cmm-adv-grid">' +
-					featBox(['price_from', 'price_child', 'min_qty', 'price_groups'],
+					featBox(['price_from', 'min_qty', 'price_groups'],
 						feat('price_from', '<label class="cmm-check"><input type="checkbox" name="price_from" value="1"' + (d && d.price_from ? ' checked' : '') + '> ' + esc(T.priceFrom) + '</label>') +
 						'<div class="cmm-row">' +
-							feat('price_child', field(T.priceChild, moneyInput('price_child', d ? fmt(d.price_child) : '', T.priceChild))) +
 							feat('min_qty', field(T.minQty, '<input type="text" inputmode="decimal" name="min_qty" value="' + esc(d ? fmt(d.min_qty) : '') + '">')) +
 						'</div>' +
 						feat('price_groups', field(T.priceGroup, '<select name="price_group_id">' + groupOpts + '</select>', T.groupHelp))) +
@@ -672,7 +670,6 @@
 				['description', $form.find('#' + ed.id), T.description],
 				['image', $form.find('[name="image_id"]'), T.image],
 				['ingredients', $form.find('[name="ingredients"]'), T.ingredients],
-				['price_child', $form.find('[name="price_child"]'), T.priceChild],
 				['min_qty', $form.find('[name="min_qty"]'), T.minQty],
 				['dish_menus', $form.find('[name="menus"]'), T.inMenus]
 			];
@@ -732,7 +729,6 @@
 				diets: checked('diets'),
 				allergens: checked('allergens'),
 				price_from: $form.find('[name="price_from"]').is(':checked') ? 1 : 0,
-				price_child: $form.find('[name="price_child"]').val(),
 				min_qty: $form.find('[name="min_qty"]').val(),
 				price_group_id: Number($form.find('[name="price_group_id"]').val()) || 0,
 				available_from: $form.find('[name="available_from"]').val(),
@@ -754,7 +750,6 @@
 				description: !plain(data.description),
 				image: !data.image_id,
 				ingredients: blank(data.ingredients),
-				price_child: blank(data.price_child),
 				min_qty: blank(data.min_qty),
 				dish_menus: state.menus.length > 0 && !data.menu_ids.length
 			};
@@ -1369,7 +1364,7 @@
 	// columns (the dishes on the right). Narrow screens: one column (admin.css).
 	function showMenuWindow(m) {
 		var isNew = !m;
-		m = m || { id: 0, name: '', description: '', status: 'draft', menu_type: 'alacarte', fixed_price: null, fixed_price_child: null, min_persons: 0, active_from: '', active_to: '', items: {} };
+		m = m || { id: 0, name: '', description: '', status: 'draft', menu_type: 'alacarte', fixed_price: null, min_persons: 0, active_from: '', active_to: '', items: {} };
 		var fixed = m.menu_type === 'fixed';
 		// Menus inside this one: it keeps its own prices (no complex menu with menus inside).
 		var hasMenusInside = !!m.id && state.menus.some(function (x) { return Number(x.parent_id) === Number(m.id); });
@@ -1398,7 +1393,6 @@
 				'<p class="cmm-hint cmm-switch__hint">' + esc(hasMenusInside ? T.complexHasKids : T.complexHint) + '</p>' +
 				'<div class="cmm-inline-fields" id="cmm-menu-fixed"' + (fixed ? '' : ' hidden') + '>' +
 					'<label class="cmm-inline-field"><span>' + esc(T.pricePerson) + '</span>' + moneyInput('fixed_price', fmt(m.fixed_price), T.pricePerson) + '</label>' +
-					'<label class="cmm-inline-field"><span>' + esc(T.pricePerChild) + '</span>' + moneyInput('fixed_price_child', fmt(m.fixed_price_child), T.pricePerChild) + '</label>' +
 					'<label class="cmm-inline-field"><span>' + esc(T.minPersons) + '</span><input type="number" min="0" step="1" name="min_persons" class="small-text" value="' + esc(m.min_persons || 0) + '"></label>' +
 					// A menu the customer puts together: “7 = 440” per line (CMM_DB::sanitize_choice()).
 					'<label class="cmm-inline-field cmm-choice-field"><span>' + esc(T.choice) + '</span><textarea name="choice" rows="3" placeholder="7 = 440&#10;8 = 485&#10;9 = 525">' + esc(((m.settings && m.settings.choice) || []).map(function (t) { return t.count + ' = ' + fmt(t.price); }).join('\n')) + '</textarea>' +
@@ -1506,7 +1500,6 @@
 				parent_id: Number(val('parent_id')) || 0,
 				menu_type: $form.find('[name="complex"]').is(':checked') ? 'fixed' : 'alacarte',
 				fixed_price: val('fixed_price'),
-				fixed_price_child: val('fixed_price_child'),
 				min_persons: val('min_persons'),
 				choice: $form.find('[name="complex"]').is(':checked') ? String(val('choice') || '') : '',
 				active_from: val('active_from'),

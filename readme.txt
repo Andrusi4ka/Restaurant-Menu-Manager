@@ -14,9 +14,9 @@ Catering menus with dishes, prices, allergens and online ordering through WPForm
 
 Restaurant Menu Manager adds a "Menu Manager" menu to the admin where a catering business or café keeps its dishes and menus and shows them anywhere with `[catalog_commerce id="1"]` (the old `[catering_menu]` still works).
 
-* Dishes in a clear table (drag & drop order, search across the whole menu); each dish is created and edited in one window: name, category, price, photo, description (rich text editor), ingredients, diet, the 14 EU allergens, and under "Advanced" labels, "from" and child prices, season, add-ons, recommendations, menus, scheduled prices and price history.
+* Dishes in a clear table (drag & drop order, search across the whole menu); each dish is created and edited in one window: name, category, price, photo, description (rich text editor), ingredients, diet, the 14 EU allergens, and under "Advanced" labels, "from" prices, season, add-ons, recommendations, menus, scheduled prices and price history.
 * Categories and subcategories with an image; a dish can be used in several menus.
-* Prices per person, piece, portion or kilo, fixed price, "from" price, price on request, child prices, shared price groups and menu-specific prices.
+* Prices per person, piece, portion or kilo, fixed price, "from" price, price on request, shared price groups and menu-specific prices.
 * Bulk price changes in kroner or percent, scheduled price changes and a price history showing who changed what.
 * Seasonal menus and dishes, hidden dishes, preview before publishing, print / PDF.
 * Front end: search, category and diet filters, allergen filter, direct links to dishes and categories, three layouts, colours and fonts from the settings, schema.org Menu data.

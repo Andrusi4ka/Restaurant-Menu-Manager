@@ -96,7 +96,7 @@
 	var labelEl = $('.cmm-pc-label');
 	var rows = [];
 	var excluded = {};  // Dish id => true: left out.
-	var overrides = {}; // Dish id => { price, price_child }: typed by hand.
+	var overrides = {}; // Dish id => { price }: typed by hand.
 	var timer = null;
 	var seq = 0;
 
@@ -110,7 +110,6 @@
 			value: f.get('value'),
 			unit: f.get('unit'),
 			rounding: f.get('rounding'),
-			apply_child: f.get('apply_child') ? 1 : 0,
 			groups: f.get('groups') ? 1 : 0
 		};
 	}
@@ -119,13 +118,12 @@
 	function finalOf(r) {
 		var o = overrides[r.id] || {};
 		var price = (r.kind === 'dish' && o.price !== undefined && o.price !== '') ? num(o.price) : r.new;
-		var child = (r.kind === 'dish' && o.price_child !== undefined && o.price_child !== '') ? num(o.price_child) : r.new_child;
-		return { price: price, child: child };
+		return { price: price };
 	}
 	function changes(r) {
 		if (r.kind === 'dish' && excluded[r.id]) { return 0; }
 		var f = finalOf(r);
-		return (f.price !== null && !same(f.price, r.old) ? 1 : 0) + (C.child && f.child !== null && !same(f.child, r.old_child) ? 1 : 0);
+		return f.price !== null && !same(f.price, r.old) ? 1 : 0;
 	}
 
 	function updateSum() {
@@ -138,7 +136,7 @@
 			tr.classList.toggle('is-off', r.kind === 'dish' && !!excluded[r.id]);
 			tr.classList.toggle('is-same', !changes(r) && !(r.kind === 'dish' && excluded[r.id]));
 			var o = overrides[r.id] || {};
-			tr.classList.toggle('is-typed', r.kind === 'dish' && ((o.price !== undefined && o.price !== '') || (o.price_child !== undefined && o.price_child !== '')));
+			tr.classList.toggle('is-typed', r.kind === 'dish' && o.price !== undefined && o.price !== '');
 		});
 	}
 
@@ -154,7 +152,6 @@
 		var h = '<div class="cmm-table-scroll"><table class="widefat cmm-table cmm-pc-rows"><thead><tr>' +
 			'<th class="cmm-pc-check"><input type="checkbox" class="cmm-pc-all" checked aria-label="' + esc(T.all) + '"></th>' +
 			'<th>' + esc(T.dish) + '</th><th>' + esc(T.now) + '</th><th>' + esc(T.new) + '</th>' +
-			(C.child ? '<th>' + esc(T.childNow) + '</th><th>' + esc(T.childNew) + '</th>' : '') +
 			'</tr></thead><tbody>';
 		rows.forEach(function (r) {
 			var o = overrides[r.id] || {};
@@ -165,7 +162,6 @@
 				'<td><strong>' + esc(r.name) + '</strong><span class="cmm-pc-cat">' + esc(isDish ? r.category : T.groupRow) + '</span>' + note + '</td>' +
 				'<td>' + esc(money(r.old)) + '</td>' +
 				'<td>' + (isDish ? '<input type="text" inputmode="decimal" class="cmm-pc-own" data-id="' + r.id + '" data-field="price" value="' + esc(o.price !== undefined ? o.price : plain(r.new)) + '" aria-label="' + esc(T.new + ': ' + r.name) + '">' : '<strong>' + esc(money(r.new)) + '</strong>') + '</td>' +
-				(C.child ? '<td>' + esc(money(r.old_child)) + '</td><td>' + (isDish ? (r.old_child === null && r.new_child === null && o.price_child === undefined ? '–' : '<input type="text" inputmode="decimal" class="cmm-pc-own" data-id="' + r.id + '" data-field="price_child" value="' + esc(o.price_child !== undefined ? o.price_child : plain(r.new_child)) + '" aria-label="' + esc(T.childNew + ': ' + r.name) + '">') : esc(money(r.new_child))) + '</td>' : '') +
 				'</tr>';
 		});
 		table.innerHTML = h + '</tbody></table></div>';
@@ -279,7 +275,7 @@
 	var listMsg = document.getElementById('cmm-pl-msg');
 	var search = document.getElementById('cmm-pl-q');
 	var dishes = [];
-	var dirty = {}; // Dish id => { price, price_child }.
+	var dirty = {}; // Dish id => { price }.
 
 	function drawList() {
 		var byCat = {};
@@ -290,18 +286,17 @@
 		var otherIds = Object.keys(byCat).filter(function (k) { return !known[k]; });
 		if (otherIds.length) { order.push({ id: 'other', name: T.other, depth: 0, ids: otherIds }); }
 		var h = '<div class="cmm-table-scroll"><table class="widefat cmm-table cmm-pl-rows"><thead><tr><th>' + esc(T.dish) + '</th><th>' + esc(T.price) + '</th>' +
-			(C.child ? '<th>' + esc(T.child) + '</th>' : '') + '<th>' + esc(T.unit) + '</th></tr></thead>';
+			'<th>' + esc(T.unit) + '</th></tr></thead>';
 		order.forEach(function (c) {
 			var items = c.ids ? c.ids.reduce(function (a, k) { return a.concat(byCat[k]); }, []) : (byCat[c.id] || []);
 			if (!items.length) { return; }
-			h += '<tbody class="cmm-pl-cat" data-cat="' + esc(c.id) + '"><tr class="cmm-pl-head"><th colspan="' + (C.child ? 4 : 3) + '"' + (c.depth ? ' class="is-sub"' : '') + '>' + esc(c.name) + '</th></tr>';
+			h += '<tbody class="cmm-pl-cat" data-cat="' + esc(c.id) + '"><tr class="cmm-pl-head"><th colspan="3"' + (c.depth ? ' class="is-sub"' : '') + '>' + esc(c.name) + '</th></tr>';
 			items.forEach(function (d) {
 				var dd = dirty[d.id] || {};
 				var note = d.group ? '<span class="cmm-pc-note">' + esc(sprintf(T.fromGroup, d.group)) + ' · ' + esc(money(d.group_price)) + '</span>' : '';
 				h += '<tr class="cmm-pl-row' + (dirty[d.id] ? ' is-dirty' : '') + '" data-name="' + esc(String(d.name).toLowerCase()) + '">' +
 					'<td><strong>' + esc(d.name) + '</strong>' + note + '</td>' +
 					'<td>' + (d.request ? '<span class="cmm-hint">' + esc(T.onRequest) + '</span>' : '<input type="text" inputmode="decimal" class="cmm-pl-in" data-id="' + d.id + '" data-field="price" value="' + esc(dd.price !== undefined ? dd.price : plain(d.price)) + '" aria-label="' + esc(T.price + ': ' + d.name) + '">') + '</td>' +
-					(C.child ? '<td>' + (d.request ? '' : '<input type="text" inputmode="decimal" class="cmm-pl-in" data-id="' + d.id + '" data-field="price_child" value="' + esc(dd.price_child !== undefined ? dd.price_child : plain(d.price_child)) + '" aria-label="' + esc(T.child + ': ' + d.name) + '">') + '</td>' : '') +
 					'<td class="cmm-hint">' + esc(d.unit) + '</td></tr>';
 			});
 			h += '</tbody>';
@@ -347,7 +342,6 @@
 		var items = Object.keys(dirty).map(function (id) {
 			var it = { id: Number(id) };
 			if (dirty[id].price !== undefined) { it.price = dirty[id].price; }
-			if (dirty[id].price_child !== undefined) { it.price_child = dirty[id].price_child; }
 			return it;
 		});
 		saveBtn.disabled = true;

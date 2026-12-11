@@ -37,10 +37,7 @@
 			totals: $('.cmm-cart__totals', el),
 			errors: $('.cmm-cart__errors', el),
 			persons: $('.cmm-drawer__persons', el),
-			childrenRow: $('.cmm-drawer__children', el),
-			guestsLabel: $('.cmm-drawer__guests-label', el),
 			guestsIn: $('.cmm-cart-guests', el),
-			childIn: $('.cmm-cart-children', el),
 			checkoutBtn: $('.cmm-checkout-btn', el)
 		};
 	});
@@ -91,7 +88,6 @@
 		try { s = JSON.parse(window.localStorage.getItem(C.storage) || 'null'); } catch (e) {}
 		state = {
 			guests: s && s.guests > 0 ? Math.round(s.guests) : 1, // At least one person.
-			children: s && s.children > 0 ? Math.round(s.children) : 0,
 			items: s && Array.isArray(s.items) ? s.items.filter(function (i) { return i && i.menu; }) : [],
 			total: s && s.total ? String(s.total) : '',
 			token: s && s.token ? String(s.token) : '' // Draft for the order form on the cart page.
@@ -132,9 +128,8 @@
 	function payload() {
 		return {
 			guests: state.guests,
-			children: state.children,
 			items: state.items.map(function (i) {
-				return { menu: i.menu, dish: i.dish, qty: i.qty, child: i.child || 0, addons: i.addons || [], picks: i.picks || [] };
+				return { menu: i.menu, dish: i.dish, qty: i.qty, addons: i.addons || [], picks: i.picks || [] };
 			})
 		};
 	}
@@ -262,10 +257,6 @@
 			(l.desc ? '<p class="cmm-line__desc">' + esc(l.desc) + '</p>' : '') +
 			'<div class="cmm-line__ctrl">' + stepper('cmm-line-qty', 'data-line-step', l.step, it.qty, l.qtyName) +
 			'<span class="cmm-line__unit">' + esc(l.qtyName) + (l.price ? '<span class="cmm-line__each"> × ' + esc(l.price) + '</span>' : '') + '</span>' + remove + '</div>';
-		if (l.hasChild) {
-			h += '<div class="cmm-line__ctrl">' + stepper('cmm-line-child', 'data-child-step', 1, it.child || 0, I.children) +
-				'<span class="cmm-line__unit">' + esc(I.children) + (l.childPrice ? '<span class="cmm-line__each"> × ' + esc(l.childPrice) + '</span>' : '') + '</span></div>';
-		}
 		if (l.warn) { h += '<p class="cmm-line__warn">' + esc(l.warn) + '</p>'; }
 		if (l.addons && l.addons.length) {
 			h += '<div class="cmm-line__addons">';
@@ -296,10 +287,7 @@
 		}
 
 		p.persons.hidden = !view.needGuests;
-		p.childrenRow.hidden = !view.needChildren;
-		p.guestsLabel.textContent = p.guestsLabel.getAttribute(view.needChildren ? 'data-adults' : 'data-persons');
 		if (document.activeElement !== p.guestsIn) { p.guestsIn.value = state.guests; }
-		if (document.activeElement !== p.childIn) { p.childIn.value = state.children; }
 
 		var many = view.parts.length > 1;
 		var html = '';
@@ -513,27 +501,24 @@
 		var persons = box && $('.cmm-fixed__persons input', box);
 		var own = persons ? Math.max(1, Math.round(Number(persons.value) || 1)) : 0;
 		var qty = own ? Math.max(min, own) : (pp ? Math.max(min, state.guests || 1) : Math.max(min, want));
-		state.items.push({ menu: menu, dish: dish, qty: qty, child: pp && !isSet ? state.children : 0, addons: [], pp: pp, sync: pp && !own, min: min, picks: picks || [] });
+		state.items.push({ menu: menu, dish: dish, qty: qty, addons: [], pp: pp, sync: pp && !own, min: min, picks: picks || [] });
 		changed();
 		if (String(C.toast) !== '0') { toast('✓ ' + I.inCart, true); } // Off in the settings: the button and the cart icon show it.
 		bump();
 	}
 
 	// The number of persons; lines per person follow it until changed by hand.
-	function setGuests(n, isChild) {
-		n = Math.max(isChild ? 0 : 1, Math.round(Number(n) || 0)); // At least one person.
-		var prop = isChild ? 'children' : 'guests';
-		var old = state[prop];
-		state[prop] = n;
+	function setGuests(n) {
+		n = Math.max(1, Math.round(Number(n) || 0)); // At least one person.
+		var old = state.guests;
+		state.guests = n;
 		state.items.forEach(function (it) {
 			if (!it.pp || it.sync === false || !it.dish) { return; }
-			if (isChild) {
-				if (Number(it.child || 0) === old) { it.child = n; }
-			} else if (Number(it.qty) === old || !old) {
+			if (Number(it.qty) === old || !old) {
 				it.qty = Math.max(n, it.min || 0, 1);
 			}
 		});
-		panes.forEach(function (p) { (isChild ? p.childIn : p.guestsIn).value = n; });
+		panes.forEach(function (p) { p.guestsIn.value = n; });
 		changed();
 	}
 
@@ -618,8 +603,7 @@
 		if (t.closest('.cmm-checkout-btn')) { checkout(p); return; }
 		var gs = t.closest('[data-guests-step]');
 		if (gs) {
-			var isChild = gs.getAttribute('data-target') === 'children';
-			setGuests((isChild ? state.children : state.guests) + Number(gs.getAttribute('data-guests-step')), isChild);
+			setGuests(state.guests + Number(gs.getAttribute('data-guests-step')));
 			return;
 		}
 		var row = t.closest('.cmm-line');
@@ -634,16 +618,8 @@
 		if (ls) {
 			it.qty = Math.max(0, Math.round((Number(it.qty) + Number(ls.getAttribute('data-line-step'))) * 10) / 10);
 			it.sync = false;
-			if (it.qty <= 0 && !(it.child > 0)) { removeItem(it); }
+			if (it.qty <= 0) { removeItem(it); }
 			$('.cmm-line-qty', row).value = it.qty;
-			changed();
-			return;
-		}
-		var cs = t.closest('[data-child-step]');
-		if (cs) {
-			it.child = Math.max(0, (Number(it.child) || 0) + Number(cs.getAttribute('data-child-step')));
-			it.sync = false;
-			$('.cmm-line-child', row).value = it.child;
 			changed();
 		}
 	});
@@ -652,17 +628,12 @@
 		var t = e.target;
 		var p = paneOf(t);
 		if (!p) { return; }
-		if (t === p.guestsIn) { setGuests(t.value, false); return; }
-		if (t === p.childIn) { setGuests(t.value, true); return; }
+		if (t === p.guestsIn) { setGuests(t.value); return; }
 		var row = t.closest('.cmm-line');
 		var it = row && byKey(row.getAttribute('data-key'));
 		if (!it) { return; }
 		if (t.classList.contains('cmm-line-qty')) {
 			it.qty = Math.max(0, Number(String(t.value).replace(',', '.')) || 0);
-			it.sync = false;
-		}
-		if (t.classList.contains('cmm-line-child')) {
-			it.child = Math.max(0, Math.round(Number(t.value) || 0));
 			it.sync = false;
 		}
 		if (t.classList.contains('cmm-line-addon')) {
@@ -687,7 +658,7 @@
 	// Emptied after the order is sent (see CMM_WPForms).
 	window.CMMCart = {
 		clear: function () {
-			state = { guests: 1, children: 0, items: [], total: '', token: '' };
+			state = { guests: 1, items: [], total: '', token: '' };
 			view = null;
 			showErrors = false;
 			save();

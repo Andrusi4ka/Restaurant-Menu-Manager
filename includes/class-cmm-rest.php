@@ -302,7 +302,7 @@ class CMM_REST {
 		foreach ( CMM_DB::price_history( $id, 50 ) as $h ) {
 			$rows[] = array(
 				'date'   => mysql2date( 'd.m.Y H:i', $h['created_at'] ),
-				'field'  => 'price_child' === $h['field'] ? __( 'Child price', 'restaurant-menu-manager' ) : __( 'Price', 'restaurant-menu-manager' ),
+				'field'  => __( 'Price', 'restaurant-menu-manager' ),
 				'old'    => null === $h['old_value'] ? '–' : cmm_money( $h['old_value'] ),
 				'new'    => null === $h['new_value'] ? '–' : cmm_money( $h['new_value'] ),
 				'user'   => $h['user_name'],
@@ -342,7 +342,7 @@ class CMM_REST {
 		if ( strtotime( $date . ' ' . $time ) <= current_time( 'timestamp' ) ) {
 			return new WP_Error( 'cmm_invalid', __( 'The time must be in the future.', 'restaurant-menu-manager' ), array( 'status' => 400 ) );
 		}
-		CMM_Prices::schedule( array( 'type' => 'dishes', 'ids' => array( $id ) ), 'set', $price, 'none', false, $date . ' ' . $time, isset( $p['note'] ) ? $p['note'] : '' );
+		CMM_Prices::schedule( array( 'type' => 'dishes', 'ids' => array( $id ) ), 'set', $price, 'none', $date . ' ' . $time, isset( $p['note'] ) ? $p['note'] : '' );
 		return self::dish_history( $req );
 	}
 
@@ -365,7 +365,6 @@ class CMM_REST {
 				'name'        => $d['name'],
 				'category_id' => $d['category_id'],
 				'price'       => $d['price'],
-				'price_child' => $d['price_child'],
 				'unit'        => isset( $units[ $d['price_unit'] ]['label'] ) ? $units[ $d['price_unit'] ]['label'] : '',
 				'request'     => 'request' === $d['price_unit'],
 				'group'       => $g ? $g['name'] : '',
@@ -406,7 +405,7 @@ class CMM_REST {
 		}
 		return rest_ensure_response(
 			array(
-				'rows'  => CMM_Prices::preview( $c['scope'], $c['mode'], $c['value'], $c['rounding'], $c['apply_child'] ),
+				'rows'  => CMM_Prices::preview( $c['scope'], $c['mode'], $c['value'], $c['rounding'] ),
 				'label' => CMM_Prices::scope_label( $c['scope'] ) . ' · ' . CMM_Prices::describe( $c ) . ' · ' . CMM_Prices::roundings()[ $c['rounding'] ],
 			)
 		);
@@ -422,7 +421,7 @@ class CMM_REST {
 		if ( is_wp_error( $c ) ) {
 			return $c;
 		}
-		$n = CMM_Prices::apply( $c['scope'], $c['mode'], $c['value'], $c['rounding'], $c['apply_child'], 'bulk' );
+		$n = CMM_Prices::apply( $c['scope'], $c['mode'], $c['value'], $c['rounding'], 'bulk' );
 		/* translators: %d: number of changed prices. */
 		return rest_ensure_response( array_merge( self::prices_data_array(), array( 'message' => $n ? sprintf( _n( '%d price changed.', '%d prices changed.', $n, 'restaurant-menu-manager' ), $n ) : __( 'No price changed.', 'restaurant-menu-manager' ) ) ) );
 	}
@@ -443,9 +442,6 @@ class CMM_REST {
 			$data = array();
 			if ( array_key_exists( 'price', $it ) ) {
 				$data['price'] = cmm_parse_decimal( $it['price'] );
-			}
-			if ( array_key_exists( 'price_child', $it ) && cmm_feature( 'price_child' ) ) {
-				$data['price_child'] = cmm_parse_decimal( $it['price_child'] );
 			}
 			if ( $data ) {
 				CMM_DB::update_dish( $id, $data, 'manual', __( 'All prices', 'restaurant-menu-manager' ) );
@@ -515,7 +511,7 @@ class CMM_REST {
 	 * Save a menu from the menu window.
 	 *
 	 * What is not in the window keeps its saved (or default) value: the
-	 * settings (minimum order amount, discounts, child prices, "Goes well
+	 * settings (minimum order amount, discounts, "Goes well
 	 * with") and whether the menu takes orders (Settings → Ordering).
 	 *
 	 * @param array $p  Params.
@@ -546,7 +542,6 @@ class CMM_REST {
 			'parent_id'         => isset( $p['parent_id'] ) ? $p['parent_id'] : ( $old ? $old['parent_id'] : 0 ), // Checked in CMM_DB::valid_menu_parent().
 			'menu_type'         => isset( $p['menu_type'] ) ? $p['menu_type'] : 'alacarte',
 			'fixed_price'       => isset( $p['fixed_price'] ) ? $p['fixed_price'] : '',
-			'fixed_price_child' => isset( $p['fixed_price_child'] ) ? $p['fixed_price_child'] : '',
 			'min_persons'       => isset( $p['min_persons'] ) ? $p['min_persons'] : 0,
 			'ordering'          => $old ? $old['ordering'] : 1, // New menus take orders.
 			'active_from'       => isset( $p['active_from'] ) ? $p['active_from'] : '',

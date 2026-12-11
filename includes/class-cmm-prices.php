@@ -111,10 +111,10 @@ class CMM_Prices {
 
 	/**
 	 * A change from the Prices page (REST): which dishes, how much, rounding,
-	 * child prices, the price groups. Made right away.
+	 * the price groups. Made right away.
 	 *
 	 * @param array $p Parameters.
-	 * @return array|WP_Error [ scope, mode, value, rounding, apply_child ].
+	 * @return array|WP_Error [ scope, mode, value, rounding ].
 	 */
 	public static function from_params( $p ) {
 		$value = cmm_parse_decimal( isset( $p['value'] ) ? $p['value'] : '' );
@@ -132,7 +132,7 @@ class CMM_Prices {
 		$own = array();
 		foreach ( isset( $p['overrides'] ) && is_array( $p['overrides'] ) ? $p['overrides'] : array() as $id => $o ) {
 			if ( absint( $id ) && is_array( $o ) ) {
-				$own[ absint( $id ) ] = array_intersect_key( array_map( 'strval', array_filter( $o, 'is_scalar' ) ), array_flip( array( 'price', 'price_child' ) ) );
+				$own[ absint( $id ) ] = array_intersect_key( array_map( 'strval', array_filter( $o, 'is_scalar' ) ), array_flip( array( 'price' ) ) );
 			}
 		}
 		$all   = empty( $p['pick'] );
@@ -145,11 +145,10 @@ class CMM_Prices {
 			'groups'    => ! empty( $p['groups'] ) && cmm_feature( 'price_groups' ) ? 1 : 0,
 		);
 		return array(
-			'scope'       => $scope,
-			'mode'        => $mode,
-			'value'       => $value,
-			'rounding'    => isset( $p['rounding'] ) && array_key_exists( $p['rounding'], self::roundings() ) ? $p['rounding'] : 'none',
-			'apply_child' => ! empty( $p['apply_child'] ) && cmm_feature( 'price_child' ),
+			'scope'    => $scope,
+			'mode'     => $mode,
+			'value'    => $value,
+			'rounding' => isset( $p['rounding'] ) && array_key_exists( $p['rounding'], self::roundings() ) ? $p['rounding'] : 'none',
 		);
 	}
 
@@ -300,18 +299,15 @@ class CMM_Prices {
 	/**
 	 * Preview a change.
 	 *
-	 * @param array  $scope       Scope.
-	 * @param string $mode        Mode.
-	 * @param float  $value       Value.
-	 * @param string $rounding    Rounding.
-	 * @param bool   $apply_child Also change child prices.
+	 * @param array  $scope    Scope.
+	 * @param string $mode     Mode.
+	 * @param float  $value    Value.
+	 * @param string $rounding Rounding.
 	 */
-	public static function preview( $scope, $mode, $value, $rounding, $apply_child = true ) {
+	public static function preview( $scope, $mode, $value, $rounding ) {
 		$rows = array();
 		$ids  = self::scope_dish_ids( $scope );
-		// Child prices turned off (Settings → General → Dish features): they stay as they are.
-		$apply_child = $apply_child && cmm_feature( 'price_child' );
-		// Prices typed by hand in the preview: [ dish id => [ price, price_child ] ].
+		// Prices typed by hand in the preview: [ dish id => [ price ] ].
 		$own    = isset( $scope['overrides'] ) && is_array( $scope['overrides'] ) ? $scope['overrides'] : array();
 		$typed  = static function ( $id, $field ) use ( $own ) {
 			if ( ! isset( $own[ $id ][ $field ] ) || '' === (string) $own[ $id ][ $field ] ) {
@@ -334,22 +330,17 @@ class CMM_Prices {
 			if ( $gid ) {
 				$used[ $gid ] = true;
 			}
-			$new       = self::new_price( $d['price'], $mode, $value, $rounding );
-			// A fixed "set" price only applies to the adult price.
-			$new_child = ( $apply_child && 'set' !== $mode ) ? self::new_price( $d['price_child'], $mode, $value, $rounding ) : $d['price_child'];
-			$t_price   = $typed( $d['id'], 'price' );
-			$t_child   = $apply_child ? $typed( $d['id'], 'price_child' ) : null;
-			$rows[]    = array(
-				'kind'      => 'dish',
-				'id'        => $d['id'],
-				'name'      => $d['name'],
-				'category'  => isset( $cats[ $d['category_id'] ] ) ? $cats[ $d['category_id'] ] : '',
-				'group'     => $gid ? $groups[ $gid ]['name'] : '',
-				'old'       => $d['price'],
-				'new'       => null === $t_price ? $new : $t_price,
-				'old_child' => $d['price_child'],
-				'new_child' => null === $t_child ? $new_child : $t_child,
-				'typed'     => null !== $t_price || null !== $t_child,
+			$new     = self::new_price( $d['price'], $mode, $value, $rounding );
+			$t_price = $typed( $d['id'], 'price' );
+			$rows[]  = array(
+				'kind'     => 'dish',
+				'id'       => $d['id'],
+				'name'     => $d['name'],
+				'category' => isset( $cats[ $d['category_id'] ] ) ? $cats[ $d['category_id'] ] : '',
+				'group'    => $gid ? $groups[ $gid ]['name'] : '',
+				'old'      => $d['price'],
+				'new'      => null === $t_price ? $new : $t_price,
+				'typed'    => null !== $t_price,
 			);
 		}
 		// The price groups of these dishes, when asked (their dishes take the group's price).
@@ -357,16 +348,14 @@ class CMM_Prices {
 			foreach ( array_keys( $used ) as $gid ) {
 				$g      = $groups[ $gid ];
 				$rows[] = array(
-					'kind'      => 'group',
-					'id'        => $gid,
-					'name'      => $g['name'],
-					'category'  => __( 'Price group', 'restaurant-menu-manager' ),
-					'group'     => '',
-					'old'       => $g['price'],
-					'new'       => self::new_price( $g['price'], $mode, $value, $rounding ),
-					'old_child' => $g['price_child'],
-					'new_child' => ( $apply_child && 'set' !== $mode ) ? self::new_price( $g['price_child'], $mode, $value, $rounding ) : $g['price_child'],
-					'typed'     => false,
+					'kind'     => 'group',
+					'id'       => $gid,
+					'name'     => $g['name'],
+					'category' => __( 'Price group', 'restaurant-menu-manager' ),
+					'group'    => '',
+					'old'      => $g['price'],
+					'new'      => self::new_price( $g['price'], $mode, $value, $rounding ),
+					'typed'    => false,
 				);
 			}
 		}
@@ -376,36 +365,31 @@ class CMM_Prices {
 	/**
 	 * Apply a change now.
 	 *
-	 * @param array  $scope       Scope.
-	 * @param string $mode        Mode.
-	 * @param float  $value       Value.
-	 * @param string $rounding    Rounding.
-	 * @param bool   $apply_child Child prices.
-	 * @param string $source      History source.
-	 * @param string $note        Note.
+	 * @param array  $scope    Scope.
+	 * @param string $mode     Mode.
+	 * @param float  $value    Value.
+	 * @param string $rounding Rounding.
+	 * @param string $source   History source.
+	 * @param string $note     Note.
 	 * @return int Changed dishes.
 	 */
-	public static function apply( $scope, $mode, $value, $rounding, $apply_child, $source = 'bulk', $note = '' ) {
-		$count       = 0;
-		$items       = array(); // For “Undo the last change”.
-		$apply_child = $apply_child && cmm_feature( 'price_child' );
-		$groups      = CMM_DB::price_groups();
-		$same        = static function ( $a, $b ) {
+	public static function apply( $scope, $mode, $value, $rounding, $source = 'bulk', $note = '' ) {
+		$count  = 0;
+		$items  = array(); // For “Undo the last change”.
+		$groups = CMM_DB::price_groups();
+		$same   = static function ( $a, $b ) {
 			return ( null === $a && null === $b ) || ( null !== $a && null !== $b && abs( (float) $a - (float) $b ) < 0.001 );
 		};
-		foreach ( self::preview( $scope, $mode, $value, $rounding, $apply_child ) as $r ) {
+		foreach ( self::preview( $scope, $mode, $value, $rounding ) as $r ) {
 			$data = array();
 			if ( null !== $r['new'] && ! $same( $r['new'], $r['old'] ) ) {
 				$data['price'] = $r['new'];
-			}
-			if ( $apply_child && null !== $r['new_child'] && ! $same( $r['new_child'], $r['old_child'] ) ) {
-				$data['price_child'] = $r['new_child'];
 			}
 			if ( ! $data ) {
 				continue;
 			}
 			foreach ( $data as $field => $new ) {
-				$items[] = array( $r['kind'], (int) $r['id'], $field, 'price' === $field ? $r['old'] : $r['old_child'], $new );
+				$items[] = array( $r['kind'], (int) $r['id'], $field, $r['old'], $new );
 			}
 			if ( 'group' === $r['kind'] ) {
 				if ( isset( $groups[ $r['id'] ] ) ) {
@@ -435,15 +419,14 @@ class CMM_Prices {
 	/**
 	 * Schedule a change.
 	 *
-	 * @param array  $scope       Scope.
-	 * @param string $mode        Mode.
-	 * @param float  $value       Value.
-	 * @param string $rounding    Rounding.
-	 * @param bool   $apply_child Child.
-	 * @param string $run_local   'Y-m-d H:i' in site time.
-	 * @param string $note        Note.
+	 * @param array  $scope     Scope.
+	 * @param string $mode      Mode.
+	 * @param float  $value     Value.
+	 * @param string $rounding  Rounding.
+	 * @param string $run_local 'Y-m-d H:i' in site time.
+	 * @param string $note      Note.
 	 */
-	public static function schedule( $scope, $mode, $value, $rounding, $apply_child, $run_local, $note = '' ) {
+	public static function schedule( $scope, $mode, $value, $rounding, $run_local, $note = '' ) {
 		global $wpdb;
 		$wpdb->insert(
 			CMM_DB::t( 'price_schedule' ),
@@ -452,7 +435,7 @@ class CMM_Prices {
 				'mode'        => in_array( $mode, array( 'percent', 'amount', 'set' ), true ) ? $mode : 'percent',
 				'value'       => (float) $value,
 				'rounding'    => array_key_exists( $rounding, self::roundings() ) ? $rounding : 'none',
-				'apply_child' => $apply_child ? 1 : 0,
+				'apply_child' => 0, // The column of the children's prices (removed) stays in the table.
 				'run_at'      => get_gmt_from_date( $run_local . ':00' ),
 				'status'      => 'pending',
 				'note'        => mb_substr( sanitize_text_field( $note ), 0, 250 ),
@@ -487,7 +470,7 @@ class CMM_Prices {
 			if ( $r['created_by'] ) {
 				wp_set_current_user( (int) $r['created_by'] );
 			}
-			$count = self::apply( is_array( $scope ) ? $scope : array(), $r['mode'], (float) $r['value'], $r['rounding'], (bool) $r['apply_child'], 'schedule', $note );
+			$count = self::apply( is_array( $scope ) ? $scope : array(), $r['mode'], (float) $r['value'], $r['rounding'], 'schedule', $note );
 			wp_set_current_user( $prev );
 			$wpdb->update(
 				$t,

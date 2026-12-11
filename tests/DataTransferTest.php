@@ -41,10 +41,10 @@ class DataTransferTest extends RMM_TestCase {
 		$cod = $rows[1];
 		$this->assertSame( array( $a, 'Mains', 'Fish', 'Cod' ), array_slice( $cod, 0, 4 ) );
 		$this->assertSame( '249,5', $cod[6] );
-		$this->assertSame( 'yes', $cod[9] );
-		$this->assertSame( 'Fish', $cod[11] );
-		$this->assertSame( 'Gluten-free', $cod[12] );
-		$this->assertSame( '01.05.2026', $cod[14] );
+		$this->assertSame( 'yes', $cod[8] );
+		$this->assertSame( 'Fish', $cod[10] );
+		$this->assertSame( 'Gluten-free', $cod[11] );
+		$this->assertSame( '01.05.2026', $cod[13] );
 		$this->assertSame( '199', end( $cod ) );
 		$this->assertSame( '', end( $rows[2] ) );
 		$this->assertCount( 2, CMM_Import_Export::rows( $menu ), 'One menu: only its dishes.' );

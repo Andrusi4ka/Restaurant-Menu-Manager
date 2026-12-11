@@ -15,7 +15,7 @@ class OrderTest extends RMM_TestCase {
 	 * @return array [ menu id, soup, cake, bread ].
 	 */
 	protected function shop( $menu = array() ) {
-		$soup  = $this->dish( array( 'name' => 'Soup', 'price' => 100, 'price_child' => 60, 'price_unit' => 'portion' ) );
+		$soup  = $this->dish( array( 'name' => 'Soup', 'price' => 100, 'price_unit' => 'portion' ) );
 		$cake  = $this->dish( array( 'name' => 'Cake', 'price' => 50, 'price_unit' => 'piece', 'min_qty' => 2, 'addons' => array( array( 'name' => 'Cream', 'price' => 10 ), array( 'name' => 'Box', 'price' => 25, 'per' => 'order' ) ) ) );
 		$bread = $this->dish( array( 'name' => 'Bread', 'price' => 80, 'price_unit' => 'kg' ) );
 		$id    = $this->menu( $menu, array( $soup => null, $cake => 45, $bread => null ) );
@@ -51,7 +51,6 @@ class OrderTest extends RMM_TestCase {
 		list( $menu, $soup, $cake ) = $this->shop(
 			array(
 				'settings' => array(
-					'children_enabled' => 1,
 					'min_order_amount' => 1000,
 					'discounts'        => array( array( 'min_persons' => 5, 'percent' => 10 ) ),
 				),
@@ -60,10 +59,9 @@ class OrderTest extends RMM_TestCase {
 		$q = CMM_Quote::quote(
 			CMM_DB::menu( $menu ),
 			array(
-				'guests'   => 4,
-				'children' => 2,
-				'lines'    => array(
-					array( 'dish' => $soup, 'qty' => 4, 'child' => 2 ),
+				'guests' => 6,
+				'lines'  => array(
+					array( 'dish' => $soup, 'qty' => 6, 'child' => 2 ), // Children: no more, the old key is left out.
 					array( 'dish' => $cake, 'qty' => 1 ),
 					array( 'dish' => 999999, 'qty' => 1 ),
 				),
@@ -75,7 +73,9 @@ class OrderTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'no longer available', $text );
 		$this->assertStringContainsString( 'minimum order amount', $text );
 		$soup_line = array_column( $q['lines'], null, 'dish_id' )[ $soup ];
-		$this->assertSame( 4 * 100 + 2 * 60.0, $soup_line['total'] );
+		$this->assertSame( 6 * 100.0, $soup_line['total'] );
+		$this->assertArrayNotHasKey( 'child', $soup_line );
+		$this->assertArrayNotHasKey( 'children', $q );
 		$this->assertSame( 10.0, $q['discount_percent'] );
 		$this->assertSame( round( $q['subtotal'] * 0.9, 2 ), $q['total'] );
 	}
@@ -92,9 +92,10 @@ class OrderTest extends RMM_TestCase {
 
 	public function test_complex_menu() {
 		$a    = $this->dish();
-		$menu = $this->menu( array( 'menu_type' => 'fixed', 'fixed_price' => 300, 'fixed_price_child' => 150, 'min_persons' => 10, 'settings' => array( 'children_enabled' => 1 ) ), array( $a => null ) );
+		$menu = $this->menu( array( 'menu_type' => 'fixed', 'fixed_price' => 300, 'min_persons' => 10 ), array( $a => null ) );
 		$q    = CMM_Quote::quote( CMM_DB::menu( $menu ), array( 'guests' => 4, 'children' => 2, 'lines' => array( array( 'dish' => $a, 'qty' => 9 ) ) ) );
-		$this->assertSame( 4 * 300 + 2 * 150.0, $q['base']['total'] );
+		$this->assertSame( 4 * 300.0, $q['base']['total'] );
+		$this->assertArrayNotHasKey( 'fixed_price_child', CMM_DB::menu( $menu ) );
 		$this->assertSame( array(), $q['lines'], 'Its dishes are in the price.' );
 		$this->assertStringContainsString( 'minimum number of persons for this menu is 10', implode( ' ', $q['errors'] ) );
 		$rows = CMM_Quote::rows( $q );
@@ -252,7 +253,7 @@ class OrderTest extends RMM_TestCase {
 		$this->settings( array( 'cart_show_persons' => 0 ) );
 		$cart = CMM_Cart::normalize( array( 'guests' => 8, 'children' => 2 ) );
 		$this->assertSame( 1, $cart['guests'] );
-		$this->assertSame( 0, $cart['children'] );
+		$this->assertArrayNotHasKey( 'children', $cart );
 	}
 
 	public function test_drafts() {

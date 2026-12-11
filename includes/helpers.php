@@ -128,7 +128,6 @@ function cmm_build_default_settings() {
 		'dish_shadow_spread_active' => '',
 		'dish_shadow_color_active'  => '',
 		// Complex menus (fixed price; Settings → Appearance → Complex menu). Empty: as now.
-		'fx_layout'         => 'list', // list | card | courses | compact; see cmm_fx_layouts().
 		'fx_place'          => 'top',  // The price and “Add the menu”: top | bottom | sticky (at the bottom of the screen).
 		'fx_show_images'    => 1,
 		'fx_show_desc'      => 1,
@@ -136,8 +135,25 @@ function cmm_build_default_settings() {
 		'fx_show_allergens' => 1,
 		'fx_show_diets'     => 1, // The diets of the dishes (Vegetarian, Vegan …).
 		'fx_show_min'       => 1, // “minimum N persons”.
-		'fx_show_child'     => 1, // The children's price.
 		'fx_persons'        => 1, // − N + by “Add the menu”.
+		// The photos of its dishes (Content of the dishes → Photo), each empty: as the dish cards'.
+		'fx_img_pos'        => '', // '' | left | right (a list).
+		'fx_img'            => array( 'd' => '', 't' => '', 'm' => '' ), // Picture size, px (a list).
+		'fx_img_radius'     => array( 'd' => '', 't' => '', 'm' => '' ), // Its corners, px.
+		'fx_ratio_w'        => array( 'd' => '', 't' => '', 'm' => '' ), // width : height (a grid).
+		'fx_ratio_h'        => array( 'd' => '', 't' => '', 'm' => '' ),
+		'fx_align'          => '', // The price block: '' (as the design) | left | center | right.
+		'fx_btn_text'       => '', // “Add the menu”: its own text ('' the plugin's).
+		'fx_btn_width'      => '', // '' (as its text) | full.
+		'fx_desc_lines'     => '', // Its dishes' description: '' (as the dish cards) | 0 (whole) | 2 … 6 lines.
+		'fx_icon_cards'     => '', // Their diets and allergens: '' (as the dish cards) | text | both | icon.
+		'fx_btn_style'      => '', // '' (the main button) | outline (the second one; Basics → Buttons).
+		// “Choose” on the dishes of a menu put together by the customer (Content of the dishes → Button).
+		'fx_pick_text'      => '', // Its text ('' the plugin's).
+		'fx_pick_on_text'   => '', // Chosen ('' the plugin's).
+		'fx_pick_style'     => '', // '' (as now: a small round one) | primary | secondary (Basics → Buttons).
+		'fx_pick_full'      => array( 'd' => 0, 't' => 0, 'm' => 0 ), // As wide as the card, each screen.
+		'fx_pick_plus'      => 0, // A round “+” on the photo instead (as the dish cards' grid_plus / list_plus).
 		'fx_margin'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 		'fx_margin_link'    => 1,
 		'fx_border'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -150,8 +166,8 @@ function cmm_build_default_settings() {
 		'fx_padding_unit'   => array( 'px', 'px', 'px', 'px' ),
 		'fx_radius_unit'    => array( 'px', 'px', 'px', 'px' ),
 		'fx_border_style'   => '',
+		'fx_box'            => '', // The switch of its box: '' (not chosen: on when something is set, cmm_box_on()), 1, 0.
 		'fx_bg'             => '',
-		'fx_color'          => '',
 		'fx_bcolor'         => '',
 		'fx_shadow'               => 0,
 		'fx_shadow_x'             => 0,
@@ -715,12 +731,128 @@ function cmm_build_default_settings() {
 			$d[ 'cats_' . substr( $k, 6 ) ] = $v;
 		}
 	}
+	// The ornament over the menu's name (Appearance → Menu → Name): the same settings as the categories'.
+	foreach ( $d as $k => $v ) {
+		if ( 0 === strpos( $k, 'cattitle_orn' ) ) {
+			$d[ 'menutitle' . substr( $k, 8 ) ] = $v;
+		}
+	}
 	// A complex menu shown as a category (Appearance → Complex menu → As a category): the picture,
 	// name, description and block of the categories, its own (fxcatimg_…, fxcattitle_…, fxcatdesc_…, fxcatbox_…).
 	foreach ( cmm_catlook_keys( $d ) as $k ) {
 		$d[ 'fx' . $k ] = $d[ $k ];
 	}
+	$d['fxcatbox_box'] = ''; // Its Style switch: '' on when something of its own is set (cmm_fxstyle_on()).
 	return $d;
+}
+
+/**
+ * The settings a complex menu's dishes are drawn with: the dish cards', its own
+ * photo settings over them (Content of the dishes → Photo; each empty: the cards').
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_fx_dish_settings( $s ) {
+	if ( in_array( $s['fx_img_pos'], array( 'left', 'right' ), true ) ) {
+		$s['list_img_pos'] = $s['fx_img_pos'];
+	}
+	foreach ( array( 'list_img' => 'fx_img', 'dish_img_radius' => 'fx_img_radius' ) as $k => $f ) {
+		$base = cmm_dev_values( $s[ $k ] );
+		foreach ( cmm_dev_values( $s[ $f ] ) as $dev => $v ) {
+			if ( '' !== $v ) {
+				$base[ $dev ] = $v;
+			}
+		}
+		$s[ $k ] = $base;
+	}
+	$w = cmm_dev_values( $s['grid_ratio_w'] );
+	$h = cmm_dev_values( $s['grid_ratio_h'] );
+	foreach ( cmm_dev_pairs( $s['fx_ratio_w'], $s['fx_ratio_h'] ) as $dev => $pair ) {
+		if ( '' !== (string) $pair[0] ) {
+			$w[ $dev ] = (string) $pair[0];
+			$h[ $dev ] = (string) $pair[1];
+		}
+	}
+	$s['grid_ratio_w'] = $w;
+	$s['grid_ratio_h'] = $h;
+	return $s;
+}
+
+/**
+ * What the photo fields of a complex menu's dishes show greyed: the dish cards'
+ * numbers on each screen (their own, else their preset's).
+ *
+ * @param array  $s    Settings.
+ * @param string $view grid | list.
+ * @return array img | radius | ratio => [ d, t, m ] (ratio: [ w, h ]).
+ */
+function cmm_fx_photo_looks( $s, $view ) {
+	$first = static function ( $chain ) {
+		return array_map(
+			static function ( $p ) {
+				return $p[0];
+			},
+			$chain
+		);
+	};
+	$ratio = array();
+	foreach ( cmm_grid_ratio_css( $s ) as $dev => $css ) {
+		$ratio[ $dev ] = '' === $css ? array( '', '' ) : array_map( 'trim', explode( '/', $css ) );
+	}
+	return array(
+		'img'    => $first( cmm_dev_chain_look( $s['list_img'], cmm_list_looks( cmm_list_style( $s, 'list' ) )['img'] ) ),
+		'radius' => $first( cmm_dev_chain_look( $s['dish_img_radius'], cmm_dish_img_radius_look( array( 'default_layout' => $view ) + $s ) ) ),
+		'ratio'  => $ratio,
+	);
+}
+
+/**
+ * “Choose” on the dishes of a menu put together by the customer: its text and
+ * the chosen one (Complex menu → Content of the dishes → Button; '' the plugin's).
+ *
+ * @return string[] [ choose, chosen ].
+ */
+function cmm_pick_labels() {
+	$s   = cmm_settings();
+	$off = trim( (string) $s['fx_pick_text'] );
+	$on  = trim( (string) $s['fx_pick_on_text'] );
+	return array( '' !== $off ? $off : __( 'Choose', 'restaurant-menu-manager' ), '' !== $on ? $on : '✓ ' . __( 'Chosen', 'restaurant-menu-manager' ) );
+}
+
+/**
+ * How the diets and allergens show on the cards: text | both | icon (a complex
+ * menu: its own, Content of the dishes → Text; '' the dish cards').
+ *
+ * @param bool $fixed A complex menu.
+ * @return string
+ */
+function cmm_card_icons( $fixed = false ) {
+	$s = cmm_settings();
+	$v = $fixed && '' !== (string) $s['fx_icon_cards'] ? $s['fx_icon_cards'] : $s['icon_cards'];
+	return in_array( $v, array( 'both', 'icon' ), true ) ? $v : 'text';
+}
+
+/**
+ * Style of the complex menu (the presets but As a category) on? Its switch; not
+ * touched yet: on when something of its own is set (box, border style, colours, shadow).
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_fxbox_on( $s ) {
+	return cmm_box_on( $s, 'fx', array( 'fx_bg', 'fx_bcolor', 'fx_shadow' ) );
+}
+
+/**
+ * Style of the complex menu (As a category) on? Its switch; not touched yet:
+ * on when something of its own is set (box, border style, colours, inner line, shadow).
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_fxstyle_on( $s ) {
+	return cmm_box_on( $s, 'fxcatbox', array( 'fxcatbox_bs', 'fxcatbox_bg', 'fxcatbox_border_color', 'fxcatbox_shadow', 'fxcatbox_inner_on' ) );
 }
 
 /**
@@ -1070,7 +1202,6 @@ function cmm_features() {
 		'menu_image'     => array( __( 'Picture', 'restaurant-menu-manager' ), 'menu', __( 'Shown when the menus are pictures or buttons with a picture on the website.', 'restaurant-menu-manager' ) ),
 		// More.
 		'price_from'     => array( __( 'Price “from”', 'restaurant-menu-manager' ), 'dish',__( 'The price is shown as “from 99 kr”.', 'restaurant-menu-manager' ) ),
-		'price_child'    => array( __( 'Price for children', 'restaurant-menu-manager' ), 'dish', __( 'A second price for children.', 'restaurant-menu-manager' ) ),
 		'min_qty'        => array( __( 'Minimum quantity', 'restaurant-menu-manager' ), 'dish', __( 'The least a customer can order of a dish.', 'restaurant-menu-manager' ) ),
 		'price_groups'   => array( __( 'Price groups', 'restaurant-menu-manager' ), 'dish', __( 'Several dishes with one price, changed in one place.', 'restaurant-menu-manager' ) ),
 		'dish_season'    => array( __( 'Season of a dish', 'restaurant-menu-manager' ), 'dish', __( 'A dish shown only in a period.', 'restaurant-menu-manager' ) ),
@@ -1141,7 +1272,6 @@ function cmm_field_table( $group ) {
 	$add( 'diets', 'base', '' );
 	$add( 'allergens', 'base', '', '', '', __( 'In Norway guests must be told about allergens in food. Turn this off only if you tell them in another way.', 'restaurant-menu-manager' ) );
 	$add( 'price_from', 'more', '' );
-	$add( 'price_child', 'more', 'opt' );
 	$add( 'min_qty', 'more', 'opt' );
 	$add( 'price_groups', 'more', '' );
 	$add( 'dish_season', 'more', '' );
@@ -1220,7 +1350,6 @@ function cmm_missing_fields( $kind, $p ) {
 	$need( 'description', $empty( 'description' ) );
 	$need( 'image', empty( $p['image_id'] ) );
 	$need( 'ingredients', $empty( 'ingredients' ) );
-	$need( 'price_child', $empty( 'price_child' ) );
 	$need( 'min_qty', $empty( 'min_qty' ) );
 	$need( 'dish_menus', empty( $p['menu_ids'] ) && CMM_DB::menus() );
 	return $miss;
@@ -1448,6 +1577,10 @@ function cmm_type_elements() {
 		// fx: set under Appearance → Complex menu (shown as a category: the name and description of the menu).
 		'fxcat'     => array( __( 'Name of the complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fx-category .cmm-cat__title', 'fx' ),
 		'fxcatdesc' => array( __( 'Description of the complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fx-category .cmm-cat__desc', 'fx' ),
+		// fx: its dishes and its price (Appearance → Complex menu → Content of the dishes; empty: as the dish cards).
+		'fxname'    => array( __( 'Name of a dish in a complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fixed .cmm-dish__name', 'fx' ),
+		'fxprice'   => array( __( 'Price of a complex menu', 'restaurant-menu-manager' ), '.cmm .cmm-fixed .cmm-fixed-price', 'fx' ),
+		'fxdesc'    => array( __( 'Description of a dish in a complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fixed .cmm-dish__desc', 'fx' ),
 		// cart: set under Ordering on the website → Icon (the text of the cart icon, anywhere on the website).
 		'carticon' => array( __( 'Text of the cart icon', 'restaurant-menu-manager' ), '.cmm-carticon .cmm-carticon__text', 'cart' ),
 		// Ordering → Look of the cart.
@@ -1504,6 +1637,8 @@ function cmm_type_defaults() {
 	$out['type_price_color'] = ''; // Colour of the prices ('' = the main colour).
 	$out['type_name_color']  = ''; // Colour of the dish names ('' = the text colour).
 	$out['type_desc_color']  = ''; // Colour of the description, ingredients, allergens ('' = the muted colour).
+	$out['type_fxname_color'] = ''; // The same of a complex menu's dishes ('' = the dish cards').
+	$out['type_fxdesc_color'] = '';
 	return $out;
 }
 
@@ -1640,7 +1775,7 @@ function cmm_type_css( $s = null ) {
 	}
 	// Colour of the dish names and of their texts (description, ingredients, allergens): the cards and the dish window
 	// (its own colours are stronger); on a photo (Text over the photo) they stay white.
-	foreach ( array( 'type_name_color' => '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name', 'type_desc_color' => '.cmm :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens),.cmm-dmodal :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)' ) as $k => $sel ) {
+	foreach ( array( 'type_name_color' => '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name', 'type_desc_color' => '.cmm :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens),.cmm-dmodal :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)', 'type_fxname_color' => '.cmm.cmm--fixed .cmm-dish__name', 'type_fxdesc_color' => '.cmm.cmm--fixed :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)' ) as $k => $sel ) {
 		$c = isset( $s[ $k ] ) ? cmm_sanitize_color( $s[ $k ] ) : '';
 		if ( $c ) {
 			$rules['d'] .= $sel . '{color:' . $c . '}';
@@ -2932,28 +3067,14 @@ function cmm_dish_look_key( $s, $layout ) {
 }
 
 /**
- * Layouts of a complex menu (fixed price).
- *
- * @return array key => label.
- */
-function cmm_fx_layouts() {
-	return array(
-		'list'    => __( 'List', 'restaurant-menu-manager' ),
-		'card'    => __( 'Set card', 'restaurant-menu-manager' ),
-		'courses'  => __( 'By courses', 'restaurant-menu-manager' ),
-		'compact'  => __( 'Compact', 'restaurant-menu-manager' ),
-		'category' => __( 'As a category', 'restaurant-menu-manager' ),
-	);
-}
-
-/**
- * The complex menu layout saved (an unknown one: list).
+ * How a complex menu is drawn: one block with its picture, name and description over its dishes, the
+ * price and “Add the menu” inside (its own settings: Appearance → Complex menu). No presets any more.
  *
  * @param array $s Settings.
  * @return string
  */
 function cmm_fx_layout( $s ) {
-	return isset( cmm_fx_layouts()[ $s['fx_layout'] ] ) ? $s['fx_layout'] : 'list';
+	return 'category';
 }
 
 /**
@@ -3923,6 +4044,17 @@ function cmm_catbox_look() {
 		'radius'  => array( 0, 0, 0, 0 ),
 	);
 }
+/**
+ * The text of “Add the menu” of a complex menu (Settings → Appearance →
+ * Complex menu → Price and ordering; '' = the plugin's).
+ *
+ * @return string
+ */
+function cmm_fx_btn_label() {
+	$t = trim( (string) cmm_settings()['fx_btn_text'] );
+	return '' !== $t ? $t : __( 'Add the menu', 'restaurant-menu-manager' );
+}
+
 /**
  * The text of “Add” on the dish cards and of the added state (Settings →
  * Appearance → Basics → Buttons; '' = the plugin's, in the site's language).

@@ -452,22 +452,15 @@
 			syncBox($f);
 		});
 
-		// Complex menu: a layout's box numbers greyed.
-		$('.cmm-fx-layout').on('change', function () {
-			// As a category: its own picture, name, description and block instead of the box of the whole menu.
-			$('.cmm-fx-cat').prop('hidden', this.value !== 'category');
-			$('.cmm-fx-notcat').prop('hidden', this.value === 'category');
-			var look = ($(this).closest('.cmm-fxlayout').data('looks') || {})[this.value];
-			if (!look) { return; }
-			var $f = $('.cmm-boxfield[data-prefix="fx"]');
-			GROUPS.forEach(function (g) {
-				[0, 1, 2, 3].forEach(function (part) { boxInput($f, g, part, 'd', 'normal').attr('placeholder', String(look[g][part])); });
-			});
-			syncBox($f);
-		});
-
 		// Dish cards → Content: the description's lines only when it is shown.
 		// Content of the cards → Photo: its proportions only while it is shown (as the dish window's).
+		// “Choose” as a round “+”: its text, width and look greyed (as the dish cards' Button tab).
+		$('.cmm-fxpick-plus').on('change', function () { $('.cmm-fxpick-text').toggleClass('is-off', this.checked); });
+		$('#cmm-fx-show-desc').on('change', function () { $('.cmm-fx-desc-more').prop('hidden', !this.checked); });
+		$('#cmm-fx-show-allergens').on('change', function () { $('.cmm-fx-allergens-more').prop('hidden', !this.checked); });
+		$('#cmm-fx-show-images').on('change', function () {
+			$('.cmm-fxc-photo-more').prop('hidden', !this.checked);
+		});
 		$('#cmm-show-images').on('change', function () {
 			$('.cmm-dcc-photo-more').prop('hidden', !this.checked);
 		});

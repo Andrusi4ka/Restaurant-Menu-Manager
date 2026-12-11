@@ -29,7 +29,6 @@ class CMM_Import_Export {
 			'description'    => __( 'Description', 'restaurant-menu-manager' ),
 			'ingredients'    => __( 'Ingredients', 'restaurant-menu-manager' ),
 			'price'          => __( 'Price', 'restaurant-menu-manager' ),
-			'price_child'    => __( 'Child price', 'restaurant-menu-manager' ),
 			'price_unit'     => __( 'Price unit', 'restaurant-menu-manager' ),
 			'price_from'     => __( 'From price', 'restaurant-menu-manager' ),
 			'min_qty'        => __( 'Minimum', 'restaurant-menu-manager' ),
@@ -151,7 +150,6 @@ class CMM_Import_Export {
 				$d['description'],
 				$d['ingredients'],
 				$num( $d['price'] ),
-				$num( $d['price_child'] ),
 				$d['price_unit'],
 				$d['price_from'] ? self::yes_word() : self::no_word(),
 				$num( $d['min_qty'] ),
@@ -407,7 +405,7 @@ class CMM_Import_Export {
 				$top                 = $find_cat( $get( $row, 'category' ), 0 );
 				$data['category_id'] = isset( $map['subcategory'] ) && $get( $row, 'subcategory' ) ? $find_cat( $get( $row, 'subcategory' ), $top ) : $top;
 			}
-			foreach ( array( 'description', 'ingredients', 'price', 'price_child', 'min_qty' ) as $k ) {
+			foreach ( array( 'description', 'ingredients', 'price', 'min_qty' ) as $k ) {
 				if ( isset( $map[ $k ] ) ) {
 					$data[ $k ] = $get( $row, $k );
 				}

@@ -1492,7 +1492,7 @@ class CMM_Frontend {
 	}
 
 	/**
-	 * A complex menu's price block: the price per person, children's price,
+	 * A complex menu's price block: the price per person,
 	 * the minimum (each when on), the number of persons (− N +) and
 	 * “Add the menu” (Settings → Appearance → Complex menu).
 	 *
@@ -1516,20 +1516,20 @@ class CMM_Frontend {
 			/* translators: %s: “7, 8 or 9” */
 			$info = '<strong>' . esc_html( sprintf( __( 'Choose %s dishes', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) ) ) . '</strong> <span class="cmm-choice__tiers">' . implode( ' · ', $each ) . ' ' . esc_html__( 'per person', 'restaurant-menu-manager' ) . '</span>';
 		}
-		if ( ! empty( $s['fx_show_child'] ) && $menu['settings']['children_enabled'] && null !== $menu['fixed_price_child'] ) {
-			$info .= ' · ' . esc_html__( 'Children:', 'restaurant-menu-manager' ) . ' ' . esc_html( cmm_money( $menu['fixed_price_child'] ) );
-		}
 		if ( ! empty( $s['fx_show_min'] ) && $min ) {
 			/* translators: %d: persons */
 			$info .= ' · ' . esc_html( sprintf( __( 'minimum %d persons', 'restaurant-menu-manager' ), $min ) );
 		}
-		$out = '<div class="cmm-fixed"><p class="cmm-fixed-price">' . $info . '</p>';
+		// Its alignment and the button's width (Price and ordering); '' as the design.
+		$cls = in_array( $s['fx_align'], array( 'left', 'center', 'right' ), true ) ? ' cmm-fixed--al-' . $s['fx_align'] : '';
+		$cls .= 'full' === $s['fx_btn_width'] ? ' cmm-fixed--btn-full' : '';
+		$out = '<div class="cmm-fixed' . $cls . '"><p class="cmm-fixed-price">' . $info . '</p>';
 		if ( $ordering ) {
 			$out .= '<p class="cmm-fixed-add">';
 			// The number of persons the menu is added for (cart.js); empty: the persons of the cart.
 			if ( ! empty( $s['fx_persons'] ) ) {
 				$start = max( 1, $min );
-				$out  .= '<span class="cmm-fixed__persons"><span class="cmm-fixed__plabel">' . esc_html__( 'Persons', 'restaurant-menu-manager' ) . '</span><span class="cmm-stepper"><button type="button" class="cmm-step" data-fx-q="-1" aria-label="−">−</button><input type="number" class="cmm-input" min="' . esc_attr( $start ) . '" step="1" value="' . esc_attr( $start ) . '" inputmode="numeric" aria-label="' . esc_attr__( 'Persons', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-step" data-fx-q="1" aria-label="+">+</button></span></span>';
+				$out  .= '<span class="cmm-fixed__persons"><span class="cmm-fixed__plabel">' . esc_html__( 'Persons', 'restaurant-menu-manager' ) . '</span><span class="cmm-stepper cmm-fixed__qty"><button type="button" class="cmm-step" data-fx-q="-1" aria-label="−"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><input type="number" class="cmm-input" min="' . esc_attr( $start ) . '" step="1" value="' . esc_attr( $start ) . '" inputmode="numeric" aria-label="' . esc_attr__( 'Persons', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-step" data-fx-q="1" aria-label="+"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span></span>';
 			}
 			// The whole complex menu goes into the cart as one line; put together by the customer: with the
 			// dishes chosen (cart.js), only when their number is one of the choice.
@@ -1546,7 +1546,9 @@ class CMM_Frontend {
 				/* translators: 1: number of dishes chosen, 2: “7, 8 or 9” */
 				$out   .= '<span class="cmm-choice__status" role="status">' . esc_html( sprintf( __( 'Chosen: %1$d – choose %2$s', 'restaurant-menu-manager' ), 0, cmm_choice_counts( $tiers ) ) ) . '</span>';
 			}
-			$out .= '<button type="button" class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( $min ) . '"' . $choice . '>' . esc_html__( 'Add the menu', 'restaurant-menu-manager' ) . '</button></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $choice is escaped above.
+			// Its own text and look (outline: the second button of Basics → Buttons).
+			$label = cmm_fx_btn_label();
+			$out  .= '<button type="button" class="cmm-btn' . ( 'outline' === $s['fx_btn_style'] ? '' : ' cmm-btn--primary' ) . ' cmm-add-set" data-menu="' . esc_attr( $mid ) . '" data-min="' . esc_attr( $min ) . '"' . $choice . '>' . esc_html( $label ) . '</button></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $choice is escaped above.
 		}
 		return $out . '</div>';
 	}
@@ -1568,7 +1570,8 @@ class CMM_Frontend {
 			'padding' => cmm_box_units( $s['fx_padding_unit'] ),
 			'radius'  => cmm_box_units( $s['fx_radius_unit'] ),
 		);
-		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+		$fx_on = cmm_fxbox_on( $s ); // Its switch off: the preset's box, colours and shadow (the values set kept for later).
+		foreach ( $fx_on ? array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) : array() as $g => $v ) {
 			$own = false;
 			foreach ( cmm_box_value( $s[ 'fx_' . $g ], 100 ) as $parts ) {
 				foreach ( $parts as $n ) {
@@ -1588,17 +1591,17 @@ class CMM_Frontend {
 				$vars .= '--cmm-fx-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
 			}
 		}
-		if ( in_array( $s['fx_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+		if ( $fx_on && in_array( $s['fx_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
 			$vars .= '--cmm-fx-bs:' . $s['fx_border_style'] . ';';
 		}
-		foreach ( array( 'bg' => 'bg', 'color' => 'c', 'bcolor' => 'bc' ) as $k => $v ) {
+		foreach ( $fx_on ? array( 'bg' => 'bg', 'bcolor' => 'bc' ) : array() as $k => $v ) {
 			$col = cmm_sanitize_color( $s[ 'fx_' . $k ] );
 			if ( $col ) {
 				$cls[] = 'has-fx-' . $v;
 				$vars .= '--cmm-fx-' . $v . ':' . $col . ';';
 			}
 		}
-		if ( ! empty( $s['fx_shadow'] ) ) {
+		if ( $fx_on && ! empty( $s['fx_shadow'] ) ) {
 			$cls[] = 'has-fx-sh';
 			$vars .= '--cmm-fx-sh:' . cmm_shadow_css( $s, 'fx' )['normal'] . ';';
 		}
@@ -2071,8 +2074,17 @@ class CMM_Frontend {
 		if ( 'link' === $s['add_view'] ) {
 			$classes[] = 'cmm--add-link'; // “Add” as a text link with an arrow (Basics → Buttons).
 		}
-		$view    = self::dish_view( $s, $layout );
+		// A complex menu: its own photo settings over the dish cards' (Content of the dishes → Photo).
+		$view    = self::dish_view( $fixed ? cmm_fx_dish_settings( $s ) : $s, $layout );
 		self::$plus = 'grid' === $layout ? ! empty( $s['grid_plus'] ) : ! empty( $s['list_plus'] );
+		// A complex menu: “Choose” as wide as the card (Content of the dishes → Button), on the screens chosen.
+		if ( $fixed ) {
+			foreach ( cmm_dev_bools( $s['fx_pick_full'] ) as $dev => $on ) {
+				if ( $on ) {
+					$classes[] = 'cmm--pf-' . $dev;
+				}
+			}
+		}
 		// The buttons as wide as the card (Content of the cards → Button), on the screens chosen: not with the round “+”.
 		if ( $ordering && ! $fixed && ! self::$plus ) {
 			foreach ( cmm_dev_bools( $s['card_btn_full'] ) as $dev => $on ) {
@@ -2083,7 +2095,7 @@ class CMM_Frontend {
 		}
 		$classes = array_merge( $classes, $view[0] );
 		// Dish description: shortened to some lines; a click shows it all in the card or opens the dish in a window.
-		$lines     = (int) $s['desc_lines'];
+		$lines     = (int) ( $fixed && '' !== (string) $s['fx_desc_lines'] ? $s['fx_desc_lines'] : $s['desc_lines'] ); // A complex menu: its own, else the cards'.
 		$dish_open = 'modal' === $s['dish_click'] ? 'modal' : 'expand';
 		if ( 'modal' === $dish_open ) {
 			$classes[] = 'cmm--dish-modal';
@@ -2140,7 +2152,12 @@ class CMM_Frontend {
 			if ( 'no' !== $atts['title'] && ! $fxcat ) {
 				// Off on a screen (Appearance → Menu → Name): only for screen readers there.
 				$t_off = cmm_dev_off( $s['menutitle_show'] );
+				// Its ornament over it or under it (Appearance → Menu → Name → Ornament).
+				$morn  = 3 === count( $t_off ) ? '' : self::menu_ornament( $s, cmm_dev_classes( $t_off ) );
+				$below = 'below' === $s['menutitle_orn_pos'];
+				echo $below ? '' : $morn; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in menu_ornament().
 				echo '<h2 class="cmm-title' . esc_attr( 3 === count( $t_off ) ? ' cmm-sr' : cmm_dev_classes( $t_off, 'cmm-sr' ) ) . '">' . esc_html( cmm_t( $menu['name'], "menu_{$mid}_name" ) ) . '</h2>';
+				echo $below ? $morn : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in menu_ornament().
 			}
 			if ( $intro ) {
 				echo '<div class="cmm-intro' . esc_attr( cmm_dev_classes( cmm_dev_off( $s['menudesc_show'] ) ) ) . '">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
@@ -2279,6 +2296,44 @@ class CMM_Frontend {
 	}
 
 	/**
+	 * The ornament over the menu's name (Appearance → Menu → Name → Ornament): drawn as a category's
+	 * (cat_ornament()), with its own colour, place and numbers as CSS variables on it (empty: the
+	 * standard, not the categories'); its place as the name's unless its own.
+	 *
+	 * @param array  $s   Settings.
+	 * @param string $cls Its classes (the screens it is hidden on).
+	 * @return string
+	 */
+	protected static function menu_ornament( $s, $cls ) {
+		$o = array();
+		foreach ( $s as $k => $v ) {
+			if ( 0 === strpos( $k, 'menutitle_orn' ) ) {
+				$o[ 'cattitle' . substr( $k, 9 ) ] = $v;
+			}
+		}
+		$html = self::cat_ornament( $o, 0, $cls );
+		if ( '' === $html ) {
+			return '';
+		}
+		$c     = cmm_sanitize_color( $o['cattitle_ornament_color'] );
+		$style = '--cmm-co-c:' . ( $c ? $c : 'initial' ) . ';--cmm-ct-ta:var(--cmm-mt-ta);';
+		$align = cmm_dev_chain( cmm_dev_values( $o['cattitle_orn_align'] ), '' );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$style .= '--cmm-co-ta-' . $dev . ':' . ( in_array( $align[ $dev ], array( 'left', 'center', 'right' ), true ) ? $align[ $dev ] : 'initial' ) . ';';
+		}
+		$style .= '--cmm-co-ls:' . ( in_array( $o['cattitle_orn_style'], array( 'double', 'dashed', 'dotted' ), true ) ? $o['cattitle_orn_style'] : 'initial' ) . ';';
+		foreach ( cmm_orn_limits() as $k => $lim ) {
+			$chain = cmm_dev_chain( cmm_dev_values( $o[ 'cattitle_orn_' . $k ] ), '' );
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$v      = $chain[ $dev ];
+				$v      = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : null;
+				$style .= '--cmm-co-' . $k . '-' . $dev . ':' . ( null === $v ? 'initial' : ( '%' === $lim[4] ? (string) ( $v / 100 ) : $v . 'px' ) ) . ';';
+			}
+		}
+		return str_replace( '<div class="cmm-cat__orn', '<div style="' . esc_attr( $style ) . '" class="cmm-cat__orn cmm-menu__orn', $html );
+	}
+
+	/**
 	 * Over the name of a category (Appearance → Categories → Name): its number
 	 * “N° 01” between two diamonds and lines, or a diamond between lines.
 	 * Decorative (aria-hidden); hidden where the name is.
@@ -2323,7 +2378,8 @@ class CMM_Frontend {
 	protected static function fxcat_vars( $s ) {
 		$cats = self::catimg_vars( $s ) + self::catbox_vars( $s );
 		$own  = cmm_fxcat_settings( $s );
-		$own  = self::catimg_vars( $own ) + self::catbox_vars( $own );
+		// Style of the complex menu off: its block as the design draws it (the values set are kept).
+		$own  = self::catimg_vars( $own ) + ( cmm_fxstyle_on( $s ) ? self::catbox_vars( $own ) : array() );
 		$css  = '';
 		foreach ( array_keys( $cats + $own ) as $k ) {
 			$v    = isset( $own[ $k ] ) ? (string) $own[ $k ] : '';
@@ -2632,7 +2688,7 @@ class CMM_Frontend {
 		$mid   = (int) $menu['id'];
 		$fixed = 'fixed' === $menu['menu_type'];
 		$name  = cmm_t( $d['name'], "dish_{$id}_name" );
-		$ico   = in_array( cmm_settings()['icon_cards'], array( 'both', 'icon' ), true ) ? cmm_settings()['icon_cards'] : 'text';
+		$ico   = cmm_card_icons( $fixed );
 		$show  = self::att( $atts, 'show' );
 		$html  = '';
 		switch ( $show ) {
@@ -2647,10 +2703,6 @@ class CMM_Frontend {
 				// A complex menu has one price for the set ([cmm_menu_price]).
 				if ( ! $fixed && '' !== (string) $d['price_label'] ) {
 					$html = '<span class="cmm-dish__price">' . esc_html( $d['price_label'] ) . '</span>';
-					if ( ! empty( $menu['settings']['children_enabled'] ) && null !== $d['eff_child'] ) {
-						/* translators: %s: price */
-						$html .= ' <span class="cmm-dish__meta">' . esc_html( sprintf( __( 'Children: %s', 'restaurant-menu-manager' ), cmm_money( $d['eff_child'] ) ) ) . '</span>';
-					}
 				}
 				break;
 			case 'add':
@@ -2827,8 +2879,7 @@ class CMM_Frontend {
 		$h        = 'h' . $hlevel;
 		$catname  = cmm_search_key( cmm_t( $top['name'], "category_{$top['id']}_name" ) );
 		$look     = array_flip( (array) cmm_settings()['search_in'] ); // Where the search looks.
-		$card_ico = cmm_settings()['icon_cards'];
-		$card_ico = in_array( $card_ico, array( 'both', 'icon' ), true ) ? $card_ico : 'text';
+		$card_ico = cmm_card_icons( $fixed ); // A complex menu: its own (Content of the dishes → Text).
 		// By “Add” on the card (Content of the cards → Button), as in the dish window: − 1 + and a “Cart” button. Only by the
 		// “Add” button with its text: not with the round “+” on the photo (a dish without a photo then gets “Add” alone).
 		$cs        = cmm_settings();
@@ -2864,8 +2915,19 @@ class CMM_Frontend {
 			// “Add”: under the text, or a round “+” on the photo (Settings → Appearance → Dish cards → Grid).
 			$plus = self::$plus && $images && $d['image_id'] && $ordering && ! $fixed;
 			$add  = $ordering && ! $fixed ? '<button type="button" class="cmm-btn cmm-btn--primary cmm-add' . ( $plus ? ' cmm-add--plus' : '' ) . '" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html( cmm_add_label() ) . '</button>' : '';
+			// “Choose” of a menu put together (Complex menu → Content of the dishes → Button): its texts and look (Default the
+			// small round one), or a round “+” on the photo as the dish cards' “Add” (a dish without a photo: the button).
+			$pick_plus = $choose && ! empty( cmm_settings()['fx_pick_plus'] ) && $images && $d['image_id'];
+			$pick_html = '';
+			if ( $choose ) {
+				$pick = cmm_pick_labels();
+				$pst  = cmm_settings()['fx_pick_style'];
+				$pcls = $pick_plus ? ' cmm-btn--primary cmm-add--plus' : ( 'primary' === $pst ? ' cmm-btn--primary cmm-pick--btn' : ( 'secondary' === $pst ? ' cmm-pick--btn' : '' ) );
+				/* translators: %s: dish */
+				$pick_html = '<button type="button" class="cmm-btn cmm-pick' . esc_attr( $pcls ) . '" aria-pressed="false" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-on="' . esc_attr( $pick[1] ) . '" data-off="' . esc_attr( $pick[0] ) . '" aria-label="' . esc_attr( sprintf( __( 'Choose %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html( $pick[0] ) . '</button>';
+			}
 			if ( $images && $d['image_id'] ) {
-				echo '<div class="cmm-dish__img">' . wp_get_attachment_image( $d['image_id'], 'medium', false, array( 'loading' => 'lazy', 'alt' => esc_attr( $name ) ) ) . ( $plus ? $add : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+				echo '<div class="cmm-dish__img">' . wp_get_attachment_image( $d['image_id'], 'medium', false, array( 'loading' => 'lazy', 'alt' => esc_attr( $name ) ) ) . ( $plus ? $add : '' ) . ( $pick_plus ? $pick_html : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 			}
 			echo '<div class="cmm-dish__body">';
 			echo '<div class="cmm-dish__head"><' . $h . ' class="cmm-dish__name">' . esc_html( $name ) . '</' . $h . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -2902,10 +2964,6 @@ class CMM_Frontend {
 				/* translators: 1: number, 2: unit */
 				$meta[] = sprintf( __( 'Minimum %1$s %2$s', 'restaurant-menu-manager' ), CMM_Quote::num( $d['min_qty'] ), $units[ $d['eff_unit'] ]['qty'] );
 			}
-			if ( $prices && $menu['settings']['children_enabled'] && null !== $d['eff_child'] ) {
-				/* translators: %s: price */
-				$meta[] = sprintf( __( 'Children: %s', 'restaurant-menu-manager' ), cmm_money( $d['eff_child'] ) );
-			}
 			if ( $prices && $d['addons'] ) {
 				$meta[] = __( 'Add-ons available', 'restaurant-menu-manager' );
 			}
@@ -2925,9 +2983,8 @@ class CMM_Frontend {
 				echo $add; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 				echo $card_cart; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the cart icon of the plugin, escaped text.
 			}
-			if ( $choose ) {
-				/* translators: %s: dish */
-				echo '<button type="button" class="cmm-btn cmm-pick" aria-pressed="false" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-on="' . esc_attr( '✓ ' . __( 'Chosen', 'restaurant-menu-manager' ) ) . '" data-off="' . esc_attr__( 'Choose', 'restaurant-menu-manager' ) . '" aria-label="' . esc_attr( sprintf( __( 'Choose %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html__( 'Choose', 'restaurant-menu-manager' ) . '</button>';
+			if ( $choose && ! $pick_plus ) {
+				echo $pick_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is made.
 			}
 			echo '</div>';
 

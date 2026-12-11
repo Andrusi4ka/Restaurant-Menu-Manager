@@ -21,19 +21,16 @@ class CMM_Quote {
 	 */
 	public static function with_prices( $dish, $override, $groups ) {
 		$price = $dish['price'];
-		$child = $dish['price_child'];
 		$unit  = $dish['price_unit'];
 		if ( $dish['price_group_id'] && isset( $groups[ $dish['price_group_id'] ] ) ) {
 			$g     = $groups[ $dish['price_group_id'] ];
 			$price = $g['price'];
-			$child = $g['price_child'];
 			$unit  = $g['price_unit'];
 		}
 		if ( null !== $override ) {
 			$price = $override;
 		}
 		$dish['eff_price']   = 'request' === $unit ? null : $price;
-		$dish['eff_child']   = 'request' === $unit ? null : $child;
 		$dish['eff_unit']    = $unit;
 		$dish['price_label'] = cmm_price_label( $dish['eff_price'], $unit, (bool) $dish['price_from'] );
 		$dish['group_name']  = ( $dish['price_group_id'] && isset( $groups[ $dish['price_group_id'] ] ) ) ? $groups[ $dish['price_group_id'] ]['name'] : '';
@@ -153,10 +150,9 @@ class CMM_Quote {
 	public static function normalize_cart( $cart ) {
 		$cart = is_array( $cart ) ? $cart : array();
 		$out  = array(
-			'guests'   => min( 100000, absint( isset( $cart['guests'] ) ? $cart['guests'] : 0 ) ),
-			'children' => min( 100000, absint( isset( $cart['children'] ) ? $cart['children'] : 0 ) ),
-			'lines'    => array(),
-			'picks'    => array_slice( array_values( array_unique( array_filter( array_map( 'absint', isset( $cart['picks'] ) ? (array) $cart['picks'] : array() ) ) ) ), 0, 200 ),
+			'guests' => min( 100000, absint( isset( $cart['guests'] ) ? $cart['guests'] : 0 ) ),
+			'lines'  => array(),
+			'picks'  => array_slice( array_values( array_unique( array_filter( array_map( 'absint', isset( $cart['picks'] ) ? (array) $cart['picks'] : array() ) ) ) ), 0, 200 ),
 		);
 		$lines = isset( $cart['lines'] ) && is_array( $cart['lines'] ) ? array_slice( $cart['lines'], 0, 200 ) : array();
 		foreach ( $lines as $line ) {
@@ -168,17 +164,14 @@ class CMM_Quote {
 				continue;
 			}
 			$qty    = max( 0, min( 100000, (float) cmm_parse_decimal( isset( $line['qty'] ) ? $line['qty'] : 0 ) ) );
-			$child  = max( 0, min( 100000, (float) cmm_parse_decimal( isset( $line['child'] ) ? $line['child'] : 0 ) ) );
 			$addons = array_values( array_unique( array_map( 'absint', isset( $line['addons'] ) ? (array) $line['addons'] : array() ) ) );
 			if ( isset( $out['lines'][ $dish ] ) ) {
 				$out['lines'][ $dish ]['qty']   += $qty;
-				$out['lines'][ $dish ]['child'] += $child;
 				$out['lines'][ $dish ]['addons'] = array_values( array_unique( array_merge( $out['lines'][ $dish ]['addons'], $addons ) ) );
 			} else {
 				$out['lines'][ $dish ] = array(
 					'dish'   => $dish,
 					'qty'    => $qty,
-					'child'  => $child,
 					'addons' => $addons,
 				);
 			}
@@ -195,12 +188,11 @@ class CMM_Quote {
 	 * @return array Quote.
 	 */
 	public static function quote( $menu, $raw ) {
-		$s        = $menu['settings'];
-		$errors   = array();
-		$cart     = self::normalize_cart( $raw );
-		$children = ! empty( $s['children_enabled'] );
-		$fixed    = 'fixed' === $menu['menu_type'];
-		$today    = cmm_now()->format( 'Y-m-d' );
+		$s      = $menu['settings'];
+		$errors = array();
+		$cart   = self::normalize_cart( $raw );
+		$fixed  = 'fixed' === $menu['menu_type'];
+		$today  = cmm_now()->format( 'Y-m-d' );
 
 		if ( ! $menu['ordering'] ) {
 			$errors[] = __( 'Ordering is not enabled for this menu.', 'restaurant-menu-manager' );
@@ -210,8 +202,7 @@ class CMM_Quote {
 		}
 
 		$guests  = (int) $cart['guests'];
-		$kids    = $children ? (int) $cart['children'] : 0;
-		$persons = $guests + $kids;
+		$persons = $guests;
 
 		if ( $persons < 1 ) {
 			$errors[] = __( 'Enter the number of persons.', 'restaurant-menu-manager' );
@@ -251,19 +242,16 @@ class CMM_Quote {
 					$adult_price = 0.0;
 				}
 			}
-			$child_price = null !== $menu['fixed_price_child'] ? $menu['fixed_price_child'] : $adult_price;
-			$base        = array(
-				'name'        => cmm_t( $menu['name'], "menu_{$menu['id']}_name" ),
-				'qty'         => $guests,
-				'child'       => $kids,
-				'price'       => $adult_price,
-				'price_child' => $children ? $child_price : null,
-				'on_request'  => null === $adult_price,
-				'total'       => null === $adult_price ? 0.0 : round( $guests * $adult_price + $kids * (float) $child_price, 2 ),
-				'picks'       => array_values( $picks ), // The dishes chosen (a menu put together), their names.
+			$base = array(
+				'name'       => cmm_t( $menu['name'], "menu_{$menu['id']}_name" ),
+				'qty'        => $guests,
+				'price'      => $adult_price,
+				'on_request' => null === $adult_price,
+				'total'      => null === $adult_price ? 0.0 : round( $guests * $adult_price, 2 ),
+				'picks'      => array_values( $picks ), // The dishes chosen (a menu put together), their names.
 			);
-			$on_req      = $base['on_request'];
-			$subtotal   += $base['total'];
+			$on_req    = $base['on_request'];
+			$subtotal += $base['total'];
 		}
 
 		foreach ( $cart['lines'] as $line ) {
@@ -282,17 +270,9 @@ class CMM_Quote {
 				$errors[] = sprintf( __( '“%s” is not available now.', 'restaurant-menu-manager' ), $name );
 				continue;
 			}
-			$unit  = $d['eff_unit'];
-			$qty   = 'kg' === $unit ? round( $line['qty'], 1 ) : round( $line['qty'] );
-			$child = 0;
-			if ( $children && in_array( $unit, array( 'person', 'portion' ), true ) ) {
-				$child = round( $line['child'] );
-				if ( null === $d['eff_child'] ) {
-					$qty  += $child;
-					$child = 0;
-				}
-			}
-			$total_qty = $qty + $child;
+			$unit      = $d['eff_unit'];
+			$qty       = 'kg' === $unit ? round( $line['qty'], 1 ) : round( $line['qty'] );
+			$total_qty = $qty;
 			if ( $total_qty <= 0 ) {
 				continue;
 			}
@@ -306,7 +286,7 @@ class CMM_Quote {
 				);
 			}
 			$request    = null === $d['eff_price'];
-			$line_total = $request ? 0.0 : $qty * $d['eff_price'] + $child * (float) $d['eff_child'];
+			$line_total = $request ? 0.0 : $qty * $d['eff_price'];
 			$addons     = array();
 			foreach ( $line['addons'] as $idx ) {
 				if ( ! isset( $d['addons'][ $idx ] ) ) {
@@ -331,9 +311,7 @@ class CMM_Quote {
 				'unit_suffix' => $units[ $unit ]['suffix'],
 				'unit_qty'    => $units[ $unit ]['qty'],
 				'qty'         => $qty,
-				'child'       => $child,
 				'price'       => $d['eff_price'],
-				'price_child' => $child ? $d['eff_child'] : null,
 				'addons'      => $addons,
 				'on_request'  => $request,
 				'extra'       => ! $d['in_menu'],
@@ -372,7 +350,6 @@ class CMM_Quote {
 			'menu_name'         => cmm_t( $menu['name'], "menu_{$menu['id']}_name" ),
 			'menu_type'         => $menu['menu_type'],
 			'guests'            => $guests,
-			'children'          => $kids,
 			'persons'           => $persons,
 			'base'              => $base,
 			'lines'             => $lines,
@@ -436,9 +413,6 @@ class CMM_Quote {
 		if ( $q['base'] ) {
 			$b    = $q['base'];
 			$desc = $b['qty'] . ' × ' . ( null === $b['price'] ? __( 'price on request', 'restaurant-menu-manager' ) : cmm_money( $b['price'] ) . ' ' . __( 'per person', 'restaurant-menu-manager' ) );
-			if ( $b['child'] ) {
-				$desc .= ', ' . $b['child'] . ' ' . __( 'children', 'restaurant-menu-manager' ) . ' × ' . cmm_money( (float) $b['price_child'] );
-			}
 			$picks  = isset( $b['picks'] ) ? (array) $b['picks'] : array();
 			$rows[] = array(
 				/* translators: %d: number of dishes */
@@ -451,9 +425,6 @@ class CMM_Quote {
 			$qty = self::num( $l['qty'] ) . ' ' . $l['unit_qty'];
 			if ( ! $l['on_request'] ) {
 				$qty .= ' × ' . cmm_money( $l['price'] );
-			}
-			if ( $l['child'] ) {
-				$qty .= ', ' . self::num( $l['child'] ) . ' ' . __( 'children', 'restaurant-menu-manager' ) . ' × ' . cmm_money( (float) $l['price_child'] );
 			}
 			$sub = array();
 			foreach ( $l['addons'] as $a ) {

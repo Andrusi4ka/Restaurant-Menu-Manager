@@ -9,9 +9,9 @@
  * server calculates everything: each menu in the cart is checked with its own
  * rules (CMM_Quote::quote()), and the parts are added up.
  *
- * Cart: { guests, children, items: [ { menu, dish, qty, child, addons } ] }.
+ * Cart: { guests, items: [ { menu, dish, qty, addons } ] }.
  * dish 0 = a whole complex menu, qty = its number of persons. Dishes of
- * normal menus use the number of persons of the cart (guests, children).
+ * normal menus use the number of persons of the cart (guests).
  *
  * @package CateringMenuManager
  */
@@ -114,12 +114,10 @@ class CMM_Cart {
 				'i18n'    => array(
 					'added'    => cmm_add_label( true ), // Basics → Buttons: own texts, or the plugin's.
 					'add'      => cmm_add_label(),
-					'addMenu'  => __( 'Add the menu', 'restaurant-menu-manager' ),
+					'addMenu'  => cmm_fx_btn_label(), // Its own text (Appearance → Complex menu → Price and ordering).
 					'inCart'   => __( 'Added to the cart', 'restaurant-menu-manager' ),
 					'openCart' => __( 'Open the cart', 'restaurant-menu-manager' ),
 					'remove'   => __( 'Remove', 'restaurant-menu-manager' ),
-					'children' => __( 'children', 'restaurant-menu-manager' ),
-					'adults'   => __( 'adults', 'restaurant-menu-manager' ),
 					'checking' => __( 'Checking the order…', 'restaurant-menu-manager' ),
 					'loading'  => __( 'Loading…', 'restaurant-menu-manager' ),
 					'error'    => __( 'Something went wrong. Please try again.', 'restaurant-menu-manager' ),
@@ -235,19 +233,11 @@ class CMM_Cart {
 			<div class="cmm-drawer__body">
 				<div class="cmm-drawer__persons" hidden>
 					<div class="cmm-field cmm-field--row">
-						<label for="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-drawer__guests-label" data-persons="<?php esc_attr_e( 'Number of persons', 'restaurant-menu-manager' ); ?>" data-adults="<?php esc_attr_e( 'Number of adults', 'restaurant-menu-manager' ); ?>"><?php esc_html_e( 'Number of persons', 'restaurant-menu-manager' ); ?></label>
+						<label for="cmm-cart-guests-<?php echo (int) $n; ?>"><?php esc_html_e( 'Number of persons', 'restaurant-menu-manager' ); ?></label>
 						<div class="cmm-stepper">
 							<button type="button" class="cmm-step" data-guests-step="-1" data-target="guests" aria-label="<?php esc_attr_e( 'Fewer', 'restaurant-menu-manager' ); ?>">−</button>
 							<input type="number" inputmode="numeric" min="1" step="1" id="cmm-cart-guests-<?php echo (int) $n; ?>" class="cmm-input cmm-cart-guests" value="1">
 							<button type="button" class="cmm-step" data-guests-step="1" data-target="guests" aria-label="<?php esc_attr_e( 'More', 'restaurant-menu-manager' ); ?>">+</button>
-						</div>
-					</div>
-					<div class="cmm-field cmm-field--row cmm-drawer__children" hidden>
-						<label for="cmm-cart-children-<?php echo (int) $n; ?>"><?php esc_html_e( 'Number of children', 'restaurant-menu-manager' ); ?></label>
-						<div class="cmm-stepper">
-							<button type="button" class="cmm-step" data-guests-step="-1" data-target="children" aria-label="<?php esc_attr_e( 'Fewer', 'restaurant-menu-manager' ); ?>">−</button>
-							<input type="number" inputmode="numeric" min="0" step="1" id="cmm-cart-children-<?php echo (int) $n; ?>" class="cmm-input cmm-cart-children" value="0">
-							<button type="button" class="cmm-step" data-guests-step="1" data-target="children" aria-label="<?php esc_attr_e( 'More', 'restaurant-menu-manager' ); ?>">+</button>
 						</div>
 					</div>
 				</div>
@@ -576,16 +566,14 @@ class CMM_Cart {
 	public static function normalize( $raw ) {
 		$raw = is_array( $raw ) ? $raw : array();
 		$out = array(
-			'guests'   => min( 100000, absint( isset( $raw['guests'] ) ? $raw['guests'] : 0 ) ),
-			'children' => min( 100000, absint( isset( $raw['children'] ) ? $raw['children'] : 0 ) ),
-			'items'    => array(),
+			'guests' => min( 100000, absint( isset( $raw['guests'] ) ? $raw['guests'] : 0 ) ),
+			'items'  => array(),
 		);
 		// At least one person. Without the field (Settings) the cart is for one
 		// person: the dishes have their own quantities.
 		$out['guests'] = max( 1, $out['guests'] );
 		if ( ! self::persons_on() ) {
-			$out['guests']   = 1;
-			$out['children'] = 0;
+			$out['guests'] = 1;
 		}
 		$items = isset( $raw['items'] ) && is_array( $raw['items'] ) ? array_slice( $raw['items'], 0, 200 ) : array();
 		$menus = array();
@@ -612,7 +600,6 @@ class CMM_Cart {
 				'menu'   => $menu,
 				'dish'   => $dish,
 				'qty'    => $dish ? $qty : (float) round( $qty ),
-				'child'  => max( 0, min( 100000, (float) cmm_parse_decimal( isset( $it['child'] ) ? $it['child'] : 0 ) ) ),
 				'addons' => array_values( array_unique( array_map( 'absint', isset( $it['addons'] ) ? (array) $it['addons'] : array() ) ) ),
 				// A complex menu put together by the customer: the dishes chosen.
 				'picks'  => $dish ? array() : array_slice( array_values( array_unique( array_filter( array_map( 'absint', isset( $it['picks'] ) ? (array) $it['picks'] : array() ) ) ) ), 0, 200 ),
@@ -664,7 +651,6 @@ class CMM_Cart {
 			'errors'            => array_values( array_unique( $errors ) ),
 			'parts'             => $parts,
 			'guests'            => $cart['guests'],
-			'children'          => $cart['children'],
 			'subtotal'          => 0.0,
 			'discount'          => 0.0,
 			'total'             => 0.0,
@@ -696,14 +682,13 @@ class CMM_Cart {
 			foreach ( $items as $it ) {
 				if ( ! $it['dish'] ) {
 					return array(
-						'guests'   => (int) $it['qty'],
-						'children' => (int) $it['child'],
-						'lines'    => array(),
-						'picks'    => isset( $it['picks'] ) ? $it['picks'] : array(),
+						'guests' => (int) $it['qty'],
+						'lines'  => array(),
+						'picks'  => isset( $it['picks'] ) ? $it['picks'] : array(),
 					);
 				}
 			}
-			return array( 'guests' => 0, 'children' => 0, 'lines' => array() );
+			return array( 'guests' => 0, 'lines' => array() );
 		}
 		$lines = array();
 		foreach ( $items as $it ) {
@@ -712,9 +697,8 @@ class CMM_Cart {
 			}
 		}
 		return array(
-			'guests'   => $cart['guests'],
-			'children' => $cart['children'],
-			'lines'    => $lines,
+			'guests' => $cart['guests'],
+			'lines'  => $lines,
 		);
 	}
 
@@ -755,15 +739,14 @@ class CMM_Cart {
 		$units = cmm_units();
 		$today = cmm_now()->format( 'Y-m-d' );
 		$view  = array(
-			'ok'           => $order['ok'],
-			'errors'       => $order['errors'],
-			'parts'        => array(),
-			'needGuests'   => false,
-			'needChildren' => false,
-			'count'        => 0,
-			'total'        => cmm_money( $order['total'] ),
-			'totals'       => array(),
-			'note'         => $order['has_request_items'] ? __( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' ) : '',
+			'ok'         => $order['ok'],
+			'errors'     => $order['errors'],
+			'parts'      => array(),
+			'needGuests' => false,
+			'count'      => 0,
+			'total'      => cmm_money( $order['total'] ),
+			'totals'     => array(),
+			'note'       => $order['has_request_items'] ? __( 'Some choices have price on request and are not included in the total.', 'restaurant-menu-manager' ) : '',
 		);
 		$quotes = array();
 		foreach ( $order['parts'] as $q ) {
@@ -774,7 +757,6 @@ class CMM_Cart {
 			$menu  = CMM_DB::menu( $mid );
 			$q     = isset( $quotes[ $mid ] ) ? $quotes[ $mid ] : null;
 			$fixed = $menu && 'fixed' === $menu['menu_type'];
-			$kids  = $menu && ! empty( $menu['settings']['children_enabled'] );
 			$part  = array(
 				'menu'  => (int) $mid,
 				'name'  => $menu ? cmm_t( $menu['name'], "menu_{$mid}_name" ) : '',
@@ -798,7 +780,6 @@ class CMM_Cart {
 					$tiers = cmm_menu_choice( $menu );
 					$picks = $q && $q['base'] && ! empty( $q['base']['picks'] ) ? $q['base']['picks'] : array();
 					$price = $tiers ? ( isset( $tiers[ count( $picks ) ] ) ? $tiers[ count( $picks ) ] : null ) : $menu['fixed_price'];
-					$child = null !== $menu['fixed_price_child'] ? $menu['fixed_price_child'] : $price;
 					$line  = array(
 						'key'        => $key,
 						'set'        => true,
@@ -807,17 +788,14 @@ class CMM_Cart {
 						'desc'       => $picks ? sprintf( _n( '%1$d dish: %2$s', '%1$d dishes: %2$s', count( $picks ), 'restaurant-menu-manager' ), count( $picks ), implode( ', ', $picks ) ) : '',
 						'img'        => self::first_image( $cat ),
 						'qty'        => (int) $it['qty'],
-						'child'      => $kids ? (int) $it['child'] : 0,
 						'step'       => 1,
-						'qtyName'    => $kids ? __( 'adults', 'restaurant-menu-manager' ) : __( 'persons', 'restaurant-menu-manager' ),
+						'qtyName'    => __( 'persons', 'restaurant-menu-manager' ),
 						'price'      => null === $price ? '' : cmm_money( $price ),
-						'hasChild'   => $kids,
-						'childPrice' => $kids && null !== $child ? cmm_money( $child ) : '',
 						'total'      => $q && $q['base'] ? ( $q['base']['on_request'] ? __( 'Price on request', 'restaurant-menu-manager' ) : cmm_money( $q['base']['total'] ) ) : '',
 						'warn'       => $tiers && ! isset( $tiers[ count( $picks ) ] )
 							/* translators: %s: “7, 8 or 9” */
 							? sprintf( __( 'Choose %s dishes of the menu.', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) )
-							: ( $menu['min_persons'] && $it['qty'] + $it['child'] < $menu['min_persons']
+							: ( $menu['min_persons'] && $it['qty'] < $menu['min_persons']
 							/* translators: %d: persons */
 							? sprintf( __( 'Minimum %d persons.', 'restaurant-menu-manager' ), $menu['min_persons'] ) : '' ),
 						'addons'     => array(),
@@ -832,9 +810,6 @@ class CMM_Cart {
 				}
 				$view['needGuests'] = self::persons_on();
 				$unit     = $d['eff_unit'];
-				$per      = in_array( $unit, array( 'person', 'portion' ), true );
-				$has_kid  = $kids && $per && null !== $d['eff_child'];
-				$view['needChildren'] = $view['needChildren'] || $kids;
 				$l        = isset( $done[ (int) $d['id'] ] ) ? $done[ (int) $d['id'] ] : null;
 				$request  = null === $d['eff_price'];
 				$addons   = array();
@@ -846,7 +821,7 @@ class CMM_Cart {
 						'on'    => in_array( $idx, $it['addons'], true ),
 					);
 				}
-				$total_qty       = $it['qty'] + ( $has_kid ? $it['child'] : 0 );
+				$total_qty       = $it['qty'];
 				$part['lines'][] = array(
 					'key'        => $key,
 					'name'       => cmm_t( $d['name'], "dish_{$d['id']}_name" ),
@@ -854,12 +829,9 @@ class CMM_Cart {
 					// Plain text, only when it is shown (Settings).
 					'desc'       => empty( cmm_settings()['cart_show_desc'] ) ? '' : trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( cmm_t( $d['description'], "dish_{$d['id']}_description" ) ) ) ),
 					'qty'        => (float) $it['qty'],
-					'child'      => $has_kid ? (float) $it['child'] : 0,
 					'step'       => 'kg' === $unit ? 0.5 : 1,
-					'qtyName'    => $has_kid ? __( 'adults', 'restaurant-menu-manager' ) : $units[ $unit ]['qty'],
+					'qtyName'    => $units[ $unit ]['qty'],
 					'price'      => $request ? '' : cmm_money( $d['eff_price'] ),
-					'hasChild'   => $has_kid,
-					'childPrice' => $has_kid ? cmm_money( $d['eff_child'] ) : '',
 					'total'      => $request ? __( 'Price on request', 'restaurant-menu-manager' ) : ( $l ? cmm_money( $l['total'] ) : cmm_money( 0 ) ),
 					'warn'       => $d['min_qty'] && $total_qty < $d['min_qty']
 						/* translators: %s: quantity with unit */
@@ -876,25 +848,20 @@ class CMM_Cart {
 	}
 
 	/**
-	 * Persons text (“12” or “10 adults, 2 children”), '' when the order has
+	 * Persons text (“12”), '' when the order has
 	 * only complex menus (they have their own number of persons).
 	 *
 	 * @param array $order quote().
 	 */
 	protected static function persons_text( $order ) {
 		$normal = false;
-		$kids   = false;
 		foreach ( $order['parts'] as $q ) {
-			if ( 'fixed' !== $q['menu_type'] ) {
-				$normal = true;
-				$kids   = $kids || $q['children'] > 0;
-			}
+			$normal = $normal || 'fixed' !== $q['menu_type'];
 		}
 		if ( ! $normal || ! self::persons_on() ) {
 			return '';
 		}
-		/* translators: 1: adults, 2: children */
-		return $kids ? sprintf( __( '%1$d adults, %2$d children', 'restaurant-menu-manager' ), $order['guests'], $order['children'] ) : (string) $order['guests'];
+		return (string) $order['guests'];
 	}
 
 	/**

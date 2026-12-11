@@ -160,7 +160,7 @@ class HelpersTest extends RMM_TestCase {
 		$this->settings( array( 'design' => 'gone' ) );
 		$this->assertSame( 'classic', cmm_design() );
 		$this->assertArrayHasKey( 'name', cmm_search_fields() );
-		foreach ( array( 'cmm_menu_tile_layouts', 'cmm_menu_tile_ratios', 'cmm_grid_styles', 'cmm_fx_layouts', 'cmm_list_styles', 'cmm_tab_styles', 'cmm_dm_layouts', 'cmm_fonts', 'cmm_type_elements' ) as $fn ) {
+		foreach ( array( 'cmm_menu_tile_layouts', 'cmm_menu_tile_ratios', 'cmm_grid_styles', 'cmm_list_styles', 'cmm_tab_styles', 'cmm_dm_layouts', 'cmm_fonts', 'cmm_type_elements' ) as $fn ) {
 			$this->assertNotEmpty( call_user_func( $fn ), $fn );
 		}
 	}
@@ -327,8 +327,8 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( 'list_menu', cmm_dish_look_key( $s, 'list' ) );
 		$this->assertArrayHasKey( 'grid', cmm_dish_looks( $s ) );
 		$this->assertArrayHasKey( 'card', cmm_fx_looks( $s ) );
+		$this->assertSame( 'category', cmm_fx_layout( array( 'fx_layout' => 'card' ) ), 'No presets: one block.' );
 		$this->assertArrayHasKey( 'panel', cmm_dm_looks( $s ) );
-		$this->assertSame( 'list', cmm_fx_layout( array( 'fx_layout' => 'x' ) ) );
 		$this->assertSame( 'side', cmm_dm_layout( array( 'dm_layout' => 'side' ) ) );
 		// “Text only” from before: the classic window without the photo, as narrow as it was.
 		$this->assertSame( array( 'classic', 'side', 'panel' ), array_keys( cmm_dm_layouts() ) );

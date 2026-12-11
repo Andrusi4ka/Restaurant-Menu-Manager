@@ -396,7 +396,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-dish__img .cmm-add--plus::before { content: ""; position: absolute; inset: 0; margin: auto; display: block; width: 46%; height: 46%; background: currentColor; -webkit-mask: var(--cmm-plus-ico) center / contain no-repeat; mask: var(--cmm-plus-ico) center / contain no-repeat; }
 .cmm-dish__img .cmm-add--plus { --cmm-plus-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M4 12h16' stroke='%23000' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
 /* Added: the same full button with a tick (not the white “added” look of the text buttons). */
-.cmm-dish__img .cmm-add--plus.is-added { --cmm-plus-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"); background: var(--cmm-accent); border-color: var(--cmm-accent); color: #fff; }
+.cmm-dish__img .cmm-add--plus.is-added, .cmm-dish__img .cmm-add--plus.cmm-pick.is-on { --cmm-plus-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"); background: var(--cmm-accent); border-color: var(--cmm-accent); color: #fff; }
 .cmm--gs-overlay .cmm-dish__img .cmm-add--plus { top: 10px; bottom: auto; }
 .cmm--gs-overlay.cmm--price-img .cmm-dish__img .cmm-add--plus { top: 10px; left: 10px; right: auto; bottom: auto; }
 .cmm--no-add .cmm-dish__img .cmm-add--plus { display: none; }
@@ -410,11 +410,12 @@ html.cmm-noscroll { overflow: hidden; }
 @media (max-width: 600px) { .cmm--bf-m { --cmm-bf-add: 1 1 0; --cmm-bf-cart: 1 1 100%; } }
 .cmm-dish__actions:has(.cmm-dish__qty, .cmm-dish__cart) { flex-wrap: wrap; align-items: stretch; } /* The buttons and − 1 + of one row: the same height. */
 .cmm-dish__actions:has(.cmm-add.is-added) .cmm-dish__qty { display: none; }
-.cmm .cmm-dish__qty { min-height: var(--cmm-b2-h, 44px); border: var(--cmm-b2-bw, 1px) solid var(--cmm-b2-bc, var(--cmm-accent)); border-radius: var(--cmm-b2-r, var(--cmm-radius)); background: var(--cmm-b2-bg, #fff); box-shadow: var(--cmm-b2-sh, none); }
-.cmm .cmm-dish__qty .cmm-step { display: flex; align-items: center; justify-content: center; width: 40px; height: auto; min-height: 0; padding: 0; background: transparent; color: var(--cmm-b2-c, var(--cmm-accent)); font-weight: var(--cmm-b2-fw, 600); }
-.cmm .cmm-dish__qty .cmm-step svg { display: block; flex: none; }
-.cmm .cmm-dish__qty .cmm-step:hover { background: var(--cmm-b2-bg-h, var(--cmm-b2-bg, #fff)); color: var(--cmm-b2-c-h, var(--cmm-b2-c, var(--cmm-accent))); filter: var(--cmm-b2-filter, brightness(.95)); }
-.cmm .cmm-dish__qty .cmm-input { width: 44px; height: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; line-height: 1; background: transparent; color: var(--cmm-b2-c, var(--cmm-accent)); font-size: var(--cmm-b2-fs, inherit); font-weight: var(--cmm-b2-fw, 600); }
+/* − N + of a dish card and of a complex menu's persons: as the second button (Basics → Buttons). */
+.cmm .cmm-dish__qty, .cmm .cmm-fixed__qty { min-height: var(--cmm-b2-h, 44px); border: var(--cmm-b2-bw, 1px) solid var(--cmm-b2-bc, var(--cmm-accent)); border-radius: var(--cmm-b2-r, var(--cmm-radius)); background: var(--cmm-b2-bg, #fff); box-shadow: var(--cmm-b2-sh, none); }
+.cmm .cmm-dish__qty .cmm-step, .cmm .cmm-fixed__qty .cmm-step { display: flex; align-items: center; justify-content: center; width: 40px; height: auto; min-height: 0; padding: 0; background: transparent; color: var(--cmm-b2-c, var(--cmm-accent)); font-weight: var(--cmm-b2-fw, 600); }
+.cmm .cmm-dish__qty .cmm-step svg, .cmm .cmm-fixed__qty .cmm-step svg { display: block; flex: none; }
+.cmm .cmm-dish__qty .cmm-step:hover, .cmm .cmm-fixed__qty .cmm-step:hover { background: var(--cmm-b2-bg-h, var(--cmm-b2-bg, #fff)); color: var(--cmm-b2-c-h, var(--cmm-b2-c, var(--cmm-accent))); filter: var(--cmm-b2-filter, brightness(.95)); }
+.cmm .cmm-dish__qty .cmm-input, .cmm .cmm-fixed__qty .cmm-input { width: 44px; height: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; line-height: 1; background: transparent; color: var(--cmm-b2-c, var(--cmm-accent)); font-size: var(--cmm-b2-fs, inherit); font-weight: var(--cmm-b2-fw, 600); }
 .cmm .cmm-dish__cart { background: transparent; color: var(--cmm-accent); }
 .cmm .cmm-dish__cart:hover { background: var(--cmm-accent); color: #fff; }
 .cmm-dish__cartico { display: inline-flex; flex: none; }
@@ -481,8 +482,6 @@ html.cmm-noscroll { overflow: hidden; }
 /* The price block: price, persons (− N +), “Add the menu”. */
 .cmm-fixed__persons { display: inline-flex; align-items: center; gap: 8px; margin-right: 10px; vertical-align: middle; }
 .cmm-fixed__plabel { color: var(--cmm-muted); font-size: .92em; }
-.cmm-fixed__persons .cmm-step { width: 40px; min-height: 42px; }
-.cmm-fixed__persons .cmm-input { width: 56px; min-height: 42px; }
 .cmm-fixed-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .cmm-fixed:has(.cmm-add-set.is-added) .cmm-fixed__persons { display: none; }
 /* Under the dishes, or sticking to the bottom of the screen while the menu is in view. */
@@ -490,30 +489,11 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--fx-bottom .cmm-fixed .cmm-fixed-price, .cmm--fx-sticky .cmm-fixed .cmm-fixed-price, .cmm--fx-bottom .cmm-fixed .cmm-fixed-add, .cmm--fx-sticky .cmm-fixed .cmm-fixed-add { margin: 0; }
 .cmm--fx-sticky .cmm-fixed { position: sticky; bottom: 0; z-index: 4; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--cmm-fx-bg, var(--cmm-bg)); box-shadow: 0 -10px 18px -12px rgba(0, 0, 0, .18); }
 /* Set card: the whole menu in one card, the dishes in it with a line between. */
-.cmm--fx-card, .cmm--fx-compact { padding: 24px; border: 1px solid var(--cmm-line); border-radius: var(--cmm-radius); background: var(--cmm-card); }
-.cmm--fx-card .cmm-dishes { gap: 0; }
-.cmm--fx-card .cmm-dish { background: none; border-radius: 0; padding: 12px 0; border-bottom: 1px dotted var(--cmm-line); }
-.cmm--fx-card .cmm-dishes__item:last-child .cmm-dish { border-bottom: 0; }
-.cmm--fixed.cmm--fx-card .cmm-dish__img { flex-basis: 72px; }
-.cmm--fixed.cmm--fx-card .cmm-dish__img img { width: 72px; height: 72px; }
-.cmm--fx-card .cmm-header { padding-bottom: 14px; border-bottom: 2px solid var(--cmm-accent); margin-bottom: 6px; }
 /* The menu's header is a <header>: what themes give every <header> (TheFox: white, at least 101 px high, z-index 999) taken away. */
 .cmm .cmm-header { min-height: 0; background: none; box-shadow: none; z-index: auto; transition: none; }
 /* A complex menu inside a menu (its soft box with the title): the set card or the compact box is the box, not one more in it. */
-.cmm-multi__sub:has(> .cmm--fx-card), .cmm-multi__sub:has(> .cmm--fx-compact) { padding: 0; background: none; }
 /* By courses: the categories as courses (small headings), the dishes under each with a line between. */
-.cmm--fx-courses .cmm-cat { margin-bottom: 18px; }
-.cmm--fx-courses .cmm-cat__title { font-size: .85em; text-transform: uppercase; letter-spacing: .08em; color: var(--cmm-accent); border-bottom: 1px solid var(--cmm-line); }
-.cmm--fx-courses .cmm-cat__img, .cmm--fx-courses .cmm-cat__desc { display: none; }
-.cmm--fx-courses .cmm-dishes { gap: 0; }
-.cmm--fx-courses .cmm-dish { background: none; border-radius: 0; padding: 10px 0; }
 /* Compact: the dishes in one line with “·” between, names only. */
-.cmm--fx-compact .cmm-dishes { display: flex; flex-wrap: wrap; gap: 4px 0; }
-.cmm--fx-compact .cmm-dishes__item { display: inline-flex; align-items: baseline; }
-.cmm--fx-compact .cmm-dishes__item + .cmm-dishes__item::before { content: "·"; margin: 0 10px; color: var(--cmm-muted); }
-.cmm--fx-compact .cmm-dish { display: block; padding: 0; background: none; border-radius: 0; height: auto; box-shadow: none; }
-.cmm--fx-compact .cmm-dish__body > :not(.cmm-dish__head), .cmm--fx-compact .cmm-dish__img { display: none; }
-.cmm--fx-compact .cmm-dish__name { font-size: 1em; font-weight: 600; }
 /* The box, colours, shadow (only what is set). */
 .cmm--fixed.has-fx-m { margin: var(--cmm-fx-m); }
 .cmm--fixed.has-fx-bw { border-width: var(--cmm-fx-bw); border-style: var(--cmm-fx-bs, solid); border-color: var(--cmm-fx-bc, var(--cmm-line)); }
@@ -521,7 +501,6 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm--fixed.has-fx-r { border-radius: var(--cmm-fx-r); }
 .cmm--fixed.has-fx-bg { background: var(--cmm-fx-bg); }
 .cmm--fixed.has-fx-bc { border-color: var(--cmm-fx-bc); }
-.cmm--fixed.has-fx-c, .cmm--fixed.has-fx-c .cmm-dish__name, .cmm--fixed.has-fx-c .cmm-title { color: var(--cmm-fx-c); }
 .cmm--fixed.has-fx-sh { box-shadow: var(--cmm-fx-sh); }
 
 /* Cart (one for the whole website, see CMM_Cart) */
@@ -726,7 +705,7 @@ html.cmm-noscroll { overflow: hidden; }
 
 /* Several menus on one page ([catalog_commerce] without id): shared search and filters,
    buttons “All · Breakfast · Lunch …”, the menus one under another with their titles. */
-.cmm-multi .cmm:not(.cmm--fx-card):not(.cmm--fx-compact):not(.has-fx-bg) { background: transparent; } /* A set card, a compact box and an own background keep theirs. */
+.cmm-multi .cmm:not(.has-fx-bg) { background: transparent; } /* A set card, a compact box and an own background keep theirs. */
 .cmm-nav--menus .cmm-chip { font-weight: 600; }
 .cmm-multi__menu { margin: 0 0 48px; scroll-margin-top: 80px; }
 .cmm-multi__menu:last-of-type { margin-bottom: 0; }
@@ -738,7 +717,7 @@ html.cmm-noscroll { overflow: hidden; }
 @media print { .cmm-multi .cmm-tools { display: none; } .cmm-multi__menu[hidden] { display: block; } }
 /* Menus inside a menu (“Breakfasts” → complex breakfasts): under its own dishes, each in a soft box. */
 .cmm-multi__sub { margin: 28px 0 0; padding: 20px 22px; background: var(--cmm-card); border-radius: var(--cmm-radius); scroll-margin-top: 80px; }
-.cmm-multi__sub .cmm:not(.cmm--fx-card):not(.cmm--fx-compact):not(.has-fx-bg) { background: transparent; }
+.cmm-multi__sub .cmm:not(.has-fx-bg) { background: transparent; }
 .cmm-multi__subtitle { margin: 0 0 .35em; color: var(--cmm-text); font-size: 1.3em; line-height: 1.3; }
 .cmm-multi__sub .cmm-fixed-price { margin-top: 0; }
 @media (max-width: 600px) { .cmm-multi__sub { padding: 16px; } }
@@ -1062,9 +1041,9 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 /* Over the name: “◆ N° 01 ◆” or “◆” between two lines (Appearance → Categories → Name). */
 .cmm-cat__orn { margin: 0 0 .6em; text-align: var(--cmm-co-ta, var(--cmm-ct-ta, start)); color: var(--cmm-co-c, var(--cmm-accent)); line-height: 1; }
 /* Its numbers (Categories → Name → Ornament) on each screen: set, else the standard. */
-.cmm { --cmm-co-ta: var(--cmm-co-ta-d); --cmm-co-len: var(--cmm-co-len-d, 150px); --cmm-co-thick: var(--cmm-co-thick-d, 1px); --cmm-co-opacity: var(--cmm-co-opacity-d, .45); --cmm-co-size: var(--cmm-co-size-d, 6px); --cmm-co-fsize: var(--cmm-co-fsize-d, 13px); --cmm-co-h: var(--cmm-co-h-d, 40px); }
-@media (max-width: 1024px) { .cmm { --cmm-co-ta: var(--cmm-co-ta-t); --cmm-co-len: var(--cmm-co-len-t, 150px); --cmm-co-thick: var(--cmm-co-thick-t, 1px); --cmm-co-opacity: var(--cmm-co-opacity-t, .45); --cmm-co-size: var(--cmm-co-size-t, 6px); --cmm-co-fsize: var(--cmm-co-fsize-t, 13px); --cmm-co-h: var(--cmm-co-h-t, 40px); } }
-@media (max-width: 600px) { .cmm { --cmm-co-ta: var(--cmm-co-ta-m); --cmm-co-len: var(--cmm-co-len-m, 48px); --cmm-co-thick: var(--cmm-co-thick-m, 1px); --cmm-co-opacity: var(--cmm-co-opacity-m, .45); --cmm-co-size: var(--cmm-co-size-m, 6px); --cmm-co-fsize: var(--cmm-co-fsize-m, 13px); --cmm-co-h: var(--cmm-co-h-m, 40px); } }
+.cmm, .cmm .cmm-menu__orn { --cmm-co-ta: var(--cmm-co-ta-d); --cmm-co-len: var(--cmm-co-len-d, 150px); --cmm-co-thick: var(--cmm-co-thick-d, 1px); --cmm-co-opacity: var(--cmm-co-opacity-d, .45); --cmm-co-size: var(--cmm-co-size-d, 6px); --cmm-co-fsize: var(--cmm-co-fsize-d, 13px); --cmm-co-h: var(--cmm-co-h-d, 40px); }
+@media (max-width: 1024px) { .cmm, .cmm .cmm-menu__orn { --cmm-co-ta: var(--cmm-co-ta-t); --cmm-co-len: var(--cmm-co-len-t, 150px); --cmm-co-thick: var(--cmm-co-thick-t, 1px); --cmm-co-opacity: var(--cmm-co-opacity-t, .45); --cmm-co-size: var(--cmm-co-size-t, 6px); --cmm-co-fsize: var(--cmm-co-fsize-t, 13px); --cmm-co-h: var(--cmm-co-h-t, 40px); } }
+@media (max-width: 600px) { .cmm, .cmm .cmm-menu__orn { --cmm-co-ta: var(--cmm-co-ta-m); --cmm-co-len: var(--cmm-co-len-m, 48px); --cmm-co-thick: var(--cmm-co-thick-m, 1px); --cmm-co-opacity: var(--cmm-co-opacity-m, .45); --cmm-co-size: var(--cmm-co-size-m, 6px); --cmm-co-fsize: var(--cmm-co-fsize-m, 13px); --cmm-co-h: var(--cmm-co-h-m, 40px); } }
 .cmm-cat__orn-in { display: inline-flex; align-items: center; gap: 14px; max-width: 100%; font-size: var(--cmm-co-fsize); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
 .cmm-cat__orn-in::before, .cmm-cat__orn-in::after { content: ""; display: block; width: var(--cmm-co-len); flex: 0 1 auto; min-width: 0; height: 0; border-top: var(--cmm-co-thick) var(--cmm-co-ls, solid) currentColor; opacity: var(--cmm-co-opacity); }
 .cmm-cat__orn-in i { display: block; flex: none; width: var(--cmm-co-size); height: var(--cmm-co-size); background: currentColor; transform: rotate(45deg); }
@@ -1135,9 +1114,16 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm--fx-category.cmm--fx-top.has-dish-m .cmm-cat > .cmm-fixed { margin: var(--cmm-dish-m); margin-top: 0; margin-bottom: 18px; }
 
 /* A complex menu put together by the customer: “Choose” on each dish, the number chosen and its price by “Add the menu”. */
-.cmm-pick { min-height: 0; padding: 6px 14px; border: 1px solid var(--cmm-accent, #b5651d); border-radius: 999px; background: transparent; color: var(--cmm-accent, #b5651d); font-size: .9em; line-height: 1.3; cursor: pointer; }
-.cmm-pick:hover:not(:disabled) { background: color-mix(in srgb, var(--cmm-accent, #b5651d) 10%, transparent); }
-.cmm-pick.is-on { background: var(--cmm-accent, #b5651d); color: #fff; }
+.cmm-pick:not(.cmm-pick--btn):not(.cmm-add--plus) { min-height: 0; padding: 6px 14px; border: 1px solid var(--cmm-accent, #b5651d); border-radius: 999px; background: transparent; color: var(--cmm-accent, #b5651d); font-size: .9em; line-height: 1.3; cursor: pointer; }
+.cmm-pick:not(.cmm-pick--btn):not(.cmm-add--plus):hover:not(:disabled) { background: color-mix(in srgb, var(--cmm-accent, #b5651d) 10%, transparent); }
+.cmm-pick:not(.cmm-pick--btn):not(.cmm-add--plus).is-on { background: var(--cmm-accent, #b5651d); color: #fff; }
+/* “Choose” as the main or the second button (Complex menu → Content of the dishes → Button): chosen, the other way round. */
+.cmm .cmm-btn.cmm-pick--btn:not(.cmm-btn--primary).is-on { background: var(--cmm-b1-bg, var(--cmm-accent)); border-color: var(--cmm-b1-bc, var(--cmm-accent)); color: var(--cmm-b1-c, #fff); }
+.cmm .cmm-btn.cmm-btn--primary.cmm-pick--btn.is-on { background: var(--cmm-b2-bg, #fff); border-color: var(--cmm-b2-bc, var(--cmm-accent)); color: var(--cmm-b2-c, var(--cmm-accent)); }
+.cmm:not(.cmm-dmodal) .cmm-dish__actions .cmm-pick { flex: var(--cmm-pf, 0 1 auto); justify-content: center; }
+@media (min-width: 1025px) { .cmm--pf-d { --cmm-pf: 1 1 100%; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm--pf-t { --cmm-pf: 1 1 100%; } }
+@media (max-width: 600px) { .cmm--pf-m { --cmm-pf: 1 1 100%; } }
 .cmm-pick:disabled { opacity: .4; cursor: not-allowed; }
 .cmm-dish:has(.cmm-pick.is-on) .cmm-dish__name { color: var(--cmm-accent, #b5651d); }
 .cmm-choice__tiers { display: block; margin-top: 2px; font-size: .9em; color: var(--cmm-muted); font-weight: 400; }
@@ -1205,3 +1191,13 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 	.cmm--list:where(.cmm--ls-menu) .cmm-dish__desc { font-size: 13px; }
 	.cmm--list:where(.cmm--ls-compact) .cmm-dish__price { font-size: 14px; }
 }
+
+/* A complex menu's price block (Price and ordering): its alignment and a full-width button. */
+.cmm .cmm-fixed.cmm-fixed--al-left { text-align: left; justify-content: flex-start; }
+.cmm .cmm-fixed.cmm-fixed--al-center { text-align: center; justify-content: center; }
+.cmm .cmm-fixed.cmm-fixed--al-right { text-align: right; justify-content: flex-end; }
+.cmm .cmm-fixed.cmm-fixed--al-left .cmm-fixed-add { justify-content: flex-start; }
+.cmm .cmm-fixed.cmm-fixed--al-center .cmm-fixed-add { justify-content: center; }
+.cmm .cmm-fixed.cmm-fixed--al-right .cmm-fixed-add { justify-content: flex-end; }
+.cmm .cmm-fixed.cmm-fixed--btn-full .cmm-fixed-add { flex: 1 1 100%; }
+.cmm .cmm-fixed.cmm-fixed--btn-full .cmm-add-set { flex: 1 1 auto; }

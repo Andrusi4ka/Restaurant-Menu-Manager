@@ -66,8 +66,6 @@ class CMM_Texts {
 				'Cart',
 				'Your order',
 				'Number of persons',
-				'Number of adults',
-				'Number of children',
 				'Remove',
 				'Estimated total',
 				'Subtotal',

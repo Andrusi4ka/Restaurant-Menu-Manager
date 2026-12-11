@@ -19,11 +19,11 @@ class FrontendTest extends RMM_TestCase {
 		$img   = $this->image();
 		$top   = $this->category( array( 'name' => 'Mains', 'image_id' => $img, 'description' => 'Hot food' ) );
 		$sub   = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );
-		$cod   = $this->dish( array( 'name' => 'Cod <b>&</b> chips', 'category_id' => $sub, 'image_id' => $img, 'description' => '<p>Fresh cod</p>', 'ingredients' => 'Cod, potatoes', 'allergens' => 'fisk,gluten', 'diets' => 'lactosefree', 'price' => 189, 'price_child' => 99, 'min_qty' => 1, 'addons' => array( array( 'name' => 'Peas', 'price' => 15 ) ) ) );
+		$cod   = $this->dish( array( 'name' => 'Cod <b>&</b> chips', 'category_id' => $sub, 'image_id' => $img, 'description' => '<p>Fresh cod</p>', 'ingredients' => 'Cod, potatoes', 'allergens' => 'fisk,gluten', 'diets' => 'lactosefree', 'price' => 189, 'min_qty' => 1, 'addons' => array( array( 'name' => 'Peas', 'price' => 15 ) ) ) );
 		$soup  = $this->dish( array( 'name' => 'Soup', 'category_id' => $top, 'price_unit' => 'request', 'price_from' => 1 ) );
 		$cake  = $this->dish( array( 'name' => 'Cake', 'price_unit' => 'kg', 'recommend_ids' => array( $cod ) ) );
-		$menu  = $this->menu( array( 'name' => 'Dinner', 'description' => '<p>Evening</p>', 'settings' => array( 'image_id' => $img, 'children_enabled' => 1 ) ), array( $cod => null, $soup => null, $cake => 300 ) );
-		$fixed = $this->menu( array( 'name' => 'Banquet', 'menu_type' => 'fixed', 'fixed_price' => 450, 'fixed_price_child' => 200, 'min_persons' => 10 ), array( $cod => null, $soup => null ) );
+		$menu  = $this->menu( array( 'name' => 'Dinner', 'description' => '<p>Evening</p>', 'settings' => array( 'image_id' => $img ) ), array( $cod => null, $soup => null, $cake => 300 ) );
+		$fixed = $this->menu( array( 'name' => 'Banquet', 'menu_type' => 'fixed', 'fixed_price' => 450, 'min_persons' => 10 ), array( $cod => null, $soup => null ) );
 		$this->ids = compact( 'img', 'top', 'sub', 'cod', 'soup', 'cake', 'menu', 'fixed' );
 	}
 
@@ -145,14 +145,14 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'data-dish-open="modal"', $html );
 	}
 
-	public function test_complex_menu_layouts() {
+	public function test_complex_menu_places() {
 		$id = $this->ids['fixed'];
-		foreach ( array( 'list', 'card', 'courses', 'compact' ) as $layout ) {
-			foreach ( array( 'top', 'bottom', 'sticky' ) as $place ) {
-				$this->settings( array( 'fx_layout' => $layout, 'fx_place' => $place, 'fx_shadow' => 1, 'fx_bg' => '#ffffff', 'fx_show_images' => 0, 'fx_persons' => 'compact' === $layout ? 0 : 1 ) );
-				$html = $this->sc( "[cmm_menu id=\"$id\"]" );
-				$this->assertStringContainsString( 'Banquet', $html );
-			}
+		foreach ( array( 'top', 'bottom', 'sticky' ) as $place ) {
+			$this->settings( array( 'fx_place' => $place, 'fx_show_images' => 0, 'fx_persons' => 1 ) );
+			$html = $this->sc( "[cmm_menu id=\"$id\"]" );
+			$this->assertStringContainsString( 'Banquet', $html );
+			$this->assertStringContainsString( 'cmm--fx-' . $place, $html );
+			$this->assertStringContainsString( 'cmm--fx-category', $html, 'No presets: one block.' );
 		}
 		$this->assertStringContainsString( 'cmm-part--price', $this->sc( "[cmm_menu_price menu=\"$id\"]" ) );
 		$this->assertStringNotContainsString( 'Add the menu', $this->sc( "[cmm_menu id=\"$id\" price=\"no\"]" ) );
@@ -194,6 +194,21 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( '<span class="cmm-choice__status" role="status">Chosen: 0 – choose 7, 8 or 9</span>', $html );
 		$this->assertMatchesRegularExpression( '/class="cmm-btn cmm-btn--primary cmm-add-set" data-menu="' . $id . '" data-min="0" data-choice="\{&quot;7&quot;:&quot;440[^"]*\}" data-ok="Chosen: %1\$d · %2\$s" data-need="[^"]*" disabled>/', $html );
 		$this->assertStringNotContainsString( 'cmm-add"', $html, 'No “Add” on the dishes.' );
+		// Its own texts, the main button, as wide as the card on a phone (Content of the dishes → Button).
+		$this->settings( array( 'fx_pick_text' => 'Pick', 'fx_pick_on_text' => 'Picked', 'fx_pick_style' => 'primary', 'fx_pick_full' => array( 'd' => 0, 't' => 0, 'm' => 1 ) ) );
+		$own = $this->sc( "[cmm_menu id=\"$id\"]" );
+		$this->assertStringContainsString( 'class="cmm-btn cmm-pick cmm-btn--primary cmm-pick--btn" aria-pressed="false"', $own );
+		$this->assertStringContainsString( 'data-on="Picked" data-off="Pick"', $own );
+		$this->assertMatchesRegularExpression( '/<div id="[^"]+" class="[^"]*cmm--pf-m/', $own );
+		$this->settings( array( 'fx_pick_style' => 'secondary' ) );
+		$this->assertStringContainsString( 'class="cmm-btn cmm-pick cmm-pick--btn"', $this->sc( "[cmm_menu id=\"$id\"]" ) );
+		$this->settings( array( 'fx_pick_text' => '', 'fx_pick_on_text' => '', 'fx_pick_style' => '', 'fx_pick_full' => array( 'd' => 0, 't' => 0, 'm' => 0 ) ) );
+		// A round “+” on the photo instead, as the dish cards' “Add” (a dish without a photo: the button).
+		$this->settings( array( 'fx_pick_plus' => 1, 'fx_show_images' => 1 ) );
+		$own = $this->sc( "[cmm_menu id=\"$id\"]" );
+		$this->assertMatchesRegularExpression( '/<div class="cmm-dish__img"><img[^>]*><button type="button" class="cmm-btn cmm-pick cmm-btn--primary cmm-add--plus" aria-pressed="false" data-menu="' . $id . '" data-id="' . $this->ids['cod'] . '"/', $own );
+		$this->assertStringContainsString( 'class="cmm-btn cmm-pick" aria-pressed="false" data-menu="' . $id . '" data-id="' . $this->ids['soup'] . '"', $own, 'No photo: the button.' );
+		$this->settings( array( 'fx_pick_plus' => 0 ) );
 		// Without ordering: nothing to choose.
 		$this->assertStringNotContainsString( 'cmm-pick', $this->sc( "[cmm_menu id=\"$id\" order=\"no\"]" ) );
 		// A set menu: no “Choose”, its price.
@@ -202,20 +217,52 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( 'data-choice', $set );
 	}
 
-	public function test_complex_menu_as_a_category() {
+	public function test_texts_of_a_complex_menu_over_the_dish_cards() {
+		$fixed = '[cmm_menu id="' . $this->ids['fixed'] . '"]';
+		$menu  = '[cmm_menu id="' . $this->ids['menu'] . '"]';
+		$this->settings( array( 'fx_layout' => 'card', 'desc_lines' => 3, 'icon_cards' => 'text' ) );
+		$this->assertStringContainsString( '--cmm-desc-lines:3;', $this->sc( $fixed ), 'Default: the cards’.' );
+		$this->settings( array( 'fx_desc_lines' => '0', 'fx_icon_cards' => 'icon', 'type_fxname_color' => '#112233', 'type_fxdesc_color' => '#445566' ) );
+		$this->assertStringNotContainsString( '--cmm-desc-lines', $this->sc( $fixed ), 'The whole description.' );
+		$this->assertStringContainsString( '--cmm-desc-lines:3;', $this->sc( $menu ) );
+		$this->assertSame( array( 'icon', 'text' ), array( cmm_card_icons( true ), cmm_card_icons() ) );
+		$css = cmm_type_css();
+		$this->assertStringContainsString( '.cmm.cmm--fixed .cmm-dish__name{color:#112233}', $css );
+		$this->assertStringContainsString( '.cmm.cmm--fixed :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens){color:#445566}', $css );
+	}
+
+	public function test_photos_of_a_complex_menu_over_the_dish_cards() {
+		$fixed = '[cmm_menu id="' . $this->ids['fixed'] . '"]';
+		$menu  = '[cmm_menu id="' . $this->ids['menu'] . '"]';
+		$this->settings( array( 'default_layout' => 'list', 'fx_layout' => 'card', 'list_img' => array( 'd' => '100', 't' => '', 'm' => '' ) ) );
+		$this->assertStringContainsString( '--cmm-l-img-d:100px', $this->sc( $fixed ), 'Empty: the dish cards’.' );
+		$this->settings( array( 'fx_img_pos' => 'right', 'fx_img' => array( 'd' => '', 't' => '', 'm' => '60' ), 'fx_img_radius' => array( 'd' => '50', 't' => '', 'm' => '' ) ) );
+		$html = $this->sc( $fixed );
+		$this->assertStringContainsString( 'cmm--img-right', $html );
+		$this->assertStringContainsString( '--cmm-l-img-d:100px', $html );
+		$this->assertStringContainsString( '--cmm-l-img-m:60px', $html );
+		$this->assertStringContainsString( '--cmm-dish-ir-d:50px', $html );
+		// The other menus: the dish cards' only.
+		$html = $this->sc( $menu );
+		$this->assertStringNotContainsString( 'cmm--img-right', $html );
+		$this->assertStringNotContainsString( '--cmm-l-img-m:60px', $html );
+		// Its dishes in rows, also when the dish cards are a grid.
+		$this->settings( array( 'default_layout' => 'grid' ) );
+		$this->assertStringContainsString( 'cmm--list', $this->sc( $fixed ) );
+		// Greyed in the settings: the cards' numbers.
+		$looks = cmm_fx_photo_looks( cmm_settings(), 'list' );
+		$this->assertSame( '100', (string) $looks['img']['d'] );
+		$this->assertSame( '100', (string) $looks['img']['m'], 'The larger screen’s.' );
+	}
+
+	public function test_complex_menu_as_one_block_and_the_menus_ornament() {
 		$id = $this->menu(
 			array( 'name' => 'Tapas', 'description' => '<p>Small dishes</p>', 'menu_type' => 'fixed', 'fixed_price' => 515, 'settings' => array( 'image_id' => $this->ids['img'] ) ),
 			array( $this->ids['cod'] => null, $this->ids['soup'] => null )
 		);
 		$this->settings(
 			array(
-				'fx_layout'           => 'category',
 				'fx_place'            => 'bottom',
-				'fx_padding'          => array( 'd' => array( 25, 25, 25, 25 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
-				'fx_bg'               => '#fffdf9',
-				'dish_click'          => 'modal',
-				'cart_dm_button'      => 1,
-				// The categories' block has a background; the menu's own: a radius and an ornament.
 				'catbox_bg'           => '#eeeeee',
 				'fxcatbox_radius'     => array( 'd' => array( 30, 30, 30, 30 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 				'fxcattitle_ornament' => 'number',
@@ -223,43 +270,41 @@ class FrontendTest extends RMM_TestCase {
 				'fxcatimg_ratio_h'    => array( 'd' => '1', 't' => '', 'm' => '' ),
 			)
 		);
+		// No presets: always one block with its picture, name and description, the price inside.
 		$html = $this->sc( "[cmm_menu id=\"$id\"]" );
 		$this->assertStringContainsString( 'cmm--fx-category', $html );
-		$this->assertStringNotContainsString( 'cmm-cat--flat', $html, 'One block, as a category.' );
+		$this->assertStringNotContainsString( 'cmm-cat--flat', $html );
 		$this->assertStringNotContainsString( '<h2 class="cmm-title">', $html, 'The name is in the block.' );
 		$this->assertStringContainsString( '<div class="cmm-cat__img"><img', $html );
-		$this->assertStringContainsString( '--cmm-ci-ratio-d:1 / 1;', $html, 'The menu’s picture, its own proportions.' );
+		$this->assertStringContainsString( '--cmm-ci-ratio-d:1 / 1;', $html );
 		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title[^"]*">Tapas/', $html );
 		$this->assertStringContainsString( '<div class="cmm-cat__desc"><p>Small dishes</p>', $html );
 		$this->assertStringContainsString( 'N° 01', $html );
-		$this->assertStringNotContainsString( 'class="cmm-intro"', $html );
-		// The price at the bottom inside the block.
 		$this->assertMatchesRegularExpression( '/<section class="cmm-cat"[^>]*>.*<div class="cmm-fixed.*<\/section>/s', $html );
-		$this->assertDoesNotMatchRegularExpression( '/<\/section>\s*<p class="cmm-noresults"[^>]*>[^<]*<\/p>.*<div class="cmm-fixed/s', $html );
-		// Its own look: the categories' background taken back, the box of the whole menu not used.
-		$this->assertStringContainsString( '--cmm-cb-bg:#eeeeee;', $html );
-		$this->assertStringContainsString( '--cmm-cb-bg:initial;', $html );
-		$this->assertStringContainsString( '--cmm-cb-r-d:30px 30px 30px 30px;', $html );
-		$this->assertStringNotContainsString( 'has-fx-p', $html );
-		$this->assertStringNotContainsString( 'has-fx-bg', $html );
-		// The dish window: no “Cart” button and no “Add” on the dishes of a complex menu.
-		$this->assertStringContainsString( 'data-dish-open="modal"', $html );
-		$this->assertStringNotContainsString( 'data-dm-cart=', $html );
-		$this->assertStringNotContainsString( 'cmm-add"', $html );
+		// Style of the complex menu: by its switch (not chosen: on, its radius being set); off: the design's block.
+		$this->assertStringContainsString( '--cmm-cb-r-d:30px 30px 30px 30px', $html );
+		$this->assertStringContainsString( '--cmm-cb-bg:initial;', $html, 'The categories’ background taken back.' );
+		$this->settings( array( 'fxcatbox_box' => 0 ) );
+		$this->assertStringContainsString( '--cmm-cb-r-d:initial', $this->sc( "[cmm_menu id=\"$id\"]" ) );
+		$this->assertFalse( cmm_fxstyle_on( cmm_default_settings() ), 'Nothing of its own: off.' );
+		$this->settings( array( 'fxcatbox_box' => '' ) );
+		// The fonts of its dishes and its price: their own CSS.
+		$this->settings( array( 'type_fxname_size' => array( 'd' => 21, 't' => '', 'm' => '' ), 'type_fxprice_weight' => array( 'd' => '700', 't' => '', 'm' => '' ) ) );
+		$css = cmm_type_css();
+		$this->assertStringContainsString( '.cmm.cmm--fixed .cmm-dish__name{font-size:21px;}', $css );
+		$this->assertStringContainsString( '.cmm .cmm-fixed .cmm-fixed-price{font-weight:700;}', $css );
 
-		// At the top of the block; sticky: under it, as before.
-		$this->settings( array( 'fx_place' => 'top' ) );
-		$this->assertMatchesRegularExpression( '/<div class="cmm-cat__desc">.*?<\/div>\s*<div class="cmm-fixed/s', $this->sc( "[cmm_menu id=\"$id\"]" ) );
-		$this->settings( array( 'fx_place' => 'sticky' ) );
-		$this->assertMatchesRegularExpression( '/<\/section>.*<div class="cmm-fixed/s', $this->sc( "[cmm_menu id=\"$id\"]" ) );
-		// title="no": the name only for screen readers.
-		$this->assertMatchesRegularExpression( '/<h3 class="cmm-cat__title[^"]* cmm-sr">Tapas/', $this->sc( "[cmm_menu id=\"$id\" title=\"no\"]" ) );
-		// The other layouts are as before.
-		$this->settings( array( 'fx_layout' => 'list' ) );
-		$html = $this->sc( "[cmm_menu id=\"$id\"]" );
-		$this->assertStringContainsString( 'cmm-cat--flat', $html );
-		$this->assertStringContainsString( '<h2 class="cmm-title">Tapas</h2>', $html );
-		$this->assertStringContainsString( 'has-fx-p', $html );
+		// The ornament over a menu's name (Appearance → Menu): off by default; on, as the categories' with its own numbers.
+		$menu = '[cmm_menu id="' . $this->ids['menu'] . '"]';
+		$this->assertStringNotContainsString( 'cmm-menu__orn', $this->sc( $menu ) );
+		$this->settings( array( 'menutitle_orn_on' => 1, 'menutitle_ornament' => 'diamond', 'menutitle_orn_len' => array( 'd' => '80', 't' => '', 'm' => '' ), 'menutitle_ornament_color' => '#00aa00' ) );
+		$html = $this->sc( $menu );
+		$this->assertMatchesRegularExpression( '/<div style="[^"]*--cmm-co-c:#00aa00;[^"]*--cmm-co-len-d:80px;--cmm-co-len-t:80px;--cmm-co-len-m:80px;[^"]*" class="cmm-cat__orn cmm-menu__orn" aria-hidden="true"><span class="cmm-cat__orn-in"><i><\/i><\/span><\/div><h2 class="cmm-title">Dinner<\/h2>/', $html );
+		$this->assertStringContainsString( '--cmm-co-thick-d:initial;', $html, 'Empty: the standard, not the categories’.' );
+		$this->settings( array( 'menutitle_orn_pos' => 'below' ) );
+		$this->assertMatchesRegularExpression( '/<h2 class="cmm-title">Dinner<\/h2><div style="[^"]*" class="cmm-cat__orn cmm-menu__orn"/', $this->sc( $menu ) );
+		$this->settings( array( 'menutitle_orn_on' => 0 ) );
+		$this->assertStringNotContainsString( 'cmm-menu__orn', $this->sc( $menu ) );
 	}
 
 	/**
@@ -860,7 +905,8 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertMatchesRegularExpression( '/cmm-part--dish-info-image[^>]*>\s*<div class="cmm-dishinfo__img"><img [^>]*alt="Cod &amp; chips"/', $sc( '' ) );
 		$this->assertStringContainsString( '<h3 class="cmm-dish__name">Cod &amp; chips</h3>', $sc( 'name' ) );
 		$this->assertStringContainsString( '<div class="cmm-dish__desc"><p>Fresh cod</p>', $sc( 'description' ) );
-		$this->assertMatchesRegularExpression( '/<span class="cmm-dish__price">189\W{1,6}kr[^<]*<\/span> <span class="cmm-dish__meta">Children: 99\W{1,6}kr<\/span>/u', $sc( 'price' ) );
+		$this->assertMatchesRegularExpression( '/<span class="cmm-dish__price">189\W{1,6}kr[^<]*<\/span>/u', $sc( 'price' ) );
+		$this->assertStringNotContainsString( 'Children', $sc( 'price' ) );
 		$this->assertMatchesRegularExpression( '/<button type="button" class="cmm-btn cmm-btn--primary cmm-add" data-menu="' . $this->ids['menu'] . '" data-id="' . $cod . '"/', $sc( 'add' ) );
 		$this->assertStringContainsString( '<span>Ingredients:</span> Cod, potatoes', $sc( 'ingredients' ) );
 		$this->assertStringContainsString( 'Fish', $sc( 'allergens' ) );
