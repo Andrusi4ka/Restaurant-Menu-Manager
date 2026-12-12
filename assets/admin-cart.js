@@ -160,6 +160,12 @@
 			var any = $(this).closest('.cmm-card').find('.cmm-boxfield .cmm-dev-input[data-group="border"][data-state="normal"]').filter(function () { return Number(this.value) > 0; }).length > 0;
 			this.hidden = curState === 'normal' && !any;
 		});
+		// The styles (a category's block, the complex menu, the dish window, the dish card): border-style and border-color greyed
+		// while the frame has no border on any screen – its own number, else the greyed one it takes (a preset's, the larger screen's).
+		$('.cmm-bdep').each(function () {
+			var any = $(this).closest('.cmm-card').find('.cmm-boxfield .cmm-dev-input[data-group="border"][data-state="normal"]').filter(function () { return Number(this.value !== '' ? this.value : (this.getAttribute('placeholder') || 0)) > 0; }).length > 0;
+			$(this).toggleClass('is-off', !any).find('select, input, button').attr('tabindex', any ? null : '-1');
+		});
 	}
 
 	function setupDevices() {
@@ -305,6 +311,7 @@
 				[0, 1, 2, 3].forEach(function (part) { boxInput($f, g, part, 'd', 'normal').attr('placeholder', String(look[g][part])); });
 			});
 			syncBox($f);
+			borderLook(); // Its border-style and border-color: by the preset's border too.
 			// The list style's standard picture size and gap (as cmm_list_looks()).
 			var small = ls === 'menu' || ls === 'compact';
 			var imgs = small ? { d: 64, t: 64, m: 56 } : { d: 120, t: 120, m: 84 };
@@ -321,6 +328,24 @@
 		}
 		$('.cmm-more-on').on('change', syncMore);
 		syncMore();
+		// Dish cards → Arrangement (a list): the line between the columns greyed while the list has fewer than 2 columns
+		// on every screen (an empty tablet / phone: as the larger screen; Default: 1); its colour also while the line is off.
+		function syncDivider() {
+			var prev = '1', cols = false;
+			DEVS.forEach(function (d) {
+				var v = String($('[name="s[list_cols][' + d + ']"]').val() || '');
+				prev = v !== '' ? v : prev;
+				cols = cols || Number(prev) > 1;
+			});
+			var on = $('.cmm-divider-on').prop('checked');
+			$('.cmm-divider-dep').toggleClass('is-off', !cols);
+			$('.cmm-divider-more').toggleClass('is-unset', !on);
+			$('.cmm-divider-on').attr('tabindex', cols ? null : '-1');
+			$('.cmm-divider-more').find('input, button').attr('tabindex', cols && on ? null : '-1');
+		}
+		$('.cmm-divider-on').on('change', syncDivider);
+		$(document).on('change', '[name^="s[list_cols]"]', syncDivider);
+		syncDivider();
 		// The type left as Default: the preset's of the view chosen (a grid's preset, a list's style), greyed.
 		function applyType() {
 			var view = $('.cmm-dish-view:checked').val() || 'list';

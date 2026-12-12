@@ -103,7 +103,7 @@ function cmm_build_default_settings() {
 		'dish_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
 		'dish_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
 		'dish_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
-		'dish_box'          => '', // The switch of margin, border, padding & radius (with the colours): '' (not chosen: on when set, cmm_dish_box_on()), 1, 0.
+		'dish_box'          => '', // The switch of the Style of the dish card (the box, the colours, the shadow): '' (not chosen: on when set, cmm_dish_box_on()), 1, 0.
 		'dish_border_style'  => '',
 		'dish_bg'            => '',
 		'dish_bcolor'        => '',
@@ -128,7 +128,7 @@ function cmm_build_default_settings() {
 		'dish_shadow_spread_active' => '',
 		'dish_shadow_color_active'  => '',
 		// Complex menus (fixed price; Settings → Appearance → Complex menu). Empty: as now.
-		'fx_place'          => 'bottom', // The price and “Add the menu”: top | bottom (in the sheet) | sticky (at the bottom of the screen).
+		'fx_place'          => array( 'd' => 'bottom', 't' => '', 'm' => '' ), // The price and “Add the menu” on each screen: top | bottom (in the sheet) | sticky (at the bottom of the screen); empty: as the larger screen.
 		'fx_show_images'    => 1,
 		'fx_show_desc'      => 1,
 		'fx_show_ingr'      => 1,
@@ -142,9 +142,9 @@ function cmm_build_default_settings() {
 		'fx_img_radius'     => array( 'd' => '', 't' => '', 'm' => '' ), // Its corners, px.
 		'fx_ratio_w'        => array( 'd' => '', 't' => '', 'm' => '' ), // width : height (a grid).
 		'fx_ratio_h'        => array( 'd' => '', 't' => '', 'm' => '' ),
-		'fx_align'          => '', // The price block: '' (as the design) | left | center | right.
+		'fx_align'          => array( 'd' => '', 't' => '', 'm' => '' ), // The price block on each screen: '' (as the design; a tablet / phone: as the larger screen) | default | left | center | right.
 		'fx_btn_text'       => '', // “Add the menu”: its own text ('' the plugin's).
-		'fx_btn_width'      => '', // '' (as its text) | full.
+		'fx_btn_width'      => array( 'd' => '', 't' => '', 'm' => '' ), // On each screen: '' (as its text; a tablet / phone: as the larger screen) | auto | full (cmm_dev_width_values()).
 		'fx_desc_lines'     => '', // Its dishes' description: '' (as the dish cards) | 0 (whole) | 2 … 6 lines.
 		'fx_icon_cards'     => '', // Their diets and allergens: '' (as the dish cards) | text | both | icon.
 		'fx_btn_style'      => '', // '' (the main button) | outline (the second one; Basics → Buttons).
@@ -152,7 +152,7 @@ function cmm_build_default_settings() {
 		'fx_pick_text'      => '', // Its text ('' the plugin's).
 		'fx_pick_on_text'   => '', // Chosen ('' the plugin's).
 		'fx_pick_style'     => 'secondary', // '' (a small round one) | primary | secondary (Basics → Buttons; as the dish cards' button).
-		'fx_pick_full'      => array( 'd' => 0, 't' => 0, 'm' => 0 ), // As wide as the card, each screen.
+		'fx_pick_full'      => array( 'd' => '', 't' => '', 'm' => '' ), // Its width on each screen, as fx_btn_width: '' | auto | full (as wide as the card).
 		'fx_pick_plus'      => 0, // A round “+” on the photo instead (as the dish cards' grid_plus / list_plus).
 		'fx_margin'         => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 		'fx_margin_link'    => 1,
@@ -233,9 +233,9 @@ function cmm_build_default_settings() {
 		'card_qty'          => 0, // − 1 + by “Add” on the dish cards (not for dishes counted per person).
 		'cart_card_button'  => 0, // A “Cart” button on the dish cards, by “Add”.
 		'card_cart_icon'    => 1, // The icon on it (the cart icon of the website).
-		'card_btn_full'     => array( 'd' => 0, 't' => 0, 'm' => 0 ), // “Add” as wide as the card (“Cart” a row of its own), each screen.
+		'card_btn_full'     => array( 'd' => '', 't' => '', 'm' => '' ), // “Add” as wide as the card (“Cart” a row of its own) on each screen: '' | auto | full (cmm_dev_width_values()).
 		'dm_cart_icon'      => 1, // The icon on the “Cart” button of the window (the cart icon of the website).
-		'dm_btn_full'       => array( 'd' => 0, 't' => 0, 'm' => 0 ), // “Add” as wide as the window (“Cart” a row of its own), each screen.
+		'dm_btn_full'       => array( 'd' => '', 't' => '', 'm' => '' ), // “Add” as wide as the window (“Cart” a row of its own) on each screen: '' | auto | full (cmm_dev_width_values()).
 		'dm_leader'         => array( 'd' => 0, 't' => 0, 'm' => 0 ), // The dots between the name and the price, each screen.
 		'dm_leader_style'   => '', // '' (dotted) | dashed | solid.
 		'dm_leader_width'   => '', // px ('' = 2).
@@ -524,6 +524,28 @@ function cmm_build_default_settings() {
 		'menuimg_shadow_blur'   => 16,
 		'menuimg_shadow_spread' => 0,
 		'menuimg_shadow_color'  => 'rgba(0,0,0,0.15)',
+		// Style of the menu (Appearance → Menu): the block of its head – photo, name, description – as the Style of a category.
+		'menubox_box'           => '', // Its switch: '' (not chosen: on when set, cmm_menustyle_on()), 1, 0.
+		'menubox_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menubox_margin_link'   => 0,
+		'menubox_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menubox_border_link'   => 1,
+		'menubox_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menubox_padding_link'  => 1,
+		'menubox_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menubox_radius_link'   => 1,
+		'menubox_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'menubox_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'menubox_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'menubox_bg'            => '',
+		'menubox_border_color'  => '', // '' = the colour of the lines.
+		'menubox_bs'            => '', // '' (solid) | dashed | dotted | double.
+		'menubox_shadow'        => 0,
+		'menubox_shadow_x'      => 0,
+		'menubox_shadow_y'      => 8,
+		'menubox_shadow_blur'   => 20,
+		'menubox_shadow_spread' => 0,
+		'menubox_shadow_color'  => 'rgba(0,0,0,0.15)',
 		'menutitle_show'       => array( 'd' => '1', 't' => '', 'm' => '' ), // Off: only for screen readers.
 		'menutitle_align'      => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menutitle_space'      => array( 'd' => '', 't' => '', 'm' => '' ),  // The space under it, px ('' = as the design).
@@ -547,6 +569,7 @@ function cmm_build_default_settings() {
 		'catimg_shadow_color'  => 'rgba(0,0,0,0.15)',
 		// The block of each category (Appearance → Categories → Block): its box on each screen (empty: as now,
 		// 36px under it), background, border colour and shadow.
+		'catbox_box'           => '', // The switch of the Style of a category: '' (not chosen: on when set, cmm_catstyle_on()), 1, 0.
 		'catbox_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 		'catbox_margin_link'   => 0,
 		'catbox_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -856,8 +879,48 @@ function cmm_fxbox_on( $s ) {
 }
 
 /**
- * Style of the complex menu (As a category) on? Its switch; not touched yet:
+ * Style of a category (Appearance → Categories) on? Its switch; not chosen yet:
  * on when something of its own is set (box, border style, colours, inner line, shadow).
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_catstyle_on( $s ) {
+	return cmm_box_on( $s, 'catbox', array( 'catbox_bs', 'catbox_bg', 'catbox_border_color', 'catbox_inner', 'catbox_shadow' ) );
+}
+
+/**
+ * The settings with the block of a category as the design's while its Style is off (the values set are kept).
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_catstyle_settings( $s ) {
+	if ( cmm_catstyle_on( $s ) ) {
+		return $s;
+	}
+	$d = cmm_default_settings();
+	foreach ( preg_grep( '/^catbox_/', array_keys( $d ) ) as $k ) {
+		$s[ $k ] = $d[ $k ];
+	}
+	return $s;
+}
+
+/**
+ * The Style of the photo of a category (or of a complex menu, fx): its switch; not chosen yet, on when its box
+ * or its shadow is set.
+ *
+ * @param array  $s Settings.
+ * @param string $p '' | 'fx'.
+ * @return bool
+ */
+function cmm_catimg_box_on( $s, $p = '' ) {
+	return cmm_box_on( $s, $p . 'catimg', array( $p . 'catimg_shadow' ) );
+}
+
+/**
+ * Style of the complex menu (As a category) on? Its switch; not chosen yet: on when something of its own is set
+ * (box, border style, colours, inner line, shadow).
  *
  * @param array $s Settings.
  * @return bool
@@ -2881,15 +2944,15 @@ function cmm_box_on( $s, $pre = 'tabs', $more = array() ) {
 }
 
 /**
- * Own box of the dish cards (Dish cards → Margin, border, padding & radius):
- * its switch, with the card's colours in the same card. Not chosen yet: on
- * when something of it is set.
+ * Own style of the dish cards (Dish cards → Style of the dish card): its
+ * switch, with the card's colours and its shadow in the same card. Not chosen
+ * yet: on when something of it is set.
  *
  * @param array $s Settings.
  * @return bool
  */
 function cmm_dish_box_on( $s ) {
-	return cmm_box_on( $s, 'dish', array( 'dish_bg', 'dish_bcolor', 'dish_bg_hover', 'dish_bcolor_hover' ) );
+	return cmm_box_on( $s, 'dish', array( 'dish_bg', 'dish_bcolor', 'dish_bg_hover', 'dish_bcolor_hover', 'dish_shadow', 'dish_shadow_mode_hover' ) );
 }
 /**
  * The settings of the pictures' margin, border, padding & radius (with the
@@ -4158,6 +4221,31 @@ function cmm_tile_label_css( $s ) {
 	return array( $vars, $cls );
 }
 /**
+ * The head of a menu (its photo, name, description) as the design draws it (empty settings: these): 18px under
+ * it, no frame, no padding, square corners.
+ *
+ * @return array
+ */
+function cmm_menubox_look() {
+	return array(
+		'margin'  => array( 0, 0, 18, 0 ),
+		'border'  => array( 0, 0, 0, 0 ),
+		'padding' => array( 0, 0, 0, 0 ),
+		'radius'  => array( 0, 0, 0, 0 ),
+	);
+}
+
+/**
+ * Style of the menu (Appearance → Menu) on? Its switch; not chosen yet: on when something of its own is set.
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_menustyle_on( $s ) {
+	return cmm_box_on( $s, 'menubox', array( 'menubox_bs', 'menubox_bg', 'menubox_border_color', 'menubox_shadow' ) );
+}
+
+/**
  * The block of a category as the design draws it (empty settings: these):
  * 36px under it, no frame, no padding, square corners.
  *
@@ -4180,6 +4268,128 @@ function cmm_catbox_look() {
 function cmm_fx_btn_label() {
 	$t = trim( (string) cmm_settings()['fx_btn_text'] );
 	return '' !== $t ? $t : __( 'Add the menu', 'restaurant-menu-manager' );
+}
+
+/**
+ * Where the price and “Add the menu” of a complex menu stand on each screen
+ * (Complex menu → Price and ordering → Place): top | bottom | sticky; an empty
+ * tablet / phone as the larger screen. One value from before 2026-12-12: the
+ * computer's, so every screen.
+ *
+ * @param array $s Settings.
+ * @return array d|t|m => top | bottom | sticky.
+ */
+function cmm_fx_places( $s ) {
+	$out = array();
+	foreach ( cmm_dev_chain( isset( $s['fx_place'] ) ? $s['fx_place'] : '', 'bottom' ) as $dev => $p ) {
+		$out[ $dev ] = in_array( $p, array( 'top', 'bottom', 'sticky' ), true ) ? $p : 'bottom';
+	}
+	return $out;
+}
+
+/**
+ * The alignment of a complex menu's price block on each screen (Price and
+ * ordering → Alignment): '' as the design | left | center | right. As saved:
+ * '' on the computer and “default” on a tablet / phone are Default; an empty
+ * tablet / phone is as the larger screen.
+ *
+ * @param array $s Settings.
+ * @return array d|t|m => '' | left | center | right.
+ */
+function cmm_fx_aligns( $s ) {
+	$out = array();
+	foreach ( cmm_dev_chain( isset( $s['fx_align'] ) ? $s['fx_align'] : '', '' ) as $dev => $a ) {
+		$out[ $dev ] = in_array( $a, array( 'left', 'center', 'right' ), true ) ? $a : '';
+	}
+	return $out;
+}
+
+/**
+ * A button's width on each screen as the form keeps it (Complex menu: “Add
+ * the menu”, “Choose”): '' (computer: Default; tablet / phone: as the larger
+ * screen) | auto (Default on a tablet / phone) | full. Saved before
+ * 2026-12-12: one value ('' | full, the computer's) or a switch on each
+ * screen (0 | 1).
+ *
+ * @param mixed $v Saved value.
+ * @return array d|t|m => '' | auto | full.
+ */
+function cmm_dev_width_values( $v ) {
+	// The switches from before: only 0 | 1 (an empty one as the larger screen); the list keeps '' | auto | full.
+	$vals     = is_array( $v ) ? array_map( 'strval', array_filter( $v, 'is_scalar' ) ) : array();
+	$switches = $vals && ! array_diff( $vals, array( '0', '1', '' ) ) && array_intersect( $vals, array( '0', '1' ) );
+	if ( ! $switches ) {
+		$out = array();
+		foreach ( cmm_dev_values( $v ) as $dev => $one ) {
+			$out[ $dev ] = in_array( $one, array( 'auto', 'full' ), true ) && ( 'd' !== $dev || 'full' === $one ) ? $one : '';
+		}
+		return $out;
+	}
+	// The switches: the computer's, then a tablet / phone only where it differs from the larger screen.
+	$out  = array();
+	$prev = false;
+	foreach ( cmm_dev_bools( $v ) as $dev => $on ) {
+		$out[ $dev ] = 'd' === $dev ? ( $on ? 'full' : '' ) : ( $on === $prev ? '' : ( $on ? 'full' : 'auto' ) );
+		$prev        = $on;
+	}
+	return $out;
+}
+
+/**
+ * The screens where a button is as wide as its place (cmm_dev_width_values()).
+ *
+ * @param mixed $v Saved value.
+ * @return bool[] d|t|m => full.
+ */
+function cmm_dev_full( $v ) {
+	$out = array();
+	foreach ( cmm_dev_chain( cmm_dev_width_values( $v ), 'auto' ) as $dev => $w ) {
+		$out[ $dev ] = 'full' === $w;
+	}
+	return $out;
+}
+
+/**
+ * Does a box editor's border (Settings → Appearance: margin / border /
+ * padding / radius) have a width above 0 on some screen? Its own numbers, an
+ * empty one as the larger screen's, the computer's empty one as the greyed
+ * standard ($look: as the preset). Without it, border-style and border-color
+ * are greyed (admin-cart.js: borderLook()).
+ *
+ * @param mixed $v    Saved border (cmm_box_value()).
+ * @param array $look The standard's four numbers (empty: 0).
+ * @return bool
+ */
+function cmm_box_has( $v, $look = array() ) {
+	$prev = array();
+	foreach ( array( 0, 1, 2, 3 ) as $i ) {
+		$prev[ $i ] = isset( $look[ $i ] ) ? (float) $look[ $i ] : 0;
+	}
+	foreach ( cmm_box_value( $v, 100 ) as $sides ) {
+		foreach ( array( 0, 1, 2, 3 ) as $i ) {
+			$n          = isset( $sides[ $i ] ) ? $sides[ $i ] : '';
+			$prev[ $i ] = '' !== (string) $n ? (float) $n : $prev[ $i ];
+			if ( $prev[ $i ] > 0 ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * The choices of a button's width on each screen (cmm_dev_width_values()):
+ * Default is '' on the computer and “auto” on a tablet / phone, where an
+ * empty value is as the larger screen.
+ *
+ * @return array value => text.
+ */
+function cmm_btn_widths() {
+	return array(
+		''     => 'Default',
+		'auto' => 'Default',
+		'full' => __( 'Full width', 'restaurant-menu-manager' ),
+	);
 }
 
 /**

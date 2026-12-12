@@ -1009,8 +1009,6 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 /* A part of a row of fields shown for one view only (its fields stay in the row's grid). */
 .cmm-contents { display: contents; }
 /* List → Layout: the line between the columns under the fields, its switch and colour side by side. */
-.cmm-divider-row { flex-wrap: nowrap; align-items: center; gap: 0 16px; margin-top: 14px; }
-.cmm-divider-row > * { flex: 0 0 auto; }
 .cmm-dishdemo--overlay > i { position: relative; }
 .cmm-dishdemo--overlay b { position: absolute; inset: 0; height: auto; background: #8c8f94; }
 .cmm-dishdemo--overlay u { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; height: 42%; background: linear-gradient(#fff, #fff) 5px 6px / 60% 4px no-repeat, linear-gradient(#fff, #fff) 5px 14px / 30% 4px no-repeat, linear-gradient(transparent, rgba(0, 0, 0, .55)); }
@@ -1037,14 +1035,6 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-mi-border h3 { font-size: 15px; }
 .cmm-mi-border:has(> .cmm-mib-more[hidden]) > h3 { margin-bottom: 0; }
 .cmm-mi-shadow h3 { font-size: 15px; }
-/* Size and background of the dish window: one row (the numbers wide, the colours as their swatches), the fields level. */
-.cmm-dm-sizebg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto 76px; gap: 12px 18px; align-items: end; }
-.cmm-dm-sizebg > .cmm-field { margin: 0; }
-.cmm-admin .cmm-dm-sizebg select, .cmm-admin .cmm-dm-sizebg input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; }
-.cmm-dm-sizebg .cmm-resp__row { position: relative; }
-.cmm-dm-sizebg .cmm-resp__unit { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); pointer-events: none; }
-.cmm-admin .cmm-dm-sizebg .cmm-resp__row > input[type="number"] { padding-right: 32px; }
-@media (max-width: 960px) { .cmm-dm-sizebg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 /* The “Cart” button and its icon in one row; the icon greyed while the button is off. */
 .cmm-dmc-cartrow { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 32px; }
 .cmm-dmc-cartrow > .cmm-choice { display: flex; flex-wrap: nowrap; align-items: center; flex: 0 1 auto; min-width: 0; }
@@ -1059,6 +1049,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dcc-dep.is-off { opacity: .4; pointer-events: none; }
 /* Dish cards → Text and photo: the overlay's kind under the photo, greyed. */
 .cmm-gov.is-off { opacity: .4; pointer-events: none; }
+.cmm-bdep.is-off, .cmm-divider-dep.is-off, .cmm-divider-more.is-unset { opacity: .4; pointer-events: none; } /* Border-style and border-color of a block without a border (admin-cart.js: borderLook()); the line between the columns of a list with fewer than 2, its colour while it is off (syncDivider()). */
+.cmm-divider-more.is-off.is-unset { opacity: .4; } /* Greyed once: fewer than 2 columns and the line off. */
 .cmm-dcc-dep .cmm-dcc-dep.is-off { opacity: 1; } /* Inside a greyed one: greyed once. */
 .cmm-dcc-dep:not(.is-off) .cmm-dcc-dep.is-off { opacity: .4; }
 .cmm-dmc-ld-more { margin-top: 12px; }
@@ -1242,6 +1234,9 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-resp--check .cmm-resp__head { margin: 0; }
 .cmm-admin .cmm-resp--check .cmm-resp__head label.cmm-choice { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 15px; font-weight: 600; }
 .cmm-resp--check .cmm-resp__check { margin: 0; }
+/* Dish cards → Arrangement: the switch of the line between the columns and its colour, without labels, level with the fields of the row (their middle). */
+.cmm-sizegrid > .cmm-divider-dep { display: flex; align-items: center; align-self: end; min-height: 42px; }
+.cmm-sizegrid > .cmm-divider-dep .cmm-resp__head { min-height: 0; margin: 0; }
 
 .cmm-ci-more > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; } /* Categories → Photo: size, place, frame. */
 .cmm-ci-box { margin-top: 22px; } /* Categories → Photo: its margin, border, padding & radius (a switch, as the shadow's). */
@@ -1494,5 +1489,5 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 .cmm-admin .cmm-typogrid__colors .cmm-boxset__label { min-height: 24px; } /* The same height as the labels beside it, so the swatches stand level with the fields. */
 /* A tab that can't be chosen now (the label's number of dishes not shown). */
 .cmm-subtabs__tab:disabled, .cmm-subtabs__tab:disabled:hover { opacity: .45; cursor: not-allowed; background: none; color: #50575e; }
-.cmm-fxcontent .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.cmm-fxcontent .cmm-card, .cmm-catcontent .cmm-card, .cmm-menucontent .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
 .cmm-fxm-head { margin: 20px 0 12px !important; font-size: 15px !important; }

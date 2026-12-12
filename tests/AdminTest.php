@@ -355,6 +355,62 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'filter', array( 'd' => '', 't' => '', 'm' => '' ) ), array( $s['cat_mode'], $s['cat_offset'] ) );
 	}
 
+	public function test_border_style_and_colour_of_a_block_follow_its_border() {
+		// The background first, then border-style and border-color, greyed while the frame has no border on any screen.
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		foreach ( array( 'fx', '' ) as $p ) {
+			$this->assertMatchesRegularExpression( '/name="s\[' . $p . 'catbox_bg\]".*?<p class="cmm-field cmm-bdep is-off"><label for="cmm-' . $p . 'catbox-bs">Border-style<\/label>\s*<select id="cmm-' . $p . 'catbox-bs" name="s\[' . $p . 'catbox_bs\]" tabindex="-1">.*?<div class="cmm-field cmm-bdep is-off">.*?name="s\[' . $p . 'catbox_border_color\]"/s', $html, $p );
+		}
+		$this->settings( array( 'fxcatbox_border' => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '2', '' ) ) ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( '<p class="cmm-field cmm-bdep"><label for="cmm-fxcatbox-bs">Border-style</label>', $html, 'A border on a phone only: on.' );
+		$this->assertStringContainsString( '<p class="cmm-field cmm-bdep is-off"><label for="cmm-catbox-bs">', $html, 'The categories’ block: its own frame.' );
+	}
+
+	public function test_dish_window_style_holds_its_background() {
+		// Settings: Size and background without it; Style of the dish window: Background-color, then border-style and border-color (greyed without a border).
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '/name="s\[dm_blur\]".*?Style of the dish window.*?name="s\[dm_bg\]".*?<p class="cmm-field cmm-bdep is-off"><label for="cmm-dm-border-style">.*?<div class="cmm-field cmm-bdep is-off">.*?name="s\[dm_bcolor\]"/s', $html );
+		$this->assertSame( 1, substr_count( $html, 'name="s[dm_bg]"' ) );
+		$this->assertMatchesRegularExpression( '/name="s\[dm_btn_full\]\[m\]"(?:(?!<\/select>).)*<option value="auto"[^>]*>Default/s', $html, '“Add”: its width in a list.' );
+		$this->settings( array( 'dm_border' => array( 'd' => array( '1', '1', '1', '1' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ) ) );
+		$this->assertStringContainsString( '<p class="cmm-field cmm-bdep"><label for="cmm-dm-border-style">', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
+		// One name for each kind of colour in Appearance: no “Background” or “Colour” alone.
+		$this->assertDoesNotMatchRegularExpression( '/<(?:label|span)>(?:Background|Colour|Колір|Фон)<\/(?:label|span)>/', $html );
+	}
+
+	public function test_dish_card_style_holds_its_colours_and_shadow() {
+		$this->settings( array( 'default_layout' => 'grid' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		// Style of the dish card: the box, then Background-color, Border-style and Border-color (greyed without a border), then the shadow, in one card.
+		$box = substr( $html, strpos( $html, '<div class="cmm-card cmm-dishbox">' ) );
+		$box = substr( $box, 0, strpos( $box, '<div class="cmm-card', 10 ) );
+		$at  = array();
+		foreach ( array( 'Style of the dish card', 'name="s[dish_border][d][0]"', 'name="s[dish_bg]"', 'name="s[dish_bg_hover]"', '<p class="cmm-field cmm-bdep is-off"><label for="cmm-dish-border-style">', '<div class="cmm-field cmm-bdep is-off">', 'name="s[dish_bcolor]"', 'name="s[dish_bcolor_hover]"', 'name="s[dish_shadow]"' ) as $part ) {
+			$this->assertNotFalse( strpos( $box, $part ), $part );
+			$at[] = strpos( $box, $part );
+		}
+		$sorted = $at;
+		sort( $sorted );
+		$this->assertSame( $sorted, $at, 'In this order.' );
+		$this->assertStringNotContainsString( 'Margin, border, padding &amp; radius', $box );
+		$this->assertMatchesRegularExpression( '/name="s\[card_btn_full\]\[t\]"(?:(?!<\/select>).)*<option value="auto"[^>]*>Default/s', $html, '“Add”: its width in a list.' );
+		// Arrangement (both views); a list: the line between the columns in the row of Columns and Gap – its switch, then
+		// Border-color; greyed with fewer than 2 columns on every screen (Default: 1), its colour also while the line is off.
+		$this->assertSame( 2, substr_count( $html, '<h3 class="cmm-label-row">Arrangement' ) );
+		$this->assertStringNotContainsString( '<h3 class="cmm-label-row">Layout', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[list_gap\]\[m\]"[^>]*>\s*<span class="cmm-resp__unit"[^<]*<\/span>\s*<\/div>\s*<\/div>\s*<div class="cmm-field cmm-resp cmm-resp--check cmm-divider-dep is-off">\s*<div class="cmm-resp__head">\s*<label class="cmm-choice"><input type="checkbox" class="cmm-divider-on" name="s\[list_divider\]" value="1"\s+tabindex="-1">/', $html );
+		$this->assertMatchesRegularExpression( '/<div class="cmm-field cmm-divider-dep cmm-divider-more is-off is-unset">\s*<span class="cmm-color-pick/', $html, 'Its colour without a label (the switch names it).' );
+		// A list as lines: the preset's line is a border, so they are on.
+		$this->settings( array( 'default_layout' => 'list', 'list_style' => 'lines', 'list_divider' => 1 ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( '<p class="cmm-field cmm-bdep"><label for="cmm-dish-border-style">', $html );
+		$this->assertStringContainsString( '<div class="cmm-field cmm-divider-dep cmm-divider-more is-off">', $html, 'The line on, still 1 column.' );
+		$this->settings( array( 'list_cols' => array( 'd' => '', 't' => '2', 'm' => '' ) ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( '<div class="cmm-field cmm-divider-dep cmm-divider-more">', $html, '2 columns on a tablet (and a phone): on.' );
+		$this->assertStringContainsString( '<div class="cmm-field cmm-resp cmm-resp--check cmm-divider-dep">', $html );
+	}
 	public function test_base_size_on_each_screen() {
 		$this->assertSame( array( 'd' => '16', 't' => '', 'm' => '' ), cmm_default_settings()['font_size'] );
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
@@ -396,13 +452,24 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['fx_box'] );
 		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'fx_box' => '1' ) )['fx_box'] );
 		// Price and ordering: the block's alignment, the price's font, the button's text, width and look; no Price tab in the dishes'.
-		foreach ( array( 'name="s[fx_place]"', 'name="s[fx_align]"', 'name="s[fx_btn_text]"', 'name="s[fx_btn_width]"', 'name="s[fx_btn_style]"' ) as $part ) {
+		foreach ( array( 'name="s[fx_place][m]"', 'name="s[fx_align][t]"', 'name="s[fx_btn_text]"', 'name="s[fx_btn_width][d]"', 'name="s[fx_btn_style]"' ) as $part ) {
 			$this->assertStringContainsString( $part, $html, $part );
 		}
 		$this->assertStringNotContainsString( 'id="cmm-fxc-price-tab"', $html );
 		$this->assertMatchesRegularExpression( '/class="cmm-card cmm-fxcontent".*name="s\[type_fxprice_weight\]\[d\]".*name="s\[fx_btn_text\]"/s', $html );
+		// The place, the alignment and the width on each screen: Default on a tablet / phone only as “default” / “auto”; one value from before: the computer's.
+		$this->assertMatchesRegularExpression( '/name="s\[fx_align\]\[d\]"(?:(?!<\/select>).)*<option value=""[^>]*>Default(?:(?!<\/select>).)*<\/select>/s', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[fx_align\]\[m\]"(?:(?!<\/select>).)*<option value="default"/s', $html );
+		$this->assertDoesNotMatchRegularExpression( '/name="s\[fx_align\]\[d\]"(?:(?!<\/select>).)*<option value="default"/s', $html );
+		$this->assertMatchesRegularExpression( '/name="s\[fx_pick_full\]\[t\]"(?:(?!<\/select>).)*<option value="auto"[^>]*>Default(?:(?!<\/select>).)*<option value="full"/s', $html, '“Choose”: a list, as “Add the menu”.' );
+		$this->assertStringNotContainsString( 'type="checkbox" name="s[fx_pick_full]', $html );
 		$out = CMM_Admin::sanitize_settings( array( 'fx_align' => 'center', 'fx_btn_text' => ' <b>Order</b> ', 'fx_btn_width' => 'full', 'fx_btn_style' => 'outline' ) );
-		$this->assertSame( array( 'center', 'Order', 'full', 'outline' ), array( $out['fx_align'], $out['fx_btn_text'], $out['fx_btn_width'], $out['fx_btn_style'] ) );
+		$this->assertSame( array( array( 'd' => 'center', 't' => '', 'm' => '' ), 'Order', array( 'd' => 'full', 't' => '', 'm' => '' ), 'outline' ), array( $out['fx_align'], $out['fx_btn_text'], $out['fx_btn_width'], $out['fx_btn_style'] ) );
+		$out = CMM_Admin::sanitize_settings( array( 'fx_place' => array( 'd' => 'x', 't' => 'sticky', 'm' => 'x' ), 'fx_align' => array( 'd' => 'default', 't' => 'right', 'm' => 'default' ), 'fx_btn_width' => array( 'd' => 'auto', 't' => 'full', 'm' => 'auto' ) ) );
+		$this->assertSame( array( 'd' => 'bottom', 't' => 'sticky', 'm' => '' ), $out['fx_place'] );
+		$this->assertSame( array( 'd' => '', 't' => 'right', 'm' => 'default' ), $out['fx_align'] );
+		$this->assertSame( array( 'd' => '', 't' => 'full', 'm' => 'auto' ), $out['fx_btn_width'] );
+		$this->assertSame( array( 'd' => 'top', 't' => '', 'm' => '' ), CMM_Admin::sanitize_settings( array( 'fx_place' => 'top' ) )['fx_place'] );
 		foreach ( array( 'id="cmm-fx-show-images"', 'name="s[fx_img_pos]"', 'name="s[fx_img][d]"', 'name="s[fx_img_radius][m]"' ) as $part ) {
 			$this->assertStringContainsString( $part, $html, $part );
 		}
@@ -418,14 +485,19 @@ class AdminTest extends RMM_TestCase {
 		foreach ( array( 'id="cmm-fxc-button-tab"', 'class="cmm-fxpick-plus" name="s[fx_pick_plus]"', 'class="cmm-dcc-dep cmm-fxpick-text"', 'name="s[fx_pick_text]"', 'name="s[fx_pick_on_text]"', 'name="s[fx_pick_style]"', 'name="s[fx_pick_full][t]"' ) as $part ) {
 			$this->assertStringContainsString( $part, $html, $part );
 		}
-		$out = CMM_Admin::sanitize_settings( array( 'fx_pick_text' => ' <i>Pick</i> ', 'fx_pick_style' => 'primary', 'fx_pick_full' => array( 'd' => '1' ) ) );
-		$this->assertSame( array( 'Pick', '', 'primary', array( 'd' => 1, 't' => 0, 'm' => 0 ) ), array( $out['fx_pick_text'], $out['fx_pick_on_text'], $out['fx_pick_style'], $out['fx_pick_full'] ) );
+		$out = CMM_Admin::sanitize_settings( array( 'fx_pick_text' => ' <i>Pick</i> ', 'fx_pick_style' => 'primary', 'fx_pick_full' => array( 'd' => 'full', 't' => 'auto', 'm' => 'x' ) ) );
+		$this->assertSame( array( 'Pick', '', 'primary', array( 'd' => 'full', 't' => 'auto', 'm' => '' ) ), array( $out['fx_pick_text'], $out['fx_pick_on_text'], $out['fx_pick_style'], $out['fx_pick_full'] ) );
+		// The switches from before: the computer's, then a tablet / phone only where it differs.
+		$this->assertSame( array( 'd' => 'full', 't' => '', 'm' => 'auto' ), cmm_dev_width_values( array( 'd' => 1, 't' => 1, 'm' => 0 ) ) );
+		$this->assertSame( array( 'd' => '', 't' => '', 'm' => 'full' ), CMM_Admin::sanitize_settings( array( 'fx_pick_full' => array( 'd' => '0', 't' => '0', 'm' => '1' ) ) )['fx_pick_full'] );
+		$this->assertSame( array( 'd' => false, 't' => true, 'm' => true ), cmm_dev_full( array( 'd' => '', 't' => 'full', 'm' => '' ) ) );
 		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'fx_pick_style' => 'x' ) )['fx_pick_style'] );
 		$this->assertSame( array( 1, 0 ), array( CMM_Admin::sanitize_settings( array( 'fx_pick_plus' => '1' ) )['fx_pick_plus'], CMM_Admin::sanitize_settings( array() )['fx_pick_plus'] ) );
 		$out = CMM_Admin::sanitize_settings( array( 'fx_desc_lines' => '9', 'fx_icon_cards' => 'x' ) );
 		$this->assertSame( array( '', '' ), array( $out['fx_desc_lines'], $out['fx_icon_cards'] ) );
 		$out = CMM_Admin::sanitize_settings( array( 'fx_align' => 'x', 'fx_btn_width' => 'x', 'fx_btn_style' => 'x' ) );
-		$this->assertSame( array( '', '', '', '' ), array( $out['fx_align'], $out['fx_btn_text'], $out['fx_btn_width'], $out['fx_btn_style'] ) );
+		$none = array( 'd' => '', 't' => '', 'm' => '' );
+		$this->assertSame( array( $none, '', $none, '' ), array( $out['fx_align'], $out['fx_btn_text'], $out['fx_btn_width'], $out['fx_btn_style'] ) );
 	}
 
 	public function test_complex_menu_without_presets_and_the_menus_ornament() {
@@ -471,7 +543,15 @@ class AdminTest extends RMM_TestCase {
 		// The switch in the title, the settings under it; the box behind its own switch (off: nothing set).
 		$this->assertStringContainsString( '<input type="checkbox" class="cmm-ci-show" name="s[catimg_show][d]" value="1"', $html );
 		$this->assertStringContainsString( '<div class="cmm-ci-more">', $html );
-		$this->assertStringContainsString( '<input type="hidden" name="s[catimg_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[catimg_box]" value="1" >', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="s[catimg_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[catimg_box]" value="1" > Style of the photo</label>', $html );
+		// As the other styles: its border's style and colour greyed with no border, its shadow inside (off with it).
+		$ci = substr( $html, strpos( $html, 'name="s[catimg_box]"' ) );
+		$ci = substr( $ci, 0, strpos( $ci, 'id="cmm-csub-title"' ) );
+		$this->assertSame( 2, substr_count( $ci, 'cmm-bdep is-off' ) );
+		$this->assertLessThan( strpos( $ci, 'Border-color' ), strpos( $ci, 'Border-style' ) );
+		$in = substr( $ci, strpos( $ci, '<div class="cmm-boxset__more" hidden>' ) );
+		$in = substr( $in, 0, strpos( $in, '<div class="cmm-mi-shadow">' ) );
+		$this->assertGreaterThan( 0, substr_count( $in, '<div' ) - substr_count( $in, '</div>' ), 'The shadow in the style (its fields still open).' );
 		$this->assertStringContainsString( 'data-prefix="catimg"', $html );
 		$this->assertStringContainsString( 'placeholder="13"', $html, 'The space under it as now, greyed.' );
 		$this->assertStringContainsString( 'name="s[catimg_bs]"', $html );
@@ -629,8 +709,31 @@ class AdminTest extends RMM_TestCase {
 
 	public function test_block_of_a_category_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$box  = substr( $html, strpos( $html, 'id="cmm-csub-box"' ) );
+		// Its own card under the sub-panels (no Block tab): Style of a category, its switch by the title, as the other styles.
+		$this->assertStringNotContainsString( 'cmm-csub-box', $html );
+		$this->assertStringNotContainsString( 'Block of a category', $html );
+		$cats = substr( $html, strpos( $html, 'id="cmm-subpanel-cats"' ) );
+		$box  = substr( $cats, strpos( $cats, '<div class="cmm-card cmm-catbox">' ) );
 		$box  = substr( $box, 0, strpos( $box, 'id="cmm-subpanel-filters"' ) );
+		$this->assertGreaterThan( strpos( $cats, 'id="cmm-csub-desc"' ), strpos( $cats, '<div class="cmm-card cmm-catbox">' ) );
+		// As the dish cards' and the complex menu's: the photo, name and description in tabs inside one card, Content of a category.
+		$this->assertMatchesRegularExpression( '#^id="cmm-subpanel-cats"[^>]*>\s*<div class="cmm-card cmm-catcontent">\s*<h3 class="cmm-label-row">Content of a category <span class="cmm-tip"#', $cats );
+		$content = substr( $cats, 0, strpos( $cats, '<div class="cmm-card cmm-catbox">' ) );
+		foreach ( array( 'img', 'title', 'desc' ) as $k ) {
+			$this->assertStringContainsString( '<div id="cmm-csub-' . $k . '" role="tabpanel"', $content );
+		}
+		$this->assertSame( 0, substr_count( $content, '<div' ) - substr_count( $content, '</div>' ), 'The content card closed before the style.' );
+		$this->assertMatchesRegularExpression( '#^<div class="cmm-card cmm-catbox">\s*<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s\[catbox_box\]" value="0"><input type="checkbox" class="cmm-box-on" name="s\[catbox_box\]" value="1" > Style of a category</label>#', $box );
+		$this->assertStringContainsString( '<div class="cmm-boxset__more" hidden>', $box, 'Not chosen and nothing set: off.' );
+		$at = array();
+		foreach ( array( 'Background-color', 'Border-style', 'Border-color', 'Inner line', 'name="s[catbox_shadow]"' ) as $part ) {
+			$at[] = strpos( $box, $part );
+		}
+		$this->assertSame( $at, array_values( array_filter( $at ) ) );
+		$sorted = $at;
+		sort( $sorted );
+		$this->assertSame( $sorted, $at, 'Background-color, Border-style, Border-color, the inner line, the shadow.' );
+		$this->assertSame( 2, substr_count( $box, 'cmm-bdep is-off' ), 'No border: its style and colour greyed.' );
 		foreach ( array( 's[catbox_margin][d][0]', 's[catbox_padding][m][0]', 's[catbox_bg]', 's[catbox_border_color]', 's[catbox_shadow]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $box, $name );
 		}
@@ -649,6 +752,9 @@ class AdminTest extends RMM_TestCase {
 		$s = get_option( 'cmm_settings' );
 		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['catbox_padding']['d'] ) );
 		$this->assertSame( array( '#fafafa', '', 1 ), array( $s['catbox_bg'], $s['catbox_border_color'], $s['catbox_shadow'] ) );
+		$this->assertSame( 0, $s['catbox_box'], 'The switch: its hidden 0 unless ticked.' );
+		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'catbox_box' => '1' ) )['catbox_box'] );
+		$this->assertStringContainsString( '<div class="cmm-boxset__more" hidden>', substr( $this->out( array( 'CMM_Admin', 'page_settings' ) ), strpos( $this->out( array( 'CMM_Admin', 'page_settings' ) ), 'name="s[catbox_box]"' ) ), 'Saved off: off.' );
 	}
 
 	public function test_place_of_the_dots_and_unsaved_changes() {
@@ -928,7 +1034,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertMatchesRegularExpression( '#name="s\[cattitle_show\]\[m\]" value="1" aria-label="[^"]+"  checked#', $title );
 		// The description: the same – its switch in the card title, then all its fields in one grid.
 		$desc = substr( $html, strpos( $html, 'id="cmm-csub-desc"' ) );
-		$desc = substr( $desc, 0, strpos( $desc, 'id="cmm-csub-box"' ) );
+		$desc = substr( $desc, 0, strpos( $desc, '<div class="cmm-card cmm-catbox">' ) );
 		$this->assertMatchesRegularExpression( '#<label class="cmm-boxswitch cmm-dev-input cmm-cd-on" data-dev="d"><input type="hidden" name="s\[catdesc_show\]\[d\]" value="0"><input type="checkbox" class="cmm-cd-show" name="s\[catdesc_show\]\[d\]" value="1" aria-label="Description of a category – [^"]+"  checked=\'checked\'> Description of a category</label>#', $desc );
 		$this->assertStringContainsString( '<div class="cmm-cd-more">', $desc );
 		$this->assertSame( 1, substr_count( $desc, 'cmm-typo__grid' ), 'All its fields in one grid.' );
@@ -1249,5 +1355,60 @@ class AdminTest extends RMM_TestCase {
 		$_POST['cmm_confirm'] = 1;
 		$this->redirect_of( array( 'CMM_Backup', 'import' ) );
 		$this->assertStringContainsString( 'Choose the backup file', CMM_Backup::take_result()['error'] );
+	}
+	public function test_menu_parts_in_one_content_card() {
+		$html = $this->out( array( "CMM_Admin", "page_settings" ) );
+		$menu = substr( $html, strpos( $html, "id=\"cmm-subpanel-menu\"" ) );
+		$menu = substr( $menu, 0, strpos( $menu, "id=\"cmm-subpanel-search\"" ) );
+		// As the categories: Content of the menu, its photo, name and description in tabs inside it.
+		$this->assertMatchesRegularExpression( "#^id=\"cmm-subpanel-menu\"[^>]*>\s*<div class=\"cmm-card cmm-menucontent\">\s*<h3 class=\"cmm-label-row\">Content of the menu <span class=\"cmm-tip\"#", $menu );
+		foreach ( array( "img" => "", "title" => " hidden", "desc" => " hidden" ) as $k => $h ) {
+			$this->assertStringContainsString( "<div id=\"cmm-msub-" . $k . "\" role=\"tabpanel\" aria-labelledby=\"cmm-mtab-" . $k . "\"" . $h . ">", $menu );
+			$this->assertStringContainsString( "aria-controls=\"cmm-msub-" . $k . "\"", $menu );
+		}
+		$this->assertStringContainsString( "> Name of the menu</label>", $menu );
+		$this->assertStringContainsString( "> Description of the menu</label>", $menu );
+		$this->assertStringNotContainsString( "> Heading</label>", $menu );
+		$this->assertSame( 0, substr_count( $menu, "<div" ) - substr_count( $menu, "</div>" ), "Balanced: the sub-panel closed, the next one opened." );
+	}
+	public function test_style_of_the_menu_settings() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$menu = substr( $html, strpos( $html, 'id="cmm-subpanel-menu"' ) );
+		$menu = substr( $menu, 0, strpos( $menu, 'id="cmm-subpanel-search"' ) );
+		// After Content of the menu, as the Style of a category: its switch, the box, the colours, the shadow.
+		$box = substr( $menu, strpos( $menu, '<div class="cmm-card cmm-menubox">' ) );
+		$this->assertGreaterThan( strpos( $menu, 'cmm-menucontent' ), strpos( $menu, 'cmm-menubox' ) );
+		$this->assertMatchesRegularExpression( '#^<div class="cmm-card cmm-menubox">\s*<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s\[menubox_box\]" value="0"><input type="checkbox" class="cmm-box-on" name="s\[menubox_box\]" value="1" > Style of the menu</label>#', $box );
+		$this->assertStringContainsString( '<div class="cmm-boxset__more" hidden>', $box );
+		$this->assertStringContainsString( 'data-prefix="menubox"', $box );
+		$this->assertMatchesRegularExpression( '#name="s\[menubox_margin\]\[d\]\[2\]"[^>]*placeholder="18"#', $box, 'As now: 18px under it, greyed.' );
+		$at = array();
+		foreach ( array( 'Background-color', 'Border-style', 'Border-color', 'name="s[menubox_shadow]"' ) as $part ) {
+			$at[] = strpos( $box, $part );
+		}
+		$sorted = $at;
+		sort( $sorted );
+		$this->assertSame( $sorted, $at );
+		$this->assertNotContains( false, $at );
+		$this->assertSame( 2, substr_count( $box, 'cmm-bdep is-off' ) );
+		$this->assertSame( 0, substr_count( $box, '<div' ) - substr_count( $box, '</div>' ), 'The card closed at the end of the panel (its </div> after the slice start counted).' );
+		// Saved as the block of a category.
+		$_POST                = array(
+			's' => array(
+				'menubox_box'          => '1',
+				'menubox_padding'      => array( 'd' => array( '5000', '', '', '' ) ),
+				'menubox_padding_link' => '1',
+				'menubox_bg'           => '#fafafa',
+				'menubox_bs'           => 'dashed',
+				'menubox_border_color' => 'red;}',
+				'menubox_shadow'       => '1',
+			),
+		);
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
+		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
+		$s = get_option( 'cmm_settings' );
+		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['menubox_padding']['d'] ) );
+		$this->assertSame( array( 1, '#fafafa', 'dashed', '', 1 ), array( $s['menubox_box'], $s['menubox_bg'], $s['menubox_bs'], $s['menubox_border_color'], $s['menubox_shadow'] ) );
+		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['menubox_box'] );
 	}
 }

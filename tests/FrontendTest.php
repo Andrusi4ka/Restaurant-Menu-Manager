@@ -151,10 +151,26 @@ class FrontendTest extends RMM_TestCase {
 			$this->settings( array( 'fx_place' => $place, 'fx_show_images' => 0, 'fx_persons' => 1 ) );
 			$html = $this->sc( "[cmm_menu id=\"$id\"]" );
 			$this->assertStringContainsString( 'Banquet', $html );
-			$this->assertStringContainsString( 'cmm--fx-' . $place, $html );
+			$this->assertStringContainsString( 'class="cmm-fixed cmm-fixed--' . $place . '"', $html, 'One place on every screen: one block, not hidden.' );
 			$this->assertStringContainsString( 'cmm--fx-category', $html, 'No presets: one block.' );
 		}
+		// Its place on each screen: one block for each place, hidden on the other screens (an empty tablet: as the computer).
+		$this->settings( array( 'fx_place' => array( 'd' => 'bottom', 't' => '', 'm' => 'sticky' ), 'fx_show_images' => 0 ) );
+		$html = $this->sc( "[cmm_menu id=\"$id\"]" );
+		$this->assertSame( 2, substr_count( $html, 'cmm-add-set' ) );
+		$this->assertStringContainsString( 'class="cmm-fixed cmm-fixed--bottom cmm-hide-m"', $html );
+		$this->assertStringContainsString( 'class="cmm-fixed cmm-fixed--sticky cmm-hide-d cmm-hide-t"', $html );
+		// One value from before: the computer's, so every screen.
+		$this->assertSame( array( 'd' => 'top', 't' => 'top', 'm' => 'top' ), cmm_fx_places( array( 'fx_place' => 'top' ) ) );
+		$this->assertSame( array( 'd' => 'bottom', 't' => 'bottom', 'm' => 'bottom' ), cmm_fx_places( array( 'fx_place' => 'x' ) ) );
+		// The alignment and the button's width on each screen; Default on a phone (“default”, “auto”) after another on the computer.
+		$this->settings( array( 'fx_place' => array( 'd' => 'bottom', 't' => '', 'm' => '' ), 'fx_align' => array( 'd' => 'center', 't' => '', 'm' => 'default' ), 'fx_btn_width' => array( 'd' => 'full', 't' => 'auto', 'm' => 'full' ) ) );
+		$this->assertStringContainsString( 'class="cmm-fixed cmm-fixed--bottom cmm-fixed--al-d-center cmm-fixed--al-t-center cmm-fixed--bf-d cmm-fixed--bf-m"', $this->sc( "[cmm_menu id=\"$id\"]" ) );
+		$this->settings( array( 'fx_align' => 'right', 'fx_btn_width' => 'full' ) );
+		$this->assertStringContainsString( 'cmm-fixed--bottom cmm-fixed--al-d-right cmm-fixed--al-t-right cmm-fixed--al-m-right cmm-fixed--bf-d cmm-fixed--bf-t cmm-fixed--bf-m"', $this->sc( "[cmm_menu id=\"$id\"]" ), 'One value from before: every screen.' );
+		$this->settings( array( 'fx_align' => array( 'd' => '', 't' => '', 'm' => '' ), 'fx_btn_width' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
 		$this->assertStringContainsString( 'cmm-part--price', $this->sc( "[cmm_menu_price menu=\"$id\"]" ) );
+		$this->assertStringContainsString( '<div class="cmm-fixed">', $this->sc( "[cmm_menu_price menu=\"$id\"]" ), 'On a page of its own: no place.' );
 		$this->assertStringNotContainsString( 'Add the menu', $this->sc( "[cmm_menu id=\"$id\" price=\"no\"]" ) );
 		$this->assertStringContainsString( 'complex menu', $this->sc( '[cmm_menu_price menu="' . $this->ids['menu'] . '"]' ) . $this->sc_admin( '[cmm_menu_price menu="' . $this->ids['menu'] . '"]' ) );
 	}
@@ -199,10 +215,15 @@ class FrontendTest extends RMM_TestCase {
 		$own = $this->sc( "[cmm_menu id=\"$id\"]" );
 		$this->assertStringContainsString( 'class="cmm-btn cmm-pick cmm-btn--primary cmm-pick--btn" aria-pressed="false"', $own );
 		$this->assertStringContainsString( 'data-on="Picked" data-off="Pick"', $own );
-		$this->assertMatchesRegularExpression( '/<div id="[^"]+" class="[^"]*cmm--pf-m/', $own );
+		$this->assertMatchesRegularExpression( '/<div id="[^"]+" class="[^"]*cmm--pf-m/', $own, 'The switches from before.' );
+		$this->settings( array( 'fx_pick_full' => array( 'd' => 'full', 't' => 'auto', 'm' => '' ) ) );
+		$own = $this->sc( "[cmm_menu id=\"$id\"]" );
+		$this->assertMatchesRegularExpression( '/<div id="[^"]+" class="[^"]*cmm--pf-d/', $own );
+		$this->assertStringNotContainsString( 'cmm--pf-t', $own );
+		$this->assertStringNotContainsString( 'cmm--pf-m', $own, 'An empty phone: as the tablet.' );
 		$this->settings( array( 'fx_pick_style' => 'secondary' ) );
 		$this->assertStringContainsString( 'class="cmm-btn cmm-pick cmm-pick--btn"', $this->sc( "[cmm_menu id=\"$id\"]" ) );
-		$this->settings( array( 'fx_pick_text' => '', 'fx_pick_on_text' => '', 'fx_pick_style' => '', 'fx_pick_full' => array( 'd' => 0, 't' => 0, 'm' => 0 ) ) );
+		$this->settings( array( 'fx_pick_text' => '', 'fx_pick_on_text' => '', 'fx_pick_style' => '', 'fx_pick_full' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
 		// A round “+” on the photo instead, as the dish cards' “Add” (a dish without a photo: the button).
 		$this->settings( array( 'fx_pick_plus' => 1, 'fx_show_images' => 1 ) );
 		$own = $this->sc( "[cmm_menu id=\"$id\"]" );
@@ -298,7 +319,7 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( array( 40, 10, 48, 64 ), array_map( 'intval', $own['catbox_padding']['d'] ) );
 		$this->assertSame( array( 20, 10, 20, 0 ), array_map( 'intval', $own['catbox_padding']['m'] ), 'The phone: the larger screen’s own, else the sheet’s.' );
 		$this->assertFalse( cmm_fxstyle_on( cmm_default_settings() ), 'Nothing of its own: off (its sheet).' );
-		$this->assertSame( array( 'bottom', 'secondary', 'diamond', 1 ), array( cmm_default_settings()['fx_place'], cmm_default_settings()['fx_pick_style'], cmm_default_settings()['fxcattitle_ornament'], cmm_default_settings()['fxcattitle_orn_on'] ) );
+		$this->assertSame( array( 'bottom', 'secondary', 'diamond', 1 ), array( cmm_fx_places( cmm_default_settings() )['m'], cmm_default_settings()['fx_pick_style'], cmm_default_settings()['fxcattitle_ornament'], cmm_default_settings()['fxcattitle_orn_on'] ) );
 		$this->settings( array( 'fxcatbox_box' => '' ) );
 		// The fonts of its dishes and its price: their own CSS.
 		$this->settings( array( 'type_fxname_size' => array( 'd' => 21, 't' => '', 'm' => '' ), 'type_fxprice_weight' => array( 'd' => '700', 't' => '', 'm' => '' ) ) );
@@ -444,6 +465,9 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( '--cmm-ci-bs', $vars );
 		$this->assertStringNotContainsString( '--cmm-ci-bc', $vars );
 		$this->assertSame( 40, (int) cmm_settings()['catimg_radius']['d'][0] );
+		$this->assertStringNotContainsString( '--cmm-ci-sh', $vars, 'Style of the photo off: no shadow either.' );
+		update_option( 'cmm_settings', array( 'catimg_box' => '', 'catimg_shadow' => 1 ) ); // Only it: the defaults else.
+		$this->assertStringContainsString( '--cmm-ci-sh:', CMM_Frontend::style_vars(), 'Not chosen yet, only a shadow: on (as before).' );
 		$this->assertStringContainsString( '<div class="cmm-cat__img">', $this->sc( "[cmm_dishes menu=\"{$this->ids['menu']}\"]" ) );
 	}
 	/**
@@ -1688,9 +1712,44 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( 'cmm-dm--bf-', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->settings( array( 'dm_btn_full' => array( 'd' => 0, 't' => 1, 'm' => '' ) ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
-		$this->assertStringContainsString( 'cmm-dm--bf-t cmm-dm--bf-m', $html, 'An empty phone: as the tablet.' );
+		$this->assertStringContainsString( 'cmm-dm--bf-t cmm-dm--bf-m', $html, 'The switches from before; an empty phone: as the tablet.' );
 		$this->assertStringNotContainsString( 'cmm-dm--bf-d', $html );
-		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 0 ), CMM_Admin::sanitize_settings( array( 'dm_btn_full' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) )['dm_btn_full'] );
+		// Now a list on each screen, as the complex menu's buttons: '' | auto | full.
+		$this->assertSame( array( 'd' => 'full', 't' => 'auto', 'm' => '' ), CMM_Admin::sanitize_settings( array( 'dm_btn_full' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) )['dm_btn_full'] );
+		$this->settings( array( 'dm_btn_full' => array( 'd' => 'full', 't' => 'auto', 'm' => '' ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( 'cmm-dm--bf-d', $html );
+		$this->assertStringNotContainsString( 'cmm-dm--bf-t', $html );
+		$this->assertStringNotContainsString( 'cmm-dm--bf-m', $html, 'An empty phone: as the tablet (Default).' );
+	}
+
+	public function test_dish_window_background_is_in_its_style() {
+		$m = $this->ids['menu'];
+		// The background with the style's switch: set, not chosen yet – on; switched off – the window as now.
+		$this->settings( array( 'dish_click' => 'modal', 'dm_box' => '', 'dm_bg' => '#123456' ) );
+		$this->assertStringContainsString( '#123456', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'dm_box' => 0 ) );
+		$this->assertStringNotContainsString( '#123456', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'dm_box' => 1 ) );
+		$this->assertStringContainsString( '#123456', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+	}
+
+	public function test_dish_card_shadow_is_in_its_style() {
+		$m = $this->ids['menu'];
+		// Not chosen yet: on with a shadow; switched off: the cards as now (no shadow of their own).
+		$this->settings( array( 'dish_box' => '', 'dish_shadow' => 1 ) );
+		$this->assertStringContainsString( 'has-dish-sh', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'dish_box' => 0 ) );
+		$this->assertStringNotContainsString( 'has-dish-sh', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'dish_box' => 1 ) );
+		$this->assertStringContainsString( 'has-dish-sh', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'dish_box' => '', 'dish_shadow' => 0 ) );
+		// A border on some screen: its own number, else the greyed one it takes (the preset's), the larger screen's.
+		$none = array( '', '', '', '' );
+		$this->assertFalse( cmm_box_has( array( 'd' => $none, 't' => $none, 'm' => $none ) ) );
+		$this->assertTrue( cmm_box_has( array( 'd' => $none, 't' => $none, 'm' => $none ), array( 0, 0, 1, 0 ) ), 'Lines: the preset’s line.' );
+		$this->assertFalse( cmm_box_has( array( 'd' => array( '0', '0', '0', '0' ), 't' => $none, 'm' => $none ), array( 0, 0, 1, 0 ) ), 'Its own 0 over the preset’s.' );
+		$this->assertTrue( cmm_box_has( array( 'd' => $none, 't' => $none, 'm' => array( '', '2', '', '' ) ) ) );
 	}
 
 	public function test_card_button_as_the_dish_windows() {
@@ -1719,7 +1778,7 @@ class FrontendTest extends RMM_TestCase {
 			$this->assertStringNotContainsString( $no, $html, 'With the “+”: ' . $no );
 		}
 		$s = CMM_Admin::sanitize_settings( array( 'card_qty' => '1', 'card_btn_full' => array( 'd' => '1', 't' => '0', 'm' => '' ) ) );
-		$this->assertSame( array( 1, 0, 0, array( 'd' => 1, 't' => 0, 'm' => 0 ) ), array( $s['card_qty'], $s['cart_card_button'], $s['card_cart_icon'], $s['card_btn_full'] ) );
+		$this->assertSame( array( 1, 0, 0, array( 'd' => 'full', 't' => 'auto', 'm' => '' ) ), array( $s['card_qty'], $s['cart_card_button'], $s['card_cart_icon'], $s['card_btn_full'] ), 'The width now a list, as the dish window’s; the switches from before kept.' );
 	}
 
 	public function test_dish_window_cart_button_icon() {
@@ -1976,5 +2035,46 @@ class FrontendTest extends RMM_TestCase {
 		$saved = CMM_Texts::saved();
 		$this->assertSame( 'My cart', $saved[ $key ] );
 		$this->assertContains( 'Call us', $saved );
+	}
+
+	public function test_style_of_a_category_switch() {
+		// Not chosen yet: on when something is set (as before); off: the design's block, the values kept.
+		$set = array( 'catbox_bg' => '#eeeeee', 'catbox_shadow' => 1 );
+		$this->settings( array( 'catbox_box' => '' ) + $set );
+		$vars = CMM_Frontend::style_vars();
+		$this->assertStringContainsString( '--cmm-cb-bg:#eeeeee;', $vars );
+		$this->assertStringContainsString( '--cmm-cb-sh:', $vars );
+		$this->settings( array( 'catbox_box' => 0 ) + $set );
+		$this->assertStringNotContainsString( '--cmm-cb-', CMM_Frontend::style_vars() );
+		$this->assertSame( '#eeeeee', cmm_settings()['catbox_bg'], 'Kept for later.' );
+		$this->settings( array( 'catbox_box' => 1 ) + $set );
+		$this->assertStringContainsString( '--cmm-cb-bg:#eeeeee;', CMM_Frontend::style_vars() );
+		$this->assertFalse( cmm_catstyle_on( cmm_default_settings() ), 'Nothing set: off.' );
+	}
+	public function test_style_of_the_menu_on_the_head() {
+		// Nothing set: none of its variables (the design's head, 18px under it).
+		$this->assertStringNotContainsString( '--cmm-mh-', CMM_Frontend::style_vars() );
+		$set = array(
+			'menubox_padding' => array( 'd' => array( '20', '20', '20', '20' ), 't' => array( '', '', '', '' ), 'm' => array( '10', '10', '10', '10' ) ),
+			'menubox_border'  => array( 'd' => array( '1', '1', '1', '1' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+			'menubox_bg'      => '#f5f0e8',
+			'menubox_bs'      => 'dotted',
+			'menubox_shadow'  => 1,
+		);
+		// Not chosen yet, something set: on.
+		$this->settings( array( 'menubox_box' => '' ) + $set );
+		$vars = CMM_Frontend::style_vars();
+		foreach ( array( '--cmm-mh-p-d:20px 20px 20px 20px;', '--cmm-mh-p-t:20px 20px 20px 20px;', '--cmm-mh-p-m:10px 10px 10px 10px;', '--cmm-mh-m-d:0px 0px 18px 0px;', '--cmm-mh-bw-d:1px 1px 1px 1px;', '--cmm-mh-bg:#f5f0e8;', '--cmm-mh-bs:dotted;', '--cmm-mh-sh:0px 8px 20px 0px rgba(0,0,0,0.15);' ) as $part ) {
+			$this->assertStringContainsString( $part, $vars, $part );
+		}
+		$this->assertStringNotContainsString( '--cmm-mh-bc:', $vars, 'No colour of its own: the line colour (CSS).' );
+		// Off: as now, the values kept.
+		$this->settings( array( 'menubox_box' => 0 ) );
+		$this->assertStringNotContainsString( '--cmm-mh-', CMM_Frontend::style_vars() );
+		$this->assertSame( '#f5f0e8', cmm_settings()['menubox_bg'] );
+		// The design takes them on the head of the menu.
+		$css = file_get_contents( dirname( __DIR__ ) . '/assets/designs/classic.css' );
+		$this->assertStringContainsString( '.cmm .cmm-header { box-sizing: border-box; margin: var(--cmm-mh-m); padding: var(--cmm-mh-p);', $css );
+		$this->assertStringContainsString( '<header class="cmm-header">', $this->sc( "[catalog_commerce menu=\"{$this->ids['menu']}\"]" ) );
 	}
 }

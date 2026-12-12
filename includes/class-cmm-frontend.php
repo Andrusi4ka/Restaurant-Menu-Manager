@@ -208,7 +208,8 @@ class CMM_Frontend {
 			$vars[ '--cmm-size-' . $dev ] = $px . 'px';
 		}
 		$vars   += self::catimg_vars( $s ) + self::menuhead_vars( $s );
-		$vars   += self::catbox_vars( $s );
+		$vars   += self::catbox_vars( cmm_catstyle_settings( $s ) ); // Style of a category off: the design's block.
+		$vars   += self::menubox_vars( $s ); // Style of the menu: the block of its head.
 		$vars   += cmm_button_vars( $s ); // The buttons (Appearance → Basics → Buttons).
 		$vars   += cmm_cartv_css( $s )[0]; // The look of the cart (Ordering → Look of the cart).
 		$font    = cmm_font_stack( $s['font_family'], $s );
@@ -1218,7 +1219,9 @@ class CMM_Frontend {
 		$px  = static function ( $n ) {
 			return max( 0, (int) $n ) . 'px';
 		};
-		if ( ! cmm_dish_box_on( $s ) ) { // Its switch off: the cards as now, their colours too (the ones set are kept for later).
+		if ( ! cmm_dish_box_on( $s ) ) { // Its switch off: the cards as now, their colours and shadow too (the ones set are kept for later).
+			$s['dish_shadow']            = 0;
+			$s['dish_shadow_mode_hover'] = '';
 			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
 				$s[ 'dish_' . $g ]           = array();
 				$s[ 'dish_' . $g . '_unit' ] = 'px';
@@ -1383,13 +1386,14 @@ class CMM_Frontend {
 	 * @return array [ classes, CSS variables ].
 	 */
 	protected static function dm_view( $s ) {
-		if ( ! cmm_box_on( $s, 'dm' ) ) { // Its switch off: the window as now (the numbers set are kept for later).
+		if ( ! cmm_box_on( $s, 'dm', array( 'dm_bg', 'dm_bcolor' ) ) ) { // Its switch off: the window as now (the numbers set are kept for later).
 			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
 				$s[ 'dm_' . $g ]           = array();
 				$s[ 'dm_' . $g . '_unit' ] = 'px';
 			}
 			$s['dm_border_style'] = '';
-			$s['dm_bcolor']       = ''; // Its colour is in the same card.
+			$s['dm_bcolor']       = ''; // Its colours are in the same card: the border's and the background.
+			$s['dm_bg']           = '';
 			foreach ( cmm_default_settings() as $k => $v ) {
 				if ( 0 === strpos( $k, 'dm_shadow' ) ) {
 					$s[ $k ] = $v; // Its shadow (in the same card): the standard one, as now.
@@ -1418,7 +1422,7 @@ class CMM_Frontend {
 		$cls  = array_merge( $cls, $text[1] );
 		$vars = $text[0];
 		// The buttons as wide as the window: the screens.
-		foreach ( cmm_dev_bools( $s['dm_btn_full'] ) as $dev => $on ) {
+		foreach ( cmm_dev_full( $s['dm_btn_full'] ) as $dev => $on ) {
 			if ( $on ) {
 				$cls[] = 'cmm-dm--bf-' . $dev;
 			}
@@ -1501,12 +1505,14 @@ class CMM_Frontend {
 	 * the minimum (each when on), the number of persons (− N +) and
 	 * “Add the menu” (Settings → Appearance → Complex menu).
 	 *
-	 * @param array $menu     Menu.
-	 * @param array $s        Settings.
-	 * @param bool  $ordering Ordering on.
+	 * @param array    $menu     Menu.
+	 * @param array    $s        Settings.
+	 * @param bool     $ordering Ordering on.
+	 * @param string   $place    top | bottom | sticky (Price and ordering → Place); '' on a page of its own ([cmm_menu_price]).
+	 * @param string[] $off      The screens where another place shows it (hidden here).
 	 * @return string
 	 */
-	protected static function fixed_block( $menu, $s, $ordering ) {
+	protected static function fixed_block( $menu, $s, $ordering, $place = '', $off = array() ) {
 		$mid  = (int) $menu['id'];
 		$min  = (int) $menu['min_persons'];
 		$info  = '<strong>' . esc_html( cmm_price_label( $menu['fixed_price'], 'person' ) ) . '</strong>';
@@ -1525,9 +1531,14 @@ class CMM_Frontend {
 			/* translators: %d: persons */
 			$info .= ' · ' . esc_html( sprintf( __( 'minimum %d persons', 'restaurant-menu-manager' ), $min ) );
 		}
-		// Its alignment and the button's width (Price and ordering); '' as the design.
-		$cls = in_array( $s['fx_align'], array( 'left', 'center', 'right' ), true ) ? ' cmm-fixed--al-' . $s['fx_align'] : '';
-		$cls .= 'full' === $s['fx_btn_width'] ? ' cmm-fixed--btn-full' : '';
+		// Its place, and on each screen its alignment and the button's width (Price and ordering); '' as the design.
+		$cls = '' !== $place ? ' cmm-fixed--' . $place . cmm_dev_classes( $off ) : '';
+		foreach ( cmm_fx_aligns( $s ) as $dev => $a ) {
+			$cls .= '' !== $a ? ' cmm-fixed--al-' . $dev . '-' . $a : '';
+		}
+		foreach ( cmm_dev_full( $s['fx_btn_width'] ) as $dev => $full ) {
+			$cls .= $full ? ' cmm-fixed--bf-' . $dev : '';
+		}
 		$out = '<div class="cmm-fixed' . $cls . '"><p class="cmm-fixed-price">' . $info . '</p>';
 		if ( $ordering ) {
 			$out .= '<p class="cmm-fixed-add">';
@@ -2041,7 +2052,7 @@ class CMM_Frontend {
 		if ( $fixed && 'list' !== $fx_layout ) {
 			$layout = 'list'; // A set card, courses, compact: the dishes in rows, not the grid.
 		}
-		$fx_place  = $fixed && in_array( $s['fx_place'], array( 'top', 'bottom', 'sticky' ), true ) ? $s['fx_place'] : 'top';
+		$fx_places = $fixed ? cmm_fx_places( $s ) : array(); // Where the price and “Add the menu” stand on each screen.
 		if ( $fixed ) {
 			$images = '' !== $atts['images'] ? 'yes' === $atts['images'] : ( ! empty( $s['fx_show_images'] ) && 'compact' !== $fx_layout );
 			if ( 'courses' !== $fx_layout ) {
@@ -2084,7 +2095,7 @@ class CMM_Frontend {
 		self::$plus = 'grid' === $layout ? ! empty( $s['grid_plus'] ) : ! empty( $s['list_plus'] );
 		// A complex menu: “Choose” as wide as the card (Content of the dishes → Button), on the screens chosen.
 		if ( $fixed ) {
-			foreach ( cmm_dev_bools( $s['fx_pick_full'] ) as $dev => $on ) {
+			foreach ( cmm_dev_full( $s['fx_pick_full'] ) as $dev => $on ) {
 				if ( $on ) {
 					$classes[] = 'cmm--pf-' . $dev;
 				}
@@ -2092,7 +2103,7 @@ class CMM_Frontend {
 		}
 		// The buttons as wide as the card (Content of the cards → Button), on the screens chosen: not with the round “+”.
 		if ( $ordering && ! $fixed && ! self::$plus ) {
-			foreach ( cmm_dev_bools( $s['card_btn_full'] ) as $dev => $on ) {
+			foreach ( cmm_dev_full( $s['card_btn_full'] ) as $dev => $on ) {
 				if ( $on ) {
 					$classes[] = 'cmm--bf-' . $dev;
 				}
@@ -2116,7 +2127,6 @@ class CMM_Frontend {
 			$fxv       = $fxcat ? array( array(), self::fxcat_vars( $s ) ) : self::fx_view( $s );
 			$classes[] = 'cmm--fixed';
 			$classes[] = 'cmm--fx-' . $fx_layout;
-			$classes[] = 'cmm--fx-' . $fx_place;
 			$classes   = array_merge( $classes, $fxv[0] );
 			$view[1]  .= $fxv[1];
 		}
@@ -2146,12 +2156,22 @@ class CMM_Frontend {
 		}
 
 		// Header (a part without title, description, price and print link: none).
-		$fixed_html = $fixed && 'no' !== self::att( $atts, 'price' ) ? self::fixed_block( $menu, $s, $ordering ) : '';
+		// The price block once for each place used (Price and ordering → Place on each screen), hidden on the other screens.
+		$fixed_html = array();
+		if ( $fixed && 'no' !== self::att( $atts, 'price' ) ) {
+			foreach ( array_unique( $fx_places ) as $p ) {
+				$fixed_html[ $p ] = self::fixed_block( $menu, $s, $ordering, $p, array_keys( array_diff( $fx_places, array( $p ) ) ) );
+			}
+		}
 		$intro      = $menu['description'] && 'no' !== self::att( $atts, 'intro' );
 		$intro      = $intro && ! $fxcat;
-		$in_block   = $fxcat && $fixed_html && 'sticky' !== $fx_place; // The price inside the block (top or bottom of it).
+		// As a category: above or under the dishes inside its block; else above them in the header. Sticky: after the dishes.
+		$fx_in     = static function ( $p ) use ( $fixed_html ) {
+			return isset( $fixed_html[ $p ] ) ? $fixed_html[ $p ] : '';
+		};
+		$fx_head   = $fxcat ? '' : $fx_in( 'top' );
 		$menu_img = $fxcat || 'no' === self::att( $atts, 'menu_img' ) ? '' : self::menu_img( $menu, $s );
-		if ( ( 'no' !== $atts['title'] && ! $fxcat ) || $intro || $menu_img || ( $fixed_html && 'top' === $fx_place && ! $in_block ) || 'yes' === $atts['print'] ) {
+		if ( ( 'no' !== $atts['title'] && ! $fxcat ) || $intro || $menu_img || '' !== $fx_head || 'yes' === $atts['print'] ) {
 			echo '<header class="cmm-header">';
 			echo $menu_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in menu_img().
 			if ( 'no' !== $atts['title'] && ! $fxcat ) {
@@ -2167,9 +2187,7 @@ class CMM_Frontend {
 			if ( $intro ) {
 				echo '<div class="cmm-intro' . esc_attr( cmm_dev_classes( cmm_dev_off( $s['menudesc_show'] ) ) ) . '">' . wp_kses_post( wpautop( cmm_t( $menu['description'], "menu_{$mid}_description" ) ) ) . '</div>';
 			}
-			if ( $fixed_html && 'top' === $fx_place && ! $in_block ) {
-				echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
-			}
+			echo $fx_head; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 			if ( 'yes' === $atts['print'] ) {
 				echo '<p class="cmm-print-link"><a href="' . esc_url( add_query_arg( 'cmm_print', $mid, home_url( '/' ) ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Print / save as PDF', 'restaurant-menu-manager' ) . '</a></p>';
 			}
@@ -2237,8 +2255,8 @@ class CMM_Frontend {
 					$desc = $as_menu ? wp_kses_post( wpautop( cmm_t( $cat['description'], "menu_{$mid}_description" ) ) ) : cmm_rich_html( cmm_t( $cat['description'], "category_{$cid}_description" ) );
 					echo '<div class="cmm-cat__desc' . esc_attr( $desc_cls ) . '">' . $desc . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post.
 				}
-				if ( $as_menu && $in_block && 'top' === $fx_place ) {
-					echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
+				if ( $as_menu && $fxcat ) {
+					echo $fx_in( 'top' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 				}
 			}
 			self::render_dishes( $sec['dishes'], $menu, $cat, $flat ? 3 : 4, $images, $ordering, $show_px && ! $fixed );
@@ -2254,8 +2272,8 @@ class CMM_Frontend {
 				self::render_dishes( $child['dishes'], $menu, $cat, 5, $images, $ordering, $show_px && ! $fixed );
 				echo '</div>';
 			}
-			if ( ! empty( $cat['menu'] ) && $in_block && 'bottom' === $fx_place ) {
-				echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
+			if ( ! empty( $cat['menu'] ) && $fxcat ) {
+				echo $fx_in( 'bottom' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 			}
 			echo '</section>';
 		}
@@ -2270,9 +2288,7 @@ class CMM_Frontend {
 		echo '</div>';
 
 		// The price and “Add the menu” under the dishes, or sticking to the bottom of the screen while the menu is in view.
-		if ( $fixed_html && 'top' !== $fx_place && ! $in_block ) {
-			echo $fixed_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
-		}
+		echo ( $fxcat ? '' : $fx_in( 'bottom' ) ) . $fx_in( 'sticky' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 
 		if ( 'no' !== self::att( $atts, 'schema' ) ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( self::json_ld( $menu, $sections, $fixed ) ) . '</script>';
@@ -2394,7 +2410,43 @@ class CMM_Frontend {
 	}
 
 	/**
-	 * The block of a category (Settings → Appearance → Categories → Block):
+	 * Style of the menu (Settings → Appearance → Menu): the block of its head (.cmm-header) – margin, border,
+	 * padding and corners on each screen, background, border colour, shadow. Off or nothing set: none.
+	 *
+	 * @param array $s Settings.
+	 * @return array CSS variable => value.
+	 */
+	protected static function menubox_vars( $s ) {
+		$vars = array();
+		if ( ! cmm_menustyle_on( $s ) ) {
+			return $vars; // Off (or nothing set): the design's head, 18px under it.
+		}
+		$units = array(
+			'margin'  => cmm_box_units( $s['menubox_margin_unit'] ),
+			'border'  => array_fill( 0, 4, 'px' ),
+			'padding' => cmm_box_units( $s['menubox_padding_unit'] ),
+			'radius'  => cmm_box_units( $s['menubox_radius_unit'] ),
+		);
+		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+			foreach ( cmm_look_box( $s, 'menubox', $g, cmm_menubox_look() ) as $dev => $nums ) {
+				$parts = array();
+				foreach ( $nums as $i => $n ) {
+					$parts[] = $n . $units[ $g ][ $i ];
+				}
+				$vars[ '--cmm-mh-' . $v . '-' . $dev ] = implode( ' ', $parts );
+			}
+		}
+		$vars['--cmm-mh-bg'] = cmm_sanitize_color( $s['menubox_bg'] );
+		$vars['--cmm-mh-bc'] = cmm_sanitize_color( $s['menubox_border_color'] );
+		$vars['--cmm-mh-bs'] = in_array( $s['menubox_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['menubox_bs'] : '';
+		if ( ! empty( $s['menubox_shadow'] ) ) {
+			$vars['--cmm-mh-sh'] = (int) $s['menubox_shadow_x'] . 'px ' . (int) $s['menubox_shadow_y'] . 'px ' . max( 0, (int) $s['menubox_shadow_blur'] ) . 'px ' . (int) $s['menubox_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'menubox' );
+		}
+		return array_filter( $vars, 'strlen' );
+	}
+
+	/**
+	 * The block of a category (Settings → Appearance → Categories → Style of a category):
 	 * margin, border, padding and corners on each screen, background, border
 	 * colour, shadow – the design's CSS takes them (.cmm-cat). Nothing set: none.
 	 *
@@ -2451,8 +2503,9 @@ class CMM_Frontend {
 	 * @return array CSS variable => value.
 	 */
 	protected static function catimg_vars( $s ) {
-		// Its switch off: margin, border, padding & radius as now (the numbers set are kept for later).
-		if ( ! cmm_box_on( $s, 'catimg' ) ) {
+		// Its switch (Style of the photo) off: margin, border, padding & radius as now, no shadow (the values set are kept for later).
+		if ( ! cmm_catimg_box_on( $s ) ) {
+			$s['catimg_shadow'] = 0;
 			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
 				$s[ 'catimg_' . $g ]           = array();
 				$s[ 'catimg_' . $g . '_unit' ] = 'px';
