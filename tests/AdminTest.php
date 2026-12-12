@@ -1490,7 +1490,57 @@ class AdminTest extends RMM_TestCase {
 		$this->assertArrayNotHasKey( 'search_btn_bg', CMM_Admin::sanitize_settings( array( 'search_btn_bg' => '#ff0000' ) ) );
 		$this->assertArrayNotHasKey( 'search_btn_bg', cmm_default_settings() );
 	}
-	public function test_choosing_a_menu_behaviour() {
+	public function test_basics_in_the_shared_design() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$base = substr( $html, strpos( $html, 'id="cmm-subpanel-base"' ) );
+		$base = substr( $base, 0, strpos( $base, 'id="cmm-subpanel-menus"' ) );
+		// Colours and shape: Colours (5, 4 in a row, the name over the colour), then Shape (Border-radius).
+		$this->assertMatchesRegularExpression( '/<div class="cmm-card cmm-basecolors">\s*<h3 class="cmm-label-row">Colours .*?<div class="cmm-sizegrid cmm-sizegrid--4">/s', $base );
+		foreach ( array( 'accent_color', 'text_color', 'muted_color', 'bg_color', 'card_color' ) as $k ) {
+			$this->assertMatchesRegularExpression( '/<div class="cmm-resp__head"><span>[^<]+<\/span><\/div>\s*<span class="cmm-color-pick"[^>]*>\s*<input type="hidden" class="cmm-color-pick__value" name="s\[' . $k . '\]"/', $base, $k );
+		}
+		$this->assertMatchesRegularExpression( '/<div class="cmm-card cmm-baseshape">\s*<h3>Shape<\/h3>\s*<div class="cmm-sizegrid cmm-sizegrid--4">\s*<p class="cmm-field"><label for="cmm-radius" class="cmm-label-row">Border-radius \(px\)/', $base );
+		$this->assertStringNotContainsString( 'cmm-row', $base );
+		// Fonts: one row of 4, the base size as Font-size.
+		$this->assertStringContainsString( '<div class="cmm-sizegrid cmm-sizegrid--4 cmm-typo__fonts">', $base );
+		$this->assertStringNotContainsString( 'Base size', $base );
+		// Buttons: the states by the title, the colours in a row of 4 for each state; no table.
+		$this->assertStringNotContainsString( 'cmm-btnset__colors', $base );
+		foreach ( array( 'btn1', 'btn2' ) as $p ) {
+			$this->assertStringContainsString( '<span class="cmm-states" role="group" aria-label="State" data-group="' . $p . '">', $base );
+			foreach ( array( 'bg', 'color', 'bcolor' ) as $i ) {
+				foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) {
+					$this->assertMatchesRegularExpression( '/<div class="cmm-field cmm-stateonly" data-group="' . $p . '" data-state="' . $st . '"' . ( $sfx ? ' hidden' : '' ) . '>\s*<div class="cmm-resp__head"><span>[A-Za-z-]+<\/span><\/div>\s*<span class="cmm-color-pick"[^>]*>\s*<input type="hidden" class="cmm-color-pick__value" name="s\[' . $p . '_' . $i . $sfx . '\]"/', $base, "$p $i $st" );
+				}
+			}
+		}
+	}
+
+	public function test_add_button_settings_in_the_dish_cards() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$base = substr( $html, strpos( $html, 'id="cmm-subpanel-base"' ) );
+		$base = substr( $base, 0, strpos( $base, 'id="cmm-subpanel-menus"' ) );
+		// Basics → Buttons: only the look of the buttons, no “Add” of the dish cards.
+		foreach ( array( 's[add_view]', 's[add_text]', 's[add_added_text]', 'on the dish cards' ) as $gone ) {
+			$this->assertStringNotContainsString( $gone, $base, $gone );
+		}
+		// Dish cards → Content of the cards → Button: the switches, then one row of 4 – Width, Look, Text, Text when added.
+		$btn = substr( $html, strpos( $html, 'id="cmm-dcc-button"' ) );
+		$btn = substr( $btn, 0, strpos( $btn, 'Style of the dish card' ) );
+		$this->assertStringContainsString( 'class="cmm-dcc-btnpanel"', $btn );
+		$at = -1;
+		foreach ( array( 'name="s[show_add]"', 'name="s[card_qty]"', 'name="s[cart_card_button]"', '<div class="cmm-sizegrid cmm-sizegrid--4">', 'name="s[card_btn_full][d]"', 'name="s[add_view]"', 'name="s[add_text]"', 'name="s[add_added_text]"' ) as $needle ) {
+			$pos = strpos( $btn, $needle );
+			$this->assertGreaterThan( $at, (int) $pos, $needle );
+			$at = (int) $pos;
+		}
+		$this->assertSame( 1, substr_count( $html, 'name="s[add_view]"' ) );
+		// Saved as before.
+		$r = CMM_Admin::sanitize_settings( array( 'add_view' => 'link', 'add_text' => 'Bestill', 'add_added_text' => 'Lagt til' ) );
+		$this->assertSame( array( 'link', 'Bestill', 'Lagt til' ), array( $r['add_view'], $r['add_text'], $r['add_added_text'] ) );
+	}
+
+		public function test_choosing_a_menu_behaviour() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$sp   = substr( $html, strpos( $html, 'id="cmm-subpanel-menus"' ) );
 		$sp   = substr( $sp, 0, strpos( $sp, 'id="cmm-subpanel-menu"' ) );
@@ -1533,9 +1583,9 @@ class AdminTest extends RMM_TestCase {
 		}
 		$this->assertStringContainsString( '"outline":{"gap":8', html_entity_decode( $sp ), 'The numbers of the outline for admin-cart.js.' );
 		$this->assertStringContainsString( 'name="s[tabs_style]" value="pill"  checked=', $sp );
-		// The category tabs: the same five; the filter buttons keep their four.
+		// The category tabs and the filter buttons: the same five.
 		$this->assertSame( 5, substr_count( $html, 'name="s[chips_style]"' ) );
-		$this->assertSame( 4, substr_count( $html, 'name="s[filt_style]"' ) );
+		$this->assertSame( 5, substr_count( $html, 'name="s[filt_style]"' ) );
 		$this->assertSame( count( cmm_tab_styles( 'filt' ) ), count( cmm_tab_styles() ) );
 		// As Dish cards: Arrangement, its fields 4 in a row; then Content of the menu tabs, Photo and Typography in tabs.
 		$this->assertStringContainsString( 'Arrangement <span', $sp );
@@ -1616,13 +1666,22 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'data-p="chips" data-state="normal" data-key="color"', $ctypo );
 		$this->assertStringContainsString( '<label for="cmm-chips-border-style">', $cn );
 		$this->assertSame( 1, substr_count( $cn, 'name="s[chips_shadow_x]"' ), 'No shadow card of its own.' );
-		// The filter buttons: as before (Alignment, Typography with the background, the old frame and shadow cards).
+		// The filter buttons: as the menu tabs – Presets, Arrangement, Content (Text only: no picture), Style (the
+		// background and the shadow inside); none of the old cards.
 		$fl = substr( $html, strpos( $html, 'id="cmm-subpanel-filters"' ) );
 		$fl = substr( $fl, 0, strpos( $fl, 'id="cmm-subpanel-dishes"' ) );
-		$this->assertStringContainsString( 'Alignment <span', $fl );
-		$this->assertStringContainsString( 'Margin, border, padding &amp; radius', $fl );
-		$this->assertStringContainsString( 'name="s[filt_bg]"', $fl );
-		$this->assertStringNotContainsString( 'cmm-tabscontent', $fl );
+		foreach ( array( 'Alignment <span', 'Margin, border, padding &amp; radius', '>Typography <span', 'Look of the buttons', 'cmm-typorow', 'id="cmm-flsub-img"', 's[filt_img' ) as $old ) {
+			$this->assertStringNotContainsString( $old, $fl, $old );
+		}
+		$at = -1;
+		foreach ( array( 'Presets <span', 'Arrangement <span', 'Content of the filter buttons <span', 'id="cmm-fltab-typo"', 'id="cmm-flsub-typo" role="tabpanel" aria-labelledby="cmm-fltab-typo">', 'name="s[filt_font]"', 'name="s[filt_color]"', 'name="s[filt_box]"', 'Style of the filter buttons', 'name="s[filt_bg]"', 'name="s[filt_border_style]"', 'name="s[filt_bcolor]"', 'name="s[filt_shadow_x]"' ) as $needle ) {
+			$pos = strpos( $fl, $needle );
+			$this->assertGreaterThan( $at, (int) $pos, $needle );
+			$at = (int) $pos;
+		}
+		$this->assertSame( 1, substr_count( $fl, 'role="tab"' ), 'One tab: Text.' );
+		$this->assertSame( 1, substr_count( $fl, 'name="s[filt_bg]"' ) );
+		$this->assertSame( 1, substr_count( $fl, 'name="s[filt_shadow_x]"' ) );
 	}
 	public function test_choosing_a_menu_pictures() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );

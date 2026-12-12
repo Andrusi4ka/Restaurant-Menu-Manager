@@ -955,7 +955,6 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-typo .cmm-typo__row > summary { padding: 8px 0; }
 .cmm-typo .cmm-typo__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 1100px; margin: 6px 0 14px; }
 .cmm-typo .cmm-typo__grid select { width: 100%; min-height: 42px; }
-.cmm-typo .cmm-typo__fonts { max-width: 1100px; }
 .cmm-typo .cmm-fontpick select, .cmm-typo .cmm-fontpick input { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
 .cmm-typo .cmm-fontpick__own { margin-top: 8px; }
 /* Google Fonts: search in the whole catalogue under the list (admin-colors.js). */
@@ -1272,12 +1271,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-ci-box:has(> .cmm-boxset__more[hidden]) > h3 { margin-bottom: 0; }
 
 /* Basics → Buttons: the colours as a table (a row for each state), then the rows of sizes apart. */
-.cmm-btnset__colors { display: grid; grid-template-columns: 90px repeat(3, minmax(0, 200px)); gap: 10px 28px; align-items: center; max-width: 860px; margin-bottom: 18px; }
-.cmm-btnset__head { font-size: 15px; font-weight: 600; }
-.cmm-btnset__state { font-size: 13px; font-weight: 600; color: #50575e; font-family: Consolas, Monaco, monospace; }
 .cmm-btnset > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }
 .cmm-btnset > .cmm-sizegrid + .cmm-shadowset { margin-top: 14px; }
-@media (max-width: 782px) { .cmm-btnset__colors { grid-template-columns: 70px repeat(3, minmax(0, 1fr)); gap: 8px 12px; } }
 
 /* Tabs inside a tab (Appearance → Basics, → Categories): a segmented switch, not tabs again. */
 .cmm-subpanel .cmm-subtabs { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0 0 18px; padding: 4px; border: 1px solid var(--cmm-line, #dcdcde); border-radius: 999px; background: #fff; }
@@ -1418,14 +1413,12 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 /* The switch by the title of “Margin, border, padding & radius”; under the editor the border's style and colour. */
 h3.cmm-label-row .cmm-boxswitch { display: inline-flex; align-items: center; margin: 0; font-size: inherit; font-weight: inherit; cursor: pointer; }
 h3.cmm-label-row .cmm-boxswitch[hidden] { display: none; }
-.cmm-boxset__border, .cmm-typorow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 40px; margin-top: 16px; }
+.cmm-boxset__border { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 40px; margin-top: 16px; }
 /* Under the box editor (its links): the border's row as far from them everywhere as under Choosing a menu (its 14px and 16px apart, 30px; here the margins meet in one). */
 .cmm-boxfield + .cmm-boxset__border { margin-top: 30px; }
-.cmm-boxset__border .cmm-field, .cmm-typorow .cmm-field { margin: 0; }
+.cmm-boxset__border .cmm-field { margin: 0; }
 /* Colours of one state (normal / hover) in the same row, as far apart as the fields beside them (Dish cards → Margin, border, padding & radius). */
 .cmm-boxset__border > .cmm-stateonly { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 40px; } .cmm-boxset__border > .cmm-stateonly[hidden] { display: none; }
-.cmm-typorow { margin: 0 0 16px; }
-.cmm-admin .cmm-typorow select { min-width: 210px; }
 .cmm-boxset__label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .cmm-boxset__label label { margin: 0; font-weight: 600; }
 .cmm-boxset__label .cmm-states { margin-left: 0; font-size: 13px; }
@@ -1509,3 +1502,13 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 .cmm-subtabs__tab:disabled, .cmm-subtabs__tab:disabled:hover { opacity: .45; cursor: not-allowed; background: none; color: #50575e; }
 .cmm-fxcontent .cmm-card, .cmm-catcontent .cmm-card, .cmm-menucontent .cmm-card, .cmm-searchcontent .cmm-card, .cmm-tabscontent .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
 .cmm-fxm-head { margin: 20px 0 12px !important; font-size: 15px !important; }
+
+/* Dish cards → Content of the cards → Button: the switches one under another with the same gap (their own
+   paddings and the label-row's margin out), then the row of fields 16px under them, as the other tabs. */
+.cmm-dcc-btnpanel:not([hidden]), .cmm-dcc-btnpanel .cmm-dcc-addmore, .cmm-dcc-btnpanel .cmm-dcc-addmore > .cmm-dcc-textadd { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.cmm-dcc-btnpanel .cmm-dcc-addmore { align-self: stretch; }
+.cmm-dcc-btnpanel .cmm-choice { min-height: 24px; margin: 0; padding: 0; }
+.cmm-dcc-btnpanel .cmm-choice.cmm-label-row { margin-bottom: 0; }
+.cmm-dcc-btnpanel .cmm-dish-for[hidden] { display: none; }
+.cmm-dcc-btnpanel .cmm-dcc-addmore > .cmm-sizegrid { align-self: stretch; margin-top: 4px; }
+.cmm-dcc-btnpanel .cmm-sizegrid .cmm-field { margin: 0; }

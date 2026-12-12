@@ -2315,7 +2315,17 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( 'filter', cmm_menu_mode( array( 'menunav_mode' => 'x' ) ) );
 	}
 
-	public function test_category_tabs_and_pictures_as_the_menus() {
+	public function test_filter_buttons_style_as_the_tabs() {
+		$m = $this->ids['menu'];
+		// As the menu tabs: off, the look's background (the one set kept); on, their own; the outline preset too.
+		$this->settings( array( 'filt_box' => 0, 'filt_bg' => '#ff0000' ) );
+		$this->assertStringNotContainsString( '#ff0000', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'filt_box' => 1 ) );
+		$this->assertStringContainsString( '--cmm-tab-bg:#ff0000;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertSame( 'outline', CMM_Admin::sanitize_settings( array( 'filt_style' => 'outline' ) )['filt_style'] );
+	}
+
+		public function test_category_tabs_and_pictures_as_the_menus() {
 		$m   = $this->ids['menu'];
 		$nav = function () use ( $m ) {
 			return $this->sc( "[cmm_categories menu=\"$m\"]" );

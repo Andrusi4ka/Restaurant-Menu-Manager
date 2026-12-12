@@ -2840,10 +2840,7 @@ function cmm_tab_styles( $p = '' ) {
 			),
 		),
 	);
-	if ( 'filt' === $p || '' === $p ) {
-		unset( $all['outline'] ); // The filter buttons: their four looks.
-	}
-	return $all;
+	return $all; // The menu tabs, the category tabs and the filter buttons: the same five.
 }
 
 /**
@@ -3256,15 +3253,12 @@ function cmm_menus_label_view( $s ) {
  * Style of the menu tabs (Appearance → Choosing a menu): its switch. Not
  * chosen yet: on when a number, a border style, a background or the shadow is
  * set, so what was set before stays. The category tabs (cmm_chips_view(), tabs_of chips): the same. The filter
- * buttons' own look (tabs_of filt): its numbers and border style only, as before.
+ * buttons' own look (tabs_of filt): the same.
  *
  * @param array $s Settings (or a cmm_chips_view()).
  * @return bool
  */
 function cmm_tabs_box_on( $s ) {
-	if ( isset( $s['tabs_of'] ) && 'filt' === $s['tabs_of'] ) {
-		return cmm_box_on( $s, 'tabs' );
-	}
 	return cmm_box_on( $s, 'tabs', array( 'tabs_bg', 'tabs_bg_hover', 'tabs_bg_active', 'tabs_shadow' ) );
 }
 

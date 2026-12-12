@@ -1013,12 +1013,10 @@ class CMM_Frontend {
 		}
 		if ( ! $own ) {
 			$s['tabs_bcolor'] = $s['tabs_bcolor_hover'] = $s['tabs_bcolor_active'] = ''; // Off: the look's border colour too.
-			if ( empty( $s['tabs_of'] ) || 'chips' === $s['tabs_of'] ) {
-				// The menu and category tabs (their Style): the look's background and no shadow too.
-				$s['tabs_bg'] = $s['tabs_bg_hover'] = $s['tabs_bg_active'] = '';
-				foreach ( preg_grep( '/^tabs_shadow/', array_keys( cmm_default_settings() ) ) as $k ) {
-					$s[ $k ] = cmm_default_settings()[ $k ];
-				}
+			// The menu and category tabs, the filter buttons (their Style): the look's background and no shadow too.
+			$s['tabs_bg'] = $s['tabs_bg_hover'] = $s['tabs_bg_active'] = '';
+			foreach ( preg_grep( '/^tabs_shadow/', array_keys( cmm_default_settings() ) ) as $k ) {
+				$s[ $k ] = cmm_default_settings()[ $k ];
 			}
 		}
 		foreach ( cmm_tab_colors( $s ) as $st => $c ) {

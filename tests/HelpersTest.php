@@ -375,10 +375,10 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( 'var(--cmm-accent)', $colors['active']['bg'] );
 		$t['tabs_bg_hover'] = '#123456';
 		$this->assertSame( '#123456', cmm_tab_colors( $t, false )['hover']['bg'] );
-		// The menu and category tabs: five presets; the filter buttons: the first four.
+		// The menu and category tabs and the filter buttons: the same five presets.
 		$this->assertSame( array( 'pill', 'buttons', 'underline', 'segmented', 'outline' ), array_keys( cmm_tab_styles( 'tabs' ) ) );
 		$this->assertSame( array_keys( cmm_tab_styles( 'tabs' ) ), array_keys( cmm_tab_styles( 'chips' ) ) );
-		$this->assertSame( array( 'pill', 'buttons', 'underline', 'segmented' ), array_keys( cmm_tab_styles( 'filt' ) ) );
+		$this->assertSame( array_keys( cmm_tab_styles( 'tabs' ) ), array_keys( cmm_tab_styles( 'filt' ) ) );
 		$this->assertSame( array_keys( cmm_tab_styles( 'filt' ) ), array_keys( cmm_tab_styles() ) );
 		$t['tabs_style'] = 'underline';
 		$this->assertSame( 'underline', cmm_tab_style( $t )['key'] );
@@ -387,10 +387,11 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( array( 0, 0, 0, 0 ), cmm_tab_style( $t )['radius'] );
 		$this->assertSame( array( 'transparent', 'var(--cmm-accent)', 'var(--cmm-accent)' ), array( cmm_tab_colors( $t )['active']['bg'], cmm_tab_colors( $t )['active']['color'], cmm_tab_colors( $t )['active']['bcolor'] ) );
 		$this->assertSame( 'outline', cmm_tab_style( cmm_chips_view( array_merge( cmm_settings(), array( 'chips_style' => 'outline' ) ) ) )['key'], 'The category tabs: the outline too.' );
-		$this->assertSame( 'pill', cmm_tab_style( cmm_chips_view( array_merge( cmm_settings(), array( 'filt_style' => 'outline' ) ), 'filt' ) )['key'], 'The filter buttons: no outline.' );
-		// The category tabs' style, as the menu tabs': a background or a shadow set counts as on; the filter buttons' not.
+		$this->assertSame( 'outline', cmm_tab_style( cmm_chips_view( array_merge( cmm_settings(), array( 'filt_style' => 'outline' ) ), 'filt' ) )['key'], 'The filter buttons: the outline too.' );
+		// The category tabs' and the filter buttons' style, as the menu tabs': a background or a shadow set counts as on.
 		$this->assertTrue( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'chips_box' => '', 'chips_bg' => '#ff0000' ) ) ) ) );
-		$this->assertFalse( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'filt_box' => '', 'filt_bg' => '#ff0000' ) ), 'filt' ) ) );
+		$this->assertTrue( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'filt_box' => '', 'filt_bg' => '#ff0000' ) ), 'filt' ) ) );
+		$this->assertFalse( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'filt_box' => 0, 'filt_bg' => '#ff0000' ) ), 'filt' ) ) );
 		$u = cmm_chips_view( array_merge( cmm_settings(), array( 'chips_style' => 'underline' ) ) );
 		$this->assertSame( 'underline', cmm_tab_style( $u )['key'] );
 		$this->assertSame( 'transparent', cmm_tab_colors( $u )['normal']['bg'] );
