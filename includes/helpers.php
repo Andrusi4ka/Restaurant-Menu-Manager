@@ -52,8 +52,6 @@ function cmm_build_default_settings() {
 		'heading_font'      => 'inherit',
 		'google_fonts'      => array(), // The chosen Google fonts: family => [ category, weights ] (cmm_google_font()).
 		'font_size'         => array( 'd' => '16', 't' => '', 'm' => '' ), // Base size on each screen, px ('' on a tablet / phone: as the larger screen).
-		'title_line'        => '', // The line under the headings of the categories and menus: see cmm_title_lines().
-		'title_line_color'  => '', // '' = the main colour.
 		'radius'            => 10,
 		'default_layout'    => 'list', // grid | list ('compact', from before: list, lines, no pictures).
 		// Dish cards as a grid (Settings → Appearance → Dish cards); empty: as now.
@@ -281,14 +279,18 @@ function cmm_build_default_settings() {
 		'more_on'           => 0,
 		'more_count'        => array( 'd' => '8', 't' => '', 'm' => '' ), // Each screen; tablet, phone '' = as the larger one.
 		// Several menus on a page: buttons to choose one as 'tabs' or 'images' (pictures); the tabs
-		// may have a small picture of the menu before the name (menunav_pics; 'chips' from before: so).
+		// may have a small picture of the menu before the name (menunav_pics, each screen; 'chips' from before: so).
 		'menus_nav'         => 'tabs',
-		'menunav_pics'      => 0,
+		'menunav_mode'      => 'filter', // Choosing a menu → Behaviour, a click on a menu: filter (only the chosen one) | anchor (scroll to it, all stay).
+		'menunav_sticky'    => 0,        // The menu choice stays at the top while scrolling (pictures: a small copy of them).
+		'menunav_offset'    => array( 'd' => '', 't' => '', 'm' => '' ), // Its space at the top on each screen; empty: the categories' (cat_offset).
+		'menunav_pics'      => array( 'd' => 0, 't' => 0, 'm' => 0 ),
 		'menunav_img'       => array( 'd' => 32, 't' => '', 'm' => '' ),      // chips: the picture, px (20–64), each screen.
 		'menunav_shape'     => array( 'd' => 'round', 't' => '', 'm' => '' ), // chips: round | rounded, each screen.
 		'menus_all_img'     => 0, // Picture of “All” when the menus are pictures (0 = small squares).
-		'menus_tile'        => 'below', // Layout of the pictures: see cmm_menu_tile_layouts().
-		'menus_shade'       => 'flat',  // Name on the picture, the overlay: flat (the whole picture, menus_overlay…) | gradient (after the name) | none ('' from before: gradient).
+		'menus_preset'      => 'below', // The menu pictures' preset (cmm_menus_presets()): its values greyed in the fields left empty.
+		'menus_tile'        => '', // The menu pictures' Placement: '' (Default: under the picture) | below | bottom (on the picture). The category pictures: their layout (cmm_menu_tile_layouts()).
+		'menus_shade'       => '', // Name on the picture, the overlay (Kind): '' (Default: gradient) | flat (the whole picture, menus_overlay…) | gradient (after the name) | none.
 		'menus_tile_count'  => 1,       // The number of dishes on the pictures.
 		'menus_zoom'        => 1,       // The picture grows a little on hover.
 		// Pictures in a row and the space between them: computer, tablet, phone.
@@ -299,10 +301,11 @@ function cmm_build_default_settings() {
 		'menus_ratio'       => 'auto', // 'custom': own width : height on a screen at least (cmm_tile_ratio_pairs()).
 		'menus_ratio_w'     => array( 'd' => '', 't' => '', 'm' => '' ), // Each screen; empty: the layout's / the larger screen's.
 		'menus_ratio_h'     => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_img_radius'  => array( 'd' => '', 't' => '', 'm' => '' ), // The photo's own corners, px, each screen; empty: the frame's, less the inner space.
 		// Corners and frame per screen, see cmm_box_value(). Corners of the computer empty: as Appearance → Colours and shape.
 		'menus_radius'      => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 		'menus_radius_link' => 1, // The four corners set together.
-		'menus_border'      => array( 'd' => array( 0, 0, 0, 0 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_border'      => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ), // Empty: the preset's.
 		'menus_border_link' => 1,
 		'menus_border_style' => 'solid', // solid | dashed | dotted | double.
 		'menus_box'          => '', // The switch of margin, border, padding & radius: '' (not chosen: on when changed), 1, 0.
@@ -342,6 +345,7 @@ function cmm_build_default_settings() {
 		'menus_name_style'          => array( 'd' => '', 't' => '', 'm' => '' ), // normal | italic.
 		'menus_name_letter'         => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menus_name_line'           => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_name_align'          => array( 'd' => '', 't' => '', 'm' => '' ), // The menu pictures: '' (as the caption) | start | center | end.
 		'menus_name_bg'             => '',
 		'menus_name_bg_hover'       => '',
 		'menus_name_bg_active'      => '',
@@ -360,6 +364,7 @@ function cmm_build_default_settings() {
 		'menus_count_style'         => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menus_count_letter'        => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menus_count_line'          => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menus_count_align'         => array( 'd' => '', 't' => '', 'm' => '' ),
 		'menus_cap_align'           => array( 'd' => '', 't' => '', 'm' => '' ), // '' (the layout's) | start | center | end.
 		'menus_cap_valign'          => '', // Under / above / on the picture: '' (the layout's) | start (top) | center | end (bottom).
 		'menus_cap_bg'              => '', // Under / above the picture: the caption's background, each state.
@@ -375,9 +380,9 @@ function cmm_build_default_settings() {
 		'menus_margin_unit'  => array( 'px', 'px', 'px', 'px' ),
 		'menus_padding_unit' => array( 'px', 'px', 'px', 'px' ),
 		// Space around each picture and inside it (between the frame and the picture), per screen.
-		'menus_margin'      => array( 'd' => array( 0, 0, 0, 0 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_margin'      => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ), // Empty: the preset's.
 		'menus_margin_link' => 1,
-		'menus_padding'     => array( 'd' => array( 0, 0, 0, 0 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menus_padding'     => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ), // Empty: the preset's.
 		'menus_padding_link' => 1,
 		// Shadow of the menu pictures (as WP Swiper's Image shadow); the standard one: light, always there when on.
 		'menus_shadow'         => 1,
@@ -388,7 +393,7 @@ function cmm_build_default_settings() {
 		'menus_shadow_spread'  => 0,
 		'menus_shadow_color'   => 'rgba(0,0,0,0.1)', // With its opacity since 2026-11-30 (rgba); see cmm_shadow_color().
 		'menus_shadow_opacity' => 100, // %, the older way; 100: the opacity is in the colour.
-		'menus_border_color' => '#e5e5e5',
+		'menus_border_color' => '', // Empty: #e5e5e5.
 		// The menus as tabs (Settings → Appearance → Choosing a menu): the look, see
 		// cmm_tab_styles(); where they stand: start | center | end | stretch; too many
 		// for one row: scroll | wrap. Empty numbers and colours: as the look.
@@ -595,7 +600,7 @@ function cmm_build_default_settings() {
 		'catbox_shadow_spread' => 0,
 		'catbox_shadow_color'  => 'rgba(0,0,0,0.15)',
 		'cat_view'             => 'menus',   // menus (as the menus are chosen: cmm_cat_view()) | buttons | images, the last two with their own look ('chips' from before: buttons with a picture).
-		'catnav_pics'          => 0,         // The buttons with a small picture of each category (Image).
+		'catnav_pics'          => 0,         // The buttons with a small picture of each category (Photo): on each screen (one number from before: every screen).
 		'cat_chip_img'         => array( 'd' => 32, 't' => '', 'm' => '' ),      // Its size, px (20–64), each screen (one number from before: the computer's).
 		'cat_chip_shape'       => array( 'd' => 'round', 't' => '', 'm' => '' ), // round | rounded, each screen.
 		// Icons of the diets and allergens (cmm_filter_icon()).
@@ -613,14 +618,10 @@ function cmm_build_default_settings() {
 		'search_clear'      => 1,       // Button “×” to empty the field.
 		'search_count'      => 1,       // “Dishes found: 5”.
 		// The search button (it also searches; the field searches while typing):
-		// icon | text | both, inside the field or next to it; colours '' = main colour / white.
+		// icon | text | both, inside the field or next to it; its colours: Basics → Buttons (the main button).
 		'search_button'          => array( 'd' => 0, 't' => 0, 'm' => 0 ), // On each screen (1 | 0; one number from before: on all).
 		'search_btn_view'        => 'icon',
 		'search_btn_place'       => 'inside',
-		'search_btn_bg'          => '',
-		'search_btn_color'       => '',
-		'search_btn_bg_hover'    => '',
-		'search_btn_color_hover' => '',
 		// The search field's margin, border, padding, corners on each screen (empty: as now, see
 		// cmm_search_look()), its border-style, its colours normal / focus ('' = as now).
 		'search_font_size'    => array( 'd' => '', 't' => '', 'm' => '' ), // px on each screen ('' = as now; a tablet / phone: the larger screen's).
@@ -1153,6 +1154,7 @@ function cmm_cats_view( $s = null, $own = false ) {
 			$s[ $k ] = $s[ $c ];
 		}
 	}
+	$s['menus_of'] = 'cats'; // Whose pictures: the categories' own (cmm_menus_box_on(), CMM_Frontend::tiles_nav()).
 	return $s;
 }
 
@@ -1616,7 +1618,8 @@ function cmm_icon_label( $key, $label, $show ) {
  * (and "chips" saved before the switch).
  *
  * The category buttons with a small picture of each category: switched on
- * under Appearance → Categories → Image (or "chips" saved before the switch).
+ * under Appearance → Choosing a category → Content of the category tabs → Photo, on each screen (or "chips" saved
+ * before the switch).
  *
  * @param array $s Settings.
  * @return bool
@@ -1625,7 +1628,7 @@ function cmm_cat_pics( $s ) {
 	if ( 'menus' === $s['cat_view'] ) { // As the menus' tabs: their picture.
 		return 'images' !== $s['menus_nav'] && cmm_menu_pics( $s['menus_nav'], $s );
 	}
-	return 'chips' === $s['cat_view'] || ( 'buttons' === $s['cat_view'] && ! empty( $s['catnav_pics'] ) );
+	return 'chips' === $s['cat_view'] || ( 'buttons' === $s['cat_view'] && in_array( true, cmm_dev_bools( $s['catnav_pics'] ), true ) );
 }
 
 /**
@@ -1699,11 +1702,24 @@ function cmm_cat_view_migrate( $s ) {
  *
  * @param string     $view tabs | chips | images.
  * @param array|null $s    Settings.
- * @return bool
+ * @return bool On some screen.
  */
 function cmm_menu_pics( $view, $s = null ) {
 	$s = $s ? $s : cmm_settings();
-	return 'chips' === $view || ( 'tabs' === $view && ! empty( $s['menunav_pics'] ) );
+	return 'chips' === $view || ( 'tabs' === $view && in_array( true, cmm_dev_bools( $s['menunav_pics'] ), true ) );
+}
+
+/**
+ * The screens where the menus' tabs show no small picture (menunav_pics on
+ * each screen; one number saved before: every screen; 'chips': none).
+ *
+ * @param string     $view tabs | chips | images.
+ * @param array|null $s    Settings.
+ * @return array d | t | m off.
+ */
+function cmm_menu_pics_off( $view, $s = null ) {
+	$s = $s ? $s : cmm_settings();
+	return 'chips' === $view ? array() : array_keys( cmm_dev_bools( $s['menunav_pics'] ), false, true );
 }
 
 /**
@@ -1724,6 +1740,7 @@ function cmm_chips_view( $s = null, $p = 'chips' ) {
 			$s[ 'tabs_' . substr( $k, strlen( $pre ) ) ] = $v;
 		}
 	}
+	$s['tabs_of'] = rtrim( $pre, '_' ); // Whose look: cmm_tab_style().
 	return $s;
 }
 
@@ -1840,41 +1857,6 @@ function cmm_type_value( $prop, $value ) {
 }
 
 /**
- * The line under the headings of the categories and menus (Settings →
- * Appearance → Fonts): value => [ label, width in px ].
- *
- * @return array
- */
-function cmm_title_lines() {
-	return array(
-		''      => array( __( 'As the design', 'restaurant-menu-manager' ), 2 ),
-		'none'  => array( __( 'No line', 'restaurant-menu-manager' ), 0 ),
-		'thin'  => array( __( 'Thin', 'restaurant-menu-manager' ), 1 ),
-		'thick' => array( __( 'Thick', 'restaurant-menu-manager' ), 3 ),
-	);
-}
-
-/**
- * CSS of the line under the headings ('' = as the design).
- *
- * @param array $s Settings.
- * @return string
- */
-function cmm_title_line_css( $s ) {
-	$lines = cmm_title_lines();
-	$line  = isset( $s['title_line'] ) && is_string( $s['title_line'] ) && isset( $lines[ $s['title_line'] ] ) ? $s['title_line'] : '';
-	$color = cmm_sanitize_color( isset( $s['title_line_color'] ) ? $s['title_line_color'] : '' );
-	if ( '' === $line && '' === $color ) {
-		return '';
-	}
-	$sel = '.cmm .cmm-cat__title,.cmm .cmm-multi__title';
-	if ( 'none' === $line ) {
-		return $sel . '{border-bottom:0;padding-bottom:0}';
-	}
-	return $sel . '{border-bottom:' . $lines[ $line ][1] . 'px solid ' . ( $color ? $color : 'var(--cmm-accent)' ) . '}';
-}
-
-/**
  * CSS of the typography: only what is set; tablet (up to 1024 px) and phone
  * (up to 600 px) only where they differ. Added after the design's stylesheet,
  * so it wins over the design.
@@ -1953,7 +1935,7 @@ function cmm_type_css( $s = null ) {
 			$rules['d'] .= $sel . '{color:' . $c . '}';
 		}
 	}
-	return cmm_title_line_css( $s ) . $rules['d'] .
+	return $rules['d'] .
 		( '' !== $rules['t'] ? '@media (max-width:1024px){' . $rules['t'] . '}' : '' ) .
 		( '' !== $rules['m'] ? '@media (max-width:600px){' . $rules['m'] . '}' : '' );
 }
@@ -1995,6 +1977,52 @@ function cmm_cat_offsets( $s = null ) {
 	$out = array();
 	foreach ( cmm_dev_chain( isset( $s['cat_offset'] ) ? $s['cat_offset'] : '', '0' ) as $dev => $one ) {
 		$out[ $dev ] = is_numeric( $one ) ? max( 0, min( 300, (int) $one ) ) : 0;
+	}
+	return $out;
+}
+
+/**
+ * What a click on a menu can do (Settings → Appearance → Choosing a menu → Behaviour).
+ *
+ * @return array key => label.
+ */
+function cmm_menu_modes() {
+	return array(
+		'filter' => __( 'Filter: only the chosen menu', 'restaurant-menu-manager' ),
+		'anchor' => __( 'Scroll to the menu (all stay)', 'restaurant-menu-manager' ),
+	);
+}
+
+/**
+ * What a click on a menu does now (an unknown value: filter).
+ *
+ * @param array|null $s Settings (null: the saved ones).
+ * @return string filter | anchor.
+ */
+function cmm_menu_mode( $s = null ) {
+	$s = null === $s ? cmm_settings() : $s;
+	return isset( $s['menunav_mode'] ) && is_string( $s['menunav_mode'] ) && isset( cmm_menu_modes()[ $s['menunav_mode'] ] ) ? $s['menunav_mode'] : 'filter';
+}
+
+/**
+ * The space above the menu choice while it stays at the top, on each screen: its own (an empty tablet / phone: the
+ * larger screen's), else the categories' (cmm_cat_offsets()). None of its own: [] (as the categories').
+ *
+ * @param array|null $s Settings (null: the saved ones).
+ * @return array d | t | m => px, or [].
+ */
+function cmm_menu_offsets( $s = null ) {
+	$s   = null === $s ? cmm_settings() : $s;
+	$own = cmm_dev_values( isset( $s['menunav_offset'] ) ? $s['menunav_offset'] : '' );
+	if ( ! array_filter( $own, 'is_numeric' ) ) {
+		return array();
+	}
+	$cat  = cmm_cat_offsets( $s );
+	$out  = array();
+	$prev = null;
+	foreach ( array( 'd', 't', 'm' ) as $dev ) {
+		$prev        = is_numeric( $own[ $dev ] ) ? max( 0, min( 300, (int) $own[ $dev ] ) ) : $prev;
+		$out[ $dev ] = null === $prev ? $cat[ $dev ] : $prev;
 	}
 	return $out;
 }
@@ -2240,6 +2268,7 @@ function cmm_settings() {
 				$saved[ $p . 'shade' ] = 'gradient';
 			}
 		}
+		$saved        = cmm_menus_preset_migrate( cmm_menus_preset_migrate( $saved ), 'cats_' );
 		$saved        = cmm_grid_migrate( cmm_catimg_migrate( cmm_dm_migrate( cmm_cat_view_migrate( $saved ) ) ) ); // The look of the categories chosen as before; the dish window “Text only”.
 		$merged       = cmm_tile_migrate( cmm_tile_migrate( wp_parse_args( $saved, $defaults ) ), 'cats_' ); // The pictures' layouts from before.
 		$merged       = cmm_filt_migrate( $merged ); // The filter buttons as the category buttons from before.
@@ -2739,17 +2768,19 @@ function cmm_shadow_css( $s, $p = 'menus', $states = array( 'hover', 'active' ) 
  * Looks of the menu tabs: what each sets (an empty setting takes it).
  * Colours: accent, text, line, card, white, none; null in hover / active:
  * as normal. Numbers: px; four: top, right, bottom, left (corners: top
- * left, top right, bottom right, bottom left).
+ * left, top right, bottom right, bottom left). The menu tabs (tabs) and the
+ * category tabs (chips) have five presets; the filter buttons the first four.
  *
+ * @param string $p tabs | chips: the five looks; filt: the first four.
  * @return array key => definition.
  */
-function cmm_tab_styles() {
+function cmm_tab_styles( $p = '' ) {
 	$pill_colors = array(
 		'normal' => array( 'bg' => 'white', 'color' => 'text', 'bcolor' => 'line' ),
 		'hover'  => array( 'bg' => null, 'color' => 'accent', 'bcolor' => 'accent' ),
 		'active' => array( 'bg' => 'accent', 'color' => 'white', 'bcolor' => 'accent' ),
 	);
-	return array(
+	$all = array(
 		'pill'      => array(
 			'label'   => __( 'Pills', 'restaurant-menu-manager' ),
 			'gap'     => 8,
@@ -2794,18 +2825,37 @@ function cmm_tab_styles() {
 				'active' => array( 'bg' => 'accent', 'color' => 'white', 'bcolor' => 'accent' ),
 			),
 		),
+		// The menu tabs only: a thin square frame, the chosen one framed and written in the main colour.
+		'outline'   => array(
+			'label'   => __( 'Outline', 'restaurant-menu-manager' ),
+			'gap'     => 8,
+			'margin'  => array( 0, 0, 0, 0 ),
+			'border'  => array( 1, 1, 1, 1 ),
+			'padding' => array( 6, 14, 6, 14 ),
+			'radius'  => array( 0, 0, 0, 0 ),
+			'colors'  => array(
+				'normal' => array( 'bg' => 'none', 'color' => 'text', 'bcolor' => 'line' ),
+				'hover'  => array( 'bg' => null, 'color' => 'accent', 'bcolor' => 'accent' ),
+				'active' => array( 'bg' => null, 'color' => 'accent', 'bcolor' => 'accent' ),
+			),
+		),
 	);
+	if ( 'filt' === $p || '' === $p ) {
+		unset( $all['outline'] ); // The filter buttons: their four looks.
+	}
+	return $all;
 }
 
 /**
- * The look of the tabs saved (an unknown one: pills).
+ * The look of the tabs saved (an unknown one: pills): the menu tabs' preset,
+ * the category / filter buttons' (cmm_chips_view(), tabs_of) look.
  *
  * @param array $s Settings.
  * @return array cmm_tab_styles() entry, with 'key'.
  */
 function cmm_tab_style( $s ) {
-	$all = cmm_tab_styles();
-	$key = isset( $all[ $s['tabs_style'] ] ) ? $s['tabs_style'] : 'pill';
+	$all = cmm_tab_styles( empty( $s['tabs_of'] ) ? 'tabs' : $s['tabs_of'] );
+	$key = isset( $s['tabs_style'], $all[ $s['tabs_style'] ] ) ? $s['tabs_style'] : 'pill';
 	return $all[ $key ] + array( 'key' => $key );
 }
 
@@ -2982,6 +3032,12 @@ function cmm_menus_box_on( $s ) {
 			return true;
 		}
 	}
+	// Style of the menu (category) choice pictures: a shadow not the standard one, a background, count too.
+	foreach ( cmm_menus_style_keys() as $k ) {
+		if ( isset( $s[ $k ] ) && (string) $s[ $k ] !== (string) $d[ $k ] ) {
+			return true;
+		}
+	}
 	return false;
 }
 
@@ -3008,10 +3064,208 @@ function cmm_menus_box_view( $s ) {
 		return $s;
 	}
 	$d = cmm_default_settings();
-	foreach ( cmm_menus_box_keys() as $k ) {
+	$keys = array_merge( cmm_menus_box_keys(), cmm_menus_style_keys() ); // The standard shadow and no background too (their style holds them).
+	foreach ( $keys as $k ) {
 		$s[ $k ] = $d[ $k ];
 	}
 	return $s;
+}
+
+/**
+ * The settings of the menu pictures' shadow (Style of the menu choice pictures).
+ *
+ * @return array
+ */
+function cmm_menus_shadow_keys() {
+	return array_values( preg_grep( '/^menus_shadow/', array_keys( cmm_default_settings() ) ) );
+}
+
+/**
+ * The settings in the menu pictures' style besides the frame: the background of the caption (each state), the shadow.
+ *
+ * @return array
+ */
+function cmm_menus_style_keys() {
+	return array_merge( array( 'menus_cap_bg', 'menus_cap_bg_hover', 'menus_cap_bg_active' ), cmm_menus_shadow_keys() );
+}
+
+/**
+ * The presets of the menu pictures (Choosing a menu → Images → Presets): the values of the fields left empty.
+ * values: the choices; ratio: width : height of the photo; img_radius: the photo's corners ('': the frame's);
+ * box: margin, border, padding, radius in px ('r': the corners of Basics → Colours and shape).
+ *
+ * @return array key => array( 'label', 'values', 'ratio', 'img_radius', 'box' ).
+ */
+function cmm_menus_presets() {
+	$box = static function ( $border, $padding, $radius ) {
+		return array( 'margin' => 0, 'border' => $border, 'padding' => $padding, 'radius' => $radius );
+	};
+	return array(
+		'below'    => array(
+			'label'      => __( 'Name under the picture', 'restaurant-menu-manager' ),
+			'values'     => array( 'menus_tile' => 'below', 'menus_shade' => 'gradient', 'menus_cap_valign' => '', 'menus_name_align' => 'center', 'menus_count_align' => 'center', 'menus_name_transform' => '' ),
+			'ratio'      => array( 4, 3 ),
+			'img_radius' => '',
+			'box'        => $box( 0, 0, 'r' ),
+		),
+		'photo'    => array(
+			'label'      => __( 'Name on the picture', 'restaurant-menu-manager' ),
+			'values'     => array( 'menus_tile' => 'bottom', 'menus_shade' => 'gradient', 'menus_cap_valign' => 'end', 'menus_name_align' => 'start', 'menus_count_align' => 'start', 'menus_name_transform' => '' ),
+			'ratio'      => array( 4, 5 ),
+			'img_radius' => '',
+			'box'        => $box( 0, 0, 'r' ),
+		),
+		'dark'     => array(
+			'label'      => __( 'Darkened picture', 'restaurant-menu-manager' ),
+			'values'     => array( 'menus_tile' => 'bottom', 'menus_shade' => 'flat', 'menus_cap_valign' => 'center', 'menus_name_align' => 'center', 'menus_count_align' => 'center', 'menus_name_transform' => 'uppercase' ),
+			'ratio'      => array( 1, 1 ),
+			'img_radius' => '',
+			'box'        => $box( 0, 0, 'r' ),
+		),
+		'polaroid' => array(
+			'label'      => __( 'Polaroid', 'restaurant-menu-manager' ),
+			'values'     => array( 'menus_tile' => 'below', 'menus_shade' => 'gradient', 'menus_cap_valign' => '', 'menus_name_align' => 'center', 'menus_count_align' => 'center', 'menus_name_transform' => '' ),
+			'ratio'      => array( 1, 1 ),
+			'img_radius' => 2,
+			'box'        => $box( 1, 8, 4 ),
+		),
+		'outline'  => array(
+			'label'      => __( 'Outline', 'restaurant-menu-manager' ),
+			'values'     => array( 'menus_tile' => 'below', 'menus_shade' => 'gradient', 'menus_cap_valign' => '', 'menus_name_align' => 'start', 'menus_count_align' => 'start', 'menus_name_transform' => '' ),
+			'ratio'      => array( 4, 3 ),
+			'img_radius' => 0,
+			'box'        => $box( 1, 0, 0 ),
+		),
+	);
+}
+
+/**
+ * The preset of the menu pictures chosen (an unknown one: the name under the picture), its box in numbers.
+ *
+ * @param array $s Settings.
+ * @return array As cmm_menus_presets(), with 'key' and 'look' (margin | border | padding | radius => [4]).
+ */
+function cmm_menus_preset( $s ) {
+	$all = cmm_menus_presets();
+	$key = isset( $s['menus_preset'] ) && isset( $all[ (string) $s['menus_preset'] ] ) ? (string) $s['menus_preset'] : 'below';
+	$p   = $all[ $key ] + array( 'key' => $key );
+	$r   = max( 0, min( 100, (int) ( isset( $s['radius'] ) ? $s['radius'] : 10 ) ) );
+	foreach ( $p['box'] as $g => $v ) {
+		$p['look'][ $g ] = array_fill( 0, 4, 'r' === $v ? $r : (int) $v );
+	}
+	return $p;
+}
+
+/**
+ * The menu (or category: cmm_cats_view()) pictures as shown: the fields left empty take the preset's values.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_menus_preset_view( $s ) {
+	$p = cmm_menus_preset( $s );
+	foreach ( $p['values'] as $k => $v ) {
+		if ( in_array( $k, array( 'menus_name_align', 'menus_count_align', 'menus_name_transform' ), true ) ) {
+			$own = cmm_dev_values( isset( $s[ $k ] ) ? $s[ $k ] : '' );
+			if ( '' === $own['d'] ) {
+				$own['d'] = $v; // The tablet and the phone: as the larger screen.
+			}
+			$s[ $k ] = $own;
+		} elseif ( ! isset( $s[ $k ] ) || '' === (string) $s[ $k ] ) {
+			$s[ $k ] = $v;
+		}
+	}
+	$imr = cmm_dev_values( isset( $s['menus_img_radius'] ) ? $s['menus_img_radius'] : '' );
+	if ( '' === $imr['d'] && '' !== $p['img_radius'] ) {
+		$imr['d'] = $p['img_radius'];
+	}
+	$s['menus_img_radius'] = $imr;
+	foreach ( $p['look'] as $g => $nums ) {
+		$box = cmm_box_value( isset( $s[ 'menus_' . $g ] ) ? $s[ 'menus_' . $g ] : array(), 'radius' === $g ? cmm_radius_max() : cmm_box_max() );
+		foreach ( $box['d'] as $i => $v ) {
+			$box['d'][ $i ] = '' === $v ? $nums[ $i ] : $v;
+		}
+		$s[ 'menus_' . $g ] = $box;
+	}
+	if ( empty( $s['menus_border_color'] ) ) {
+		$s['menus_border_color'] = '#e5e5e5';
+	}
+	return $s;
+}
+
+/**
+ * Settings saved before the presets of the menu (or category) pictures: the standard values from then (no margin,
+ * border or padding, the corners of Basics, the light border colour, the name under the picture) are the preset's (empty).
+ *
+ * @param array  $saved Saved settings.
+ * @param string $pre   menus_ (the menu pictures) or cats_ (the category pictures).
+ * @return array
+ */
+function cmm_menus_preset_migrate( $saved, $pre = 'menus_' ) {
+	if ( isset( $saved[ $pre . 'preset' ] ) || ! isset( $saved[ $pre . 'tile' ] ) ) {
+		return $saved;
+	}
+	foreach ( array( 'border', 'margin', 'padding', 'radius' ) as $g ) {
+		if ( ! isset( $saved[ $pre . $g ]['d'] ) || ! is_array( $saved[ $pre . $g ]['d'] ) ) {
+			continue;
+		}
+		$std = 'radius' === $g ? (int) ( isset( $saved['radius'] ) ? $saved['radius'] : 10 ) : 0;
+		$all = true;
+		foreach ( $saved[ $pre . $g ]['d'] as $v ) {
+			$all = $all && ( '' === (string) $v || (int) $v === $std );
+		}
+		if ( $all ) {
+			$saved[ $pre . $g ]['d'] = array( '', '', '', '' );
+		}
+	}
+	if ( isset( $saved[ $pre . 'border_color' ] ) && '#e5e5e5' === strtolower( (string) $saved[ $pre . 'border_color' ] ) ) {
+		$saved[ $pre . 'border_color' ] = '';
+	}
+	if ( 'bottom' !== $saved[ $pre . 'tile' ] ) {
+		$saved[ $pre . 'tile' ]  = '';
+		$saved[ $pre . 'shade' ] = '';
+	}
+	return $saved;
+}
+/**
+ * The menu pictures (Choosing a menu → Images → Content): the name and the number each have their own Text-align, no
+ * letter-spacing. The caption's Text-align from before: where the name's / the number's is empty, on each screen.
+ * The category pictures (cmm_cats_view()): the same.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_menus_label_view( $s ) {
+	$cap  = cmm_dev_values( isset( $s['menus_cap_align'] ) ? $s['menus_cap_align'] : '' );
+	$none = array( 'd' => '', 't' => '', 'm' => '' );
+	foreach ( array( 'name', 'count' ) as $k ) {
+		$own = cmm_dev_values( isset( $s[ 'menus_' . $k . '_align' ] ) ? $s[ 'menus_' . $k . '_align' ] : '' );
+		foreach ( $own as $dev => $one ) {
+			if ( '' === $one ) {
+				$own[ $dev ] = $cap[ $dev ];
+			}
+		}
+		$s[ 'menus_' . $k . '_align' ]  = $own;
+		$s[ 'menus_' . $k . '_letter' ] = $none;
+	}
+	$s['menus_cap_align'] = $none;
+	return $s;
+}
+
+/**
+ * Style of the menu tabs (Appearance → Choosing a menu): its switch. Not
+ * chosen yet: on when a number, a border style, a background or the shadow is
+ * set, so what was set before stays. The category tabs (cmm_chips_view(), tabs_of chips): the same. The filter
+ * buttons' own look (tabs_of filt): its numbers and border style only, as before.
+ *
+ * @param array $s Settings (or a cmm_chips_view()).
+ * @return bool
+ */
+function cmm_tabs_box_on( $s ) {
+	if ( isset( $s['tabs_of'] ) && 'filt' === $s['tabs_of'] ) {
+		return cmm_box_on( $s, 'tabs' );
+	}
+	return cmm_box_on( $s, 'tabs', array( 'tabs_bg', 'tabs_bg_hover', 'tabs_bg_active', 'tabs_shadow' ) );
 }
 
 /**
@@ -3023,7 +3277,7 @@ function cmm_menus_box_view( $s ) {
  * @return array 'd' | 't' | 'm' => [4 numbers].
  */
 function cmm_tab_box( $s, $g ) {
-	if ( ! cmm_box_on( $s, 'tabs' ) ) {
+	if ( ! cmm_tabs_box_on( $s ) ) {
 		$s[ 'tabs_' . $g ]           = array(); // Off: the look's numbers only, in px.
 		$s[ 'tabs_' . $g . '_unit' ] = 'px';
 	}
@@ -3649,6 +3903,38 @@ function cmm_dev_chain_look( $v, $look ) {
 }
 
 /**
+ * Style of the search (Appearance → Search) on? Its switch; not chosen yet: on when its box or background is
+ * set or its shadow is not the standard one (both are in the same card).
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_search_box_on( $s ) {
+	if ( cmm_box_on( $s, 'search', array( 'search_bg', 'search_bg_focus' ) ) ) { // Its background is in it too.
+		return true;
+	}
+	if ( isset( $s['search_box'] ) && '' !== (string) $s['search_box'] ) {
+		return false; // Chosen off.
+	}
+	$d = cmm_default_settings();
+	foreach ( cmm_search_shadow_keys() as $k ) {
+		if ( isset( $s[ $k ] ) && (string) $s[ $k ] !== (string) $d[ $k ] ) {
+			return true; // Its own shadow.
+		}
+	}
+	return false;
+}
+
+/**
+ * The settings of the search field's shadow (on by default: a light one).
+ *
+ * @return string[]
+ */
+function cmm_search_shadow_keys() {
+	return array_values( preg_grep( '/^search_shadow/', array_keys( cmm_default_settings() ) ) );
+}
+
+/**
  * What the search field looks like now: what its empty numbers take.
  *
  * @return array margin | border | padding | radius => [4].
@@ -4156,12 +4442,14 @@ function cmm_tile_label_props() {
 		'name_style'     => array( 'fst', array( 'normal', 'italic' ) ),
 		'name_letter'    => array( 'ls', -2, 10, 'px', true ),
 		'name_line'      => array( 'lh', 0.8, 3, '', true ),
+		'name_align'     => array( 'na', array( 'start', 'center', 'end' ) ), // The menu pictures: the name left, centre, right.
 		'count_size'     => array( 'cs', 8, 40, 'px', false ),
 		'count_weight'   => array( 'cfw', array( '300', '400', '500', '600', '700', '800' ) ),
 		'count_transform' => array( 'ctt', array( 'none', 'uppercase', 'capitalize' ) ),
 		'count_style'    => array( 'cfst', array( 'normal', 'italic' ) ),
 		'count_letter'   => array( 'cls', -2, 10, 'px', true ),
 		'count_line'     => array( 'clh', 0.8, 3, '', true ),
+		'count_align'    => array( 'cna', array( 'start', 'center', 'end' ) ),
 		'cap_align'      => array( 'ca', array( 'start', 'center', 'end' ) ), // The whole caption: left, centre, right.
 	);
 }

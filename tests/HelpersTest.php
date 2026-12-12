@@ -191,23 +191,6 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( 'A:wght@300;700', cmm_google_family_param( array( 'A', 's', '300,700' ) ) );
 	}
 
-	public function test_line_under_the_headings() {
-		$s = cmm_settings();
-		$this->assertSame( '', cmm_title_line_css( $s ), 'As the design: nothing.' );
-		$s['title_line'] = 'none';
-		$this->assertSame( '.cmm .cmm-cat__title,.cmm .cmm-multi__title{border-bottom:0;padding-bottom:0}', cmm_title_line_css( $s ) );
-		$s['title_line'] = 'thin';
-		$this->assertStringContainsString( 'border-bottom:1px solid var(--cmm-accent)', cmm_title_line_css( $s ) );
-		$s['title_line']       = '';
-		$s['title_line_color'] = '#123456';
-		$this->assertStringContainsString( 'border-bottom:2px solid #123456', cmm_title_line_css( $s ) );
-		$s['title_line']       = 'thick;}body{';
-		$s['title_line_color'] = 'red;}';
-		$this->assertSame( '', cmm_title_line_css( $s ), 'Unknown values: as the design.' );
-		$this->settings( array( 'title_line' => 'none' ) );
-		$this->assertStringStartsWith( '.cmm .cmm-cat__title', cmm_type_css() );
-	}
-
 	public function test_typography_css() {
 		// Nothing set: the theme's headings font for the texts set to the headings font; the complex menu's name by default
 		// (its sheet: the headings font, 400).
@@ -392,9 +375,25 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( 'var(--cmm-accent)', $colors['active']['bg'] );
 		$t['tabs_bg_hover'] = '#123456';
 		$this->assertSame( '#123456', cmm_tab_colors( $t, false )['hover']['bg'] );
+		// The menu and category tabs: five presets; the filter buttons: the first four.
+		$this->assertSame( array( 'pill', 'buttons', 'underline', 'segmented', 'outline' ), array_keys( cmm_tab_styles( 'tabs' ) ) );
+		$this->assertSame( array_keys( cmm_tab_styles( 'tabs' ) ), array_keys( cmm_tab_styles( 'chips' ) ) );
+		$this->assertSame( array( 'pill', 'buttons', 'underline', 'segmented' ), array_keys( cmm_tab_styles( 'filt' ) ) );
+		$this->assertSame( array_keys( cmm_tab_styles( 'filt' ) ), array_keys( cmm_tab_styles() ) );
 		$t['tabs_style'] = 'underline';
-		$this->assertSame( 'transparent', cmm_tab_colors( $t )['normal']['bg'] );
 		$this->assertSame( 'underline', cmm_tab_style( $t )['key'] );
+		$this->assertSame( 'transparent', cmm_tab_colors( $t )['normal']['bg'] );
+		$t['tabs_style'] = 'outline';
+		$this->assertSame( array( 0, 0, 0, 0 ), cmm_tab_style( $t )['radius'] );
+		$this->assertSame( array( 'transparent', 'var(--cmm-accent)', 'var(--cmm-accent)' ), array( cmm_tab_colors( $t )['active']['bg'], cmm_tab_colors( $t )['active']['color'], cmm_tab_colors( $t )['active']['bcolor'] ) );
+		$this->assertSame( 'outline', cmm_tab_style( cmm_chips_view( array_merge( cmm_settings(), array( 'chips_style' => 'outline' ) ) ) )['key'], 'The category tabs: the outline too.' );
+		$this->assertSame( 'pill', cmm_tab_style( cmm_chips_view( array_merge( cmm_settings(), array( 'filt_style' => 'outline' ) ), 'filt' ) )['key'], 'The filter buttons: no outline.' );
+		// The category tabs' style, as the menu tabs': a background or a shadow set counts as on; the filter buttons' not.
+		$this->assertTrue( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'chips_box' => '', 'chips_bg' => '#ff0000' ) ) ) ) );
+		$this->assertFalse( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'filt_box' => '', 'filt_bg' => '#ff0000' ) ), 'filt' ) ) );
+		$u = cmm_chips_view( array_merge( cmm_settings(), array( 'chips_style' => 'underline' ) ) );
+		$this->assertSame( 'underline', cmm_tab_style( $u )['key'] );
+		$this->assertSame( 'transparent', cmm_tab_colors( $u )['normal']['bg'] );
 		$t['tabs_style'] = 'gone';
 		$this->assertSame( 'pill', cmm_tab_style( $t )['key'] );
 

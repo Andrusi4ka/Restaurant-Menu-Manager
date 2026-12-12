@@ -713,6 +713,13 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-tilepick__demo--bottom .cmm-tilepick__cap i { width: 28%; background: rgba(255, 255, 255, .7); }
 /* The name above the picture. */
 .cmm-tilepick__demo--above .cmm-tilepick__cap { order: -1; }
+/* The menu pictures' presets: the darkened picture (the name in the middle), the polaroid (a white frame), the outline (a thin frame, square). */
+.cmm-tilepick__demo--dark .cmm-tilepick__pic { background: #8c8f94; }
+.cmm-tilepick__demo--dark .cmm-tilepick__cap { top: 0; align-items: center; justify-content: center; padding: 7px 8px; background: rgba(0, 0, 0, .3); }
+.cmm-tilepick__demo--polaroid { padding: 6px; border-color: #c3c4c7; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.cmm-tilepick__demo--polaroid .cmm-tilepick__pic { border-radius: 2px; }
+.cmm-tilepick__demo--outline { border-radius: 0; border-color: #8c8f94; }
+.cmm-tilepick__demo--outline .cmm-tilepick__cap { align-items: flex-start; }
 
 /* Settings per screen size (computer, tablet, phone) */
 .cmm-devtable { border-collapse: collapse; margin: 6px 0 4px; }
@@ -728,7 +735,9 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-ratio-own__inputs { display: inline-flex; align-items: center; gap: 6px; }
 .cmm-ratio-own__inputs input { width: 64px; }
 /* Settings → Appearance → Search */
-.cmm-searchset fieldset { border: 0; padding: 0; margin: 12px 0; }
+.cmm-searchset fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+/* Its switches under a row of fields: the same space as in the dish cards. */
+.cmm-searchset .cmm-sizegrid + .cmm-choice { margin-top: 16px; }
 .cmm-searchset legend { font-weight: 600; margin-bottom: 6px; font-size: 15px; padding: 0; }
 .cmm-searchset__more { margin-top: 8px; }
 
@@ -938,14 +947,13 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 /* Menu tabs (Settings → Appearance → Choosing a menu): the looks drawn small, a grid of 4, the numbers and selects as wide as the grid. */
 .cmm-sizegrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; }
 .cmm-admin .cmm-sizegrid > .cmm-field > input[type="number"], .cmm-admin .cmm-sizegrid > .cmm-contents > .cmm-field > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
-.cmm-menus-tabs { container-type: inline-size; }
+.cmm-menus-tabs, .cmm-chips-card { container-type: inline-size; }
 /* Settings → Appearance → Fonts → Typography: a closed row per text, its five fields in one line. */
 .cmm-typo { container-type: inline-size; }
 .cmm-typo .cmm-typo__row { margin: 0; padding: 4px 0; border-top: 1px solid #f0f0f1; }
 .cmm-typo .cmm-typo__row:first-of-type { border-top: 0; }
 .cmm-typo .cmm-typo__row > summary { padding: 8px 0; }
 .cmm-typo .cmm-typo__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 1100px; margin: 6px 0 14px; }
-.cmm-typo .cmm-typo__line { grid-template-columns: repeat(2, minmax(0, 260px)); margin-top: 12px; padding-top: 14px; border-top: 1px solid #f0f0f1; }
 .cmm-typo .cmm-typo__grid select { width: 100%; min-height: 42px; }
 .cmm-typo .cmm-typo__fonts { max-width: 1100px; }
 .cmm-typo .cmm-fontpick select, .cmm-typo .cmm-fontpick input { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
@@ -972,7 +980,7 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-typo__set { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #f0f6fc; color: #2271b1; font-size: 12px; font-weight: 500; }
 @container (max-width: 900px) { .cmm-sizegrid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; } }
 @media (max-width: 960px) { .cmm-sizegrid--4 { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
-.cmm-menus-tabs .cmm-tilepick { margin-bottom: 18px; }
+.cmm-menus-tabs .cmm-tilepick, .cmm-chips-card .cmm-tilepick { margin-bottom: 18px; }
 .cmm-tabdemo { display: flex; align-items: center; justify-content: center; gap: 4px; height: 56px; padding: 0 8px; overflow: hidden; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
 .cmm-tabdemo > span { flex: 1 1 0; min-width: 0; max-width: 34px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border: 1px solid #c3c4c7; border-radius: 99px; background: #fff; }
 .cmm-tabdemo b { display: block; width: 100%; max-width: 14px; height: 4px; border-radius: 2px; background: #50575e; }
@@ -989,14 +997,26 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-tabdemo--segmented > span.is-active { background: var(--cmm-a, #2271b1); }
 .cmm-tabdemo--underline > span { flex: 0 1 auto; }
 .cmm-tabdemo--underline > span b { width: 14px; }
+.cmm-tabdemo--outline > span { border-radius: 0; background: none; }
+.cmm-tabdemo--outline > span.is-active { background: none; }
+.cmm-tabdemo--outline > span.is-active b { background: var(--cmm-a, #2271b1); }
 /* A tablet / phone list left “as the larger screen”: that screen's choice, greyed. */
 .cmm-admin select.cmm-dev-input.is-inherit { color: #8c8f94; }
 .cmm-admin select.cmm-dev-input.is-inherit option { color: #1d2327; }
 /* Settings → Appearance → Search: the rows of lists in the grid; the toggles and colours under them with some space. */
-.cmm-sizegrid--search { margin-bottom: 14px; }
 .cmm-searchset .cmm-sizegrid .cmm-field > label { min-height: 0; }
 /* Dish cards: Grid and List drawn small. */
 .cmm-dishview .cmm-tilepick__list { grid-template-columns: repeat(auto-fill, minmax(170px, 200px)); }
+/* Choosing a menu → its look: Tabs (a row of pills) and Images (two pictures, the name under each) drawn small, as Card view. */
+.cmm-menusview .cmm-tilepick__list { grid-template-columns: repeat(auto-fill, minmax(170px, 200px)); }
+.cmm-menusview .cmm-tabdemo { height: 100px; box-sizing: border-box; }
+.cmm-navdemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; height: 100px; padding: 10px 12px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+.cmm-navdemo > i { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 4px 4px 0 0; }
+.cmm-navdemo b { flex: 1; background: #c3c4c7; }
+.cmm-navdemo u { flex: none; height: 26%; text-decoration: none; background: #f0f0f1 linear-gradient(#a7aaad, #a7aaad) 10px center / calc(100% - 20px) 4px no-repeat; }
+/* Show the categories as → Repeat the menus' design: a link (they take the menus' look). */
+.cmm-catdemo { display: flex; align-items: center; justify-content: center; height: 100px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; color: #a7aaad; }
+.cmm-catdemo .dashicons { width: 40px; height: 40px; font-size: 40px; }
 .cmm-dishdemo { display: grid; gap: 6px; height: 100px; padding: 8px; box-sizing: border-box; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
 .cmm-dishdemo > i { display: flex; gap: 5px; min-width: 0; border-radius: 3px; background: #f0f0f1; overflow: hidden; }
 .cmm-dishdemo b { flex: none; background: #c3c4c7; }
@@ -1049,6 +1069,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dcc-dep.is-off { opacity: .4; pointer-events: none; }
 /* Dish cards → Text and photo: the overlay's kind under the photo, greyed. */
 .cmm-gov.is-off { opacity: .4; pointer-events: none; }
+.cmm-menus-ovlflat { display: contents; } /* The menu pictures: the whole photo's colours, in the row. */
+.cmm-menus-ovlflat[hidden] { display: none; }
 .cmm-bdep.is-off, .cmm-divider-dep.is-off, .cmm-divider-more.is-unset { opacity: .4; pointer-events: none; } /* Border-style and border-color of a block without a border (admin-cart.js: borderLook()); the line between the columns of a list with fewer than 2, its colour while it is off (syncDivider()). */
 .cmm-divider-more.is-off.is-unset { opacity: .4; } /* Greyed once: fewer than 2 columns and the line off. */
 .cmm-dcc-dep .cmm-dcc-dep.is-off { opacity: 1; } /* Inside a greyed one: greyed once. */
@@ -1227,8 +1249,6 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-req-flag { display: inline-block; margin-left: 6px; color: #d63638; cursor: help; }
 
 /* Choosing a category → Show the categories as: the title is the list's label. */
-.cmm-catview h3 label { margin: 0; font: inherit; cursor: default; }
-.cmm-catview select { min-width: 240px; max-width: 100%; }
 
 /* On / off as one checkbox (Choosing a category → Category buttons: one value for every screen). */
 .cmm-resp--check .cmm-resp__head { margin: 0; }
@@ -1409,7 +1429,7 @@ h3.cmm-label-row .cmm-boxswitch[hidden] { display: none; }
 .cmm-boxset__label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .cmm-boxset__label label { margin: 0; font-weight: 600; }
 .cmm-boxset__label .cmm-states { margin-left: 0; font-size: 13px; }
-.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mt-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-md-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mi-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-ci-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-ct-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-cd-more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
+.cmm-card:has(> .cmm-boxset__more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mt-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-md-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-mi-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-tp-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-ci-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-ct-more[hidden]) > h3.cmm-label-row, .cmm-card:has(> .cmm-cd-more[hidden]) > h3.cmm-label-row { margin-bottom: 0; }
 .cmm-shadowset:has(> [data-state="normal"]:not([hidden]) > .cmm-shadowset__more[hidden]) > h3.cmm-label-row,
 .cmm-shadowset:has(> .cmm-stateonly:not([data-state="normal"]):not([hidden]) > .cmm-shadow-own[hidden]) > h3.cmm-label-row { margin-bottom: 0; } /* Off in the state shown: only the title, the same height in every state. */
 
@@ -1471,11 +1491,9 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 .cmm-admin .cmm-ratio-own__label { font-size: 13px; font-weight: 500; }
 .cmm-ratio-own__inputs.cmm-dev-input[hidden] { display: none; }
 .cmm-boxset__border[hidden] { display: none; }
-.cmm-tile-overlay .cmm-field { margin: 0; }
-.cmm-ovl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } /* The kind of shade, and how dark (Darken only). */
-.cmm-ovl-row select { min-width: 150px; }
-.cmm-ovl-flat[hidden] { display: none; }
 .cmm-tilelabel [role="tabpanel"] .cmm-sizegrid + .cmm-sizegrid { margin-top: 12px; }
+.cmm-tilelabel [role="tabpanel"] .cmm-sizegrid + .cmm-choice { margin-top: 16px; }
+.cmm-tilelabel .cmm-menus-count-on { margin-bottom: 8px; } /* Choosing a menu → Content → Number of dishes: its switch over its fields. */ /* Choosing a menu → Content → Photo: zoom on hover. */
 .cmm-tile-only[hidden] { display: none; }
 /* The label's name / number: three columns, the text first, then the corners and the colour and the box side by side (Settings → Appearance → pictures). */
 .cmm-typogrid { max-width: none; }
@@ -1489,5 +1507,5 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 .cmm-admin .cmm-typogrid__colors .cmm-boxset__label { min-height: 24px; } /* The same height as the labels beside it, so the swatches stand level with the fields. */
 /* A tab that can't be chosen now (the label's number of dishes not shown). */
 .cmm-subtabs__tab:disabled, .cmm-subtabs__tab:disabled:hover { opacity: .45; cursor: not-allowed; background: none; color: #50575e; }
-.cmm-fxcontent .cmm-card, .cmm-catcontent .cmm-card, .cmm-menucontent .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.cmm-fxcontent .cmm-card, .cmm-catcontent .cmm-card, .cmm-menucontent .cmm-card, .cmm-searchcontent .cmm-card, .cmm-tabscontent .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
 .cmm-fxm-head { margin: 20px 0 12px !important; font-size: 15px !important; }

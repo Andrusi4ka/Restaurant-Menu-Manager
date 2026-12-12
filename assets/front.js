@@ -547,7 +547,9 @@
 	// what stays at the top – the buttons, the tools, or the small copy of the
 	// category pictures (setupCompact(); counted while hidden too, it shows there).
 	function topLimit(chip, box) {
-		var limit = parseFloat(getComputedStyle(box).getPropertyValue('--cmm-top')) || 0;
+		// The tools staying at the top for the menu tabs have the menus' space above (has-menutop).
+		var tools = $('.cmm-tools.has-menutop', box);
+		var limit = parseFloat(getComputedStyle(tools || box).getPropertyValue('--cmm-top')) || 0;
 		[chip.closest('.cmm-part--sticky'), $('.cmm-tools', box)].forEach(function (bar) {
 			if (bar && bar.offsetParent !== null && getComputedStyle(bar).position === 'sticky') { limit += bar.offsetHeight; }
 		});
@@ -571,14 +573,52 @@
 		t.setAttribute('aria-expanded', open ? 'true' : 'false');
 	});
 
-	// [cmm_menus menus="…"]: a card goes down to its menu on the same page (under the space at the top set).
+	// Choosing a menu → Behaviour “Scroll to the menu”, or [cmm_menus menus="…"]: a button goes down to its menu
+	// on the same page (in the whole menu: its part of it), under the space at the top set and what stays there.
+	function jumpTarget(b) {
+		var id = b.getAttribute('data-menu-jump');
+		var multi = b.closest('.cmm-multi');
+		return (multi && $('.cmm-multi__menu[data-menu-id="' + id + '"]', multi)) || document.querySelector('.cmm[data-menu="' + id + '"]');
+	}
+	function jumpLimit(b, to) {
+		var limit = parseFloat(getComputedStyle(b.closest('.cmm-nav') || to).getPropertyValue('--cmm-top')) || 0;
+		var bar = b.closest('.cmm-part--sticky, .cmm-tools');
+		if (bar && getComputedStyle(bar).position === 'sticky') { limit += bar.offsetHeight; }
+		var nav = b.closest('.cmm-nav');
+		if (nav && nav.cmmCompact) { limit += nav.cmmCompact.offsetHeight; }
+		return limit;
+	}
 	document.addEventListener('click', function (e) {
 		var b = e.target.closest && e.target.closest('[data-menu-jump]');
 		if (!b) { return; }
 		e.preventDefault();
-		var to = document.querySelector('.cmm[data-menu="' + b.getAttribute('data-menu-jump') + '"]');
-		if (to) { scrollUnder(to, parseFloat(getComputedStyle(to).getPropertyValue('--cmm-top')) || 0); }
+		var to = jumpTarget(b);
+		if (to) { scrollUnder(to, jumpLimit(b, to)); }
 	});
+	// While scrolling, the button of the menu on the screen lights up (as a table of contents; first: the first).
+	function setupJumpSpy(nav) {
+		var chips = $$('.cmm-chip[data-menu-jump]', nav);
+		if (!chips.length) { return; }
+		var ticking = false;
+		function update() {
+			ticking = false;
+			var lit = chips[0];
+			chips.forEach(function (c) {
+				var to = jumpTarget(c);
+				if (to && to.getBoundingClientRect().top <= jumpLimit(c, to) + 24) { lit = c; }
+			});
+			chips.forEach(function (c) {
+				c.classList.toggle('is-active', c === lit);
+				c.setAttribute('aria-current', c === lit ? 'true' : 'false');
+			});
+		}
+		window.addEventListener('scroll', function () {
+			if (ticking) { return; }
+			ticking = true;
+			window.requestAnimationFrame(update);
+		}, { passive: true });
+		update();
+	}
 
 	// Category pictures that stay at the top (Settings → Appearance → Filters
 	// and categories): not the big pictures themselves – they would cover the
@@ -587,14 +627,14 @@
 	// shown once the pictures have gone up past it while the dishes are on the
 	// screen. Its buttons click the page's; the lit one follows the page's.
 	function setupCompact(nav) {
-		var host = nav.closest('.cmm-part--sticktiles, .cmm-tools--tiles');
+		var host = nav.closest('.cmm-part--sticktiles, .cmm-tools--tiles, .cmm-menustick');
 		if (!host || nav.cmmCompact) { return; }
 		var root = nav.closest('.cmm');
 		// Where the dishes end: the last dish block of the group (several, e.g. a category each).
 		var boxes = host.classList.contains('cmm-part') ? groupBoxes(host) : [host.closest('.cmm-multi, .cmm[data-menu]')];
 		var box = boxes[boxes.length - 1];
 		var bar = document.createElement('div');
-		bar.className = 'cmm ' + ((root.className.match(/cmm-design-[\w-]+/) || ['cmm-design-classic'])[0]) + ' cmm-compactbar is-stuck';
+		bar.className = 'cmm ' + ((root.className.match(/cmm-design-[\w-]+/) || ['cmm-design-classic'])[0]) + ' cmm-compactbar is-stuck' + (host.classList.contains('has-menutop') ? ' has-menutop' : '');
 		bar.setAttribute('style', root.getAttribute('style') || '');
 		bar.setAttribute('aria-hidden', 'true'); // A copy: keyboards and screen readers use the buttons in the page.
 		var copy = nav.cloneNode(true);
@@ -1179,6 +1219,9 @@
 		$$('.cmm-multi').forEach(setupMulti);
 		$$('.cmm[data-menu]').forEach(init);
 		$$('.cmm-cattiles').forEach(setupCompact);
+		// The menu pictures staying at the top (Choosing a menu → Behaviour): a small copy of them too.
+		$$('.cmm-part--sticktiles .cmm-nav--menus.cmm-menutiles, .cmm-menustick .cmm-nav--menus').forEach(setupCompact);
+		$$('.cmm-nav--menus').forEach(setupJumpSpy);
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }
 })();

@@ -531,36 +531,54 @@
 		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(syncSearchBtn, 0); });
 		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
 		// Fields of some layouts only (the backgrounds and corners of the label's boxes).
+		// The layout: radios (the category pictures) or a list (the menu pictures' Placement; Default: under the picture).
+		function tileOf(name) {
+			var $el = $('[name="' + name + '"]').not('[type="hidden"]');
+			return $el.is('select') ? ($el.val() || String($el.data('preset') || '') || 'below') : $el.filter(':checked').val();
+		}
 		$('.cmm-tile-only').each(function () {
 			var $f = $(this), layouts = $f.data('layouts') || [];
-			$('input[name="' + $f.data('tile') + '"]').on('change', function () {
-				$f.prop('hidden', layouts.indexOf(this.value) === -1);
+			$('[name="' + $f.data('tile') + '"]').on('change', function () {
+				$f.prop('hidden', layouts.indexOf(tileOf($f.data('tile'))) === -1);
 			});
 		});
-		// The shade of the pictures: only for the name on the picture; how dark: only for Darken.
-		// Its card shows with the pictures' cards (the layout card just before it) and the name on the picture.
-		function syncOverlay() {
-			$('.cmm-tile-overlay').each(function () {
-				var $o = $(this), dark = $o.data('dark') || [];
-				var tile = $('input[name="' + $o.data('tile') + '"]:checked').val();
-				$o.prop('hidden', $o.prevAll('.cmm-card').first().prop('hidden') || dark.indexOf(tile) === -1);
-			});
+		// The menu (category) pictures: Kind greyed under the picture; the whole photo's colours only for it. Each in its own
+		// tab of the settings (Choosing a menu, Choosing a category: the same cards, their own names).
+		function picScope(el) { return $(el).closest('.cmm-subpanel'); }
+		function syncMenusPlace($sc) {
+			var photo = gridPick($sc.find('.cmm-menus-place')) === 'bottom', flat = photo && gridPick($sc.find('.cmm-menus-kind-type')) === 'flat';
+			$sc.find('.cmm-menus-kind').toggleClass('is-off', !photo).find('select').attr('tabindex', photo ? null : '-1');
+			$sc.find('.cmm-menus-ovlflat').prop('hidden', !flat);
 		}
-		$('.cmm-tile-overlay').each(function () { $('input[name="' + $(this).data('tile') + '"]').on('change', syncOverlay); });
-		// Its switch (the fields under it: .cmm-box-on), the whole picture: how dark, in each state.
-		$(document).on('change', '.cmm-ovl-type, .cmm-ovl-on', function () {
-			var $c = $(this).closest('.cmm-card');
-			$c.find('h3 .cmm-ovl-flat').prop('hidden', !$c.find('.cmm-ovl-on').prop('checked') || $c.find('.cmm-ovl-type').val() !== 'flat');
-			$c.find('.cmm-ovl-row .cmm-ovl-flat').prop('hidden', $c.find('.cmm-ovl-type').val() !== 'flat');
+		$('.cmm-menus-place, .cmm-menus-kind-type').on('change', function () { syncMenusPlace(picScope(this)); });
+		// The pictures → Presets: what the empty fields take, greyed at once (placement, overlay, ratio, the photo's corners, the frame).
+		$('.cmm-menus-preset').on('change', function () {
+			var $sc = picScope(this);
+			var p = ($sc.find('.cmm-menus-presets').data('presets') || {})[this.value];
+			if (!this.checked || !p) { return; }
+			$sc.find('.cmm-menus-place').attr('data-preset', p.tile).data('preset', p.tile).trigger('change');
+			$sc.find('.cmm-menus-kind-type').attr('data-preset', p.shade).data('preset', p.shade);
+			syncMenusPlace($sc);
+			$sc.find('.cmm-tile-ratio[data-preset-ratio]').attr('data-preset-ratio', JSON.stringify(p.ratio)).data('presetRatio', p.ratio).find('input').first().trigger('change');
+			$sc.find('[name$="_img_radius][d]"]').attr('placeholder', String(p.imr));
+			var $f = $sc.find('.cmm-boxfield[data-prefix="menus"], .cmm-boxfield[data-prefix="cats"]').first(); // The pictures' frame (the tabs' is in the same tab).
+			GROUPS.forEach(function (g) {
+				[0, 1, 2, 3].forEach(function (part) {
+					['normal', 'hover', 'active'].forEach(function (st) { boxInput($f, g, part, 'd', st).attr('placeholder', String(p.look[g][part])); });
+				});
+			});
+			syncBox($f);
+			borderLook();
 		});
-		$(document).on('change', '#cmm-menus-nav, [name="s[cat_view]"]', function () { setTimeout(syncOverlay, 0); });
+		// The pictures → Content → Number of dishes: its fields only while it is shown.
+		$('.cmm-menus-count-on input').on('change', function () { picScope(this).find('.cmm-menus-count-more').prop('hidden', !this.checked); });
 		// The pictures' aspect-ratio on each screen: empty numbers greyed, the larger screen's
 		// (the computer: the layout's, 4 : 3; the name on the picture 4 : 5).
 		$('.cmm-tile-ratio').each(function () {
 			var $r = $(this), ratios = $r.data('ratios') || {};
-			var $tile = $('input[name="' + $r.data('tile') + '"]');
+			var $tile = $('[name="' + $r.data('tile') + '"]');
 			function sync() {
-				var prev = ratios[$tile.filter(':checked').val()] || [4, 3];
+				var prev = $r.data('presetRatio') || ratios[tileOf($r.data('tile'))] || [4, 3]; // The menu pictures: their preset's.
 				$r.find('.cmm-ratio-own__inputs').each(function () {
 					var $n = $(this).find('input');
 					$n.eq(0).attr('placeholder', prev[0]);
@@ -576,7 +594,8 @@
 			$(this).closest('.cmm-iconrow').find('.cmm-iconrow__pic').prop('hidden', this.value !== 'own');
 		});
 		// The cards of the pictures or of the tabs, as the menus are shown.
-		$('#cmm-menus-nav').on('change', function () {
+		$('.cmm-menus-nav').on('change', function () {
+			if (!this.checked) { return; }
 			$('.cmm-menus-allimg').prop('hidden', this.value !== 'images');
 			$('.cmm-menus-tabs').prop('hidden', this.value === 'images');
 		});
@@ -613,13 +632,13 @@
 		});
 		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(syncChecks, 0); });
 		syncChecks();
-		// Categories: the cards of their own tabs or pictures.
+		// Categories: the cards of their own tabs or pictures (the tile chosen).
 		function syncCatView() {
-			var v = $('#cmm-cat-view').val();
+			var v = $('.cmm-cat-view:checked').val();
 			$('.cmm-cats-tabs').prop('hidden', v !== 'buttons');
 			$('#cmm-cats-own').prop('hidden', v !== 'images');
 		}
-		$('#cmm-cat-view').on('change', syncCatView);
+		$('.cmm-cat-view').on('change', syncCatView);
 		// The dish window's photo: its proportions only while it is shown.
 		function syncDmImg() {
 			var $on = $('.cmm-dm-img-on').not('[hidden]').find('.cmm-dm-img');
@@ -637,6 +656,13 @@
 			$('.cmm-mi-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-mi-show').on('change', syncMi);
+		// The menu (category) tabs' small picture: its settings while it is on the screen chosen, each in its card.
+		function syncTp() {
+			$('.cmm-tp-more').each(function () {
+				$(this).prop('hidden', !$(this).closest('.cmm-card').find('.cmm-tp-on').not('[hidden]').find('.cmm-tp-show').prop('checked'));
+			});
+		}
+		$('.cmm-tp-show').on('change', syncTp);
 		// The frame of the menu photo: its settings while it is on the screen chosen.
 		function syncMib() {
 			$('.cmm-mib-more').prop('hidden', !$('.cmm-mib-on').not('[hidden]').find('.cmm-mib-show').prop('checked'));
@@ -749,10 +775,10 @@
 		$('.cmm-list-style').on('change', function () {
 			if (ldAuto) { $('.cmm-card-ld').prop('checked', this.value === 'menu').trigger('change', [true]); }
 		});
-		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncMib(); syncCi(); syncCt(); syncCd(); }, 0); });
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncTp(); syncMib(); syncCi(); syncCt(); syncCd(); }, 0); });
 		// The space at the top (and its screen icons): only while the buttons stay at the top.
-		$('#cmm-cat-sticky').on('change', function () {
-			$('.cmm-catstick-on').prop('hidden', !this.checked);
+		$('#cmm-cat-sticky, #cmm-menu-sticky').on('change', function () {
+			$(this).closest('.cmm-catstick').find('.cmm-catstick-on').prop('hidden', !this.checked);
 		});
 
 		// “Goes to a page”: the choice of the page.

@@ -769,55 +769,74 @@ class FrontendTest extends RMM_TestCase {
 			)
 		);
 		$html = $this->sc( '[cmm_menus]' );
-		// The caption left on a computer and a tablet, centred on a phone.
-		$this->assertStringContainsString( '--cmm-tn-ca-d:start;--cmm-tn-ca-t:start;--cmm-tn-ca-m:center;', $html );
+		// The caption's alignment from before: the name's and the number's (left on a computer and a tablet, centred on a phone).
+		$this->assertStringContainsString( '--cmm-tn-na-d:start;--cmm-tn-na-t:start;--cmm-tn-na-m:center;', $html );
+		$this->assertStringContainsString( '--cmm-tn-cna-d:start;--cmm-tn-cna-t:start;--cmm-tn-cna-m:center;', $html );
+		$this->assertStringNotContainsString( 'has-tn-ca ', $html );
 		// The number of dishes: the same kinds of settings as the name.
 		$this->assertStringContainsString( '--cmm-tn-cfw-d:700;', $html );
 		$this->assertStringContainsString( '--cmm-tn-cff:var(--cmm-heading-font, inherit);', $html );
 		$this->assertStringContainsString( '--cmm-tn-cch:#ff0000;', $html );
 		$this->assertStringContainsString( '--cmm-tn-cca:#00ff00;', $html );
-		foreach ( array( 'has-tn-ca', 'has-tn-cfw', 'has-tn-cff', 'has-tn-cch', 'has-tn-cca' ) as $cls ) {
+		foreach ( array( 'has-tn-na', 'has-tn-cna', 'has-tn-cfw', 'has-tn-cff', 'has-tn-cch', 'has-tn-cca' ) as $cls ) {
 			$this->assertStringContainsString( $cls, $html );
 		}
+		// The name on the picture: the category pictures' own (Placement), the same settings read as the menus'
+		// (cmm_cats_view()).
+		$m      = $this->ids['menu'];
+		$set    = function ( $values ) {
+			$own = array( 'cat_view' => 'images' );
+			foreach ( $values as $k => $v ) {
+				$own[ 0 === strpos( $k, 'menus_' ) ? 'cats_' . substr( $k, 6 ) : $k ] = $v;
+			}
+			$this->settings( $own );
+		};
+		$render = function () use ( $m ) {
+			return $this->sc( "[cmm_categories menu=\"$m\"]" );
+		};
+		$set( array( 'menus_tile' => 'bottom' ) );
+		$this->assertStringContainsString( 'cmm-menutiles--below', $this->sc( '[cmm_menus]' ), 'The menu pictures: their own Placement (Default: under the picture).' );
 		// The name on the picture: the number's box in each state and rounded corners.
-		$this->settings( array( 'menus_tile' => 'bottom', 'menus_count_bg' => '#2271b1', 'menus_count_bg_active' => '#111111', 'menus_count_corners' => 'rounded' ) );
-		$html = $this->sc( '[cmm_menus]' );
+		$set( array( 'menus_tile' => 'bottom', 'menus_count_bg' => '#2271b1', 'menus_count_bg_active' => '#111111', 'menus_count_corners' => 'rounded' ) );
+		$html = $render();
 		$this->assertStringContainsString( '--cmm-tn-cbg:#2271b1;', $html );
 		$this->assertStringContainsString( '--cmm-tn-cbga:#111111;', $html );
 		$this->assertStringContainsString( 'has-tn-cr-rounded', $html );
 		$this->assertStringNotContainsString( 'has-tn-nr-', $html, 'The name\'s box: its own corners.' );
 		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'menus_name_corners' => 'oval' ) )['menus_name_corners'] );
-		$this->settings( array( 'menus_name_corners' => 'round' ) );
-		$this->assertStringContainsString( 'has-tn-nr-round', $this->sc( '[cmm_menus]' ), 'Fully round.' );
+		$set( array( 'menus_name_corners' => 'round' ) );
+		$this->assertStringContainsString( 'has-tn-nr-round', $render(), 'Fully round.' );
 		// One setting of both from before: each box.
 		$s = cmm_tile_migrate( array( 'menus_badge_corners' => 'rounded', 'menus_name_corners' => '', 'menus_count_corners' => 'round' ) );
 		$this->assertSame( array( 'rounded', 'round', false ), array( $s['menus_name_corners'], $s['menus_count_corners'], isset( $s['menus_badge_corners'] ) ) );
 		// Zoom on hover: on by default; off, a class; a backup from before (no setting): on.
-		$this->assertStringNotContainsString( 'no-zoom', $this->sc( '[cmm_menus]' ) );
-		$this->settings( array( 'menus_zoom' => 0 ) );
-		$this->assertStringContainsString( 'no-zoom', $this->sc( '[cmm_menus]' ) );
+		$this->assertStringNotContainsString( 'no-zoom', $render() );
+		$set( array( 'menus_zoom' => 0 ) );
+		$this->assertStringContainsString( 'no-zoom', $render() );
 		$this->assertSame( 0, CMM_Admin::sanitize_settings( array( 'menus_zoom' => '0' ) )['menus_zoom'] );
 		$this->assertSame( 1, CMM_Admin::sanitize_settings( array() )['menus_zoom'] );
-		$this->settings( array( 'menus_zoom' => 1 ) );
-		// The overlay: the whole picture by default (how dark), a gradient (no class), none; only on the picture.
-		$this->assertStringContainsString( 'is-shade-flat', $this->sc( '[cmm_menus]' ) );
-		$this->settings( array( 'menus_shade' => 'gradient' ) );
-		$this->assertStringNotContainsString( 'is-shade-', $this->sc( '[cmm_menus]' ) );
-		$this->settings( array( 'menus_shade' => 'flat', 'menus_overlay_hover' => 70, 'menus_overlay' => 'rgba(120,20,20,0.3)' ) );
-		$html = $this->sc( '[cmm_menus]' );
+		$set( array( 'menus_zoom' => 1 ) );
+		// The overlay: Default the preset's (a gradient, no class), the whole picture (how dark), none; only on the picture.
+		$this->assertStringNotContainsString( 'is-shade-', $render() );
+		$set( array( 'menus_shade' => 'none' ) );
+		$this->assertStringContainsString( 'is-shade-none', $render() );
+		$set( array( 'menus_shade' => 'gradient' ) );
+		$this->assertStringNotContainsString( 'is-shade-', $render() );
+		$set( array( 'menus_shade' => 'flat', 'menus_overlay_hover' => 70, 'menus_overlay' => 'rgba(120,20,20,0.3)' ) );
+		$html = $render();
 		$this->assertStringContainsString( 'cmm-menutiles--bottom is-shade-flat', $html );
 		$this->assertStringContainsString( '--cmm-tile-ovch:rgba(0,0,0,0.7);', $html, 'A number from before: black, so dark.' );
 		$this->assertStringContainsString( '--cmm-tile-ovc:rgba(120,20,20,0.3);', $html, 'Its own colour.' );
 		$this->assertSame( 'rgba(0,0,0,0.25)', CMM_Admin::sanitize_settings( array( 'menus_overlay' => '25' ) )['menus_overlay'] );
 		$this->assertSame( '#123456', CMM_Admin::sanitize_settings( array( 'menus_overlay_active' => '#123456' ) )['menus_overlay_active'] );
 		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'menus_overlay_hover' => 'dark' ) )['menus_overlay_hover'] );
-		$this->settings( array( 'menus_shade' => 'none' ) );
-		$this->assertStringContainsString( 'is-shade-none', $this->sc( '[cmm_menus]' ) );
-		$this->settings( array( 'menus_tile' => 'below' ) );
-		$this->assertStringNotContainsString( 'is-shade-', $this->sc( '[cmm_menus]' ), 'Under the picture: no shade.' );
+		$set( array( 'menus_shade' => 'none' ) );
+		$this->assertStringContainsString( 'is-shade-none', $render() );
+		$set( array( 'menus_tile' => 'below' ) );
+		$this->assertStringNotContainsString( 'is-shade-', $render(), 'Under the picture: no shade.' );
 		// From before: the darkened layout is the name on the picture, darkened, in the middle, in capitals.
-		$this->settings( array( 'menus_tile' => 'overlay', 'menus_shade' => '', 'menus_cap_valign' => '', 'menus_name_size' => array( 'd' => '' ) ) );
-		$html = $this->sc( '[cmm_menus]' );
+		$set( array( 'menus_tile' => 'overlay', 'menus_shade' => '', 'menus_cap_valign' => '', 'menus_name_size' => array( 'd' => '' ) ) );
+		$html = $render();
 		$this->assertStringContainsString( 'cmm-menutiles--bottom is-shade-flat', $html );
 		$this->assertStringContainsString( 'has-tn-cva-center', $html );
 		$this->assertStringContainsString( '--cmm-tn-fs-d:17px;', $html );
@@ -838,12 +857,12 @@ class FrontendTest extends RMM_TestCase {
 
 	public function test_aspect_ratio_of_the_menu_pictures_on_each_screen() {
 		$this->menu( array( 'name' => 'Lunch' ), array( $this->ids['cake'] => null ) );
-		$this->settings( array( 'menus_nav' => 'images', 'menus_tile' => 'bottom', 'menus_ratio' => 'auto' ) );
-		$this->assertStringNotContainsString( 'has-ratio', $this->sc( '[cmm_menus]' ), 'Not set: the layout\'s, in the CSS.' );
-		// The phone only: the computer and the tablet the layout's (on the picture: 4 / 5).
+		$this->settings( array( 'menus_nav' => 'images', 'menus_tile' => '', 'menus_ratio' => 'auto' ) );
+		$this->assertStringContainsString( '--cmm-tile-ratio-d:4 / 3;--cmm-tile-ratio-t:4 / 3;--cmm-tile-ratio-m:4 / 3;', $this->sc( '[cmm_menus]' ), 'Not set: the preset\'s.' );
+		// The phone only: the computer and the tablet the layout's (the menu pictures: the name under the picture, 4 / 3).
 		$this->settings( array( 'menus_ratio' => 'custom', 'menus_ratio_w' => array( 'd' => '', 't' => '', 'm' => '1' ), 'menus_ratio_h' => array( 'd' => '', 't' => '', 'm' => '1' ) ) );
 		$html = $this->sc( '[cmm_menus]' );
-		$this->assertStringContainsString( '--cmm-tile-ratio-d:4 / 5;--cmm-tile-ratio-t:4 / 5;--cmm-tile-ratio-m:1 / 1;', $html );
+		$this->assertStringContainsString( '--cmm-tile-ratio-d:4 / 3;--cmm-tile-ratio-t:4 / 3;--cmm-tile-ratio-m:1 / 1;', $html );
 		$this->assertStringContainsString( 'has-ratio', $html );
 		// From before: a ratio of the list is the computer's, and so on down.
 		$this->settings( array( 'menus_ratio' => '16/9' ) );
@@ -877,20 +896,58 @@ class FrontendTest extends RMM_TestCase {
 
 		// Saving: the choice and its two settings cleaned.
 		$out = CMM_Admin::sanitize_settings( array( 'menus_nav' => 'chips', 'menunav_img' => array( 'd' => '10', 't' => 'x', 'm' => '50' ), 'menunav_shape' => array( 'd' => 'star', 't' => 'rounded', 'm' => '' ) ) );
-		$this->assertSame( array( 'tabs', 1 ), array( $out['menus_nav'], $out['menunav_pics'] ), '“chips” from before: the tabs with the pictures switched on.' );
+		$this->assertSame( array( 'tabs', array( 'd' => 1, 't' => 1, 'm' => 1 ) ), array( $out['menus_nav'], $out['menunav_pics'] ), '“chips” from before: the tabs with the pictures switched on, every screen.' );
 		$this->assertSame( array( 'd' => 20, 't' => '', 'm' => 50 ), $out['menunav_img'] );
 		$this->assertSame( array( 'd' => 'round', 't' => 'rounded', 'm' => '' ), $out['menunav_shape'] );
 		$this->assertSame( array( 'd' => 32, 't' => '', 'm' => '' ), CMM_Admin::sanitize_settings( array() )['menunav_img'] );
 		$this->assertSame( 'tabs', CMM_Admin::sanitize_settings( array( 'menus_nav' => 'other' ) )['menus_nav'] );
-		$this->assertSame( 0, CMM_Admin::sanitize_settings( array( 'menus_nav' => 'tabs' ) )['menunav_pics'] );
+		$this->assertSame( array( 'd' => 0, 't' => 0, 'm' => 0 ), CMM_Admin::sanitize_settings( array( 'menus_nav' => 'tabs' ) )['menunav_pics'] );
+		// On each screen; one number from before: every screen.
+		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 1 ), CMM_Admin::sanitize_settings( array( 'menunav_pics' => array( 'd' => '1', 't' => '0', 'm' => '1' ) ) )['menunav_pics'] );
+		$this->assertSame( array( 'd' => 1, 't' => 1, 'm' => 1 ), CMM_Admin::sanitize_settings( array( 'menunav_pics' => 1 ) )['menunav_pics'] );
 
 		// Now a switch on the tabs: tabs + switched on = the pictures; pictures (images): not these.
 		$this->settings( array( 'menus_nav' => 'tabs', 'menunav_pics' => 1 ) );
 		$this->assertStringContainsString( 'cmm-nav--pics-dev', $this->sc( '[cmm_menu]' ) );
 		$this->assertStringContainsString( 'cmm-nav--pics-dev', $this->sc( '[cmm_menus]' ) );
+		$this->assertStringNotContainsString( 'cmm-nav--nopics', $this->sc( '[cmm_menu]' ) );
+		// Only on some screens: the pictures, hidden on the others.
+		$this->settings( array( 'menunav_pics' => array( 'd' => 1, 't' => 0, 'm' => 0 ) ) );
+		$this->assertTrue( cmm_menu_pics( 'tabs' ) );
+		$this->assertSame( array( 't', 'm' ), cmm_menu_pics_off( 'tabs' ) );
+		$this->assertStringContainsString( 'cmm-nav--pics cmm-nav--pics-dev cmm-nav--nopics-t cmm-nav--nopics-m', $this->sc( '[cmm_menu]' ) );
+		$this->assertSame( array(), cmm_menu_pics_off( 'chips' ) );
+		$this->settings( array( 'menunav_pics' => array( 'd' => 0, 't' => 0, 'm' => 1 ) ) );
+		$this->assertStringContainsString( 'cmm-nav--nopics-d cmm-nav--nopics-t"', $this->sc( '[cmm_menu]' ) );
 		$this->settings( array( 'menunav_pics' => 0 ) );
 		$this->assertStringNotContainsString( 'cmm-chip__img', $this->sc( '[cmm_menu]' ) );
 		$this->assertFalse( cmm_menu_pics( 'images', array( 'menunav_pics' => 1 ) ) );
+	}
+
+	public function test_style_of_the_menu_tabs() {
+		// Not chosen yet, only a background or a shadow set (sites from before): on, they stay.
+		$this->settings( array( 'menus_nav' => 'tabs', 'tabs_box' => '', 'tabs_bg' => '#123456', 'tabs_bg_active' => '#654321' ) );
+		$this->assertTrue( cmm_tabs_box_on( cmm_settings() ) );
+		$html = $this->sc( '[cmm_menu]' );
+		$this->assertStringContainsString( '--cmm-tab-bg:#123456;', $html );
+		$this->assertStringContainsString( '--cmm-tab-abg:#654321;', $html );
+		$this->assertTrue( cmm_tabs_box_on( array( 'tabs_box' => '', 'tabs_shadow' => 1 ) + cmm_default_settings() ) );
+		$this->assertFalse( cmm_tabs_box_on( array( 'tabs_box' => '' ) + cmm_default_settings() ) );
+		// On, with a shadow: the shadow on the tabs.
+		$this->settings( array( 'tabs_box' => 1, 'tabs_shadow' => 1, 'tabs_shadow_color' => '#00ff00' ) );
+		$this->assertMatchesRegularExpression( '/--cmm-tab-sh:[^;]*#00ff00/', $this->sc( '[cmm_menu]' ) );
+		// Off: the look's background and no shadow (the ones set kept for later).
+		$this->settings( array( 'tabs_box' => 0 ) );
+		$html = $this->sc( '[cmm_menu]' );
+		$this->assertStringNotContainsString( '#123456', $html );
+		$this->assertStringNotContainsString( '#654321', $html );
+		$this->assertStringContainsString( '--cmm-tab-abg:var(--cmm-accent);', $html );
+		$this->assertStringContainsString( '--cmm-tab-sh:none;', $html );
+		$this->assertSame( '#123456', cmm_settings()['tabs_bg'] );
+		// The category buttons' own look: as before, their background whatever their switch.
+		$c = cmm_chips_view( array_merge( cmm_settings(), array( 'chips_box' => 0, 'chips_bg' => '#abcdef' ) ) );
+		$this->assertFalse( cmm_tabs_box_on( $c ) );
+		$this->assertSame( '#abcdef', cmm_tab_colors( $c )['normal']['bg'] );
 	}
 
 	public function test_own_box_of_the_tabs_only_when_switched_on() {
@@ -1045,11 +1102,12 @@ class FrontendTest extends RMM_TestCase {
 		// Repeat the menus' design (the standard): the menus' tabs, their classes and variables.
 		$this->assertSame( 'menus', cmm_default_settings()['cat_view'] );
 		$this->settings( array( 'menus_nav' => 'tabs', 'tabs_style' => 'underline', 'chips_style' => 'buttons' ) );
+		// The menu tabs' preset (underline).
 		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-tabs cmm-tabs--underline[^"]*" style="--cmm-tab-/', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
 		// The menus as pictures: the categories too, with the menu pictures' look.
 		$this->settings( array( 'menus_nav' => 'images', 'menus_tile' => 'above', 'cats_tile' => 'below' ) );
 		$this->assertSame( 'images', cmm_cat_view() );
-		$this->assertStringContainsString( 'cmm-menutiles--above', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
+		$this->assertStringContainsString( 'cmm-menutiles--below', $this->sc( "[cmm_categories menu=\"$m\"]" ), 'The menu pictures: one preset, the name under the picture.' );
 		// Tabs or pictures: their own look, whatever the menus are.
 		$this->settings( array( 'cat_view' => 'images', 'menus_nav' => 'tabs' ) );
 		$this->assertStringContainsString( 'cmm-menutiles--below', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
@@ -1097,7 +1155,7 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( 'menu-' . $child, key( $tiles ) );
 		$this->assertStringContainsString( 'data-href="#meny-' . $child . '"', $part );
 		// The row: as the menu pictures by default, a grid on every screen.
-		$this->assertMatchesRegularExpression( '/class="cmm-nav cmm-nav--cats cmm-cattiles cmm-menutiles cmm-menutiles--grid-d cmm-menutiles--grid-t cmm-menutiles--grid-m cmm-menutiles--below"/', $part );
+		$this->assertMatchesRegularExpression( '/class="cmm-nav cmm-nav--cats cmm-cattiles cmm-menutiles cmm-menutiles--grid-d cmm-menutiles--grid-t cmm-menutiles--grid-m cmm-menutiles--below[^"]*"/', $part );
 		// As the menu pictures: their one row too.
 		$this->settings( array( 'menus_row' => array( 'd' => 'grid', 't' => '', 'm' => 'row' ) ) );
 		$this->assertStringContainsString( 'cmm-menutiles--grid-d cmm-menutiles--grid-t cmm-menutiles--row-m', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
@@ -1116,7 +1174,7 @@ class FrontendTest extends RMM_TestCase {
 		// The menu pictures keep theirs.
 		$this->settings( array( 'menus_nav' => 'images', 'menus_row' => array( 'd' => 'grid', 't' => 'row', 'm' => '' ) ) );
 		$all = $this->sc( '[cmm_menu]' );
-		$this->assertStringContainsString( 'class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--grid-d cmm-menutiles--row-t cmm-menutiles--row-m cmm-menutiles--below"', $all, 'One row from the tablet down.' );
+		$this->assertStringContainsString( 'class="cmm-nav cmm-nav--menus cmm-menutiles cmm-menutiles--grid-d cmm-menutiles--row-t cmm-menutiles--row-m cmm-menutiles--below has-ratio', $all, 'One row from the tablet down.' );
 		$this->assertMatchesRegularExpression( '/<button type="button" class="cmm-chip cmm-menutile is-active" data-menu-filter="" aria-pressed="true">/', $all );
 
 		// Staying at the top: not the pictures themselves (front.js shows a small copy), the tools of the whole menu neither.
@@ -1205,18 +1263,44 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( '#ff0000', $html, 'Off: the border colour as now too.' );
 		$this->assertSame( array( 0, 1 ), array( CMM_Admin::sanitize_settings( array() )['search_box'], CMM_Admin::sanitize_settings( array( 'search_box' => '1' ) )['search_box'] ) );
 		$this->assertSame( 'top', cmm_default_settings()['search_place'], 'The standard: above the choice of menu.' );
-		// The shadow: on by default (a light one, focus as normal); off, none; focus its own.
-		$this->settings( array( 'search_shadow' => 1, 'search_shadow_mode_focus' => '' ) );
+		// The shadow (in the Style of the search): on by default (a light one, focus as normal); off, none; focus its own.
+		$this->settings( array( 'search_box' => 1, 'search_shadow' => 1, 'search_shadow_mode_focus' => '' ) );
 		$this->assertStringContainsString( '--cmm-sf-sh:0px 2px 5px 0px rgba(0,0,0,0.1);--cmm-sf-shf:0px 2px 5px 0px rgba(0,0,0,0.1);', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->settings( array( 'search_shadow' => 0, 'search_shadow_mode_focus' => 'own', 'search_shadow_y_focus' => '6' ) );
 		$this->assertStringContainsString( '--cmm-sf-sh:none;--cmm-sf-shf:0px 6px 5px 0px rgba(0,0,0,0.1);', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->assertSame( 1, cmm_default_settings()['search_shadow'] );
+		// Style off: the shadow as now too (the standard one), its own kept; not chosen yet, an own shadow: on.
+		$this->settings( array( 'search_box' => 0 ) );
+		$this->assertStringContainsString( '--cmm-sf-sh:0px 2px 5px 0px rgba(0,0,0,0.1);--cmm-sf-shf:0px 2px 5px 0px rgba(0,0,0,0.1);', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertSame( 0, cmm_settings()['search_shadow'] );
+		update_option( 'cmm_settings', array( 'search_box' => '', 'search_shadow_blur' => 30 ) );
+		$this->assertTrue( cmm_search_box_on( cmm_settings() ) );
+		$this->assertFalse( cmm_search_box_on( cmm_default_settings() ), 'The standard shadow alone: off.' );
+		// Its background is in it too: not chosen yet, a background alone: on; off: white as now (kept).
+		update_option( 'cmm_settings', array( 'search_box' => '', 'search_bg' => '#fafafa' ) );
+		$this->assertStringContainsString( '--cmm-sf-bg:#fafafa;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'search_box' => 0, 'search_bg_focus' => '#eeeeee' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringNotContainsString( '--cmm-sf-bg:', $html );
+		$this->assertStringNotContainsString( '--cmm-sf-fbg:', $html );
+		$this->assertSame( '#fafafa', cmm_settings()['search_bg'] );
+		$this->settings( array( 'search_box' => '', 'search_shadow_blur' => 5, 'search_bg' => '', 'search_bg_focus' => '' ) );
 		$this->settings( array( 'search_shadow' => 1, 'search_shadow_mode_focus' => '' ) );
 		// The search button on each screen: off on one, a class there; off on all, no button; one number from before: all.
 		$this->settings( array( 'search_button' => array( 'd' => 1, 't' => 0, 'm' => 1 ), 'search_btn_place' => 'inside' ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringContainsString( 'cmm-search--btn-inside no-btn-t', $html );
 		$this->assertStringContainsString( 'cmm-search__btn', $html );
+		// Its colours: the main button's (Basics → Buttons), as “Add”; none of its own (a value saved before: not used).
+		$this->settings( array( 'search_btn_bg' => '#ff0000', 'btn1_bg' => '#123456' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringNotContainsString( '--cmm-sb-', $html );
+		$this->assertStringNotContainsString( '#ff0000', $html );
+		$this->assertStringContainsString( '--cmm-b1-bg:#123456', CMM_Frontend::style_vars() );
+		$css = file_get_contents( dirname( __DIR__ ) . '/assets/designs/classic.css' );
+		$this->assertStringContainsString( 'background: var(--cmm-b1-bg, var(--cmm-accent)); color: var(--cmm-b1-c, #fff); font: inherit; font-size: .95em; font-weight: var(--cmm-b1-fw, 600);', $css );
+		$this->assertStringNotContainsString( '--cmm-sb-', $css );
+		$this->settings( array( 'btn1_bg' => '' ) );
 		$this->settings( array( 'search_button' => array( 'd' => 0, 't' => 0, 'm' => 0 ) ) );
 		$this->assertStringNotContainsString( 'cmm-search__btn', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->assertSame( array( 'd' => true, 't' => true, 'm' => true ), cmm_search_btn_devs( array( 'search_button' => 1 ) ) );
@@ -1501,10 +1585,12 @@ class FrontendTest extends RMM_TestCase {
 
 	public function test_label_on_the_pictures() {
 		$m = $this->ids['menu'];
-		// The category pictures: nothing set, the layout's own label.
+		// The category pictures: nothing set, the preset's label (the name and the number centred), as the menu pictures'.
 		$this->settings( array( 'cat_view' => 'images' ) );
-		$this->assertStringNotContainsString( 'has-tn-', $this->sc( "[cmm_categories menu=\"$m\"]" ) );
-		// Their own label: font on each screen, the box behind the name, the number of dishes.
+		$nav = $this->sc( "[cmm_categories menu=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-tn-na-d:center;', $nav );
+		$this->assertStringNotContainsString( 'has-tn-fs', $nav );
+		// Their own label: font on each screen, the number of dishes; no letter-spacing (as the menu pictures').
 		$this->settings(
 			array(
 				'cat_view'             => 'images',
@@ -1512,16 +1598,18 @@ class FrontendTest extends RMM_TestCase {
 				'cats_name_size'       => array( 'd' => '24', 't' => '', 'm' => '16' ),
 				'cats_name_transform'  => array( 'd' => 'none', 't' => '', 'm' => '' ),
 				'cats_name_letter'     => array( 'd' => '1.5', 't' => '', 'm' => '' ),
-				'cats_name_bg_hover'   => '#ff0000',
 				'cats_count_color'     => '#00ff00',
 				'menus_name_size'      => array( 'd' => '40', 't' => '', 'm' => '' ),
 			)
 		);
 		$nav = $this->sc( "[cmm_categories menu=\"$m\"]" );
-		foreach ( array( '--cmm-tn-fs-d:24px;--cmm-tn-fs-t:24px;--cmm-tn-fs-m:16px;', '--cmm-tn-tt-d:none;', '--cmm-tn-ls-d:1.5px;', '--cmm-tn-ff:var(--cmm-heading-font, inherit);', '--cmm-tn-bgh:#ff0000;', '--cmm-tn-cc:#00ff00;' ) as $v ) {
+		foreach ( array( '--cmm-tn-fs-d:24px;--cmm-tn-fs-t:24px;--cmm-tn-fs-m:16px;', '--cmm-tn-tt-d:none;', '--cmm-tn-ff:var(--cmm-heading-font, inherit);', '--cmm-tn-cc:#00ff00;' ) as $v ) {
 			$this->assertStringContainsString( $v, $nav, $v );
 		}
-		$this->assertMatchesRegularExpression( '/class="[^"]*cmm-menutiles[^"]* has-tn-fs has-tn-tt has-tn-ls has-tn-ff has-tn-bgh has-tn-cc"/', $nav );
+		foreach ( array( 'has-tn-fs', 'has-tn-tt', 'has-tn-ff', 'has-tn-cc', 'has-tn-na' ) as $cls ) {
+			$this->assertMatchesRegularExpression( '/class="[^"]*cmm-menutiles[^"]* ' . $cls . '[ "]/', $nav, $cls );
+		}
+		$this->assertStringNotContainsString( '--cmm-tn-ls-', $nav );
 		$this->assertStringNotContainsString( '40px', $nav, 'Not the menu pictures\' own.' );
 		$this->assertStringNotContainsString( 'has-tn-fw', $nav );
 	}
@@ -1533,7 +1621,8 @@ class FrontendTest extends RMM_TestCase {
 		$nav = $this->sc( "[cmm_categories menu=\"$m\"]" );
 		$this->assertStringContainsString( '--cmm-tn-ff:var(--cmm-heading-font, inherit);', $nav );
 		$this->assertStringContainsString( '--cmm-tn-fst-d:italic;', $nav );
-		$this->assertMatchesRegularExpression( '/class="[^"]*cmm-menutiles[^"]* has-tn-fst has-tn-ff/', $nav );
+		$this->assertMatchesRegularExpression( '/class="[^"]*cmm-menutiles[^"]* has-tn-fst[ "]/', $nav );
+		$this->assertMatchesRegularExpression( '/class="[^"]*cmm-menutiles[^"]* has-tn-ff[ "]/', $nav );
 		// Their own font wins; the menu pictures stay as they are.
 		$this->settings( array( 'cats_name_font' => 'main', 'cats_name_style' => array( 'd' => 'normal', 't' => '', 'm' => '' ) ) );
 		$nav = $this->sc( "[cmm_categories menu=\"$m\"]" );
@@ -2076,5 +2165,185 @@ class FrontendTest extends RMM_TestCase {
 		$css = file_get_contents( dirname( __DIR__ ) . '/assets/designs/classic.css' );
 		$this->assertStringContainsString( '.cmm .cmm-header { box-sizing: border-box; margin: var(--cmm-mh-m); padding: var(--cmm-mh-p);', $css );
 		$this->assertStringContainsString( '<header class="cmm-header">', $this->sc( "[catalog_commerce menu=\"{$this->ids['menu']}\"]" ) );
+	}
+	public function test_presets_of_the_menu_pictures() {
+		$this->menu( array( 'name' => 'Lunch' ), array( $this->ids['cake'] => null ) );
+		// Polaroid: the empty fields take its numbers (a white frame, square photos, small corners).
+		$this->settings( array( 'menus_nav' => 'images', 'menus_preset' => 'polaroid' ) );
+		$html = $this->sc( '[cmm_menus]' );
+		foreach ( array( '--cmm-tile-p-d:8px 8px 8px 8px;', '--cmm-tile-bw-d:1px 1px 1px 1px;', '--cmm-tile-r-d:4px 4px 4px 4px;', '--cmm-tile-ratio-d:1 / 1;', '--cmm-tile-imr-d:2px;', '--cmm-tile-bc:#e5e5e5;' ) as $needle ) {
+			$this->assertStringContainsString( $needle, $html, $needle );
+		}
+		$this->assertStringContainsString( 'cmm-menutiles--below', $html );
+		// A value set wins over the preset's (here: the padding and the ratio on the computer).
+		$this->settings( array( 'menus_padding' => array( 'd' => array( 2, 2, 2, 2 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ), 'menus_ratio' => 'custom', 'menus_ratio_w' => array( 'd' => '16', 't' => '', 'm' => '' ), 'menus_ratio_h' => array( 'd' => '9', 't' => '', 'm' => '' ) ) );
+		$html = $this->sc( '[cmm_menus]' );
+		$this->assertStringContainsString( '--cmm-tile-p-d:2px 2px 2px 2px;', $html );
+		$this->assertStringContainsString( '--cmm-tile-ratio-d:16 / 9;', $html );
+		$this->assertStringContainsString( '--cmm-tile-bw-d:1px 1px 1px 1px;', $html, 'The rest: still the preset\'s.' );
+		// The darkened picture: on the picture, the whole photo darkened, the name in the middle in capitals.
+		$this->settings( array( 'menus_preset' => 'dark', 'menus_padding' => array( 'd' => array( '', '', '', '' ) ), 'menus_ratio' => 'auto' ) );
+		$html = $this->sc( '[cmm_menus]' );
+		foreach ( array( 'cmm-menutiles--bottom is-shade-flat', 'has-tn-cva-center', '--cmm-tn-tt-d:uppercase;', '--cmm-tile-ratio-d:1 / 1;' ) as $needle ) {
+			$this->assertStringContainsString( $needle, $html, $needle );
+		}
+		// Its choices set: theirs (under the photo).
+		$this->settings( array( 'menus_tile' => 'below' ) );
+		$this->assertStringContainsString( 'cmm-menutiles--below', $this->sc( '[cmm_menus]' ) );
+		// The name on the picture: on it, a gradient, the name at the bottom left; the outline: a thin frame, square.
+		$this->settings( array( 'menus_preset' => 'photo', 'menus_tile' => '' ) );
+		$html = $this->sc( '[cmm_menus]' );
+		$this->assertStringContainsString( 'cmm-menutiles--bottom', $html );
+		$this->assertStringNotContainsString( 'is-shade-', $html );
+		$this->assertStringContainsString( '--cmm-tn-na-d:start;', $html );
+		$this->assertStringContainsString( '--cmm-tile-ratio-d:4 / 5;', $html );
+		$this->settings( array( 'menus_preset' => 'outline' ) );
+		$html = $this->sc( '[cmm_menus]' );
+		$this->assertStringContainsString( '--cmm-tile-bw-d:1px 1px 1px 1px;', $html );
+		$this->assertStringContainsString( '--cmm-tile-r-d:0px 0px 0px 0px;', $html );
+		// Its style off: the preset's frame (the values set kept).
+		$this->settings( array( 'menus_box' => 0, 'menus_border' => array( 'd' => array( 5, 5, 5, 5 ) ) ) );
+		$this->assertStringContainsString( '--cmm-tile-bw-d:1px 1px 1px 1px;', $this->sc( '[cmm_menus]' ) );
+		// Saving: the preset, the empty numbers stay empty (the preset's), an unknown preset: the name under the picture.
+		$out = CMM_Admin::sanitize_settings( array( 'menus_preset' => 'polaroid', 'menus_padding' => array( 'd' => array( '', '', '', '' ) ), 'menus_border_color' => '' ) );
+		$this->assertSame( array( 'polaroid', array( '', '', '', '' ), '' ), array( $out['menus_preset'], $out['menus_padding']['d'], $out['menus_border_color'] ) );
+		$this->assertSame( array( '', '', '', '' ), $out['cats_padding']['d'], 'The category pictures: empty, the preset\'s too.' );
+		$out = CMM_Admin::sanitize_settings( array( 'cats_preset' => 'dark', 'cats_tile' => '', 'cats_shade' => '' ) );
+		$this->assertSame( array( 'dark', '', '' ), array( $out['cats_preset'], $out['cats_tile'], $out['cats_shade'] ) );
+		$this->assertSame( 'below', CMM_Admin::sanitize_settings( array( 'cats_preset' => 'x' ) )['cats_preset'] );
+		$c = cmm_menus_preset_migrate( array( 'radius' => 10, 'cats_tile' => 'above', 'cats_shade' => 'flat', 'cats_border' => array( 'd' => array( 0, 0, 0, 0 ) ), 'cats_border_color' => '#E5E5E5' ), 'cats_' );
+		$this->assertSame( array( '', '', array( '', '', '', '' ), '' ), array( $c['cats_tile'], $c['cats_shade'], $c['cats_border']['d'], $c['cats_border_color'] ), 'The category pictures from before: the preset\'s.' );
+		$this->assertSame( array( 'bottom', 'flat' ), array_values( array_intersect_key( cmm_menus_preset_migrate( array( 'cats_tile' => 'bottom', 'cats_shade' => 'flat' ), 'cats_' ), array( 'cats_tile' => 1, 'cats_shade' => 1 ) ) ), 'On the picture: as it was.' );
+		$this->assertSame( 'below', CMM_Admin::sanitize_settings( array( 'menus_preset' => 'x' ) )['menus_preset'] );
+		// Saved before the presets: the standard values from then are the preset's.
+		$m = cmm_menus_preset_migrate( array( 'radius' => 10, 'menus_tile' => 'below', 'menus_shade' => 'flat', 'menus_margin' => array( 'd' => array( 0, 0, 0, 0 ) ), 'menus_radius' => array( 'd' => array( 10, 10, 10, 10 ) ), 'menus_border' => array( 'd' => array( 2, 2, 2, 2 ) ), 'menus_border_color' => '#e5e5e5' ) );
+		$this->assertSame( array( '', '', array( '', '', '', '' ), array( '', '', '', '' ), array( 2, 2, 2, 2 ), '' ), array( $m['menus_tile'], $m['menus_shade'], $m['menus_margin']['d'], $m['menus_radius']['d'], $m['menus_border']['d'], $m['menus_border_color'] ) );
+		$this->assertSame( 'bottom', cmm_menus_preset_migrate( array( 'menus_tile' => 'bottom' ) )['menus_tile'] );
+		$this->assertSame( 'flat', cmm_menus_preset_migrate( array( 'menus_preset' => 'below', 'menus_tile' => 'below', 'menus_shade' => 'flat' ) )['menus_shade'], 'Saved with the presets: as it is.' );
+	}
+
+	public function test_style_and_photo_of_the_menu_pictures() {
+		$this->menu( array( 'name' => 'Lunch' ), array( $this->ids['cake'] => null ) );
+		// The photo's own corners on each screen (empty: the larger screen's); none: not set.
+		$this->settings( array( 'menus_nav' => 'images' ) );
+		$this->assertStringNotContainsString( 'has-imr', $this->sc( '[cmm_menus]' ) );
+		$this->settings( array( 'menus_img_radius' => array( 'd' => '12', 't' => '', 'm' => '4' ) ) );
+		$html = $this->sc( '[cmm_menus]' );
+		$this->assertStringContainsString( '--cmm-tile-imr-d:12px;--cmm-tile-imr-t:12px;--cmm-tile-imr-m:4px;', $html );
+		$this->assertStringContainsString( 'has-imr', $html );
+		// The style: off, the standard frame and the standard shadow (the ones set kept); not chosen, an own shadow counts as on.
+		$this->settings( array( 'menus_box' => '', 'menus_shadow' => 0 ) );
+		$this->assertTrue( cmm_menus_box_on( cmm_settings() ) );
+		$this->assertStringContainsString( '--cmm-tile-sh:none;', $this->sc( '[cmm_menus]' ) );
+		$this->settings( array( 'menus_box' => 0 ) );
+		$this->assertStringNotContainsString( '--cmm-tile-sh:none;', $this->sc( '[cmm_menus]' ), 'Off: the standard shadow.' );
+		$this->assertSame( 0, (int) cmm_settings()['menus_shadow'] );
+		$this->assertFalse( cmm_menus_box_on( array( 'menus_box' => '' ) + cmm_default_settings() ) );
+		// The caption's background: in the style (off: none; not chosen, one set counts as on).
+		$this->settings( array( 'menus_box' => 0, 'menus_cap_bg' => '#f3e3c3' ) );
+		$this->assertStringNotContainsString( '--cmm-tn-cpbg:', $this->sc( '[cmm_menus]' ) );
+		$this->settings( array( 'menus_box' => 1 ) );
+		$this->assertStringContainsString( '--cmm-tn-cpbg:#f3e3c3;', $this->sc( '[cmm_menus]' ) );
+		$this->assertTrue( cmm_menus_box_on( array( 'menus_box' => '', 'menus_cap_bg' => '#f3e3c3' ) + cmm_default_settings() ) );
+		// The name and the number: their own alignment (the name centred, the number right on a phone); no letter-spacing.
+		$this->settings( array( 'menus_name_align' => array( 'd' => 'center', 't' => '', 'm' => '' ), 'menus_count_align' => array( 'd' => '', 't' => '', 'm' => 'end' ), 'menus_name_letter' => array( 'd' => '2', 't' => '', 'm' => '' ) ) );
+		$html = $this->sc( '[cmm_menus]' );
+		$this->assertStringContainsString( '--cmm-tn-na-d:center;--cmm-tn-na-t:center;--cmm-tn-na-m:center;', $html );
+		$this->assertStringContainsString( '--cmm-tn-cna-m:end;', $html );
+		$this->assertStringContainsString( '--cmm-tn-cna-d:center;--cmm-tn-cna-t:center;--cmm-tn-cna-m:end;', $html, 'The computer empty: the preset\'s.' );
+		$this->assertStringNotContainsString( 'has-tn-ls', $html );
+		$this->assertStringNotContainsString( '--cmm-tn-ls-', $html );
+		// The category pictures: the same (the caption's Text-align from before their name's and number's, no letter-spacing).
+		$s = cmm_menus_label_view( array( 'menus_of' => 'cats', 'menus_cap_align' => array( 'd' => 'end', 't' => '', 'm' => '' ), 'menus_name_letter' => array( 'd' => '2', 't' => '', 'm' => '' ) ) );
+		$this->assertSame( array( '', '', 'end', 'end' ), array( $s['menus_cap_align']['d'], $s['menus_name_letter']['d'], $s['menus_name_align']['d'], $s['menus_count_align']['d'] ) );
+		// Placement: on the photo, its Kind (Default: a gradient; the whole photo; none); above from before: under.
+		$this->settings( array( 'menus_tile' => 'bottom', 'menus_shade' => '' ) );
+		$html = $this->sc( '[cmm_menus]' );
+		$this->assertStringContainsString( 'cmm-menutiles--bottom', $html );
+		$this->assertStringNotContainsString( 'is-shade-', $html );
+		$this->settings( array( 'menus_shade' => 'flat' ) );
+		$this->assertStringContainsString( 'cmm-menutiles--bottom is-shade-flat', $this->sc( '[cmm_menus]' ) );
+		$this->settings( array( 'menus_shade' => 'none' ) );
+		$this->assertStringContainsString( 'is-shade-none', $this->sc( '[cmm_menus]' ) );
+		$this->settings( array( 'menus_tile' => 'above' ) );
+		$this->assertStringContainsString( 'cmm-menutiles--below', $this->sc( '[cmm_menus]' ) );
+		$this->settings( array( 'menus_tile' => '', 'menus_shade' => '' ) );
+		// The category pictures' own: the same (their shadow in their style, an own one counts as on).
+		$this->assertTrue( cmm_menus_box_on( array( 'menus_box' => '', 'menus_shadow' => 0, 'menus_of' => 'cats' ) + cmm_default_settings() ) );
+	}
+
+	public function test_menus_behaviour() {
+		// By default as before: [cmm_menus] filters (“All”), scrolls with the page; the whole menu's tools stay (the categories').
+		$this->assertSame( 'filter', cmm_menu_mode() );
+		$this->assertSame( array(), cmm_menu_offsets() );
+		$part = $this->sc( '[cmm_menus view="tabs"]' );
+		$this->assertStringContainsString( 'data-menu-filter=""', $part );
+		$this->assertStringNotContainsString( 'data-menu-jump', $part );
+		$this->assertStringNotContainsString( 'cmm-part--sticky', $part );
+		$this->assertStringNotContainsString( '--cmm-mtop', $part );
+		// Scroll to the menu: no “All”, each button goes to its menu (in the whole menu too).
+		$this->settings( array( 'menunav_mode' => 'anchor' ) );
+		$part = $this->sc( '[cmm_menus view="tabs"]' );
+		$this->assertStringNotContainsString( 'data-menu-filter', $part );
+		$this->assertGreaterThan( 1, substr_count( $part, 'data-menu-jump=' ) );
+		$this->assertGreaterThan( 1, substr_count( $this->sc( '[cmm_menus view="images"]' ), 'data-menu-jump=' ) );
+		$all = $this->sc( '[cmm_menu menus="tabs"]' );
+		$this->assertStringContainsString( 'data-menu-jump=', $all );
+		$this->assertStringNotContainsString( 'data-menu-filter', $all );
+		// Staying at the top: the tabs themselves, the pictures a small copy (front.js); its own space above on each screen.
+		$this->settings( array( 'menunav_mode' => 'filter', 'menunav_sticky' => 1, 'cat_sticky' => 0, 'menunav_offset' => array( 'd' => '80', 't' => '', 'm' => '40' ) ) );
+		$this->assertSame( array( 'd' => 80, 't' => 80, 'm' => 40 ), cmm_menu_offsets() );
+		$part = $this->sc( '[cmm_menus view="tabs"]' );
+		$this->assertStringContainsString( 'cmm-part--menus cmm-design-classic cmm-part--sticky has-menutop"', $part );
+		$this->assertStringContainsString( '--cmm-mtop-d:80px;--cmm-mtop-t:80px;--cmm-mtop-m:40px;', $part );
+		$this->assertStringContainsString( 'cmm-part--sticktiles has-menutop"', $this->sc( '[cmm_menus view="images"]' ) );
+		// The whole menu: the tools with the menu tabs stay (the categories' off), with the menus' space; the pictures in their own block.
+		$this->assertStringContainsString( '<div class="cmm-tools has-menutop">', $this->sc( '[cmm_menu menus="tabs"]' ) );
+		$this->assertStringContainsString( '<div class="cmm-menustick has-menutop">', $this->sc( '[cmm_menu menus="images"]' ) );
+		// No space of its own: the categories' (the cat_offset variables), no class.
+		$this->settings( array( 'menunav_offset' => array( 'd' => '', 't' => '', 'm' => '' ), 'cat_offset' => array( 'd' => '30', 't' => '', 'm' => '' ) ) );
+		$this->assertSame( array(), cmm_menu_offsets() );
+		$part = $this->sc( '[cmm_menus view="tabs"]' );
+		$this->assertStringContainsString( 'cmm-part--sticky"', $part );
+		$this->assertStringNotContainsString( 'has-menutop', $part );
+		$this->assertStringContainsString( '<div class="cmm-tools">', $this->sc( '[cmm_menu menus="tabs"]' ) );
+		// Off: the tools scroll with the page again (the categories' off too).
+		$this->settings( array( 'menunav_sticky' => 0 ) );
+		$this->assertStringContainsString( '<div class="cmm-tools cmm-tools--static">', $this->sc( '[cmm_menu menus="tabs"]' ) );
+		$this->assertStringNotContainsString( 'cmm-menustick', $this->sc( '[cmm_menu menus="images"]' ) );
+		// A wrong mode: filter.
+		$this->assertSame( 'filter', cmm_menu_mode( array( 'menunav_mode' => 'x' ) ) );
+	}
+
+	public function test_category_tabs_and_pictures_as_the_menus() {
+		$m   = $this->ids['menu'];
+		$nav = function () use ( $m ) {
+			return $this->sc( "[cmm_categories menu=\"$m\"]" );
+		};
+		// The tabs: their photo on each screen (off on the phone: hidden there; an empty tablet: as the computer).
+		$this->settings( array( 'cat_view' => 'buttons', 'catnav_pics' => array( 'd' => 1, 't' => '', 'm' => 0 ) ) );
+		$html = $nav();
+		$this->assertStringContainsString( 'cmm-nav--pics', $html );
+		$this->assertStringContainsString( 'cmm-nav--nopics-m', $html );
+		$this->assertStringNotContainsString( 'cmm-nav--nopics-t', $html );
+		$this->settings( array( 'catnav_pics' => 0 ) );
+		$this->assertStringNotContainsString( 'cmm-nav--pics', $nav() );
+		// Their style (as the menu tabs'): off, the look's background and no shadow (the ones set kept); on, their own.
+		$this->settings( array( 'chips_box' => 0, 'chips_bg' => '#ff0000' ) );
+		$this->assertStringNotContainsString( '#ff0000', $nav() );
+		$this->settings( array( 'chips_box' => 1 ) );
+		$this->assertStringContainsString( '--cmm-tab-bg:#ff0000;', $nav() );
+		// The pictures: their preset, as the menu pictures (the darkened picture: on the photo, the whole photo, 1 : 1).
+		$this->settings( array( 'cat_view' => 'images', 'cats_preset' => 'dark' ) );
+		$html = $nav();
+		$this->assertStringContainsString( 'cmm-menutiles--bottom is-shade-flat', $html );
+		$this->assertStringContainsString( '--cmm-tile-ratio-d:1 / 1;', $html );
+		$this->assertStringContainsString( '--cmm-tn-na-d:center;', $html );
+		// Their own Placement wins; the polaroid's frame.
+		$this->settings( array( 'cats_preset' => 'polaroid', 'cats_tile' => 'bottom' ) );
+		$html = $nav();
+		$this->assertStringContainsString( 'cmm-menutiles--bottom', $html );
+		$this->assertStringContainsString( '--cmm-tile-p-d:8px 8px 8px 8px;', $html );
+		$this->assertStringContainsString( '--cmm-tile-bw-d:1px 1px 1px 1px;', $html );
 	}
 }

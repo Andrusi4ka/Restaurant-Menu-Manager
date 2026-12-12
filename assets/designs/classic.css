@@ -101,7 +101,7 @@
 @media (max-width: 1024px) { .cmm { --cmm-cb-m: var(--cmm-cb-m-t, var(--cmm-cb-m-d, 0 0 36px)); --cmm-cb-bw: var(--cmm-cb-bw-t, var(--cmm-cb-bw-d, 0)); --cmm-cb-p: var(--cmm-cb-p-t, var(--cmm-cb-p-d, 0)); --cmm-cb-r: var(--cmm-cb-r-t, var(--cmm-cb-r-d, 0)); } }
 @media (max-width: 600px) { .cmm { --cmm-cb-m: var(--cmm-cb-m-m, var(--cmm-cb-m-d, 0 0 36px)); --cmm-cb-bw: var(--cmm-cb-bw-m, var(--cmm-cb-bw-d, 0)); --cmm-cb-p: var(--cmm-cb-p-m, var(--cmm-cb-p-d, 0)); --cmm-cb-r: var(--cmm-cb-r-m, var(--cmm-cb-r-d, 0)); } }
 .cmm-cat:not(.cmm-cat--flat) { box-sizing: border-box; margin: var(--cmm-cb-m); padding: var(--cmm-cb-p); border: 0 var(--cmm-cb-bs, solid) var(--cmm-cb-bc, var(--cmm-line)); border-width: var(--cmm-cb-bw); border-radius: var(--cmm-cb-r); background: var(--cmm-cb-bg, transparent); box-shadow: var(--cmm-cb-sh, none); }
-.cmm-cat__title { font-size: 1.5em; margin: 0 0 .4em; padding-bottom: .3em; border-bottom: 2px solid var(--cmm-accent); }
+.cmm-cat__title { font-size: 1.5em; margin: 0 0 .4em; }
 .cmm-cat__desc { color: var(--cmm-muted); margin: 0 0 1em; }
 .cmm-subcat { margin: 22px 0 0; scroll-margin-top: 140px; }
 .cmm-subcat__title { font-size: 1.2em; margin: 0 0 .5em; color: var(--cmm-accent); }
@@ -716,7 +716,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-nav--menus .cmm-chip { font-weight: 600; }
 .cmm-multi__menu { margin: 0 0 48px; scroll-margin-top: 80px; }
 .cmm-multi__menu:last-of-type { margin-bottom: 0; }
-.cmm-multi__title { margin: 0 0 var(--cmm-mtx-mb); padding-bottom: .3em; border-bottom: 2px solid var(--cmm-accent); color: var(--cmm-mt-c, var(--cmm-text)); font-size: 1.7em; line-height: 1.25; text-align: var(--cmm-mt-ta); } /* All the menus: each one's heading (Appearance → Menu → Heading). */
+.cmm-multi__title { margin: 0 0 var(--cmm-mtx-mb); color: var(--cmm-mt-c, var(--cmm-text)); font-size: 1.7em; line-height: 1.25; text-align: var(--cmm-mt-ta); } /* All the menus: each one's heading (Appearance → Menu → Heading). */
 .cmm { --cmm-mtx-mb: var(--cmm-mt-mb-d, .5em); }
 @media (max-width: 1024px) { .cmm { --cmm-mtx-mb: var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .5em)); } }
 @media (max-width: 600px) { .cmm { --cmm-mtx-mb: var(--cmm-mt-mb-m, var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .5em))); } }
@@ -776,6 +776,11 @@ html.cmm-noscroll { overflow: hidden; }
 @media (max-width: 1024px) { .cmm-menutiles.has-ratio { --cmm-tile-ratio: var(--cmm-tile-ratio-t); } }
 @media (max-width: 600px) { .cmm-menutiles.has-ratio { --cmm-tile-ratio: var(--cmm-tile-ratio-m); } }
 .cmm-menutiles.has-ratio .cmm-menutile__img { aspect-ratio: var(--cmm-tile-ratio); }
+/* The photo's own corners (Choosing a menu → Content → Photo → Border-radius), on each screen. */
+.cmm-menutiles.has-imr { --cmm-tile-imr: var(--cmm-tile-imr-d); }
+@media (max-width: 1024px) { .cmm-menutiles.has-imr { --cmm-tile-imr: var(--cmm-tile-imr-t); } }
+@media (max-width: 600px) { .cmm-menutiles.has-imr { --cmm-tile-imr: var(--cmm-tile-imr-m); } }
+.cmm-menutiles.has-imr .cmm-menutile__img { border-radius: var(--cmm-tile-imr); }
 /* Name above the picture (looks like “name under the picture”, only on top). */
 .cmm-menutiles--above .cmm-menutile__cap { order: -1; }
 
@@ -795,8 +800,9 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-searchrow > .cmm-search { flex: 1 1 260px; max-width: 420px; }
 .cmm-searchrow > .cmm-filters { flex: 2 1 320px; align-self: center; }
 /* The search button (Settings → Appearance → Search): main colour, white; hover a little darker or its own colours. In the field: at its right end (front.js keeps the text before it); next to it: as high as the field. */
-.cmm-search__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0 18px; border: 0; border-radius: 999px; background: var(--cmm-sb-bg, var(--cmm-accent)); color: var(--cmm-sb-c, #fff); font: inherit; font-size: .95em; font-weight: 600; line-height: 1; white-space: nowrap; text-transform: none; letter-spacing: normal; text-shadow: none; cursor: pointer; box-shadow: none; transition: background-color .2s, color .2s, filter .2s; }
-.cmm-search__btn:hover, .cmm-search__btn:focus-visible { background: var(--cmm-sb-hbg, var(--cmm-sb-bg, var(--cmm-accent))); color: var(--cmm-sb-hc, var(--cmm-sb-c, #fff)); filter: var(--cmm-sb-hf, brightness(.92)); }
+.cmm-search__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0 18px; border: 0; border-radius: 999px; background: var(--cmm-b1-bg, var(--cmm-accent)); color: var(--cmm-b1-c, #fff); font: inherit; font-size: .95em; font-weight: var(--cmm-b1-fw, 600); text-transform: var(--cmm-b1-tt, none); line-height: 1; white-space: nowrap; letter-spacing: normal; text-shadow: none; cursor: pointer; box-shadow: none; transition: background-color .2s, color .2s, filter .2s; }
+/* Its colours: the main button's (Basics → Buttons), as “Add” in the dish cards. */
+.cmm-search__btn:hover, .cmm-search__btn:focus-visible { background: var(--cmm-b1-bg-h, var(--cmm-b1-bg, var(--cmm-accent))); color: var(--cmm-b1-c-h, var(--cmm-b1-c, #fff)); filter: var(--cmm-b1-filter, brightness(.92)); }
 .cmm-search__btn:focus-visible { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
 .cmm-search__btn svg { flex: none; }
 .cmm-search--btn-inside .cmm-search__btn { position: absolute; top: 5px; right: 5px; bottom: 5px; }
@@ -855,9 +861,9 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutiles.has-nch .cmm-chip.cmm-menutile:hover .cmm-menutile__name { color: var(--cmm-tile-nch); }
 /* The label (Appearance → … → Label): the name's font on each screen, the box behind it (white pill, coloured
    block) in each state, the number of dishes – only what is set (has-tn-…), the rest as the layout. */
-.cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-d); --cmm-tn-fw: var(--cmm-tn-fw-d); --cmm-tn-tt: var(--cmm-tn-tt-d); --cmm-tn-ls: var(--cmm-tn-ls-d); --cmm-tn-lh: var(--cmm-tn-lh-d); --cmm-tn-cs: var(--cmm-tn-cs-d); --cmm-tn-cfw: var(--cmm-tn-cfw-d); --cmm-tn-ctt: var(--cmm-tn-ctt-d); --cmm-tn-cfst: var(--cmm-tn-cfst-d); --cmm-tn-cls: var(--cmm-tn-cls-d); --cmm-tn-clh: var(--cmm-tn-clh-d); --cmm-tn-ca: var(--cmm-tn-ca-d); --cmm-tn-fst: var(--cmm-tn-fst-d); }
-@media (max-width: 1024px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-t); --cmm-tn-fw: var(--cmm-tn-fw-t); --cmm-tn-tt: var(--cmm-tn-tt-t); --cmm-tn-ls: var(--cmm-tn-ls-t); --cmm-tn-lh: var(--cmm-tn-lh-t); --cmm-tn-cs: var(--cmm-tn-cs-t); --cmm-tn-cfw: var(--cmm-tn-cfw-t); --cmm-tn-ctt: var(--cmm-tn-ctt-t); --cmm-tn-cfst: var(--cmm-tn-cfst-t); --cmm-tn-cls: var(--cmm-tn-cls-t); --cmm-tn-clh: var(--cmm-tn-clh-t); --cmm-tn-ca: var(--cmm-tn-ca-t); --cmm-tn-fst: var(--cmm-tn-fst-t); } }
-@media (max-width: 600px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-m); --cmm-tn-fw: var(--cmm-tn-fw-m); --cmm-tn-tt: var(--cmm-tn-tt-m); --cmm-tn-ls: var(--cmm-tn-ls-m); --cmm-tn-lh: var(--cmm-tn-lh-m); --cmm-tn-cs: var(--cmm-tn-cs-m); --cmm-tn-cfw: var(--cmm-tn-cfw-m); --cmm-tn-ctt: var(--cmm-tn-ctt-m); --cmm-tn-cfst: var(--cmm-tn-cfst-m); --cmm-tn-cls: var(--cmm-tn-cls-m); --cmm-tn-clh: var(--cmm-tn-clh-m); --cmm-tn-ca: var(--cmm-tn-ca-m); --cmm-tn-fst: var(--cmm-tn-fst-m); } }
+.cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-d); --cmm-tn-fw: var(--cmm-tn-fw-d); --cmm-tn-tt: var(--cmm-tn-tt-d); --cmm-tn-ls: var(--cmm-tn-ls-d); --cmm-tn-lh: var(--cmm-tn-lh-d); --cmm-tn-cs: var(--cmm-tn-cs-d); --cmm-tn-cfw: var(--cmm-tn-cfw-d); --cmm-tn-ctt: var(--cmm-tn-ctt-d); --cmm-tn-cfst: var(--cmm-tn-cfst-d); --cmm-tn-cls: var(--cmm-tn-cls-d); --cmm-tn-clh: var(--cmm-tn-clh-d); --cmm-tn-ca: var(--cmm-tn-ca-d); --cmm-tn-fst: var(--cmm-tn-fst-d); --cmm-tn-na: var(--cmm-tn-na-d); --cmm-tn-cna: var(--cmm-tn-cna-d); }
+@media (max-width: 1024px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-t); --cmm-tn-fw: var(--cmm-tn-fw-t); --cmm-tn-tt: var(--cmm-tn-tt-t); --cmm-tn-ls: var(--cmm-tn-ls-t); --cmm-tn-lh: var(--cmm-tn-lh-t); --cmm-tn-cs: var(--cmm-tn-cs-t); --cmm-tn-cfw: var(--cmm-tn-cfw-t); --cmm-tn-ctt: var(--cmm-tn-ctt-t); --cmm-tn-cfst: var(--cmm-tn-cfst-t); --cmm-tn-cls: var(--cmm-tn-cls-t); --cmm-tn-clh: var(--cmm-tn-clh-t); --cmm-tn-ca: var(--cmm-tn-ca-t); --cmm-tn-fst: var(--cmm-tn-fst-t); --cmm-tn-na: var(--cmm-tn-na-t); --cmm-tn-cna: var(--cmm-tn-cna-t); } }
+@media (max-width: 600px) { .cmm-menutiles { --cmm-tn-fs: var(--cmm-tn-fs-m); --cmm-tn-fw: var(--cmm-tn-fw-m); --cmm-tn-tt: var(--cmm-tn-tt-m); --cmm-tn-ls: var(--cmm-tn-ls-m); --cmm-tn-lh: var(--cmm-tn-lh-m); --cmm-tn-cs: var(--cmm-tn-cs-m); --cmm-tn-cfw: var(--cmm-tn-cfw-m); --cmm-tn-ctt: var(--cmm-tn-ctt-m); --cmm-tn-cfst: var(--cmm-tn-cfst-m); --cmm-tn-cls: var(--cmm-tn-cls-m); --cmm-tn-clh: var(--cmm-tn-clh-m); --cmm-tn-ca: var(--cmm-tn-ca-m); --cmm-tn-fst: var(--cmm-tn-fst-m); --cmm-tn-na: var(--cmm-tn-na-m); --cmm-tn-cna: var(--cmm-tn-cna-m); } }
 .cmm-menutiles.has-tn-ff .cmm-menutile .cmm-menutile__name { font-family: var(--cmm-tn-ff); }
 .cmm-menutiles.has-tn-fs .cmm-menutile .cmm-menutile__name { font-size: var(--cmm-tn-fs); }
 .cmm-menutiles.has-tn-fw .cmm-menutile .cmm-menutile__name { font-weight: var(--cmm-tn-fw); }
@@ -865,6 +871,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutiles.has-tn-fst .cmm-menutile .cmm-menutile__name { font-style: var(--cmm-tn-fst); }
 .cmm-menutiles.has-tn-ls .cmm-menutile .cmm-menutile__name { letter-spacing: var(--cmm-tn-ls); }
 .cmm-menutiles.has-tn-lh .cmm-menutile .cmm-menutile__name { line-height: var(--cmm-tn-lh); }
+.cmm-menutiles.has-tn-na .cmm-menutile .cmm-menutile__name { align-self: var(--cmm-tn-na); text-align: var(--cmm-tn-na); }
 .cmm-menutiles--bottom.has-tn-bg .cmm-menutile .cmm-menutile__name { background: var(--cmm-tn-bg); }
 .cmm-menutiles--bottom.has-tn-bgh .cmm-menutile:hover .cmm-menutile__name { background: var(--cmm-tn-bgh); }
 .cmm-menutiles--bottom.has-tn-bga .cmm-menutile.is-active .cmm-menutile__name { background: var(--cmm-tn-bga); }
@@ -887,6 +894,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-menutiles.has-tn-cfst .cmm-menutile .cmm-menutile__count { font-style: var(--cmm-tn-cfst); }
 .cmm-menutiles.has-tn-cls .cmm-menutile .cmm-menutile__count { letter-spacing: var(--cmm-tn-cls); }
 .cmm-menutiles.has-tn-clh .cmm-menutile .cmm-menutile__count { line-height: var(--cmm-tn-clh); }
+.cmm-menutiles.has-tn-cna .cmm-menutile .cmm-menutile__count { align-self: var(--cmm-tn-cna); text-align: var(--cmm-tn-cna); }
 /* The caption under or above the picture: it takes the rest of the card, so it can stand at the top, middle or bottom. */
 .cmm-menutiles--below .cmm-menutile__cap, .cmm-menutiles--above .cmm-menutile__cap { flex: 1 1 auto; }
 /* Vertical place of the caption (under / above / on the picture; else as the layout). */
@@ -927,6 +935,10 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm { --cmm-top: var(--cmm-top-d, 0px); }
 @media (max-width: 1024px) { .cmm { --cmm-top: var(--cmm-top-t, 0px); } }
 @media (max-width: 600px) { .cmm { --cmm-top: var(--cmm-top-m, 0px); } }
+/* The menu choice staying at the top (Choosing a menu → Behaviour) with its own space above (empty: the categories'). */
+.cmm.has-menutop, .cmm .has-menutop { --cmm-top: var(--cmm-mtop-d, var(--cmm-top-d, 0px)); }
+@media (max-width: 1024px) { .cmm.has-menutop, .cmm .has-menutop { --cmm-top: var(--cmm-mtop-t, var(--cmm-top-t, 0px)); } }
+@media (max-width: 600px) { .cmm.has-menutop, .cmm .has-menutop { --cmm-top: var(--cmm-mtop-m, var(--cmm-top-m, 0px)); } }
 /* [cmm_categories] staying at the top while scrolling (Settings → Appearance → Filters and categories), under a sticky header of the theme (--cmm-top). */
 .cmm.cmm-part--sticky { position: sticky; top: var(--cmm-top, 0); z-index: 5; background: var(--cmm-bg, #fff); padding: 10px 0; }
 .cmm-part--price .cmm-fixed { padding: 16px 20px; border: 1px solid var(--cmm-line); border-radius: var(--cmm-radius); background: var(--cmm-card); }
@@ -990,7 +1002,7 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 	.cmm-menutiles--row-m { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
 	.cmm-menutiles--row-m > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-m, 2) - 1) * var(--cmm-gap-m, 10px)) / var(--cmm-cols-m, 2)); }
 }
-/* Staying at the top: not the big pictures (they scroll with the page; in the whole menu the tools then
+/* Staying at the top (category or menu pictures): not the big pictures (they scroll with the page; in the whole menu the tools then
    do too) but a small copy of them at the top of the screen (front.js setupCompact(): .cmm-compactbar,
    .is-shown once the pictures have gone up past it) – a round picture and the name in one row, as
    buttons, so they do not cover the dishes. Whatever the layout of the pictures. */
@@ -998,20 +1010,20 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm.cmm-compactbar { position: fixed; top: var(--cmm-top, 0); left: 0; z-index: 90; margin: 0; padding: 8px 0; background: var(--cmm-bg, #fff); box-shadow: 0 8px 14px -12px rgba(0, 0, 0, .3); visibility: hidden; opacity: 0; transform: translateY(-10px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
 .cmm.cmm-compactbar.is-shown { visibility: visible; opacity: 1; transform: none; transition: opacity .2s, transform .2s; }
 @media print { .cmm.cmm-compactbar { display: none; } }
-.is-stuck .cmm-cattiles.cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile { flex: none; flex-direction: row; align-items: center; margin: 0; padding: 3px 14px 3px 3px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; box-shadow: none; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile.is-active { border-color: var(--cmm-accent); }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile::after { display: none; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__in { flex-direction: row; align-items: center; gap: 8px; border-radius: 999px; overflow: visible; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img { flex: none; width: 32px; height: 32px; aspect-ratio: auto; border-radius: 50%; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img::after { display: none; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img img { transform: none; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__letter { display: block; font-size: 15px; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img.is-all svg { width: 18px; height: 18px; opacity: 1; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__cap { position: static; order: 0; padding: 0; background: none; color: var(--cmm-text); white-space: nowrap; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__name { padding: 0; background: none; color: inherit; font-size: .92em; font-weight: 600; text-transform: none; letter-spacing: normal; }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
-.is-stuck .cmm-cattiles.cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__count { display: none; }
+.is-stuck .cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile { flex: none; flex-direction: row; align-items: center; margin: 0; padding: 3px 14px 3px 3px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; box-shadow: none; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile.is-active { border-color: var(--cmm-accent); }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile::after { display: none; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__in { flex-direction: row; align-items: center; gap: 8px; border-radius: 999px; overflow: visible; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img { flex: none; width: 32px; height: 32px; aspect-ratio: auto; border-radius: 50%; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img::after { display: none; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img img { transform: none; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__letter { display: block; font-size: 15px; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img.is-all svg { width: 18px; height: 18px; opacity: 1; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__cap { position: static; order: 0; padding: 0; background: none; color: var(--cmm-text); white-space: nowrap; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__name { padding: 0; background: none; color: inherit; font-size: .92em; font-weight: 600; text-transform: none; letter-spacing: normal; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__count { display: none; }
 
 /* Dish blocks of one group (e.g. a category each, with the page's own pictures between them): a block
    with nothing to show for the search, filter or category chosen is out of the way (front.js groupResults()). */
@@ -1036,6 +1048,10 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 @media (min-width: 1025px) { .cmm-hide-d { display: none !important; } }
 @media (min-width: 601px) and (max-width: 1024px) { .cmm-hide-t { display: none !important; } }
 @media (max-width: 600px) { .cmm-hide-m { display: none !important; } }
+/* The menu tabs' small picture off on a screen (Choosing a menu → Content of the menu tabs → Photo). */
+@media (min-width: 1025px) { .cmm-nav--nopics-d .cmm-chip__img { display: none; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-nav--nopics-t .cmm-chip__img { display: none; } }
+@media (max-width: 600px) { .cmm-nav--nopics-m .cmm-chip__img { display: none; } }
 
 /* Settings → Appearance → Categories: the picture's width and place, the name's alignment, space and colour,
    the description's width, place, text and colour – on each screen (style_vars(): -d / -t / -m). */

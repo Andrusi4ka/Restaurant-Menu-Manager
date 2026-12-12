@@ -199,6 +199,10 @@ class CMM_Frontend {
 				$vars[ '--cmm-top-' . $dev ] = $px . 'px';
 			}
 		}
+		// The menu choice staying at the top: its own space above (empty: the categories'), as --cmm-mtop-d / -t / -m.
+		foreach ( cmm_menu_offsets( $s ) as $dev => $px ) {
+			$vars[ '--cmm-mtop-' . $dev ] = $px . 'px';
+		}
 		// The icons of the diets and allergens on each screen (the design's CSS takes the screen's as --cmm-ico).
 		foreach ( cmm_dev_chain( cmm_dev_values( $s['icon_size'] ), '18' ) as $dev => $px ) {
 			$vars[ '--cmm-ico-' . $dev ] = max( 10, min( 48, (int) $px ) ) . 'px';
@@ -442,11 +446,12 @@ class CMM_Frontend {
 	 * @param array $top  Menus.
 	 * @param bool  $jump Buttons going to the menu on the page ([cmm_menus menus="…"]).
 	 * @param bool  $pics Buttons with a picture.
+	 * @param array $off  The screens without it (cmm_menu_pics_off()).
 	 * @return string
 	 */
-	protected static function menu_tabs( $top, $jump = false, $pics = false ) {
+	protected static function menu_tabs( $top, $jump = false, $pics = false, $off = array() ) {
 		$s     = cmm_settings();
-		$cls   = self::tabs_classes() . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' : '' );
+		$cls   = self::tabs_classes() . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' . cmm_dev_classes( $off, 'cmm-nav--nopics' ) : '' );
 		$style = '';
 		if ( $pics ) {
 			// The picture's size and shape on each screen (empty: as the larger one).
@@ -611,7 +616,7 @@ class CMM_Frontend {
 				return self::part_notice( __( 'none of the menus given is shown on the website: [cmm_menus menus="…"].', 'restaurant-menu-manager' ) );
 			}
 			$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'chips', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
-			return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true, cmm_menu_pics( $view ) ) ) . '</div>';
+			return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true, cmm_menu_pics( $view ), cmm_menu_pics_off( $view ) ) ) . '</div>';
 		}
 		$top  = array_values(
 			array_filter(
@@ -625,7 +630,22 @@ class CMM_Frontend {
 			return self::part_notice( __( 'fewer than two menus are shown on the website: nothing to choose.', 'restaurant-menu-manager' ) );
 		}
 		$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'chips', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
-		return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top ) : self::menu_tabs( $top, false, cmm_menu_pics( $view ) ) ) . '</div>';
+		$jump = 'anchor' === cmm_menu_mode(); // Choosing a menu → Behaviour: scroll to the menu (all stay), no “All”.
+		return self::part_open( 'menus', $atts, self::menus_stick_class( 'images' === $view ) ) . ( 'images' === $view ? self::menu_tiles( $top, $jump ) : self::menu_tabs( $top, $jump, cmm_menu_pics( $view ), cmm_menu_pics_off( $view ) ) ) . '</div>';
+	}
+
+	/**
+	 * The classes of the menu choice staying at the top while scrolling (Choosing a menu → Behaviour): the tabs
+	 * themselves, the pictures a small copy of them (front.js setupCompact()); its own space above (--cmm-mtop-…).
+	 *
+	 * @param bool $images The menus as pictures.
+	 * @return string
+	 */
+	protected static function menus_stick_class( $images ) {
+		if ( empty( cmm_settings()['menunav_sticky'] ) ) {
+			return '';
+		}
+		return ( $images ? ' cmm-part--sticktiles' : ' cmm-part--sticky' ) . ( cmm_menu_offsets() ? ' has-menutop' : '' );
 	}
 
 	/**
@@ -789,9 +809,10 @@ class CMM_Frontend {
 	 * @return string
 	 */
 	protected static function tiles_nav( $s, $tiles, $class, $label, $attrs = '' ) {
-		$s      = cmm_menus_box_view( cmm_tile_migrate( $s ) ); // Its switch off: the standard margin, border, padding & radius.
+		$s      = cmm_menus_preset_view( cmm_menus_label_view( cmm_menus_box_view( cmm_tile_migrate( $s ) ) ) ); // Its switch off: the standard margin, border, padding & radius; the menu pictures' texts.
 		$layout = 'band' === $s['menus_tile'] ? 'above' : $s['menus_tile']; // “band” was the earlier name.
-		$layout = isset( cmm_menu_tile_layouts()[ $layout ] ) ? $layout : 'below';
+		$layout = 'bottom' === $layout ? 'bottom' : 'below'; // Under (Default) or on the picture (the category pictures too).
+		$s['menus_tile'] = $layout;
 		// The name on the picture: the shade of the picture (empty: a gradient after the name).
 		$shade  = 'bottom' === $layout && in_array( $s['menus_shade'], array( 'flat', 'none' ), true ) ? ' is-shade-' . $s['menus_shade'] : '';
 		$shade .= empty( $s['menus_zoom'] ) ? ' no-zoom' : ''; // The picture does not grow on hover.
@@ -806,16 +827,13 @@ class CMM_Frontend {
 		foreach ( array( 'd', 't', 'm' ) as $dev ) {
 			$vars .= '--cmm-cols-' . $dev . ':' . max( 1, min( 6, (int) ( isset( $cols[ $dev ] ) ? $cols[ $dev ] : 3 ) ) ) . ';--cmm-gap-' . $dev . ':' . max( 0, min( 60, (int) $gap[ $dev ] ) ) . 'px;';
 		}
-		// Shape: own ratio on each screen (else the larger screen's, the computer the layout's), corners, frame.
-		$ratio = '';
+		// Shape: own ratio on each screen (else the larger screen's, the computer the preset's), corners, frame.
+		$ratio = 'own';
 		$pairs = cmm_tile_ratio_pairs( $s );
-		if ( array_filter( array_column( $pairs, 0 ) ) ) {
-			$ratio = 'own';
-			$prev  = cmm_tile_layout_ratio( $s['menus_tile'] );
-			foreach ( $pairs as $dev => $pair ) {
-				$prev  = '' !== $pair[0] ? $pair : $prev;
-				$vars .= '--cmm-tile-ratio-' . $dev . ':' . $prev[0] . ' / ' . $prev[1] . ';';
-			}
+		$prev  = cmm_menus_preset( $s )['ratio'];
+		foreach ( $pairs as $dev => $pair ) {
+			$prev  = '' !== $pair[0] ? $pair : $prev;
+			$vars .= '--cmm-tile-ratio-' . $dev . ':' . $prev[0] . ' / ' . $prev[1] . ';';
 		}
 		// Outer space, frame, inner space and corners on each screen (an empty tablet / phone value: the larger screen's).
 		$r_unit  = cmm_box_units( $s['menus_radius_unit'] );
@@ -923,6 +941,14 @@ class CMM_Frontend {
 		if ( $bc ) {
 			$vars .= '--cmm-tile-bc:' . $bc . ';';
 		}
+		// The photo's own corners on each screen (empty: the larger screen's; none set: the frame's, less the inner space).
+		$imr = cmm_dev_chain( isset( $s['menus_img_radius'] ) ? $s['menus_img_radius'] : '', '' );
+		if ( '' !== implode( '', $imr ) ) {
+			foreach ( $imr as $dev => $r ) {
+				$vars .= '--cmm-tile-imr-' . $dev . ':' . max( 0, min( 200, (int) $r ) ) . 'px;';
+			}
+			$state_classes .= ' has-imr';
+		}
 		// The category pictures: an empty font of the label (“As now”) is the name of a category's
 		// (Appearance → Categories → Name: its font and italic), so the name is the same everywhere.
 		if ( false !== strpos( $class, 'cmm-nav--cats' ) ) {
@@ -962,7 +988,7 @@ class CMM_Frontend {
 		$vars  = '';
 		$gap   = (array) $s['tabs_gap'];
 		$prev  = (int) $look['gap'];
-		$own   = cmm_box_on( $s, 'tabs' ); // Off: the look's numbers, in px.
+		$own   = cmm_tabs_box_on( $s ); // Off: the look's numbers, in px.
 		$units = array(
 			'margin'  => cmm_box_units( $own ? $s['tabs_margin_unit'] : 'px' ),
 			'border'  => array_fill( 0, 4, 'px' ),
@@ -987,6 +1013,13 @@ class CMM_Frontend {
 		}
 		if ( ! $own ) {
 			$s['tabs_bcolor'] = $s['tabs_bcolor_hover'] = $s['tabs_bcolor_active'] = ''; // Off: the look's border colour too.
+			if ( empty( $s['tabs_of'] ) || 'chips' === $s['tabs_of'] ) {
+				// The menu and category tabs (their Style): the look's background and no shadow too.
+				$s['tabs_bg'] = $s['tabs_bg_hover'] = $s['tabs_bg_active'] = '';
+				foreach ( preg_grep( '/^tabs_shadow/', array_keys( cmm_default_settings() ) ) as $k ) {
+					$s[ $k ] = cmm_default_settings()[ $k ];
+				}
+			}
 		}
 		foreach ( cmm_tab_colors( $s ) as $st => $c ) {
 			$p     = array( 'normal' => '', 'hover' => 'h', 'active' => 'a' )[ $st ];
@@ -1083,8 +1116,11 @@ class CMM_Frontend {
 			$out  .= '<div class="cmm-searchtop">' . $search . '</div>';
 			$place = '';
 		}
+		$jump = 'anchor' === cmm_menu_mode(); // Choosing a menu → Behaviour: scroll to the menu, all stay.
 		if ( $top_nav && $as_images ) {
-			$out .= self::menu_tiles( $top );
+			// Staying at the top: a small copy of them (front.js setupCompact()).
+			$stick = self::menus_stick_class( true );
+			$out  .= $stick ? '<div class="cmm-menustick' . esc_attr( str_replace( ' cmm-part--sticktiles', '', $stick ) ) . '">' . self::menu_tiles( $top, $jump ) . '</div>' : self::menu_tiles( $top, $jump );
 		}
 		// One menu with menus inside it: its categories and those menus as buttons (front.js: setupMulti()).
 		$cat_nav = '';
@@ -1094,12 +1130,12 @@ class CMM_Frontend {
 		}
 		$filters = 'yes' === $atts['filters'] ? self::filters_html( cmm_diets(), cmm_allergens() ) : '';
 		if ( $search || $filters || ( $top_nav && ! $as_images ) || $cat_nav ) {
-			$out .= '<div class="cmm-tools' . self::tools_class( $cat_nav && 'images' === cmm_cat_view() ) . '">';
+			$out .= '<div class="cmm-tools' . self::tools_class( $cat_nav && 'images' === cmm_cat_view(), $top_nav && ! $as_images ) . '">';
 			if ( 'top' === $place ) {
 				$out .= $search;
 			}
 			if ( $top_nav && ! $as_images ) {
-				$out .= self::menu_tabs( $top, false, cmm_menu_pics( $nav_view ) );
+				$out .= self::menu_tabs( $top, $jump, cmm_menu_pics( $nav_view ), cmm_menu_pics_off( $nav_view ) );
 			}
 			$out .= $cat_nav;
 			if ( 'below' === $place ) {
@@ -1161,15 +1197,6 @@ class CMM_Frontend {
 			$icon  = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
 			$btn   = '<button type="button" class="cmm-search__btn cmm-search__btn--' . $view . '"' . ( 'icon' === $view ? ' aria-label="' . esc_attr( $label ) . '"' : '' ) . '>' .
 				( 'text' !== $view ? $icon : '' ) . ( 'icon' !== $view ? '<span>' . esc_html( $label ) . '</span>' : '' ) . '</button>';
-			foreach ( array( 'bg' => 'bg', 'color' => 'c', 'bg_hover' => 'hbg', 'color_hover' => 'hc' ) as $k => $v ) {
-				$col = cmm_sanitize_color( $s[ 'search_btn_' . $k ] );
-				if ( $col ) {
-					$vars .= '--cmm-sb-' . $v . ':' . $col . ';';
-				}
-			}
-			if ( cmm_sanitize_color( $s['search_btn_bg_hover'] ) ) {
-				$vars .= '--cmm-sb-hf:none;'; // Its own hover colour: not darkened.
-			}
 		}
 		$vars .= self::search_field_vars( $s );
 		$cls   = 'cmm-search cmm-search--full' . // The whole width (a narrow one was a setting before).
@@ -1633,14 +1660,20 @@ class CMM_Frontend {
 	 * @return string
 	 */
 	protected static function search_field_vars( $s ) {
-		if ( ! cmm_box_on( $s, 'search' ) ) { // Its switch off: the field as now (the numbers set are kept for later).
+		if ( ! cmm_search_box_on( $s ) ) { // Style of the search off: the field and its shadow as now (the values set are kept for later).
+			$d = cmm_default_settings();
+			foreach ( cmm_search_shadow_keys() as $k ) {
+				$s[ $k ] = $d[ $k ];
+			}
 			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
 				$s[ 'search_' . $g ]           = array();
 				$s[ 'search_' . $g . '_unit' ] = 'px';
 			}
 			$s['search_border_style'] = '';
-			$s['search_bcolor']       = ''; // Its colour is in the same card.
+			$s['search_bcolor']       = ''; // Its colours are in the same card.
 			$s['search_bcolor_focus'] = '';
+			$s['search_bg']           = '';
+			$s['search_bg_focus']     = '';
 		}
 		$look  = cmm_search_look();
 		$vars  = '';
@@ -1696,7 +1729,7 @@ class CMM_Frontend {
 	 */
 	protected static function search_place() {
 		$p = cmm_settings()['search_place'];
-		return in_array( $p, array( 'top', 'below', 'filters', 'dishes' ), true ) ? $p : 'below';
+		return in_array( $p, array( 'top', 'below', 'filters', 'dishes' ), true ) ? $p : 'top';
 	}
 
 	/**
@@ -1740,7 +1773,8 @@ class CMM_Frontend {
 		// before the name, its size and shape as set; the buttons' own look otherwise.
 		$s    = cmm_settings();
 		$pics = cmm_cat_pics( $s );
-		$cls  = $look[0] . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' : '' );
+		$off  = 'menus' === $s['cat_view'] ? cmm_menu_pics_off( $s['menus_nav'], $s ) : ( 'chips' === $s['cat_view'] ? array() : array_keys( cmm_dev_bools( $s['catnav_pics'] ), false, true ) ); // The screens without the picture.
+		$cls  = $look[0] . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' . cmm_dev_classes( $off, 'cmm-nav--nopics' ) : '' );
 		$vars = '';
 		if ( $pics ) {
 			// The picture's size and shape on each screen (empty: as the larger one).
@@ -1810,13 +1844,18 @@ class CMM_Frontend {
 	 * (front.js setupCompact()).
 	 *
 	 * @param bool $tiles The category buttons are pictures.
-	 * @return string ' cmm-tools--tiles', ' cmm-tools--static' or ''.
+	 * @param bool $menus The menu tabs are in it (Choosing a menu → Behaviour: staying at the top).
+	 * @return string ' cmm-tools--tiles', ' cmm-tools--static', ' has-menutop' or ''.
 	 */
-	protected static function tools_class( $tiles ) {
-		if ( empty( cmm_settings()['cat_sticky'] ) ) {
-			return ' cmm-tools--static';
+	protected static function tools_class( $tiles, $menus = false ) {
+		// The menu tabs in it: it stays at the top for them too (Choosing a menu → Behaviour), with their space above.
+		$menus = $menus && ! empty( cmm_settings()['menunav_sticky'] );
+		$top   = $menus && cmm_menu_offsets() ? ' has-menutop' : '';
+		$cats  = ! empty( cmm_settings()['cat_sticky'] );
+		if ( $tiles ) { // Big category pictures in it: it never stays (their small copy does, if they are to stay).
+			return $cats ? ' cmm-tools--tiles' : ' cmm-tools--static';
 		}
-		return $tiles ? ' cmm-tools--tiles' : '';
+		return $cats || $menus ? $top : ' cmm-tools--static';
 	}
 
 	/**
