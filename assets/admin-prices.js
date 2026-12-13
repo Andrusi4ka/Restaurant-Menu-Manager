@@ -3,7 +3,7 @@
  * - The tabs (the chosen one is remembered).
  * - Change prices: the new prices show while the change is set (REST
  *   /prices/preview); a dish can be left out (its tick) or its new price typed
- *   by hand; then the change is made or planned (/prices/apply). The last
+ *   by hand; then the change is made (/prices/apply). The last
  *   change can be undone (/prices/undo).
  * - All prices: every price in one list, saved together (/prices/save).
  */
@@ -109,19 +109,18 @@
 			direction: f.get('direction'),
 			value: f.get('value'),
 			unit: f.get('unit'),
-			rounding: f.get('rounding'),
-			groups: f.get('groups') ? 1 : 0
+			rounding: f.get('rounding')
 		};
 	}
 
 	// What a row changes to now (a typed price wins).
 	function finalOf(r) {
 		var o = overrides[r.id] || {};
-		var price = (r.kind === 'dish' && o.price !== undefined && o.price !== '') ? num(o.price) : r.new;
+		var price = (o.price !== undefined && o.price !== '') ? num(o.price) : r.new;
 		return { price: price };
 	}
 	function changes(r) {
-		if (r.kind === 'dish' && excluded[r.id]) { return 0; }
+		if (excluded[r.id]) { return 0; }
 		var f = finalOf(r);
 		return f.price !== null && !same(f.price, r.old) ? 1 : 0;
 	}
@@ -131,12 +130,12 @@
 		sumEl.textContent = rows.length ? sprintf(T.sum, n) : '';
 		applyBtn.disabled = !n;
 		rows.forEach(function (r) {
-			var tr = table.querySelector('tr[data-key="' + r.kind + r.id + '"]');
+			var tr = table.querySelector('tr[data-id="' + r.id + '"]');
 			if (!tr) { return; }
-			tr.classList.toggle('is-off', r.kind === 'dish' && !!excluded[r.id]);
-			tr.classList.toggle('is-same', !changes(r) && !(r.kind === 'dish' && excluded[r.id]));
+			tr.classList.toggle('is-off', !!excluded[r.id]);
+			tr.classList.toggle('is-same', !changes(r) && !excluded[r.id]);
 			var o = overrides[r.id] || {};
-			tr.classList.toggle('is-typed', r.kind === 'dish' && o.price !== undefined && o.price !== '');
+			tr.classList.toggle('is-typed', o.price !== undefined && o.price !== '');
 		});
 	}
 
@@ -148,20 +147,17 @@
 			updateSum();
 			return;
 		}
-		var groups = params().groups;
 		var h = '<div class="cmm-table-scroll"><table class="widefat cmm-table cmm-pc-rows"><thead><tr>' +
 			'<th class="cmm-pc-check"><input type="checkbox" class="cmm-pc-all" checked aria-label="' + esc(T.all) + '"></th>' +
 			'<th>' + esc(T.dish) + '</th><th>' + esc(T.now) + '</th><th>' + esc(T.new) + '</th>' +
 			'</tr></thead><tbody>';
 		rows.forEach(function (r) {
 			var o = overrides[r.id] || {};
-			var isDish = r.kind === 'dish';
-			var note = isDish && r.group && !groups ? '<span class="cmm-pc-note">' + esc(sprintf(T.fromGroup, r.group)) + '</span>' : '';
-			h += '<tr data-key="' + r.kind + r.id + '"' + (isDish ? '' : ' class="is-group"') + '>' +
-				'<td class="cmm-pc-check">' + (isDish ? '<input type="checkbox" class="cmm-pc-inc" data-id="' + r.id + '"' + (excluded[r.id] ? '' : ' checked') + ' aria-label="' + esc(T.include + ': ' + r.name) + '">' : '') + '</td>' +
-				'<td><strong>' + esc(r.name) + '</strong><span class="cmm-pc-cat">' + esc(isDish ? r.category : T.groupRow) + '</span>' + note + '</td>' +
+			h += '<tr data-id="' + r.id + '">' +
+				'<td class="cmm-pc-check"><input type="checkbox" class="cmm-pc-inc" data-id="' + r.id + '"' + (excluded[r.id] ? '' : ' checked') + ' aria-label="' + esc(T.include + ': ' + r.name) + '"></td>' +
+				'<td><strong>' + esc(r.name) + '</strong><span class="cmm-pc-cat">' + esc(r.category) + '</span></td>' +
 				'<td>' + esc(money(r.old)) + '</td>' +
-				'<td>' + (isDish ? '<input type="text" inputmode="decimal" class="cmm-pc-own" data-id="' + r.id + '" data-field="price" value="' + esc(o.price !== undefined ? o.price : plain(r.new)) + '" aria-label="' + esc(T.new + ': ' + r.name) + '">' : '<strong>' + esc(money(r.new)) + '</strong>') + '</td>' +
+				'<td><input type="text" inputmode="decimal" class="cmm-pc-own" data-id="' + r.id + '" data-field="price" value="' + esc(o.price !== undefined ? o.price : plain(r.new)) + '" aria-label="' + esc(T.new + ': ' + r.name) + '"></td>' +
 				'</tr>';
 		});
 		table.innerHTML = h + '</tbody></table></div>';
@@ -208,7 +204,7 @@
 		var t = e.target;
 		if (t.classList.contains('cmm-pc-all')) {
 			excluded = {};
-			if (!t.checked) { rows.forEach(function (r) { if (r.kind === 'dish') { excluded[r.id] = true; } }); }
+			if (!t.checked) { rows.forEach(function (r) { excluded[r.id] = true; }); }
 			$$('.cmm-pc-inc', table).forEach(function (cb) { cb.checked = t.checked; });
 			updateSum();
 		} else if (t.classList.contains('cmm-pc-inc')) {
@@ -255,7 +251,7 @@
 	function showLast(last) {
 		lastBox.hidden = !last;
 		if (last) {
-			$('.cmm-pc-last__text', lastBox).textContent = sprintf(T.last, last.label + (last.note ? ' – ' + last.note : ''), last.when);
+			$('.cmm-pc-last__text', lastBox).textContent = sprintf(T.last, last.label, last.when);
 		}
 	}
 	document.getElementById('cmm-pc-undo').addEventListener('click', function () {
@@ -293,9 +289,8 @@
 			h += '<tbody class="cmm-pl-cat" data-cat="' + esc(c.id) + '"><tr class="cmm-pl-head"><th colspan="3"' + (c.depth ? ' class="is-sub"' : '') + '>' + esc(c.name) + '</th></tr>';
 			items.forEach(function (d) {
 				var dd = dirty[d.id] || {};
-				var note = d.group ? '<span class="cmm-pc-note">' + esc(sprintf(T.fromGroup, d.group)) + ' · ' + esc(money(d.group_price)) + '</span>' : '';
 				h += '<tr class="cmm-pl-row' + (dirty[d.id] ? ' is-dirty' : '') + '" data-name="' + esc(String(d.name).toLowerCase()) + '">' +
-					'<td><strong>' + esc(d.name) + '</strong>' + note + '</td>' +
+					'<td><strong>' + esc(d.name) + '</strong></td>' +
 					'<td>' + (d.request ? '<span class="cmm-hint">' + esc(T.onRequest) + '</span>' : '<input type="text" inputmode="decimal" class="cmm-pl-in" data-id="' + d.id + '" data-field="price" value="' + esc(dd.price !== undefined ? dd.price : plain(d.price)) + '" aria-label="' + esc(T.price + ': ' + d.name) + '">') + '</td>' +
 					'<td class="cmm-hint">' + esc(d.unit) + '</td></tr>';
 			});

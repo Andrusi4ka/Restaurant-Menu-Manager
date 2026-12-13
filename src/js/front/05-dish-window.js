@@ -145,7 +145,6 @@
 			dmAddText(add);
 		}
 		if (add && actions && root.getAttribute('data-dm-qty') === '1' && add.getAttribute('data-pp') !== '1') {
-			var min = Math.max(1, Math.ceil(Number(add.getAttribute('data-min')) || 1));
 			var label = root.getAttribute('data-qty-label') || 'Quantity';
 			var qty = document.createElement('div');
 			qty.className = 'cmm-stepper cmm-dmodal__qty';
@@ -153,7 +152,7 @@
 			var minus = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 			var plus = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 			qty.innerHTML = '<button type="button" class="cmm-step" data-dm-q="-1" aria-label="−">' + minus + '</button>' +
-				'<input type="number" class="cmm-input" min="' + min + '" step="1" value="' + min + '" inputmode="numeric">' +
+				'<input type="number" class="cmm-input" min="1" step="1" value="1" inputmode="numeric">' +
 				'<button type="button" class="cmm-step" data-dm-q="1" aria-label="+">' + plus + '</button>';
 			$('input', qty).setAttribute('aria-label', label);
 			qty.hidden = add.classList.contains('is-added');
@@ -166,7 +165,7 @@
 			cartBtn.type = 'button';
 			cartBtn.className = 'cmm-btn cmm-dmodal__cart';
 			cartBtn.setAttribute('data-cmm-open', '');
-			// Its icon: the cart icon of the website (Settings → Appearance → Cart → Icon), unless switched off.
+			// Its icon: the cart icon of the website (Settings → Appearance → Cart icon), unless switched off.
 			var cartIcon = root.getAttribute('data-dm-cart-icon');
 			if (cartIcon) {
 				var ico = document.createElement('span');

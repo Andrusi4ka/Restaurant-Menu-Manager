@@ -9,8 +9,7 @@
 class DeleteAllTest extends RMM_TestCase {
 
 	/**
-	 * A menu with a category, two dishes, a price group, the price history,
-	 * a planned price change, an order draft and the last change's undo.
+	 * A menu with a category, two dishes, an order draft and the last change's undo.
 	 */
 	protected function some_data() {
 		global $wpdb;
@@ -18,9 +17,6 @@ class DeleteAllTest extends RMM_TestCase {
 		$a   = $this->dish( array( 'category_id' => $cat, 'name' => 'Betasuppe', 'price' => 155 ) );
 		$b   = $this->dish( array( 'category_id' => $cat, 'name' => 'Tacosuppe', 'price' => 125 ) );
 		$this->menu( array( 'name' => 'Hovedmeny' ), array( $a => null, $b => null ) );
-		CMM_DB::save_price_group( array( 'name' => 'Gryter', 'price' => 285 ) );
-		$wpdb->insert( CMM_DB::t( 'price_history' ), array( 'dish_id' => $a, 'old_value' => 150, 'new_value' => 155 ) );
-		$wpdb->insert( CMM_DB::t( 'price_schedule' ), array( 'value' => 5 ) );
 		$wpdb->insert( CMM_DB::t( 'requests' ), array( 'token' => 'abc' ) );
 		update_option( 'cmm_last_bulk', array( 'dishes' => array( $a => 150 ) ) );
 	}
@@ -74,7 +70,7 @@ class DeleteAllTest extends RMM_TestCase {
 		$this->assertTrue( $result['deleted'] );
 		$this->assertSame( array( 1, 2, 1 ), array( $result['categories'], $result['dishes'], $result['menus'] ) );
 		$this->assertFalse( $result['settings'] );
-		foreach ( array( 'categories', 'dishes', 'menus', 'menu_items', 'price_groups', 'price_history', 'price_schedule', 'requests' ) as $t ) {
+		foreach ( array( 'categories', 'dishes', 'menus', 'menu_items', 'requests' ) as $t ) {
 			$this->assertSame( 0, $this->rows( $t ), $t );
 		}
 		$this->assertFalse( get_option( 'cmm_last_bulk' ) );

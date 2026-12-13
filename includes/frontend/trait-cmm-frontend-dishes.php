@@ -26,7 +26,6 @@ trait CMM_Frontend_Dishes {
 		}
 		$allergen = cmm_allergens();
 		$diets    = cmm_diets();
-		$units    = cmm_units();
 		$mid      = (int) $menu['id'];
 		$fixed    = 'fixed' === $menu['menu_type'];
 		$choose   = $fixed && $ordering && cmm_menu_choice( $menu ); // A menu put together: “Choose” on each dish.
@@ -68,7 +67,7 @@ trait CMM_Frontend_Dishes {
 
 			// “Add”: under the text, or a round “+” on the photo (Settings → Appearance → Dish cards → Grid).
 			$plus = self::$plus && $images && $d['image_id'] && $ordering && ! $fixed;
-			$add  = $ordering && ! $fixed ? '<button type="button" class="cmm-btn cmm-btn--primary cmm-add' . ( $plus ? ' cmm-add--plus' : '' ) . '" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html( cmm_add_label() ) . '</button>' : '';
+			$add  = $ordering && ! $fixed ? '<button type="button" class="cmm-btn cmm-btn--primary cmm-add' . ( $plus ? ' cmm-add--plus' : '' ) . '" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html( cmm_add_label() ) . '</button>' : '';
 			// “Choose” of a menu put together (Complex menu → Content of the dishes → Button): its texts and look (Default the
 			// small round one), or a round “+” on the photo as the dish cards' “Add” (a dish without a photo: the button).
 			$pick_plus = $choose && ! empty( cmm_settings()['fx_pick_plus'] ) && $images && $d['image_id'];
@@ -113,26 +112,14 @@ trait CMM_Frontend_Dishes {
 				}
 				echo '</p>';
 			}
-			$meta = array();
-			if ( $d['min_qty'] && ! $fixed ) {
-				/* translators: 1: number, 2: unit */
-				$meta[] = sprintf( __( 'Minimum %1$s %2$s', 'restaurant-menu-manager' ), CMM_Quote::num( $d['min_qty'] ), $units[ $d['eff_unit'] ]['qty'] );
-			}
-			if ( $prices && $d['addons'] ) {
-				$meta[] = __( 'Add-ons available', 'restaurant-menu-manager' );
-			}
-			if ( $meta ) {
-				echo '<p class="cmm-dish__meta">' . esc_html( implode( ' · ', $meta ) ) . '</p>';
-			}
 
 			echo '<div class="cmm-dish__actions">';
 			if ( $add && ! $plus ) {
 				// − 1 + (not for dishes counted per person: they follow the number of persons), as the dish window's.
 				if ( $card_qty && ! in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ) {
-					$qmin  = max( 1, (int) ceil( (float) $d['min_qty'] ) );
 					$minus = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 					$plus_i = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-					echo '<div class="cmm-stepper cmm-dish__qty"><button type="button" class="cmm-step" data-card-q="-1" aria-label="−">' . $minus . '</button><input type="number" class="cmm-input" min="' . esc_attr( $qmin ) . '" step="1" value="' . esc_attr( $qmin ) . '" inputmode="numeric" aria-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-step" data-card-q="1" aria-label="+">' . $plus_i . '</button></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG, escaped values.
+					echo '<div class="cmm-stepper cmm-dish__qty"><button type="button" class="cmm-step" data-card-q="-1" aria-label="−">' . $minus . '</button><input type="number" class="cmm-input" min="1" step="1" value="1" inputmode="numeric" aria-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '"><button type="button" class="cmm-step" data-card-q="1" aria-label="+">' . $plus_i . '</button></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG, escaped values.
 				}
 				echo $add; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 				echo $card_cart; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the cart icon of the plugin, escaped text.

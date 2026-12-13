@@ -9,7 +9,7 @@
 	var T = C.i18n;
 	var api = window.wp.apiFetch;
 
-	var state = { cats: [], dishes: [], groups: [], menus: [], current: 'all', query: '' };
+	var state = { cats: [], dishes: [], menus: [], current: 'all', query: '' };
 	var pending = 0;
 	var droppedOnCategory = false;
 
@@ -91,13 +91,6 @@
 		id = Number(id);
 		for (var i = 0; i < state.cats.length; i++) {
 			if (state.cats[i].id === id) { return state.cats[i]; }
-		}
-		return null;
-	}
-	function groupById(id) {
-		id = Number(id);
-		for (var i = 0; i < state.groups.length; i++) {
-			if (state.groups[i].id === id) { return state.groups[i]; }
 		}
 		return null;
 	}

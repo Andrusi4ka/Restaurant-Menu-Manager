@@ -30,6 +30,7 @@ trait CMM_Admin_Design_Basics {
 			'window' => __( 'Dish window', 'restaurant-menu-manager' ),
 			'fixed'  => __( 'Complex menu', 'restaurant-menu-manager' ),
 			'cart'   => __( 'Cart', 'restaurant-menu-manager' ),
+			'carticon' => __( 'Cart icon', 'restaurant-menu-manager' ),
 		);
 		?>
 		<div class="cmm-tabsrow">
@@ -129,6 +130,11 @@ trait CMM_Admin_Design_Basics {
 		<div class="cmm-subpanel" id="cmm-subpanel-cart" role="tabpanel" aria-labelledby="cmm-sub-cart" data-sub="cart" hidden>
 			<?php self::cart_design(); ?>
 		</div>
+
+		<?php // The cart icon (before 2026-12-13 a tab under Cart). ?>
+		<div class="cmm-subpanel" id="cmm-subpanel-carticon" role="tabpanel" aria-labelledby="cmm-sub-carticon" data-sub="carticon" hidden>
+			<?php self::icon_tab(); ?>
+		</div>
 		<?php
 	}
 
@@ -198,7 +204,7 @@ trait CMM_Admin_Design_Basics {
 				<span class="cmm-typo__pv-text"><?php esc_html_e( 'Creamy soup with fresh herbs and homemade bread.', 'restaurant-menu-manager' ); ?> 1234567890</span>
 			</div>
 			<?php
-			// The texts set here (the others under their own tab: Dish cards, Categories, Cart → Icon…); none: no heading.
+			// The texts set here (the others under their own tab: Dish cards, Categories, Cart icon…); none: no heading.
 			$own = array_filter(
 				cmm_type_elements(),
 				static function ( $meta ) {

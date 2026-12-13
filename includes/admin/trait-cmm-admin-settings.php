@@ -301,12 +301,12 @@ trait CMM_Admin_Settings {
 					<h2><?php esc_html_e( 'Download a backup', 'restaurant-menu-manager' ); ?></h2>
 					<div class="cmm-bk__opt">
 						<p><a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_backup_export' ), 'cmm_backup_export' ) ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Download full backup (ZIP)', 'restaurant-menu-manager' ); ?></a></p>
-						<p><strong><?php esc_html_e( 'In it:', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'dishes, categories, menus, price groups, the price history and scheduled price changes, photos – and all the settings (appearance, ordering on the website, general, prices) and the texts.', 'restaurant-menu-manager' ); ?></p>
+						<p><strong><?php esc_html_e( 'In it:', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'dishes, categories, menus, photos – and all the settings (appearance, ordering on the website, general, prices) and the texts.', 'restaurant-menu-manager' ); ?></p>
 						<p class="cmm-hint"><?php esc_html_e( 'Restoring it makes the menu on the other website the same as here: the dishes and the look.', 'restaurant-menu-manager' ); ?></p>
 					</div>
 					<div class="cmm-bk__opt">
 						<p><a class="cmm-btn cmm-btn--big" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_backup_export&only=data' ), 'cmm_backup_export' ) ); ?>"><span class="dashicons dashicons-download" aria-hidden="true"></span><?php esc_html_e( 'Download only the dishes (ZIP)', 'restaurant-menu-manager' ); ?></a></p>
-						<p><strong><?php esc_html_e( 'In it:', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'dishes, categories, menus, price groups, the price history and scheduled price changes, photos. No settings and no texts.', 'restaurant-menu-manager' ); ?></p>
+						<p><strong><?php esc_html_e( 'In it:', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'dishes, categories, menus, photos. No settings and no texts.', 'restaurant-menu-manager' ); ?></p>
 						<p class="cmm-hint"><?php esc_html_e( 'Restoring it changes the dishes, not the look: the website keeps its own settings and texts.', 'restaurant-menu-manager' ); ?></p>
 					</div>
 					<p class="cmm-hint cmm-bk__never"><?php esc_html_e( 'Never in a backup: the pages of the website with the menu on them, the WPForms form and the orders sent with it, the theme.', 'restaurant-menu-manager' ); ?></p>
@@ -315,7 +315,7 @@ trait CMM_Admin_Settings {
 					<h2><?php esc_html_e( 'Restore from a backup', 'restaurant-menu-manager' ); ?></h2>
 					<p><strong><?php esc_html_e( 'What is replaced:', 'restaurant-menu-manager' ); ?></strong></p>
 					<ul class="cmm-bk__list">
-						<li><?php esc_html_e( 'Always: all dishes, categories, menus, price groups, the price history and scheduled price changes on this website – with the ones in the file.', 'restaurant-menu-manager' ); ?></li>
+						<li><?php esc_html_e( 'Always: all dishes, categories, menus on this website – with the ones in the file.', 'restaurant-menu-manager' ); ?></li>
 						<li><?php esc_html_e( 'Photos: added to the media library; the ones already there are used again, nothing is deleted.', 'restaurant-menu-manager' ); ?></li>
 						<li><?php esc_html_e( 'From a full backup also the settings and texts, unless “Keep the settings and texts of this website” is ticked below. The order form and the cart page only when the same ones are on this website.', 'restaurant-menu-manager' ); ?></li>
 						<li><?php esc_html_e( 'From a backup of only the dishes: the settings and texts of this website stay.', 'restaurant-menu-manager' ); ?></li>
@@ -410,7 +410,7 @@ trait CMM_Admin_Settings {
 					?>
 				</p></div>
 			<?php endif; ?>
-			<div class="notice notice-warning inline"><p><strong><?php esc_html_e( 'All dishes, categories, menus, price groups, the price history, scheduled price changes and orders not yet sent are deleted for good.', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'Photos stay in the media library. Download a backup first if you may need the menu again.', 'restaurant-menu-manager' ); ?></p></div>
+			<div class="notice notice-warning inline"><p><strong><?php esc_html_e( 'All dishes, categories, menus and orders not yet sent are deleted for good.', 'restaurant-menu-manager' ); ?></strong> <?php esc_html_e( 'Photos stay in the media library. Download a backup first if you may need the menu again.', 'restaurant-menu-manager' ); ?></p></div>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off">
 				<?php wp_nonce_field( 'cmm_delete_all' ); ?>
 				<input type="hidden" name="action" value="cmm_delete_all">

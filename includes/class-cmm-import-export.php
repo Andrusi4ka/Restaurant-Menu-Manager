@@ -22,22 +22,18 @@ class CMM_Import_Export {
 	 */
 	public static function columns() {
 		return array(
-			'id'             => 'ID',
-			'category'       => __( 'Category', 'restaurant-menu-manager' ),
-			'subcategory'    => __( 'Subcategory', 'restaurant-menu-manager' ),
-			'name'           => __( 'Name', 'restaurant-menu-manager' ),
-			'description'    => __( 'Description', 'restaurant-menu-manager' ),
-			'ingredients'    => __( 'Ingredients', 'restaurant-menu-manager' ),
-			'price'          => __( 'Price', 'restaurant-menu-manager' ),
-			'price_unit'     => __( 'Price unit', 'restaurant-menu-manager' ),
-			'price_from'     => __( 'From price', 'restaurant-menu-manager' ),
-			'min_qty'        => __( 'Minimum', 'restaurant-menu-manager' ),
-			'allergens'      => __( 'Allergens', 'restaurant-menu-manager' ),
-			'tags'           => __( 'Labels', 'restaurant-menu-manager' ),
-			'is_hidden'      => __( 'Hidden', 'restaurant-menu-manager' ),
-			'available_from' => __( 'Season from', 'restaurant-menu-manager' ),
-			'available_to'   => __( 'Season to', 'restaurant-menu-manager' ),
-			'menus'          => __( 'Menus', 'restaurant-menu-manager' ),
+			'id'          => 'ID',
+			'category'    => __( 'Category', 'restaurant-menu-manager' ),
+			'subcategory' => __( 'Subcategory', 'restaurant-menu-manager' ),
+			'name'        => __( 'Name', 'restaurant-menu-manager' ),
+			'description' => __( 'Description', 'restaurant-menu-manager' ),
+			'ingredients' => __( 'Ingredients', 'restaurant-menu-manager' ),
+			'price'       => __( 'Price', 'restaurant-menu-manager' ),
+			'price_unit'  => __( 'Price unit', 'restaurant-menu-manager' ),
+			'allergens'   => __( 'Allergens', 'restaurant-menu-manager' ),
+			'tags'        => __( 'Labels', 'restaurant-menu-manager' ),
+			'is_hidden'   => __( 'Hidden', 'restaurant-menu-manager' ),
+			'menus'       => __( 'Menus', 'restaurant-menu-manager' ),
 		);
 	}
 
@@ -151,13 +147,9 @@ class CMM_Import_Export {
 				$d['ingredients'],
 				$num( $d['price'] ),
 				$d['price_unit'],
-				$d['price_from'] ? self::yes_word() : self::no_word(),
-				$num( $d['min_qty'] ),
 				implode( ', ', array_intersect_key( $allergens, array_flip( $d['allergens'] ) ) ),
 				implode( ', ', array_intersect_key( $tags, array_flip( $d['diets'] ) ) ),
 				$d['is_hidden'] ? self::yes_word() : self::no_word(),
-				$d['available_from'] ? CMM_Quote::format_date( $d['available_from'] ) : '',
-				$d['available_to'] ? CMM_Quote::format_date( $d['available_to'] ) : '',
 			);
 			foreach ( $menus as $m ) {
 				$in    = isset( $items[ $m['id'] ] ) && array_key_exists( (int) $d['id'], $items[ $m['id'] ] );
@@ -405,7 +397,7 @@ class CMM_Import_Export {
 				$top                 = $find_cat( $get( $row, 'category' ), 0 );
 				$data['category_id'] = isset( $map['subcategory'] ) && $get( $row, 'subcategory' ) ? $find_cat( $get( $row, 'subcategory' ), $top ) : $top;
 			}
-			foreach ( array( 'description', 'ingredients', 'price', 'min_qty' ) as $k ) {
+			foreach ( array( 'description', 'ingredients', 'price' ) as $k ) {
 				if ( isset( $map[ $k ] ) ) {
 					$data[ $k ] = $get( $row, $k );
 				}
@@ -418,9 +410,6 @@ class CMM_Import_Export {
 					}
 				}
 			}
-			if ( isset( $map['price_from'] ) ) {
-				$data['price_from'] = self::yes( $get( $row, 'price_from' ) );
-			}
 			if ( isset( $map['is_hidden'] ) ) {
 				$data['is_hidden'] = self::yes( $get( $row, 'is_hidden' ) );
 			}
@@ -429,11 +418,6 @@ class CMM_Import_Export {
 			}
 			if ( isset( $map['tags'] ) ) {
 				$data['diets'] = self::keys_from_labels( $get( $row, 'tags' ), $tags );
-			}
-			foreach ( array( 'available_from', 'available_to' ) as $k ) {
-				if ( isset( $map[ $k ] ) ) {
-					$data[ $k ] = $get( $row, $k );
-				}
 			}
 
 			// Find existing dish.
@@ -449,10 +433,10 @@ class CMM_Import_Export {
 			}
 
 			if ( $id ) {
-				CMM_DB::update_dish( $id, $data, 'import' );
+				CMM_DB::update_dish( $id, $data );
 				++$updated;
 			} else {
-				$id = CMM_DB::create_dish( $data, 'import' );
+				$id = CMM_DB::create_dish( $data );
 				if ( ! $id ) {
 					++$skipped;
 					continue;

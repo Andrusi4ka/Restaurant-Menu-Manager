@@ -434,7 +434,7 @@ trait CMM_Admin_Design_Dishes {
 				$add_on  = ! empty( $s['show_add'] );
 				$plus_on = ! empty( $s[ $view . '_plus' ] );
 				$cart_on = ! empty( $s['cart_card_button'] );
-				$tip_ci  = __( 'The icon of the cart on the website (Appearance → Cart → Icon: the standard cart or your own picture).', 'restaurant-menu-manager' );
+				$tip_ci  = __( 'The icon of the cart on the website (Appearance → Cart icon: the standard cart or your own picture).', 'restaurant-menu-manager' );
 				$tip_pl  = __( 'The round “+” takes the place of the “Add” button: then there is no quantity, no “Cart” button and no width by it (a dish without a photo shows “Add” alone).', 'restaurant-menu-manager' );
 				?>
 				<?php $choice( 'show_add', __( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ), 'cmm-show-add' ); ?>

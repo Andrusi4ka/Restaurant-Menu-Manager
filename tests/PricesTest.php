@@ -1,6 +1,6 @@
 <?php
 /**
- * Price changes: bulk, scheduled, undo (CMM_Prices).
+ * Price changes: bulk, undo (CMM_Prices).
  *
  * @package CateringMenuManager
  */
@@ -41,11 +41,9 @@ class PricesTest extends RMM_TestCase {
 		$this->assertEqualsCanonicalizing( array( $a, $b, $c ), CMM_Prices::scope_dish_ids( array( 'type' => 'all' ) ) );
 		$this->assertEqualsCanonicalizing( array( $a, $b ), CMM_Prices::scope_dish_ids( array( 'type' => 'category', 'ids' => array( $top ) ) ) );
 		$this->assertSame( array( $c ), CMM_Prices::scope_dish_ids( array( 'type' => 'menu', 'ids' => array( $menu ) ) ) );
-		$this->assertSame( array( $b ), CMM_Prices::scope_dish_ids( array( 'type' => 'dishes', 'ids' => array( $b ) ) ) );
 		$this->assertNotSame( '', CMM_Prices::scope_label( array( 'type' => 'all' ) ) );
 		$this->assertStringContainsString( 'Top', CMM_Prices::scope_label( array( 'type' => 'category', 'ids' => array( $top ) ) ) );
 		$this->assertStringContainsString( 'Dinner', CMM_Prices::scope_label( array( 'type' => 'menu', 'ids' => array( $menu ) ) ) );
-		$this->assertNotSame( '', CMM_Prices::scope_label( array( 'type' => 'dishes', 'ids' => array( $b ) ) ) );
 
 		// Categories and menus picked, less the dishes left out.
 		$pick = array( 'type' => 'pick', 'cats' => array( $sub ), 'menus' => array( $menu ), 'exclude' => array( $c ) );
@@ -59,35 +57,37 @@ class PricesTest extends RMM_TestCase {
 		$this->assertStringContainsString( '#999999', CMM_Prices::scope_label( array( 'type' => 'menu', 'ids' => array( 999999 ) ) ) );
 	}
 
-	public function test_preview_apply_and_undo_with_groups_and_own_prices() {
+	public function test_preview_apply_and_undo_with_own_prices() {
 		$this->as_admin();
-		$g = CMM_DB::save_price_group( array( 'name' => 'Cakes', 'price' => 50 ) );
 		$a = $this->dish( array( 'price' => 100 ) );
-		$b = $this->dish( array( 'price' => 200, 'price_group_id' => $g ) );
+		$b = $this->dish( array( 'price' => 200 ) );
+		$c = $this->dish( array( 'price' => 50 ) );
 		$scope = array( 'type' => 'all', 'groups' => 1, 'overrides' => array( $a => array( 'price' => '133' ) ) );
-		$rows  = CMM_Prices::preview( $scope, 'percent', 10, 'none' );
-		$byid  = array();
-		foreach ( $rows as $r ) {
-			$byid[ $r['kind'] . $r['id'] ] = $r;
-		}
-		$this->assertSame( 133.0, $byid[ 'dish' . $a ]['new'] );
-		$this->assertTrue( $byid[ 'dish' . $a ]['typed'] );
-		$this->assertArrayNotHasKey( 'new_child', $byid[ 'dish' . $a ] );
-		$this->assertSame( 55.0, $byid[ 'group' . $g ]['new'] );
+		$rows  = array_column( CMM_Prices::preview( $scope, 'percent', 10, 'none' ), null, 'id' );
+		$this->assertCount( 3, $rows, 'The dishes only (no price groups).' );
+		$this->assertSame( 133.0, $rows[ $a ]['new'] );
+		$this->assertTrue( $rows[ $a ]['typed'] );
+		$this->assertArrayNotHasKey( 'new_child', $rows[ $a ] );
+		$this->assertArrayNotHasKey( 'group', $rows[ $b ] );
+		$this->assertSame( 220.0, $rows[ $b ]['new'] );
 
-		$this->assertSame( 3, CMM_Prices::apply( $scope, 'percent', 10, 'none', 'bulk', 'Spring' ) );
+		$this->assertSame( 3, CMM_Prices::apply( $scope, 'percent', 10, 'none' ) );
 		$this->assertSame( 133.0, CMM_DB::dish( $a )['price'] );
-		$this->assertSame( 55.0, CMM_DB::price_groups()[ $g ]['price'] );
-		$last = CMM_Prices::last_change();
-		$this->assertSame( 'Spring', $last['note'] );
+		$this->assertSame( 55.0, CMM_DB::dish( $c )['price'] );
+		$this->assertCount( 3, CMM_Prices::last_change()['items'] );
 
 		// One price changed again since: it stays.
 		CMM_DB::update_dish( $b, array( 'price' => 999 ) );
-		$this->assertSame( array( 2, 1 ), CMM_Prices::undo_last(), 'Dish a and the group put back; dish b changed again.' );
+		$this->assertSame( array( 2, 1 ), CMM_Prices::undo_last(), 'Dishes a and c put back; dish b changed again.' );
 		$this->assertSame( 100.0, CMM_DB::dish( $a )['price'] );
-		$this->assertSame( 50.0, CMM_DB::price_groups()[ $g ]['price'] );
+		$this->assertSame( 50.0, CMM_DB::dish( $c )['price'] );
 		$this->assertSame( 999.0, CMM_DB::dish( $b )['price'] );
 		$this->assertNull( CMM_Prices::undo_last() );
+
+		// A change made before 1.0.4 with a price group in it: the group is gone, the dish is put back.
+		update_option( 'cmm_last_bulk', array( 'at' => time(), 'label' => 'x', 'items' => array( array( 'group', 7, 'price', 50, 55 ), array( 'dish', $a, 'price', 90, 100 ) ) ) );
+		$this->assertSame( array( 1, 1 ), CMM_Prices::undo_last() );
+		$this->assertSame( 90.0, CMM_DB::dish( $a )['price'] );
 
 		// An old change can't be undone.
 		update_option( 'cmm_last_bulk', array( 'at' => time() - 30 * DAY_IN_SECONDS, 'items' => array( 1 ) ) );
@@ -99,42 +99,6 @@ class PricesTest extends RMM_TestCase {
 		$this->dish( array( 'price' => 100 ) );
 		$this->assertSame( 0, CMM_Prices::apply( array( 'type' => 'all' ), 'amount', 0, 'none' ) );
 		$this->set_static( 'CMM_I18n', 'context', 'site' );
-	}
-
-	public function test_scheduled_changes() {
-		$author = $this->as_admin();
-		$a      = $this->dish( array( 'price' => 100 ) );
-		CMM_Prices::schedule( array( 'type' => 'dishes', 'ids' => array( $a ) ), 'set', 150, 'bogus', wp_date( 'Y-m-d H:i', time() - HOUR_IN_SECONDS ), 'Due' );
-		$later  = CMM_Prices::schedule( array( 'type' => 'all' ), 'weird', 5, 'none', '2999-01-01 10:00' );
-		$this->assertCount( 2, CMM_Prices::scheduled() );
-		$this->assertSame( 'percent', CMM_Prices::scheduled()[1]['mode'] );
-
-		wp_set_current_user( 0 );
-		CMM_Prices::run_due();
-		$this->assertSame( 150.0, CMM_DB::dish( $a )['price'] );
-		$this->assertSame( (string) $author, CMM_DB::price_history( $a )[0]['user_id'], 'Changed in the name of who planned it.' );
-		$this->assertSame( 0, get_current_user_id() );
-		$this->assertSame( 'done', CMM_Prices::scheduled( 'done' )[0]['status'] );
-		$this->assertCount( 2, CMM_Prices::scheduled( '' ) );
-
-		$this->assertTrue( CMM_Prices::cancel( $later ) );
-		$this->assertFalse( CMM_Prices::cancel( $later ) );
-		$this->assertSame( array(), CMM_Prices::scheduled() );
-	}
-
-	public function test_scheduled_changes_wait_while_turned_off() {
-		$a = $this->dish( array( 'price' => 100 ) );
-		CMM_Prices::schedule( array( 'type' => 'dishes', 'ids' => array( $a ) ), 'set', 1, 'none', '2000-01-01 00:00' );
-		$this->settings( array( 'feat_price_schedule' => 0 ) );
-		delete_transient( 'cmm_due_check' );
-		CMM_Prices::maybe_run_due();
-		$this->assertSame( 100.0, CMM_DB::dish( $a )['price'] );
-		$this->settings( array( 'feat_price_schedule' => 1 ) );
-		CMM_Prices::maybe_run_due(); // At most once a minute.
-		$this->assertSame( 100.0, CMM_DB::dish( $a )['price'] );
-		delete_transient( 'cmm_due_check' );
-		CMM_Prices::maybe_run_due();
-		$this->assertSame( 1.0, CMM_DB::dish( $a )['price'] );
 	}
 
 	public function test_describe() {

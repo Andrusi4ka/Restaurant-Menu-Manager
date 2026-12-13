@@ -44,13 +44,11 @@ class CMM_REST {
 			array( "/dishes/$id", 'POST', 'dish_update' ),
 			array( "/dishes/$id/delete", 'POST', 'dish_delete' ),
 			array( "/dishes/$id/copy", 'POST', 'dish_copy' ),
-			array( "/dishes/$id/history", 'GET', 'dish_history' ),
-			array( "/dishes/$id/schedule", 'POST', 'dish_schedule' ),
 			array( '/menus', 'POST', 'menu_create' ),
 			array( "/menus/$id", 'GET', 'menu_get' ),
 			array( "/menus/$id", 'POST', 'menu_update' ),
 			array( "/menus/$id/delete", 'POST', 'menu_delete' ),
-			// Prices page: the change shown while it is set, made or planned; all prices at once; undo.
+			// Prices page: the change shown while it is set, then made; all prices at once; undo.
 			array( '/prices/data', 'GET', 'prices_data' ),
 			array( '/prices/preview', 'POST', 'prices_preview' ),
 			array( '/prices/apply', 'POST', 'prices_apply' ),
@@ -83,12 +81,10 @@ class CMM_REST {
 	/**
 	 * Dish as sent to the admin app.
 	 *
-	 * @param array      $d     Dish.
-	 * @param array|null $menus dish_id => menu ids map.
+	 * @param array $d Dish.
 	 */
-	public static function admin_dish( $d, $menus = null ) {
+	public static function admin_dish( $d ) {
 		$d['image_url'] = $d['image_id'] ? wp_get_attachment_image_url( $d['image_id'], 'thumbnail' ) : '';
-		$d['menu_ids']  = null === $menus ? CMM_DB::dish_menu_ids( $d['id'] ) : ( isset( $menus[ $d['id'] ] ) ? $menus[ $d['id'] ] : array() );
 		return $d;
 	}
 
@@ -104,12 +100,10 @@ class CMM_REST {
 	 * page does not wait for a request (CMM_Admin::assets()).
 	 */
 	public static function admin_data_array() {
-		$menus = CMM_DB::all_dish_menus();
-		$out   = array(
-			'categories'   => CMM_DB::category_tree(),
-			'dishes'       => array(),
-			'price_groups' => array_values( CMM_DB::price_groups() ),
-			'menus'        => array_map(
+		$out = array(
+			'categories' => CMM_DB::category_tree(),
+			'dishes'     => array(),
+			'menus'      => array_map(
 				static function ( $m ) {
 					return array(
 						'id'        => $m['id'],
@@ -123,7 +117,7 @@ class CMM_REST {
 			),
 		);
 		foreach ( CMM_DB::dishes() as $d ) {
-			$out['dishes'][] = self::admin_dish( $d, $menus );
+			$out['dishes'][] = self::admin_dish( $d );
 		}
 		return $out;
 	}
@@ -225,9 +219,6 @@ class CMM_REST {
 			return $no;
 		}
 		$id = CMM_DB::create_dish( $p );
-		if ( isset( $p['menu_ids'] ) ) {
-			CMM_DB::set_dish_menus( $id, $p['menu_ids'] );
-		}
 		return rest_ensure_response( array( 'dish' => self::admin_dish( CMM_DB::dish( $id ) ) ) );
 	}
 
@@ -242,9 +233,6 @@ class CMM_REST {
 			return $no;
 		}
 		CMM_DB::update_dish( $id, $p );
-		if ( isset( $p['menu_ids'] ) ) {
-			CMM_DB::set_dish_menus( $id, $p['menu_ids'] );
-		}
 		return rest_ensure_response( array( 'dish' => self::admin_dish( CMM_DB::dish( $id ) ) ) );
 	}
 
@@ -282,10 +270,9 @@ class CMM_REST {
 		if ( ! $new ) {
 			return self::not_found( 'dish' );
 		}
-		$menus = CMM_DB::all_dish_menus();
-		$all   = array();
+		$all = array();
 		foreach ( CMM_DB::dishes() as $d ) {
-			$all[] = self::admin_dish( $d, $menus );
+			$all[] = self::admin_dish( $d );
 		}
 		return rest_ensure_response( array( 'dish' => self::admin_dish( CMM_DB::dish( $new ) ), 'dishes' => $all ) );
 	}
@@ -294,56 +281,6 @@ class CMM_REST {
 		$p = self::params( $req );
 		CMM_DB::reorder_dishes( isset( $p['ids'] ) ? $p['ids'] : array() );
 		return rest_ensure_response( array( 'ok' => true ) );
-	}
-
-	public static function dish_history( WP_REST_Request $req ) {
-		$id   = (int) $req['id'];
-		$rows = array();
-		foreach ( CMM_DB::price_history( $id, 50 ) as $h ) {
-			$rows[] = array(
-				'date'   => mysql2date( 'd.m.Y H:i', $h['created_at'] ),
-				'field'  => __( 'Price', 'restaurant-menu-manager' ),
-				'old'    => null === $h['old_value'] ? '–' : cmm_money( $h['old_value'] ),
-				'new'    => null === $h['new_value'] ? '–' : cmm_money( $h['new_value'] ),
-				'user'   => $h['user_name'],
-				'source' => CMM_DB::source_label( $h['source'] ),
-			);
-		}
-		$pending = array();
-		foreach ( CMM_Prices::scheduled( 'pending', 200 ) as $s ) {
-			$scope = json_decode( $s['scope'], true );
-			if ( in_array( $id, CMM_Prices::scope_dish_ids( is_array( $scope ) ? $scope : array() ), true ) ) {
-				$pending[] = array(
-					'id'     => (int) $s['id'],
-					'date'   => get_date_from_gmt( $s['run_at'], 'd.m.Y H:i' ),
-					'change' => CMM_Prices::describe( $s ),
-					'scope'  => CMM_Prices::scope_label( is_array( $scope ) ? $scope : array() ),
-				);
-			}
-		}
-		return rest_ensure_response( array( 'history' => $rows, 'pending' => $pending ) );
-	}
-
-	/**
-	 * Schedule a new price for one dish.
-	 *
-	 * @param WP_REST_Request $req Request.
-	 */
-	public static function dish_schedule( WP_REST_Request $req ) {
-		$id    = (int) $req['id'];
-		$p     = self::params( $req );
-		$price = cmm_parse_decimal( isset( $p['price'] ) ? $p['price'] : null );
-		$date  = cmm_parse_date( isset( $p['date'] ) ? $p['date'] : '' );
-		$time  = cmm_parse_time( isset( $p['time'] ) ? $p['time'] : '' );
-		if ( ! CMM_DB::dish( $id ) || null === $price || ! $date ) {
-			return new WP_Error( 'cmm_invalid', __( 'Enter the new price and date.', 'restaurant-menu-manager' ), array( 'status' => 400 ) );
-		}
-		$time = $time ? $time : '00:00';
-		if ( strtotime( $date . ' ' . $time ) <= current_time( 'timestamp' ) ) {
-			return new WP_Error( 'cmm_invalid', __( 'The time must be in the future.', 'restaurant-menu-manager' ), array( 'status' => 400 ) );
-		}
-		CMM_Prices::schedule( array( 'type' => 'dishes', 'ids' => array( $id ) ), 'set', $price, 'none', $date . ' ' . $time, isset( $p['note'] ) ? $p['note'] : '' );
-		return self::dish_history( $req );
 	}
 
 	/* Prices page ------------------------------------------------------- */
@@ -355,11 +292,9 @@ class CMM_REST {
 	 * @return array
 	 */
 	public static function prices_data_array() {
-		$groups = CMM_DB::price_groups();
 		$units  = cmm_units();
 		$dishes = array();
 		foreach ( CMM_DB::dishes() as $d ) {
-			$g        = cmm_feature( 'price_groups' ) && isset( $groups[ $d['price_group_id'] ] ) ? $groups[ $d['price_group_id'] ] : null;
 			$dishes[] = array(
 				'id'          => $d['id'],
 				'name'        => $d['name'],
@@ -367,8 +302,6 @@ class CMM_REST {
 				'price'       => $d['price'],
 				'unit'        => isset( $units[ $d['price_unit'] ]['label'] ) ? $units[ $d['price_unit'] ]['label'] : '',
 				'request'     => 'request' === $d['price_unit'],
-				'group'       => $g ? $g['name'] : '',
-				'group_price' => $g ? $g['price'] : null,
 			);
 		}
 		$last = CMM_Prices::last_change();
@@ -376,7 +309,6 @@ class CMM_REST {
 			'dishes' => $dishes,
 			'last'   => $last ? array(
 				'label' => $last['label'],
-				'note'  => $last['note'],
 				'when'  => wp_date( 'd.m.Y H:i', (int) $last['at'] ),
 				'count' => count( $last['items'] ),
 			) : null,
@@ -421,7 +353,7 @@ class CMM_REST {
 		if ( is_wp_error( $c ) ) {
 			return $c;
 		}
-		$n = CMM_Prices::apply( $c['scope'], $c['mode'], $c['value'], $c['rounding'], 'bulk' );
+		$n = CMM_Prices::apply( $c['scope'], $c['mode'], $c['value'], $c['rounding'] );
 		/* translators: %d: number of changed prices. */
 		return rest_ensure_response( array_merge( self::prices_data_array(), array( 'message' => $n ? sprintf( _n( '%d price changed.', '%d prices changed.', $n, 'restaurant-menu-manager' ), $n ) : __( 'No price changed.', 'restaurant-menu-manager' ) ) ) );
 	}
@@ -444,7 +376,7 @@ class CMM_REST {
 				$data['price'] = cmm_parse_decimal( $it['price'] );
 			}
 			if ( $data ) {
-				CMM_DB::update_dish( $id, $data, 'manual', __( 'All prices', 'restaurant-menu-manager' ) );
+				CMM_DB::update_dish( $id, $data );
 				++$n;
 			}
 		}

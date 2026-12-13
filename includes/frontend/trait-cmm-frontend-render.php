@@ -54,9 +54,7 @@ trait CMM_Frontend_Render {
 	public static function sections( $menu, $catalogue ) {
 		$by_cat = array();
 		foreach ( $catalogue as $d ) {
-			if ( $d['in_menu'] && $d['season_ok'] ) {
-				$by_cat[ $d['category_id'] ][] = $d;
-			}
+			$by_cat[ $d['category_id'] ][] = $d;
 		}
 		foreach ( $by_cat as &$list ) {
 			usort(

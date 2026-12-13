@@ -13,44 +13,18 @@ defined( 'ABSPATH' ) || exit;
 class CMM_Quote {
 
 	/**
-	 * Effective prices of a dish (price group and menu override applied).
+	 * Effective prices of a dish (the menu's own price applied).
 	 *
 	 * @param array      $dish     Dish.
 	 * @param float|null $override Menu price override.
-	 * @param array      $groups   Price groups.
 	 */
-	public static function with_prices( $dish, $override, $groups ) {
-		$price = $dish['price'];
+	public static function with_prices( $dish, $override ) {
 		$unit  = $dish['price_unit'];
-		if ( $dish['price_group_id'] && isset( $groups[ $dish['price_group_id'] ] ) ) {
-			$g     = $groups[ $dish['price_group_id'] ];
-			$price = $g['price'];
-			$unit  = $g['price_unit'];
-		}
-		if ( null !== $override ) {
-			$price = $override;
-		}
+		$price = null !== $override ? $override : $dish['price'];
 		$dish['eff_price']   = 'request' === $unit ? null : $price;
 		$dish['eff_unit']    = $unit;
-		$dish['price_label'] = cmm_price_label( $dish['eff_price'], $unit, (bool) $dish['price_from'] );
-		$dish['group_name']  = ( $dish['price_group_id'] && isset( $groups[ $dish['price_group_id'] ] ) ) ? $groups[ $dish['price_group_id'] ]['name'] : '';
+		$dish['price_label'] = cmm_price_label( $dish['eff_price'], $unit );
 		return $dish;
-	}
-
-	/**
-	 * Is a dish in season on a date?
-	 *
-	 * @param array  $dish Dish.
-	 * @param string $date Y-m-d.
-	 */
-	public static function in_season( $dish, $date ) {
-		if ( $dish['available_from'] && $date < $dish['available_from'] ) {
-			return false;
-		}
-		if ( $dish['available_to'] && $date > $dish['available_to'] ) {
-			return false;
-		}
-		return true;
 	}
 
 	/**
@@ -70,18 +44,15 @@ class CMM_Quote {
 	}
 
 	/**
-	 * Orderable catalogue of a menu: its own dishes plus recommended extras.
+	 * Orderable catalogue of a menu: its dishes that are shown.
 	 *
-	 * @param array  $menu Menu.
-	 * @param string $date Date used for season checks.
-	 * @return array dish_id => dish (with eff_* prices, in_menu, season_ok).
+	 * @param array $menu Menu.
+	 * @return array dish_id => dish (with eff_* prices).
 	 */
-	public static function catalogue( $menu, $date = '' ) {
-		$date   = $date ? $date : cmm_now()->format( 'Y-m-d' );
-		$groups = CMM_DB::price_groups();
-		$items  = CMM_DB::menu_items( $menu['id'] );
-		$all    = CMM_DB::dishes_by_id();
-		$cats   = array();
+	public static function catalogue( $menu ) {
+		$items = CMM_DB::menu_items( $menu['id'] );
+		$all   = CMM_DB::dishes_by_id();
+		$cats  = array();
 		foreach ( CMM_DB::categories() as $c ) {
 			$cats[ $c['id'] ] = $c;
 		}
@@ -108,33 +79,7 @@ class CMM_Quote {
 			if ( ! isset( $all[ $dish_id ] ) || ! $visible( $all[ $dish_id ] ) ) {
 				continue;
 			}
-			$d              = self::with_prices( $all[ $dish_id ], $override, $groups );
-			$d['in_menu']   = true;
-			$d['season_ok'] = self::in_season( $d, $date );
-			$out[ $dish_id ] = $d;
-		}
-
-		// Recommended extras (dish- and category-level recommendations).
-		$extra = array();
-		foreach ( $out as $d ) {
-			$extra = array_merge( $extra, $d['recommend_ids'] );
-			$cid   = $d['category_id'];
-			if ( isset( $cats[ $cid ] ) ) {
-				$extra = array_merge( $extra, $cats[ $cid ]['recommend_ids'] );
-				$pid   = $cats[ $cid ]['parent_id'];
-				if ( $pid && isset( $cats[ $pid ] ) ) {
-					$extra = array_merge( $extra, $cats[ $pid ]['recommend_ids'] );
-				}
-			}
-		}
-		foreach ( array_unique( $extra ) as $dish_id ) {
-			if ( isset( $out[ $dish_id ] ) || ! isset( $all[ $dish_id ] ) || ! $visible( $all[ $dish_id ] ) ) {
-				continue;
-			}
-			$d               = self::with_prices( $all[ $dish_id ], null, $groups );
-			$d['in_menu']    = false;
-			$d['season_ok']  = self::in_season( $d, $date );
-			$out[ $dish_id ] = $d;
+			$out[ $dish_id ] = self::with_prices( $all[ $dish_id ], $override );
 		}
 		return $out;
 	}
@@ -163,16 +108,13 @@ class CMM_Quote {
 			if ( ! $dish ) {
 				continue;
 			}
-			$qty    = max( 0, min( 100000, (float) cmm_parse_decimal( isset( $line['qty'] ) ? $line['qty'] : 0 ) ) );
-			$addons = array_values( array_unique( array_map( 'absint', isset( $line['addons'] ) ? (array) $line['addons'] : array() ) ) );
+			$qty = max( 0, min( 100000, (float) cmm_parse_decimal( isset( $line['qty'] ) ? $line['qty'] : 0 ) ) );
 			if ( isset( $out['lines'][ $dish ] ) ) {
-				$out['lines'][ $dish ]['qty']   += $qty;
-				$out['lines'][ $dish ]['addons'] = array_values( array_unique( array_merge( $out['lines'][ $dish ]['addons'], $addons ) ) );
+				$out['lines'][ $dish ]['qty'] += $qty;
 			} else {
 				$out['lines'][ $dish ] = array(
-					'dish'   => $dish,
-					'qty'    => $qty,
-					'addons' => $addons,
+					'dish' => $dish,
+					'qty'  => $qty,
 				);
 			}
 		}
@@ -216,7 +158,7 @@ class CMM_Quote {
 		}
 
 		// Lines.
-		$catalogue = self::catalogue( $menu, $today );
+		$catalogue = self::catalogue( $menu );
 		$units     = cmm_units();
 		$lines     = array();
 		$subtotal  = 0.0;
@@ -230,7 +172,7 @@ class CMM_Quote {
 			$picks = array();
 			if ( $tiers ) {
 				foreach ( $cart['picks'] as $pid ) {
-					if ( isset( $catalogue[ $pid ] ) && $catalogue[ $pid ]['in_menu'] && $catalogue[ $pid ]['season_ok'] ) {
+					if ( isset( $catalogue[ $pid ] ) ) {
 						$picks[ $pid ] = cmm_t( $catalogue[ $pid ]['name'], "dish_{$pid}_name" );
 					}
 				}
@@ -262,49 +204,19 @@ class CMM_Quote {
 			}
 			$d    = $catalogue[ $id ];
 			$name = cmm_t( $d['name'], "dish_{$id}_name" );
-			if ( $fixed && $d['in_menu'] ) {
+			if ( $fixed ) {
 				continue; // Included in the fixed menu price.
 			}
-			if ( ! $d['season_ok'] ) {
-				/* translators: %s: dish name */
-				$errors[] = sprintf( __( '“%s” is not available now.', 'restaurant-menu-manager' ), $name );
+			$unit = $d['eff_unit'];
+			$qty  = 'kg' === $unit ? round( $line['qty'], 1 ) : round( $line['qty'] );
+			if ( $qty <= 0 ) {
 				continue;
-			}
-			$unit      = $d['eff_unit'];
-			$qty       = 'kg' === $unit ? round( $line['qty'], 1 ) : round( $line['qty'] );
-			$total_qty = $qty;
-			if ( $total_qty <= 0 ) {
-				continue;
-			}
-			if ( $d['min_qty'] && $total_qty < $d['min_qty'] ) {
-				$errors[] = sprintf(
-					/* translators: 1: dish name, 2: minimum quantity, 3: unit */
-					__( 'The minimum quantity for “%1$s” is %2$s %3$s.', 'restaurant-menu-manager' ),
-					$name,
-					self::num( $d['min_qty'] ),
-					$units[ $unit ]['qty']
-				);
 			}
 			$request    = null === $d['eff_price'];
 			$line_total = $request ? 0.0 : $qty * $d['eff_price'];
-			$addons     = array();
-			foreach ( $line['addons'] as $idx ) {
-				if ( ! isset( $d['addons'][ $idx ] ) ) {
-					continue;
-				}
-				$a          = $d['addons'][ $idx ];
-				$amount     = 'order' === $a['per'] ? (float) $a['price'] : $total_qty * (float) $a['price'];
-				$line_total += $amount;
-				$addons[]   = array(
-					'name'   => $a['name'],
-					'price'  => (float) $a['price'],
-					'per'    => $a['per'],
-					'amount' => round( $amount, 2 ),
-				);
-			}
-			$on_req   = $on_req || $request;
-			$subtotal += $line_total;
-			$lines[]  = array(
+			$on_req     = $on_req || $request;
+			$subtotal  += $line_total;
+			$lines[]    = array(
 				'dish_id'     => $id,
 				'name'        => $name,
 				'unit'        => $unit,
@@ -312,9 +224,7 @@ class CMM_Quote {
 				'unit_qty'    => $units[ $unit ]['qty'],
 				'qty'         => $qty,
 				'price'       => $d['eff_price'],
-				'addons'      => $addons,
 				'on_request'  => $request,
-				'extra'       => ! $d['in_menu'],
 				'total'       => round( $line_total, 2 ),
 			);
 		}
@@ -426,14 +336,10 @@ class CMM_Quote {
 			if ( ! $l['on_request'] ) {
 				$qty .= ' × ' . cmm_money( $l['price'] );
 			}
-			$sub = array();
-			foreach ( $l['addons'] as $a ) {
-				$sub[] = $a['name'] . ' (' . cmm_money( $a['amount'] ) . ')';
-			}
 			$rows[] = array(
 				'label'  => $l['name'] . ' (' . $qty . ')',
 				'amount' => $l['on_request'] ? __( 'On request', 'restaurant-menu-manager' ) : cmm_money( $l['total'] ),
-				'sub'    => $sub,
+				'sub'    => array(),
 			);
 		}
 		return $rows;

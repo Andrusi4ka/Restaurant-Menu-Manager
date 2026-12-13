@@ -144,7 +144,7 @@ html.cmm-noscroll { overflow: hidden; }
 	.cmm-dmodal.cmm-dmodal--phone-center.has-dm-r .cmm-dmodal__box { border-radius: var(--cmm-dm-r); }
 	.cmm-dmodal--phone-center .cmm-dmodal__nav { top: auto; bottom: 22px; margin: 0; }
 }
-.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta { margin: .45em 0 0; font-size: .88em; color: var(--cmm-muted); }
+.cmm-dish__ingr, .cmm-dish__allergens { margin: .45em 0 0; font-size: .88em; color: var(--cmm-muted); }
 .cmm-dish__ingr span, .cmm-dish__allergens > span:first-child { font-weight: 600; }
 .cmm-allergen { display: inline-block; border: 1px solid currentColor; border-radius: 4px; padding: 0 6px; margin: 2px 2px 0 0; font-size: .92em; color: #8a3b12; }
 .cmm-dish__actions { display: flex; gap: 10px; align-items: center; margin-top: auto; padding-top: 12px; }

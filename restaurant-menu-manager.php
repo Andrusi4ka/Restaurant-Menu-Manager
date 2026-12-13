@@ -48,18 +48,6 @@ require_once CMM_DIR . 'includes/class-cmm-wpbakery.php';
 require_once CMM_DIR . 'includes/class-cmm-preview.php';
 require_once CMM_DIR . 'includes/class-cmm-admin.php';
 
-// Cron interval must exist before activation schedules the event.
-add_filter(
-	'cron_schedules',
-	static function ( $schedules ) {
-		$schedules['cmm_five_minutes'] = array(
-			'interval' => 5 * MINUTE_IN_SECONDS,
-			'display'  => 'Restaurant Menu Manager – every 5 minutes',
-		);
-		return $schedules;
-	}
-);
-
 register_activation_hook( __FILE__, array( 'CMM_Install', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'CMM_Install', 'deactivate' ) );
 
@@ -105,7 +93,6 @@ add_action(
 	static function () {
 		CMM_Install::maybe_upgrade();
 		CMM_Images::init();
-		CMM_Prices::init();
 		CMM_Requests::init();
 		CMM_Cart::init();
 		CMM_Texts::init();

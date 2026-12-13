@@ -28,7 +28,9 @@ class RestTest extends RMM_TestCase {
 		$menu = $this->menu( array(), array( $dish => null ) );
 		$data = $this->rest( 'GET', '/admin/data' )->get_data();
 		$this->assertSame( $cat, $data['categories'][0]['id'] );
-		$this->assertSame( array( $menu ), $data['dishes'][0]['menu_ids'] );
+		$this->assertSame( $dish, $data['dishes'][0]['id'] );
+		$this->assertArrayNotHasKey( 'menu_ids', $data['dishes'][0], 'The menus of a dish: in the menu window only.' );
+		$this->assertArrayNotHasKey( 'price_groups', $data );
 		$this->assertSame( 'Lunch', $data['menus'][0]['name'] );
 		$full = (array) CMM_REST::menus_full();
 		$this->assertArrayHasKey( $menu, $full );
@@ -52,13 +54,15 @@ class RestTest extends RMM_TestCase {
 	public function test_dishes() {
 		$this->as_admin();
 		$menu = $this->menu();
+		// The menus are chosen in the menu window: menu_ids sent with a dish are ignored.
 		$r    = $this->rest( 'POST', '/dishes', array( 'name' => 'Stew', 'price' => '199', 'menu_ids' => array( $menu ) ) );
 		$id   = $r->get_data()['dish']['id'];
-		$this->assertSame( array( $menu ), $r->get_data()['dish']['menu_ids'] );
+		$this->assertSame( array(), CMM_DB::dish_menu_ids( $id ) );
+		CMM_DB::set_dish_menus( $id, array( $menu ) );
 
 		$this->rest( 'POST', "/dishes/$id", array( 'price' => '210', 'menu_ids' => array() ) );
 		$this->assertSame( 210.0, CMM_DB::dish( $id )['price'] );
-		$this->assertSame( array(), CMM_DB::dish_menu_ids( $id ) );
+		$this->assertSame( array( $menu ), CMM_DB::dish_menu_ids( $id ) );
 		$this->assertSame( 404, $this->rest( 'POST', '/dishes/999999', array( 'name' => 'x' ) )->get_status() );
 
 		$copy = $this->rest( 'POST', "/dishes/$id/copy" )->get_data();
@@ -68,9 +72,7 @@ class RestTest extends RMM_TestCase {
 		$this->rest( 'POST', '/dishes/order', array( 'ids' => array( $copy['dish']['id'], $id ) ) );
 		$this->assertSame( array( $copy['dish']['id'], $id ), wp_list_pluck( CMM_DB::dishes(), 'id' ) );
 
-		$hist = $this->rest( 'GET', "/dishes/$id/history" )->get_data();
-		$this->assertCount( 2, $hist['history'] );
-		$this->assertSame( array(), $hist['pending'] );
+		$this->assertSame( 404, $this->rest( 'GET', "/dishes/$id/history" )->get_status(), 'No price history any more.' );
 
 		$this->rest( 'POST', "/dishes/$id/delete" );
 		$this->assertNull( CMM_DB::dish( $id ) );
@@ -108,17 +110,6 @@ class RestTest extends RMM_TestCase {
 		$this->assertCount( 2, $out['dishes'] );
 		$this->assertSame( 111.0, CMM_DB::dish( $a )['price'] );
 		$this->assertCount( 2, CMM_DB::dishes() );
-	}
-
-	public function test_scheduled_price_of_a_dish() {
-		$this->as_admin();
-		$id = $this->dish();
-		$this->assertSame( 400, $this->rest( 'POST', "/dishes/$id/schedule", array( 'price' => '', 'date' => '' ) )->get_status() );
-		$this->assertSame( 400, $this->rest( 'POST', "/dishes/$id/schedule", array( 'price' => '150', 'date' => '2000-01-01' ) )->get_status() );
-		$r = $this->rest( 'POST', "/dishes/$id/schedule", array( 'price' => '150', 'date' => '2999-01-01', 'time' => '10:00', 'note' => 'New year' ) );
-		$this->assertSame( 200, $r->get_status() );
-		$this->assertCount( 1, $r->get_data()['pending'] );
-		$this->assertStringContainsString( 'New price', $r->get_data()['pending'][0]['change'] );
 	}
 
 	public function test_a_menu_put_together_saved_from_the_menu_window() {

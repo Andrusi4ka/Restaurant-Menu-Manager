@@ -10,8 +10,8 @@
 .cmm--grid .cmm-dish__name { font-size: 18px; font-weight: 600; line-height: 1.3; }
 .cmm--grid .cmm-dish__price { font-family: var(--cmm-font, inherit); font-size: 17px; font-weight: 600; line-height: 1.2; }
 .cmm--grid .cmm-dish__desc { --cmm-type-lh: 1.5; font-size: 15px; line-height: 1.5; }
-.cmm--grid :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 14px; line-height: 1.45; }
-@media (max-width: 1024px) { .cmm--grid .cmm-dish__name { font-size: 17px; } .cmm--grid .cmm-dish__price { font-size: 16px; } .cmm--grid .cmm-dish__desc { font-size: 14px; } .cmm--grid :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 13px; } }
+.cmm--grid :is(.cmm-dish__ingr, .cmm-dish__allergens) { font-size: 14px; line-height: 1.45; }
+@media (max-width: 1024px) { .cmm--grid .cmm-dish__name { font-size: 17px; } .cmm--grid .cmm-dish__price { font-size: 16px; } .cmm--grid .cmm-dish__desc { font-size: 14px; } .cmm--grid :is(.cmm-dish__ingr, .cmm-dish__allergens) { font-size: 13px; } }
 @media (max-width: 600px) { .cmm--grid .cmm-dish__name { font-size: 16px; } .cmm--grid .cmm-dish__price { font-size: 15px; } }
 .cmm--grid .cmm-dish__price { text-align: left; }
 .cmm--list .cmm-dish__head .cmm-dish__name { flex: 1; }
@@ -52,8 +52,8 @@
 .cmm--grid:where(.cmm--gp-compact) .cmm-dish__name { font-size: 16px; }
 .cmm--grid:where(.cmm--gp-compact) .cmm-dish__price { font-size: 15px; }
 .cmm--grid:where(.cmm--gp-compact) .cmm-dish__desc { font-size: 13px; }
-.cmm--grid:where(.cmm--gp-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 12px; }
-@media (max-width: 1024px) { .cmm--grid:where(.cmm--gp-compact) .cmm-dish__name { font-size: 15px; } .cmm--grid:where(.cmm--gp-compact) .cmm-dish__price { font-size: 14px; } .cmm--grid:where(.cmm--gp-compact) .cmm-dish__desc { font-size: 13px; } .cmm--grid:where(.cmm--gp-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 12px; } }
+.cmm--grid:where(.cmm--gp-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens) { font-size: 12px; }
+@media (max-width: 1024px) { .cmm--grid:where(.cmm--gp-compact) .cmm-dish__name { font-size: 15px; } .cmm--grid:where(.cmm--gp-compact) .cmm-dish__price { font-size: 14px; } .cmm--grid:where(.cmm--gp-compact) .cmm-dish__desc { font-size: 13px; } .cmm--grid:where(.cmm--gp-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens) { font-size: 12px; } }
 /* Grid: the price on the picture. */
 .cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) { position: relative; }
 .cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 4px 11px; border-radius: 999px; background: var(--cmm-bg, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
@@ -95,7 +95,7 @@
 .cmm--gs-overlay .cmm-dish .cmm-dish__img img, .cmm--grid.has-g-ratio.cmm--gs-overlay .cmm-dish__img img { width: 100%; height: 100%; aspect-ratio: auto; }
 .cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__body { position: relative; flex: none; padding-top: 56px; background: linear-gradient(transparent, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, .78)); }
 .cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) :is(.cmm-dish__name, .cmm-dish__price, .cmm-dish__desc, .cmm-more) { color: #fff; }
-.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { color: rgba(255, 255, 255, .82); }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) :is(.cmm-dish__ingr, .cmm-dish__allergens) { color: rgba(255, 255, 255, .82); }
 .cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-allergen { color: #fff; }
 .cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__desc.is-cut { -webkit-mask-image: none; mask-image: none; }
 .cmm--gs-overlay.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { color: var(--cmm-accent); }

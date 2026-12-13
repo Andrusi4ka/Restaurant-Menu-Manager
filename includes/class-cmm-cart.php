@@ -10,7 +10,7 @@
  * server calculates everything: each menu in the cart is checked with its own
  * rules (CMM_Quote::quote()), and the parts are added up.
  *
- * Cart: { guests, items: [ { menu, dish, qty, addons } ] }.
+ * Cart: { guests, items: [ { menu, dish, qty, picks } ] }.
  * dish 0 = a whole complex menu, qty = its number of persons. Dishes of
  * normal menus use the number of persons of the cart (guests).
  *
@@ -118,7 +118,7 @@ class CMM_Cart {
 				// “Goes to a page” (Settings → Appearance → Cart): the cart buttons lead there.
 				'page'    => self::cart_page_url(),
 				'form'    => self::form_ids(),
-				// The message after “Add” (Settings → Appearance → Cart → Cart buttons); off: the button and the cart icon show it.
+				// The message after “Add” (Settings → Appearance → Cart → Behaviour); off: the button and the cart icon show it.
 				'toast'   => empty( cmm_settings()['cart_toast'] ) ? 0 : 1,
 				'i18n'    => array(
 					'added'    => cmm_add_label( true ), // Basics → Buttons: own texts, or the plugin's.

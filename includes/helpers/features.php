@@ -87,15 +87,6 @@ function cmm_features() {
 		'menu_desc'      => array( __( 'Short text', 'restaurant-menu-manager' ), 'menu', __( 'The text over the dishes of the menu.', 'restaurant-menu-manager' ) ),
 		'menu_image'     => array( __( 'Picture', 'restaurant-menu-manager' ), 'menu', __( 'Shown when the menus are pictures or buttons with a picture on the website.', 'restaurant-menu-manager' ) ),
 		// More.
-		'price_from'     => array( __( 'Price “from”', 'restaurant-menu-manager' ), 'dish',__( 'The price is shown as “from 99 kr”.', 'restaurant-menu-manager' ) ),
-		'min_qty'        => array( __( 'Minimum quantity', 'restaurant-menu-manager' ), 'dish', __( 'The least a customer can order of a dish.', 'restaurant-menu-manager' ) ),
-		'price_groups'   => array( __( 'Price groups', 'restaurant-menu-manager' ), 'dish', __( 'Several dishes with one price, changed in one place.', 'restaurant-menu-manager' ) ),
-		'dish_season'    => array( __( 'Season of a dish', 'restaurant-menu-manager' ), 'dish', __( 'A dish shown only in a period.', 'restaurant-menu-manager' ) ),
-		'addons'         => array( __( 'Add-ons', 'restaurant-menu-manager' ), 'dish', __( 'Extras a customer can choose with a dish.', 'restaurant-menu-manager' ) ),
-		'recommend'      => array( __( 'Recommendations', 'restaurant-menu-manager' ), 'dish', __( '“With this we suggest …” for dishes and categories.', 'restaurant-menu-manager' ) ),
-		'price_schedule' => array( __( 'Planned prices and price history', 'restaurant-menu-manager' ), 'dish', __( 'A new price from a date, and the earlier prices.', 'restaurant-menu-manager' ) ),
-		// Only the dish window: the dishes are put in menus in the menu window too; nothing changes on the website.
-		'dish_menus'     => array( __( 'Menus in the dish window', 'restaurant-menu-manager' ), 'dish', __( 'Choose the menus of a dish in its window (it can always be done in the menu window).', 'restaurant-menu-manager' ) ),
 		'menu_nested'    => array( __( 'Menus inside menus', 'restaurant-menu-manager' ), 'menu', __( 'A menu shown inside another menu.', 'restaurant-menu-manager' ) ),
 		'menu_complex'   => array( __( 'Complex menus', 'restaurant-menu-manager' ), 'menu', __( 'A set of dishes for a price per person.', 'restaurant-menu-manager' ) ),
 		'menu_season'    => array( __( 'Season of a menu', 'restaurant-menu-manager' ), 'menu', __( 'A menu shown only in a period.', 'restaurant-menu-manager' ) ),
@@ -151,20 +142,12 @@ function cmm_field_table( $group ) {
 	}
 	$add( 'name', 'base', 'lock', __( 'Name', 'restaurant-menu-manager' ), __( 'The name of the dish.', 'restaurant-menu-manager' ) );
 	$add( 'category', 'base', 'opt', __( 'Category', 'restaurant-menu-manager' ), __( 'Where the dish is in the menu.', 'restaurant-menu-manager' ) );
-	$add( 'price', 'base', 'opt', __( 'Price', 'restaurant-menu-manager' ), __( 'Required: not for “price on request” or a price group.', 'restaurant-menu-manager' ) );
+	$add( 'price', 'base', 'opt', __( 'Price', 'restaurant-menu-manager' ), __( 'Required: not for “price on request”.', 'restaurant-menu-manager' ) );
 	$add( 'description', 'base', 'opt' );
 	$add( 'image', 'base', 'opt' );
 	$add( 'ingredients', 'base', 'opt' );
 	$add( 'diets', 'base', '' );
 	$add( 'allergens', 'base', '', '', '', __( 'In Norway guests must be told about allergens in food. Turn this off only if you tell them in another way.', 'restaurant-menu-manager' ) );
-	$add( 'price_from', 'more', '' );
-	$add( 'min_qty', 'more', 'opt' );
-	$add( 'price_groups', 'more', '' );
-	$add( 'dish_season', 'more', '' );
-	$add( 'addons', 'more', '' );
-	$add( 'recommend', 'more', '' );
-	$add( 'dish_menus', 'more', 'opt', '', '', __( 'Required: at least one menu.', 'restaurant-menu-manager' ) );
-	$add( 'price_schedule', 'more', '' );
 	return $rows;
 }
 
@@ -230,13 +213,10 @@ function cmm_missing_fields( $kind, $p ) {
 		$need( 'menu_complex', isset( $p['menu_type'] ) && 'fixed' === $p['menu_type'] && $empty( 'fixed_price' ) && ! CMM_DB::sanitize_choice( isset( $p['choice'] ) ? $p['choice'] : array() ) );
 		return $miss;
 	}
-	$group = cmm_feature( 'price_groups' ) && ! empty( $p['price_group_id'] );
 	$need( 'category', empty( $p['category_id'] ) && CMM_DB::categories() );
-	$need( 'price', $empty( 'price' ) && ! $group && ( ! isset( $p['price_unit'] ) || 'request' !== $p['price_unit'] ) );
+	$need( 'price', $empty( 'price' ) && ( ! isset( $p['price_unit'] ) || 'request' !== $p['price_unit'] ) );
 	$need( 'description', $empty( 'description' ) );
 	$need( 'image', empty( $p['image_id'] ) );
 	$need( 'ingredients', $empty( 'ingredients' ) );
-	$need( 'min_qty', $empty( 'min_qty' ) );
-	$need( 'dish_menus', empty( $p['menu_ids'] ) && CMM_DB::menus() );
 	return $miss;
 }

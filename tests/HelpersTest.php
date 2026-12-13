@@ -34,15 +34,11 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( array(), cmm_parse_ids( null ) );
 	}
 
-	public function test_parse_date_and_time() {
+	public function test_parse_date() {
 		$this->assertSame( '2026-03-01', cmm_parse_date( '2026-03-01' ) );
 		$this->assertSame( '2026-03-01', cmm_parse_date( '1.3.2026' ) );
 		$this->assertNull( cmm_parse_date( '2026-02-30' ) );
 		$this->assertNull( cmm_parse_date( 'tomorrow' ) );
-		$this->assertSame( '09:05', cmm_parse_time( '9.05' ) );
-		$this->assertSame( '23:59', cmm_parse_time( '23:59' ) );
-		$this->assertSame( '', cmm_parse_time( '24:00' ) );
-		$this->assertSame( '', cmm_parse_time( 'noon' ) );
 	}
 
 	public function test_money_formats() {
@@ -58,7 +54,6 @@ class HelpersTest extends RMM_TestCase {
 	public function test_price_label() {
 		$this->assertSame( 'Price on request', cmm_price_label( 100, 'request' ) );
 		$this->assertSame( 'Price on request', cmm_price_label( null, 'person' ) );
-		$this->assertStringContainsString( 'from', cmm_price_label( 100, 'person', true ) );
 		$this->assertStringContainsString( 'per person', cmm_price_label( 100, 'person' ) );
 		$this->assertStringNotContainsString( 'per', cmm_price_label( 100, 'order' ) );
 		$this->assertSame( 'person', cmm_unit( 'nope' ) );
@@ -103,16 +98,14 @@ class HelpersTest extends RMM_TestCase {
 	}
 
 	public function test_missing_fields_of_a_dish() {
-		$this->settings( array( 'req_price' => 1, 'req_category' => 1, 'req_description' => 1, 'req_dish_menus' => 1 ) );
+		$this->settings( array( 'req_price' => 1, 'req_category' => 1, 'req_description' => 1 ) );
 		$this->assertSame( array( 'Price', 'Description' ), cmm_missing_fields( 'dish', array( 'name' => 'X', 'description' => '<p> </p>' ) ) );
 		$this->category();
 		$this->menu();
 		$miss = cmm_missing_fields( 'dish', array( 'name' => 'X' ) );
 		$this->assertContains( 'Category', $miss );
-		$this->assertContains( 'Menus in the dish window', $miss );
-		// Price on request or a price group: no price needed.
+		// Price on request: no price needed.
 		$this->assertNotContains( 'Price', cmm_missing_fields( 'dish', array( 'price_unit' => 'request' ) ) );
-		$this->assertNotContains( 'Price', cmm_missing_fields( 'dish', array( 'price_group_id' => 3 ) ) );
 	}
 
 	public function test_missing_fields_of_a_menu() {
@@ -132,6 +125,12 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( 'lock', $rows['name']['show'] );
 		$this->assertSame( 'feat', $rows['image']['show'] );
 		$this->assertNotSame( '', $rows['allergens']['note'] );
+		// Taken out in 1.0.4, to be added again when needed.
+		foreach ( array( 'price_from', 'min_qty', 'price_groups', 'dish_season', 'addons', 'recommend', 'dish_menus', 'price_schedule' ) as $gone ) {
+			$this->assertNotContains( $gone, $dish, $gone );
+			$this->assertArrayNotHasKey( $gone, cmm_features(), $gone );
+		}
+		$this->assertSame( array( 'base' ), array_values( array_unique( wp_list_pluck( cmm_field_table( 'dish' ), 'section' ) ) ), 'No “Advanced” section of the dish fields.' );
 	}
 
 	public function test_lists_of_choices() {

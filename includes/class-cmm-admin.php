@@ -48,7 +48,7 @@ class CMM_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		foreach ( array( 'menu_action', 'cancel_schedule', 'save_group', 'delete_group', 'save_settings' ) as $a ) {
+		foreach ( array( 'menu_action', 'save_settings' ) as $a ) {
 			add_action( 'admin_post_cmm_' . $a, array( __CLASS__, 'handle_' . $a ) );
 		}
 		add_filter( 'plugin_action_links_' . plugin_basename( CMM_FILE ), array( __CLASS__, 'action_links' ) );
@@ -112,7 +112,6 @@ class CMM_Admin {
 			'saved'          => __( 'The changes are saved.', 'restaurant-menu-manager' ),
 			'deleted'        => __( 'Deleted.', 'restaurant-menu-manager' ),
 			'copied'         => __( 'The copy has been made. It is saved as a draft.', 'restaurant-menu-manager' ),
-			'cancelled'      => __( 'The scheduled change has been cancelled.', 'restaurant-menu-manager' ),
 			'invalid'        => __( 'Something is missing. Check the fields and try again.', 'restaurant-menu-manager' ),
 			'fieldadded'     => __( 'The settings are saved. The field “Order” has been added to the order form – you can rename or move it in WPForms.', 'restaurant-menu-manager' ),
 		);

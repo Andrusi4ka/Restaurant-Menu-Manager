@@ -43,41 +43,20 @@ trait CMM_Admin_Cart {
 	 * here, per menu.
 	 */
 	protected static function order_setup_section() {
-		// How the cart looks and opens, its buttons and icon: Appearance → Cart (cart_design()).
+		// How the cart looks and opens, its buttons: Appearance → Cart (cart_design()); its icon: Appearance → Cart icon.
 		self::order_form_card();
 	}
 
 	/**
-	 * Settings → Appearance → Cart, in tabs (as Basics): how the cart opens, its
-	 * buttons and what it shows; the cart icon; the look of the cart.
+	 * Settings → Appearance → Cart: one page, without inner tabs (before 2026-12-13 Cart and Look of the cart). The cart icon: its own tab (Appearance → Cart icon).
 	 */
 	protected static function cart_design() {
-		$tabs = array(
-			'cartbase' => __( 'Cart', 'restaurant-menu-manager' ),
-			'carticon' => __( 'Icon', 'restaurant-menu-manager' ),
-			'cartlook' => __( 'Look of the cart', 'restaurant-menu-manager' ),
-		);
-		?>
-		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Cart', 'restaurant-menu-manager' ); ?>" data-remember="cart">
-			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
-				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-ctab-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
-				<?php $first = false; endforeach; ?>
-		</div>
-		<div class="cmm-subpanel" id="cmm-subpanel-cartbase" role="tabpanel" aria-labelledby="cmm-ctab-cartbase">
-			<?php self::cart_tab(); ?>
-		</div>
-		<div class="cmm-subpanel" id="cmm-subpanel-carticon" role="tabpanel" aria-labelledby="cmm-ctab-carticon" hidden>
-			<?php self::icon_tab(); ?>
-		</div>
-		<div class="cmm-subpanel" id="cmm-subpanel-cartlook" role="tabpanel" aria-labelledby="cmm-ctab-cartlook" hidden>
-			<?php self::cart_look_tab(); ?>
-		</div>
-		<?php
+		self::cart_look_tab();
 	}
 
 	/**
-	 * Settings → Appearance → Cart → Look of the cart: the panel or
-	 * window, its title and close button, the lines of the dishes, the total
+	 * Settings → Appearance → Cart: first the behaviour (the floating button, the message after “Add”), the presets (how the cart
+	 * opens, its page), the arrangement (width, side, backdrop), the content of the cart (what it shows), then the look of the cart in tabs: the window (its background, frame, shadow), its title, the photo of a dish, the total
 	 * and the bottom. Empty: as the design.
 	 */
 	protected static function cart_look_tab() {
@@ -91,118 +70,42 @@ trait CMM_Admin_Cart {
 			$id = 'cmm-' . str_replace( '_', '-', $key );
 			echo '<p class="cmm-field"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label><span class="cmm-unitfield"><input type="number" id="' . esc_attr( $id ) . '" name="s[' . esc_attr( $key ) . ']" min="' . (int) $min . '" max="' . (int) $max . '" step="1" value="' . esc_attr( (string) $s[ $key ] ) . '" placeholder="' . esc_attr( $ph ) . '" class="small-text"> px</span></p>';
 		};
-		$tip = __( 'Empty: as now. The panel at the side or the window in the middle (Cart → How the cart opens); the cart on its own page takes the lines, the total and the fonts.', 'restaurant-menu-manager' );
+		$tip = __( 'Empty: as now. The panel at the side or the window in the middle (Presets); the cart on its own page takes the lines, the total and the fonts.', 'restaurant-menu-manager' );
 		?>
-		<div class="cmm-card cmm-cartlook">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Panel or window', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<p class="cmm-field"><label for="cmm-cartv-side"><?php esc_html_e( 'Side of the panel', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-cartv-side" name="s[cartv_side]">
-						<option value="right" <?php selected( 'right', $s['cartv_side'] ); ?>><?php esc_html_e( 'Right', 'restaurant-menu-manager' ); ?></option>
-						<option value="left" <?php selected( 'left', $s['cartv_side'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
-					</select>
-				</p>
-				<?php self::device_field( 'cartv_width', __( 'Width', 'restaurant-menu-manager' ), cmm_dev_values( $s['cartv_width'] ), array( 'min' => 260, 'max' => 1600, 'unit' => 'px', 'chain' => '440' ) ); ?>
-				<?php $colour( 'cartv_bg', 'Background-color', '' !== (string) $s['bg_color'] ? (string) $s['bg_color'] : '#ffffff' ); ?>
-				<?php $colour( 'cartv_overlay', __( 'The page under the cart', 'restaurant-menu-manager' ), 'rgba(0,0,0,0.45)' ); ?>
-			</div>
-			<div class="cmm-row cmm-boxrow">
-				<?php self::frame_field( $s, 'cartv' ); ?>
-				<div class="cmm-field cmm-boxrow__color">
-					<label><?php echo esc_html( 'Border-color' ); ?></label>
-					<?php self::color_pick( 's[cartv_border_color]', (string) $s['cartv_border_color'], cmm_line_color( $s ), 'border-color', true ); ?>
-				</div>
-			</div>
-			<?php self::shadow_fields( $s, 'cartv', array() ); ?>
-		</div>
-
-		<div class="cmm-card cmm-cartlook">
-			<h3><?php esc_html_e( 'Title and close button', 'restaurant-menu-manager' ); ?></h3>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php $colour( 'cartv_title_color', 'Color', (string) $s['text_color'] ); ?>
-				<p class="cmm-field"><label for="cmm-cartv-title-align">Text-align</label>
-					<select id="cmm-cartv-title-align" name="s[cartv_title_align]">
-						<option value="" <?php selected( '', $s['cartv_title_align'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
-						<option value="center" <?php selected( 'center', $s['cartv_title_align'] ); ?>><?php esc_html_e( 'Centre', 'restaurant-menu-manager' ); ?></option>
-					</select>
-				</p>
-				<?php $colour( 'cartv_head_bg', __( 'Background of the top', 'restaurant-menu-manager' ), 'rgba(0,0,0,0)' ); ?>
-			</div>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php $number( 'cartv_close_size', __( 'Size of “×”', 'restaurant-menu-manager' ), 24, 64, '40' ); ?>
-				<?php $colour( 'cartv_close_bg', __( 'Background of “×”', 'restaurant-menu-manager' ), (string) $s['card_color'] ); ?>
-				<?php $colour( 'cartv_close_color', __( 'Colour of “×”', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
-			</div>
-			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Title of the cart', 'restaurant-menu-manager' ); ?></h4>
-			<?php self::type_grid( $s, 'carttitle' ); ?>
-		</div>
-
-		<div class="cmm-card cmm-cartlook">
-			<h3><?php esc_html_e( 'Lines of the dishes', 'restaurant-menu-manager' ); ?></h3>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<p class="cmm-field"><label for="cmm-cartv-line-style"><?php esc_html_e( 'Line between the dishes', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-cartv-line-style" name="s[cartv_line_style]">
-						<option value="" <?php selected( '', $s['cartv_line_style'] ); ?>>solid</option>
-						<option value="dotted" <?php selected( 'dotted', $s['cartv_line_style'] ); ?>>dotted</option>
-						<option value="dashed" <?php selected( 'dashed', $s['cartv_line_style'] ); ?>>dashed</option>
-						<option value="none" <?php selected( 'none', $s['cartv_line_style'] ); ?>><?php esc_html_e( 'None', 'restaurant-menu-manager' ); ?></option>
-					</select>
-				</p>
-				<?php $colour( 'cartv_line_color', __( 'Colour of the lines', 'restaurant-menu-manager' ), cmm_line_color( $s ) ); ?>
-				<?php $number( 'cartv_img_size', __( 'Size of the photo', 'restaurant-menu-manager' ), 32, 200, '64' ); ?>
-				<?php $number( 'cartv_img_radius', __( 'Corners of the photo', 'restaurant-menu-manager' ), 0, 999, '' ); ?>
-			</div>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php $colour( 'cartv_price_color', __( 'Colour of the price', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
-				<?php $colour( 'cartv_step_bg', __( 'Buttons − +: background', 'restaurant-menu-manager' ), (string) $s['card_color'] ); ?>
-				<?php $colour( 'cartv_step_color', __( 'Buttons − +: colour', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
-				<?php $colour( 'cartv_step_bg_hover', __( 'Buttons − +: background (hover)', 'restaurant-menu-manager' ), (string) $s['accent_color'] ); ?>
-			</div>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php $number( 'cartv_step_radius', __( 'Corners of − +', 'restaurant-menu-manager' ), 0, 999, '8' ); ?>
-			</div>
-			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Name of a dish in the cart', 'restaurant-menu-manager' ); ?></h4>
-			<?php self::type_grid( $s, 'cartname' ); ?>
-			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Price of a dish in the cart', 'restaurant-menu-manager' ); ?></h4>
-			<?php self::type_grid( $s, 'cartprice' ); ?>
-		</div>
-
-		<div class="cmm-card cmm-cartlook">
-			<h3><?php esc_html_e( 'Total and bottom', 'restaurant-menu-manager' ); ?></h3>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<p class="cmm-field"><label for="cmm-cartv-total-line"><?php esc_html_e( 'Line over the total', 'restaurant-menu-manager' ); ?></label>
-					<select id="cmm-cartv-total-line" name="s[cartv_total_line]">
-						<option value="" <?php selected( '', $s['cartv_total_line'] ); ?>><?php echo esc_html( 'Default' ); ?></option>
-						<option value="none" <?php selected( 'none', $s['cartv_total_line'] ); ?>><?php esc_html_e( 'None', 'restaurant-menu-manager' ); ?></option>
-					</select>
-				</p>
-				<?php $colour( 'cartv_total_color', __( 'Colour of the total', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
-				<?php $colour( 'cartv_foot_bg', __( 'Background of the bottom', 'restaurant-menu-manager' ), '' !== (string) $s['bg_color'] ? (string) $s['bg_color'] : '#ffffff' ); ?>
-			</div>
-			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Total of the cart', 'restaurant-menu-manager' ); ?></h4>
-			<?php self::type_grid( $s, 'carttotal' ); ?>
-		</div>
 		<?php
-	}
-
-	/**
-	 * Settings → Appearance → Cart → Cart: how the cart opens, its buttons, what it shows.
-	 */
-	protected static function cart_tab() {
-		$s = cmm_settings();
+		// Presets (as Dish window → Presets): what a click on the cart icon or button opens, each a small picture; the page, its choice below.
+		$tip_pre = __( 'What a click on the cart icon or button opens. Side panel: the cart at the side of the page, the whole height (its side: Arrangement). Window: the cart in the middle of the screen. Page: goes to a page with [cmm_cart], chosen below.', 'restaurant-menu-manager' );
+		$presets = array(
+			'panel' => __( 'Side panel', 'restaurant-menu-manager' ),
+			'modal' => __( 'Window', 'restaurant-menu-manager' ),
+			'page'  => __( 'Page', 'restaurant-menu-manager' ),
+		);
+		$click   = isset( $presets[ $s['cart_click'] ] ) ? $s['cart_click'] : 'panel';
 		?>
+		<?php $tip_beh = __( 'Besides the cart icon in the menu of the website.', 'restaurant-menu-manager' ); ?>
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'How the cart opens', 'restaurant-menu-manager' ); ?></h3>
-			<p class="cmm-field"><label for="cmm-cart-click"><?php esc_html_e( 'Click on the cart icon or button', 'restaurant-menu-manager' ); ?></label>
-				<select id="cmm-cart-click" name="s[cart_click]">
-					<option value="panel" <?php selected( 'panel', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart at the side of the page', 'restaurant-menu-manager' ); ?></option>
-					<option value="modal" <?php selected( 'modal', $s['cart_click'] ); ?>><?php esc_html_e( 'Opens the cart in a window', 'restaurant-menu-manager' ); ?></option>
-					<option value="page" <?php selected( 'page', $s['cart_click'] ); ?>><?php esc_html_e( 'Goes to a page', 'restaurant-menu-manager' ); ?></option>
-				</select>
-			</p>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Behaviour', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_beh ); ?>" data-tip="<?php echo esc_attr( $tip_beh ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<label class="cmm-choice"><input type="checkbox" name="s[cart_float]" value="1" <?php checked( ! empty( $s['cart_float'] ) ); ?>> <?php esc_html_e( 'A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)', 'restaurant-menu-manager' ); ?></label>
+			<label class="cmm-choice"><input type="checkbox" name="s[cart_toast]" value="1" <?php checked( ! empty( $s['cart_toast'] ) ); ?>> <?php esc_html_e( 'A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)', 'restaurant-menu-manager' ); ?></label>
+		</div>
+
+		<div class="cmm-card cmm-cartpreset">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Presets', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_pre ); ?>" data-tip="<?php echo esc_attr( $tip_pre ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Presets', 'restaurant-menu-manager' ); ?></legend>
+				<div class="cmm-tilepick__list">
+					<?php foreach ( $presets as $k => $label ) : ?>
+						<label class="cmm-tilepick__item">
+							<input type="radio" class="cmm-cart-click" name="s[cart_click]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $click ); ?>>
+							<span class="cmm-dmdemo cmm-dmdemo--cart-<?php echo esc_attr( $k ); ?>" aria-hidden="true"><i><b></b><u></u></i></span>
+							<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
 			<div class="cmm-cart-pagefield"<?php echo 'page' === $s['cart_click'] ? '' : ' hidden'; ?>>
-				<?php $tip = __( 'Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (below), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed.', 'restaurant-menu-manager' ); ?>
-				<p class="cmm-field"><span class="cmm-label-row"><label for="cmm-cart-page"><?php esc_html_e( 'Page', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span>
+				<?php $page_tip = __( 'Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (Settings → Ordering on the website), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed.', 'restaurant-menu-manager' ); ?>
+				<p class="cmm-field"><span class="cmm-label-row"><label for="cmm-cart-page"><?php esc_html_e( 'Page', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $page_tip ); ?>" data-tip="<?php echo esc_attr( $page_tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span>
 					<?php
 					wp_dropdown_pages(
 						array(
@@ -221,31 +124,236 @@ trait CMM_Admin_Cart {
 			</div>
 		</div>
 
-		<div class="cmm-card">
-			<h3><?php esc_html_e( 'Cart buttons', 'restaurant-menu-manager' ); ?></h3>
-			<p class="cmm-hint"><?php esc_html_e( 'Besides the cart icon in the menu of the website.', 'restaurant-menu-manager' ); ?></p>
-			<label class="cmm-choice"><input type="checkbox" name="s[cart_float]" value="1" <?php checked( ! empty( $s['cart_float'] ) ); ?>> <?php esc_html_e( 'A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)', 'restaurant-menu-manager' ); ?></label>
-			<?php // Also under Appearance → Dish window → Content → Button: the two kept the same (admin-cart.js). ?>
-			<label class="cmm-choice"><input type="checkbox" class="cmm-cartdm" name="s[cart_dm_button]" value="1" <?php checked( ! empty( $s['cart_dm_button'] ) ); ?>> <?php esc_html_e( 'A “Cart” button in the dish window, by “Add”', 'restaurant-menu-manager' ); ?></label>
-			<label class="cmm-choice"><input type="checkbox" name="s[cart_toast]" value="1" <?php checked( ! empty( $s['cart_toast'] ) ); ?>> <?php esc_html_e( 'A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)', 'restaurant-menu-manager' ); ?></label>
-			<?php self::cart_shortcodes_link(); ?>
+		<?php
+		// Where and how wide the cart opens, the page behind it, (as Dish window → Arrangement).
+		$tip_w   = __( 'Width: the most the cart takes; on a narrower screen it is narrower. Empty on the computer: 440 px for the panel, 560 px for the window; on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
+		$tip_arr = __( 'Where and how wide the cart opens, and the page behind it. Side: of the panel (the window opens in the middle). Backdrop: the colour over the page behind the cart (its opacity in the colour). Empty: as now (the greyed value).', 'restaurant-menu-manager' );
+		?>
+		<div class="cmm-card cmm-cartlook">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Arrangement', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_arr ); ?>" data-tip="<?php echo esc_attr( $tip_arr ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php // One row: the width, the side of the panel, the colour behind (the cart's own background: Look of the cart → Window). The close button: as Basics. ?>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<?php self::device_field( 'cartv_width', 'Width', cmm_dev_values( $s['cartv_width'] ), array( 'min' => 260, 'max' => 1600, 'unit' => 'px', 'chain' => '440', 'tip' => $tip_w ) ); ?>
+				<p class="cmm-field"><label for="cmm-cartv-side"><?php esc_html_e( 'Side of the panel', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-cartv-side" name="s[cartv_side]">
+						<option value="right" <?php selected( 'right', $s['cartv_side'] ); ?>><?php esc_html_e( 'Right', 'restaurant-menu-manager' ); ?></option>
+						<option value="left" <?php selected( 'left', $s['cartv_side'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
+					</select>
+				</p>
+				<div class="cmm-field">
+					<label><?php echo esc_html( 'Backdrop' ); ?></label>
+					<?php self::color_pick( 's[cartv_overlay]', (string) $s['cartv_overlay'], 'rgba(0,0,0,0.45)', 'Backdrop', true ); ?>
+				</div>
+			</div>
 		</div>
 
+		<?php // Content of the cart: what the cart shows (its texts: Settings → Texts). ?>
 		<div class="cmm-card">
 			<h3><?php esc_html_e( 'Content of the cart', 'restaurant-menu-manager' ); ?></h3>
-			<p class="cmm-hint"><?php esc_html_e( 'The name of the cart and all its texts: Settings → Texts.', 'restaurant-menu-manager' ); ?></p>
-			<p class="cmm-field__label"><strong><?php esc_html_e( 'Show in the cart', 'restaurant-menu-manager' ); ?></strong></p>
 			<?php foreach ( CMM_Cart::parts() as $p => $label ) : ?>
 				<?php if ( 'note' === $p ) : ?>
-					<?php $tip = __( 'Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it.', 'restaurant-menu-manager' ); ?>
+					<?php $tip_note = __( 'Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it.', 'restaurant-menu-manager' ); ?>
 					<div class="cmm-choice-row">
 						<label class="cmm-choice"><input type="checkbox" name="s[cart_show_note]" value="1" <?php checked( ! empty( $s['cart_show_note'] ) ); ?>> <?php echo esc_html( $label ); ?></label>
-						<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
+						<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_note ); ?>" data-tip="<?php echo esc_attr( $tip_note ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
 					</div>
 				<?php else : ?>
 					<label class="cmm-choice"><input type="checkbox" name="s[cart_show_<?php echo esc_attr( $p ); ?>]" value="1" <?php checked( ! empty( $s[ 'cart_show_' . $p ] ) ); ?>> <?php echo esc_html( $label ); ?></label>
 				<?php endif; ?>
 			<?php endforeach; ?>
+		</div>
+
+		<?php // The look of the cart, in tabs (as Dish window → Content of the window): the window, its title, the photo, the name and the price of a dish, the total and the bottom. ?>
+		<div class="cmm-card cmm-cartlook">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Look of the cart', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php
+			$tabs = array(
+				'window' => __( 'Window', 'restaurant-menu-manager' ),
+				'title'  => __( 'Title', 'restaurant-menu-manager' ),
+				'photo'  => __( 'Photo of the dish', 'restaurant-menu-manager' ),
+				'name'   => __( 'Name of the dish', 'restaurant-menu-manager' ),
+				'price'  => __( 'Price of the dish', 'restaurant-menu-manager' ),
+				'total'  => __( 'Total and bottom', 'restaurant-menu-manager' ),
+			);
+			?>
+			<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Look of the cart', 'restaurant-menu-manager' ); ?>" data-remember="cmm-cartv">
+				<?php $first = true; ?>
+				<?php foreach ( $tabs as $key => $label ) : ?>
+					<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-cartv-<?php echo esc_attr( $key ); ?>-tab" aria-controls="cmm-cartv-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+					<?php $first = false; ?>
+				<?php endforeach; ?>
+			</div>
+
+			<div role="tabpanel" id="cmm-cartv-window" aria-labelledby="cmm-cartv-window-tab">
+				<?php // As Dish window → Style of the dish window: the frame, then Background-color → Border-style → Border-color, then the shadow. ?>
+				<?php self::frame_field( $s, 'cartv' ); ?>
+				<?php $bd_off = cmm_box_has( $s['cartv_border'] ) ? '' : ' is-off'; // Border-style and Border-color greyed without a border (admin-cart.js: borderLook()). ?>
+				<div class="cmm-boxset__border">
+					<div class="cmm-field">
+						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Background-color' ); ?></label></span>
+						<?php self::color_pick( 's[cartv_bg]', (string) $s['cartv_bg'], '' !== (string) $s['bg_color'] ? (string) $s['bg_color'] : '#ffffff', 'background-color', true ); ?>
+					</div>
+					<p class="cmm-field cmm-bdep<?php echo esc_attr( $bd_off ); ?>"><label for="cmm-cartv-border-style">Border-style</label>
+						<select id="cmm-cartv-border-style" name="s[cartv_border_style]"<?php echo $bd_off ? ' tabindex="-1"' : ''; ?>>
+							<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+								<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['cartv_border_style'] ? 'solid' : $s['cartv_border_style'] ); ?>><?php echo esc_html( $bs ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<div class="cmm-field cmm-bdep<?php echo esc_attr( $bd_off ); ?>">
+						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Border-color' ); ?></label></span>
+						<?php self::color_pick( 's[cartv_border_color]', (string) $s['cartv_border_color'], cmm_line_color( $s ), 'Border-color', true ); ?>
+					</div>
+				</div>
+				<div class="cmm-mi-shadow">
+					<?php self::shadow_fields( $s, 'cartv', array() ); ?>
+				</div>
+				<?php
+				// The line between the dishes: a switch as Box-shadow. Off: “none” (the hidden field; the list, off, is not sent); on: its style (admin-cart.js).
+				$line_on = 'none' !== $s['cartv_line_style'];
+				?>
+				<div class="cmm-cartv-line">
+					<input type="hidden" name="s[cartv_line_style]" value="none">
+					<label class="cmm-choice"><input type="checkbox" class="cmm-cartv-line-on" <?php checked( $line_on ); ?>> <?php esc_html_e( 'Line between the dishes', 'restaurant-menu-manager' ); ?></label>
+					<div class="cmm-cartv-line__more"<?php echo $line_on ? '' : ' hidden'; ?>>
+						<div class="cmm-sizegrid cmm-sizegrid--4">
+							<p class="cmm-field"><label for="cmm-cartv-line-style">Border-style</label>
+								<select id="cmm-cartv-line-style" name="s[cartv_line_style]"<?php disabled( ! $line_on ); ?>>
+									<option value="" <?php selected( '', $s['cartv_line_style'] ); ?>>solid</option>
+									<option value="dotted" <?php selected( 'dotted', $s['cartv_line_style'] ); ?>>dotted</option>
+									<option value="dashed" <?php selected( 'dashed', $s['cartv_line_style'] ); ?>>dashed</option>
+								</select>
+							</p>
+							<?php $number( 'cartv_dline_width', 'Border-width', 0, 20, '1' ); ?>
+							<div class="cmm-field"><div class="cmm-resp__head"><label><?php echo esc_html( 'Border-color' ); ?></label></div>
+								<?php self::color_pick( 's[cartv_dline_color]', (string) $s['cartv_dline_color'], cmm_line_color( $s ), 'Border-color', true ); ?>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div role="tabpanel" id="cmm-cartv-title" aria-labelledby="cmm-cartv-title-tab" hidden>
+				<?php
+				// As Dish window → Content of the window → Name: the font fields, Color; here also the background of the top and Text-align.
+				self::type_grid(
+					$s,
+					'carttitle',
+					static function () use ( $s ) {
+						?>
+						<div class="cmm-field"><div class="cmm-resp__head"><label><?php echo esc_html( 'Color' ); ?></label></div>
+							<?php self::color_pick( 's[cartv_title_color]', (string) $s['cartv_title_color'], (string) $s['text_color'], 'Color', true ); ?>
+						</div>
+						<div class="cmm-field"><div class="cmm-resp__head"><label><?php echo esc_html( 'Background-color' ); ?></label></div>
+							<?php self::color_pick( 's[cartv_head_bg]', (string) $s['cartv_head_bg'], 'rgba(0,0,0,0)', 'Background-color', true ); ?>
+						</div>
+						<div class="cmm-field"><div class="cmm-resp__head"><label for="cmm-cartv-title-align">Text-align</label></div>
+							<select id="cmm-cartv-title-align" name="s[cartv_title_align]">
+								<option value="" <?php selected( '', $s['cartv_title_align'] ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
+								<option value="center" <?php selected( 'center', $s['cartv_title_align'] ); ?>><?php esc_html_e( 'Centre', 'restaurant-menu-manager' ); ?></option>
+							</select>
+						</div>
+						<?php
+					}
+				);
+				?>
+			</div>
+
+			<div role="tabpanel" id="cmm-cartv-photo" aria-labelledby="cmm-cartv-photo-tab" hidden>
+				<?php
+				// As Dish window → Photo: each screen its own switch (the icons at its right choose the screen); off on the screen chosen: its
+				// fields hidden (admin-cart.js). Its size and corners on each screen, as Dish cards → Photo (no place: always on the left).
+				$img_on = cmm_dev_bools( $s['cart_show_img'] );
+				?>
+				<div class="cmm-dmc-head">
+					<span>
+					<?php foreach ( self::devices() as $dev => $meta ) : ?>
+						<label class="cmm-choice cmm-dev-input cmm-cart-img-on" data-dev="<?php echo esc_attr( $dev ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>><input type="hidden" name="s[cart_show_img][<?php echo esc_attr( $dev ); ?>]" value="0"><input type="checkbox" class="cmm-cart-img" name="s[cart_show_img][<?php echo esc_attr( $dev ); ?>]" value="1" aria-label="<?php echo esc_attr( __( 'Show the photo', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>" <?php checked( $img_on[ $dev ] ); ?>> <?php esc_html_e( 'Show the photo', 'restaurant-menu-manager' ); ?></label>
+					<?php endforeach; ?>
+					</span>
+					<span class="cmm-card__states"><?php self::device_switch(); ?></span>
+				</div>
+				<div class="cmm-cart-photo-more"<?php echo $img_on['d'] ? '' : ' hidden'; ?>>
+					<div class="cmm-sizegrid cmm-sizegrid--4">
+						<?php self::device_field( 'cartv_img_size', __( 'Picture size', 'restaurant-menu-manager' ), cmm_dev_values( $s['cartv_img_size'] ), array( 'min' => 32, 'max' => 200, 'unit' => 'px', 'chain' => '64' ) ); ?>
+						<?php self::device_field( 'cartv_img_radius', 'Border-radius', cmm_dev_values( $s['cartv_img_radius'] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '' ) ); ?>
+					</div>
+				</div>
+			</div>
+
+			<div role="tabpanel" id="cmm-cartv-name" aria-labelledby="cmm-cartv-name-tab" hidden>
+				<?php
+				// As Title (and Dish window → Name): the font fields, Color.
+				self::type_grid(
+					$s,
+					'cartname',
+					static function () use ( $s ) {
+						?>
+						<div class="cmm-field"><div class="cmm-resp__head"><label><?php echo esc_html( 'Color' ); ?></label></div>
+							<?php self::color_pick( 's[cartv_name_color]', (string) $s['cartv_name_color'], (string) $s['text_color'], 'Color', true ); ?>
+						</div>
+						<?php
+					}
+				);
+				?>
+			</div>
+
+			<div role="tabpanel" id="cmm-cartv-price" aria-labelledby="cmm-cartv-price-tab" hidden>
+				<?php
+				// So too: the font fields, Color.
+				self::type_grid(
+					$s,
+					'cartprice',
+					static function () use ( $s ) {
+						?>
+						<div class="cmm-field"><div class="cmm-resp__head"><label><?php echo esc_html( 'Color' ); ?></label></div>
+							<?php self::color_pick( 's[cartv_price_color]', (string) $s['cartv_price_color'], (string) $s['text_color'], 'Color', true ); ?>
+						</div>
+						<?php
+					}
+				);
+				?>
+			</div>
+
+			<div role="tabpanel" id="cmm-cartv-total" aria-labelledby="cmm-cartv-total-tab" hidden>
+				<?php
+				// As Title (and Dish window → Name): the font fields, Color, the background of the bottom; then the line over the total.
+				self::type_grid(
+					$s,
+					'carttotal',
+					static function () use ( $s ) {
+						?>
+						<div class="cmm-field"><div class="cmm-resp__head"><label><?php echo esc_html( 'Color' ); ?></label></div>
+							<?php self::color_pick( 's[cartv_total_color]', (string) $s['cartv_total_color'], (string) $s['text_color'], 'Color', true ); ?>
+						</div>
+						<div class="cmm-field"><div class="cmm-resp__head"><label><?php echo esc_html( 'Background-color' ); ?></label></div>
+							<?php self::color_pick( 's[cartv_foot_bg]', (string) $s['cartv_foot_bg'], '' !== (string) $s['bg_color'] ? (string) $s['bg_color'] : '#ffffff', 'Background-color', true ); ?>
+						</div>
+						<?php
+					}
+				);
+				// On: the line (saved '') and its style, width and colour; off: 'none' (the hidden field, sent when the box is not ticked). As the line between the dishes.
+				$tline_on = 'none' !== $s['cartv_total_line'];
+				?>
+				<div class="cmm-cartv-line">
+					<label class="cmm-choice"><input type="hidden" name="s[cartv_total_line]" value="none"><input type="checkbox" class="cmm-cartv-line-on" name="s[cartv_total_line]" value="" <?php checked( $tline_on ); ?>> <?php esc_html_e( 'Line over the total', 'restaurant-menu-manager' ); ?></label>
+					<div class="cmm-cartv-line__more"<?php echo $tline_on ? '' : ' hidden'; ?>>
+						<div class="cmm-sizegrid cmm-sizegrid--4">
+							<p class="cmm-field"><label for="cmm-cartv-tline-style">Border-style</label>
+								<select id="cmm-cartv-tline-style" name="s[cartv_tline_style]">
+									<?php foreach ( array( 'solid', 'dashed', 'dotted', 'double' ) as $bs ) : ?>
+										<option value="<?php echo esc_attr( $bs ); ?>" <?php selected( $bs, '' === (string) $s['cartv_tline_style'] ? 'solid' : $s['cartv_tline_style'] ); ?>><?php echo esc_html( $bs ); ?></option>
+									<?php endforeach; ?>
+								</select>
+							</p>
+							<?php $number( 'cartv_tline_width', 'Border-width', 0, 20, '1' ); ?>
+							<div class="cmm-field"><div class="cmm-resp__head"><label><?php echo esc_html( 'Border-color' ); ?></label></div>
+								<?php self::color_pick( 's[cartv_tline_color]', (string) $s['cartv_tline_color'], cmm_line_color( $s ), 'Border-color', true ); ?>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
 		</div>
 		<?php
 	}
@@ -396,7 +504,7 @@ trait CMM_Admin_Cart {
 	}
 
 	/**
-	 * Settings → Appearance → Cart → Icon: how the cart icon looks and where to put it.
+	 * Settings → Appearance → Cart icon: how the cart icon looks and where to put it.
 	 */
 	protected static function icon_tab() {
 		$s    = cmm_settings();

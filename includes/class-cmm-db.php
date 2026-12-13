@@ -11,14 +11,12 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/db/trait-cmm-db-categories.php';
 require_once __DIR__ . '/db/trait-cmm-db-dishes.php';
 require_once __DIR__ . '/db/trait-cmm-db-menus.php';
-require_once __DIR__ . '/db/trait-cmm-db-history.php';
 
 class CMM_DB {
 
 	use CMM_DB_Categories;
 	use CMM_DB_Dishes;
 	use CMM_DB_Menus;
-	use CMM_DB_History;
 
 	/**
 	 * Table name.

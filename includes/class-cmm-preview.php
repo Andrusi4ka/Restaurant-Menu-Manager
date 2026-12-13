@@ -277,7 +277,7 @@ body.cmm-preview-page > :not(.cmm-preview__wrap):not([class*="cmm"]):not(script)
 		global $wpdb;
 		$map  = array();
 		$quiet = $wpdb->suppress_errors( true );
-		foreach ( array( 'categories', 'dishes', 'menus', 'menu_items', 'price_groups' ) as $t ) {
+		foreach ( array( 'categories', 'dishes', 'menus', 'menu_items' ) as $t ) {
 			$tmp = $wpdb->prefix . 'cmmpv_' . $t;
 			$wpdb->query( 'DROP TEMPORARY TABLE IF EXISTS `' . $tmp . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
 			if ( false === $wpdb->query( 'CREATE TEMPORARY TABLE `' . $tmp . '` LIKE `' . CMM_DB::t( $t ) . '`' ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange

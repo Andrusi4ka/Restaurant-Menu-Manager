@@ -141,7 +141,7 @@
 		var persons = box && $('.cmm-fixed__persons input', box);
 		var own = persons ? Math.max(1, Math.round(Number(persons.value) || 1)) : 0;
 		var qty = own ? Math.max(min, own) : (pp ? Math.max(min, state.guests || 1) : Math.max(min, want));
-		state.items.push({ menu: menu, dish: dish, qty: qty, addons: [], pp: pp, sync: pp && !own, min: min, picks: picks || [] });
+		state.items.push({ menu: menu, dish: dish, qty: qty, pp: pp, sync: pp && !own, min: min, picks: picks || [] });
 		changed();
 		if (String(C.toast) !== '0') { toast('✓ ' + I.inCart, true); } // Off in the settings: the button and the cart icon show it.
 		bump();

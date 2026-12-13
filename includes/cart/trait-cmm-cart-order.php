@@ -49,12 +49,11 @@ trait CMM_Cart_Order {
 				continue;
 			}
 			$out['items'][ $key ] = array(
-				'menu'   => $menu,
-				'dish'   => $dish,
-				'qty'    => $dish ? $qty : (float) round( $qty ),
-				'addons' => array_values( array_unique( array_map( 'absint', isset( $it['addons'] ) ? (array) $it['addons'] : array() ) ) ),
+				'menu'  => $menu,
+				'dish'  => $dish,
+				'qty'   => $dish ? $qty : (float) round( $qty ),
 				// A complex menu put together by the customer: the dishes chosen.
-				'picks'  => $dish ? array() : array_slice( array_values( array_unique( array_filter( array_map( 'absint', isset( $it['picks'] ) ? (array) $it['picks'] : array() ) ) ) ), 0, 200 ),
+				'picks' => $dish ? array() : array_slice( array_values( array_unique( array_filter( array_map( 'absint', isset( $it['picks'] ) ? (array) $it['picks'] : array() ) ) ) ), 0, 200 ),
 			);
 		}
 		$out['items'] = array_values( $out['items'] );
@@ -189,7 +188,6 @@ trait CMM_Cart_Order {
 	 */
 	public static function view( $order ) {
 		$units = cmm_units();
-		$today = cmm_now()->format( 'Y-m-d' );
 		$view  = array(
 			'ok'         => $order['ok'],
 			'errors'     => $order['errors'],
@@ -215,7 +213,7 @@ trait CMM_Cart_Order {
 				'fixed' => $fixed,
 				'lines' => array(),
 			);
-			$cat   = $menu ? CMM_Quote::catalogue( $menu, $today ) : array();
+			$cat   = $menu ? CMM_Quote::catalogue( $menu ) : array();
 			$done  = array();
 			foreach ( $q ? $q['lines'] : array() as $l ) {
 				$done[ (int) $l['dish_id'] ] = $l;
@@ -250,31 +248,20 @@ trait CMM_Cart_Order {
 							: ( $menu['min_persons'] && $it['qty'] < $menu['min_persons']
 							/* translators: %d: persons */
 							? sprintf( __( 'Minimum %d persons.', 'restaurant-menu-manager' ), $menu['min_persons'] ) : '' ),
-						'addons'     => array(),
 					);
 					$part['lines'][] = $line;
 					continue;
 				}
 				$d = isset( $cat[ $it['dish'] ] ) ? $cat[ $it['dish'] ] : null;
-				if ( ! $d || ! $d['season_ok'] ) {
-					$part['lines'][] = array( 'key' => $key, 'gone' => true, 'name' => $d ? cmm_t( $d['name'], "dish_{$d['id']}_name" ) : '' );
+				if ( ! $d ) {
+					$part['lines'][] = array( 'key' => $key, 'gone' => true, 'name' => '' );
 					continue;
 				}
 				$view['needGuests'] = self::persons_on();
-				$unit     = $d['eff_unit'];
-				$l        = isset( $done[ (int) $d['id'] ] ) ? $done[ (int) $d['id'] ] : null;
-				$request  = null === $d['eff_price'];
-				$addons   = array();
-				foreach ( $d['addons'] as $idx => $a ) {
-					$addons[] = array(
-						'idx'   => $idx,
-						'name'  => $a['name'],
-						'price' => '+' . cmm_money( $a['price'] ) . ' ' . ( 'order' === $a['per'] ? __( 'per order', 'restaurant-menu-manager' ) : $units[ $unit ]['suffix'] ),
-						'on'    => in_array( $idx, $it['addons'], true ),
-					);
-				}
-				$total_qty       = $it['qty'];
-				$part['lines'][] = array(
+				$unit               = $d['eff_unit'];
+				$l                  = isset( $done[ (int) $d['id'] ] ) ? $done[ (int) $d['id'] ] : null;
+				$request            = null === $d['eff_price'];
+				$part['lines'][]    = array(
 					'key'        => $key,
 					'name'       => cmm_t( $d['name'], "dish_{$d['id']}_name" ),
 					'img'        => self::image( $d['image_id'] ),
@@ -285,10 +272,7 @@ trait CMM_Cart_Order {
 					'qtyName'    => $units[ $unit ]['qty'],
 					'price'      => $request ? '' : cmm_money( $d['eff_price'] ),
 					'total'      => $request ? __( 'Price on request', 'restaurant-menu-manager' ) : ( $l ? cmm_money( $l['total'] ) : cmm_money( 0 ) ),
-					'warn'       => $d['min_qty'] && $total_qty < $d['min_qty']
-						/* translators: %s: quantity with unit */
-						? sprintf( __( 'Minimum %s', 'restaurant-menu-manager' ), CMM_Quote::num( $d['min_qty'] ) . ' ' . $units[ $unit ]['qty'] ) : '',
-					'addons'     => $addons,
+					'warn'       => '',
 				);
 			}
 			$view['count']  += count( $part['lines'] );

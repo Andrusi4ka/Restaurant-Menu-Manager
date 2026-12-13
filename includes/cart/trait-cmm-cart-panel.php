@@ -16,7 +16,6 @@ trait CMM_Cart_Panel {
 	 */
 	public static function parts() {
 		return array(
-			'img'  => __( 'Pictures of the dishes', 'restaurant-menu-manager' ),
 			'menu' => __( 'Menu names above the dishes', 'restaurant-menu-manager' ),
 			'desc' => __( 'Description of the dish (shortened to two lines)', 'restaurant-menu-manager' ),
 			'unit' => __( 'Price per unit (e.g. “pcs × 250 kr”)', 'restaurant-menu-manager' ),
@@ -61,9 +60,18 @@ trait CMM_Cart_Panel {
 	protected static function wrap_attrs( $cls ) {
 		// Parts of the cart turned off in the settings (hidden with CSS).
 		$s = cmm_settings();
-		foreach ( array( 'img', 'menu', 'unit' ) as $p ) {
+		foreach ( array( 'menu', 'unit' ) as $p ) {
 			if ( empty( $s[ 'cart_show_' . $p ] ) ) {
 				$cls .= ' cmm-cart--no-' . $p;
+			}
+		}
+		// The photos of the dishes on each screen (Look of the cart → Photo of the dish): none anywhere, or not on some.
+		$img = cmm_dev_bools( $s['cart_show_img'] );
+		if ( ! array_filter( $img ) ) {
+			$cls .= ' cmm-cart--no-img';
+		} else {
+			foreach ( $img as $dev => $on ) {
+				$cls .= $on ? '' : ' cmm-cart--no-img-' . $dev;
 			}
 		}
 		$cls .= cmm_cartv_css( $s )[1]; // Its look: side, title, picture size, box (classes where a variable is not enough).

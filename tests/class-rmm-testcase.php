@@ -11,7 +11,7 @@ abstract class RMM_TestCase extends WP_UnitTestCase {
 	/**
 	 * Plugin tables (short names).
 	 */
-	const TABLES = array( 'categories', 'dishes', 'price_groups', 'menus', 'menu_items', 'price_history', 'price_schedule', 'requests' );
+	const TABLES = array( 'categories', 'dishes', 'menus', 'menu_items', 'requests' );
 
 	public function set_up() {
 		parent::set_up();

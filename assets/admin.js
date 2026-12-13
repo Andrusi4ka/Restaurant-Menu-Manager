@@ -9,7 +9,7 @@
 	var T = C.i18n;
 	var api = window.wp.apiFetch;
 
-	var state = { cats: [], dishes: [], groups: [], menus: [], current: 'all', query: '' };
+	var state = { cats: [], dishes: [], menus: [], current: 'all', query: '' };
 	var pending = 0;
 	var droppedOnCategory = false;
 
@@ -94,13 +94,6 @@
 		}
 		return null;
 	}
-	function groupById(id) {
-		id = Number(id);
-		for (var i = 0; i < state.groups.length; i++) {
-			if (state.groups[i].id === id) { return state.groups[i]; }
-		}
-		return null;
-	}
 	function replaceDish(d) {
 		for (var i = 0; i < state.dishes.length; i++) {
 			if (state.dishes[i].id === d.id) { state.dishes[i] = d; return; }
@@ -126,7 +119,6 @@
 		return (first ? Promise.resolve(first) : api({ path: '/cmm/v1/admin/data' })).then(function (r) {
 			state.cats = r.categories;
 			state.dishes = r.dishes;
-			state.groups = r.price_groups;
 			state.menus = r.menus;
 			if (C.page === 'cmm-menus') {
 				initMenusPage();
@@ -364,30 +356,24 @@
 	// The required fields (Settings → General → Dish fields) a saved dish has empty: their names.
 	function dishMissing(d) {
 		var blank = function (v) { return v === null || v === undefined || String(v).trim() === ''; };
-		var byGroup = on('price_groups') && d.price_group_id > 0;
 		var list = [
 			['category', state.cats.length > 0 && !d.category_id, T.category],
-			['price', blank(d.price) && !byGroup && d.price_unit !== 'request', T.price],
+			['price', blank(d.price) && d.price_unit !== 'request', T.price],
 			['description', !plain(d.description), T.description],
 			['image', !d.image_id, T.image],
-			['ingredients', blank(d.ingredients), T.ingredients],
-			['min_qty', blank(d.min_qty), T.minQty],
-			['dish_menus', state.menus.length > 0 && !(d.menu_ids && d.menu_ids.length), T.inMenus]
+			['ingredients', blank(d.ingredients), T.ingredients]
 		];
 		return list.filter(function (x) { return x[1] && need(x[0]); }).map(function (x) { return x[2]; });
 	}
 
 	function rowHtml(d, showCat) {
-		var g = d.price_group_id ? groupById(d.price_group_id) : null;
 		var miss = dishMissing(d);
 		var flag = miss.length ? '<span class="cmm-req-flag" title="' + esc(sprintf(T.fillIn, miss.join(', '))) + '" aria-label="' + esc(sprintf(T.fillIn, miss.join(', '))) + '">⚠</span>' : '';
 		var img = d.image_url
 			? '<img src="' + esc(d.image_url) + '" alt="">'
 			: '<span class="cmm-img__plus">+</span>';
 		var priceCell;
-		if (g) {
-			priceCell = '<span class="cmm-group-price" title="' + esc(T.groupHelp) + '">' + esc(sprintf(T.usesGroup, g.name)) + (g.price !== null ? '<br><strong>' + esc(moneyText(g.price)) + '</strong>' : '') + '</span>';
-		} else if (d.price_unit === 'request') {
+		if (d.price_unit === 'request') {
 			priceCell = '<span class="cmm-muted">' + esc(C.units.request || '') + '</span>';
 		} else {
 			priceCell = '<strong class="cmm-price-text">' + esc(moneyText(d.price)) + '</strong>';
@@ -539,16 +525,6 @@
 		}
 		if (!C.units[unit]) { unit = Object.keys(C.units)[0]; }
 		var has = function (list, k) { return !!(list && list.indexOf(k) !== -1); };
-		var hasRecs = !!(d && d.recommend_ids && d.recommend_ids.length);
-		// “Advanced” opens by itself when something in it is in use (of the features turned on).
-		var advanced = !!(d && ((on('recommend') && hasRecs) || (on('price_from') && d.price_from) ||
-			(on('min_qty') && d.min_qty !== null) || (on('price_groups') && d.price_group_id) ||
-			(on('dish_season') && (d.available_from || d.available_to)) || (on('addons') && d.addons && d.addons.length)));
-		var canRecommend = hasRecs || state.dishes.some(function (x) { return x.id !== id; });
-		// Anything to show under “Advanced” (of the features turned on)?
-		var advAny = ['price_from', 'min_qty', 'price_groups', 'dish_season', 'addons', 'dish_menus'].some(on) ||
-			(canRecommend && on('recommend')) || (!isNew && on('price_schedule'));
-		advanced = advanced && advAny;
 		var formId = 'cmm-dish-form-' + (++editorSeq);
 
 		var options = function (list, selected) {
@@ -565,13 +541,6 @@
 			});
 			return out + '</div>';
 		};
-		var groupOpts = '<option value="0">' + esc(T.groupNone) + '</option>';
-		state.groups.forEach(function (g) {
-			groupOpts += '<option value="' + g.id + '"' + (d && g.id === d.price_group_id ? ' selected' : '') + '>' + esc(g.name) + (g.price !== null ? ' (' + esc(moneyText(g.price)) + ')' : '') + '</option>';
-		});
-		var menuList = {};
-		state.menus.forEach(function (m) { menuList[m.id] = m.name; });
-		var menuIds = d && d.menu_ids ? d.menu_ids.map(String) : [];
 		var ed = editorField(d ? d.description : '', 150);
 
 		// Large window, two columns: name/price and description on the left;
@@ -599,50 +568,8 @@
 				feat('diets', field(T.diet, checks('diets', C.diets, d && d.diets, 'cmm-checks--diets'))) +
 				feat('allergens', field(T.colAllergens, checks('allergens', C.allergens, d && d.allergens) + allergenHintHtml())), 'cmm-box--allergens cmm-area-allergens') +
 			'</div></div>' +
-
-			// Across the whole width, closed unless in use: everything else about the dish.
-			// Every feature in it turned off (Settings → General): no switch, the block stays
-			// closed (its hidden fields keep their values when saving).
-			(advAny ? switchHtml('advanced', T.advanced, advanced) : '') +
-			'<div class="cmm-advanced"' + (advanced ? '' : ' hidden') + '>' +
-				'<div class="cmm-adv-grid">' +
-					featBox(['price_from', 'min_qty', 'price_groups'],
-						feat('price_from', '<label class="cmm-check"><input type="checkbox" name="price_from" value="1"' + (d && d.price_from ? ' checked' : '') + '> ' + esc(T.priceFrom) + '</label>') +
-						'<div class="cmm-row">' +
-							feat('min_qty', field(T.minQty, '<input type="text" inputmode="decimal" name="min_qty" value="' + esc(d ? fmt(d.min_qty) : '') + '">')) +
-						'</div>' +
-						feat('price_groups', field(T.priceGroup, '<select name="price_group_id">' + groupOpts + '</select>', T.groupHelp))) +
-					featBox(['dish_season'],
-						feat('dish_season', '<fieldset class="cmm-field"><legend>' + esc(T.season) + '</legend><div class="cmm-row">' +
-							field(T.from, '<input type="date" name="available_from" value="' + esc(d ? d.available_from || '' : '') + '">') +
-							field(T.to, '<input type="date" name="available_to" value="' + esc(d ? d.available_to || '' : '') + '">') +
-						'</div></fieldset>')) +
-				'</div>' +
-				featBox(['addons'],
-					'<fieldset class="cmm-field"><legend>' + esc(T.addons) + '</legend><p class="cmm-hint">' + esc(T.addonsHelp) + '</p>' +
-					'<div class="cmm-addons">' + ((d && d.addons) || []).map(addonRow).join('') + '</div>' +
-					'<button type="button" class="cmm-btn" data-addon="add"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' + esc(T.addAddon) + '</button></fieldset>') +
-				'<div class="cmm-adv-grid">' +
-					(canRecommend ? featBox(['recommend'], field(T.recommend, dishPicker('recommend', d ? d.recommend_ids : [], id), T.recommendHelp)) : '') +
-					featBox(['dish_menus'], field(T.inMenus, state.menus.length ? checks('menus', menuList, menuIds) : '<p class="cmm-hint">' + esc(T.noMenus) + '</p>')) +
-				'</div>' +
-			'</div>' +
 			'</form>' +
 
-			// Editing only, outside the dish form (a form can't hold another form). Planned prices off: none.
-			(isNew || !on('price_schedule') ? '' :
-				'<div class="cmm-advanced cmm-adv-grid"' + (advanced ? '' : ' hidden') + '>' +
-					'<div class="cmm-box"><h3>' + esc(T.schedule) + '</h3><p class="cmm-hint">' + esc(T.scheduleHelp) + '</p>' +
-					'<form class="cmm-schedule-form cmm-row">' +
-						field(T.newPrice, moneyInput('price', '', T.newPrice).replace('<input ', '<input required ')) +
-						field(T.date, '<input type="date" name="date" required>') +
-						field(T.time, '<input type="time" name="time" value="00:00">') +
-						'<div class="cmm-field cmm-field--button"><button type="submit" class="cmm-btn">' + esc(T.schedule) + '</button></div>' +
-					'</form><div class="cmm-pending"></div></div>' +
-					'<div class="cmm-box"><h3>' + esc(T.history) + '</h3><div class="cmm-history">' + esc(T.loading) + '</div></div>' +
-				'</div>') +
-
-			(isNew ? '<p class="cmm-hint">' + esc(T.newDishHint) + '</p>' : '') +
 			// The buttons belong to the dish form (form="…"), wherever they stand.
 			'<div class="cmm-drawer__save"><button type="submit" form="' + formId + '" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(isNew ? T.create : T.save) + '</button> ' +
 			'<button type="button" class="cmm-btn cmm-btn--big" data-close>' + esc(T.cancel) + '</button>' +
@@ -669,22 +596,10 @@
 				['price', $form.find('[name="price"]'), T.price],
 				['description', $form.find('#' + ed.id), T.description],
 				['image', $form.find('[name="image_id"]'), T.image],
-				['ingredients', $form.find('[name="ingredients"]'), T.ingredients],
-				['min_qty', $form.find('[name="min_qty"]'), T.minQty],
-				['dish_menus', $form.find('[name="menus"]'), T.inMenus]
+				['ingredients', $form.find('[name="ingredients"]'), T.ingredients]
 			];
 		};
 		markRequired(dishFields());
-		$form.on('change', '[data-switch="advanced"]', function () {
-			$body.filter('.cmm-advanced').add($form.find('.cmm-advanced')).prop('hidden', !this.checked);
-		});
-		$form.on('click', '[data-addon="add"]', function () {
-			$form.find('.cmm-addons').append(addonRow());
-		});
-		$form.on('click', '.cmm-addon__del', function () {
-			$(this).closest('.cmm-addon').remove();
-		});
-		if (!isNew && on('price_schedule')) { loadHistory(id, $body); }
 
 		// The description editor grows so the left column ends where the right
 		// one does (two columns only; never below 150 px).
@@ -728,30 +643,16 @@
 				ingredients: $form.find('[name="ingredients"]').val(),
 				diets: checked('diets'),
 				allergens: checked('allergens'),
-				price_from: $form.find('[name="price_from"]').is(':checked') ? 1 : 0,
-				min_qty: $form.find('[name="min_qty"]').val(),
-				price_group_id: Number($form.find('[name="price_group_id"]').val()) || 0,
-				available_from: $form.find('[name="available_from"]').val(),
-				available_to: $form.find('[name="available_to"]').val(),
-				is_hidden: $form.find('[name="visible"]').is(':checked') ? 0 : 1,
-				addons: $form.find('.cmm-addon').map(function () {
-					return { name: $(this).find('.cmm-addon__name').val(), price: $(this).find('.cmm-addon__price').val(), per: $(this).find('.cmm-addon__per').val() };
-				}).get(),
-				menu_ids: checked('menus').map(Number)
+				is_hidden: $form.find('[name="visible"]').is(':checked') ? 0 : 1
 			};
-			// Only when the list is shown (a hidden list must not clear saved ones).
-			if ($form.find('.cmm-picker[data-name="recommend"]').length) { data.recommend_ids = pickerValue($form, 'recommend'); }
 			// Required fields (Settings → General → Dish fields); the server checks them again (full).
 			var blank = function (v) { return String(v === null || v === undefined ? '' : v).trim() === ''; };
-			var byGroup = on('price_groups') && data.price_group_id > 0;
 			var empty = {
 				category: $cat.length > 0 && !data.category_id,
-				price: blank(data.price) && !byGroup && data.price_unit !== 'request',
+				price: blank(data.price) && data.price_unit !== 'request',
 				description: !plain(data.description),
 				image: !data.image_id,
-				ingredients: blank(data.ingredients),
-				min_qty: blank(data.min_qty),
-				dish_menus: state.menus.length > 0 && !data.menu_ids.length
+				ingredients: blank(data.ingredients)
 			};
 			if (!checkRequired($form, $body.filter('.cmm-drawer__save'), dishFields().map(function (x) { return [empty[x[0]], x[0], x[1], x[2]]; }))) { return; }
 			data.full = 1;
@@ -781,22 +682,6 @@
 					$row.addClass('is-new');
 					setTimeout(function () { $row.removeClass('is-new'); }, 2000);
 				}
-			});
-		});
-
-		// Schedule a new price (editing only).
-		$body.find('form.cmm-schedule-form').on('submit', function (e) {
-			e.preventDefault();
-			var $f = $(this);
-			if (isBusy($f)) { return; }
-			busy($f, req('/dishes/' + id + '/schedule', {
-				price: $f.find('[name="price"]').val(),
-				date: $f.find('[name="date"]').val(),
-				time: $f.find('[name="time"]').val()
-			})).then(function (r) {
-				$f[0].reset();
-				renderHistory(r, $body);
-				setStatus('info', T.scheduled);
 			});
 		});
 	}
@@ -883,8 +768,6 @@
 			if (!$first) { $first = $f; }
 		});
 		if (!miss.length) { return true; }
-		// A field under the closed “Advanced”: open it.
-		if ($first.closest('.cmm-advanced').prop('hidden')) { $form.find('[data-switch="advanced"]').prop('checked', true).trigger('change'); }
 		$('<p class="cmm-req-msg" role="alert"></p>').text(sprintf(T.fillIn, miss.join(', '))).insertBefore($bar);
 		$first[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
 		return false;
@@ -896,10 +779,6 @@
 		});
 	}
 
-	function switchHtml(key, label, on) {
-		return '<label class="cmm-switch"><input type="checkbox" role="switch" data-switch="' + esc(key) + '"' + (on ? ' checked' : '') + '>' +
-			'<span class="cmm-switch__track" aria-hidden="true"></span><span class="cmm-switch__label">' + esc(label) + '</span></label>';
-	}
 	function bindImageField($body) {
 		$body.on('click', '[data-img]', function () {
 			var $f = $(this).closest('.cmm-image-field');
@@ -1014,64 +893,12 @@
 		return html;
 	}
 
-	/** Searchable checklist of dishes. */
-	function dishPicker(name, selected, excludeId) {
-		var html = '<div class="cmm-picker" data-name="' + name + '"><input type="search" class="cmm-picker__q" placeholder="' + esc(T.filter) + '"><div class="cmm-picker__list">';
-		sortDishes(state.dishes).forEach(function (d) {
-			if (d.id === excludeId) { return; }
-			html += '<label class="cmm-check" data-q="' + esc(norm(d.name + ' ' + catPath(d.category_id))) + '"><input type="checkbox" value="' + d.id + '"' + (selected.indexOf(d.id) !== -1 ? ' checked' : '') + '> ' + esc(d.name) + ' <small class="cmm-muted">' + esc(catPath(d.category_id)) + '</small></label>';
-		});
-		return html + '</div></div>';
-	}
-	$drawer.on('input', '.cmm-picker__q', function () {
-		var q = norm(this.value);
-		$(this).siblings('.cmm-picker__list').find('label').each(function () {
-			this.hidden = q !== '' && this.getAttribute('data-q').indexOf(q) === -1;
-		});
-	});
-	function pickerValue($root, name) {
-		return $root.find('.cmm-picker[data-name="' + name + '"] input:checked').map(function () { return Number(this.value); }).get();
-	}
-
-	function addonRow(a) {
-		a = a || { name: '', price: '', per: 'unit' };
-		return '<div class="cmm-addon">' +
-			'<input type="text" class="cmm-addon__name" value="' + esc(a.name) + '" placeholder="' + esc(T.addonName) + '">' +
-			'<input type="text" inputmode="decimal" class="cmm-addon__price small-text" value="' + esc(fmt(a.price)) + '" placeholder="' + esc(T.addonPrice) + '">' +
-			'<select class="cmm-addon__per"><option value="unit"' + (a.per !== 'order' ? ' selected' : '') + '>' + esc(T.perUnit) + '</option><option value="order"' + (a.per === 'order' ? ' selected' : '') + '>' + esc(T.perOrder) + '</option></select>' +
-			'<button type="button" class="cmm-btn cmm-btn--small cmm-btn--danger cmm-addon__del" aria-label="' + esc(T.delete) + '">×</button></div>';
-	}
-
-	function loadHistory(id, $body) {
-		api({ path: '/cmm/v1/dishes/' + id + '/history' }).then(function (r) { renderHistory(r, $body); });
-	}
-
-	function renderHistory(r, $body) {
-		var $h = $body.find('.cmm-history');
-		if (!r.history.length) {
-			$h.html('<p class="cmm-hint">' + esc(T.noHistory) + '</p>');
-		} else {
-			var html = '<div class="cmm-table-scroll"><table class="widefat striped"><thead><tr><th>' + esc(T.date) + '</th><th>' + esc(T.price) + '</th><th>' + esc(T.old) + '</th><th>' + esc(T.new) + '</th><th>' + esc(T.who) + '</th><th>' + esc(T.source) + '</th></tr></thead><tbody>';
-			r.history.forEach(function (h) {
-				html += '<tr><td>' + esc(h.date) + '</td><td>' + esc(h.field) + '</td><td>' + esc(h.old) + '</td><td><strong>' + esc(h.new) + '</strong></td><td>' + esc(h.user) + '</td><td>' + esc(h.source) + '</td></tr>';
-			});
-			$h.html(html + '</tbody></table></div>');
-		}
-		var $p = $body.find('.cmm-pending');
-		if (r.pending.length) {
-			var ph = '<h4>' + esc(T.planned) + '</h4><ul>';
-			r.pending.forEach(function (p) { ph += '<li><strong>' + esc(p.date) + '</strong> – ' + esc(p.change) + ' <small class="cmm-muted">(' + esc(p.scope) + ')</small></li>'; });
-			$p.html(ph + '</ul>');
-		} else {
-			$p.empty();
-		}
-	}
 
 	// Category window. id 0: a new category (under parentId) – nothing is
 	// created until “Create” is clicked, closing the window creates nothing.
 	function openCategory(id, parentId) {
 		var isNew = !id;
-		var c = isNew ? { id: 0, name: '', parent_id: parentId || 0, depth: parentId ? 1 : 0, description: '', image_id: 0, image_url: '', is_hidden: 0, recommend_ids: [] } : catById(id);
+		var c = isNew ? { id: 0, name: '', parent_id: parentId || 0, depth: parentId ? 1 : 0, description: '', image_id: 0, image_url: '', is_hidden: 0 } : catById(id);
 		if (!c) { return; }
 		var hasKids = !isNew && state.cats.some(function (k) { return k.parent_id === c.id; });
 		var catEd = editorField(c.description);
@@ -1083,10 +910,6 @@
 				parentOpts += '<option value="' + p.id + '"' + (p.id === c.parent_id ? ' selected' : '') + '>' + esc(p.name) + '</option>';
 			}
 		});
-		var hasRecs = !!(c.recommend_ids && c.recommend_ids.length);
-		// Recommendations are dishes from other categories: no such dish, nothing to choose.
-		var canRecommend = hasRecs || state.dishes.some(function (d) { return isNew || d.category_id !== c.id; });
-		var advanced = hasRecs;
 		// Window in the middle, one column of blocks like in the dish window:
 		// name with the main category under it, then image and description.
 		var html = '<form class="cmm-cat-form">' +
@@ -1100,13 +923,6 @@
 				field(T.image, imageFieldHtml(c.image_id, c.image_url)) +
 				field(T.description, catEd.html) +
 			'</div>' +
-			// Rarely needed: behind the “Advanced” switch – open when something in it is in use.
-			// Nothing to recommend, or recommendations off (Settings → General → Features): no switch either.
-			(canRecommend && on('recommend') ?
-				switchHtml('advanced', T.advanced, advanced) +
-				'<div class="cmm-advanced"' + (advanced ? '' : ' hidden') + '>' +
-					'<div class="cmm-box">' + field(T.recommendCat, dishPicker('recommend', c.recommend_ids, 0), T.recommendHelp) + '</div>' +
-				'</div>' : '') +
 			'<div class="cmm-drawer__save"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(isNew ? T.create : T.save) + '</button> ' +
 			(isNew ? '<button type="button" class="cmm-btn cmm-btn--big" data-close>' + esc(T.cancel) + '</button>' :
 				(c.depth === 0 ? '<button type="button" class="cmm-btn cmm-btn--big" data-cat="sub">' + '<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' + esc(T.newSubcategory) + '</button> ' : '') +
@@ -1116,9 +932,6 @@
 		var $body = $(html);
 		openDrawer(isNew ? (parentId ? T.newSubcategoryTitle : T.newCategory) : T.editCat + ': ' + c.name, $body, true);
 		bindImageField($body);
-		$body.on('change', '[data-switch="advanced"]', function () {
-			$body.find('.cmm-advanced').prop('hidden', !this.checked);
-		});
 		$body.find('[name="name"]').trigger('select');
 
 		$body.on('submit', function (e) {
@@ -1130,8 +943,6 @@
 				image_id: Number($body.find('[name="image_id"]').val()) || 0,
 				is_hidden: $body.find('[name="visible"]').is(':checked') ? 0 : 1
 			};
-			// Only when the field is shown (a hidden field must not clear saved ones).
-			if ($body.find('.cmm-picker[data-name="recommend"]').length) { data.recommend_ids = pickerValue($body, 'recommend'); }
 			var $parent = $body.find('[name="parent_id"]');
 			if (!hasKids) { data.parent_id = $parent.length ? Number($parent.val()) : c.parent_id; }
 			if (isNew) {
@@ -1206,12 +1017,11 @@
 		});
 	}
 
-	/** Price of a dish as on its row in the dishes table (price group applied): the amount, the unit under it. */
+	/** Price of a dish as on its row in the dishes table: the amount, the unit under it. */
 	function dishPriceHtml(d) {
-		var g = d.price_group_id ? groupById(d.price_group_id) : null;
-		var unit = g ? g.price_unit : d.price_unit;
+		var unit = d.price_unit;
 		if (unit === 'request') { return '<span class="cmm-pick__unit">' + esc(C.units.request || '') + '</span>'; }
-		return '<strong>' + esc(moneyText(g ? g.price : d.price)) + '</strong>' +
+		return '<strong>' + esc(moneyText(d.price)) + '</strong>' +
 			(C.units[unit] ? '<span class="cmm-pick__unit">' + esc(C.units[unit]) + '</span>' : '');
 	}
 

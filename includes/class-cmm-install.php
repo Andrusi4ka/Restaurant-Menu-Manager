@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CMM_Install {
 
-	const DB_VERSION = '1.0.3'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed
+	const DB_VERSION = '1.0.4'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed; 1.0.4: the cron of the planned prices removed
 
 	/**
 	 * Activation.
@@ -28,7 +28,6 @@ class CMM_Install {
 	 * Deactivation.
 	 */
 	public static function deactivate() {
-		wp_clear_scheduled_hook( 'cmm_cron_tick' );
 		wp_clear_scheduled_hook( 'cmm_cron_daily' );
 	}
 
@@ -38,18 +37,16 @@ class CMM_Install {
 	public static function maybe_upgrade() {
 		if ( get_option( 'cmm_db_version' ) !== self::DB_VERSION ) {
 			self::drop_old_columns();
+			wp_clear_scheduled_hook( 'cmm_cron_tick' ); // The planned prices, removed in 1.0.4.
 			self::activate();
 		}
 		self::schedule();
 	}
 
 	/**
-	 * Cron events.
+	 * Cron events: the daily clean-up of the order drafts.
 	 */
 	public static function schedule() {
-		if ( ! wp_next_scheduled( 'cmm_cron_tick' ) ) {
-			wp_schedule_event( time() + 60, 'cmm_five_minutes', 'cmm_cron_tick' );
-		}
 		if ( ! wp_next_scheduled( 'cmm_cron_daily' ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'cmm_cron_daily' );
 		}
@@ -94,7 +91,6 @@ class CMM_Install {
   slug varchar(200) NOT NULL DEFAULT '',
   description text NULL,
   image_id bigint(20) unsigned NOT NULL DEFAULT 0,
-  recommend_ids text NULL,
   is_hidden tinyint(1) NOT NULL DEFAULT 0,
   sort_order int(11) NOT NULL DEFAULT 0,
   created_at datetime NULL,
@@ -112,33 +108,16 @@ class CMM_Install {
   price decimal(10,2) NULL,
   price_child decimal(10,2) NULL,
   price_unit varchar(20) NOT NULL DEFAULT 'person',
-  price_from tinyint(1) NOT NULL DEFAULT 0,
-  min_qty decimal(10,2) NULL,
   allergens varchar(255) NOT NULL DEFAULT '',
   diets varchar(255) NOT NULL DEFAULT '',
   image_id bigint(20) unsigned NOT NULL DEFAULT 0,
   is_hidden tinyint(1) NOT NULL DEFAULT 0,
-  available_from date NULL,
-  available_to date NULL,
-  price_group_id bigint(20) unsigned NOT NULL DEFAULT 0,
-  addons longtext NULL,
-  recommend_ids text NULL,
   sort_order int(11) NOT NULL DEFAULT 0,
   created_at datetime NULL,
   updated_at datetime NULL,
   updated_by bigint(20) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   KEY category_id (category_id)
-) $charset;";
-
-		$sql[] = "CREATE TABLE {$p}price_groups (
-  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  name varchar(255) NOT NULL DEFAULT '',
-  price decimal(10,2) NULL,
-  price_child decimal(10,2) NULL,
-  price_unit varchar(20) NOT NULL DEFAULT 'person',
-  description text NULL,
-  PRIMARY KEY  (id)
 ) $charset;";
 
 		$sql[] = "CREATE TABLE {$p}menus (
@@ -171,39 +150,6 @@ class CMM_Install {
   PRIMARY KEY  (id),
   UNIQUE KEY menu_dish (menu_id,dish_id),
   KEY dish_id (dish_id)
-) $charset;";
-
-		$sql[] = "CREATE TABLE {$p}price_history (
-  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  dish_id bigint(20) unsigned NOT NULL DEFAULT 0,
-  field varchar(20) NOT NULL DEFAULT 'price',
-  old_value decimal(10,2) NULL,
-  new_value decimal(10,2) NULL,
-  source varchar(20) NOT NULL DEFAULT 'manual',
-  user_id bigint(20) unsigned NOT NULL DEFAULT 0,
-  note varchar(255) NOT NULL DEFAULT '',
-  created_at datetime NULL,
-  PRIMARY KEY  (id),
-  KEY dish_id (dish_id),
-  KEY created_at (created_at)
-) $charset;";
-
-		$sql[] = "CREATE TABLE {$p}price_schedule (
-  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  scope longtext NULL,
-  mode varchar(20) NOT NULL DEFAULT 'percent',
-  value decimal(10,2) NOT NULL DEFAULT 0,
-  rounding varchar(20) NOT NULL DEFAULT 'none',
-  apply_child tinyint(1) NOT NULL DEFAULT 1,
-  run_at datetime NULL,
-  status varchar(20) NOT NULL DEFAULT 'pending',
-  note varchar(255) NOT NULL DEFAULT '',
-  affected int(11) NOT NULL DEFAULT 0,
-  created_by bigint(20) unsigned NOT NULL DEFAULT 0,
-  created_at datetime NULL,
-  done_at datetime NULL,
-  PRIMARY KEY  (id),
-  KEY status_run (status,run_at)
 ) $charset;";
 
 		$sql[] = "CREATE TABLE {$p}requests (
@@ -253,7 +199,7 @@ class CMM_Install {
 	public static function drop_all() {
 		global $wpdb;
 
-		// Tables.
+		// Tables (price_groups, price_history, price_schedule: from before 1.0.4).
 		foreach ( array( 'categories', 'dishes', 'price_groups', 'menus', 'menu_items', 'price_history', 'price_schedule', 'requests' ) as $t ) {
 			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}cmm_{$t}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		}
@@ -266,7 +212,7 @@ class CMM_Install {
 		delete_option( 'cmm_last_bulk' ); // Prices → “Undo the last change”.
 		delete_option( 'cmm_settings_before_reset' ); // Maintenance → “Undo” of “Reset the settings”.
 
-		// Temporary data: the "check due prices" flag, the drafts limit per visitor,
+		// Temporary data: the drafts limit per visitor,
 		// import and restore results. Through delete_transient(), so the caches forget them too.
 		$names = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_cmm\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		foreach ( $names as $name ) {
@@ -276,7 +222,7 @@ class CMM_Install {
 			wp_cache_flush_group( 'transient' );
 		}
 
-		// Scheduled events.
+		// Scheduled events (cmm_cron_tick: from before 1.0.4).
 		wp_clear_scheduled_hook( 'cmm_cron_tick' );
 		wp_clear_scheduled_hook( 'cmm_cron_daily' );
 

@@ -187,7 +187,7 @@ function cmm_type_elements() {
 		'fxname'    => array( __( 'Name of a dish in a complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fixed .cmm-dish__name', 'fx' ),
 		'fxprice'   => array( __( 'Price of a complex menu', 'restaurant-menu-manager' ), '.cmm .cmm-fixed .cmm-fixed-price', 'fx' ),
 		'fxdesc'    => array( __( 'Description of a dish in a complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fixed .cmm-dish__desc', 'fx' ),
-		// cart: set under Appearance → Cart → Icon (the text of the cart icon, anywhere on the website).
+		// cart: set under Appearance → Cart icon (the text of the cart icon, anywhere on the website).
 		'carticon' => array( __( 'Text of the cart icon', 'restaurant-menu-manager' ), '.cmm-carticon .cmm-carticon__text', 'cart' ),
 		// Appearance → Cart → Look of the cart.
 		'carttitle' => array( __( 'Title of the cart', 'restaurant-menu-manager' ), '.cmm-cartpane .cmm-drawer__title, .cmm-drawer .cmm-drawer__title', 'cart' ),

@@ -1,31 +1,33 @@
 /* The look of the cart (Ordering on the website → Look of the cart): only what is set, the rest as above. */
-.cmm { --cmm-cv-w: var(--cmm-cv-w-d); --cmm-cv-m: var(--cmm-cv-m-d); --cmm-cv-bw: var(--cmm-cv-bw-d); --cmm-cv-p: var(--cmm-cv-p-d); --cmm-cv-r: var(--cmm-cv-r-d); }
-@media (max-width: 1024px) { .cmm { --cmm-cv-w: var(--cmm-cv-w-t); --cmm-cv-m: var(--cmm-cv-m-t); --cmm-cv-bw: var(--cmm-cv-bw-t); --cmm-cv-p: var(--cmm-cv-p-t); --cmm-cv-r: var(--cmm-cv-r-t); } }
-@media (max-width: 600px) { .cmm { --cmm-cv-w: var(--cmm-cv-w-m); --cmm-cv-m: var(--cmm-cv-m-m); --cmm-cv-bw: var(--cmm-cv-bw-m); --cmm-cv-p: var(--cmm-cv-p-m); --cmm-cv-r: var(--cmm-cv-r-m); } }
+.cmm { --cmm-cv-is: var(--cmm-cv-is-d); --cmm-cv-ir: var(--cmm-cv-ir-d); --cmm-cv-w: var(--cmm-cv-w-d); --cmm-cv-m: var(--cmm-cv-m-d); --cmm-cv-bw: var(--cmm-cv-bw-d); --cmm-cv-p: var(--cmm-cv-p-d); --cmm-cv-r: var(--cmm-cv-r-d); }
+@media (max-width: 1024px) { .cmm { --cmm-cv-is: var(--cmm-cv-is-t); --cmm-cv-ir: var(--cmm-cv-ir-t); --cmm-cv-w: var(--cmm-cv-w-t); --cmm-cv-m: var(--cmm-cv-m-t); --cmm-cv-bw: var(--cmm-cv-bw-t); --cmm-cv-p: var(--cmm-cv-p-t); --cmm-cv-r: var(--cmm-cv-r-t); } }
+@media (max-width: 600px) { .cmm { --cmm-cv-is: var(--cmm-cv-is-m); --cmm-cv-ir: var(--cmm-cv-ir-m); --cmm-cv-w: var(--cmm-cv-w-m); --cmm-cv-m: var(--cmm-cv-m-m); --cmm-cv-bw: var(--cmm-cv-bw-m); --cmm-cv-p: var(--cmm-cv-p-m); --cmm-cv-r: var(--cmm-cv-r-m); } }
 .cmm-drawer__panel { max-width: var(--cmm-cv-w, 440px); background: var(--cmm-cv-bg, var(--cmm-bg)); }
 .cmm-drawer--modal .cmm-drawer__panel { max-width: var(--cmm-cv-w, 560px); }
 .cmm-drawer__backdrop { background: var(--cmm-cv-ov, rgba(0, 0, 0, .45)); }
 .cmm-cart--left .cmm-drawer:not(.cmm-drawer--modal) .cmm-drawer__panel, .cmm-cart--left.cmm-drawer:not(.cmm-drawer--modal) .cmm-drawer__panel { right: auto; left: 0; --cmm-cv-shd: 10px 0 30px rgba(0, 0, 0, .2); }
 .has-cv-m .cmm-drawer__panel { margin: var(--cmm-cv-m); }
 .has-cv-p .cmm-drawer__panel { padding: var(--cmm-cv-p); }
-.has-cv-bw .cmm-drawer__panel { border: 0 solid var(--cmm-cv-bc, var(--cmm-line)); border-width: var(--cmm-cv-bw); }
+.has-cv-bw .cmm-drawer__panel { border: 0 solid var(--cmm-cv-bc, var(--cmm-line)); border-style: var(--cmm-cv-bs, solid); border-width: var(--cmm-cv-bw); }
 .has-cv-r .cmm-drawer__panel { border-radius: var(--cmm-cv-r); overflow: hidden; }
 .cmm-drawer .cmm-drawer__panel { box-shadow: var(--cmm-cv-sh, var(--cmm-cv-shd, -10px 0 30px rgba(0, 0, 0, .2))); }
 .cmm-drawer--modal .cmm-drawer__panel { box-shadow: var(--cmm-cv-sh, 0 12px 40px rgba(0, 0, 0, .3)); }
-.cmm-drawer__head { background: var(--cmm-cv-hbg, transparent); border-bottom-color: var(--cmm-cv-lc, var(--cmm-line)); }
+.cmm-drawer__head { background: var(--cmm-cv-hbg, transparent); border-bottom-color: var(--cmm-line); }
 .has-cv-tc .cmm-drawer__title { color: var(--cmm-cv-tc); }
-.cmm-cart--title-center .cmm-drawer__title { flex: 1; text-align: center; padding-left: var(--cmm-cv-cs, 40px); }
-.cmm-drawer__close { width: var(--cmm-cv-cs, 40px); height: var(--cmm-cv-cs, 40px); background: var(--cmm-cv-cbg, var(--cmm-card)); color: var(--cmm-cv-cc, var(--cmm-text)); font-size: calc(var(--cmm-cv-cs, 40px) * .65); }
-.cmm-cartpane .cmm-line { border-top: 1px var(--cmm-cv-ls, solid) var(--cmm-cv-lc, var(--cmm-line)); }
-.cmm-drawer__foot { background: var(--cmm-cv-fbg, var(--cmm-cv-bg, var(--cmm-bg))); border-top-color: var(--cmm-cv-lc, var(--cmm-line)); }
-.cmm-drawer__persons { border-bottom-color: var(--cmm-cv-lc, var(--cmm-line)); }
+.cmm-cart--title-center .cmm-drawer__title { flex: 1; text-align: center; padding-left: 40px; }
+.cmm-drawer__close { width: 40px; height: 40px; background: var(--cmm-card); color: var(--cmm-text); font-size: calc(40px * .65); }
+.cmm-cartpane .cmm-line { border-top: var(--cmm-cv-dlw, 1px) var(--cmm-cv-ls, solid) var(--cmm-cv-dlc, var(--cmm-line)); }
+.cmm-drawer__foot { background: var(--cmm-cv-fbg, var(--cmm-cv-bg, var(--cmm-bg))); border-top: var(--cmm-cv-tlw, 1px) var(--cmm-cv-tls, solid) var(--cmm-cv-tlc, var(--cmm-line)); } /* The line over the total. */
+.cmm-drawer__persons { border-bottom-color: var(--cmm-line); }
 .has-cv-is .cmm-cartpane .cmm-line__media, .cmm-cartpane.has-cv-is .cmm-line__media { width: var(--cmm-cv-is); height: var(--cmm-cv-is); }
 .cmm-cartpane .cmm-line__media { border-radius: var(--cmm-cv-ir, calc(var(--cmm-radius) * .8)); }
+.cmm-cartpane .cmm-line:not(.cmm-line--gone) .cmm-line__name { color: var(--cmm-cv-nc, inherit); }
 .cmm-cartpane .cmm-line__total { color: var(--cmm-cv-pc, inherit); }
-.cmm-cartpane .cmm-stepper { border-radius: var(--cmm-cv-sr, 8px); }
-.cmm-cartpane .cmm-step { background: var(--cmm-cv-sbg, var(--cmm-card)); color: var(--cmm-cv-sc, var(--cmm-text)); }
-.cmm-cartpane .cmm-step:hover { background: var(--cmm-cv-shbg, var(--cmm-accent)); color: #fff; }
+.cmm-cartpane .cmm-stepper { border-radius: 8px; }
+.cmm-cartpane .cmm-step { background: var(--cmm-card); color: var(--cmm-text); }
+.cmm-cartpane .cmm-step:hover { background: var(--cmm-accent); color: #fff; }
 .has-cv-tl .cmm-cart__totals, .cmm-cartpane.has-cv-tl .cmm-cart__totals { border-top: 0; padding-top: 0; }
+.has-cv-tl .cmm-drawer__foot, .cmm-cartpane.has-cv-tl .cmm-drawer__foot { border-top: 0; } /* No line over the total. */
 .cmm-cartpane .cmm-total-row--grand { color: var(--cmm-cv-gc, inherit); }
 
 /* The close buttons and the arrows of the dish window, the close button of the cart: the

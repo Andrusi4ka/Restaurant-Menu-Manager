@@ -123,14 +123,6 @@
 			'<div class="cmm-line__ctrl">' + stepper('cmm-line-qty', 'data-line-step', l.step, it.qty, l.qtyName) +
 			'<span class="cmm-line__unit">' + esc(l.qtyName) + (l.price ? '<span class="cmm-line__each"> × ' + esc(l.price) + '</span>' : '') + '</span>' + remove + '</div>';
 		if (l.warn) { h += '<p class="cmm-line__warn">' + esc(l.warn) + '</p>'; }
-		if (l.addons && l.addons.length) {
-			h += '<div class="cmm-line__addons">';
-			l.addons.forEach(function (a) {
-				h += '<label class="cmm-check"><input type="checkbox" class="cmm-line-addon" value="' + esc(a.idx) + '"' + (a.on ? ' checked' : '') + '> ' +
-					esc(a.name) + ' <span class="cmm-muted">(' + esc(a.price) + ')</span></label>';
-			});
-			h += '</div>';
-		}
 		return h + '</div></div>';
 	}
 

@@ -1,7 +1,7 @@
 <?php
 /**
  * Uninstall (Plugins → Delete): removes everything the plugin stored –
- * its tables (dishes, categories, menus, prices, price history), settings,
+ * its tables (dishes, categories, menus, prices), settings,
  * the "Menyansvarlig" role and capabilities, scheduled events and
  * temporary data. Deactivating or updating the plugin never runs this.
  *

@@ -17,13 +17,11 @@
 .cmm-pc-rows td { vertical-align: middle; }
 .cmm-pc-rows .cmm-pc-check { width: 28px; }
 .cmm-pc-rows input.cmm-pc-own { width: 96px; min-height: 34px; }
-.cmm-pc-cat, .cmm-pc-note { display: block; color: #646970; font-size: 12px; }
-.cmm-pc-note { color: #996800; }
+.cmm-pc-cat { display: block; color: #646970; font-size: 12px; }
 .cmm-pc-rows tr.is-off td:not(.cmm-pc-check) { opacity: .45; text-decoration: line-through; }
 .cmm-pc-rows tr.is-off input.cmm-pc-own { pointer-events: none; }
 .cmm-pc-rows tr.is-same:not(.is-off) td:not(.cmm-pc-check) { color: #8c8f94; }
 .cmm-pc-rows tr.is-typed input.cmm-pc-own { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
-.cmm-pc-rows tr.is-group td { background: #f6f7f7; }
 .cmm-pc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
 .cmm-pc-sum { font-weight: 600; }
 .cmm-pc-msg { margin: 10px 0 0; font-weight: 600; color: #1a7f37; }

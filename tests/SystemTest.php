@@ -15,10 +15,9 @@ class SystemTest extends RMM_TestCase {
 		$this->assertIsArray( get_option( 'cmm_settings' ) );
 		$this->assertNotNull( get_role( 'cmm_menu_manager' ) );
 		$this->assertTrue( get_role( 'administrator' )->has_cap( 'cmm_manage_settings' ) );
-		$this->assertNotFalse( wp_next_scheduled( 'cmm_cron_tick' ) );
-		$this->assertArrayHasKey( 'cmm_five_minutes', wp_get_schedules() );
+		$this->assertNotFalse( wp_next_scheduled( 'cmm_cron_daily' ) );
+		$this->assertArrayNotHasKey( 'cmm_five_minutes', wp_get_schedules(), 'No planned prices: no 5-minute cron.' );
 		CMM_Install::deactivate();
-		$this->assertFalse( wp_next_scheduled( 'cmm_cron_tick' ) );
 		$this->assertFalse( wp_next_scheduled( 'cmm_cron_daily' ) );
 		CMM_Install::schedule();
 	}
@@ -78,8 +77,6 @@ class SystemTest extends RMM_TestCase {
 		$this->assertNotFalse( has_action( 'init', array( 'CMM_I18n', 'init' ) ) );
 		$this->assertTrue( shortcode_exists( 'cmm_menu' ) );
 		$this->assertTrue( shortcode_exists( 'cmm_cart' ) );
-		$schedules = apply_filters( 'cron_schedules', array() );
-		$this->assertSame( 300, $schedules['cmm_five_minutes']['interval'] );
 	}
 
 	public function test_languages() {

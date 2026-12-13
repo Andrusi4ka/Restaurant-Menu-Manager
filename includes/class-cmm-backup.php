@@ -6,9 +6,8 @@
  *
  * The ZIP holds backup.json (settings, texts and the rows of the plugin's
  * tables) and images/ (the original files of the category and dish photos).
- * Restoring replaces all categories, dishes, menus, price groups, the price
- * history, scheduled price changes, the settings and the texts with those in
- * the file. The ids are kept, so the shortcodes [catalog_commerce id="…"] on
+ * Restoring replaces all categories, dishes, menus, the settings and the
+ * texts with those in the file. The ids are kept, so the shortcodes [catalog_commerce id="…"] on
  * the pages keep working. Photos that are already in the media library (same
  * id, same file) are reused; the others are added to the media library.
  *
@@ -51,7 +50,7 @@ class CMM_Backup {
 	 *
 	 * @var string[]
 	 */
-	const TABLES = array( 'price_groups', 'categories', 'dishes', 'menus', 'menu_items', 'price_history', 'price_schedule' );
+	const TABLES = array( 'categories', 'dishes', 'menus', 'menu_items' );
 
 	/**
 	 * Settings that point to a post of the website: setting => post type.
@@ -227,9 +226,8 @@ class CMM_Backup {
 	}
 
 	/**
-	 * Delete all the menu data: categories, dishes, menus, price groups, the
-	 * price history, scheduled price changes, orders not yet sent and the
-	 * last price change's undo. Photos stay in the media library (they may
+	 * Delete all the menu data: categories, dishes, menus, orders not yet sent
+	 * and the last price change's undo. Photos stay in the media library (they may
 	 * be used elsewhere); the role stays.
 	 *
 	 * @param bool $settings Also put the settings and texts back to the defaults.
@@ -709,9 +707,6 @@ class CMM_Backup {
 		}
 		if ( isset( $row['ingredients'] ) ) {
 			$row['ingredients'] = sanitize_textarea_field( $row['ingredients'] );
-		}
-		if ( 'dishes' === $table && isset( $row['addons'] ) ) {
-			$row['addons'] = wp_json_encode( CMM_DB::sanitize_addons( (string) $row['addons'] ) );
 		}
 		if ( 'menus' === $table && isset( $row['settings'] ) ) {
 			$menu = json_decode( (string) $row['settings'], true );

@@ -44,12 +44,11 @@ trait CMM_Frontend_Menu_Choice {
 	 */
 	public static function menu_tiles( $top, $jump = false ) {
 		$s     = cmm_settings();
-		$today = cmm_now()->format( 'Y-m-d' );
 		$tiles = '';
 		$total = 0;
 		foreach ( $top as $m ) {
 			$name   = cmm_t( $m['name'], "menu_{$m['id']}_name" );
-			$n      = count( CMM_Quote::catalogue( $m, $today ) ); // Dishes shown now.
+			$n      = count( CMM_Quote::catalogue( $m ) ); // Dishes shown now.
 			$total += $n;
 			$tiles .= self::tile( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"', $name, self::tile_pic( isset( $m['settings']['image_id'] ) ? $m['settings']['image_id'] : 0, $name ), $n, false, $s );
 		}

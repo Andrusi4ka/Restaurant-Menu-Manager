@@ -122,6 +122,9 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-cartview.has-inline-form .cmm-checkout-btn { display: none; }
 /* Parts turned off in the settings */
 .cmm-cart--no-img .cmm-line__media, .cmm-cart--no-menu .cmm-cart__menu, .cmm-cart--no-unit .cmm-line__each { display: none; }
+@media (min-width: 1025px) { .cmm-cart--no-img-d .cmm-line__media { display: none; } } /* The photos off on a screen (Look of the cart → Photo of the dish). */
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-cart--no-img-t .cmm-line__media { display: none; } }
+@media (max-width: 600px) { .cmm-cart--no-img-m .cmm-line__media { display: none; } }
 @media (max-width: 400px) { .cmm-line__media { width: 52px; height: 52px; } }
 .cmm-line__top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .cmm-line__total { font-weight: 700; white-space: nowrap; }
@@ -129,7 +132,6 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-line__unit { font-size: .88em; color: var(--cmm-muted); }
 .cmm-line__remove { margin-left: auto; background: none; border: 0; color: #a33; text-decoration: underline; cursor: pointer; font: inherit; font-size: .85em; padding: 6px; }
 .cmm-line__warn { color: #a33; font-size: .85em; margin: 6px 0 0; }
-.cmm-line__addons { margin-top: 8px; padding-left: 2px; }
 
 .cmm-cart__totals { border-top: 2px solid var(--cmm-text); padding-top: 10px; margin: 12px 0; }
 .cmm-total-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }

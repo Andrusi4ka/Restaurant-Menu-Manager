@@ -104,7 +104,7 @@ function cmm_defaults_dish_content() {
 		'show_prices'       => 1,
 		// Dish description in the card: lines shown (0 = all), click on a dish: 'expand' | 'modal'.
 		'desc_lines'        => 3,
-		'dish_click'        => 'expand',
+		'dish_click'        => 'modal',
 		// Long categories: only the first dishes, a “Show all” button for the rest (off: all shown).
 		'more_on'           => 0,
 		'more_count'        => array( 'd' => '8', 't' => '', 'm' => '' ), // Each screen; tablet, phone '' = as the larger one.

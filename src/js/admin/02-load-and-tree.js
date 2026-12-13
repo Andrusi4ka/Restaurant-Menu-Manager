@@ -7,7 +7,6 @@
 		return (first ? Promise.resolve(first) : api({ path: '/cmm/v1/admin/data' })).then(function (r) {
 			state.cats = r.categories;
 			state.dishes = r.dishes;
-			state.groups = r.price_groups;
 			state.menus = r.menus;
 			if (C.page === 'cmm-menus') {
 				initMenusPage();

@@ -286,7 +286,6 @@ trait CMM_Frontend_Tools {
 		$s      = cmm_cats_view();
 		$mode   = cmm_cat_mode();
 		$anchor = 'anchor' === $mode;
-		$today  = cmm_now()->format( 'Y-m-d' );
 		$tiles  = '';
 		$total  = 0;
 		$first  = $anchor;
@@ -304,7 +303,7 @@ trait CMM_Frontend_Tools {
 		}
 		foreach ( $subs as $sub ) {
 			$sid    = (int) $sub['id'];
-			$n      = count( CMM_Quote::catalogue( $sub, $today ) );
+			$n      = count( CMM_Quote::catalogue( $sub ) );
 			$total += $n;
 			$name   = cmm_t( $sub['name'], "menu_{$sid}_name" );
 			$tiles .= self::tile( ' data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '"', $name, self::tile_pic( isset( $sub['settings']['image_id'] ) ? $sub['settings']['image_id'] : 0, $name ), $n, $first, $s );

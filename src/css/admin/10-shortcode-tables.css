@@ -89,6 +89,8 @@
 .cmm-cartlook .cmm-sizegrid + .cmm-boxrow { margin-top: 18px; }
 .cmm-cartlook .cmm-boxrow + .cmm-shadowset,
 .cmm-cartlook .cmm-sizegrid + .cmm-typo__sub { margin-top: 22px; }
+.cmm-cartlook [role="tabpanel"] > .cmm-typo__grid + .cmm-choice, .cmm-cartlook [role="tabpanel"] > .cmm-typo__grid + .cmm-cartv-line { margin-top: 14px; }
+.cmm-cartv-line__more { margin-top: 10px; } .cmm-cartv-line__more[hidden] { display: none; } /* Window: the line between the dishes, its style under its switch (as Box-shadow). */ /* Total and bottom: the line over the total, after the fields. */
 
 /* Settings → Maintenance → Backup and restore: what each button saves and replaces. */
 .cmm-bk .cmm-bk__opt { padding: 14px 0 4px; border-top: 1px solid #e2e4e7; }

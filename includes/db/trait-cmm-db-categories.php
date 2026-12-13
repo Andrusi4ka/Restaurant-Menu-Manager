@@ -70,9 +70,7 @@ trait CMM_DB_Categories {
 	public static function feature_usage() {
 		global $wpdb;
 		$d    = self::t( 'dishes' );
-		$c    = self::t( 'categories' );
 		$m    = self::t( 'menus' );
-		$s    = self::t( 'price_schedule' );
 		$set  = static function ( $col ) {
 			return "( $col IS NOT NULL AND $col <> '' )";
 		};
@@ -85,14 +83,6 @@ trait CMM_DB_Categories {
 			'allergens'      => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'allergens' ) ),
 			'menu_desc'      => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE " . $set( 'description' ) ),
 			'menu_image'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE settings REGEXP '\"image_id\":[1-9]'" ),
-			'price_from'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_from = 1" ),
-			'min_qty'        => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE min_qty IS NOT NULL" ),
-			'price_groups'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE price_group_id > 0" ),
-			'dish_season'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE available_from IS NOT NULL OR available_to IS NOT NULL" ),
-			'addons'         => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'addons' ) . " AND addons <> '[]'" ),
-			'recommend'      => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $d WHERE " . $set( 'recommend_ids' ) ) + (int) $wpdb->get_var( "SELECT COUNT(*) FROM $c WHERE " . $set( 'recommend_ids' ) ),
-			'price_schedule' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $s WHERE status = 'pending'" ),
-			'dish_menus'     => (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT dish_id) FROM ' . self::t( 'menu_items' ) ),
 			'menu_nested'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE parent_id > 0" ),
 			'menu_complex'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE menu_type = 'fixed'" ),
 			'menu_season'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE active_from IS NOT NULL OR active_to IS NOT NULL" ),
@@ -103,22 +93,16 @@ trait CMM_DB_Categories {
 
 	/**
 	 * What the website sees of a category, dish or menu: a feature turned off
-	 * under Settings → General → Features acts as if it were empty (a price
-	 * “from”, labels, a season …). The admin – the windows, Excel, backups –
+	 * under Settings → General → Features acts as if it were empty (a
+	 * description, the allergens, a season of a menu …). The admin – the windows, Excel, backups –
 	 * sees everything, so nothing is lost and turning it on again brings it back.
 	 *
-	 * @param string $kind category | dish | menu.
+	 * @param string $kind dish | menu.
 	 * @param array  $row  Prepared row.
 	 * @return array
 	 */
 	protected static function site_view( $kind, $row ) {
 		if ( ! CMM_I18n::is_site() ) {
-			return $row;
-		}
-		if ( 'category' === $kind ) {
-			if ( ! cmm_feature( 'recommend' ) ) {
-				$row['recommend_ids'] = array();
-			}
 			return $row;
 		}
 		if ( 'dish' === $kind ) {
@@ -128,12 +112,6 @@ trait CMM_DB_Categories {
 				'ingredients'  => array( 'ingredients' => '' ),
 				'diets'        => array( 'diets' => array() ),
 				'allergens'    => array( 'allergens' => array() ),
-				'price_from'   => array( 'price_from' => 0 ),
-				'min_qty'      => array( 'min_qty' => null ),
-				'price_groups' => array( 'price_group_id' => 0 ),
-				'dish_season'  => array( 'available_from' => '', 'available_to' => '' ),
-				'addons'       => array( 'addons' => array() ),
-				'recommend'    => array( 'recommend_ids' => array() ),
 			);
 		} else {
 			$off = array(
@@ -161,20 +139,16 @@ trait CMM_DB_Categories {
 	 * @param array $row Row.
 	 */
 	public static function prepare_category( $row ) {
-		return self::site_view(
-			'category',
-			array(
-			'id'            => (int) $row['id'],
-			'parent_id'     => (int) $row['parent_id'],
-			'name'          => (string) $row['name'],
-			'slug'          => (string) $row['slug'],
-			'description'   => (string) $row['description'],
-			'image_id'      => isset( $row['image_id'] ) ? (int) $row['image_id'] : 0,
-			'image_url'     => ! empty( $row['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $row['image_id'], 'thumbnail' ) : '',
-			'recommend_ids' => cmm_parse_ids( $row['recommend_ids'] ),
-			'is_hidden'     => (int) $row['is_hidden'],
-			'sort_order'    => (int) $row['sort_order'],
-			)
+		return array(
+			'id'          => (int) $row['id'],
+			'parent_id'   => (int) $row['parent_id'],
+			'name'        => (string) $row['name'],
+			'slug'        => (string) $row['slug'],
+			'description' => (string) $row['description'],
+			'image_id'    => isset( $row['image_id'] ) ? (int) $row['image_id'] : 0,
+			'image_url'   => ! empty( $row['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $row['image_id'], 'thumbnail' ) : '',
+			'is_hidden'   => (int) $row['is_hidden'],
+			'sort_order'  => (int) $row['sort_order'],
 		);
 	}
 
@@ -208,9 +182,6 @@ trait CMM_DB_Categories {
 		}
 		if ( array_key_exists( 'image_id', $data ) ) {
 			$row['image_id'] = cmm_image_id( $data['image_id'] );
-		}
-		if ( array_key_exists( 'recommend_ids', $data ) ) {
-			$row['recommend_ids'] = implode( ',', cmm_parse_ids( $data['recommend_ids'] ) );
 		}
 		if ( array_key_exists( 'sort_order', $data ) ) {
 			$row['sort_order'] = (int) $data['sort_order'];

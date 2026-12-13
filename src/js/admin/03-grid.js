@@ -130,30 +130,24 @@
 	// The required fields (Settings → General → Dish fields) a saved dish has empty: their names.
 	function dishMissing(d) {
 		var blank = function (v) { return v === null || v === undefined || String(v).trim() === ''; };
-		var byGroup = on('price_groups') && d.price_group_id > 0;
 		var list = [
 			['category', state.cats.length > 0 && !d.category_id, T.category],
-			['price', blank(d.price) && !byGroup && d.price_unit !== 'request', T.price],
+			['price', blank(d.price) && d.price_unit !== 'request', T.price],
 			['description', !plain(d.description), T.description],
 			['image', !d.image_id, T.image],
-			['ingredients', blank(d.ingredients), T.ingredients],
-			['min_qty', blank(d.min_qty), T.minQty],
-			['dish_menus', state.menus.length > 0 && !(d.menu_ids && d.menu_ids.length), T.inMenus]
+			['ingredients', blank(d.ingredients), T.ingredients]
 		];
 		return list.filter(function (x) { return x[1] && need(x[0]); }).map(function (x) { return x[2]; });
 	}
 
 	function rowHtml(d, showCat) {
-		var g = d.price_group_id ? groupById(d.price_group_id) : null;
 		var miss = dishMissing(d);
 		var flag = miss.length ? '<span class="cmm-req-flag" title="' + esc(sprintf(T.fillIn, miss.join(', '))) + '" aria-label="' + esc(sprintf(T.fillIn, miss.join(', '))) + '">⚠</span>' : '';
 		var img = d.image_url
 			? '<img src="' + esc(d.image_url) + '" alt="">'
 			: '<span class="cmm-img__plus">+</span>';
 		var priceCell;
-		if (g) {
-			priceCell = '<span class="cmm-group-price" title="' + esc(T.groupHelp) + '">' + esc(sprintf(T.usesGroup, g.name)) + (g.price !== null ? '<br><strong>' + esc(moneyText(g.price)) + '</strong>' : '') + '</span>';
-		} else if (d.price_unit === 'request') {
+		if (d.price_unit === 'request') {
 			priceCell = '<span class="cmm-muted">' + esc(C.units.request || '') + '</span>';
 		} else {
 			priceCell = '<strong class="cmm-price-text">' + esc(moneyText(d.price)) + '</strong>';

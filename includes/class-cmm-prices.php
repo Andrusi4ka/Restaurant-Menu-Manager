@@ -1,6 +1,6 @@
 <?php
 /**
- * Bulk and scheduled price changes.
+ * Bulk price changes (Prices → Change prices), and undoing the last one.
  *
  * @package CateringMenuManager
  */
@@ -8,26 +8,6 @@
 defined( 'ABSPATH' ) || exit;
 
 class CMM_Prices {
-
-	/**
-	 * Hooks.
-	 */
-	public static function init() {
-		add_action( 'cmm_cron_tick', array( __CLASS__, 'run_due' ) );
-		add_action( 'admin_init', array( __CLASS__, 'maybe_run_due' ) );
-		add_action( 'template_redirect', array( __CLASS__, 'maybe_run_due' ) );
-	}
-
-	/**
-	 * Run due changes at most once per minute even when WP-Cron is unreliable.
-	 */
-	public static function maybe_run_due() {
-		if ( get_transient( 'cmm_due_check' ) ) {
-			return;
-		}
-		set_transient( 'cmm_due_check', 1, MINUTE_IN_SECONDS );
-		self::run_due();
-	}
 
 	/**
 	 * Rounding options.
@@ -57,7 +37,7 @@ class CMM_Prices {
 
 	/**
 	 * The last bulk change that can still be undone (Prices → “Undo the last
-	 * change”), or null: [ at, user, note, label, items: [ [kind, id, field, old, new] ] ].
+	 * change”), or null: [ at, user, label, items: [ ['dish', id, 'price', old, new] ] ].
 	 *
 	 * @return array|null
 	 */
@@ -82,27 +62,16 @@ class CMM_Prices {
 		}
 		$restored = 0;
 		$skipped  = 0;
-		$groups   = CMM_DB::price_groups();
-		$note     = __( 'Undone', 'restaurant-menu-manager' ) . ( $last['note'] ? ': ' . $last['note'] : '' );
 		foreach ( $last['items'] as $it ) {
 			list( $kind, $id, $field, $old, $new ) = $it;
-			if ( 'group' === $kind ) {
-				$now = isset( $groups[ $id ] ) ? $groups[ $id ][ $field ] : false;
-			} else {
-				$d   = CMM_DB::dish( $id );
-				$now = $d ? $d[ $field ] : false;
-			}
+			$d    = 'dish' === $kind ? CMM_DB::dish( $id ) : null; // A price group of before 1.0.4: gone.
+			$now  = $d ? $d[ $field ] : false;
 			$same = false !== $now && ( ( null === $now && null === $new ) || ( null !== $now && null !== $new && abs( (float) $now - (float) $new ) < 0.001 ) );
 			if ( ! $same ) {
 				++$skipped; // Changed again since (or gone): left as it is now.
 				continue;
 			}
-			if ( 'group' === $kind ) {
-				CMM_DB::save_price_group( array_merge( $groups[ $id ], array( $field => $old ) ), $id );
-				$groups[ $id ][ $field ] = $old;
-			} else {
-				CMM_DB::update_dish( $id, array( $field => $old ), 'undo', $note );
-			}
+			CMM_DB::update_dish( $id, array( $field => $old ) );
 			++$restored;
 		}
 		delete_option( 'cmm_last_bulk' );
@@ -110,8 +79,8 @@ class CMM_Prices {
 	}
 
 	/**
-	 * A change from the Prices page (REST): which dishes, how much, rounding,
-	 * the price groups. Made right away.
+	 * A change from the Prices page (REST): which dishes, how much, rounding.
+	 * Made right away.
 	 *
 	 * @param array $p Parameters.
 	 * @return array|WP_Error [ scope, mode, value, rounding ].
@@ -142,7 +111,6 @@ class CMM_Prices {
 			'menus'     => $all ? array() : cmm_parse_ids( isset( $p['menus'] ) ? (array) $p['menus'] : array() ),
 			'exclude'   => cmm_parse_ids( isset( $p['exclude'] ) ? (array) $p['exclude'] : array() ),
 			'overrides' => $own,
-			'groups'    => ! empty( $p['groups'] ) && cmm_feature( 'price_groups' ) ? 1 : 0,
 		);
 		return array(
 			'scope'    => $scope,
@@ -155,7 +123,7 @@ class CMM_Prices {
 	/**
 	 * Dish ids for a scope.
 	 *
-	 * @param array $scope [type => all|category|menu|dishes, ids => []], or
+	 * @param array $scope [type => all|category|menu, ids => []], or
 	 *                     [type => pick, cats => [], menus => [], exclude => []]:
 	 *                     the dishes of these categories (with their
 	 *                     sub-categories) and menus (none: all dishes), less the excluded.
@@ -193,8 +161,6 @@ class CMM_Prices {
 					$out = array_merge( $out, array_keys( CMM_DB::menu_items( $menu_id ) ) );
 				}
 				return array_values( array_unique( $out ) );
-			case 'dishes':
-				return $ids;
 			default:
 				return array_values( wp_list_pluck( $all, 'id' ) );
 		}
@@ -244,13 +210,6 @@ class CMM_Prices {
 				$names[] = $m ? $m['name'] : '#' . $id;
 			}
 			return __( 'Menu', 'restaurant-menu-manager' ) . ': ' . implode( ', ', $names );
-		}
-		if ( 'dishes' === $type ) {
-			foreach ( $ids as $id ) {
-				$d       = CMM_DB::dish( $id );
-				$names[] = $d ? $d['name'] : '#' . $id;
-			}
-			return __( 'Dishes', 'restaurant-menu-manager' ) . ': ' . implode( ', ', $names );
 		}
 		return __( 'All dishes', 'restaurant-menu-manager' );
 	}
@@ -316,8 +275,6 @@ class CMM_Prices {
 			$v = cmm_parse_decimal( $own[ $id ][ $field ] );
 			return null === $v ? null : max( 0, round( $v, 2 ) );
 		};
-		$groups = cmm_feature( 'price_groups' ) ? CMM_DB::price_groups() : array();
-		$used   = array();
 		$cats   = array();
 		foreach ( CMM_DB::categories() as $c ) {
 			$cats[ $c['id'] ] = $c['name'];
@@ -326,38 +283,16 @@ class CMM_Prices {
 			if ( ! in_array( $d['id'], $ids, true ) || 'request' === $d['price_unit'] ) {
 				continue;
 			}
-			$gid = isset( $groups[ $d['price_group_id'] ] ) ? (int) $d['price_group_id'] : 0;
-			if ( $gid ) {
-				$used[ $gid ] = true;
-			}
 			$new     = self::new_price( $d['price'], $mode, $value, $rounding );
 			$t_price = $typed( $d['id'], 'price' );
 			$rows[]  = array(
-				'kind'     => 'dish',
 				'id'       => $d['id'],
 				'name'     => $d['name'],
 				'category' => isset( $cats[ $d['category_id'] ] ) ? $cats[ $d['category_id'] ] : '',
-				'group'    => $gid ? $groups[ $gid ]['name'] : '',
 				'old'      => $d['price'],
 				'new'      => null === $t_price ? $new : $t_price,
 				'typed'    => null !== $t_price,
 			);
-		}
-		// The price groups of these dishes, when asked (their dishes take the group's price).
-		if ( ! empty( $scope['groups'] ) ) {
-			foreach ( array_keys( $used ) as $gid ) {
-				$g      = $groups[ $gid ];
-				$rows[] = array(
-					'kind'     => 'group',
-					'id'       => $gid,
-					'name'     => $g['name'],
-					'category' => __( 'Price group', 'restaurant-menu-manager' ),
-					'group'    => '',
-					'old'      => $g['price'],
-					'new'      => self::new_price( $g['price'], $mode, $value, $rounding ),
-					'typed'    => false,
-				);
-			}
 		}
 		return $rows;
 	}
@@ -369,15 +304,12 @@ class CMM_Prices {
 	 * @param string $mode     Mode.
 	 * @param float  $value    Value.
 	 * @param string $rounding Rounding.
-	 * @param string $source   History source.
-	 * @param string $note     Note.
 	 * @return int Changed dishes.
 	 */
-	public static function apply( $scope, $mode, $value, $rounding, $source = 'bulk', $note = '' ) {
-		$count  = 0;
-		$items  = array(); // For “Undo the last change”.
-		$groups = CMM_DB::price_groups();
-		$same   = static function ( $a, $b ) {
+	public static function apply( $scope, $mode, $value, $rounding ) {
+		$count = 0;
+		$items = array(); // For “Undo the last change”.
+		$same  = static function ( $a, $b ) {
 			return ( null === $a && null === $b ) || ( null !== $a && null !== $b && abs( (float) $a - (float) $b ) < 0.001 );
 		};
 		foreach ( self::preview( $scope, $mode, $value, $rounding ) as $r ) {
@@ -389,15 +321,9 @@ class CMM_Prices {
 				continue;
 			}
 			foreach ( $data as $field => $new ) {
-				$items[] = array( $r['kind'], (int) $r['id'], $field, $r['old'], $new );
+				$items[] = array( 'dish', (int) $r['id'], $field, $r['old'], $new );
 			}
-			if ( 'group' === $r['kind'] ) {
-				if ( isset( $groups[ $r['id'] ] ) ) {
-					CMM_DB::save_price_group( array_merge( $groups[ $r['id'] ], $data ), $r['id'] );
-				}
-			} else {
-				CMM_DB::update_dish( $r['id'], $data, $source, $note );
-			}
+			CMM_DB::update_dish( $r['id'], $data );
 			++$count;
 		}
 		if ( $items ) {
@@ -406,7 +332,6 @@ class CMM_Prices {
 				array(
 					'at'    => time(),
 					'user'  => get_current_user_id(),
-					'note'  => (string) $note,
 					'label' => self::scope_label( $scope ) . ' · ' . self::describe( array( 'mode' => $mode, 'value' => $value ) ),
 					'items' => $items,
 				),
@@ -414,99 +339,6 @@ class CMM_Prices {
 			);
 		}
 		return $count;
-	}
-
-	/**
-	 * Schedule a change.
-	 *
-	 * @param array  $scope     Scope.
-	 * @param string $mode      Mode.
-	 * @param float  $value     Value.
-	 * @param string $rounding  Rounding.
-	 * @param string $run_local 'Y-m-d H:i' in site time.
-	 * @param string $note      Note.
-	 */
-	public static function schedule( $scope, $mode, $value, $rounding, $run_local, $note = '' ) {
-		global $wpdb;
-		$wpdb->insert(
-			CMM_DB::t( 'price_schedule' ),
-			array(
-				'scope'       => wp_json_encode( $scope ),
-				'mode'        => in_array( $mode, array( 'percent', 'amount', 'set' ), true ) ? $mode : 'percent',
-				'value'       => (float) $value,
-				'rounding'    => array_key_exists( $rounding, self::roundings() ) ? $rounding : 'none',
-				'apply_child' => 0, // The column of the children's prices (removed) stays in the table.
-				'run_at'      => get_gmt_from_date( $run_local . ':00' ),
-				'status'      => 'pending',
-				'note'        => mb_substr( sanitize_text_field( $note ), 0, 250 ),
-				'created_by'  => get_current_user_id(),
-				'created_at'  => CMM_DB::now(),
-			)
-		);
-		return (int) $wpdb->insert_id;
-	}
-
-	/**
-	 * Run all due scheduled changes.
-	 */
-	public static function run_due() {
-		global $wpdb;
-		// Planned prices turned off (Settings → General → Features): they wait; on again, the due ones run.
-		if ( ! cmm_feature( 'price_schedule' ) ) {
-			return;
-		}
-		$t    = CMM_DB::t( 'price_schedule' );
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE status = 'pending' AND run_at <= %s ORDER BY run_at ASC", current_time( 'mysql', true ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		foreach ( (array) $rows as $r ) {
-			// Claim the row first so parallel requests never apply it twice.
-			$claimed = $wpdb->update( $t, array( 'status' => 'running' ), array( 'id' => $r['id'], 'status' => 'pending' ) );
-			if ( ! $claimed ) {
-				continue;
-			}
-			$scope = json_decode( $r['scope'], true );
-			$note  = $r['note'] ? $r['note'] : __( 'Scheduled price change', 'restaurant-menu-manager' );
-			// Run as the user who planned it, so the price history shows who changed the price.
-			$prev = get_current_user_id();
-			if ( $r['created_by'] ) {
-				wp_set_current_user( (int) $r['created_by'] );
-			}
-			$count = self::apply( is_array( $scope ) ? $scope : array(), $r['mode'], (float) $r['value'], $r['rounding'], 'schedule', $note );
-			wp_set_current_user( $prev );
-			$wpdb->update(
-				$t,
-				array(
-					'status'   => 'done',
-					'affected' => $count,
-					'done_at'  => CMM_DB::now(),
-				),
-				array( 'id' => $r['id'] )
-			);
-		}
-	}
-
-	/**
-	 * Scheduled changes list.
-	 *
-	 * @param string $status Status or '' for all.
-	 * @param int    $limit  Limit.
-	 */
-	public static function scheduled( $status = 'pending', $limit = 50 ) {
-		global $wpdb;
-		$t = CMM_DB::t( 'price_schedule' );
-		if ( $status ) {
-			return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE status = %s ORDER BY run_at ASC LIMIT %d", $status, $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		}
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t ORDER BY id DESC LIMIT %d", $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	}
-
-	/**
-	 * Cancel a pending change.
-	 *
-	 * @param int $id Id.
-	 */
-	public static function cancel( $id ) {
-		global $wpdb;
-		return (bool) $wpdb->update( CMM_DB::t( 'price_schedule' ), array( 'status' => 'cancelled' ), array( 'id' => $id, 'status' => 'pending' ) );
 	}
 
 	/**

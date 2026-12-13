@@ -167,6 +167,14 @@
 .cmm-dmdemo--side b { flex-basis: 50%; }
 .cmm-dmdemo--panel > i { left: auto; right: 0; top: 0; width: 40%; height: 100%; transform: none; border-radius: 0; }
 .cmm-dmdemo--panel b { flex-basis: 36%; }
+/* Appearance → Cart → Presets: the side panel, the window, the page (its lines, the total and a button). */
+.cmm-dmdemo--cart-panel > i { left: auto; right: 0; top: 0; width: 40%; height: 100%; transform: none; border-radius: 0; }
+.cmm-dmdemo--cart-modal > i { width: 50%; height: 78%; }
+.cmm-dmdemo--cart-page { background: #fff; }
+.cmm-dmdemo--cart-page > i { width: 70%; height: 100%; border-radius: 0; }
+.cmm-dmdemo[class*="cmm-dmdemo--cart-"] b { flex: 0 0 auto; height: 10px; margin: 8px 6px 0; background: #50575e; width: 45%; }
+.cmm-dmdemo[class*="cmm-dmdemo--cart-"] u { background: repeating-linear-gradient(#a7aaad 0 3px, transparent 3px 12px) 0 4px / 100% calc(100% - 18px) no-repeat, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 0 100% / 100% 7px no-repeat; }
+.cmm-cartpreset .cmm-cart-pagefield { margin-top: 16px; }
 .cmm-admin .cmm-sizegrid .cmm-resp__row > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; padding-right: 38px; }
 /* Complex menu: the four layouts drawn small (title + price, three dishes, the button). */
 

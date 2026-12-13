@@ -77,9 +77,6 @@
 			it.qty = Math.max(0, Number(String(t.value).replace(',', '.')) || 0);
 			it.sync = false;
 		}
-		if (t.classList.contains('cmm-line-addon')) {
-			it.addons = $$('.cmm-line-addon:checked', row).map(function (x) { return Number(x.value); });
-		}
 		changed();
 	});
 

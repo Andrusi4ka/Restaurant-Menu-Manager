@@ -367,16 +367,24 @@ trait CMM_Admin_Save {
 		foreach ( cmm_dev_values( isset( $in['cartv_width'] ) ? $in['cartv_width'] : array() ) as $dev => $one ) {
 			$out['cartv_width'][ $dev ] = is_numeric( $one ) ? (string) max( 260, min( 1600, (int) $one ) ) : '';
 		}
-		foreach ( array( 'bg', 'overlay', 'border_color', 'head_bg', 'title_color', 'close_bg', 'close_color', 'line_color', 'price_color', 'step_bg', 'step_color', 'step_bg_hover', 'total_color', 'foot_bg' ) as $k ) {
+		foreach ( array( 'bg', 'overlay', 'border_color', 'head_bg', 'title_color', 'name_color', 'price_color', 'total_color', 'foot_bg', 'dline_color', 'tline_color' ) as $k ) {
 			$out[ 'cartv_' . $k ] = cmm_sanitize_color( isset( $in[ 'cartv_' . $k ] ) ? $in[ 'cartv_' . $k ] : '' );
 		}
-		foreach ( array( 'close_size' => array( 24, 64 ), 'img_size' => array( 32, 200 ), 'img_radius' => array( 0, 999 ), 'step_radius' => array( 0, 999 ) ) as $k => $lim ) {
+		foreach ( array( 'dline_width' => array( 0, 20 ), 'tline_width' => array( 0, 20 ) ) as $k => $lim ) {
 			$v                    = isset( $in[ 'cartv_' . $k ] ) ? trim( (string) $in[ 'cartv_' . $k ] ) : '';
 			$out[ 'cartv_' . $k ] = is_numeric( $v ) ? (string) max( $lim[0], min( $lim[1], (int) $v ) ) : '';
 		}
-		$out['cartv_title_align'] = isset( $in['cartv_title_align'] ) && 'center' === $in['cartv_title_align'] ? 'center' : '';
-		$out['cartv_line_style']  = isset( $in['cartv_line_style'] ) && in_array( $in['cartv_line_style'], array( 'dotted', 'dashed', 'none' ), true ) ? $in['cartv_line_style'] : '';
-		$out['cartv_total_line']  = isset( $in['cartv_total_line'] ) && 'none' === $in['cartv_total_line'] ? 'none' : '';
+		// The photo of a dish: its size and corners on each screen.
+		foreach ( array( 'img_size' => array( 32, 200 ), 'img_radius' => array( 0, 999 ) ) as $k => $lim ) {
+			foreach ( cmm_dev_values( isset( $in[ 'cartv_' . $k ] ) ? $in[ 'cartv_' . $k ] : array() ) as $dev => $one ) {
+				$out[ 'cartv_' . $k ][ $dev ] = is_numeric( $one ) ? (string) max( $lim[0], min( $lim[1], (int) $one ) ) : '';
+			}
+		}
+		$out['cartv_title_align']  = isset( $in['cartv_title_align'] ) && 'center' === $in['cartv_title_align'] ? 'center' : '';
+		$out['cartv_line_style']   = isset( $in['cartv_line_style'] ) && in_array( $in['cartv_line_style'], array( 'dotted', 'dashed', 'none' ), true ) ? $in['cartv_line_style'] : '';
+		$out['cartv_border_style'] = isset( $in['cartv_border_style'] ) && in_array( $in['cartv_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['cartv_border_style'] : '';
+		$out['cartv_tline_style']  = isset( $in['cartv_tline_style'] ) && in_array( $in['cartv_tline_style'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['cartv_tline_style'] : '';
+		$out['cartv_total_line']   = isset( $in['cartv_total_line'] ) && 'none' === $in['cartv_total_line'] ? 'none' : '';
 		self::save_frame( $in, 'cartv', $out );
 		$out['cartv_shadow'] = empty( $in['cartv_shadow'] ) ? 0 : 1;
 		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 12 ), 'blur' => array( 0, 100, 40 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
@@ -395,6 +403,10 @@ trait CMM_Admin_Save {
 		$out['order_form_place'] = isset( $in['order_form_place'] ) && 'cart' === $in['order_form_place'] ? 'cart' : 'page';
 		foreach ( array_keys( CMM_Cart::parts() ) as $p ) {
 			$out[ 'cart_show_' . $p ] = empty( $in[ 'cart_show_' . $p ] ) ? 0 : 1;
+		}
+		// The photos of the dishes on each screen (Appearance → Cart → Look of the cart → Photo of the dish).
+		foreach ( cmm_dev_bools( isset( $in['cart_show_img'] ) ? $in['cart_show_img'] : 1 ) as $dev => $on ) {
+			$out['cart_show_img'][ $dev ] = $on ? 1 : 0;
 		}
 		// The icon on each screen ('' on a tablet / phone: as the larger screen).
 		foreach ( array( 'cart_icon_view' => array( CMM_Cart::icon_views(), 'icon' ), 'cart_icon_show' => array( CMM_Cart::icon_shows(), 'count' ) ) as $k => $list ) {

@@ -9,14 +9,14 @@
 class OrderTest extends RMM_TestCase {
 
 	/**
-	 * A menu with a soup (100/portion), a cake (50/piece, add-ons) and bread (per kg).
+	 * A menu with a soup (100/portion), a cake (50/piece, 45 in the menu) and bread (per kg).
 	 *
 	 * @param array $menu Menu data.
 	 * @return array [ menu id, soup, cake, bread ].
 	 */
 	protected function shop( $menu = array() ) {
 		$soup  = $this->dish( array( 'name' => 'Soup', 'price' => 100, 'price_unit' => 'portion' ) );
-		$cake  = $this->dish( array( 'name' => 'Cake', 'price' => 50, 'price_unit' => 'piece', 'min_qty' => 2, 'addons' => array( array( 'name' => 'Cream', 'price' => 10 ), array( 'name' => 'Box', 'price' => 25, 'per' => 'order' ) ) ) );
+		$cake  = $this->dish( array( 'name' => 'Cake', 'price' => 50, 'price_unit' => 'piece' ) );
 		$bread = $this->dish( array( 'name' => 'Bread', 'price' => 80, 'price_unit' => 'kg' ) );
 		$id    = $this->menu( $menu, array( $soup => null, $cake => 45, $bread => null ) );
 		return array( $id, $soup, $cake, $bread );
@@ -30,7 +30,7 @@ class OrderTest extends RMM_TestCase {
 				'guests' => 4,
 				'lines'  => array(
 					array( 'dish' => $soup, 'qty' => 4 ),
-					array( 'dish' => $cake, 'qty' => 3, 'addons' => array( 0, 1, 9 ) ),
+					array( 'dish' => $cake, 'qty' => 3, 'addons' => array( 0, 1 ) ), // Add-ons: none any more, left out.
 					array( 'dish' => $bread, 'qty' => '1,26' ),
 					array( 'dish' => $soup, 'qty' => 1 ), // Added again: summed.
 					array( 'dish' => 0 ),
@@ -41,10 +41,11 @@ class OrderTest extends RMM_TestCase {
 		$this->assertTrue( $q['ok'], implode( ' ', $q['errors'] ) );
 		$lines = array_column( $q['lines'], null, 'dish_id' );
 		$this->assertSame( 500.0, $lines[ $soup ]['total'] );
-		$this->assertSame( 3 * 45 + 3 * 10 + 25.0, $lines[ $cake ]['total'], 'The menu price, add-ons per piece and per order.' );
+		$this->assertSame( 3 * 45.0, $lines[ $cake ]['total'], 'The menu price.' );
+		$this->assertArrayNotHasKey( 'addons', $lines[ $cake ] );
 		$this->assertSame( 1.3, $lines[ $bread ]['qty'], 'Kilos to 0.1.' );
 		$this->assertSame( 104.0, $lines[ $bread ]['total'] );
-		$this->assertSame( 500 + 190 + 104.0, $q['total'] );
+		$this->assertSame( 500 + 135 + 104.0, $q['total'] );
 	}
 
 	public function test_rules_of_an_order() {
@@ -69,7 +70,7 @@ class OrderTest extends RMM_TestCase {
 		);
 		$this->assertFalse( $q['ok'] );
 		$text = implode( "\n", $q['errors'] );
-		$this->assertStringContainsString( 'minimum quantity for “Cake”', $text );
+		$this->assertStringNotContainsString( 'minimum quantity', $text, 'No minimum of a dish any more.' );
 		$this->assertStringContainsString( 'no longer available', $text );
 		$this->assertStringContainsString( 'minimum order amount', $text );
 		$soup_line = array_column( $q['lines'], null, 'dish_id' )[ $soup ];
@@ -102,31 +103,25 @@ class OrderTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'Lunch', $rows[0]['label'] );
 	}
 
-	public function test_hidden_and_seasonal_dishes() {
+	public function test_hidden_dishes() {
 		$cat    = $this->category( array( 'is_hidden' => 1 ) );
 		$hidden = $this->dish( array( 'category_id' => $cat ) );
-		$later  = $this->dish( array( 'available_from' => '2999-01-01' ) );
-		$extra  = $this->dish( array( 'name' => 'Extra' ) );
-		$main   = $this->dish( array( 'recommend_ids' => array( $extra ) ) );
-		$menu   = $this->menu( array(), array( $hidden => null, $later => null, $main => null ) );
+		$shown  = $this->dish();
+		$other  = $this->dish( array( 'name' => 'Not in the menu' ) );
+		$menu   = $this->menu( array(), array( $hidden => null, $shown => null ) );
 		$cat    = CMM_Quote::catalogue( CMM_DB::menu( $menu ) );
-		$this->assertArrayNotHasKey( $hidden, $cat );
-		$this->assertFalse( $cat[ $later ]['season_ok'] );
-		$this->assertFalse( $cat[ $extra ]['in_menu'], 'A recommended dish can be ordered with the menu.' );
-		$q = CMM_Quote::quote( CMM_DB::menu( $menu ), array( 'guests' => 1, 'lines' => array( array( 'dish' => $later, 'qty' => 1 ) ) ) );
-		$this->assertStringContainsString( 'is not available now', implode( ' ', $q['errors'] ) );
-		$this->assertTrue( CMM_Quote::in_season( array( 'available_from' => '', 'available_to' => '' ), '2026-01-01' ) );
-		$this->assertFalse( CMM_Quote::in_season( array( 'available_from' => '', 'available_to' => '2000-01-01' ), '2026-01-01' ) );
+		$this->assertSame( array( $shown ), array_keys( $cat ), 'Only the dishes of the menu that are shown.' );
+		$q = CMM_Quote::quote( CMM_DB::menu( $menu ), array( 'guests' => 1, 'lines' => array( array( 'dish' => $other, 'qty' => 1 ) ) ) );
+		$this->assertStringContainsString( 'no longer available', implode( ' ', $q['errors'] ) );
 		$this->assertFalse( CMM_Quote::menu_in_season( array( 'active_from' => '2999-01-01', 'active_to' => '' ), '2026-01-01' ) );
 	}
 
-	public function test_price_groups_and_menu_prices() {
-		$g = CMM_DB::save_price_group( array( 'name' => 'G', 'price' => 70, 'price_unit' => 'request' ) );
-		$d = CMM_DB::dish( $this->dish( array( 'price_group_id' => $g ) ) );
-		$p = CMM_Quote::with_prices( $d, null, CMM_DB::price_groups() );
+	public function test_menu_prices() {
+		$p = CMM_Quote::with_prices( CMM_DB::dish( $this->dish( array( 'price' => 70, 'price_unit' => 'request' ) ) ), null );
 		$this->assertNull( $p['eff_price'] );
-		$this->assertSame( 'G', $p['group_name'] );
-		$this->assertSame( 33.0, CMM_Quote::with_prices( CMM_DB::dish( $this->dish() ), 33.0, array() )['eff_price'] );
+		$this->assertSame( 'Price on request', $p['price_label'] );
+		$p = CMM_Quote::with_prices( CMM_DB::dish( $this->dish( array( 'price' => 70 ) ) ), 33.0 );
+		$this->assertSame( 33.0, $p['eff_price'], 'The own price in the menu.' );
 	}
 
 	public function test_helpers_of_the_quote() {

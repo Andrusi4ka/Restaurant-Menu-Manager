@@ -76,7 +76,7 @@ trait CMM_Admin_Design_Dish_Window {
 					<input type="number" id="cmm-dm-blur" name="s[dm_blur]" min="0" max="20" step="1" value="<?php echo esc_attr( (string) $s['dm_blur'] ); ?>" placeholder="0">
 				</p>
 			</div>
-			<?php // The close button (as the cart's: Cart → Title and close button); its colours also ‹ ›. ?>
+			<?php // The close button; its colours also ‹ ›. ?>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
 				<p class="cmm-field"><label for="cmm-dm-close-size"><?php esc_html_e( 'Size of “×”', 'restaurant-menu-manager' ); ?></label><span class="cmm-unitfield"><input type="number" id="cmm-dm-close-size" name="s[dm_close_size]" min="24" max="64" step="1" value="<?php echo esc_attr( (string) $s['dm_close_size'] ); ?>" placeholder="38" class="small-text"> px</span></p>
 				<div class="cmm-field"><div class="cmm-resp__head"><span><?php esc_html_e( 'Background of “×”', 'restaurant-menu-manager' ); ?></span></div>
@@ -261,10 +261,10 @@ trait CMM_Admin_Design_Dish_Window {
 			<div role="tabpanel" id="cmm-dmc-button" aria-labelledby="cmm-dmc-button-tab" hidden>
 				<?php $choice( 'dm_show_add', __( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ) ); ?>
 				<?php $choice( 'dm_qty', __( 'Quantity (− 1 +) by “Add”', 'restaurant-menu-manager' ) ); ?>
-				<?php // The same switch as under Appearance → Cart → Cart buttons (kept the same by admin-cart.js); its icon beside it, greyed while it is off. ?>
+				<?php // The “Cart” button by “Add”; its icon beside it, greyed while it is off (admin-cart.js). ?>
 				<div class="cmm-dmc-cartrow">
 				<label class="cmm-choice"><input type="checkbox" class="cmm-cartdm" name="s[cart_dm_button]" value="1" <?php checked( ! empty( $s['cart_dm_button'] ) ); ?>> <?php esc_html_e( 'A “Cart” button in the dish window, by “Add”', 'restaurant-menu-manager' ); ?></label>
-				<?php $tip_ci = __( 'The icon of the cart on the website (Appearance → Cart → Icon: the standard cart or your own picture).', 'restaurant-menu-manager' ); ?>
+				<?php $tip_ci = __( 'The icon of the cart on the website (Appearance → Cart icon: the standard cart or your own picture).', 'restaurant-menu-manager' ); ?>
 				<label class="cmm-choice cmm-label-row cmm-dmc-sub<?php echo empty( $s['cart_dm_button'] ) ? ' is-off' : ''; ?>"><input type="checkbox" name="s[dm_cart_icon]" value="1" <?php checked( ! empty( $s['dm_cart_icon'] ) ); ?><?php echo empty( $s['cart_dm_button'] ) ? ' tabindex="-1"' : ''; ?>> <span><?php esc_html_e( 'An icon on the “Cart” button', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_ci ); ?>" data-tip="<?php echo esc_attr( $tip_ci ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span></label>
 				</div>
 				<?php

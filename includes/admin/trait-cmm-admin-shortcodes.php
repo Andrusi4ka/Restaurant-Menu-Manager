@@ -137,7 +137,7 @@ trait CMM_Admin_Shortcodes {
 			?>
 
 			<h3><?php esc_html_e( 'Cart icon', 'restaurant-menu-manager' ); ?></h3>
-			<?php echo self::sc_list( array( __( 'The cart icon or text as set under Appearance → Cart → Icon, anywhere', 'restaurant-menu-manager' ) => '[cmm_cart_icon]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list(). ?>
+			<?php echo self::sc_list( array( __( 'The cart icon or text as set under Appearance → Cart icon, anywhere', 'restaurant-menu-manager' ) => '[cmm_cart_icon]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list(). ?>
 			<p><strong><?php esc_html_e( 'Cart in the menu of the website (Appearance → Menus)', 'restaurant-menu-manager' ); ?></strong></p>
 			<ul class="cmm-steps">
 				<li><?php esc_html_e( 'Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #).', 'restaurant-menu-manager' ); ?></li>

@@ -80,8 +80,6 @@
 			if (!$first) { $first = $f; }
 		});
 		if (!miss.length) { return true; }
-		// A field under the closed “Advanced”: open it.
-		if ($first.closest('.cmm-advanced').prop('hidden')) { $form.find('[data-switch="advanced"]').prop('checked', true).trigger('change'); }
 		$('<p class="cmm-req-msg" role="alert"></p>').text(sprintf(T.fillIn, miss.join(', '))).insertBefore($bar);
 		$first[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
 		return false;
@@ -93,10 +91,6 @@
 		});
 	}
 
-	function switchHtml(key, label, on) {
-		return '<label class="cmm-switch"><input type="checkbox" role="switch" data-switch="' + esc(key) + '"' + (on ? ' checked' : '') + '>' +
-			'<span class="cmm-switch__track" aria-hidden="true"></span><span class="cmm-switch__label">' + esc(label) + '</span></label>';
-	}
 	function bindImageField($body) {
 		$body.on('click', '[data-img]', function () {
 			var $f = $(this).closest('.cmm-image-field');

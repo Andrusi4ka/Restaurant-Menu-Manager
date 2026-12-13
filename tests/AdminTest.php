@@ -44,9 +44,7 @@ class AdminTest extends RMM_TestCase {
 		$menu  = $this->menu( array( 'settings' => array( 'image_id' => $img ) ), array( $dish => null ) );
 		$child = $this->menu( array( 'name' => 'Inside', 'parent_id' => $menu, 'status' => 'draft' ) );
 		$fixed = $this->menu( array( 'name' => 'Set', 'menu_type' => 'fixed', 'fixed_price' => 300 ) );
-		$group = CMM_DB::save_price_group( array( 'name' => 'Cakes', 'price' => 50 ) );
-		CMM_Prices::schedule( array( 'type' => 'all' ), 'percent', 5, 'none', '2999-01-01 00:00', 'Later' );
-		return compact( 'img', 'cat', 'dish', 'menu', 'child', 'fixed', 'group' );
+		return compact( 'img', 'cat', 'dish', 'menu', 'child', 'fixed' );
 	}
 
 	public function test_all_shortcodes_are_in_their_own_settings_section() {
@@ -66,7 +64,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( 'cmm-gsub-shortcodes', $html );
 		$rest = str_replace( $sc[1], '', $html );
 		$this->assertStringNotContainsString( 'data-copy="[cmm_cart', $rest );
-		$this->assertSame( 2, substr_count( $rest, 'class="cmm-sc-jump" data-target="cmm-sc-sec-cart"' ) );
+		$this->assertSame( 1, substr_count( $rest, 'class="cmm-sc-jump" data-target="cmm-sc-sec-cart"' ), 'Only under Cart icon (not under the cart’s Behaviour).' );
 	}
 
 	public function test_the_shortcodes_of_the_categories_and_dishes() {
@@ -201,11 +199,14 @@ class AdminTest extends RMM_TestCase {
 		$this->data();
 		$_GET['cmm_msg'] = 'invalid';
 		$html = $this->out( array( 'CMM_Admin', 'page_prices' ) );
-		$this->assertStringContainsString( 'Cakes', $html );
-		$this->assertStringContainsString( 'Later', $html );
 		$this->assertStringContainsString( 'notice-error', $html );
-		$this->settings( array( 'feat_price_groups' => 0, 'feat_price_schedule' => 0 ) );
-		$this->assertNotSame( '', $this->out( array( 'CMM_Admin', 'page_prices' ) ) );
+		// Two tabs: change the prices, all prices (no planned prices, price groups or price history).
+		$this->assertSame( 2, substr_count( $html, 'class="cmm-subtabs__tab"' ) );
+		$this->assertStringContainsString( 'id="cmm-psub-change"', $html );
+		$this->assertStringContainsString( 'id="cmm-psub-list"', $html );
+		foreach ( array( 'cmm-psub-planned', 'cmm-psub-groups', 'cmm-psub-history', 'name="groups"' ) as $gone ) {
+			$this->assertStringNotContainsString( $gone, $html );
+		}
 	}
 
 	public function test_settings_page_in_many_settings() {
@@ -912,48 +913,142 @@ class AdminTest extends RMM_TestCase {
 		foreach ( array( 's[cart_click]', 's[cart_page_id]', 's[cart_float]', 's[cart_icon_view]', 's[cartv_side]', 's[cart_show_note]', 'cmm-subtabs' ) as $gone ) {
 			$this->assertStringNotContainsString( $gone, $order, $gone );
 		}
-		// Appearance → Cart, last, in tabs: the cart (how it opens with its page, the buttons, its content), the icon, the look.
+		// Appearance → Cart, in tabs: the cart (the buttons, its content), the look (first Presets: how it opens, its page); then, last, Cart icon.
 		$design = $panel( 'design' );
-		$this->assertMatchesRegularExpression( '/data-sub="fixed"[^>]*>Complex menu<\/button>\s*<button[^>]+id="cmm-sub-cart"[^>]+data-sub="cart"[^>]*>Cart<\/button>/', $design );
+		$this->assertMatchesRegularExpression( '/data-sub="fixed"[^>]*>Complex menu<\/button>\s*<button[^>]+id="cmm-sub-cart"[^>]+data-sub="cart"[^>]*>Cart<\/button>\s*<button[^>]+id="cmm-sub-carticon"[^>]+data-sub="carticon"[^>]*>Cart icon<\/button>\s*<\/div>/', $design );
 		$cart = substr( $design, strpos( $design, 'id="cmm-subpanel-cart"' ) );
-		$this->assertMatchesRegularExpression( '/data-remember="cart">\s*<button[^>]+aria-controls="cmm-subpanel-cartbase"[^>]*>Cart<\/button>\s*<button[^>]+aria-controls="cmm-subpanel-carticon"[^>]*>Icon<\/button>\s*<button[^>]+aria-controls="cmm-subpanel-cartlook"[^>]*>Look of the cart<\/button>/', $cart );
-		foreach ( array( 's[cart_click]', 's[cart_float]', 's[cart_dm_button]', 's[cart_toast]', 's[cart_show_note]', 's[cart_icon_view][d]', 's[cart_icon_text]', 's[cartv_side]' ) as $name ) {
+		$icon = substr( $cart, strpos( $cart, 'id="cmm-subpanel-carticon"' ) );
+		$cart = substr( $cart, 0, strpos( $cart, 'id="cmm-subpanel-carticon"' ) );
+		// No inner tabs any more (before 2026-12-13 Cart and Look of the cart): one page.
+		$this->assertStringNotContainsString( 'data-remember="cart"', $cart );
+		$this->assertStringNotContainsString( 'cmm-subpanel-cartbase', $html );
+		$this->assertStringNotContainsString( 'cmm-subpanel-cartlook', $html );
+		foreach ( array( 's[cart_click]', 's[cart_float]', 's[cart_toast]', 's[cart_show_note]', 's[cartv_side]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $cart, $name );
 		}
+		foreach ( array( 's[cart_icon_view][d]', 's[cart_icon_text]', 's[type_carticon_font]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $icon, $name );
+			$this->assertStringNotContainsString( 'name="' . $name . '"', $cart, $name );
+		}
 		$this->assertStringContainsString( 'class="cmm-cart-pagefield"', $cart, 'The page of the cart with its choice.' );
+		// Presets (how the cart opens, its page; as Dish window → Presets): the first card of Look of the cart, not under Cart.
+		$look = $cart;
+		// Behaviour (the cart buttons, before 2026-12-13 a card under Cart): the first card, the hint in its tip; then Presets.
+		$this->assertMatchesRegularExpression( '/id="cmm-subpanel-cart"[^>]*>\s*<div class="cmm-card">\s*<h3 class="cmm-label-row">Behaviour <span class="cmm-tip"[^>]*data-tip="Besides the cart icon in the menu of the website.">.*?<\/h3>\s*<label class="cmm-choice"><input type="checkbox" name="s\[cart_float\]".*?<label class="cmm-choice"><input type="checkbox" name="s\[cart_toast\]".*?<\/label>\s*<\/div>\s*<div class="cmm-card cmm-cartpreset">\s*<h3 class="cmm-label-row">Presets <span/s', $look );
+		$this->assertStringNotContainsString( 'Cart buttons', $cart );
+		$this->assertStringNotContainsString( '<p class="cmm-hint">Besides the cart icon', $cart );
+		$this->assertStringNotContainsString( 'cmm-sc-jump', $cart, 'No link to the shortcodes here.' );
+		$pre = substr( $look, 0, strpos( $look, '>Arrangement <span' ) );
+		$this->assertMatchesRegularExpression( '/class="cmm-field cmm-tilepick cmm-gridstyles">.*value="panel"\s+checked=\'checked\'>\s*<span class="cmm-dmdemo cmm-dmdemo--cart-panel".*>Side panel<.*value="modal" >\s*<span class="cmm-dmdemo cmm-dmdemo--cart-modal".*>Window<.*value="page" >\s*<span class="cmm-dmdemo cmm-dmdemo--cart-page".*>Page<.*class="cmm-cart-pagefield" hidden>/s', $pre );
+		$this->assertSame( 3, substr_count( $pre, 'type="radio" class="cmm-cart-click" name="s[cart_click]"' ) );
+		$this->assertStringNotContainsString( '<h3>Behaviour</h3>', $look );
+		$this->assertStringContainsString( 'class="cmm-cart-pagefield"', $look );
+		$this->assertStringNotContainsString( 'How the cart opens', $html );
+		// Arrangement (width, side of the panel, backdrop; the close button), under Presets, as Dish window → Arrangement.
+		$arr = substr( $look, strpos( $look, '>Arrangement <span' ) );
+		$arr = substr( $arr, 0, strpos( $arr, '>Look of the cart <span' ) );
+		$this->assertLessThan( strpos( $look, '>Arrangement <span' ), strpos( $look, '>Presets <span' ), 'Presets first.' );
+		$this->assertNotFalse( strpos( $look, '>Arrangement <span' ) );
+		$this->assertMatchesRegularExpression( '/name="s\[cartv_width\]\[d\]".*name="s\[cartv_side\]".*<label>Backdrop<\/label>.*name="s\[cartv_overlay\]"/s', $arr );
+		// The close button, the buttons − + and the colour of the lines: as Basics (no settings).
+		foreach ( array( 'cartv_close_size', 'cartv_close_bg', 'cartv_close_color', 'cartv_step_bg', 'cartv_step_color', 'cartv_step_bg_hover', 'cartv_step_radius', 'cartv_line_color' ) as $gone ) {
+			$this->assertStringNotContainsString( 's[' . $gone . ']', $html, $gone );
+		}
+		$this->assertSame( 1, substr_count( $html, 'name="s[cartv_side]"' ) );
+		$this->assertSame( 1, substr_count( $html, 'name="s[cartv_overlay]"' ) );
+		// Look of the cart: one card in tabs (Window, Title, Photo of the dish, Name of the dish, Price of the dish, Total and bottom), each with its fields.
+		$vis = substr( $look, strpos( $look, '>Look of the cart <span' ) );
+		$this->assertMatchesRegularExpression( '/data-remember="cmm-cartv">.*>Window<\/button>.*>Title<\/button>.*>Photo of the dish<\/button>.*>Total and bottom<\/button>/s', $vis );
+		$this->assertSame( 6, substr_count( $vis, 'role="tabpanel" id="cmm-cartv-' ) );
+		$tabp = function ( $key ) use ( $vis ) {
+			$p = substr( $vis, strpos( $vis, 'id="cmm-cartv-' . $key . '"' ) );
+			$n = strpos( $p, 'role="tabpanel"', 10 );
+			return false === $n ? $p : substr( $p, 0, $n );
+		};
+		$this->assertStringContainsString( 'name="s[cartv_bg]"', $tabp( 'window' ) );
+		$this->assertStringContainsString( 'name="s[cartv_title_align]"', $tabp( 'title' ) );
+		// Title: as Dish window → Name (one grid: the font fields, Color), with the background of the top.
+		$this->assertMatchesRegularExpression( '/^[^>]*>\s*<div class="cmm-sizegrid cmm-sizegrid--4 cmm-typo__grid">.*name="s\[type_carttitle_font\]".*name="s\[type_carttitle_size\]\[d\]".*name="s\[type_carttitle_weight\]\[d\]".*name="s\[type_carttitle_transform\]\[d\]".*name="s\[type_carttitle_style\]\[d\]".*name="s\[type_carttitle_line\]\[d\]".*>Color<.*name="s\[cartv_title_color\]".*>Background-color<.*name="s\[cartv_head_bg\]".*name="s\[cartv_title_align\]"/s', $tabp( 'title' ) );
+		$this->assertSame( 1, substr_count( $tabp( 'title' ), 'class="cmm-sizegrid' ) );
+		// Total and bottom: so too (Color, the background of the bottom), then the line over the total, a checkbox (off: “none” by the hidden field).
+		$this->assertMatchesRegularExpression( '/^[^>]*>\s*<div class="cmm-sizegrid cmm-sizegrid--4 cmm-typo__grid">.*name="s\[type_carttotal_font\]".*name="s\[type_carttotal_line\]\[d\]".*>Color<.*name="s\[cartv_total_color\]".*>Background-color<.*name="s\[cartv_foot_bg\]".*<\/div>\s*<div class="cmm-cartv-line">\s*<label class="cmm-choice"><input type="hidden" name="s\[cartv_total_line\]" value="none"><input type="checkbox" class="cmm-cartv-line-on" name="s\[cartv_total_line\]" value=""\s+checked=\'checked\'> Line over the total<\/label>\s*<div class="cmm-cartv-line__more">.*>Border-style<.*name="s\[cartv_tline_style\]".*>Border-width<.*name="s\[cartv_tline_width\]".*>Border-color<.*name="s\[cartv_tline_color\]"/s', $tabp( 'total' ) );
+		$this->assertSame( 2, substr_count( $tabp( 'total' ), 'class="cmm-sizegrid' ), 'The fonts; the line over the total.' );
+		// The line between the dishes: its width and colour after its style.
+		$this->assertMatchesRegularExpression( '/name="s\[cartv_line_style\]">.*<\/select>\s*<\/p>\s*<p class="cmm-field"><label for="cmm-cartv-dline-width">Border-width<\/label>.*>Border-color<.*name="s\[cartv_dline_color\]"/s', $tabp( 'window' ) );
+		// The name and the price of a dish: each its own tab (after Photo of the dish), the font fields and Color.
+		$this->assertMatchesRegularExpression( '/>Photo of the dish<\/button>\s*<button[^>]+>Name of the dish<\/button>\s*<button[^>]+>Price of the dish<\/button>\s*<button[^>]+>Total and bottom<\/button>/', $vis );
+		$this->assertMatchesRegularExpression( '/^[^>]*>\s*<div class="cmm-sizegrid cmm-sizegrid--4 cmm-typo__grid">.*name="s\[type_cartname_font\]".*name="s\[type_cartname_line\]\[d\]".*>Color<.*name="s\[cartv_name_color\]"/s', $tabp( 'name' ) );
+		$this->assertMatchesRegularExpression( '/^[^>]*>\s*<div class="cmm-sizegrid cmm-sizegrid--4 cmm-typo__grid">.*name="s\[type_cartprice_font\]".*name="s\[type_cartprice_line\]\[d\]".*>Color<.*name="s\[cartv_price_color\]"/s', $tabp( 'price' ) );
+		$this->assertSame( 1, substr_count( $tabp( 'name' ), 'class="cmm-sizegrid' ) );
+		$this->assertSame( 1, substr_count( $tabp( 'price' ), 'class="cmm-sizegrid' ) );
+		$this->assertStringNotContainsString( 'type_cartname', $tabp( 'photo' ) );
+		$this->assertStringNotContainsString( 'cartv_price_color', $tabp( 'photo' ) );
+		// Photo of the dish: as Dish window → Photo, “Show the photo” on each screen, then its size and corners on each screen.
+		$this->assertMatchesRegularExpression( '/class="cmm-dmc-head">.*<label class="cmm-choice cmm-dev-input cmm-cart-img-on" data-dev="d">.*name="s\[cart_show_img\]\[d\]" value="1".*data-dev="t" hidden>.*data-dev="m" hidden>.*class="cmm-card__states">.*<div class="cmm-cart-photo-more">\s*<div class="cmm-sizegrid cmm-sizegrid--4">.*>Picture size<.*name="s\[cartv_img_size\]\[d\]".*>Border-radius<.*name="s\[cartv_img_radius\]\[d\]"/s', $tabp( 'photo' ) );
+		$this->assertStringNotContainsString( 'name="s[cart_show_img]" ', $html, 'Not among the parts of Content of the cart.' );
+		// The line between the dishes: in Window after Box-shadow, a switch as the shadow's (off: “none” by the hidden field).
+		$this->assertStringNotContainsString( 'cartv_line_style', $tabp( 'photo' ) );
+		$this->assertMatchesRegularExpression( '/name="s\[cartv_shadow\]".*<input type="hidden" name="s\[cartv_line_style\]" value="none">\s*<label class="cmm-choice"><input type="checkbox" class="cmm-cartv-line-on"\s+checked=\'checked\'> Line between the dishes<\/label>\s*<div class="cmm-cartv-line__more">.*<label for="cmm-cartv-line-style">Border-style<\/label>\s*<select id="cmm-cartv-line-style" name="s\[cartv_line_style\]">/s', $tabp( 'window' ) );
+		$this->assertStringNotContainsString( '<option value="none"', substr( $tabp( 'window' ), strpos( $tabp( 'window' ), 'id="cmm-cartv-line-style"' ) ) );
+		$this->assertStringNotContainsString( '<select id="cmm-cartv-total-line"', $html );
+		$this->assertStringContainsString( 'name="s[cartv_line_style]"', $tabp( 'window' ) );
+		$this->assertStringContainsString( 'name="s[cartv_total_line]"', $tabp( 'total' ) );
+		$this->assertSame( 5, preg_match_all( '/class="cmm-card[ "]/', $look ), 'Behaviour, Presets, Arrangement, Content of the cart, Look of the cart.' );
+		// Content of the cart: after Arrangement, its checkboxes only (no hints of the texts, no “Show in the cart”).
+		$this->assertMatchesRegularExpression( '/>Arrangement <span.*<h3>Content of the cart<\/h3>\s*<label class="cmm-choice"><input type="checkbox" name="s\[cart_show_menu\]".*name="s\[cart_show_note\]".*name="s\[cart_show_persons\]".*>Look of the cart <span/s', $look );
+		$this->assertStringNotContainsString( 'The name of the cart and all its texts', $html );
+		$this->assertStringNotContainsString( 'Show in the cart', $html );
+		$this->assertSame( 1, substr_count( $html, 'name="s[cart_dm_button]"' ), 'The “Cart” button by “Add”: only under Dish window.' );
+		$this->assertStringNotContainsString( 's[cart_dm_button]', $cart );
 		$this->assertStringContainsString( '<h3>Content of the cart</h3>', $cart );
 		$this->assertStringNotContainsString( 's[order_form_id]', $cart );
 	}
 
 	public function test_look_of_the_cart_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$look = substr( $html, strpos( $html, 'id="cmm-subpanel-cartlook"' ) );
-		foreach ( array( 's[cartv_side]', 's[cartv_width][m]', 's[cartv_bg]', 's[cartv_overlay]', 's[cartv_padding][d][0]', 's[cartv_radius][t][0]', 's[cartv_shadow]', 's[cartv_title_align]', 's[cartv_close_size]', 's[cartv_line_style]', 's[cartv_img_size]', 's[cartv_step_bg_hover]', 's[cartv_total_line]', 's[cartv_foot_bg]', 's[type_carttitle_size][d]', 's[type_cartname_weight][d]', 's[type_cartprice_size][m]', 's[type_carttotal_size][d]' ) as $name ) {
+		$look = substr( $html, strpos( $html, 'id="cmm-subpanel-cart"' ) );
+		foreach ( array( 's[cartv_side]', 's[cartv_width][m]', 's[cartv_bg]', 's[cartv_overlay]', 's[cartv_padding][d][0]', 's[cartv_radius][t][0]', 's[cartv_shadow]', 's[cartv_border_style]', 's[cartv_border_color]', 's[cartv_title_align]', 's[cartv_line_style]', 's[cartv_img_size][t]', 's[cartv_img_radius][m]', 's[cart_show_img][d]', 's[cartv_total_line]', 's[cartv_foot_bg]', 's[type_carttitle_size][d]', 's[type_cartname_weight][d]', 's[type_cartprice_size][m]', 's[type_carttotal_size][d]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $look, $name );
 		}
 		$this->assertStringContainsString( 'data-prefix="cartv"', $look );
 		$_POST                = array(
 			's' => array(
-				'cartv_side'        => 'left',
-				'cartv_width'       => array( 'd' => '5000', 't' => '', 'm' => '10' ),
-				'cartv_bg'          => '#fffaf2',
-				'cartv_overlay'     => 'red;}',
-				'cartv_close_size'  => '100',
-				'cartv_img_size'    => 'abc',
-				'cartv_line_style'  => 'groove',
-				'cartv_total_line'  => 'none',
-				'cartv_title_align' => 'center',
-				'cartv_radius'      => array( 'd' => array( '5000', '', '', '' ) ),
-				'cartv_radius_link' => '1',
-				'cartv_shadow'      => '1',
-				'cartv_shadow_blur' => '500',
+				'cartv_side'         => 'left',
+				'cartv_width'        => array( 'd' => '5000', 't' => '', 'm' => '10' ),
+				'cartv_bg'           => '#fffaf2',
+				'cartv_overlay'      => 'red;}',
+				'cartv_img_size'     => array( 'd' => '500', 't' => 'abc', 'm' => '10' ),
+				'cart_show_img'      => array( 'd' => '1', 't' => '0', 'm' => '' ),
+				'cartv_line_style'   => 'groove',
+				'cartv_total_line'   => 'none',
+				'cartv_title_align'  => 'center',
+				'cartv_radius'       => array( 'd' => array( '5000', '', '', '' ) ),
+				'cartv_radius_link'  => '1',
+				'cartv_shadow'       => '1',
+				'cartv_shadow_blur'  => '500',
+				'cartv_border_style' => 'dotted',
+				'cartv_name_color'   => '#123456',
+				'cartv_dline_width'  => '50',
+				'cartv_dline_color'  => '#00ff00',
+				'cartv_tline_style'  => 'double',
+				'cartv_tline_width'  => '3',
+				'cartv_tline_color'  => 'bad',
 			),
 		);
 		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		$s = get_option( 'cmm_settings' );
+		$this->assertSame( 'dotted', $s['cartv_border_style'] );
+		$this->assertSame( '#123456', cmm_cartv_css( $s )[0]['--cmm-cv-nc'] );
+		$this->assertSame( array( '20', '#00ff00', 'double', '3', '' ), array( $s['cartv_dline_width'], $s['cartv_dline_color'], $s['cartv_tline_style'], $s['cartv_tline_width'], $s['cartv_tline_color'] ) );
+		$css = cmm_cartv_css( $s )[0];
+		$this->assertSame( array( '20px', '#00ff00', 'double', '3px' ), array( $css['--cmm-cv-dlw'], $css['--cmm-cv-dlc'], $css['--cmm-cv-tls'], $css['--cmm-cv-tlw'] ) );
+		$this->assertArrayNotHasKey( '--cmm-cv-tlc', $css );
+		$this->assertSame( 'dotted', cmm_cartv_css( $s )[0]['--cmm-cv-bs'] );
 		$this->assertSame( array( 'left', '1600', '', '260' ), array( $s['cartv_side'], $s['cartv_width']['d'], $s['cartv_width']['t'], $s['cartv_width']['m'] ) );
-		$this->assertSame( array( '#fffaf2', '', '64', '', '', 'none', 'center' ), array( $s['cartv_bg'], $s['cartv_overlay'], $s['cartv_close_size'], $s['cartv_img_size'], $s['cartv_line_style'], $s['cartv_total_line'], $s['cartv_title_align'] ) );
+		$this->assertSame( array( 'd' => '200', 't' => '', 'm' => '32' ), $s['cartv_img_size'] );
+		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 0 ), $s['cart_show_img'] );
+		$this->assertSame( array( '#fffaf2', '', '', 'none', 'center' ), array( $s['cartv_bg'], $s['cartv_overlay'], $s['cartv_line_style'], $s['cartv_total_line'], $s['cartv_title_align'] ) );
 		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['cartv_radius']['d'] ) );
 		$this->assertSame( array( 1, 100 ), array( $s['cartv_shadow'], $s['cartv_shadow_blur'] ) );
 	}
@@ -1151,7 +1246,11 @@ class AdminTest extends RMM_TestCase {
 		$this->assertLessThan( strpos( $cards, 'cmm-dishview' ), strpos( $cards, '<h3>Behaviour</h3>' ), 'Behaviour first.' );
 		$this->assertStringContainsString( '<div class="cmm-card cmm-catset">', $behave === '' ? '' : substr( $cards, 0, strpos( $cards, '<h3>Behaviour</h3>' ) ) );
 		// The Dish window tab: off while a click does not open the window (it follows the switch).
-		$this->assertMatchesRegularExpression( '#data-sub="window" data-shown-by="s\[dish_click\]" disabled=\'disabled\'>#', $html );
+		// On by default: a click opens the window.
+		$this->assertStringContainsString( 'data-sub="window" data-shown-by="s[dish_click]">', $html );
+		$this->settings( array( 'dish_click' => 'expand' ) );
+		$off = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '#data-sub="window" data-shown-by="s\[dish_click\]" disabled=\'disabled\'>#', $off );
 		$this->settings( array( 'dish_click' => 'modal' ) );
 		$on = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$this->assertStringContainsString( 'data-sub="window" data-shown-by="s[dish_click]">', $on );
@@ -1488,27 +1587,6 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'cmm_msg=deleted', $this->redirect_of( array( 'CMM_Admin', 'handle_menu_action' ) ) );
 		$this->assertNull( CMM_DB::menu( $ids['menu'] ) );
 		$this->assertStringContainsString( 'cmm_msg=invalid', $this->redirect_of( array( 'CMM_Admin', 'handle_menu_action' ) ) );
-	}
-
-	public function test_price_group_and_schedule_actions() {
-		$ids = $this->data();
-		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_group' );
-		$_POST = array( 'id' => 0, 'name' => '' );
-		$this->assertStringContainsString( 'cmm_msg=invalid', $this->redirect_of( array( 'CMM_Admin', 'handle_save_group' ) ) );
-		$_POST = array( 'id' => $ids['group'], 'name' => 'Pies', 'price' => '60' );
-		$this->assertStringContainsString( 'cmm_msg=saved', $this->redirect_of( array( 'CMM_Admin', 'handle_save_group' ) ) );
-		$this->assertSame( 'Pies', CMM_DB::price_groups()[ $ids['group'] ]['name'] );
-
-		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_delete_group' );
-		$_GET                 = array( 'id' => $ids['group'] );
-		$this->redirect_of( array( 'CMM_Admin', 'handle_delete_group' ) );
-		$this->assertSame( array(), CMM_DB::price_groups() );
-
-		$pending              = CMM_Prices::scheduled()[0]['id'];
-		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_cancel_schedule' );
-		$_GET                 = array( 'id' => $pending );
-		$this->assertStringContainsString( 'cmm_msg=cancelled', $this->redirect_of( array( 'CMM_Admin', 'handle_cancel_schedule' ) ) );
-		$this->assertSame( array(), CMM_Prices::scheduled() );
 	}
 
 	public function test_old_import_page_is_sent_to_the_settings() {

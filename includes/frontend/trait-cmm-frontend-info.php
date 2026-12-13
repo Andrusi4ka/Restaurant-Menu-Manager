@@ -31,7 +31,7 @@ trait CMM_Frontend_Info {
 		$menu  = self::part_menu( $given ? $given : self::dish_menu( $id, true ) );
 		$d     = null;
 		foreach ( $menu ? CMM_Quote::catalogue( $menu ) : array() as $row ) {
-			if ( (int) $row['id'] === $id && $row['in_menu'] && $row['season_ok'] ) {
+			if ( (int) $row['id'] === $id ) {
 				$d = $row;
 				break;
 			}
@@ -62,7 +62,7 @@ trait CMM_Frontend_Info {
 			case 'add':
 				// As on the card: the cart takes it (cart.js), wherever it is on the page.
 				if ( ! $fixed && $menu['ordering'] && ( 'published' === $menu['status'] || cmm_can_manage() ) ) {
-					$html = '<button type="button" class="cmm-btn cmm-btn--primary cmm-add" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" data-min="' . esc_attr( (float) $d['min_qty'] ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html( cmm_add_label() ) . '</button>';
+					$html = '<button type="button" class="cmm-btn cmm-btn--primary cmm-add" data-menu="' . esc_attr( $mid ) . '" data-id="' . esc_attr( $id ) . '" data-pp="' . ( in_array( $d['eff_unit'], array( 'person', 'portion' ), true ) ? 1 : 0 ) . '" aria-label="' . esc_attr( sprintf( /* translators: %s: dish */ __( 'Add %s', 'restaurant-menu-manager' ), $name ) ) . '">' . esc_html( cmm_add_label() ) . '</button>';
 				}
 				break;
 			case 'ingredients':
@@ -109,7 +109,7 @@ trait CMM_Frontend_Info {
 		$found = 0;
 		foreach ( self::visible_menus() as $m ) {
 			foreach ( CMM_Quote::catalogue( $m ) as $d ) {
-				if ( (int) $d['id'] === (int) $id && $d['in_menu'] && $d['season_ok'] ) {
+				if ( (int) $d['id'] === (int) $id ) {
 					if ( ! $plain || 'fixed' !== $m['menu_type'] ) {
 						return (int) $m['id'];
 					}

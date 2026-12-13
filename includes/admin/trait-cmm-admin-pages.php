@@ -294,24 +294,19 @@ trait CMM_Admin_Pages {
 
 	/**
 	 * Prices: the tabs, “Change prices” (the change shown while it is set,
-	 * dishes left out or typed by hand, then made or planned; the last change
+	 * dishes left out or typed by hand, then made; the last change
 	 * can be undone) and “All prices” (every price in one list). The tables
 	 * are drawn by admin-prices.js.
 	 */
 	protected static function prices_tabs() {
-		$s        = cmm_settings();
-		$schedule = cmm_feature( 'price_schedule' );
-		$groups   = cmm_feature( 'price_groups' ) && CMM_DB::price_groups();
-		$tabs     = array(
-			'change'  => __( 'Change prices', 'restaurant-menu-manager' ),
-			'list'    => __( 'All prices', 'restaurant-menu-manager' ),
-			'planned' => $schedule ? __( 'Scheduled', 'restaurant-menu-manager' ) : '',
-			'groups'  => cmm_feature( 'price_groups' ) ? __( 'Price groups', 'restaurant-menu-manager' ) : '',
-			'history' => $schedule ? __( 'Price history', 'restaurant-menu-manager' ) : '',
+		$s    = cmm_settings();
+		$tabs = array(
+			'change' => __( 'Change prices', 'restaurant-menu-manager' ),
+			'list'   => __( 'All prices', 'restaurant-menu-manager' ),
 		);
 		?>
 		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Prices', 'restaurant-menu-manager' ); ?>" data-remember="prices">
-			<?php $first = true; foreach ( array_filter( $tabs ) as $key => $label ) : ?>
+			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
 				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-ptab-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-psub-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
 				<?php $first = false; endforeach; ?>
 		</div>
@@ -366,9 +361,6 @@ trait CMM_Admin_Pages {
 								<?php endforeach; ?>
 							</select>
 						</p>
-						<?php if ( $groups ) : ?>
-							<label class="cmm-choice"><input type="checkbox" name="groups" value="1"> <?php esc_html_e( 'Also change the prices of their price groups', 'restaurant-menu-manager' ); ?></label>
-						<?php endif; ?>
 					</fieldset>
 				</form>
 
@@ -388,7 +380,7 @@ trait CMM_Admin_Pages {
 		<div class="cmm-subpanel" id="cmm-psub-list" role="tabpanel" aria-labelledby="cmm-ptab-list" hidden>
 			<div class="cmm-card cmm-pl">
 				<h2><?php esc_html_e( 'All prices', 'restaurant-menu-manager' ); ?></h2>
-				<p class="cmm-hint"><?php esc_html_e( 'Change any prices here and save them together. Every change goes into the price history.', 'restaurant-menu-manager' ); ?></p>
+				<p class="cmm-hint"><?php esc_html_e( 'Change any prices here and save them together.', 'restaurant-menu-manager' ); ?></p>
 				<p class="cmm-field cmm-pl-search"><label for="cmm-pl-q" class="screen-reader-text"><?php esc_html_e( 'Search by name…', 'restaurant-menu-manager' ); ?></label><input type="search" id="cmm-pl-q" placeholder="<?php esc_attr_e( 'Search by name…', 'restaurant-menu-manager' ); ?>"></p>
 				<div class="cmm-pl-table" id="cmm-pl-table"></div>
 				<div class="cmm-pl-bar">
@@ -401,135 +393,14 @@ trait CMM_Admin_Pages {
 	}
 
 	public static function page_prices() {
-		$groups = CMM_DB::price_groups();
-		$units  = cmm_units();
 		?>
 		<div class="wrap cmm-admin">
 			<h1 class="cmm-h1"><?php esc_html_e( 'Prices', 'restaurant-menu-manager' ); ?></h1>
 			<?php self::notice(); ?>
 
 			<?php self::prices_tabs(); ?>
-
-			<div class="cmm-subpanel" id="cmm-psub-planned" role="tabpanel" aria-labelledby="cmm-ptab-planned" hidden>
-			<div class="cmm-card">
-				<h2><?php esc_html_e( 'Scheduled price changes', 'restaurant-menu-manager' ); ?></h2>
-				<?php $planned = CMM_Prices::scheduled( 'pending' ); ?>
-				<?php if ( ! $planned ) : ?>
-					<p><?php esc_html_e( 'No scheduled changes.', 'restaurant-menu-manager' ); ?></p>
-				<?php else : ?>
-					<div class="cmm-table-scroll">
-					<table class="widefat striped cmm-table">
-						<thead><tr><th><?php esc_html_e( 'When', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'What', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Change', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Scheduled by', 'restaurant-menu-manager' ); ?></th><th></th></tr></thead>
-						<tbody>
-						<?php foreach ( $planned as $p ) : ?>
-							<?php
-							$scope = json_decode( $p['scope'], true );
-							$u     = get_userdata( (int) $p['created_by'] );
-							?>
-							<tr>
-								<td><?php echo esc_html( get_date_from_gmt( $p['run_at'], 'd.m.Y H:i' ) ); ?></td>
-								<td><?php echo esc_html( CMM_Prices::scope_label( is_array( $scope ) ? $scope : array() ) ); ?><?php echo $p['note'] ? '<br><em>' . esc_html( $p['note'] ) . '</em>' : ''; ?></td>
-								<td><?php echo esc_html( CMM_Prices::describe( $p ) ); ?></td>
-								<td><?php echo esc_html( $u ? $u->display_name : '' ); ?></td>
-								<td><a class="cmm-btn cmm-btn--danger cmm-btn--small" data-confirm="<?php esc_attr_e( 'Cancel this scheduled change?', 'restaurant-menu-manager' ); ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_cancel_schedule&id=' . $p['id'] ), 'cmm_cancel_schedule' ) ); ?>"><?php esc_html_e( 'Cancel', 'restaurant-menu-manager' ); ?></a></td>
-							</tr>
-						<?php endforeach; ?>
-						</tbody>
-					</table>
-					</div>
-				<?php endif; ?>
-			</div>
-
-			</div>
-
-			<div class="cmm-subpanel" id="cmm-psub-groups" role="tabpanel" aria-labelledby="cmm-ptab-groups" hidden>
-			<div class="cmm-card">
-				<h2><?php esc_html_e( 'Shared price groups', 'restaurant-menu-manager' ); ?></h2>
-				<p class="cmm-hint"><?php esc_html_e( 'Several dishes with one price, e.g. “Small dishes – 89 kr”. A change here applies to all of them. The group is chosen in the dish window under “Advanced settings”.', 'restaurant-menu-manager' ); ?></p>
-				<div class="cmm-table-scroll">
-				<table class="widefat cmm-table cmm-groups">
-					<thead><tr><th><?php esc_html_e( 'Name', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Price applies to', 'restaurant-menu-manager' ); ?></th><th></th></tr></thead>
-					<tbody>
-					<?php foreach ( array_merge( array_values( $groups ), array( array( 'id' => 0, 'name' => '', 'price' => null, 'price_unit' => 'piece' ) ) ) as $g ) : ?>
-						<tr>
-							<td colspan="5">
-								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cmm-group-form">
-									<?php wp_nonce_field( 'cmm_save_group' ); ?>
-									<input type="hidden" name="action" value="cmm_save_group">
-									<input type="hidden" name="id" value="<?php echo esc_attr( $g['id'] ); ?>">
-									<input type="text" name="name" value="<?php echo esc_attr( $g['name'] ); ?>" placeholder="<?php esc_attr_e( 'New price group…', 'restaurant-menu-manager' ); ?>" aria-label="<?php esc_attr_e( 'Name', 'restaurant-menu-manager' ); ?>">
-									<input type="text" inputmode="decimal" name="price" value="<?php echo esc_attr( null === $g['price'] ? '' : CMM_Quote::num( $g['price'] ) ); ?>" placeholder="<?php esc_attr_e( 'Price', 'restaurant-menu-manager' ); ?>" class="small-text" aria-label="<?php esc_attr_e( 'Price', 'restaurant-menu-manager' ); ?>">
-									<select name="price_unit" aria-label="<?php esc_attr_e( 'Price applies to', 'restaurant-menu-manager' ); ?>">
-										<?php foreach ( $units as $k => $u ) : ?>
-											<option value="<?php echo esc_attr( $k ); ?>" <?php selected( $k, $g['price_unit'] ); ?>><?php echo esc_html( $u['label'] ); ?></option>
-										<?php endforeach; ?>
-									</select>
-									<button type="submit" class="cmm-btn cmm-btn--primary"><?php echo $g['id'] ? esc_html__( 'Save', 'restaurant-menu-manager' ) : '<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' . esc_html__( 'Add', 'restaurant-menu-manager' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed icon markup. ?></button>
-									<?php if ( $g['id'] ) : ?>
-										<a class="cmm-btn cmm-btn--danger" data-confirm="<?php esc_attr_e( 'Delete the price group? The dishes get their own price back.', 'restaurant-menu-manager' ); ?>" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_delete_group&id=' . $g['id'] ), 'cmm_delete_group' ) ); ?>"><?php esc_html_e( 'Delete', 'restaurant-menu-manager' ); ?></a>
-									<?php endif; ?>
-								</form>
-							</td>
-						</tr>
-					<?php endforeach; ?>
-					</tbody>
-				</table>
-				</div>
-			</div>
-
-			</div>
-
-			<div class="cmm-subpanel" id="cmm-psub-history" role="tabpanel" aria-labelledby="cmm-ptab-history" hidden>
-			<div class="cmm-card">
-				<h2><?php esc_html_e( 'Price history', 'restaurant-menu-manager' ); ?></h2>
-				<?php $history = CMM_DB::price_history( 0, 200 ); ?>
-				<?php if ( ! $history ) : ?>
-					<p><?php esc_html_e( 'No price changes recorded yet.', 'restaurant-menu-manager' ); ?></p>
-				<?php else : ?>
-					<div class="cmm-table-scroll">
-					<table class="widefat striped cmm-table">
-						<thead><tr><th><?php esc_html_e( 'Date', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Dish', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Before', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'After', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Changed by', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'How', 'restaurant-menu-manager' ); ?></th></tr></thead>
-						<tbody>
-						<?php foreach ( $history as $h ) : ?>
-							<tr>
-								<td><?php echo esc_html( mysql2date( 'd.m.Y H:i', $h['created_at'] ) ); ?></td>
-								<td><?php echo esc_html( $h['dish_name'] ? $h['dish_name'] : __( '(deleted dish)', 'restaurant-menu-manager' ) ); ?></td>
-								<td><?php echo null === $h['old_value'] ? '–' : esc_html( cmm_money( $h['old_value'] ) ); ?></td>
-								<td><strong><?php echo null === $h['new_value'] ? '–' : esc_html( cmm_money( $h['new_value'] ) ); ?></strong></td>
-								<td><?php echo esc_html( $h['user_name'] ); ?></td>
-								<td><?php echo esc_html( CMM_DB::source_label( $h['source'] ) . ( $h['note'] ? ' – ' . $h['note'] : '' ) ); ?></td>
-							</tr>
-						<?php endforeach; ?>
-						</tbody>
-					</table>
-					</div>
-				<?php endif; ?>
-			</div>
-			</div>
 		</div>
 		<?php
-	}
-
-	public static function handle_cancel_schedule() {
-		self::guard( 'cmm_cancel_schedule' );
-		CMM_Prices::cancel( absint( isset( $_GET['id'] ) ? $_GET['id'] : 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked in guard().
-		self::back( admin_url( 'admin.php?page=cmm-prices' ), 'cancelled' );
-	}
-
-	public static function handle_save_group() {
-		self::guard( 'cmm_save_group' );
-		$post = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked in guard(); CMM_DB::save_price_group() sanitizes.
-		if ( empty( $post['id'] ) && '' === trim( (string) ( isset( $post['name'] ) ? $post['name'] : '' ) ) ) {
-			self::back( admin_url( 'admin.php?page=cmm-prices' ), 'invalid' );
-		}
-		CMM_DB::save_price_group( $post, absint( isset( $post['id'] ) ? $post['id'] : 0 ) );
-		self::back( admin_url( 'admin.php?page=cmm-prices' ), 'saved' );
-	}
-
-	public static function handle_delete_group() {
-		self::guard( 'cmm_delete_group' );
-		CMM_DB::delete_price_group( absint( isset( $_GET['id'] ) ? $_GET['id'] : 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked in guard().
-		self::back( admin_url( 'admin.php?page=cmm-prices' ), 'deleted' );
 	}
 
 	/**
@@ -564,7 +435,7 @@ trait CMM_Admin_Pages {
 						<label class="cmm-choice"><input type="radio" name="cmm_mode" value="add"> <?php esc_html_e( 'Just add all rows as new dishes', 'restaurant-menu-manager' ); ?></label>
 						<p><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big"><?php esc_html_e( 'Start import', 'restaurant-menu-manager' ); ?></button></p>
 					</form>
-					<p class="cmm-hint"><?php esc_html_e( 'The dishes go into the right menu by themselves (the “Menu: …” column). Price changes go into the price history. Missing categories and menus are created.', 'restaurant-menu-manager' ); ?></p>
+					<p class="cmm-hint"><?php esc_html_e( 'The dishes go into the right menu by themselves (the “Menu: …” column). Missing categories and menus are created.', 'restaurant-menu-manager' ); ?></p>
 				</div>
 				<?php // The columns of the file next to the import (open: there is room for it). ?>
 				<details class="cmm-card cmm-help" open>
@@ -574,7 +445,7 @@ trait CMM_Admin_Pages {
 					<li><strong><?php esc_html_e( 'Price unit', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( implode( ', ', wp_list_pluck( cmm_units(), 'label' ) ) ); ?></li>
 					<li><strong><?php esc_html_e( 'Allergens', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( implode( ', ', cmm_allergens() ) ); ?></li>
 					<li><strong><?php esc_html_e( 'Labels', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( implode( ', ', cmm_diets() ) ); ?></li>
-					<li><strong><?php esc_html_e( 'From price / Hidden', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( CMM_Import_Export::yes_word() . ' / ' . CMM_Import_Export::no_word() ); ?></li>
+					<li><strong><?php esc_html_e( 'Hidden', 'restaurant-menu-manager' ); ?></strong> – <?php echo esc_html( CMM_Import_Export::yes_word() . ' / ' . CMM_Import_Export::no_word() ); ?></li>
 					<li><strong><?php echo esc_html( CMM_Import_Export::menu_column( '…' ) ); ?></strong> – <?php echo esc_html( sprintf( /* translators: %s: the word for yes */ __( 'one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu.', 'restaurant-menu-manager' ), CMM_Import_Export::yes_word() ) ); ?></li>
 				</ul>
 				</details>

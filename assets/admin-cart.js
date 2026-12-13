@@ -655,6 +655,12 @@
 			$('.cmm-dmc-photo-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-dm-img').on('change', syncDmImg);
+		// The cart's photo of a dish (Look of the cart): so too.
+		function syncCartImg() {
+			var $on = $('.cmm-cart-img-on').not('[hidden]').find('.cmm-cart-img');
+			$('.cmm-cart-photo-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-cart-img').on('change', syncCartImg);
 		// The heading of a menu: its settings only while it is on for the screen chosen.
 		function syncMt() {
 			var $on = $('.cmm-mt-on').not('[hidden]').find('.cmm-mt-show');
@@ -728,10 +734,8 @@
 			$('.cmm-md-more').prop('hidden', !$on.prop('checked'));
 		}
 		$('.cmm-md-show').on('change', syncMd);
-		// The “Cart” button in the dish window: one setting in two places, kept the same.
+		// The “Cart” button in the dish window: its icon greyed while the button is off (its value kept).
 		$(document).on('change', '.cmm-cartdm', function () {
-			$('.cmm-cartdm').prop('checked', this.checked);
-			// Its icon: greyed while the button is off (its value kept).
 			$('.cmm-dmc-sub').not('.cmm-cardcart-sub').toggleClass('is-off', !this.checked).find('input').attr('tabindex', this.checked ? null : '-1');
 		});
 		// The dish cards' Button tab: without “Add” the rest greyed; with the round “+” (of the view chosen) its text
@@ -775,7 +779,7 @@
 		$('.cmm-list-style').on('change', function () {
 			if (ldAuto) { $('.cmm-card-ld').prop('checked', this.value === 'menu').trigger('change', [true]); }
 		});
-		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncTp(); syncCi(); syncCt(); syncCd(); }, 0); });
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncCartImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncTp(); syncCi(); syncCt(); syncCd(); }, 0); });
 		// The space at the top (and its screen icons): greyed while the buttons do not stay at the top.
 		function syncStick(sw) {
 			$(sw).closest('.cmm-card').find('.cmm-stick-dep').toggleClass('is-off', !sw.checked).find('input, select, button').attr('tabindex', sw.checked ? null : '-1');
@@ -783,8 +787,13 @@
 		$('#cmm-cat-sticky, #cmm-menu-sticky').on('change', function () { syncStick(this); }).each(function () { syncStick(this); });
 
 		// “Goes to a page”: the choice of the page.
-		$('#cmm-cart-click').on('change', function () {
+		$('.cmm-cart-click').on('change', function () {
 			$('.cmm-cart-pagefield').prop('hidden', this.value !== 'page');
+		});
+
+		// Look of the cart: a line on, its fields shown (Window: the line between the dishes, its style sent – off: “none”, the hidden field; Total and bottom: the line over the total).
+		$(document).on('change', '.cmm-cartv-line-on', function () {
+			$(this).closest('.cmm-cartv-line').find('.cmm-cartv-line__more').prop('hidden', !this.checked).find('select[name="s[cartv_line_style]"]').prop('disabled', !this.checked);
 		});
 
 		// Settings → Texts: find a text (its label, the standard text or your own).

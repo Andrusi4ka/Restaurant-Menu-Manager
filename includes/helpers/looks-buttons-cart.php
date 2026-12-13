@@ -263,7 +263,7 @@ function cmm_cartv_css( $s ) {
 		$cls                  .= ' cmm-cart--left';
 		$vars['--cmm-cv-from'] = '-100%';
 	}
-	foreach ( array( 'cartv_bg' => 'bg', 'cartv_overlay' => 'ov', 'cartv_border_color' => 'bc', 'cartv_head_bg' => 'hbg', 'cartv_close_bg' => 'cbg', 'cartv_close_color' => 'cc', 'cartv_line_color' => 'lc', 'cartv_price_color' => 'pc', 'cartv_step_bg' => 'sbg', 'cartv_step_color' => 'sc', 'cartv_step_bg_hover' => 'shbg', 'cartv_total_color' => 'gc', 'cartv_foot_bg' => 'fbg' ) as $k => $v ) {
+	foreach ( array( 'cartv_bg' => 'bg', 'cartv_overlay' => 'ov', 'cartv_border_color' => 'bc', 'cartv_head_bg' => 'hbg', 'cartv_name_color' => 'nc', 'cartv_price_color' => 'pc', 'cartv_total_color' => 'gc', 'cartv_foot_bg' => 'fbg', 'cartv_dline_color' => 'dlc', 'cartv_tline_color' => 'tlc' ) as $k => $v ) {
 		$c = $col( $k );
 		if ( $c ) {
 			$vars[ '--cmm-cv-' . $v ] = $c;
@@ -277,19 +277,33 @@ function cmm_cartv_css( $s ) {
 	if ( 'center' === $s['cartv_title_align'] ) {
 		$cls .= ' cmm-cart--title-center';
 	}
-	foreach ( array( 'cartv_close_size' => array( 'cs', 24, 64 ), 'cartv_img_radius' => array( 'ir', 0, 999 ), 'cartv_step_radius' => array( 'sr', 0, 999 ) ) as $k => $p ) {
+	foreach ( array( 'cartv_dline_width' => array( 'dlw', 0, 20 ), 'cartv_tline_width' => array( 'tlw', 0, 20 ) ) as $k => $p ) {
 		$v = $px( $k, $p[1], $p[2] );
 		if ( '' !== $v ) {
 			$vars[ '--cmm-cv-' . $p[0] ] = $v;
 		}
 	}
-	$is = $px( 'cartv_img_size', 32, 200 );
-	if ( '' !== $is ) {
-		$vars['--cmm-cv-is'] = $is;
-		$cls                .= ' has-cv-is';
+	// The photo of a dish on each screen: its size (empty: the larger screen's, the computer's 64) and corners.
+	$is = cmm_dev_values( $s['cartv_img_size'] );
+	if ( array_filter( $is, 'is_numeric' ) ) {
+		foreach ( cmm_dev_chain( $is, '64' ) as $dev => $n ) {
+			$vars[ '--cmm-cv-is-' . $dev ] = max( 32, min( 200, (int) $n ) ) . 'px';
+		}
+		$cls .= ' has-cv-is';
+	}
+	foreach ( cmm_dev_chain( cmm_dev_values( $s['cartv_img_radius'] ), '' ) as $dev => $n ) {
+		if ( is_numeric( $n ) ) {
+			$vars[ '--cmm-cv-ir-' . $dev ] = max( 0, min( 999, (int) $n ) ) . 'px';
+		}
 	}
 	if ( in_array( $s['cartv_line_style'], array( 'dotted', 'dashed', 'none' ), true ) ) {
 		$vars['--cmm-cv-ls'] = $s['cartv_line_style'];
+	}
+	if ( in_array( $s['cartv_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+		$vars['--cmm-cv-bs'] = $s['cartv_border_style'];
+	}
+	if ( in_array( $s['cartv_tline_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+		$vars['--cmm-cv-tls'] = $s['cartv_tline_style'];
 	}
 	if ( 'none' === $s['cartv_total_line'] ) {
 		$cls .= ' has-cv-tl';

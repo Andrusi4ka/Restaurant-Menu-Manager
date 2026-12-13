@@ -19,19 +19,19 @@ msgstr ""
 msgid "Dishes and categories"
 msgstr ""
 
-#: includes/class-cmm-admin.php:89 includes/class-cmm-import-export.php:40
-#: includes/class-cmm-prices.php:227
+#: includes/class-cmm-admin.php:89 includes/class-cmm-import-export.php:36
+#: includes/class-cmm-prices.php:193
 #: includes/admin/trait-cmm-admin-pages.php:79
-#: includes/admin/trait-cmm-admin-pages.php:339
+#: includes/admin/trait-cmm-admin-pages.php:334
 #: includes/admin/trait-cmm-admin-shortcodes.php:34
 #: includes/admin/trait-cmm-admin-shortcodes.php:426
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:58
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:57
 #: includes/frontend/trait-cmm-frontend-parts.php:156
 msgid "Menus"
 msgstr ""
 
-#: includes/class-cmm-admin.php:90 includes/admin/trait-cmm-admin-pages.php:313
-#: includes/admin/trait-cmm-admin-pages.php:408
+#: includes/class-cmm-admin.php:90 includes/admin/trait-cmm-admin-pages.php:308
+#: includes/admin/trait-cmm-admin-pages.php:398
 #: includes/admin/trait-cmm-admin-settings.php:21
 msgid "Prices"
 msgstr ""
@@ -54,87 +54,83 @@ msgid "The copy has been made. It is saved as a draft."
 msgstr ""
 
 #: includes/class-cmm-admin.php:115
-msgid "The scheduled change has been cancelled."
-msgstr ""
-
-#: includes/class-cmm-admin.php:116
 msgid "Something is missing. Check the fields and try again."
 msgstr ""
 
-#: includes/class-cmm-admin.php:117
+#: includes/class-cmm-admin.php:116
 msgid "The settings are saved. The field “Order” has been added to the order form – you can rename or move it in WPForms."
 msgstr ""
 
-#: includes/class-cmm-admin.php:133 includes/class-cmm-backup.php:92
-#: includes/class-cmm-backup.php:114 includes/class-cmm-backup.php:185
-#: includes/class-cmm-backup.php:271 includes/class-cmm-backup.php:374
-#: includes/class-cmm-import-export.php:53
-#: includes/class-cmm-import-export.php:261
+#: includes/class-cmm-admin.php:132 includes/class-cmm-backup.php:91
+#: includes/class-cmm-backup.php:113 includes/class-cmm-backup.php:184
+#: includes/class-cmm-backup.php:269 includes/class-cmm-backup.php:372
+#: includes/class-cmm-import-export.php:49
+#: includes/class-cmm-import-export.php:253
 msgid "You do not have access."
 msgstr ""
 
-#: includes/class-cmm-backup.php:119
+#: includes/class-cmm-backup.php:118
 msgid "There is nothing to put back."
 msgstr ""
 
-#: includes/class-cmm-backup.php:195
+#: includes/class-cmm-backup.php:194
 msgid "Too many wrong passwords. Try again in 15 minutes."
 msgstr ""
 
-#: includes/class-cmm-backup.php:206
+#: includes/class-cmm-backup.php:205
 msgid "The password is wrong. Nothing was deleted."
 msgstr ""
 
-#: includes/class-cmm-backup.php:275
+#: includes/class-cmm-backup.php:273
 #: includes/admin/trait-cmm-admin-settings.php:297
 msgid "This server cannot make ZIP files (the PHP extension “zip” is missing)."
 msgstr ""
 
-#: includes/class-cmm-backup.php:281
+#: includes/class-cmm-backup.php:279
 msgid "The backup file could not be made."
 msgstr ""
 
-#: includes/class-cmm-backup.php:378
+#: includes/class-cmm-backup.php:376
 msgid "This server cannot read ZIP files (the PHP extension “zip” is missing)."
 msgstr ""
 
-#: includes/class-cmm-backup.php:381
+#: includes/class-cmm-backup.php:379
 msgid "Tick the box to confirm that the current data will be replaced."
 msgstr ""
 
-#: includes/class-cmm-backup.php:386
+#: includes/class-cmm-backup.php:384
 msgid "Choose the backup file (ZIP) first. If you did, the file may be larger than the server allows."
 msgstr ""
 
-#: includes/class-cmm-backup.php:402
+#: includes/class-cmm-backup.php:400
 msgid "This is not a backup file of the menu. Choose a ZIP file made with “Download backup”."
 msgstr ""
 
-#: includes/class-cmm-backup.php:415
+#: includes/class-cmm-backup.php:413
 msgid "The backup was made with a newer version of the plugin. Update the plugin first."
 msgstr ""
 
-#: includes/class-cmm-backup.php:439
+#: includes/class-cmm-backup.php:437
 msgid "The backup could not be restored. Nothing was changed."
 msgstr ""
 
-#: includes/class-cmm-backup.php:481
+#: includes/class-cmm-backup.php:479
 msgid "This backup has no texts (it was made with an older version of the plugin): the texts on this website stay as they are."
 msgstr ""
 
-#: includes/class-cmm-backup.php:565
+#: includes/class-cmm-backup.php:563
 msgid "The order form of the backup (“%1$s”) is not on this website. The order form chosen here stays: “%2$s”."
 msgstr ""
 
-#: includes/class-cmm-backup.php:567
+#: includes/class-cmm-backup.php:565
 msgid "The order form of the backup (“%s”) is not on this website. Choose the order form in Settings → Ordering on the website."
 msgstr ""
 
-#: includes/class-cmm-backup.php:571
+#: includes/class-cmm-backup.php:569
 msgid "The cart page of the backup (“%1$s”) is not on this website. The cart page chosen here stays: “%2$s”."
 msgstr ""
 
-#: includes/class-cmm-backup.php:573
+#: includes/class-cmm-backup.php:571
 msgid "The cart page of the backup (“%s”) is not on this website. Choose the page in Settings → Appearance → Cart."
 msgstr ""
 
@@ -154,9 +150,7 @@ msgstr ""
 msgid "Checking the order…"
 msgstr ""
 
-#: includes/class-cmm-cart.php:131
-#: includes/admin/trait-cmm-admin-assets.php:186
-#: includes/admin/trait-cmm-admin-pages.php:39
+#: includes/class-cmm-cart.php:131 includes/admin/trait-cmm-admin-pages.php:39
 msgid "Loading…"
 msgstr ""
 
@@ -165,8 +159,6 @@ msgid "Something went wrong. Please try again."
 msgstr ""
 
 #: includes/class-cmm-cart.php:133
-#: includes/admin/trait-cmm-admin-assets.php:250
-#: includes/cart/trait-cmm-cart-order.php:272
 msgid "per order"
 msgstr ""
 
@@ -175,7 +167,7 @@ msgid "dish"
 msgstr ""
 
 #: includes/class-cmm-cart.php:135
-#: includes/admin/trait-cmm-admin-assets.php:276
+#: includes/admin/trait-cmm-admin-assets.php:231
 msgid "dishes"
 msgstr ""
 
@@ -183,7 +175,7 @@ msgstr ""
 msgid "This dish is no longer available."
 msgstr ""
 
-#: includes/class-cmm-cart.php:137 includes/class-cmm-prices.php:246
+#: includes/class-cmm-cart.php:137 includes/class-cmm-prices.php:212
 #: includes/class-cmm-wpbakery.php:48
 #: includes/admin/trait-cmm-admin-design-basics.php:24
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
@@ -200,11 +192,11 @@ msgid "Only you as an administrator see this"
 msgstr ""
 
 #: includes/class-cmm-frontend.php:94
-#: includes/admin/trait-cmm-admin-assets.php:207
+#: includes/admin/trait-cmm-admin-assets.php:199
 #: includes/admin/trait-cmm-admin-fields.php:194
 #: includes/admin/trait-cmm-admin-pages.php:172
-#: includes/cart/trait-cmm-cart-panel.php:91
-#: includes/frontend/trait-cmm-frontend-render.php:247
+#: includes/cart/trait-cmm-cart-panel.php:99
+#: includes/frontend/trait-cmm-frontend-render.php:245
 msgid "Close"
 msgstr ""
 
@@ -216,39 +208,37 @@ msgstr ""
 msgid "This file is not an image in an allowed format (JPG, PNG, GIF, WebP or AVIF)."
 msgstr ""
 
-#: includes/class-cmm-import-export.php:26 includes/class-cmm-prices.php:239
-#: includes/admin/trait-cmm-admin-assets.php:225
+#: includes/class-cmm-import-export.php:26 includes/class-cmm-prices.php:205
+#: includes/admin/trait-cmm-admin-assets.php:214
 #: includes/admin/trait-cmm-admin-shortcodes.php:380
 #: includes/admin/trait-cmm-admin-shortcodes.php:426
-#: includes/helpers/features.php:153 includes/helpers/format.php:237
+#: includes/helpers/features.php:144 includes/helpers/format.php:219
 msgid "Category"
 msgstr ""
 
 #: includes/class-cmm-import-export.php:27
-#: includes/admin/trait-cmm-admin-assets.php:176
+#: includes/admin/trait-cmm-admin-assets.php:170
 msgid "Subcategory"
 msgstr ""
 
 #: includes/class-cmm-import-export.php:28
-#: includes/admin/trait-cmm-admin-assets.php:224
+#: includes/admin/trait-cmm-admin-assets.php:213
 #: includes/admin/trait-cmm-admin-design-categories.php:285
 #: includes/admin/trait-cmm-admin-design-complex.php:100
 #: includes/admin/trait-cmm-admin-design-dish-window.php:100
 #: includes/admin/trait-cmm-admin-design-dishes.php:262
 #: includes/admin/trait-cmm-admin-design-menus.php:113
 #: includes/admin/trait-cmm-admin-design-menus.php:345
-#: includes/admin/trait-cmm-admin-pages.php:451
-#: includes/admin/trait-cmm-admin-pages.php:460
 #: includes/admin/trait-cmm-admin-shortcodes.php:71
 #: includes/admin/trait-cmm-admin-shortcodes.php:393
 #: includes/admin/trait-cmm-admin-shortcodes.php:441
-#: includes/helpers/features.php:143 includes/helpers/features.php:152
+#: includes/helpers/features.php:134 includes/helpers/features.php:143
 msgid "Name"
 msgstr ""
 
 #: includes/class-cmm-import-export.php:29
-#: includes/admin/trait-cmm-admin-assets.php:190
-#: includes/admin/trait-cmm-admin-assets.php:229
+#: includes/admin/trait-cmm-admin-assets.php:182
+#: includes/admin/trait-cmm-admin-assets.php:218
 #: includes/admin/trait-cmm-admin-design-categories.php:286
 #: includes/admin/trait-cmm-admin-design-complex.php:158
 #: includes/admin/trait-cmm-admin-design-dish-window.php:230
@@ -258,108 +248,90 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-shortcodes.php:395
 #: includes/admin/trait-cmm-admin-shortcodes.php:442
 #: includes/helpers/features.php:82 includes/helpers/fonts.php:175
-#: includes/helpers/format.php:236
+#: includes/helpers/format.php:218
 msgid "Description"
 msgstr ""
 
 #: includes/class-cmm-import-export.php:30
-#: includes/admin/trait-cmm-admin-assets.php:230
+#: includes/admin/trait-cmm-admin-assets.php:219
 #: includes/admin/trait-cmm-admin-design-complex.php:170
 #: includes/admin/trait-cmm-admin-design-dish-window.php:231
 #: includes/admin/trait-cmm-admin-design-dishes.php:413
 #: includes/admin/trait-cmm-admin-shortcodes.php:445
-#: includes/helpers/features.php:84 includes/helpers/format.php:235
+#: includes/helpers/features.php:84 includes/helpers/format.php:217
 msgid "Ingredients"
 msgstr ""
 
-#: includes/class-cmm-import-export.php:31 includes/class-cmm-rest.php:305
-#: includes/admin/trait-cmm-admin-assets.php:96
-#: includes/admin/trait-cmm-admin-assets.php:231
-#: includes/admin/trait-cmm-admin-assets.php:248
+#: includes/class-cmm-import-export.php:31
+#: includes/admin/trait-cmm-admin-assets.php:93
+#: includes/admin/trait-cmm-admin-assets.php:220
 #: includes/admin/trait-cmm-admin-design-complex.php:74
 #: includes/admin/trait-cmm-admin-design-dish-window.php:101
 #: includes/admin/trait-cmm-admin-design-dishes.php:263
-#: includes/admin/trait-cmm-admin-pages.php:451
-#: includes/admin/trait-cmm-admin-pages.php:461
 #: includes/admin/trait-cmm-admin-shortcodes.php:443
-#: includes/helpers/features.php:24 includes/helpers/features.php:154
+#: includes/helpers/features.php:24 includes/helpers/features.php:145
 #: includes/helpers/fonts.php:176
 msgid "Price"
 msgstr ""
 
 #: includes/class-cmm-import-export.php:32
-#: includes/admin/trait-cmm-admin-pages.php:574
+#: includes/admin/trait-cmm-admin-pages.php:445
 msgid "Price unit"
 msgstr ""
 
 #: includes/class-cmm-import-export.php:33
-msgid "From price"
-msgstr ""
-
-#: includes/class-cmm-import-export.php:34
-msgid "Minimum"
-msgstr ""
-
-#: includes/class-cmm-import-export.php:35
-#: includes/admin/trait-cmm-admin-assets.php:193
+#: includes/admin/trait-cmm-admin-assets.php:185
 #: includes/admin/trait-cmm-admin-design-complex.php:172
 #: includes/admin/trait-cmm-admin-design-dish-window.php:234
 #: includes/admin/trait-cmm-admin-design-dishes.php:416
 #: includes/admin/trait-cmm-admin-design-filters.php:77
-#: includes/admin/trait-cmm-admin-pages.php:575
+#: includes/admin/trait-cmm-admin-pages.php:446
 #: includes/admin/trait-cmm-admin-shortcodes.php:446
-#: includes/helpers/features.php:86 includes/helpers/format.php:238
+#: includes/helpers/features.php:86 includes/helpers/format.php:220
 msgid "Allergens"
 msgstr ""
 
-#: includes/class-cmm-import-export.php:36
-#: includes/admin/trait-cmm-admin-assets.php:199
-#: includes/admin/trait-cmm-admin-pages.php:576
+#: includes/class-cmm-import-export.php:34
+#: includes/admin/trait-cmm-admin-assets.php:191
+#: includes/admin/trait-cmm-admin-pages.php:447
 msgid "Labels"
 msgstr ""
 
-#: includes/class-cmm-import-export.php:37
-#: includes/admin/trait-cmm-admin-assets.php:203
+#: includes/class-cmm-import-export.php:35
+#: includes/admin/trait-cmm-admin-assets.php:195
+#: includes/admin/trait-cmm-admin-pages.php:448
 msgid "Hidden"
 msgstr ""
 
-#: includes/class-cmm-import-export.php:38
-msgid "Season from"
-msgstr ""
-
-#: includes/class-cmm-import-export.php:39
-msgid "Season to"
-msgstr ""
-
-#: includes/class-cmm-import-export.php:178
+#: includes/class-cmm-import-export.php:170
 msgid "Menu: %s"
 msgstr ""
 
-#: includes/class-cmm-import-export.php:185
+#: includes/class-cmm-import-export.php:177
 msgid "yes"
 msgstr ""
 
-#: includes/class-cmm-import-export.php:192
+#: includes/class-cmm-import-export.php:184
 msgid "no"
 msgstr ""
 
-#: includes/class-cmm-import-export.php:267
+#: includes/class-cmm-import-export.php:259
 msgid "Choose a CSV file first."
 msgstr ""
 
-#: includes/class-cmm-import-export.php:287
+#: includes/class-cmm-import-export.php:279
 msgid "The file is empty."
 msgstr ""
 
-#: includes/class-cmm-import-export.php:308
+#: includes/class-cmm-import-export.php:300
 msgid "No column headings were found in the file."
 msgstr ""
 
-#: includes/class-cmm-import-export.php:322
+#: includes/class-cmm-import-export.php:314
 msgid "The file must have a column called “Name”."
 msgstr ""
 
-#: includes/class-cmm-install.php:64
+#: includes/class-cmm-install.php:61
 msgid "Menu manager"
 msgstr ""
 
@@ -372,7 +344,7 @@ msgid "The demo dishes could not be made on this server, so the dishes of your w
 msgstr ""
 
 #: includes/class-cmm-preview.php:392
-#: includes/admin/trait-cmm-admin-design-basics.php:197
+#: includes/admin/trait-cmm-admin-design-basics.php:203
 msgid "Starters"
 msgstr ""
 
@@ -564,231 +536,193 @@ msgstr ""
 msgid "Choose your favourites – for 4 persons or more."
 msgstr ""
 
-#: includes/class-cmm-prices.php:42
+#: includes/class-cmm-prices.php:22
 msgid "No rounding"
 msgstr ""
 
-#: includes/class-cmm-prices.php:44
+#: includes/class-cmm-prices.php:24
 msgid "To whole numbers (%s)"
 msgstr ""
 
-#: includes/class-cmm-prices.php:46 includes/class-cmm-prices.php:48
+#: includes/class-cmm-prices.php:26 includes/class-cmm-prices.php:28
 msgid "To the nearest %s"
 msgstr ""
 
-#: includes/class-cmm-prices.php:49
+#: includes/class-cmm-prices.php:29
 msgid "Ends in 9 (e.g. 249)"
 msgstr ""
 
-#: includes/class-cmm-prices.php:86
-msgid "Undone"
-msgstr ""
-
-#: includes/class-cmm-prices.php:122
+#: includes/class-cmm-prices.php:91
 msgid "Enter how much."
 msgstr ""
 
-#: includes/class-cmm-prices.php:219
+#: includes/class-cmm-prices.php:185
 #: includes/admin/trait-cmm-admin-design-basics.php:27
 #: includes/admin/trait-cmm-admin-pages.php:38
-#: includes/admin/trait-cmm-admin-pages.php:333
+#: includes/admin/trait-cmm-admin-pages.php:328
 #: includes/admin/trait-cmm-admin-shortcodes.php:35
 #: includes/frontend/trait-cmm-frontend-tools.php:208
-#: includes/frontend/trait-cmm-frontend-tools.php:316
+#: includes/frontend/trait-cmm-frontend-tools.php:315
 #: includes/helpers/features.php:23
 msgid "Categories"
 msgstr ""
 
-#: includes/class-cmm-prices.php:229 includes/class-cmm-prices.php:255
-#: includes/admin/trait-cmm-admin-assets.php:170
-#: includes/admin/trait-cmm-admin-pages.php:329
+#: includes/class-cmm-prices.php:195 includes/class-cmm-prices.php:214
+#: includes/admin/trait-cmm-admin-assets.php:164
+#: includes/admin/trait-cmm-admin-pages.php:324
 msgid "All dishes"
 msgstr ""
 
-#: includes/class-cmm-prices.php:232
+#: includes/class-cmm-prices.php:198
 msgid "except %d dish"
 msgid_plural "except %d dishes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-prices.php:253 includes/class-cmm-texts.php:47
-#: includes/admin/trait-cmm-admin-shortcodes.php:36
-#: includes/helpers/features.php:22 includes/helpers/features.php:146
-msgid "Dishes"
-msgstr ""
-
-#: includes/class-cmm-prices.php:354
-#: includes/admin/trait-cmm-admin-assets.php:102
-#: includes/admin/trait-cmm-admin-assets.php:219
-#: includes/db/trait-cmm-db-menus.php:45
-msgid "Price group"
-msgstr ""
-
-#: includes/class-cmm-prices.php:467
-msgid "Scheduled price change"
-msgstr ""
-
-#: includes/class-cmm-prices.php:521
+#: includes/class-cmm-prices.php:353
 msgid "New price: %s"
 msgstr ""
 
-#: includes/class-cmm-quote.php:198
+#: includes/class-cmm-quote.php:140
 msgid "Ordering is not enabled for this menu."
 msgstr ""
 
-#: includes/class-cmm-quote.php:201
+#: includes/class-cmm-quote.php:143
 msgid "The menu is not published."
 msgstr ""
 
-#: includes/class-cmm-quote.php:208
+#: includes/class-cmm-quote.php:150
 msgid "Enter the number of persons."
 msgstr ""
 
-#: includes/class-cmm-quote.php:211
+#: includes/class-cmm-quote.php:153
 msgid "The minimum number of persons for this menu is %d."
 msgstr ""
 
-#: includes/class-cmm-quote.php:241 includes/cart/trait-cmm-cart-order.php:249
+#: includes/class-cmm-quote.php:183 includes/cart/trait-cmm-cart-order.php:247
 msgid "Choose %s dishes of the menu."
 msgstr ""
 
-#: includes/class-cmm-quote.php:260 includes/cart/trait-cmm-cart-order.php:91
+#: includes/class-cmm-quote.php:202 includes/cart/trait-cmm-cart-order.php:90
 msgid "One of the dishes you chose is no longer available. Remove it and try again."
 msgstr ""
 
-#: includes/class-cmm-quote.php:270
-msgid "“%s” is not available now."
-msgstr ""
-
-#: includes/class-cmm-quote.php:282
-msgid "The minimum quantity for “%1$s” is %2$s %3$s."
-msgstr ""
-
-#: includes/class-cmm-quote.php:323 includes/class-cmm-wpforms.php:328
-#: includes/cart/trait-cmm-cart-order.php:99
+#: includes/class-cmm-quote.php:233 includes/class-cmm-wpforms.php:328
+#: includes/cart/trait-cmm-cart-order.php:98
 msgid "You have not chosen any dishes yet."
 msgstr ""
 
-#: includes/class-cmm-quote.php:340
+#: includes/class-cmm-quote.php:250
 msgid "The minimum order amount is %1$s. You have chosen %2$s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:396
+#: includes/class-cmm-quote.php:306
 msgid "The menu is available from %1$s to %2$s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:400
+#: includes/class-cmm-quote.php:310
 msgid "The menu is available from %s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:403
+#: includes/class-cmm-quote.php:313
 msgid "The menu is available until and including %s."
 msgstr ""
 
-#: includes/class-cmm-quote.php:415
+#: includes/class-cmm-quote.php:325
 msgid "price on request"
 msgstr ""
 
-#: includes/class-cmm-quote.php:415
+#: includes/class-cmm-quote.php:325
 #: includes/frontend/trait-cmm-frontend-dish-looks.php:350
 #: includes/helpers/format.php:51
 msgid "per person"
 msgstr ""
 
-#: includes/class-cmm-quote.php:419
+#: includes/class-cmm-quote.php:329
 #: includes/admin/trait-cmm-admin-pages.php:127
 #: includes/frontend/trait-cmm-frontend-dish-looks.php:347
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:75
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:74
 msgid "%d dish"
 msgid_plural "%d dishes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-quote.php:420 includes/class-cmm-quote.php:435
+#: includes/class-cmm-quote.php:330 includes/class-cmm-quote.php:341
 msgid "On request"
 msgstr ""
 
-#: includes/class-cmm-rest.php:164
+#: includes/class-cmm-rest.php:158
 msgid "Category not found."
 msgstr ""
 
-#: includes/class-cmm-rest.php:165
+#: includes/class-cmm-rest.php:159
 msgid "Dish not found."
 msgstr ""
 
-#: includes/class-cmm-rest.php:166
-#: includes/admin/trait-cmm-admin-assets.php:312
+#: includes/class-cmm-rest.php:160
+#: includes/admin/trait-cmm-admin-assets.php:267
 #: includes/frontend/trait-cmm-frontend-print.php:23
 #: includes/frontend/trait-cmm-frontend-print.php:39
 msgid "Menu not found."
 msgstr ""
 
-#: includes/class-cmm-rest.php:216
-#: includes/admin/trait-cmm-admin-assets.php:288
+#: includes/class-cmm-rest.php:210
+#: includes/admin/trait-cmm-admin-assets.php:243
 msgid "Fill in: %s"
 msgstr ""
 
-#: includes/class-cmm-rest.php:339
-msgid "Enter the new price and date."
-msgstr ""
-
-#: includes/class-cmm-rest.php:343
-msgid "The time must be in the future."
-msgstr ""
-
-#: includes/class-cmm-rest.php:426
+#: includes/class-cmm-rest.php:358
 msgid "%d price changed."
 msgid_plural "%d prices changed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-rest.php:426
+#: includes/class-cmm-rest.php:358
 msgid "No price changed."
 msgstr ""
 
-#: includes/class-cmm-rest.php:447 includes/admin/trait-cmm-admin-pages.php:307
-#: includes/admin/trait-cmm-admin-pages.php:390
-msgid "All prices"
-msgstr ""
-
-#: includes/class-cmm-rest.php:452
+#: includes/class-cmm-rest.php:384
 msgid "Saved: %d dish."
 msgid_plural "Saved: %d dishes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-rest.php:461
+#: includes/class-cmm-rest.php:393
 msgid "There is no change to undo."
 msgstr ""
 
-#: includes/class-cmm-rest.php:464
+#: includes/class-cmm-rest.php:396
 msgid "%1$d prices put back; %2$d were changed again since and stay as they are."
 msgstr ""
 
-#: includes/class-cmm-rest.php:464
+#: includes/class-cmm-rest.php:396
 msgid "%d price put back."
 msgid_plural "%d prices put back."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cmm-rest.php:597
+#: includes/class-cmm-rest.php:529
 msgid "Ordering is not set up yet. Please contact us directly."
 msgstr ""
 
-#: includes/class-cmm-rest.php:621
+#: includes/class-cmm-rest.php:553
 msgid "Too many orders were started from your connection. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:56
-#: includes/admin/trait-cmm-admin-cart.php:61
-#: includes/admin/trait-cmm-admin-cart.php:431
+#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:539
 #: includes/admin/trait-cmm-admin-design-basics.php:32
 #: includes/admin/trait-cmm-admin-shortcodes.php:37
 #: includes/cart/trait-cmm-cart-icon.php:30
 #: includes/cart/trait-cmm-cart-icon.php:219
-#: includes/frontend/trait-cmm-frontend-dishes.php:43
-#: includes/frontend/trait-cmm-frontend-render.php:247
+#: includes/frontend/trait-cmm-frontend-dishes.php:42
+#: includes/frontend/trait-cmm-frontend-render.php:245
 msgid "Cart"
+msgstr ""
+
+#: includes/class-cmm-texts.php:47
+#: includes/admin/trait-cmm-admin-shortcodes.php:36
+#: includes/helpers/features.php:22 includes/helpers/features.php:137
+msgid "Dishes"
 msgstr ""
 
 #: includes/class-cmm-texts.php:48
@@ -801,7 +735,7 @@ msgid "All menus shown on the website"
 msgstr ""
 
 #: includes/class-cmm-wpbakery.php:33
-#: includes/admin/trait-cmm-admin-design-basics.php:332
+#: includes/admin/trait-cmm-admin-design-basics.php:338
 msgid "Show"
 msgstr ""
 
@@ -848,7 +782,7 @@ msgid "Compact"
 msgstr ""
 
 #: includes/class-cmm-wpbakery.php:67
-#: includes/admin/trait-cmm-admin-design-basics.php:87
+#: includes/admin/trait-cmm-admin-design-basics.php:88
 #: includes/admin/trait-cmm-admin-design-categories.php:259
 msgid "Images"
 msgstr ""
@@ -897,653 +831,500 @@ msgid "We could not find your order. Go back to the menu and click “Continue t
 msgstr ""
 
 #: includes/class-cmm-wpforms.php:414
-#: includes/admin/trait-cmm-admin-cart.php:322
+#: includes/admin/trait-cmm-admin-cart.php:430
 msgid "Menu: order summary"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:37
+#: includes/admin/trait-cmm-admin-assets.php:34
 msgid "Picture for the cart icon"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:38
+#: includes/admin/trait-cmm-admin-assets.php:35
 msgid "Use this picture"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:39
+#: includes/admin/trait-cmm-admin-assets.php:36
 msgid "Choose a picture"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:40
-#: includes/admin/trait-cmm-admin-assets.php:238
-#: includes/admin/trait-cmm-admin-cart.php:384
-#: includes/admin/trait-cmm-admin-cart.php:388
+#: includes/admin/trait-cmm-admin-assets.php:37
+#: includes/admin/trait-cmm-admin-assets.php:225
+#: includes/admin/trait-cmm-admin-cart.php:492
+#: includes/admin/trait-cmm-admin-cart.php:496
 msgid "Add photo"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:41
-#: includes/admin/trait-cmm-admin-assets.php:240
-#: includes/admin/trait-cmm-admin-cart.php:384
-#: includes/admin/trait-cmm-admin-cart.php:390
+#: includes/admin/trait-cmm-admin-assets.php:38
+#: includes/admin/trait-cmm-admin-assets.php:226
+#: includes/admin/trait-cmm-admin-cart.php:492
+#: includes/admin/trait-cmm-admin-cart.php:498
 msgid "Change photo"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:56
+#: includes/admin/trait-cmm-admin-assets.php:53
 msgid "Colour picker"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:57
+#: includes/admin/trait-cmm-admin-assets.php:54
 msgid "Choose colour"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:58
+#: includes/admin/trait-cmm-admin-assets.php:55
 msgid "Colour"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:59
-#: includes/admin/trait-cmm-admin-assets.php:209
-#: includes/admin/trait-cmm-admin-pages.php:434
+#: includes/admin/trait-cmm-admin-assets.php:56
+#: includes/admin/trait-cmm-admin-assets.php:201
 msgid "Cancel"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:60
+#: includes/admin/trait-cmm-admin-assets.php:57
 msgid "Back to the colour it had when opened"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:61
+#: includes/admin/trait-cmm-admin-assets.php:58
 msgid "Colour code"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:62
+#: includes/admin/trait-cmm-admin-assets.php:59
 msgid "Colour and brightness"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:63
+#: includes/admin/trait-cmm-admin-assets.php:60
 msgid "Hue"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:64
+#: includes/admin/trait-cmm-admin-assets.php:61
 msgid "Default"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:65
+#: includes/admin/trait-cmm-admin-assets.php:62
 msgid "Back to the default colour"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:66
+#: includes/admin/trait-cmm-admin-assets.php:63
 msgid "Pick a colour from the screen"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:93
-#: includes/admin/trait-cmm-admin-pages.php:491
+#: includes/admin/trait-cmm-admin-assets.php:90
 #: includes/admin/trait-cmm-admin-shortcodes.php:426
 msgid "Dish"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:94
+#: includes/admin/trait-cmm-admin-assets.php:91
 msgid "Price now"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:95
-#: includes/admin/trait-cmm-admin-assets.php:262
+#: includes/admin/trait-cmm-admin-assets.php:92
 msgid "New price"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:97
-#: includes/admin/trait-cmm-admin-assets.php:192
-#: includes/admin/trait-cmm-admin-assets.php:232
-#: includes/admin/trait-cmm-admin-pages.php:451
-#: includes/admin/trait-cmm-admin-pages.php:462
+#: includes/admin/trait-cmm-admin-assets.php:94
+#: includes/admin/trait-cmm-admin-assets.php:184
+#: includes/admin/trait-cmm-admin-assets.php:221
 msgid "Price applies to"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:98
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:57
+#: includes/admin/trait-cmm-admin-assets.php:95
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:56
 #: includes/frontend/trait-cmm-frontend-parts.php:156
 #: includes/frontend/trait-cmm-frontend-tools.php:210
-#: includes/frontend/trait-cmm-frontend-tools.php:314
+#: includes/frontend/trait-cmm-frontend-tools.php:313
 msgid "All"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:99
+#: includes/admin/trait-cmm-admin-assets.php:96
 msgid "Change this one"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:101
-msgid "The price comes from the group “%s”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:103
+#: includes/admin/trait-cmm-admin-assets.php:97
 msgid "Typed by hand"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:104
+#: includes/admin/trait-cmm-admin-assets.php:98
 msgid "No dishes with a price were found in the selection."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:105
-#: includes/admin/trait-cmm-admin-pages.php:378
+#: includes/admin/trait-cmm-admin-assets.php:99
+#: includes/admin/trait-cmm-admin-pages.php:370
 msgid "Enter how much, and the new prices show here at once."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:107
+#: includes/admin/trait-cmm-admin-assets.php:101
 msgid "Prices that change: %d"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:108
-#: includes/admin/trait-cmm-admin-pages.php:381
+#: includes/admin/trait-cmm-admin-assets.php:102
+#: includes/admin/trait-cmm-admin-pages.php:373
 msgid "Change the prices now"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:110
+#: includes/admin/trait-cmm-admin-assets.php:104
 msgid "Change %d prices now?"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:112
+#: includes/admin/trait-cmm-admin-assets.php:106
 msgid "Last change: %1$s (%2$s)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:113
+#: includes/admin/trait-cmm-admin-assets.php:107
 msgid "Put the prices back as they were before this change?"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:114
+#: includes/admin/trait-cmm-admin-assets.php:108
 msgid "The prices you changed are not saved yet."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:115
+#: includes/admin/trait-cmm-admin-assets.php:109
 msgid "Nothing found."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:116
-#: includes/frontend/trait-cmm-frontend-render.php:110
+#: includes/admin/trait-cmm-admin-assets.php:110
+#: includes/frontend/trait-cmm-frontend-render.php:108
 msgid "Other"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:117
-#: includes/cart/trait-cmm-cart-order.php:246
-#: includes/cart/trait-cmm-cart-order.php:287 includes/helpers/format.php:75
-#: includes/helpers/format.php:124
+#: includes/admin/trait-cmm-admin-assets.php:111
+#: includes/cart/trait-cmm-cart-order.php:244
+#: includes/cart/trait-cmm-cart-order.php:274 includes/helpers/format.php:75
+#: includes/helpers/format.php:123
 msgid "Price on request"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:171
+#: includes/admin/trait-cmm-admin-assets.php:165
 msgid "No category"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:172
+#: includes/admin/trait-cmm-admin-assets.php:166
 #: includes/admin/trait-cmm-admin-pages.php:40
-#: includes/db/trait-cmm-db-categories.php:225
+#: includes/db/trait-cmm-db-categories.php:196
 msgid "New category"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:173
+#: includes/admin/trait-cmm-admin-assets.php:167
 msgid "New subcategory"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:174
+#: includes/admin/trait-cmm-admin-assets.php:168
 msgid "Create"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:175
+#: includes/admin/trait-cmm-admin-assets.php:169
 msgid "E.g. Coffee"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:177
+#: includes/admin/trait-cmm-admin-assets.php:171
 #: includes/admin/trait-cmm-admin-pages.php:147
 msgid "Edit"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:178
+#: includes/admin/trait-cmm-admin-assets.php:172
 #: includes/admin/trait-cmm-admin-pages.php:28
-#: includes/db/trait-cmm-db-dishes.php:173
+#: includes/db/trait-cmm-db-dishes.php:125
 msgid "New dish"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:179
+#: includes/admin/trait-cmm-admin-assets.php:173
 msgid "E.g. Cappuccino"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:180
-msgid "Labels, recommendations and the rest can be added later under “Advanced settings”."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:181
+#: includes/admin/trait-cmm-admin-assets.php:174
 msgid "Diet"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:182
+#: includes/admin/trait-cmm-admin-assets.php:175
 msgid "E.g. espresso, milk foam"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:183
+#: includes/admin/trait-cmm-admin-assets.php:176
 msgid "Saving…"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:184
+#: includes/admin/trait-cmm-admin-assets.php:177
 msgid "All changes are saved"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:185
+#: includes/admin/trait-cmm-admin-assets.php:178
 msgid "Could not save. Check your internet connection and try again."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:187
+#: includes/admin/trait-cmm-admin-assets.php:179
 msgid "Move"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:188
-#: includes/admin/trait-cmm-admin-assets.php:235
+#: includes/admin/trait-cmm-admin-assets.php:180
+#: includes/admin/trait-cmm-admin-assets.php:222
 msgid "Image"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:189 includes/helpers/fonts.php:174
+#: includes/admin/trait-cmm-admin-assets.php:181 includes/helpers/fonts.php:174
 msgid "Dish name"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:191
+#: includes/admin/trait-cmm-admin-assets.php:183
 msgid "Price (kr)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:195
+#: includes/admin/trait-cmm-admin-assets.php:187
 msgid "Read on Lovdata"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:196
+#: includes/admin/trait-cmm-admin-assets.php:188
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:197
+#: includes/admin/trait-cmm-admin-assets.php:189
 msgid "Picture of the menu (when the menus are shown as pictures)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:198
+#: includes/admin/trait-cmm-admin-assets.php:190
 msgid "The 14 allergens required by EU Regulation 1169/2011."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:200
-#: includes/admin/trait-cmm-admin-assets.php:202
+#: includes/admin/trait-cmm-admin-assets.php:192
+#: includes/admin/trait-cmm-admin-assets.php:194
 msgid "Visible"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:201
+#: includes/admin/trait-cmm-admin-assets.php:193
 msgid "Actions"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:204
+#: includes/admin/trait-cmm-admin-assets.php:196
 #: includes/admin/trait-cmm-admin-pages.php:146
 msgid "Clone"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:205
+#: includes/admin/trait-cmm-admin-assets.php:197
 #: includes/admin/trait-cmm-admin-pages.php:149
-#: includes/admin/trait-cmm-admin-pages.php:469
 msgid "Delete"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:206
-#: includes/admin/trait-cmm-admin-cart.php:148
-#: includes/admin/trait-cmm-admin-cart.php:176
+#: includes/admin/trait-cmm-admin-assets.php:198
 #: includes/admin/trait-cmm-admin-fields.php:522
 msgid "None"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:208
-#: includes/admin/trait-cmm-admin-pages.php:467
+#: includes/admin/trait-cmm-admin-assets.php:200
 msgid "Save"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:211
+#: includes/admin/trait-cmm-admin-assets.php:203
 msgid "Delete “%s”? This cannot be undone. You can hide the dish instead."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:213
+#: includes/admin/trait-cmm-admin-assets.php:205
 msgid "Delete the category “%s”? The dishes in it are not deleted, they move up one level."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:214
+#: includes/admin/trait-cmm-admin-assets.php:206
 msgid "No dishes here yet. Click “+ New dish” to add one."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:215
+#: includes/admin/trait-cmm-admin-assets.php:207
 msgid "No dishes match your search."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:217
+#: includes/admin/trait-cmm-admin-assets.php:209
 msgid "Search results for “%s”"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:218
+#: includes/admin/trait-cmm-admin-assets.php:210
 msgid "Drag ⠿ to change the order, or onto a category on the left to move the dish."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:221
-msgid "Uses price group: %s"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:222
+#: includes/admin/trait-cmm-admin-assets.php:211
 msgid "Edit dish"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:223
+#: includes/admin/trait-cmm-admin-assets.php:212
 #: includes/admin/trait-cmm-admin-pages.php:45
 msgid "Edit category"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:226
+#: includes/admin/trait-cmm-admin-assets.php:215
 msgid "Place inside another category"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:227
+#: includes/admin/trait-cmm-admin-assets.php:216
 msgid "— No, this is a main category —"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:228
+#: includes/admin/trait-cmm-admin-assets.php:217
 msgid "A category with subcategories stays a main category."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:233
-msgid "Show as “from” price"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:234
-msgid "Minimum quantity (e.g. at least 10 persons)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:236
+#: includes/admin/trait-cmm-admin-assets.php:223
 msgid "Choose image"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:237
+#: includes/admin/trait-cmm-admin-assets.php:224
 #: includes/admin/trait-cmm-admin-design-menus.php:241
 msgid "Remove image"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:239
-msgid "Advanced settings"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:241
-msgid "Season (optional) – the dish is shown only in this period"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:242
-msgid "From"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:243
-msgid "To"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:244
+#: includes/admin/trait-cmm-admin-assets.php:227
 msgid "Show on the website"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:245
-msgid "Add-ons and extras"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:246
-msgid "The customer can tick these when the dish is chosen."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:247
-msgid "Name (e.g. Extra sauce)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:249
-msgid "per person/piece"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:251
-msgid "Add add-on"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:252
-msgid "Recommend together with this one (upsell)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:253
-msgid "When the customer chooses this one, we suggest these dishes."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:254
-msgid "Recommend when the customer chooses something from this category"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:255
-msgid "Search…"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:256
-msgid "Shown in these menus"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:257
-msgid "You have no menus yet. Create one under “Menus”."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:258
-#: includes/admin/trait-cmm-admin-pages.php:310
-#: includes/admin/trait-cmm-admin-pages.php:484
-msgid "Price history"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:259
-msgid "No price changes recorded."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:260
-msgid "Schedule a new price"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:261
-msgid "The price changes automatically on the chosen date and time."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:263
-#: includes/admin/trait-cmm-admin-pages.php:491
-msgid "Date"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:264
-msgid "Time"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:265
-msgid "Scheduled changes"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:266
-#: includes/admin/trait-cmm-admin-pages.php:491
-msgid "Changed by"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:267
-#: includes/admin/trait-cmm-admin-pages.php:491
-msgid "Before"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:268
-#: includes/admin/trait-cmm-admin-pages.php:491
-msgid "After"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:269
-#: includes/admin/trait-cmm-admin-pages.php:350
-#: includes/admin/trait-cmm-admin-pages.php:491
-msgid "How"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:270
-msgid "The price change is scheduled."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:271
+#: includes/admin/trait-cmm-admin-assets.php:228
 msgid "Preview menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:272
-msgid "— Own price —"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:273
-msgid "Dishes in a price group share one price. Groups are edited under “Prices”."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-assets.php:275
+#: includes/admin/trait-cmm-admin-assets.php:230
 msgid "The dish has been moved to “%s”."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:277
+#: includes/admin/trait-cmm-admin-assets.php:232
 msgid "hidden"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:279
+#: includes/admin/trait-cmm-admin-assets.php:234
 #: includes/admin/trait-cmm-admin-pages.php:87
 #: includes/admin/trait-cmm-admin-pages.php:96
-#: includes/db/trait-cmm-db-menus.php:234
+#: includes/db/trait-cmm-db-menus.php:178
 msgid "New menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:281
+#: includes/admin/trait-cmm-admin-assets.php:236
 msgid "Edit menu: %s"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:282
+#: includes/admin/trait-cmm-admin-assets.php:237
 msgid "When it is off, the menu is not shown on the website."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:283
+#: includes/admin/trait-cmm-admin-assets.php:238
 msgid "Menu name"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:284
+#: includes/admin/trait-cmm-admin-assets.php:239
 msgid "E.g. Confirmation menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:285
+#: includes/admin/trait-cmm-admin-assets.php:240
 msgid "Short text shown above the menu (optional)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:286
+#: includes/admin/trait-cmm-admin-assets.php:241
 msgid "Short text shown above the menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:289
+#: includes/admin/trait-cmm-admin-assets.php:244
 msgid "Show inside the menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:290
+#: includes/admin/trait-cmm-admin-assets.php:245
 msgid "— No, a menu of its own —"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:291
+#: includes/admin/trait-cmm-admin-assets.php:246
 msgid "E.g. complex breakfasts inside the menu “Breakfasts”: they are shown under its own dishes."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:292
+#: includes/admin/trait-cmm-admin-assets.php:247
 msgid "Other menus are shown inside this menu, so it stays a menu of its own."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:293
+#: includes/admin/trait-cmm-admin-assets.php:248
 msgid "Other menus are shown inside this menu, so it cannot be a complex menu."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:294
+#: includes/admin/trait-cmm-admin-assets.php:249
 #: includes/admin/trait-cmm-admin-design-basics.php:31
 #: includes/admin/trait-cmm-admin-shortcodes.php:79
 msgid "Complex menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:295
+#: includes/admin/trait-cmm-admin-assets.php:250
 msgid "One set of dishes for a price per person. On the website the dishes are one list, without categories and own prices."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:296
-#: includes/helpers/features.php:219
+#: includes/admin/trait-cmm-admin-assets.php:251
+#: includes/helpers/features.php:202
 msgid "Price per person"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:297
+#: includes/admin/trait-cmm-admin-assets.php:252
 msgid "Minimum number of persons (0 = no limit)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:298
+#: includes/admin/trait-cmm-admin-assets.php:253
 msgid "Choice of dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:299
+#: includes/admin/trait-cmm-admin-assets.php:254
 msgid "Empty: a set menu (all its dishes). For a menu the customer puts together: one line per number of dishes with its price per person, e.g. “7 = 440”. The customer then chooses that many of the dishes of the menu; the price per person above is the lowest of them."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:300
+#: includes/admin/trait-cmm-admin-assets.php:255
 msgid "Which dishes are included?"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:301
+#: includes/admin/trait-cmm-admin-assets.php:256
 msgid "Tick the dishes. An own price applies in this menu only."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:302
+#: includes/admin/trait-cmm-admin-assets.php:257
 msgid "Find dish…"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:303
+#: includes/admin/trait-cmm-admin-assets.php:258
 #: includes/admin/trait-cmm-admin-pages.php:90
 #: includes/admin/trait-cmm-admin-shortcodes.php:469
 msgid "You have no dishes yet."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:304
+#: includes/admin/trait-cmm-admin-assets.php:259
 msgid "Add dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:305
+#: includes/admin/trait-cmm-admin-assets.php:260
 msgid "Own price"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:306
+#: includes/admin/trait-cmm-admin-assets.php:261
 msgid "Own price in this menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:307
+#: includes/admin/trait-cmm-admin-assets.php:262
 msgid "Season (optional)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:308
+#: includes/admin/trait-cmm-admin-assets.php:263
 msgid "E.g. a Christmas menu. Leave empty to show it all year."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:309
+#: includes/admin/trait-cmm-admin-assets.php:264
 msgid "From date"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:310
+#: includes/admin/trait-cmm-admin-assets.php:265
 msgid "To date"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:311
+#: includes/admin/trait-cmm-admin-assets.php:266
 msgid "Save menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:314
+#: includes/admin/trait-cmm-admin-assets.php:269
 #: includes/admin/trait-cmm-admin-pages.php:149
 msgid "Delete the menu “%s”? The dishes are not deleted."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:315
+#: includes/admin/trait-cmm-admin-assets.php:270
 msgid "Export to Excel"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:316
+#: includes/admin/trait-cmm-admin-assets.php:271
 msgid "Import from Excel"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:317
+#: includes/admin/trait-cmm-admin-assets.php:272
 msgid "Save the changes first"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-assets.php:318
+#: includes/admin/trait-cmm-admin-assets.php:273
 msgid "The changes in the menu are not saved and will be lost. Continue?"
 msgstr ""
 
@@ -1551,29 +1332,99 @@ msgstr ""
 msgid "Orders come in through the form “%1$s” on the page %2$s."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:57
-#: includes/admin/trait-cmm-admin-design-filters.php:217
-#: includes/cart/trait-cmm-cart-icon.php:19
-msgid "Icon"
+#: includes/admin/trait-cmm-admin-cart.php:73
+msgid "Empty: as now. The panel at the side or the window in the middle (Presets); the cart on its own page takes the lines, the total and the fonts."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:58
-msgid "Look of the cart"
+#: includes/admin/trait-cmm-admin-cart.php:77
+msgid "What a click on the cart icon or button opens. Side panel: the cart at the side of the page, the whole height (its side: Arrangement). Window: the cart in the middle of the screen. Page: goes to a page with [cmm_cart], chosen below."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:94
-msgid "Empty: as now. The panel at the side or the window in the middle (Cart → How the cart opens); the cart on its own page takes the lines, the total and the fonts."
+#: includes/admin/trait-cmm-admin-cart.php:79
+#: includes/helpers/looks-dish-window.php:19
+msgid "Side panel"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:97
-msgid "Panel or window"
+#: includes/admin/trait-cmm-admin-cart.php:80
+#: includes/admin/trait-cmm-admin-cart.php:171
+msgid "Window"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:99
+#: includes/admin/trait-cmm-admin-cart.php:81
+#: includes/admin/trait-cmm-admin-cart.php:108
+msgid "Page"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:85
+msgid "Besides the cart icon in the menu of the website."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:87
+#: includes/admin/trait-cmm-admin-design-categories.php:217
+#: includes/admin/trait-cmm-admin-design-dishes.php:43
+#: includes/admin/trait-cmm-admin-design-filters.php:122
+#: includes/admin/trait-cmm-admin-design-menus.php:313
+msgid "Behaviour"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:88
+msgid "A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:89
+msgid "A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:93
+#: includes/admin/trait-cmm-admin-cart.php:95
+#: includes/admin/trait-cmm-admin-design-categories.php:44
+#: includes/admin/trait-cmm-admin-design-categories.php:46
+#: includes/admin/trait-cmm-admin-design-dish-window.php:39
+#: includes/admin/trait-cmm-admin-design-dish-window.php:41
+#: includes/admin/trait-cmm-admin-design-dishes.php:83
+#: includes/admin/trait-cmm-admin-design-dishes.php:92
+#: includes/admin/trait-cmm-admin-design-dishes.php:159
+#: includes/admin/trait-cmm-admin-design-dishes.php:161
+#: includes/admin/trait-cmm-admin-design-menus.php:59
+#: includes/admin/trait-cmm-admin-design-menus.php:61
+msgid "Presets"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:107
+msgid "Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (Settings → Ordering on the website), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:115
+msgid "— Choose a page —"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:122
+msgid "Choose a published page. Until then the cart opens at the side of the page."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:129
+msgid "Width: the most the cart takes; on a narrower screen it is narrower. Empty on the computer: 440 px for the panel, 560 px for the window; on a tablet or phone: as on the larger screen."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:130
+msgid "Where and how wide the cart opens, and the page behind it. Side: of the panel (the window opens in the middle). Backdrop: the colour over the page behind the cart (its opacity in the colour). Empty: as now (the greyed value)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:133
+#: includes/admin/trait-cmm-admin-design-categories.php:61
+#: includes/admin/trait-cmm-admin-design-dish-window.php:60
+#: includes/admin/trait-cmm-admin-design-dishes.php:118
+#: includes/admin/trait-cmm-admin-design-dishes.php:175
+#: includes/admin/trait-cmm-admin-design-filters.php:143
+#: includes/admin/trait-cmm-admin-design-menus.php:95
+msgid "Arrangement"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:137
 msgid "Side of the panel"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:101
+#: includes/admin/trait-cmm-admin-cart.php:139
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:62
 #: includes/admin/trait-cmm-admin-design-complex.php:143
@@ -1585,8 +1436,8 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:102
-#: includes/admin/trait-cmm-admin-cart.php:125
+#: includes/admin/trait-cmm-admin-cart.php:140
+#: includes/admin/trait-cmm-admin-cart.php:252
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:60
 #: includes/admin/trait-cmm-admin-design-complex.php:142
@@ -1597,25 +1448,44 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:105
-#: includes/admin/trait-cmm-admin-design-complex.php:84
-#: includes/admin/trait-cmm-admin-design-complex.php:209
-#: includes/admin/trait-cmm-admin-design-dish-window.php:276
-#: includes/admin/trait-cmm-admin-design-dishes.php:464
-#: includes/admin/trait-cmm-admin-fields.php:558
-#: includes/admin/trait-cmm-admin-fields.php:574
-msgid "Width"
+#: includes/admin/trait-cmm-admin-cart.php:152
+msgid "Content of the cart"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:107
-msgid "The page under the cart"
+#: includes/admin/trait-cmm-admin-cart.php:155
+msgid "Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:120
-msgid "Title and close button"
+#: includes/admin/trait-cmm-admin-cart.php:168
+#: includes/admin/trait-cmm-admin-cart.php:179
+msgid "Look of the cart"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:126
+#: includes/admin/trait-cmm-admin-cart.php:172
+msgid "Title"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:173
+msgid "Photo of the dish"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:174 includes/helpers/format.php:216
+msgid "Name of the dish"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:175
+msgid "Price of the dish"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:176
+msgid "Total and bottom"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:217
+msgid "Line between the dishes"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:253
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:61
 #: includes/admin/trait-cmm-admin-design-menus.php:342
@@ -1623,310 +1493,161 @@ msgstr ""
 msgid "Centre"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:129
-msgid "Background of the top"
+#: includes/admin/trait-cmm-admin-cart.php:271
+#: includes/admin/trait-cmm-admin-design-complex.php:130
+#: includes/admin/trait-cmm-admin-design-dish-window.php:133
+#: includes/admin/trait-cmm-admin-design-dishes.php:293
+msgid "Show the photo"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:132
-#: includes/admin/trait-cmm-admin-design-dish-window.php:81
-msgid "Size of “×”"
+#: includes/admin/trait-cmm-admin-cart.php:278
+#: includes/admin/trait-cmm-admin-design-complex.php:146
+#: includes/admin/trait-cmm-admin-design-dishes.php:323
+msgid "Picture size"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:133
-#: includes/admin/trait-cmm-admin-design-dish-window.php:82
-#: includes/admin/trait-cmm-admin-design-dish-window.php:83
-msgid "Background of “×”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:134
-#: includes/admin/trait-cmm-admin-design-dish-window.php:85
-#: includes/admin/trait-cmm-admin-design-dish-window.php:86
-msgid "Colour of “×”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:136 includes/helpers/fonts.php:193
-msgid "Title of the cart"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:141
-msgid "Lines of the dishes"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:143
-msgid "Line between the dishes"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:151
-msgid "Colour of the lines"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:152
-msgid "Size of the photo"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:153
-msgid "Corners of the photo"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:156
-msgid "Colour of the price"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:157
-msgid "Buttons − +: background"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:158
-msgid "Buttons − +: colour"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:159
-msgid "Buttons − +: background (hover)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:162
-msgid "Corners of − +"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:164 includes/helpers/fonts.php:194
-msgid "Name of a dish in the cart"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:166 includes/helpers/fonts.php:195
-msgid "Price of a dish in the cart"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:171
-msgid "Total and bottom"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:173
+#: includes/admin/trait-cmm-admin-cart.php:339
 msgid "Line over the total"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:179
-msgid "Colour of the total"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:180
-msgid "Background of the bottom"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:182 includes/helpers/fonts.php:196
-msgid "Total of the cart"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:195
-msgid "How the cart opens"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:196
-msgid "Click on the cart icon or button"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:198
-msgid "Opens the cart at the side of the page"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:199
-msgid "Opens the cart in a window"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:200
-msgid "Goes to a page"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:204
-msgid "Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (below), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:205
-msgid "Page"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:212
-msgid "— Choose a page —"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:219
-msgid "Choose a published page. Until then the cart opens at the side of the page."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:225
-msgid "Cart buttons"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:226
-msgid "Besides the cart icon in the menu of the website."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:227
-msgid "A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:229
-#: includes/admin/trait-cmm-admin-design-dish-window.php:266
-msgid "A “Cart” button in the dish window, by “Add”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:230
-msgid "A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:235
-msgid "Content of the cart"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:236
-msgid "The name of the cart and all its texts: Settings → Texts."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:237
-msgid "Show in the cart"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:240
-msgid "Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:262
-#: includes/admin/trait-cmm-admin-cart.php:271
+#: includes/admin/trait-cmm-admin-cart.php:370
+#: includes/admin/trait-cmm-admin-cart.php:379
 msgid "Order form"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:265
+#: includes/admin/trait-cmm-admin-cart.php:373
 msgid "“Continue to order” in the cart opens your order form with the chosen dishes already filled in."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:267
+#: includes/admin/trait-cmm-admin-cart.php:375
 msgid "WPForms is not active. Activate WPForms to use ordering."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:273
+#: includes/admin/trait-cmm-admin-cart.php:381
 msgid "— Choose a form —"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:281
+#: includes/admin/trait-cmm-admin-cart.php:389
 msgid "Where the form opens"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:282
+#: includes/admin/trait-cmm-admin-cart.php:390
 msgid "On its own page (the page where the form is placed)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:283
+#: includes/admin/trait-cmm-admin-cart.php:391
 msgid "In the cart, as a second step"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:287
+#: includes/admin/trait-cmm-admin-cart.php:395
 msgid "Choose the order form and save. Until then customers cannot send the order."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:290
+#: includes/admin/trait-cmm-admin-cart.php:398
 msgid "The form “%s” has no field for the order yet."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:291
+#: includes/admin/trait-cmm-admin-cart.php:399
 msgid "Click “Save settings”: the field is added by itself. If it does not work, add a paragraph text field in WPForms with the smart tag “Menu: order summary” as its default value."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:294
+#: includes/admin/trait-cmm-admin-cart.php:402
 msgid "Ready: the form “%s” opens in the cart after “Continue to order”."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:296
+#: includes/admin/trait-cmm-admin-cart.php:404
 msgid "Tip: turn on “Enable AJAX form submission” in the settings of the form in WPForms. Then the thank-you message appears in the cart without reloading the page."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:301
+#: includes/admin/trait-cmm-admin-cart.php:409
 msgid "The order form “%s” is not on a published page yet."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:304
+#: includes/admin/trait-cmm-admin-cart.php:412
 msgid "The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:326
+#: includes/admin/trait-cmm-admin-cart.php:434
 msgid "Create the form in WPForms"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:327
+#: includes/admin/trait-cmm-admin-cart.php:435
 msgid "WPForms → Add New. Add the fields you need: name, phone, e-mail, date and time, delivery or pick-up, a message. Add a “Paragraph Text” field named “Order” for the list of dishes."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:331
+#: includes/admin/trait-cmm-admin-cart.php:439
 msgid "Choose the form here"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:332
+#: includes/admin/trait-cmm-admin-cart.php:440
 msgid "Choose it under “Order form”, choose where it opens and click “Save settings”."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:336
+#: includes/admin/trait-cmm-admin-cart.php:444
 msgid "Give the “Order” field the smart tag"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:338
+#: includes/admin/trait-cmm-admin-cart.php:446
 msgid "In WPForms open the field → Advanced → Default Value → Show Smart Tags → “%s”. If the form has no such field, saving here adds it by itself. Put the same smart tag (or {all_fields}) into the message of the e-mail under Settings → Notifications."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:342
+#: includes/admin/trait-cmm-admin-cart.php:450
 msgid "Put the form on a page"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:343
+#: includes/admin/trait-cmm-admin-cart.php:451
 msgid "Not needed: the form opens in the cart. Tip: turn on “Enable AJAX form submission” in the form’s settings in WPForms."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:343
+#: includes/admin/trait-cmm-admin-cart.php:451
 msgid "Add the form to a page (in WPBakery or the block editor: the WPForms element) and publish the page."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:347
+#: includes/admin/trait-cmm-admin-cart.php:455
 msgid "Test it"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:348
+#: includes/admin/trait-cmm-admin-cart.php:456
 msgid "On the website put a dish in the cart and click “Continue to order”: the “Order” field shows the dishes. Send the form and check the e-mail and WPForms → Entries."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:354
+#: includes/admin/trait-cmm-admin-cart.php:462
 msgid "How to connect WPForms"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:360
+#: includes/admin/trait-cmm-admin-cart.php:468
 msgid "Step %1$d. %2$s"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:361
+#: includes/admin/trait-cmm-admin-cart.php:469
 msgid "done"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:408
+#: includes/admin/trait-cmm-admin-cart.php:516
 msgid "How the icon looks"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:421
+#: includes/admin/trait-cmm-admin-cart.php:529
 msgid "Back to the standard icon"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:422
+#: includes/admin/trait-cmm-admin-cart.php:530
 msgid "A square PNG with a transparent background works best."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:427
+#: includes/admin/trait-cmm-admin-cart.php:535
 msgid "What to show"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:428
+#: includes/admin/trait-cmm-admin-cart.php:536
 msgid "Size of the icon"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:429
+#: includes/admin/trait-cmm-admin-cart.php:537
 msgid "Next to the icon or text"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:430
+#: includes/admin/trait-cmm-admin-cart.php:538
 #: includes/admin/trait-cmm-admin-design-categories.php:72
 #: includes/admin/trait-cmm-admin-design-categories.php:109
 #: includes/admin/trait-cmm-admin-design-complex.php:101
@@ -1940,12 +1661,12 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:435 includes/helpers/fonts.php:191
+#: includes/admin/trait-cmm-admin-cart.php:543 includes/helpers/fonts.php:191
 msgid "Text of the cart icon"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-basics.php:22
-#: includes/admin/trait-cmm-admin-design-basics.php:54
+#: includes/admin/trait-cmm-admin-design-basics.php:55
 msgid "Basics"
 msgstr ""
 
@@ -1970,97 +1691,102 @@ msgstr ""
 msgid "Dish window"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:36
+#: includes/admin/trait-cmm-admin-design-basics.php:33
+#: includes/admin/trait-cmm-admin-shortcodes.php:139
+msgid "Cart icon"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-basics.php:37
 #: includes/admin/trait-cmm-admin-settings.php:20
 msgid "Appearance"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:42
+#: includes/admin/trait-cmm-admin-design-basics.php:43
 msgid "Show the preview"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:42
+#: includes/admin/trait-cmm-admin-design-basics.php:43
 msgid "Hide the preview"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:49
+#: includes/admin/trait-cmm-admin-design-basics.php:50
 msgid "Colours and shape"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:50
-#: includes/admin/trait-cmm-admin-design-basics.php:189
+#: includes/admin/trait-cmm-admin-design-basics.php:51
+#: includes/admin/trait-cmm-admin-design-basics.php:195
 msgid "Fonts"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:51
+#: includes/admin/trait-cmm-admin-design-basics.php:52
 #: includes/helpers/looks-nav.php:415
 msgid "Buttons"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:73
+#: includes/admin/trait-cmm-admin-design-basics.php:74
 msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → Shortcodes)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:74
-#: includes/admin/trait-cmm-admin-design-basics.php:77
+#: includes/admin/trait-cmm-admin-design-basics.php:75
+#: includes/admin/trait-cmm-admin-design-basics.php:78
 msgid "Look of choosing a menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:82
+#: includes/admin/trait-cmm-admin-design-basics.php:83
 #: includes/admin/trait-cmm-admin-design-categories.php:254
 msgid "Tabs"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:144
+#: includes/admin/trait-cmm-admin-design-basics.php:150
 msgid "Main colour"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:145
+#: includes/admin/trait-cmm-admin-design-basics.php:151
 msgid "Text colour"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:146
+#: includes/admin/trait-cmm-admin-design-basics.php:152
 msgid "Muted text"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:147
+#: includes/admin/trait-cmm-admin-design-basics.php:153
 msgid "Menu background"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:148
+#: includes/admin/trait-cmm-admin-design-basics.php:154
 msgid "Card background"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:149
+#: includes/admin/trait-cmm-admin-design-basics.php:155
 msgid "Line colour"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:151
+#: includes/admin/trait-cmm-admin-design-basics.php:157
 msgid "The colours of the whole menu. Main colour: buttons, headings, the chosen tab and other accents. Muted text: descriptions, units, notes. Menu background: under the menu; empty – the page’s own (the cart, the dish window and the search bar stay white). Card background: dish cards, menu pictures, boxes. Line colour: the thin lines and borders (tabs, the search field, frames, dots, the cart’s lines); empty: as now. Every part with a colour of its own under Appearance takes these when that is empty."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:152
+#: includes/admin/trait-cmm-admin-design-basics.php:158
 msgid "The corners every part takes while its own Border-radius is empty: the buttons (Basics → Buttons), the dish cards and their photos, the dish window, the photos of the menu and of the categories, the menu and category pictures, the complex menu, the cart, the box “No dishes match”. The tabs and the filter buttons keep their look’s corners."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:155
+#: includes/admin/trait-cmm-admin-design-basics.php:161
 msgid "Colours"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:167
+#: includes/admin/trait-cmm-admin-design-basics.php:173
 msgid "Shape"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:185
+#: includes/admin/trait-cmm-admin-design-basics.php:191
 msgid "Empty: as now (as the design). The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px); empty on a tablet or phone: as on the larger screen. The fonts themselves are chosen above."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:186
+#: includes/admin/trait-cmm-admin-design-basics.php:192
 msgid "Fonts marked “Google” are loaded from Google’s servers when the menu is shown. Under GDPR this may need to be mentioned in the privacy policy / cookie consent. The others are on every computer and need nothing."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:191
-#: includes/admin/trait-cmm-admin-design-basics.php:260
+#: includes/admin/trait-cmm-admin-design-basics.php:197
+#: includes/admin/trait-cmm-admin-design-basics.php:266
 #: includes/admin/trait-cmm-admin-design-categories.php:79
 #: includes/admin/trait-cmm-admin-design-dish-window.php:96
 #: includes/admin/trait-cmm-admin-design-filters.php:188
@@ -2069,8 +1795,8 @@ msgstr ""
 msgid "Main font"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:192
-#: includes/admin/trait-cmm-admin-design-basics.php:261
+#: includes/admin/trait-cmm-admin-design-basics.php:198
+#: includes/admin/trait-cmm-admin-design-basics.php:267
 #: includes/admin/trait-cmm-admin-design-categories.php:80
 #: includes/admin/trait-cmm-admin-design-dish-window.php:96
 #: includes/admin/trait-cmm-admin-design-filters.php:189
@@ -2079,90 +1805,90 @@ msgstr ""
 msgid "Headings font"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:194
+#: includes/admin/trait-cmm-admin-design-basics.php:200
 msgid "The base size: all texts of the menu grow with it. Empty: as the design."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:198
+#: includes/admin/trait-cmm-admin-design-basics.php:204
 msgid "Creamy soup with fresh herbs and homemade bread."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:221
+#: includes/admin/trait-cmm-admin-design-basics.php:227
 msgid "changed"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:242
+#: includes/admin/trait-cmm-admin-design-basics.php:248
 msgid "The filled buttons: Add, Add the menu, To the order, Send the order … Empty: as now (the main colour, the corners of Colours and shape). The icon and buttons of categories, filters, tabs and search have their own settings."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:243
+#: includes/admin/trait-cmm-admin-design-basics.php:249
 msgid "The outlined buttons: Cancel, Print, Back … Empty: as now (white with the main colour). The icon and buttons of categories, filters, tabs and search have their own settings."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:278
+#: includes/admin/trait-cmm-admin-design-basics.php:284
 msgid "Style of the main button"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:278
+#: includes/admin/trait-cmm-admin-design-basics.php:284
 msgid "Style of other buttons"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:281
+#: includes/admin/trait-cmm-admin-design-basics.php:287
 msgid "Custom"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:315
+#: includes/admin/trait-cmm-admin-design-basics.php:321
 msgid "Show off: the field is hidden in the windows and the website acts as if it were empty. Nothing is deleted: turned on again, everything is as it was. Required: the window can’t be saved while the field is empty (paste from Excel is not checked)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:316
+#: includes/admin/trait-cmm-admin-design-basics.php:322
 #: includes/admin/trait-cmm-admin-settings.php:71
 msgid "Menu fields"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:316
+#: includes/admin/trait-cmm-admin-design-basics.php:322
 #: includes/admin/trait-cmm-admin-settings.php:70
 msgid "Dish fields"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:321
+#: includes/admin/trait-cmm-admin-design-basics.php:327
 msgid "Main"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:322
-#: includes/cart/trait-cmm-cart-panel.php:117
+#: includes/admin/trait-cmm-admin-design-basics.php:328
+#: includes/cart/trait-cmm-cart-panel.php:125
 msgid "More"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:322
+#: includes/admin/trait-cmm-admin-design-basics.php:328
 msgid "Advanced"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:328
+#: includes/admin/trait-cmm-admin-design-basics.php:334
 msgid "Turn off what you don’t use: the windows get shorter. Tick “Required” for what must never be empty."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:331
+#: includes/admin/trait-cmm-admin-design-basics.php:337
 msgid "Field"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:333
+#: includes/admin/trait-cmm-admin-design-basics.php:339
 msgid "Required"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:352
+#: includes/admin/trait-cmm-admin-design-basics.php:358
 msgid "In use: %d"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:361
+#: includes/admin/trait-cmm-admin-design-basics.php:367
 msgid "Always shown"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:368
+#: includes/admin/trait-cmm-admin-design-basics.php:374
 msgid "Always required"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-basics.php:371
+#: includes/admin/trait-cmm-admin-design-basics.php:377
 msgid "Required: %s"
 msgstr ""
 
@@ -2170,30 +1896,8 @@ msgstr ""
 msgid "The look sets the numbers and colours that stay empty (greyed)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-categories.php:44
-#: includes/admin/trait-cmm-admin-design-categories.php:46
-#: includes/admin/trait-cmm-admin-design-dish-window.php:39
-#: includes/admin/trait-cmm-admin-design-dish-window.php:41
-#: includes/admin/trait-cmm-admin-design-dishes.php:83
-#: includes/admin/trait-cmm-admin-design-dishes.php:92
-#: includes/admin/trait-cmm-admin-design-dishes.php:159
-#: includes/admin/trait-cmm-admin-design-dishes.php:161
-#: includes/admin/trait-cmm-admin-design-menus.php:59
-#: includes/admin/trait-cmm-admin-design-menus.php:61
-msgid "Presets"
-msgstr ""
-
 #: includes/admin/trait-cmm-admin-design-categories.php:60
 msgid "Where the tabs stand in their row and the space between them. Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap). Empty gap: as the look (the greyed number)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-categories.php:61
-#: includes/admin/trait-cmm-admin-design-dish-window.php:60
-#: includes/admin/trait-cmm-admin-design-dishes.php:118
-#: includes/admin/trait-cmm-admin-design-dishes.php:175
-#: includes/admin/trait-cmm-admin-design-filters.php:143
-#: includes/admin/trait-cmm-admin-design-menus.php:95
-msgid "Arrangement"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-categories.php:71
@@ -2303,13 +2007,6 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-categories.php:213
 msgid "The height of the theme’s header when it stays at the top of the screen, so it does not cover the buttons or the dishes. 0 = no space. The block shared with the menu tabs takes Choosing a menu → Space at the top instead, when that is set and the menu choice stays at the top."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-categories.php:217
-#: includes/admin/trait-cmm-admin-design-dishes.php:43
-#: includes/admin/trait-cmm-admin-design-filters.php:122
-#: includes/admin/trait-cmm-admin-design-menus.php:313
-msgid "Behaviour"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-categories.php:219
@@ -2534,6 +2231,15 @@ msgstr ""
 msgid "Add the menu"
 msgstr ""
 
+#: includes/admin/trait-cmm-admin-design-complex.php:84
+#: includes/admin/trait-cmm-admin-design-complex.php:209
+#: includes/admin/trait-cmm-admin-design-dish-window.php:276
+#: includes/admin/trait-cmm-admin-design-dishes.php:464
+#: includes/admin/trait-cmm-admin-fields.php:558
+#: includes/admin/trait-cmm-admin-fields.php:574
+msgid "Width"
+msgstr ""
+
 #: includes/admin/trait-cmm-admin-design-complex.php:85
 #: includes/admin/trait-cmm-admin-design-complex.php:210
 #: includes/admin/trait-cmm-admin-design-dishes.php:466
@@ -2555,12 +2261,6 @@ msgstr ""
 msgid "Content of the dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-complex.php:130
-#: includes/admin/trait-cmm-admin-design-dish-window.php:133
-#: includes/admin/trait-cmm-admin-design-dishes.php:293
-msgid "Show the photo"
-msgstr ""
-
 #: includes/admin/trait-cmm-admin-design-complex.php:139
 #: includes/admin/trait-cmm-admin-design-dishes.php:316
 #: includes/admin/trait-cmm-admin-fields.php:635
@@ -2568,11 +2268,6 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-shortcodes.php:394
 #: includes/helpers/features.php:88
 msgid "Picture"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-complex.php:146
-#: includes/admin/trait-cmm-admin-design-dishes.php:323
-msgid "Picture size"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:159
@@ -2697,6 +2392,20 @@ msgstr ""
 msgid "The whole screen"
 msgstr ""
 
+#: includes/admin/trait-cmm-admin-design-dish-window.php:81
+msgid "Size of “×”"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:82
+#: includes/admin/trait-cmm-admin-design-dish-window.php:83
+msgid "Background of “×”"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:85
+#: includes/admin/trait-cmm-admin-design-dish-window.php:86
+msgid "Colour of “×”"
+msgstr ""
+
 #: includes/admin/trait-cmm-admin-design-dish-window.php:94
 msgid "What the window shows and how: each part in its tab. Empty: as the dish cards (Dish cards → Content of the cards; their size and line height greyed where they are set), else as the layout (greyed). On each screen; empty on a tablet or phone: as on the larger screen. Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). The look of the button: Basics → Buttons."
 msgstr ""
@@ -2735,9 +2444,13 @@ msgstr ""
 msgid "Quantity (− 1 +) by “Add”"
 msgstr ""
 
+#: includes/admin/trait-cmm-admin-design-dish-window.php:266
+msgid "A “Cart” button in the dish window, by “Add”"
+msgstr ""
+
 #: includes/admin/trait-cmm-admin-design-dish-window.php:267
 #: includes/admin/trait-cmm-admin-design-dishes.php:437
-msgid "The icon of the cart on the website (Appearance → Cart → Icon: the standard cart or your own picture)."
+msgid "The icon of the cart on the website (Appearance → Cart icon: the standard cart or your own picture)."
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-dish-window.php:268
@@ -2938,7 +2651,6 @@ msgid "Text with an arrow (ORDER →)"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-dishes.php:473
-#: includes/admin/trait-cmm-admin-pages.php:467
 #: includes/helpers/looks-dishes.php:439
 msgid "Add"
 msgstr ""
@@ -2967,7 +2679,7 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-filters.php:24
 #: includes/admin/trait-cmm-admin-design-filters.php:29
-#: includes/frontend/trait-cmm-frontend-tools.php:355
+#: includes/frontend/trait-cmm-frontend-tools.php:354
 msgid "Allergy filter"
 msgstr ""
 
@@ -3109,6 +2821,11 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-filters.php:206
 msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Its colours and font: Basics → Buttons (the main button), as “Add” in the dish cards; its size and corners: the field’s."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:217
+#: includes/cart/trait-cmm-cart-icon.php:19
+msgid "Icon"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-filters.php:224
@@ -3302,7 +3019,7 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-fields.php:144
 #: includes/admin/trait-cmm-admin-fields.php:365
-#: includes/admin/trait-cmm-admin-pages.php:356
+#: includes/admin/trait-cmm-admin-pages.php:351
 msgid "Unit"
 msgstr ""
 
@@ -3324,7 +3041,7 @@ msgid "Own…"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-fields.php:193
-#: includes/admin/trait-cmm-admin-pages.php:392
+#: includes/admin/trait-cmm-admin-pages.php:384
 msgid "Search by name…"
 msgstr ""
 
@@ -3544,181 +3261,121 @@ msgstr ""
 msgid "No dishes in this menu yet. Click “Edit” to choose them."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:306
+#: includes/admin/trait-cmm-admin-pages.php:304
 msgid "Change prices"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:308
-msgid "Scheduled"
+#: includes/admin/trait-cmm-admin-pages.php:305
+#: includes/admin/trait-cmm-admin-pages.php:382
+msgid "All prices"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:309
-#: includes/helpers/features.php:92
-msgid "Price groups"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:323
+#: includes/admin/trait-cmm-admin-pages.php:318
 msgid "Undo this change"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:328
+#: includes/admin/trait-cmm-admin-pages.php:323
 msgid "Which dishes?"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:330
+#: includes/admin/trait-cmm-admin-pages.php:325
 msgid "Only in some categories or menus"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:348
-#: includes/admin/trait-cmm-admin-pages.php:355
+#: includes/admin/trait-cmm-admin-pages.php:343
+#: includes/admin/trait-cmm-admin-pages.php:350
 msgid "How much?"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:351
+#: includes/admin/trait-cmm-admin-pages.php:345
+msgid "How"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-pages.php:346
 msgid "Raise prices by"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:352
+#: includes/admin/trait-cmm-admin-pages.php:347
 msgid "Lower prices by"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:353
+#: includes/admin/trait-cmm-admin-pages.php:348
 msgid "Set the price to"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:357
+#: includes/admin/trait-cmm-admin-pages.php:352
 msgid "percent (%)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:359
+#: includes/admin/trait-cmm-admin-pages.php:354
 msgid "amount (%s)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:362
+#: includes/admin/trait-cmm-admin-pages.php:357
 msgid "Rounding"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:370
-msgid "Also change the prices of their price groups"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:376
+#: includes/admin/trait-cmm-admin-pages.php:368
 msgid "What changes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:391
-msgid "Change any prices here and save them together. Every change goes into the price history."
+#: includes/admin/trait-cmm-admin-pages.php:383
+msgid "Change any prices here and save them together."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:395
+#: includes/admin/trait-cmm-admin-pages.php:387
 msgid "Save prices"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:415
-msgid "Scheduled price changes"
-msgstr ""
-
 #: includes/admin/trait-cmm-admin-pages.php:418
-msgid "No scheduled changes."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:422
-msgid "When"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:422
-msgid "What"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:422
-msgid "Change"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:422
-msgid "Scheduled by"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:434
-msgid "Cancel this scheduled change?"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:447
-msgid "Shared price groups"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:448
-msgid "Several dishes with one price, e.g. “Small dishes – 89 kr”. A change here applies to all of them. The group is chosen in the dish window under “Advanced settings”."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:460
-msgid "New price group…"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:469
-msgid "Delete the price group? The dishes get their own price back."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:487
-msgid "No price changes recorded yet."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:496
-msgid "(deleted dish)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:547
 msgid "Import finished: %1$d new dishes, %2$d updated."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:550
+#: includes/admin/trait-cmm-admin-pages.php:421
 msgid "Menu in Excel"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:551
+#: includes/admin/trait-cmm-admin-pages.php:422
 msgid "For changing many dishes and prices at once in Excel."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:555
+#: includes/admin/trait-cmm-admin-pages.php:426
 msgid "Click “Excel” on a menu card and open the file in Excel."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:556
+#: includes/admin/trait-cmm-admin-pages.php:427
 msgid "Change or add rows. Keep the column headings."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:557
+#: includes/admin/trait-cmm-admin-pages.php:428
 msgid "Save as “CSV UTF-8” and upload it here."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:563
+#: includes/admin/trait-cmm-admin-pages.php:434
 msgid "Update existing dishes and add new ones"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:564
+#: includes/admin/trait-cmm-admin-pages.php:435
 msgid "Just add all rows as new dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:565
+#: includes/admin/trait-cmm-admin-pages.php:436
 msgid "Start import"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:567
-msgid "The dishes go into the right menu by themselves (the “Menu: …” column). Price changes go into the price history. Missing categories and menus are created."
+#: includes/admin/trait-cmm-admin-pages.php:438
+msgid "The dishes go into the right menu by themselves (the “Menu: …” column). Missing categories and menus are created."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:571
+#: includes/admin/trait-cmm-admin-pages.php:442
 msgid "Columns in the file"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:573
+#: includes/admin/trait-cmm-admin-pages.php:444
 msgid "leave empty for new dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-pages.php:577
-msgid "From price / Hidden"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-pages.php:578
+#: includes/admin/trait-cmm-admin-pages.php:449
 msgid "one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu."
 msgstr ""
 
@@ -3877,7 +3534,7 @@ msgid "In it:"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:304
-msgid "dishes, categories, menus, price groups, the price history and scheduled price changes, photos – and all the settings (appearance, ordering on the website, general, prices) and the texts."
+msgid "dishes, categories, menus, photos – and all the settings (appearance, ordering on the website, general, prices) and the texts."
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:305
@@ -3889,7 +3546,7 @@ msgid "Download only the dishes (ZIP)"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:309
-msgid "dishes, categories, menus, price groups, the price history and scheduled price changes, photos. No settings and no texts."
+msgid "dishes, categories, menus, photos. No settings and no texts."
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:310
@@ -3909,7 +3566,7 @@ msgid "What is replaced:"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:318
-msgid "Always: all dishes, categories, menus, price groups, the price history and scheduled price changes on this website – with the ones in the file."
+msgid "Always: all dishes, categories, menus on this website – with the ones in the file."
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:319
@@ -3992,7 +3649,7 @@ msgid "Everything has been deleted: %1$d categories, %2$d dishes, %3$d menus."
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:413
-msgid "All dishes, categories, menus, price groups, the price history, scheduled price changes and orders not yet sent are deleted for good."
+msgid "All dishes, categories, menus and orders not yet sent are deleted for good."
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:413
@@ -4077,12 +3734,8 @@ msgstr ""
 msgid "The same button at the bottom of the screen; it appears when something is in the cart"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:139
-msgid "Cart icon"
-msgstr ""
-
 #: includes/admin/trait-cmm-admin-shortcodes.php:140
-msgid "The cart icon or text as set under Appearance → Cart → Icon, anywhere"
+msgid "The cart icon or text as set under Appearance → Cart icon, anywhere"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-shortcodes.php:141
@@ -4235,127 +3888,95 @@ msgstr ""
 msgid "Nothing, only the icon"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-order.php:201
-#: includes/cart/trait-cmm-cart-order.php:365
-#: includes/cart/trait-cmm-cart-order.php:405
+#: includes/cart/trait-cmm-cart-order.php:199
+#: includes/cart/trait-cmm-cart-order.php:349
+#: includes/cart/trait-cmm-cart-order.php:389
 msgid "Some choices have price on request and are not included in the total."
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-order.php:240
+#: includes/cart/trait-cmm-cart-order.php:238
 msgid "%1$d dish: %2$s"
 msgid_plural "%1$d dishes: %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/cart/trait-cmm-cart-order.php:244 includes/helpers/format.php:52
+#: includes/cart/trait-cmm-cart-order.php:242 includes/helpers/format.php:52
 msgid "persons"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-order.php:252
+#: includes/cart/trait-cmm-cart-order.php:250
 msgid "Minimum %d persons."
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-order.php:290
-msgid "Minimum %s"
-msgstr ""
-
-#: includes/cart/trait-cmm-cart-order.php:328
+#: includes/cart/trait-cmm-cart-order.php:312
 msgid "Subtotal"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-order.php:329
+#: includes/cart/trait-cmm-cart-order.php:313
 msgid "Discount"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-order.php:331
+#: includes/cart/trait-cmm-cart-order.php:315
 msgid "Estimated total"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-order.php:346
-#: includes/cart/trait-cmm-cart-order.php:382
-#: includes/cart/trait-cmm-cart-panel.php:113
+#: includes/cart/trait-cmm-cart-order.php:330
+#: includes/cart/trait-cmm-cart-order.php:366
+#: includes/cart/trait-cmm-cart-panel.php:121
 msgid "Number of persons"
 msgstr ""
 
 #: includes/cart/trait-cmm-cart-panel.php:19
-msgid "Pictures of the dishes"
-msgstr ""
-
-#: includes/cart/trait-cmm-cart-panel.php:20
 msgid "Menu names above the dishes"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:21
+#: includes/cart/trait-cmm-cart-panel.php:20
 msgid "Description of the dish (shortened to two lines)"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:22
+#: includes/cart/trait-cmm-cart-panel.php:21
 msgid "Price per unit (e.g. “pcs × 250 kr”)"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:23
+#: includes/cart/trait-cmm-cart-panel.php:22
 msgid "Note under the button"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:24
+#: includes/cart/trait-cmm-cart-panel.php:23
 msgid "Number of persons (when off, every dish has its own quantity)"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:39
+#: includes/cart/trait-cmm-cart-panel.php:38
 msgid "The price is an estimate. We will contact you to confirm the order."
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:53
+#: includes/cart/trait-cmm-cart-panel.php:52
 msgid "Your order"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:115
+#: includes/cart/trait-cmm-cart-panel.php:123
 msgid "Fewer"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:122
+#: includes/cart/trait-cmm-cart-panel.php:130
 msgid "The cart is empty. Click “Add” on the dishes you want."
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:128
+#: includes/cart/trait-cmm-cart-panel.php:136
 msgid "Continue to order"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:133
+#: includes/cart/trait-cmm-cart-panel.php:141
 msgid "Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website."
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:160
+#: includes/cart/trait-cmm-cart-panel.php:168
 msgid "Back to the cart"
 msgstr ""
 
-#: includes/db/trait-cmm-db-dishes.php:269
-#: includes/db/trait-cmm-db-menus.php:329
+#: includes/db/trait-cmm-db-dishes.php:207
+#: includes/db/trait-cmm-db-menus.php:273
 msgid "%s (copy)"
-msgstr ""
-
-#: includes/db/trait-cmm-db-history.php:57
-msgid "System"
-msgstr ""
-
-#: includes/db/trait-cmm-db-history.php:69
-msgid "Manual change"
-msgstr ""
-
-#: includes/db/trait-cmm-db-history.php:70
-msgid "Bulk change"
-msgstr ""
-
-#: includes/db/trait-cmm-db-history.php:71
-msgid "Scheduled change"
-msgstr ""
-
-#: includes/db/trait-cmm-db-history.php:72
-msgid "Import"
-msgstr ""
-
-#: includes/db/trait-cmm-db-history.php:73
-msgid "Bulk change undone"
 msgstr ""
 
 #: includes/frontend/trait-cmm-frontend-dish-looks.php:350
@@ -4379,44 +4000,36 @@ msgstr ""
 msgid "Chosen: %1$d – choose %2$s"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-dishes.php:71
+#: includes/frontend/trait-cmm-frontend-dishes.php:70
 #: includes/frontend/trait-cmm-frontend-info.php:65
 msgid "Add %s"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-dishes.php:81
+#: includes/frontend/trait-cmm-frontend-dishes.php:80
 msgid "Choose %s"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-dishes.php:104
+#: includes/frontend/trait-cmm-frontend-dishes.php:103
 msgid "Show less"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-dishes.php:104
+#: includes/frontend/trait-cmm-frontend-dishes.php:103
 msgid "Read more"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-dishes.php:107
+#: includes/frontend/trait-cmm-frontend-dishes.php:106
 #: includes/frontend/trait-cmm-frontend-info.php:70
 msgid "Ingredients:"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-dishes.php:110
+#: includes/frontend/trait-cmm-frontend-dishes.php:109
 #: includes/frontend/trait-cmm-frontend-info.php:75
 #: includes/frontend/trait-cmm-frontend-print.php:98
 msgid "Allergens:"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-dishes.php:119
-msgid "Minimum %1$s %2$s"
-msgstr ""
-
 #: includes/frontend/trait-cmm-frontend-dishes.php:122
-msgid "Add-ons available"
-msgstr ""
-
-#: includes/frontend/trait-cmm-frontend-dishes.php:135
-#: includes/frontend/trait-cmm-frontend-render.php:247
+#: includes/frontend/trait-cmm-frontend-render.php:245
 msgid "Quantity"
 msgstr ""
 
@@ -4441,8 +4054,8 @@ msgstr ""
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:472
-#: includes/frontend/trait-cmm-frontend-render.php:378
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:471
+#: includes/frontend/trait-cmm-frontend-render.php:376
 msgid "No dishes match the search or filter."
 msgstr ""
 
@@ -4475,43 +4088,43 @@ msgid "Preview:"
 msgstr ""
 
 #: includes/frontend/trait-cmm-frontend-print.php:85
-#: includes/frontend/trait-cmm-frontend-render.php:290
+#: includes/frontend/trait-cmm-frontend-render.php:288
 msgid "Print / save as PDF"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:243
+#: includes/frontend/trait-cmm-frontend-render.php:241
 msgid "Show all dishes (%d)"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:244
+#: includes/frontend/trait-cmm-frontend-render.php:242
 msgid "Show fewer dishes"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:247
+#: includes/frontend/trait-cmm-frontend-render.php:245
 msgid "Previous dish"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:247
+#: includes/frontend/trait-cmm-frontend-render.php:245
 msgid "Next dish"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:247
+#: includes/frontend/trait-cmm-frontend-render.php:245
 msgid "The link has been copied"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:250
+#: includes/frontend/trait-cmm-frontend-render.php:248
 msgid "Preview – only you as an administrator can see this menu now (draft or out of season)."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:253
+#: includes/frontend/trait-cmm-frontend-render.php:251
 msgid "Ordering is on, but the order form is not set up yet."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:318
+#: includes/frontend/trait-cmm-frontend-render.php:316
 msgid "The menu has no dishes yet."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-render.php:382
+#: includes/frontend/trait-cmm-frontend-render.php:380
 msgid "Do you have allergies? Let us know in the order and we will help you."
 msgstr ""
 
@@ -4531,12 +4144,12 @@ msgstr ""
 msgid "Dishes found:"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-tools.php:351
-#: includes/frontend/trait-cmm-frontend-tools.php:355
+#: includes/frontend/trait-cmm-frontend-tools.php:350
+#: includes/frontend/trait-cmm-frontend-tools.php:354
 msgid "Hide dishes that contain:"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-tools.php:359
+#: includes/frontend/trait-cmm-frontend-tools.php:358
 msgid "Clear filters"
 msgstr ""
 
@@ -4810,119 +4423,55 @@ msgid "Shown when the menus are pictures or buttons with a picture on the websit
 msgstr ""
 
 #: includes/helpers/features.php:90
-msgid "Price “from”"
-msgstr ""
-
-#: includes/helpers/features.php:90
-msgid "The price is shown as “from 99 kr”."
-msgstr ""
-
-#: includes/helpers/features.php:91
-msgid "Minimum quantity"
-msgstr ""
-
-#: includes/helpers/features.php:91
-msgid "The least a customer can order of a dish."
-msgstr ""
-
-#: includes/helpers/features.php:92
-msgid "Several dishes with one price, changed in one place."
-msgstr ""
-
-#: includes/helpers/features.php:93
-msgid "Season of a dish"
-msgstr ""
-
-#: includes/helpers/features.php:93
-msgid "A dish shown only in a period."
-msgstr ""
-
-#: includes/helpers/features.php:94
-msgid "Add-ons"
-msgstr ""
-
-#: includes/helpers/features.php:94
-msgid "Extras a customer can choose with a dish."
-msgstr ""
-
-#: includes/helpers/features.php:95
-msgid "Recommendations"
-msgstr ""
-
-#: includes/helpers/features.php:95
-msgid "“With this we suggest …” for dishes and categories."
-msgstr ""
-
-#: includes/helpers/features.php:96
-msgid "Planned prices and price history"
-msgstr ""
-
-#: includes/helpers/features.php:96
-msgid "A new price from a date, and the earlier prices."
-msgstr ""
-
-#: includes/helpers/features.php:98
-msgid "Menus in the dish window"
-msgstr ""
-
-#: includes/helpers/features.php:98
-msgid "Choose the menus of a dish in its window (it can always be done in the menu window)."
-msgstr ""
-
-#: includes/helpers/features.php:99
 msgid "Menus inside menus"
 msgstr ""
 
-#: includes/helpers/features.php:99
+#: includes/helpers/features.php:90
 msgid "A menu shown inside another menu."
 msgstr ""
 
-#: includes/helpers/features.php:100
+#: includes/helpers/features.php:91
 msgid "Complex menus"
 msgstr ""
 
-#: includes/helpers/features.php:100
+#: includes/helpers/features.php:91
 msgid "A set of dishes for a price per person."
 msgstr ""
 
-#: includes/helpers/features.php:101
+#: includes/helpers/features.php:92
 msgid "Season of a menu"
 msgstr ""
 
-#: includes/helpers/features.php:101
+#: includes/helpers/features.php:92
 msgid "A menu shown only in a period."
 msgstr ""
 
-#: includes/helpers/features.php:143
+#: includes/helpers/features.php:134
 msgid "The name of the menu."
 msgstr ""
 
-#: includes/helpers/features.php:146
+#: includes/helpers/features.php:137
 msgid "Required: at least one dish in the menu."
 msgstr ""
 
-#: includes/helpers/features.php:148
+#: includes/helpers/features.php:139
 msgid "Required: a complex menu needs its price per person."
 msgstr ""
 
-#: includes/helpers/features.php:152
+#: includes/helpers/features.php:143
 msgid "The name of the dish."
 msgstr ""
 
-#: includes/helpers/features.php:153
+#: includes/helpers/features.php:144
 msgid "Where the dish is in the menu."
 msgstr ""
 
-#: includes/helpers/features.php:154
-msgid "Required: not for “price on request” or a price group."
+#: includes/helpers/features.php:145
+msgid "Required: not for “price on request”."
 msgstr ""
 
-#: includes/helpers/features.php:159
+#: includes/helpers/features.php:150
 msgid "In Norway guests must be told about allergens in food. Turn this off only if you tell them in another way."
-msgstr ""
-
-#: includes/helpers/features.php:166
-msgid "Required: at least one menu."
 msgstr ""
 
 #: includes/helpers/fonts.php:36
@@ -4947,6 +4496,22 @@ msgstr ""
 
 #: includes/helpers/fonts.php:189
 msgid "Description of a dish in a complex menu"
+msgstr ""
+
+#: includes/helpers/fonts.php:193
+msgid "Title of the cart"
+msgstr ""
+
+#: includes/helpers/fonts.php:194
+msgid "Name of a dish in the cart"
+msgstr ""
+
+#: includes/helpers/fonts.php:195
+msgid "Price of a dish in the cart"
+msgstr ""
+
+#: includes/helpers/fonts.php:196
+msgid "Total of the cart"
 msgstr ""
 
 #: includes/helpers/format.php:15
@@ -5062,14 +4627,6 @@ msgstr ""
 msgid "Fixed price (per order)"
 msgstr ""
 
-#: includes/helpers/format.php:130
-msgid "from %s"
-msgstr ""
-
-#: includes/helpers/format.php:234
-msgid "Name of the dish"
-msgstr ""
-
 #: includes/helpers/looks-buttons-cart.php:21
 msgid "Other buttons"
 msgstr ""
@@ -5080,10 +4637,6 @@ msgstr ""
 
 #: includes/helpers/looks-dish-window.php:18
 msgid "Photo at the side"
-msgstr ""
-
-#: includes/helpers/looks-dish-window.php:19
-msgid "Side panel"
 msgstr ""
 
 #: includes/helpers/looks-dishes.php:170

@@ -126,7 +126,6 @@
 .cmm-switch input:focus-visible + .cmm-switch__track { outline: 3px solid #72aee6; outline-offset: 2px; }
 .cmm-switch:hover .cmm-switch__track { background: #a7aaad; }
 .cmm-switch:hover input:checked + .cmm-switch__track { background: var(--cmm-a-dark); }
-.cmm-advanced { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .cmm-switch__track, .cmm-switch__track::after { transition: none; } }
 /* "Show on the website": first thing in the dish, category and menu windows */
 .cmm-switch--visible { margin: 0 0 14px; }
@@ -195,11 +194,7 @@ form.is-busy { cursor: progress; }
 .cmm-price-text { display: inline-block; padding: 4px 10px; border: 1px solid #c5d9ed; border-radius: 6px; background: #f0f6fc; color: #0a4b78; font-size: 15px; font-weight: 700; white-space: nowrap; }
 .cmm-col-unit { font-size: 14px; color: #50575e; }
 
-/* Dish window → Advanced: blocks two by two (one column on narrow screens) */
-.cmm-adv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-items: start; }
 .cmm-box h3 { font-size: 16px; margin: 0 0 8px; }
-.cmm-box .cmm-history table { background: #fff; }
-@media (max-width: 960px) { .cmm-adv-grid { grid-template-columns: 1fr; } }
 
 /* Table rows: content centred vertically; image and drag columns only as wide as their content */
 .cmm-grid tr.cmm-grid-row td { vertical-align: middle; }

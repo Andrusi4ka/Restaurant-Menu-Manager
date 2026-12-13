@@ -113,22 +113,17 @@ function cmm_money( $amount ) {
 }
 
 /**
- * Human price label, e.g. "fra 249 kr per person".
+ * Human price label, e.g. "249 kr per person".
  *
  * @param float|null $price Price.
  * @param string     $unit  Unit.
- * @param bool       $from  Show "fra".
  */
-function cmm_price_label( $price, $unit, $from = false ) {
+function cmm_price_label( $price, $unit ) {
 	if ( 'request' === $unit || null === $price || '' === $price ) {
 		return __( 'Price on request', 'restaurant-menu-manager' );
 	}
 	$units = cmm_units();
 	$label = cmm_money( $price );
-	if ( $from ) {
-		/* translators: %s: price */
-		$label = sprintf( __( 'from %s', 'restaurant-menu-manager' ), $label );
-	}
 	$suffix = isset( $units[ $unit ] ) ? $units[ $unit ]['suffix'] : '';
 	return trim( $label . ( $suffix ? ' ' . $suffix : '' ) );
 }
@@ -209,19 +204,6 @@ function cmm_parse_date( $value ) {
 	}
 	$parts = array_map( 'intval', explode( '-', $value ) );
 	return checkdate( $parts[1], $parts[2], $parts[0] ) ? $value : null;
-}
-
-/**
- * Sanitize a HH:MM time or return ''.
- *
- * @param mixed $value Value.
- */
-function cmm_parse_time( $value ) {
-	$value = trim( (string) $value );
-	if ( preg_match( '/^(\d{1,2})[:.](\d{2})$/', $value, $m ) && (int) $m[1] < 24 && (int) $m[2] < 60 ) {
-		return sprintf( '%02d:%02d', $m[1], $m[2] );
-	}
-	return '';
 }
 
 /**

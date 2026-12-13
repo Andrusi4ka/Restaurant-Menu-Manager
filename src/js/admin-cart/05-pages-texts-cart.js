@@ -1,6 +1,11 @@
 		// “Goes to a page”: the choice of the page.
-		$('#cmm-cart-click').on('change', function () {
+		$('.cmm-cart-click').on('change', function () {
 			$('.cmm-cart-pagefield').prop('hidden', this.value !== 'page');
+		});
+
+		// Look of the cart: a line on, its fields shown (Window: the line between the dishes, its style sent – off: “none”, the hidden field; Total and bottom: the line over the total).
+		$(document).on('change', '.cmm-cartv-line-on', function () {
+			$(this).closest('.cmm-cartv-line').find('.cmm-cartv-line__more').prop('hidden', !this.checked).find('select[name="s[cartv_line_style]"]').prop('disabled', !this.checked);
 		});
 
 		// Settings → Texts: find a text (its label, the standard text or your own).

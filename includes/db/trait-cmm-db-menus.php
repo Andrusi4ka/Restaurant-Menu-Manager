@@ -1,6 +1,6 @@
 <?php
 /**
- * Data access: the menus, their dishes and the price groups.
+ * Data access: the menus and their dishes.
  *
  * @package CateringMenuManager
  */
@@ -10,67 +10,12 @@ defined( 'ABSPATH' ) || exit;
 trait CMM_DB_Menus {
 
 	/**
-	 * Price groups keyed by id.
-	 */
-	public static function price_groups() {
-		global $wpdb;
-		$out = array();
-		foreach ( (array) $wpdb->get_results( 'SELECT * FROM ' . self::t( 'price_groups' ) . ' ORDER BY name ASC', ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$out[ (int) $r['id'] ] = array(
-				'id'          => (int) $r['id'],
-				'name'        => (string) $r['name'],
-				'price'       => null === $r['price'] ? null : (float) $r['price'],
-				'price_unit'  => cmm_unit( $r['price_unit'] ),
-				'description' => (string) $r['description'],
-			);
-		}
-		return $out;
-	}
-
-	/**
-	 * Save a price group.
-	 *
-	 * @param array $data Data.
-	 * @param int   $id   Id.
-	 */
-	public static function save_price_group( $data, $id = 0 ) {
-		global $wpdb;
-		$row = array(
-			'name'        => sanitize_text_field( isset( $data['name'] ) ? $data['name'] : '' ),
-			'price'       => cmm_parse_decimal( isset( $data['price'] ) ? $data['price'] : null ),
-			'price_unit'  => cmm_unit( isset( $data['price_unit'] ) ? $data['price_unit'] : 'person' ),
-			'description' => sanitize_textarea_field( isset( $data['description'] ) ? $data['description'] : '' ),
-		);
-		if ( '' === $row['name'] ) {
-			$row['name'] = __( 'Price group', 'restaurant-menu-manager' );
-		}
-		if ( $id ) {
-			$wpdb->update( self::t( 'price_groups' ), $row, array( 'id' => $id ) );
-			return (int) $id;
-		}
-		$wpdb->insert( self::t( 'price_groups' ), $row );
-		return (int) $wpdb->insert_id;
-	}
-
-	/**
-	 * Delete price group (dishes fall back to their own price).
-	 *
-	 * @param int $id Id.
-	 */
-	public static function delete_price_group( $id ) {
-		global $wpdb;
-		$wpdb->update( self::t( 'dishes' ), array( 'price_group_id' => 0 ), array( 'price_group_id' => $id ) );
-		return (bool) $wpdb->delete( self::t( 'price_groups' ), array( 'id' => $id ) );
-	}
-
-	/**
 	 * Default menu rule settings.
 	 */
 	public static function default_menu_settings() {
 		return array(
 			'min_order_amount'  => 0,
 			'discounts'         => array(),
-			'upsell'            => 1,
 			'image_id'          => 0, // Picture of the menu (the menus as pictures on the website).
 			// A complex menu put together by the customer: [ { count, price } ] – choose that many of its
 			// dishes for that price per person (see cmm_menu_choice()); empty: a set menu.
@@ -144,7 +89,6 @@ trait CMM_DB_Menus {
 		$out = array();
 
 		$out['min_order_amount']   = max( 0, (float) cmm_parse_decimal( isset( $s['min_order_amount'] ) ? $s['min_order_amount'] : 0 ) );
-		$out['upsell']             = empty( $s['upsell'] ) ? 0 : 1;
 		$out['image_id']           = cmm_image_id( isset( $s['image_id'] ) ? $s['image_id'] : 0 );
 
 		$discounts = array();

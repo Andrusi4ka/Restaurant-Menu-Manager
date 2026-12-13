@@ -82,7 +82,7 @@ function cmm_defaults_search_cart() {
 		// Look of the cart: own title ('' = “Your order”), parts that can be turned off.
 		'cart_title'        => '',
 		'cart_note'         => '', // Note under “Continue to order” ('' = the standard one).
-		'cart_show_img'     => 1,
+		'cart_show_img'     => array( 'd' => 1, 't' => 1, 'm' => 1 ), // The photos of the dishes, each screen (one value from before: every screen).
 		'cart_show_menu'    => 1,
 		'cart_show_unit'    => 1,
 		'cart_show_note'    => 1,
@@ -107,6 +107,10 @@ function cmm_defaults_search_cart() {
 		'cartv_padding_unit' => array( 'px', 'px', 'px', 'px' ),
 		'cartv_radius_unit'  => array( 'px', 'px', 'px', 'px' ),
 		'cartv_border_color' => '',
+		'cartv_dline_width'  => '',      // The line between the dishes: px ('' = 1).
+		'cartv_dline_color'  => '',      // Its colour ('' = the colour of the lines).
+		'cartv_name_color'   => '',      // The name of a dish in the cart ('' = as the text).
+		'cartv_border_style' => '',      // solid ('') | dashed | dotted | double.
 		'cartv_shadow'       => 0,
 		'cartv_shadow_x'     => 0,
 		'cartv_shadow_y'     => 12,
@@ -116,19 +120,14 @@ function cmm_defaults_search_cart() {
 		'cartv_head_bg'      => '',
 		'cartv_title_color'  => '',
 		'cartv_title_align'  => '',      // '' (left) | center.
-		'cartv_close_size'   => '',      // px ('' = 40).
-		'cartv_close_bg'     => '',
-		'cartv_close_color'  => '',
 		'cartv_line_style'   => '',      // Between the dishes: '' (solid) | dotted | dashed | none.
-		'cartv_line_color'   => '',      // All the lines of the cart ('' = the line colour).
-		'cartv_img_size'     => '',      // px ('' = 64).
-		'cartv_img_radius'   => '',      // px.
+		'cartv_img_size'     => array( 'd' => '', 't' => '', 'm' => '' ), // px, each screen ('' = 64; one value from before: the computer's).
+		'cartv_img_radius'   => array( 'd' => '', 't' => '', 'm' => '' ), // px, each screen.
 		'cartv_price_color'  => '',
-		'cartv_step_bg'      => '',
-		'cartv_step_color'   => '',
-		'cartv_step_bg_hover'=> '',
-		'cartv_step_radius'  => '',      // px ('' = 8).
-		'cartv_total_line'   => '',      // Over the total: '' (as now) | none.
+		'cartv_total_line'   => '',      // Over the total: '' (on) | none.
+		'cartv_tline_style'  => '',      // Its style: solid ('') | dashed | dotted | double.
+		'cartv_tline_width'  => '',      // px ('' = 1).
+		'cartv_tline_color'  => '',      // '' = the colour of the lines.
 		'cartv_total_color'  => '',
 		'cartv_foot_bg'      => '',
 		'cart_icon_view'    => array( 'd' => 'icon', 't' => '', 'm' => '' ),  // On each screen ('' on a tablet / phone: as the larger screen).

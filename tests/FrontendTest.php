@@ -20,7 +20,7 @@ class FrontendTest extends RMM_TestCase {
 		$top   = $this->category( array( 'name' => 'Mains', 'image_id' => $img, 'description' => 'Hot food' ) );
 		$sub   = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );
 		$cod   = $this->dish( array( 'name' => 'Cod <b>&</b> chips', 'category_id' => $sub, 'image_id' => $img, 'description' => '<p>Fresh cod</p>', 'ingredients' => 'Cod, potatoes', 'allergens' => 'fisk,gluten', 'diets' => 'lactosefree', 'price' => 189, 'min_qty' => 1, 'addons' => array( array( 'name' => 'Peas', 'price' => 15 ) ) ) );
-		$soup  = $this->dish( array( 'name' => 'Soup', 'category_id' => $top, 'price_unit' => 'request', 'price_from' => 1 ) );
+		$soup  = $this->dish( array( 'name' => 'Soup', 'category_id' => $top, 'price_unit' => 'request' ) );
 		$cake  = $this->dish( array( 'name' => 'Cake', 'price_unit' => 'kg', 'recommend_ids' => array( $cod ) ) );
 		$menu  = $this->menu( array( 'name' => 'Dinner', 'description' => '<p>Evening</p>', 'settings' => array( 'image_id' => $img ) ), array( $cod => null, $soup => null, $cake => 300 ) );
 		$fixed = $this->menu( array( 'name' => 'Banquet', 'menu_type' => 'fixed', 'fixed_price' => 450, 'min_persons' => 10 ), array( $cod => null, $soup => null ) );
@@ -1666,7 +1666,7 @@ class FrontendTest extends RMM_TestCase {
 			)
 		);
 		$vars = CMM_Frontend::style_vars();
-		foreach ( array( '--cmm-cv-w-d:520px;', '--cmm-cv-w-t:520px;', '--cmm-cv-w-m:320px;', '--cmm-cv-from:-100%;', '--cmm-cv-bg:#fffaf2;', '--cmm-cv-tc:#8a5a2b;', '--cmm-cv-is:80px;', '--cmm-cv-ls:dotted;', '--cmm-cv-p-d:24px 24px 24px 24px;', '--cmm-cv-sh:0px 12px 40px 0px rgba(0,0,0,0.25);' ) as $v ) {
+		foreach ( array( '--cmm-cv-w-d:520px;', '--cmm-cv-w-t:520px;', '--cmm-cv-w-m:320px;', '--cmm-cv-from:-100%;', '--cmm-cv-bg:#fffaf2;', '--cmm-cv-tc:#8a5a2b;', '--cmm-cv-is-d:80px;', '--cmm-cv-is-m:80px;', '--cmm-cv-ls:dotted;', '--cmm-cv-p-d:24px 24px 24px 24px;', '--cmm-cv-sh:0px 12px 40px 0px rgba(0,0,0,0.25);' ) as $v ) {
 			$this->assertStringContainsString( $v, $vars, $v );
 		}
 		$this->assertStringNotContainsString( '--cmm-cv-r-', $vars );
@@ -2156,7 +2156,12 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( '<a href="/x">X</a>', CMM_Cart::menu_item( '<a href="/x">X</a>', (object) array( 'title' => 'About' ) ) );
 		$this->assertSame( 'x', CMM_Cart::menu_item( 'x', null ) );
 
-		$this->assertArrayHasKey( 'img', CMM_Cart::parts() );
+		$this->assertArrayNotHasKey( 'img', CMM_Cart::parts() ); // The photos: Look of the cart → Photo of the dish, each screen.
+		$this->settings( array( 'cart_show_img' => array( 'd' => 1, 't' => 1, 'm' => 0 ) ) );
+		$this->assertStringContainsString( 'cmm-cart--no-img-m', $this->sc( '[cmm_cart]' ) );
+		$this->assertStringNotContainsString( 'cmm-cart--no-img ', $this->sc( '[cmm_cart]' ) );
+		$this->settings( array( 'cart_show_img' => 0 ) );
+		$this->assertStringContainsString( 'cmm-cart--no-img ', $this->sc( '[cmm_cart]' ) );
 		$this->assertNotSame( '', CMM_Cart::default_note() );
 		$this->assertNotSame( '', CMM_Cart::title() );
 		$this->assertNotSame( '', CMM_Cart::note() );
@@ -2168,7 +2173,7 @@ class FrontendTest extends RMM_TestCase {
 		CMM_Cart::enqueue();
 		$this->assertTrue( wp_script_is( 'cmm-cart', 'enqueued' ) );
 		$this->assertStringContainsString( '"toast":"1"', wp_scripts()->get_data( 'cmm-cart', 'data' ), 'The message after “Add”: on by default.' );
-		// Off (Ordering → Cart buttons): cart.js shows no message, the button and the cart icon do.
+		// Off (Look of the cart → Behaviour): cart.js shows no message, the button and the cart icon do.
 		$this->settings( array( 'cart_toast' => 0 ) );
 		wp_deregister_script( 'cmm-cart' );
 		CMM_Cart::enqueue();

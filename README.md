@@ -38,7 +38,7 @@ It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated
 - A large class keeps only its hooks and shared helpers; its parts are traits in a folder of the same name, one topic per file:
   - `includes/admin/`: the admin pages, the Settings tabs, the fields, saving the settings;
   - `includes/frontend/`: the shortcodes, the menu, the dish cards, the looks;
-  - `includes/db/`: categories, dishes, menus, price history;
+  - `includes/db/`: categories, dishes, menus;
   - `includes/cart/`: the panel, the icon, the order.
   The methods are called as before (`CMM_Admin::…`, `self::…`).
 - `includes/helpers.php` loads the helper functions in `includes/helpers/` (one topic per file). The default settings are in `includes/helpers/defaults/`, one part per file.

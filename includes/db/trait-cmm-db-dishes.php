@@ -50,56 +50,25 @@ trait CMM_DB_Dishes {
 	 * @param array $row Row.
 	 */
 	public static function prepare_dish( $row ) {
-		$addons = json_decode( (string) $row['addons'], true );
 		return self::site_view(
 			'dish',
 			array(
-			'id'             => (int) $row['id'],
-			'category_id'    => (int) $row['category_id'],
-			'name'           => (string) $row['name'],
-			'slug'           => (string) $row['slug'],
-			'description'    => (string) $row['description'],
-			'ingredients'    => (string) $row['ingredients'],
-			'price'          => null === $row['price'] ? null : (float) $row['price'],
-			'price_unit'     => cmm_unit( $row['price_unit'] ),
-			'price_from'     => (int) $row['price_from'],
-			'min_qty'        => null === $row['min_qty'] ? null : (float) $row['min_qty'],
-			'allergens'      => cmm_parse_keys( $row['allergens'], cmm_allergens() ),
-			'diets'          => cmm_parse_keys( $row['diets'], cmm_diets() ),
-			'image_id'       => (int) $row['image_id'],
-			'is_hidden'      => (int) $row['is_hidden'],
-			'available_from' => $row['available_from'] ? (string) $row['available_from'] : '',
-			'available_to'   => $row['available_to'] ? (string) $row['available_to'] : '',
-			'price_group_id' => (int) $row['price_group_id'],
-			'addons'         => is_array( $addons ) ? $addons : array(),
-			'recommend_ids'  => cmm_parse_ids( $row['recommend_ids'] ),
-			'sort_order'     => (int) $row['sort_order'],
-			'updated_at'     => (string) $row['updated_at'],
+			'id'          => (int) $row['id'],
+			'category_id' => (int) $row['category_id'],
+			'name'        => (string) $row['name'],
+			'slug'        => (string) $row['slug'],
+			'description' => (string) $row['description'],
+			'ingredients' => (string) $row['ingredients'],
+			'price'       => null === $row['price'] ? null : (float) $row['price'],
+			'price_unit'  => cmm_unit( $row['price_unit'] ),
+			'allergens'   => cmm_parse_keys( $row['allergens'], cmm_allergens() ),
+			'diets'       => cmm_parse_keys( $row['diets'], cmm_diets() ),
+			'image_id'    => (int) $row['image_id'],
+			'is_hidden'   => (int) $row['is_hidden'],
+			'sort_order'  => (int) $row['sort_order'],
+			'updated_at'  => (string) $row['updated_at'],
 			)
 		);
-	}
-
-	/**
-	 * Sanitize addon list: [ {name, price, per} ].
-	 *
-	 * @param mixed $addons Raw.
-	 */
-	public static function sanitize_addons( $addons ) {
-		if ( is_string( $addons ) ) {
-			$addons = json_decode( $addons, true );
-		}
-		$out = array();
-		foreach ( (array) $addons as $a ) {
-			if ( ! is_array( $a ) || empty( $a['name'] ) ) {
-				continue;
-			}
-			$out[] = array(
-				'name'  => sanitize_text_field( $a['name'] ),
-				'price' => (float) cmm_parse_decimal( isset( $a['price'] ) ? $a['price'] : 0 ),
-				'per'   => ( isset( $a['per'] ) && 'order' === $a['per'] ) ? 'order' : 'unit',
-			);
-		}
-		return array_slice( $out, 0, 30 );
 	}
 
 	/**
@@ -110,39 +79,23 @@ trait CMM_DB_Dishes {
 	public static function sanitize_dish( $data ) {
 		$row = array();
 		$map = array(
-			'name'           => 'sanitize_text_field',
-			'description'    => 'cmm_kses_rich',
-			'ingredients'    => 'sanitize_textarea_field',
-			'category_id'    => 'absint',
-			'price'          => 'cmm_parse_decimal',
-			'price_unit'     => 'cmm_unit',
-			'price_from'     => static function ( $v ) {
-				return empty( $v ) ? 0 : 1;
-			},
-			'min_qty'        => static function ( $v ) {
-				$v = cmm_parse_decimal( $v );
-				return ( null === $v || $v <= 0 ) ? null : $v;
-			},
-			'allergens'      => static function ( $v ) {
+			'name'        => 'sanitize_text_field',
+			'description' => 'cmm_kses_rich',
+			'ingredients' => 'sanitize_textarea_field',
+			'category_id' => 'absint',
+			'price'       => 'cmm_parse_decimal',
+			'price_unit'  => 'cmm_unit',
+			'allergens'   => static function ( $v ) {
 				return implode( ',', cmm_parse_keys( $v, cmm_allergens() ) );
 			},
-			'diets'          => static function ( $v ) {
+			'diets'       => static function ( $v ) {
 				return implode( ',', cmm_parse_keys( $v, cmm_diets() ) );
 			},
-			'image_id'       => 'cmm_image_id',
-			'is_hidden'      => static function ( $v ) {
+			'image_id'    => 'cmm_image_id',
+			'is_hidden'   => static function ( $v ) {
 				return empty( $v ) ? 0 : 1;
 			},
-			'available_from' => 'cmm_parse_date',
-			'available_to'   => 'cmm_parse_date',
-			'price_group_id' => 'absint',
-			'addons'         => static function ( $v ) {
-				return wp_json_encode( CMM_DB::sanitize_addons( $v ) );
-			},
-			'recommend_ids'  => static function ( $v ) {
-				return implode( ',', cmm_parse_ids( $v ) );
-			},
-			'sort_order'     => 'intval',
+			'sort_order'  => 'intval',
 		);
 		foreach ( $map as $key => $fn ) {
 			if ( array_key_exists( $key, $data ) ) {
@@ -162,11 +115,10 @@ trait CMM_DB_Dishes {
 	/**
 	 * Create a dish.
 	 *
-	 * @param array  $data   Data.
-	 * @param string $source History source.
+	 * @param array $data Data.
 	 * @return int Id.
 	 */
-	public static function create_dish( $data, $source = 'manual' ) {
+	public static function create_dish( $data ) {
 		global $wpdb;
 		$row = self::sanitize_dish( $data );
 		if ( empty( $row['name'] ) ) {
@@ -182,26 +134,20 @@ trait CMM_DB_Dishes {
 		$wpdb->insert( self::t( 'dishes' ), $row );
 		$id = (int) $wpdb->insert_id;
 		if ( $id ) {
-			if ( isset( $row['price'] ) && null !== $row['price'] ) {
-				self::log_price( $id, 'price', null, $row['price'], $source );
-			}
 			self::register_dish_strings( $id, $row );
 		}
 		return $id;
 	}
 
 	/**
-	 * Update a dish, logging price changes.
+	 * Update a dish.
 	 *
-	 * @param int    $id     Id.
-	 * @param array  $data   Data.
-	 * @param string $source History source (manual|bulk|schedule|import).
-	 * @param string $note   Note for history.
+	 * @param int   $id   Id.
+	 * @param array $data Data.
 	 */
-	public static function update_dish( $id, $data, $source = 'manual', $note = '' ) {
+	public static function update_dish( $id, $data ) {
 		global $wpdb;
-		$old = self::dish( $id );
-		if ( ! $old ) {
+		if ( ! self::dish( $id ) ) {
 			return false;
 		}
 		$row = self::sanitize_dish( $data );
@@ -214,14 +160,6 @@ trait CMM_DB_Dishes {
 		$row['updated_at'] = self::now();
 		$row['updated_by'] = get_current_user_id();
 		$wpdb->update( self::t( 'dishes' ), $row, array( 'id' => $id ) );
-
-		if ( array_key_exists( 'price', $row ) ) {
-			$o = $old['price'];
-			$n = null === $row['price'] ? null : (float) $row['price'];
-			if ( ( null === $o ) !== ( null === $n ) || ( null !== $o && abs( $o - $n ) > 0.001 ) ) {
-				self::log_price( $id, 'price', $o, $n, $source, $note );
-			}
-		}
 		self::register_dish_strings( $id, $row );
 		return true;
 	}

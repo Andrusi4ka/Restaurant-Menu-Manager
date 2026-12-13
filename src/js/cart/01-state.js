@@ -129,7 +129,7 @@
 		return {
 			guests: state.guests,
 			items: state.items.map(function (i) {
-				return { menu: i.menu, dish: i.dish, qty: i.qty, addons: i.addons || [], picks: i.picks || [] };
+				return { menu: i.menu, dish: i.dish, qty: i.qty, picks: i.picks || [] };
 			})
 		};
 	}

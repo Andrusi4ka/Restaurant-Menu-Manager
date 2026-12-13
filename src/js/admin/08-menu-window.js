@@ -37,12 +37,11 @@
 		});
 	}
 
-	/** Price of a dish as on its row in the dishes table (price group applied): the amount, the unit under it. */
+	/** Price of a dish as on its row in the dishes table: the amount, the unit under it. */
 	function dishPriceHtml(d) {
-		var g = d.price_group_id ? groupById(d.price_group_id) : null;
-		var unit = g ? g.price_unit : d.price_unit;
+		var unit = d.price_unit;
 		if (unit === 'request') { return '<span class="cmm-pick__unit">' + esc(C.units.request || '') + '</span>'; }
-		return '<strong>' + esc(moneyText(g ? g.price : d.price)) + '</strong>' +
+		return '<strong>' + esc(moneyText(d.price)) + '</strong>' +
 			(C.units[unit] ? '<span class="cmm-pick__unit">' + esc(C.units[unit]) + '</span>' : '');
 	}
 

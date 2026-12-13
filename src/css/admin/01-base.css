@@ -94,6 +94,4 @@
 .cmm-pick__override { width: 130px; }
 .cmm-pick__override input { width: 120px; min-height: 36px; }
 .cmm-pick__row.is-hidden label { color: #8c8f94; }
-.cmm-groups .cmm-group-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.cmm-groups .cmm-group-form input, .cmm-groups .cmm-group-form select { min-height: 40px; }
 

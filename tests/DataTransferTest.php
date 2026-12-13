@@ -32,7 +32,7 @@ class DataTransferTest extends RMM_TestCase {
 	public function test_export_rows() {
 		$top  = $this->category( array( 'name' => 'Mains' ) );
 		$sub  = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );
-		$a    = $this->dish( array( 'name' => 'Cod', 'category_id' => $sub, 'price' => '249.5', 'allergens' => 'fisk', 'diets' => 'glutenfree', 'price_from' => 1, 'available_from' => '2026-05-01' ) );
+		$a    = $this->dish( array( 'name' => 'Cod', 'category_id' => $sub, 'price' => '249.5', 'allergens' => 'fisk', 'diets' => 'glutenfree' ) );
 		$b    = $this->dish( array( 'name' => 'Soup' ) );
 		$menu = $this->menu( array( 'name' => 'Dinner' ), array( $a => 199 ) );
 		$rows = CMM_Import_Export::rows();
@@ -41,10 +41,10 @@ class DataTransferTest extends RMM_TestCase {
 		$cod = $rows[1];
 		$this->assertSame( array( $a, 'Mains', 'Fish', 'Cod' ), array_slice( $cod, 0, 4 ) );
 		$this->assertSame( '249,5', $cod[6] );
-		$this->assertSame( 'yes', $cod[8] );
-		$this->assertSame( 'Fish', $cod[10] );
-		$this->assertSame( 'Gluten-free', $cod[11] );
-		$this->assertSame( '01.05.2026', $cod[13] );
+		$this->assertSame( 'Fish', $cod[8] );
+		$this->assertSame( 'Gluten-free', $cod[9] );
+		$this->assertSame( 'no', $cod[10] );
+		$this->assertCount( 12, $cod, 'The columns of the dish (no price “from”, minimum or season), then the menu.' );
 		$this->assertSame( '199', end( $cod ) );
 		$this->assertSame( '', end( $rows[2] ) );
 		$this->assertCount( 2, CMM_Import_Export::rows( $menu ), 'One menu: only its dishes.' );
@@ -66,6 +66,7 @@ class DataTransferTest extends RMM_TestCase {
 
 	public function test_import_creates_and_updates() {
 		$existing = $this->dish( array( 'name' => 'Soup', 'price' => 10 ) );
+		// “From price” and “Season from”: columns of before 1.0.4, ignored.
 		$file     = "ID;Category;Subcategory;Name;Price;Price unit;From price;Allergens;Labels;Hidden;Season from;Menu: Lunch;Menu: New one\n"
 			. "$existing;;;Soup;99,50;per kg;yes;Egg, Milk;Vegan;no;01.06.2026;yes;\n"
 			. ";Mains;Fish;'=Cod;120;;no;fisk;;ja;;150;x\n"
@@ -76,11 +77,11 @@ class DataTransferTest extends RMM_TestCase {
 		$soup = CMM_DB::dish( $existing );
 		$this->assertSame( 99.5, $soup['price'] );
 		$this->assertSame( 'kg', $soup['price_unit'] );
-		$this->assertSame( 1, $soup['price_from'] );
+		$this->assertArrayNotHasKey( 'price_from', $soup );
 		$this->assertSame( array( 'egg', 'melk' ), $soup['allergens'] );
 		$this->assertSame( array( 'vegan', 'vegetarian' ), $soup['diets'] );
 		$this->assertArrayNotHasKey( 'badges', $soup );
-		$this->assertSame( '2026-06-01', $soup['available_from'] );
+		$this->assertArrayNotHasKey( 'available_from', $soup );
 
 		$all = CMM_DB::dishes();
 		$cod = end( $all );
@@ -129,7 +130,7 @@ class DataTransferTest extends RMM_TestCase {
 		}
 		$img  = $this->image();
 		$cat  = $this->category( array( 'image_id' => $img ) );
-		$dish = $this->dish( array( 'category_id' => $cat, 'image_id' => $img, 'addons' => array( array( 'name' => 'Cheese', 'price' => 5 ) ) ) );
+		$dish = $this->dish( array( 'category_id' => $cat, 'image_id' => $img, 'price' => 95 ) );
 		$menu = $this->menu( array( 'settings' => array( 'image_id' => $img, 'min_order_amount' => 100 ) ), array( $dish => null ) );
 		$this->settings(
 			array(
@@ -153,7 +154,7 @@ class DataTransferTest extends RMM_TestCase {
 		$d = CMM_DB::dish( $dish );
 		$this->assertSame( 'Soup', $d['name'] );
 		$this->assertSame( $img, $d['image_id'] );
-		$this->assertSame( 'Cheese', $d['addons'][0]['name'] );
+		$this->assertSame( 95.0, $d['price'] );
 		$m = CMM_DB::menu( $menu );
 		$this->assertSame( $img, $m['image_id'], 'The menu picture is in the backup too.' );
 		$this->assertEquals( 100, $m['settings']['min_order_amount'] );
@@ -192,7 +193,7 @@ class DataTransferTest extends RMM_TestCase {
 			'version'  => CMM_Backup::VERSION,
 			'settings' => array( 'currency' => '<b>kr</b>', 'unknown' => 1, 'menus_cols' => 'not a list', 'icon_img' => array( 'egg' => array( 'deep' => array( 'x' => '<i>1</i>' ) ) ) ),
 			'tables'   => array(
-				'dishes' => array( array( 'id' => 5, 'name' => '<script>x</script>Soup', 'addons' => '[{"name":"<b>A</b>","price":"x"}]', 'image_id' => 77, 'evil' => 1 ) ),
+				'dishes' => array( array( 'id' => 5, 'name' => '<script>x</script>Soup', 'image_id' => 77, 'evil' => 1 ) ),
 				'menus'  => array( array( 'id' => 3, 'name' => 'M', 'slug' => 'm', 'settings' => '{"image_id":77,"discounts":"bad","other":1}' ) ),
 			),
 		);
@@ -206,7 +207,6 @@ class DataTransferTest extends RMM_TestCase {
 		$this->assertSame( 1, $r['dishes'] );
 		$d = CMM_DB::dish( 5 );
 		$this->assertSame( 'Soup', $d['name'] );
-		$this->assertSame( array( array( 'name' => 'A', 'price' => 0, 'per' => 'unit' ) ), $d['addons'] );
 		$this->assertSame( 0, $d['image_id'], 'A photo not in the backup is not kept.' );
 		$m = CMM_DB::menu( 3 );
 		$this->assertSame( 0, $m['image_id'] );
