@@ -589,15 +589,9 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-pill--complex { background: #e5effa; color: #0a4b78; }
 
 /* Settings → Ordering → Cart */
-.cmm-cartset__icon { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
-.cmm-cartset__preview { display: inline-flex; align-items: center; gap: 10px; min-width: 96px; min-height: 80px; padding: 16px 20px; border-radius: 8px; background: #f6f7f7; color: #1d2327; font-size: 15px; }
-.cmm-cartset__pic { position: relative; display: inline-flex; line-height: 0; }
-.cmm-cartset__pic svg, .cmm-cartset__img { display: block; width: var(--cmm-icon, 22px); height: var(--cmm-icon, 22px); object-fit: contain; }
-.cmm-cartset [hidden], .cmm-cartset__std[hidden], .cmm-cartset__img[hidden], .cmm-cartset__badge[hidden], .cmm-cartset__total[hidden] { display: none; }
-.cmm-cartset__badge { position: absolute; top: -8px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #b5651d; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-sizing: border-box; }
+.cmm-cartset [hidden] { display: none; }
 .cmm-cartset__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cmm-cartset__actions .cmm-hint { flex-basis: 100%; margin: 0; }
-.cmm-cartset__badge--text { position: static; display: inline-block; }
 
 /* Tabs inside a settings section (Ordering on the website: Cart, Icon) */
 .cmm-subtabs { display: flex; gap: 4px; margin: 0 0 16px; border-bottom: 1px solid var(--cmm-line, #dcdcde); }
@@ -1015,6 +1009,15 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dmdemo[class*="cmm-dmdemo--cart-"] b { flex: 0 0 auto; height: 10px; margin: 8px 6px 0; background: #50575e; width: 45%; }
 .cmm-dmdemo[class*="cmm-dmdemo--cart-"] u { background: repeating-linear-gradient(#a7aaad 0 3px, transparent 3px 12px) 0 4px / 100% calc(100% - 18px) no-repeat, linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)) 0 100% / 100% 7px no-repeat; }
 .cmm-cartpreset .cmm-cart-pagefield { margin-top: 16px; }
+/* Cart icon → Presets: the icon, the text, both (with the number); each screen its tiles; a tablet / phone without its own: the larger screen's outlined. */
+.cmm-iconviews[hidden] { display: none; }
+.cmm-icondemo { display: flex; align-items: center; justify-content: center; height: 100px; border: 1px solid #dcdcde; border-radius: 4px; background: #f6f7f7; color: #1d2327; }
+.cmm-icondemo__in { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
+.cmm-icondemo__pic { position: relative; display: inline-flex; }
+.cmm-icondemo b { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--cmm-a, #2271b1); color: #fff; font-size: 11px; font-weight: 600; }
+.cmm-icondemo__pic b { position: absolute; top: -7px; right: -9px; }
+.cmm-tilepick__item.is-inherited { border-style: dashed; border-color: var(--cmm-a, #2271b1); }
+.cmm-iconpreset h3 .cmm-card__states { margin-left: auto; }
 .cmm-admin .cmm-sizegrid .cmm-resp__row > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; padding-right: 38px; }
 /* Complex menu: the four layouts drawn small (title + price, three dishes, the button). */
 

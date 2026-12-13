@@ -24,7 +24,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-pages.php:79
 #: includes/admin/trait-cmm-admin-pages.php:334
 #: includes/admin/trait-cmm-admin-shortcodes.php:34
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:57
 #: includes/frontend/trait-cmm-frontend-parts.php:156
 msgid "Menus"
@@ -179,7 +179,7 @@ msgstr ""
 #: includes/class-cmm-wpbakery.php:48
 #: includes/admin/trait-cmm-admin-design-basics.php:24
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
 msgid "Menu"
 msgstr ""
 
@@ -210,8 +210,8 @@ msgstr ""
 
 #: includes/class-cmm-import-export.php:26 includes/class-cmm-prices.php:205
 #: includes/admin/trait-cmm-admin-assets.php:214
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 #: includes/helpers/features.php:144 includes/helpers/format.php:219
 msgid "Category"
 msgstr ""
@@ -230,8 +230,8 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-menus.php:113
 #: includes/admin/trait-cmm-admin-design-menus.php:345
 #: includes/admin/trait-cmm-admin-shortcodes.php:71
-#: includes/admin/trait-cmm-admin-shortcodes.php:393
-#: includes/admin/trait-cmm-admin-shortcodes.php:441
+#: includes/admin/trait-cmm-admin-shortcodes.php:373
+#: includes/admin/trait-cmm-admin-shortcodes.php:421
 #: includes/helpers/features.php:134 includes/helpers/features.php:143
 msgid "Name"
 msgstr ""
@@ -245,8 +245,8 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-dishes.php:402
 #: includes/admin/trait-cmm-admin-design-menus.php:346
 #: includes/admin/trait-cmm-admin-shortcodes.php:73
-#: includes/admin/trait-cmm-admin-shortcodes.php:395
-#: includes/admin/trait-cmm-admin-shortcodes.php:442
+#: includes/admin/trait-cmm-admin-shortcodes.php:375
+#: includes/admin/trait-cmm-admin-shortcodes.php:422
 #: includes/helpers/features.php:82 includes/helpers/fonts.php:175
 #: includes/helpers/format.php:218
 msgid "Description"
@@ -257,7 +257,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-complex.php:170
 #: includes/admin/trait-cmm-admin-design-dish-window.php:231
 #: includes/admin/trait-cmm-admin-design-dishes.php:413
-#: includes/admin/trait-cmm-admin-shortcodes.php:445
+#: includes/admin/trait-cmm-admin-shortcodes.php:425
 #: includes/helpers/features.php:84 includes/helpers/format.php:217
 msgid "Ingredients"
 msgstr ""
@@ -268,7 +268,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-complex.php:74
 #: includes/admin/trait-cmm-admin-design-dish-window.php:101
 #: includes/admin/trait-cmm-admin-design-dishes.php:263
-#: includes/admin/trait-cmm-admin-shortcodes.php:443
+#: includes/admin/trait-cmm-admin-shortcodes.php:423
 #: includes/helpers/features.php:24 includes/helpers/features.php:145
 #: includes/helpers/fonts.php:176
 msgid "Price"
@@ -286,7 +286,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-dishes.php:416
 #: includes/admin/trait-cmm-admin-design-filters.php:77
 #: includes/admin/trait-cmm-admin-pages.php:446
-#: includes/admin/trait-cmm-admin-shortcodes.php:446
+#: includes/admin/trait-cmm-admin-shortcodes.php:426
 #: includes/helpers/features.php:86 includes/helpers/format.php:220
 msgid "Allergens"
 msgstr ""
@@ -709,7 +709,7 @@ msgstr ""
 msgid "Too many orders were started from your connection. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:539
+#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:590
 #: includes/admin/trait-cmm-admin-design-basics.php:32
 #: includes/admin/trait-cmm-admin-shortcodes.php:37
 #: includes/cart/trait-cmm-cart-icon.php:30
@@ -800,7 +800,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-filters.php:116
 #: includes/admin/trait-cmm-admin-pages.php:33
 #: includes/admin/trait-cmm-admin-shortcodes.php:52
-#: includes/admin/trait-cmm-admin-shortcodes.php:367
+#: includes/admin/trait-cmm-admin-shortcodes.php:347
 #: includes/frontend/trait-cmm-frontend-tools.php:34
 #: includes/helpers/features.php:25
 msgid "Search"
@@ -849,15 +849,13 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:37
 #: includes/admin/trait-cmm-admin-assets.php:225
-#: includes/admin/trait-cmm-admin-cart.php:492
-#: includes/admin/trait-cmm-admin-cart.php:496
+#: includes/admin/trait-cmm-admin-cart.php:491
 msgid "Add photo"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:38
 #: includes/admin/trait-cmm-admin-assets.php:226
 #: includes/admin/trait-cmm-admin-cart.php:492
-#: includes/admin/trait-cmm-admin-cart.php:498
 msgid "Change photo"
 msgstr ""
 
@@ -907,7 +905,7 @@ msgid "Pick a colour from the screen"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:90
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 msgid "Dish"
 msgstr ""
 
@@ -1271,7 +1269,7 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:258
 #: includes/admin/trait-cmm-admin-pages.php:90
-#: includes/admin/trait-cmm-admin-shortcodes.php:469
+#: includes/admin/trait-cmm-admin-shortcodes.php:449
 msgid "You have no dishes yet."
 msgstr ""
 
@@ -1377,6 +1375,8 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-cart.php:93
 #: includes/admin/trait-cmm-admin-cart.php:95
+#: includes/admin/trait-cmm-admin-cart.php:527
+#: includes/admin/trait-cmm-admin-cart.php:529
 #: includes/admin/trait-cmm-admin-design-categories.php:44
 #: includes/admin/trait-cmm-admin-design-categories.php:46
 #: includes/admin/trait-cmm-admin-design-dish-window.php:39
@@ -1623,31 +1623,20 @@ msgstr ""
 msgid "done"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:516
-msgid "How the icon looks"
+#: includes/admin/trait-cmm-admin-cart.php:519
+msgid "What the cart icon shows: the icon, the text (like a normal menu item) or both. On each screen (the icons at the right); on a tablet or phone, until one is chosen: as on the larger screen (its tile outlined)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:529
-msgid "Back to the standard icon"
+#: includes/admin/trait-cmm-admin-cart.php:521
+#: includes/admin/trait-cmm-admin-cart.php:561
+#: includes/admin/trait-cmm-admin-design-filters.php:217
+#: includes/cart/trait-cmm-cart-icon.php:19
+msgid "Icon"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:530
-msgid "A square PNG with a transparent background works best."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:535
-msgid "What to show"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:536
-msgid "Size of the icon"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:537
-msgid "Next to the icon or text"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-cart.php:538
+#: includes/admin/trait-cmm-admin-cart.php:522
+#: includes/admin/trait-cmm-admin-cart.php:562
+#: includes/admin/trait-cmm-admin-cart.php:589
 #: includes/admin/trait-cmm-admin-design-categories.php:72
 #: includes/admin/trait-cmm-admin-design-categories.php:109
 #: includes/admin/trait-cmm-admin-design-complex.php:101
@@ -1661,8 +1650,39 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-cart.php:543 includes/helpers/fonts.php:191
-msgid "Text of the cart icon"
+#: includes/admin/trait-cmm-admin-cart.php:523
+#: includes/admin/trait-cmm-admin-design-complex.php:176
+#: includes/admin/trait-cmm-admin-design-dish-window.php:237
+#: includes/admin/trait-cmm-admin-design-dishes.php:419
+#: includes/admin/trait-cmm-admin-design-filters.php:53
+#: includes/admin/trait-cmm-admin-design-filters.php:219
+#: includes/cart/trait-cmm-cart-icon.php:21
+msgid "Icon and text"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:563
+msgid "Number and sum"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:567
+#: includes/admin/trait-cmm-admin-cart.php:568
+msgid "Style of the cart icon"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:579
+msgid "Back to the standard icon"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:579
+msgid "Replace the icon"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:582
+msgid "Size of the icon"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-cart.php:611
+msgid "Next to the icon or text"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-basics.php:22
@@ -1939,7 +1959,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-menus.php:112
 #: includes/admin/trait-cmm-admin-design-menus.php:344
 #: includes/admin/trait-cmm-admin-design-menus.php:371
-#: includes/admin/trait-cmm-admin-shortcodes.php:440
+#: includes/admin/trait-cmm-admin-shortcodes.php:420
 #: includes/helpers/features.php:83
 msgid "Photo"
 msgstr ""
@@ -2265,7 +2285,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-dishes.php:316
 #: includes/admin/trait-cmm-admin-fields.php:635
 #: includes/admin/trait-cmm-admin-shortcodes.php:72
-#: includes/admin/trait-cmm-admin-shortcodes.php:394
+#: includes/admin/trait-cmm-admin-shortcodes.php:374
 #: includes/helpers/features.php:88
 msgid "Picture"
 msgstr ""
@@ -2303,15 +2323,6 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-complex.php:176
 #: includes/admin/trait-cmm-admin-design-dish-window.php:237
 #: includes/admin/trait-cmm-admin-design-dishes.php:419
-#: includes/admin/trait-cmm-admin-design-filters.php:53
-#: includes/admin/trait-cmm-admin-design-filters.php:219
-#: includes/cart/trait-cmm-cart-icon.php:21
-msgid "Icon and text"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-complex.php:176
-#: includes/admin/trait-cmm-admin-design-dish-window.php:237
-#: includes/admin/trait-cmm-admin-design-dishes.php:419
 #: includes/admin/trait-cmm-admin-design-filters.php:54
 msgid "Icon only (the name as a tip)"
 msgstr ""
@@ -2320,7 +2331,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-dish-window.php:243
 #: includes/admin/trait-cmm-admin-design-dishes.php:425
 #: includes/admin/trait-cmm-admin-design-filters.php:76
-#: includes/admin/trait-cmm-admin-shortcodes.php:447
+#: includes/admin/trait-cmm-admin-shortcodes.php:427
 #: includes/helpers/features.php:85
 msgid "Diets"
 msgstr ""
@@ -2823,11 +2834,6 @@ msgstr ""
 msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Its colours and font: Basics → Buttons (the main button), as “Add” in the dish cards; its size and corners: the field’s."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-filters.php:217
-#: includes/cart/trait-cmm-cart-icon.php:19
-msgid "Icon"
-msgstr ""
-
 #: includes/admin/trait-cmm-admin-design-filters.php:224
 msgid "In the field, on the right"
 msgstr ""
@@ -2873,7 +2879,7 @@ msgid "Caption block"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-menus.php:114
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
 #: includes/cart/trait-cmm-cart-icon.php:40
 msgid "Number of dishes"
 msgstr ""
@@ -3394,8 +3400,8 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-settings.php:24
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 msgid "Shortcodes"
 msgstr ""
 
@@ -3669,13 +3675,13 @@ msgid "Delete all dishes, categories and menus? This cannot be undone."
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-shortcodes.php:20
-#: includes/admin/trait-cmm-admin-shortcodes.php:187
+#: includes/admin/trait-cmm-admin-shortcodes.php:167
 msgid "Click to copy"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-shortcodes.php:38
 #: includes/admin/trait-cmm-admin-shortcodes.php:97
-#: includes/admin/trait-cmm-admin-shortcodes.php:276
+#: includes/admin/trait-cmm-admin-shortcodes.php:256
 msgid "Reference"
 msgstr ""
 
@@ -3692,9 +3698,9 @@ msgid "Search the menus"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
-#: includes/admin/trait-cmm-admin-shortcodes.php:198
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:178
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 msgid "What it shows"
 msgstr ""
 
@@ -3766,109 +3772,101 @@ msgstr ""
 msgid "Only for this icon: size in px"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:167
-msgid "The shortcodes of the cart and the cart icon: %s."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-shortcodes.php:168
-msgid "Settings → Shortcodes → Cart"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-shortcodes.php:198
-#: includes/admin/trait-cmm-admin-shortcodes.php:280
+#: includes/admin/trait-cmm-admin-shortcodes.php:178
+#: includes/admin/trait-cmm-admin-shortcodes.php:260
 msgid "Shortcode"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:238
+#: includes/admin/trait-cmm-admin-shortcodes.php:218
 msgid "Previous page"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:238
+#: includes/admin/trait-cmm-admin-shortcodes.php:218
 msgid "Next page"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:240
+#: includes/admin/trait-cmm-admin-shortcodes.php:220
 msgid "%1$d–%2$d of %3$d"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:241
+#: includes/admin/trait-cmm-admin-shortcodes.php:221
 msgid "Pages"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:249
+#: includes/admin/trait-cmm-admin-shortcodes.php:229
 msgid "per page"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:277
+#: includes/admin/trait-cmm-admin-shortcodes.php:257
 msgid "The whole menu is one shortcode; its parts can also go anywhere on a page (columns, sidebar) and work together: the search, category buttons and filters choose the dishes on the same page."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:278
+#: includes/admin/trait-cmm-admin-shortcodes.php:258
 msgid "An option goes inside the shortcode, e.g."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:280
+#: includes/admin/trait-cmm-admin-shortcodes.php:260
 msgid "What it does"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:280
+#: includes/admin/trait-cmm-admin-shortcodes.php:260
 msgid "Options"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:302
+#: includes/admin/trait-cmm-admin-shortcodes.php:282
 msgid "Options (%d)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:371
+#: includes/admin/trait-cmm-admin-shortcodes.php:351
 msgid "Shortcodes of the categories"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:373
+#: includes/admin/trait-cmm-admin-shortcodes.php:353
 msgid "Search the categories"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:391
+#: includes/admin/trait-cmm-admin-shortcodes.php:371
 msgid "Whole category"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:392
+#: includes/admin/trait-cmm-admin-shortcodes.php:372
 msgid "Only the dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:409
+#: includes/admin/trait-cmm-admin-shortcodes.php:389
 msgid "The dishes of one category of a menu, e.g. a block each with your own pictures between them; the category buttons, search and filters of the page work with all of them."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:411
+#: includes/admin/trait-cmm-admin-shortcodes.php:391
 msgid "No category has dishes in a menu yet."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:417
+#: includes/admin/trait-cmm-admin-shortcodes.php:397
 msgid "Shortcodes of the dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:419
+#: includes/admin/trait-cmm-admin-shortcodes.php:399
 msgid "Search the dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:439
-#: includes/admin/trait-cmm-admin-shortcodes.php:448
+#: includes/admin/trait-cmm-admin-shortcodes.php:419
+#: includes/admin/trait-cmm-admin-shortcodes.php:428
 msgid "Dish card"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:444
+#: includes/admin/trait-cmm-admin-shortcodes.php:424
 msgid "Button “Add”"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:448
+#: includes/admin/trait-cmm-admin-shortcodes.php:428
 msgid "In no menu: add it to a menu first"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:454
+#: includes/admin/trait-cmm-admin-shortcodes.php:434
 msgid "Hidden: not shown on the website"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:467
+#: includes/admin/trait-cmm-admin-shortcodes.php:447
 msgid "One dish card or a part of it anywhere, e.g. an offer on the front page: what is changed in the dish (photo, price, text) shows there too. The card, the price and “Add” are as in the first menu the dish is in; menu=\"…\" in the shortcode: as in that menu."
 msgstr ""
 
@@ -4496,6 +4494,10 @@ msgstr ""
 
 #: includes/helpers/fonts.php:189
 msgid "Description of a dish in a complex menu"
+msgstr ""
+
+#: includes/helpers/fonts.php:191
+msgid "Text of the cart icon"
 msgstr ""
 
 #: includes/helpers/fonts.php:193

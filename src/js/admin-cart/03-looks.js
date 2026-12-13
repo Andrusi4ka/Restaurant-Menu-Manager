@@ -42,7 +42,8 @@
 				$t.toggleClass('has-image', !!url);
 				var $prev = $t.find('.cmm-image-preview').empty();
 				if (url) { $('<img alt="">').attr('src', url).appendTo($prev); }
-				$t.find('.cmm-tile__btn').attr('aria-label', url ? (T.changePhoto || '') : (T.addPhoto || ''));
+				var $btn = $t.find('.cmm-tile__btn'); // Its own name (the cart icon: “Replace the icon”), else Add / Change photo.
+				$btn.attr('aria-label', $btn.data('label') || (url ? (T.changePhoto || '') : (T.addPhoto || '')));
 				$t.trigger('cmm:picked', [id || 0, url || '']);
 			}
 			$t.on('click', '[data-pick="choose"]', function () {

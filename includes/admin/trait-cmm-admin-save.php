@@ -122,7 +122,7 @@ trait CMM_Admin_Save {
 				}
 			}
 		}
-		foreach ( array( 'type_price_color', 'type_name_color', 'type_desc_color', 'type_fxname_color', 'type_fxdesc_color', 'type_fxprice_color' ) as $k ) {
+		foreach ( array( 'type_price_color', 'type_name_color', 'type_desc_color', 'type_fxname_color', 'type_fxdesc_color', 'type_fxprice_color', 'type_carticon_color' ) as $k ) {
 			$out[ $k ] = cmm_sanitize_color( isset( $in[ $k ] ) ? $in[ $k ] : '' );
 		}
 		foreach ( array( 'show_images', 'show_prices', 'show_desc', 'show_ingr', 'show_allergens', 'show_diets', 'show_add' ) as $k ) {

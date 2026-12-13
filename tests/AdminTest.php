@@ -64,7 +64,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( 'cmm-gsub-shortcodes', $html );
 		$rest = str_replace( $sc[1], '', $html );
 		$this->assertStringNotContainsString( 'data-copy="[cmm_cart', $rest );
-		$this->assertSame( 1, substr_count( $rest, 'class="cmm-sc-jump" data-target="cmm-sc-sec-cart"' ), 'Only under Cart icon (not under the cart’s Behaviour).' );
+		$this->assertSame( 0, substr_count( $rest, 'class="cmm-sc-jump" data-target="cmm-sc-sec-cart"' ), 'No links to them from the cart or the cart icon.' );
 	}
 
 	public function test_the_shortcodes_of_the_categories_and_dishes() {
@@ -926,6 +926,29 @@ class AdminTest extends RMM_TestCase {
 		foreach ( array( 's[cart_click]', 's[cart_float]', 's[cart_toast]', 's[cart_show_note]', 's[cartv_side]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $cart, $name );
 		}
+		// Cart icon: no title, no hint under the picture; the picture's tile: “Replace the icon” (empty and with a picture).
+		$this->assertStringNotContainsString( 'How the icon looks', $icon );
+		$this->assertStringNotContainsString( 'A square PNG', $icon );
+		// Style of the cart icon: the preview, then tabs Icon (the picture and its size), Text (the text, the font fields, Color), Number and sum.
+		$this->assertMatchesRegularExpression( '/<div class="cmm-card cmm-cartset">\s*<h3>Style of the cart icon<\/h3>\s*<div class="cmm-subtabs" role="tablist"[^>]*data-remember="cmm-cis">.*?>Icon<\/button>.*?>Text<\/button>.*?>Number and sum<\/button>/s', $icon );
+		$cis = function ( $key ) use ( $icon ) {
+			$p = substr( $icon, strpos( $icon, 'id="cmm-cis-' . $key . '"' ) );
+			$n = strpos( $p, 'role="tabpanel"', 10 );
+			return false === $n ? $p : substr( $p, 0, $n );
+		};
+		$this->assertMatchesRegularExpression( '/name="s\[cart_icon_img\]".*name="s\[cart_icon_size\]\[d\]"/s', $cis( 'icon' ) );
+		$this->assertMatchesRegularExpression( '/name="s\[cart_icon_text\]".*<div class="cmm-sizegrid cmm-sizegrid--4 cmm-typo__grid">.*name="s\[type_carticon_font\]".*name="s\[type_carticon_line\]\[d\]".*>Color<.*name="s\[type_carticon_color\]"/s', $cis( 'text' ) );
+		$this->assertStringContainsString( 'name="s[cart_icon_show][d]"', $cis( 'info' ) );
+		$this->assertStringNotContainsString( 'name="s[cart_icon_show][d]"', $cis( 'text' ) );
+		$this->assertStringNotContainsString( 'cmm-cartset__preview', $icon, 'No second picture: the Presets show it.' );
+		// What it shows: a Presets card first (as the cart's), three tiles on each screen (tablet / phone: a hidden empty choice, as the larger screen).
+		$this->assertMatchesRegularExpression( '/<div class="cmm-card cmm-iconpreset">\s*<h3 class="cmm-label-row">Presets <span class="cmm-tip".*?<span class="cmm-card__states">.*?<\/h3>.*<div class="cmm-card cmm-cartset">/s', $icon );
+		$this->assertSame( 3, substr_count( $icon, 'class="cmm-tilepick__list cmm-dev-input cmm-iconviews"' ) );
+		$this->assertMatchesRegularExpression( '/name="s\[cart_icon_view\]\[d\]" value="icon"[^>]*checked=\'checked\'>\s*<span class="cmm-icondemo".*?>Icon<\/span>.*?value="text".*?>Text<\/span>.*?value="both".*?>Icon and text<\/span>/s', $icon );
+		$this->assertMatchesRegularExpression( '/<input type="radio" class="cmm-icon-view" name="s\[cart_icon_view\]\[m\]" value="" hidden\s+checked=\'checked\'>/', $icon );
+		$this->assertStringNotContainsString( 'What to show', $icon );
+		$this->assertMatchesRegularExpression( '/class="cmm-tile__btn" data-pick="choose" aria-label="Replace the icon" data-label="Replace the icon">.*<span class="cmm-tile__label">Replace the icon<\/span>.*<span class="cmm-tile__change" aria-hidden="true">Replace the icon<\/span>/s', $icon );
+		$this->assertStringContainsString( '<span class="cmm-tile__label">Add photo</span>', $html, 'The other picture tiles as before.' );
 		foreach ( array( 's[cart_icon_view][d]', 's[cart_icon_text]', 's[type_carticon_font]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $icon, $name );
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $cart, $name );

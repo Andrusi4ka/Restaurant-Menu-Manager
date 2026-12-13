@@ -158,26 +158,6 @@ trait CMM_Admin_Shortcodes {
 	}
 
 	/**
-	 * A link from another settings section to Settings → Shortcodes → Cart.
-	 */
-	protected static function cart_shortcodes_link() {
-		echo '<p class="cmm-hint">' . wp_kses(
-			sprintf(
-				/* translators: %s: link to Settings → Shortcodes → Cart */
-				__( 'The shortcodes of the cart and the cart icon: %s.', 'restaurant-menu-manager' ),
-				'<a href="#cmm-tab-shortcodes" class="cmm-sc-jump" data-target="cmm-sc-sec-cart">' . esc_html__( 'Settings → Shortcodes → Cart', 'restaurant-menu-manager' ) . '</a>'
-			),
-			array(
-				'a' => array(
-					'href'        => true,
-					'class'       => true,
-					'data-target' => true,
-				),
-			)
-		) . '</p>';
-	}
-
-	/**
 	 * A shortcode to click and copy (as on Settings → Shortcodes).
 	 *
 	 * @param string $code Shortcode.

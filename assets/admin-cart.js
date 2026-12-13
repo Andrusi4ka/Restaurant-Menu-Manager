@@ -446,7 +446,8 @@
 				$t.toggleClass('has-image', !!url);
 				var $prev = $t.find('.cmm-image-preview').empty();
 				if (url) { $('<img alt="">').attr('src', url).appendTo($prev); }
-				$t.find('.cmm-tile__btn').attr('aria-label', url ? (T.changePhoto || '') : (T.addPhoto || ''));
+				var $btn = $t.find('.cmm-tile__btn'); // Its own name (the cart icon: “Replace the icon”), else Add / Change photo.
+				$btn.attr('aria-label', $btn.data('label') || (url ? (T.changePhoto || '') : (T.addPhoto || '')));
 				$t.trigger('cmm:picked', [id || 0, url || '']);
 			}
 			$t.on('click', '[data-pick="choose"]', function () {
@@ -818,44 +819,36 @@
 
 		var $box = $('.cmm-cartset');
 		if (!$box.length) { return; }
-		var $img = $box.find('.cmm-cartset__img');
-		var $std = $box.find('.cmm-cartset__std');
-		var $preview = $box.find('.cmm-cartset__preview');
-
-		// Own picture chosen or removed (the tile above): the preview follows.
-		$box.on('cmm:picked', '.cmm-tilepicker', function (e, id, url) {
-			$img.attr('src', url || '').prop('hidden', !url);
-			$std.prop('hidden', !!url);
-		});
-
-		// The value on the screen shown (the icons by the labels): an empty tablet / phone takes the larger screen's.
-		function onDev(key) {
+		// What the icon shows on the screen chosen (Presets): an empty tablet / phone takes the larger screen's.
+		function viewOn() {
 			var v = '';
 			DEVS.slice(0, DEVS.indexOf(curDev) + 1).forEach(function (dev) {
-				var x = $('#cmm-cart-icon-' + key + '-' + dev).val();
-				v = x ? x : v;
+				v = $('input[name="s[cart_icon_view][' + dev + ']"]:checked').val() || v;
 			});
-			return v;
+			return v || 'icon';
 		}
-		function preview() {
-			var size = Math.max(14, Math.min(64, parseInt(onDev('size'), 10) || 22));
-			var show = onDev('show') || 'count';
-			var view = onDev('view') || 'icon';
-			var $text = $('#cmm-cart-icon-text');
-			var count = show === 'count' || show === 'both';
-			$preview.find('.cmm-cartset__pic').prop('hidden', view === 'text');
-			$preview.find('.cmm-cartset__text').prop('hidden', view === 'icon').text($.trim($text.val()) || $text.data('default'));
-			$box.find('.cmm-cartset__actions').prop('hidden', view === 'text');
-			$preview.css('--cmm-icon', size + 'px');
-			$preview.find('svg').attr({ width: size, height: size });
-			// The number: on the picture, or after the text when there is no picture.
-			$preview.find('.cmm-cartset__pic .cmm-cartset__badge').prop('hidden', !count);
-			$preview.find('.cmm-cartset__badge--text').prop('hidden', !count || view !== 'text');
-			$preview.find('.cmm-cartset__total').prop('hidden', show !== 'total' && show !== 'both');
+		// Style → the Icon tab: only with a preset showing the icon; open when it goes, the next tab (Text) instead.
+		function syncIconTab() {
+			var text = viewOn() === 'text', $tab = $('#cmm-cis-icon-tab');
+			$tab.prop({ hidden: text, disabled: text });
+			if (text && $tab.attr('aria-selected') === 'true') { $('#cmm-cis-text-tab').trigger('click'); }
 		}
-		$box.on('input change', '[id^="cmm-cart-icon-"], #cmm-cart-icon-text', preview);
-		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(preview, 0); });
-		preview();
+		// Presets of the icon (what it shows, each screen): a tablet / phone without its own, the larger screen's tile outlined.
+		function syncIconView() {
+			var prev = 'icon';
+			DEVS.forEach(function (dev) {
+				var own = $('input[name="s[cart_icon_view][' + dev + ']"]:checked').val() || '';
+				var v = own || prev;
+				$('.cmm-iconviews[data-dev="' + dev + '"] .cmm-tilepick__item').each(function () {
+					$(this).toggleClass('is-inherited', !own && $(this).find('input').val() === v);
+				});
+				prev = v;
+			});
+		}
+		$(document).on('change', '.cmm-icon-view', function () { syncIconView(); syncIconTab(); });
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(syncIconTab, 0); });
+		syncIconView();
+		syncIconTab();
 	});
 
 	// Settings → General → Dish fields / Menu fields: a field not shown is greyed out (its “Required” waits, kept).

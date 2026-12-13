@@ -246,6 +246,7 @@ function cmm_type_defaults() {
 	$out['type_fxname_color'] = ''; // The same of a complex menu's dishes ('' = the dish cards').
 	$out['type_fxdesc_color'] = '';
 	$out['type_fxprice_color'] = ''; // The complex menu's price ('' = as the dish cards' price).
+	$out['type_carticon_color'] = ''; // The text of the cart icon ('' = as the menu of the website).
 	return $out;
 }
 
@@ -347,7 +348,7 @@ function cmm_type_css( $s = null ) {
 	}
 	// Colour of the dish names and of their texts (description, ingredients, allergens): the cards and the dish window
 	// (its own colours are stronger); on a photo (Text over the photo) they stay white.
-	foreach ( array( 'type_name_color' => '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name', 'type_desc_color' => '.cmm :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens),.cmm-dmodal :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)', 'type_fxname_color' => '.cmm.cmm--fixed .cmm-dish__name', 'type_fxdesc_color' => '.cmm.cmm--fixed :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)', 'type_fxprice_color' => '.cmm .cmm-fixed .cmm-fixed-price strong' ) as $k => $sel ) {
+	foreach ( array( 'type_name_color' => '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name', 'type_desc_color' => '.cmm :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens),.cmm-dmodal :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)', 'type_fxname_color' => '.cmm.cmm--fixed .cmm-dish__name', 'type_fxdesc_color' => '.cmm.cmm--fixed :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)', 'type_fxprice_color' => '.cmm .cmm-fixed .cmm-fixed-price strong', 'type_carticon_color' => '.cmm-carticon .cmm-carticon__text' ) as $k => $sel ) {
 		$c = isset( $s[ $k ] ) ? cmm_sanitize_color( $s[ $k ] ) : '';
 		if ( $c ) {
 			$rules['d'] .= $sel . '{color:' . $c . '}';

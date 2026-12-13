@@ -25,7 +25,7 @@ msgstr "Страви та категорії"
 #: includes/admin/trait-cmm-admin-pages.php:79
 #: includes/admin/trait-cmm-admin-pages.php:334
 #: includes/admin/trait-cmm-admin-shortcodes.php:34
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:57
 #: includes/frontend/trait-cmm-frontend-parts.php:156
 msgid "Menus"
@@ -180,7 +180,7 @@ msgstr "Ця страва більше недоступна."
 #: includes/class-cmm-wpbakery.php:48
 #: includes/admin/trait-cmm-admin-design-basics.php:24
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
 msgid "Menu"
 msgstr "Меню"
 
@@ -211,8 +211,8 @@ msgstr "Цей файл не є зображенням у дозволеному
 
 #: includes/class-cmm-import-export.php:26 includes/class-cmm-prices.php:205
 #: includes/admin/trait-cmm-admin-assets.php:214
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 #: includes/helpers/features.php:144 includes/helpers/format.php:219
 msgid "Category"
 msgstr "Категорія"
@@ -231,8 +231,8 @@ msgstr "Підкатегорія"
 #: includes/admin/trait-cmm-admin-design-menus.php:113
 #: includes/admin/trait-cmm-admin-design-menus.php:345
 #: includes/admin/trait-cmm-admin-shortcodes.php:71
-#: includes/admin/trait-cmm-admin-shortcodes.php:393
-#: includes/admin/trait-cmm-admin-shortcodes.php:441
+#: includes/admin/trait-cmm-admin-shortcodes.php:373
+#: includes/admin/trait-cmm-admin-shortcodes.php:421
 #: includes/helpers/features.php:134 includes/helpers/features.php:143
 msgid "Name"
 msgstr "Назва"
@@ -246,8 +246,8 @@ msgstr "Назва"
 #: includes/admin/trait-cmm-admin-design-dishes.php:402
 #: includes/admin/trait-cmm-admin-design-menus.php:346
 #: includes/admin/trait-cmm-admin-shortcodes.php:73
-#: includes/admin/trait-cmm-admin-shortcodes.php:395
-#: includes/admin/trait-cmm-admin-shortcodes.php:442
+#: includes/admin/trait-cmm-admin-shortcodes.php:375
+#: includes/admin/trait-cmm-admin-shortcodes.php:422
 #: includes/helpers/features.php:82 includes/helpers/fonts.php:175
 #: includes/helpers/format.php:218
 msgid "Description"
@@ -258,7 +258,7 @@ msgstr "Опис"
 #: includes/admin/trait-cmm-admin-design-complex.php:170
 #: includes/admin/trait-cmm-admin-design-dish-window.php:231
 #: includes/admin/trait-cmm-admin-design-dishes.php:413
-#: includes/admin/trait-cmm-admin-shortcodes.php:445
+#: includes/admin/trait-cmm-admin-shortcodes.php:425
 #: includes/helpers/features.php:84 includes/helpers/format.php:217
 msgid "Ingredients"
 msgstr "Склад"
@@ -269,7 +269,7 @@ msgstr "Склад"
 #: includes/admin/trait-cmm-admin-design-complex.php:74
 #: includes/admin/trait-cmm-admin-design-dish-window.php:101
 #: includes/admin/trait-cmm-admin-design-dishes.php:263
-#: includes/admin/trait-cmm-admin-shortcodes.php:443
+#: includes/admin/trait-cmm-admin-shortcodes.php:423
 #: includes/helpers/features.php:24 includes/helpers/features.php:145
 #: includes/helpers/fonts.php:176
 msgid "Price"
@@ -287,7 +287,7 @@ msgstr "Одиниця ціни"
 #: includes/admin/trait-cmm-admin-design-dishes.php:416
 #: includes/admin/trait-cmm-admin-design-filters.php:77
 #: includes/admin/trait-cmm-admin-pages.php:446
-#: includes/admin/trait-cmm-admin-shortcodes.php:446
+#: includes/admin/trait-cmm-admin-shortcodes.php:426
 #: includes/helpers/features.php:86 includes/helpers/format.php:220
 msgid "Allergens"
 msgstr "Алергени"
@@ -715,7 +715,7 @@ msgstr "Замовлення ще не налаштовано. Будь ласк
 msgid "Too many orders were started from your connection. Please wait a few minutes and try again."
 msgstr "З вашого підключення розпочато забагато замовлень. Зачекайте кілька хвилин і спробуйте ще раз."
 
-#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:539
+#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:590
 #: includes/admin/trait-cmm-admin-design-basics.php:32
 #: includes/admin/trait-cmm-admin-shortcodes.php:37
 #: includes/cart/trait-cmm-cart-icon.php:30
@@ -806,7 +806,7 @@ msgstr "Не показувати зображення"
 #: includes/admin/trait-cmm-admin-design-filters.php:116
 #: includes/admin/trait-cmm-admin-pages.php:33
 #: includes/admin/trait-cmm-admin-shortcodes.php:52
-#: includes/admin/trait-cmm-admin-shortcodes.php:367
+#: includes/admin/trait-cmm-admin-shortcodes.php:347
 #: includes/frontend/trait-cmm-frontend-tools.php:34
 #: includes/helpers/features.php:25
 msgid "Search"
@@ -855,15 +855,13 @@ msgstr "Вибрати зображення"
 
 #: includes/admin/trait-cmm-admin-assets.php:37
 #: includes/admin/trait-cmm-admin-assets.php:225
-#: includes/admin/trait-cmm-admin-cart.php:492
-#: includes/admin/trait-cmm-admin-cart.php:496
+#: includes/admin/trait-cmm-admin-cart.php:491
 msgid "Add photo"
 msgstr "Додати фото"
 
 #: includes/admin/trait-cmm-admin-assets.php:38
 #: includes/admin/trait-cmm-admin-assets.php:226
 #: includes/admin/trait-cmm-admin-cart.php:492
-#: includes/admin/trait-cmm-admin-cart.php:498
 msgid "Change photo"
 msgstr "Змінити фото"
 
@@ -913,7 +911,7 @@ msgid "Pick a colour from the screen"
 msgstr "Взяти колір з екрана"
 
 #: includes/admin/trait-cmm-admin-assets.php:90
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 msgid "Dish"
 msgstr "Страва"
 
@@ -1277,7 +1275,7 @@ msgstr "Знайти страву…"
 
 #: includes/admin/trait-cmm-admin-assets.php:258
 #: includes/admin/trait-cmm-admin-pages.php:90
-#: includes/admin/trait-cmm-admin-shortcodes.php:469
+#: includes/admin/trait-cmm-admin-shortcodes.php:449
 msgid "You have no dishes yet."
 msgstr "У вас ще немає страв."
 
@@ -1383,6 +1381,8 @@ msgstr "Коротке повідомлення після «Додати» («�
 
 #: includes/admin/trait-cmm-admin-cart.php:93
 #: includes/admin/trait-cmm-admin-cart.php:95
+#: includes/admin/trait-cmm-admin-cart.php:527
+#: includes/admin/trait-cmm-admin-cart.php:529
 #: includes/admin/trait-cmm-admin-design-categories.php:44
 #: includes/admin/trait-cmm-admin-design-categories.php:46
 #: includes/admin/trait-cmm-admin-design-dish-window.php:39
@@ -1629,31 +1629,20 @@ msgstr "Крок %1$d. %2$s"
 msgid "done"
 msgstr "готово"
 
-#: includes/admin/trait-cmm-admin-cart.php:516
-msgid "How the icon looks"
-msgstr "Як виглядає іконка"
+#: includes/admin/trait-cmm-admin-cart.php:519
+msgid "What the cart icon shows: the icon, the text (like a normal menu item) or both. On each screen (the icons at the right); on a tablet or phone, until one is chosen: as on the larger screen (its tile outlined)."
+msgstr "Що показує іконка кошика: іконку, текст (як звичайний пункт меню) або обидва. На кожному екрані (іконки праворуч); на планшеті чи телефоні, доки не вибрано: як на більшому екрані (його плитка обведена)."
 
-#: includes/admin/trait-cmm-admin-cart.php:529
-msgid "Back to the standard icon"
-msgstr "Повернути стандартну іконку"
+#: includes/admin/trait-cmm-admin-cart.php:521
+#: includes/admin/trait-cmm-admin-cart.php:561
+#: includes/admin/trait-cmm-admin-design-filters.php:217
+#: includes/cart/trait-cmm-cart-icon.php:19
+msgid "Icon"
+msgstr "Іконка"
 
-#: includes/admin/trait-cmm-admin-cart.php:530
-msgid "A square PNG with a transparent background works best."
-msgstr "Найкраще підходить квадратний PNG із прозорим фоном."
-
-#: includes/admin/trait-cmm-admin-cart.php:535
-msgid "What to show"
-msgstr "Що показувати"
-
-#: includes/admin/trait-cmm-admin-cart.php:536
-msgid "Size of the icon"
-msgstr "Розмір іконки"
-
-#: includes/admin/trait-cmm-admin-cart.php:537
-msgid "Next to the icon or text"
-msgstr "Поруч з іконкою чи текстом"
-
-#: includes/admin/trait-cmm-admin-cart.php:538
+#: includes/admin/trait-cmm-admin-cart.php:522
+#: includes/admin/trait-cmm-admin-cart.php:562
+#: includes/admin/trait-cmm-admin-cart.php:589
 #: includes/admin/trait-cmm-admin-design-categories.php:72
 #: includes/admin/trait-cmm-admin-design-categories.php:109
 #: includes/admin/trait-cmm-admin-design-complex.php:101
@@ -1667,9 +1656,40 @@ msgstr "Поруч з іконкою чи текстом"
 msgid "Text"
 msgstr "Текст"
 
-#: includes/admin/trait-cmm-admin-cart.php:543 includes/helpers/fonts.php:191
-msgid "Text of the cart icon"
-msgstr "Текст іконки кошика"
+#: includes/admin/trait-cmm-admin-cart.php:523
+#: includes/admin/trait-cmm-admin-design-complex.php:176
+#: includes/admin/trait-cmm-admin-design-dish-window.php:237
+#: includes/admin/trait-cmm-admin-design-dishes.php:419
+#: includes/admin/trait-cmm-admin-design-filters.php:53
+#: includes/admin/trait-cmm-admin-design-filters.php:219
+#: includes/cart/trait-cmm-cart-icon.php:21
+msgid "Icon and text"
+msgstr "Іконка і текст"
+
+#: includes/admin/trait-cmm-admin-cart.php:563
+msgid "Number and sum"
+msgstr "Кількість і сума"
+
+#: includes/admin/trait-cmm-admin-cart.php:567
+#: includes/admin/trait-cmm-admin-cart.php:568
+msgid "Style of the cart icon"
+msgstr "Стиль іконки кошика"
+
+#: includes/admin/trait-cmm-admin-cart.php:579
+msgid "Back to the standard icon"
+msgstr "Повернути стандартну іконку"
+
+#: includes/admin/trait-cmm-admin-cart.php:579
+msgid "Replace the icon"
+msgstr "Замінити іконку"
+
+#: includes/admin/trait-cmm-admin-cart.php:582
+msgid "Size of the icon"
+msgstr "Розмір іконки"
+
+#: includes/admin/trait-cmm-admin-cart.php:611
+msgid "Next to the icon or text"
+msgstr "Поруч з іконкою чи текстом"
 
 #: includes/admin/trait-cmm-admin-design-basics.php:22
 #: includes/admin/trait-cmm-admin-design-basics.php:55
@@ -1945,7 +1965,7 @@ msgstr "Що показують вкладки категорій і як: ма�
 #: includes/admin/trait-cmm-admin-design-menus.php:112
 #: includes/admin/trait-cmm-admin-design-menus.php:344
 #: includes/admin/trait-cmm-admin-design-menus.php:371
-#: includes/admin/trait-cmm-admin-shortcodes.php:440
+#: includes/admin/trait-cmm-admin-shortcodes.php:420
 #: includes/helpers/features.php:83
 msgid "Photo"
 msgstr "Фото"
@@ -2271,7 +2291,7 @@ msgstr "Вміст страв"
 #: includes/admin/trait-cmm-admin-design-dishes.php:316
 #: includes/admin/trait-cmm-admin-fields.php:635
 #: includes/admin/trait-cmm-admin-shortcodes.php:72
-#: includes/admin/trait-cmm-admin-shortcodes.php:394
+#: includes/admin/trait-cmm-admin-shortcodes.php:374
 #: includes/helpers/features.php:88
 msgid "Picture"
 msgstr "Зображення"
@@ -2310,15 +2330,6 @@ msgstr "Лише текст"
 #: includes/admin/trait-cmm-admin-design-complex.php:176
 #: includes/admin/trait-cmm-admin-design-dish-window.php:237
 #: includes/admin/trait-cmm-admin-design-dishes.php:419
-#: includes/admin/trait-cmm-admin-design-filters.php:53
-#: includes/admin/trait-cmm-admin-design-filters.php:219
-#: includes/cart/trait-cmm-cart-icon.php:21
-msgid "Icon and text"
-msgstr "Іконка і текст"
-
-#: includes/admin/trait-cmm-admin-design-complex.php:176
-#: includes/admin/trait-cmm-admin-design-dish-window.php:237
-#: includes/admin/trait-cmm-admin-design-dishes.php:419
 #: includes/admin/trait-cmm-admin-design-filters.php:54
 msgid "Icon only (the name as a tip)"
 msgstr "Лише іконка (назва як підказка)"
@@ -2327,7 +2338,7 @@ msgstr "Лише іконка (назва як підказка)"
 #: includes/admin/trait-cmm-admin-design-dish-window.php:243
 #: includes/admin/trait-cmm-admin-design-dishes.php:425
 #: includes/admin/trait-cmm-admin-design-filters.php:76
-#: includes/admin/trait-cmm-admin-shortcodes.php:447
+#: includes/admin/trait-cmm-admin-shortcodes.php:427
 #: includes/helpers/features.php:85
 msgid "Diets"
 msgstr "Дієти"
@@ -2830,11 +2841,6 @@ msgstr "focus: поки в поле клацнули і вводять текс�
 msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Its colours and font: Basics → Buttons (the main button), as “Add” in the dish cards; its size and corners: the field’s."
 msgstr "Страви знаходяться під час введення; кнопка також шукає і ховає клавіатуру на телефоні (з порожнім полем вона ставить туди курсор). Її текст: Налаштування → Тексти («Пошук»). Її кольори і шрифт: Основа → Кнопки (головна кнопка), як «Додати» в картках страв; розмір і кути: як у поля."
 
-#: includes/admin/trait-cmm-admin-design-filters.php:217
-#: includes/cart/trait-cmm-cart-icon.php:19
-msgid "Icon"
-msgstr "Іконка"
-
 #: includes/admin/trait-cmm-admin-design-filters.php:224
 msgid "In the field, on the right"
 msgstr "У полі, справа"
@@ -2880,7 +2886,7 @@ msgid "Caption block"
 msgstr "Блок підпису"
 
 #: includes/admin/trait-cmm-admin-design-menus.php:114
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
 #: includes/cart/trait-cmm-cart-icon.php:40
 msgid "Number of dishes"
 msgstr "Кількість страв"
@@ -3401,8 +3407,8 @@ msgstr "Тексти"
 
 #: includes/admin/trait-cmm-admin-settings.php:24
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 msgid "Shortcodes"
 msgstr "Шорткоди"
 
@@ -3677,13 +3683,13 @@ msgid "Delete all dishes, categories and menus? This cannot be undone."
 msgstr "Видалити всі страви, категорії та меню? Цю дію не можна скасувати."
 
 #: includes/admin/trait-cmm-admin-shortcodes.php:20
-#: includes/admin/trait-cmm-admin-shortcodes.php:187
+#: includes/admin/trait-cmm-admin-shortcodes.php:167
 msgid "Click to copy"
 msgstr "Натисніть, щоб скопіювати"
 
 #: includes/admin/trait-cmm-admin-shortcodes.php:38
 #: includes/admin/trait-cmm-admin-shortcodes.php:97
-#: includes/admin/trait-cmm-admin-shortcodes.php:276
+#: includes/admin/trait-cmm-admin-shortcodes.php:256
 msgid "Reference"
 msgstr "Довідка"
 
@@ -3700,9 +3706,9 @@ msgid "Search the menus"
 msgstr "Пошук меню"
 
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
-#: includes/admin/trait-cmm-admin-shortcodes.php:198
-#: includes/admin/trait-cmm-admin-shortcodes.php:380
-#: includes/admin/trait-cmm-admin-shortcodes.php:426
+#: includes/admin/trait-cmm-admin-shortcodes.php:178
+#: includes/admin/trait-cmm-admin-shortcodes.php:360
+#: includes/admin/trait-cmm-admin-shortcodes.php:406
 msgid "What it shows"
 msgstr "Значення"
 
@@ -3774,109 +3780,101 @@ msgstr "Лише для цієї іконки: що показується по�
 msgid "Only for this icon: size in px"
 msgstr "Лише для цієї іконки: розмір у px"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:167
-msgid "The shortcodes of the cart and the cart icon: %s."
-msgstr "Шорткоди кошика та іконки кошика: %s."
-
-#: includes/admin/trait-cmm-admin-shortcodes.php:168
-msgid "Settings → Shortcodes → Cart"
-msgstr "Налаштування → Шорткоди → Кошик"
-
-#: includes/admin/trait-cmm-admin-shortcodes.php:198
-#: includes/admin/trait-cmm-admin-shortcodes.php:280
+#: includes/admin/trait-cmm-admin-shortcodes.php:178
+#: includes/admin/trait-cmm-admin-shortcodes.php:260
 msgid "Shortcode"
 msgstr "Шорткод"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:238
+#: includes/admin/trait-cmm-admin-shortcodes.php:218
 msgid "Previous page"
 msgstr "Попередня сторінка"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:238
+#: includes/admin/trait-cmm-admin-shortcodes.php:218
 msgid "Next page"
 msgstr "Наступна сторінка"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:240
+#: includes/admin/trait-cmm-admin-shortcodes.php:220
 msgid "%1$d–%2$d of %3$d"
 msgstr "%1$d–%2$d з %3$d"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:241
+#: includes/admin/trait-cmm-admin-shortcodes.php:221
 msgid "Pages"
 msgstr "Сторінки"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:249
+#: includes/admin/trait-cmm-admin-shortcodes.php:229
 msgid "per page"
 msgstr "на сторінці"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:277
+#: includes/admin/trait-cmm-admin-shortcodes.php:257
 msgid "The whole menu is one shortcode; its parts can also go anywhere on a page (columns, sidebar) and work together: the search, category buttons and filters choose the dishes on the same page."
 msgstr "Усе меню – це один шорткод; його частини також можна розмістити будь-де на сторінці (колонки, бічна панель), і вони працюють разом: пошук, кнопки категорій і фільтри вибирають страви на тій самій сторінці."
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:278
+#: includes/admin/trait-cmm-admin-shortcodes.php:258
 msgid "An option goes inside the shortcode, e.g."
 msgstr "Параметр вставляється всередину шорткоду, напр."
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:280
+#: includes/admin/trait-cmm-admin-shortcodes.php:260
 msgid "What it does"
 msgstr "Що робить"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:280
+#: includes/admin/trait-cmm-admin-shortcodes.php:260
 msgid "Options"
 msgstr "Параметри"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:302
+#: includes/admin/trait-cmm-admin-shortcodes.php:282
 msgid "Options (%d)"
 msgstr "Параметри (%d)"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:371
+#: includes/admin/trait-cmm-admin-shortcodes.php:351
 msgid "Shortcodes of the categories"
 msgstr "Шорткоди категорій"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:373
+#: includes/admin/trait-cmm-admin-shortcodes.php:353
 msgid "Search the categories"
 msgstr "Шукати категорії"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:391
+#: includes/admin/trait-cmm-admin-shortcodes.php:371
 msgid "Whole category"
 msgstr "Уся категорія"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:392
+#: includes/admin/trait-cmm-admin-shortcodes.php:372
 msgid "Only the dishes"
 msgstr "Лише страви"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:409
+#: includes/admin/trait-cmm-admin-shortcodes.php:389
 msgid "The dishes of one category of a menu, e.g. a block each with your own pictures between them; the category buttons, search and filters of the page work with all of them."
 msgstr "Страви однієї категорії меню, напр. окремий блок для кожної з вашими зображеннями між ними; кнопки категорій, пошук і фільтри сторінки працюють з усіма ними."
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:411
+#: includes/admin/trait-cmm-admin-shortcodes.php:391
 msgid "No category has dishes in a menu yet."
 msgstr "Жодна категорія ще не має страв у меню."
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:417
+#: includes/admin/trait-cmm-admin-shortcodes.php:397
 msgid "Shortcodes of the dishes"
 msgstr "Шорткоди страв"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:419
+#: includes/admin/trait-cmm-admin-shortcodes.php:399
 msgid "Search the dishes"
 msgstr "Шукати страви"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:439
-#: includes/admin/trait-cmm-admin-shortcodes.php:448
+#: includes/admin/trait-cmm-admin-shortcodes.php:419
+#: includes/admin/trait-cmm-admin-shortcodes.php:428
 msgid "Dish card"
 msgstr "Картка страви"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:444
+#: includes/admin/trait-cmm-admin-shortcodes.php:424
 msgid "Button “Add”"
 msgstr "Кнопка «Додати»"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:448
+#: includes/admin/trait-cmm-admin-shortcodes.php:428
 msgid "In no menu: add it to a menu first"
 msgstr "У жодному меню: спочатку додайте її до меню"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:454
+#: includes/admin/trait-cmm-admin-shortcodes.php:434
 msgid "Hidden: not shown on the website"
 msgstr "Прихована: не показується на сайті"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:467
+#: includes/admin/trait-cmm-admin-shortcodes.php:447
 msgid "One dish card or a part of it anywhere, e.g. an offer on the front page: what is changed in the dish (photo, price, text) shows there too. The card, the price and “Add” are as in the first menu the dish is in; menu=\"…\" in the shortcode: as in that menu."
 msgstr "Картка страви або її частина будь-де, напр. пропозиція на головній сторінці: усе, що змінюється в страві (фото, ціна, текст), відображається і там. Картка, ціна й «Додати» – як у першому меню, де є страва; menu=\"…\" у шорткоді: як у цьому меню."
 
@@ -4506,6 +4504,10 @@ msgstr "Ціна комплексного меню"
 #: includes/helpers/fonts.php:189
 msgid "Description of a dish in a complex menu"
 msgstr "Опис страви в комплексному меню"
+
+#: includes/helpers/fonts.php:191
+msgid "Text of the cart icon"
+msgstr "Текст іконки кошика"
 
 #: includes/helpers/fonts.php:193
 msgid "Title of the cart"
