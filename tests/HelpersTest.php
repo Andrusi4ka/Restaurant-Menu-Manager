@@ -418,7 +418,6 @@ class HelpersTest extends RMM_TestCase {
 		cmm_register_string( 'x', 'y' );
 		$this->assertMatchesRegularExpression( '/^\d+\.\d+\.\d+\.\d+$/', cmm_asset_ver( 'front.js' ) );
 		$this->assertSame( CMM_VERSION, cmm_asset_ver( 'no-such-file.js' ) );
-		$this->assertInstanceOf( DateTimeImmutable::class, cmm_now() );
 	}
 
 	public function test_capabilities() {
@@ -434,10 +433,9 @@ class HelpersTest extends RMM_TestCase {
 		$palette = cmm_palette();
 		$this->assertSame( '#ffffff', end( $palette )['color'] );
 		$this->assertSame( count( $palette ), count( array_unique( wp_list_pluck( $palette, 'color' ) ) ) );
-		$js  = cmm_editor_tinymce();
-		$php = cmm_editor_tinymce( true );
+		$js = cmm_editor_tinymce();
 		$this->assertIsArray( $js['textcolor_map'] );
-		$this->assertIsString( $php['textcolor_map'] );
+		$this->assertIsArray( $js['external_plugins'] );
 		$this->assertStringContainsString( 'cmmmedia', $js['toolbar2'] );
 	}
 

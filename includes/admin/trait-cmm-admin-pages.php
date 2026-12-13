@@ -10,6 +10,9 @@ defined( 'ABSPATH' ) || exit;
 
 trait CMM_Admin_Pages {
 
+	/**
+	 * Dishes: the categories and their dishes (drawn by admin.js), or the start block.
+	 */
 	public static function page_dishes() {
 		// Nothing yet: only the start block (admin.js keeps this in step afterwards).
 		$start = ! CMM_DB::categories() && ! CMM_DB::dishes();
@@ -59,6 +62,9 @@ trait CMM_Admin_Pages {
 		<?php
 	}
 
+	/**
+	 * Menus: a card for each menu (or the start block), the Excel import and export, the window of a menu.
+	 */
 	public static function page_menus() {
 		$menus  = CMM_DB::menus();
 		$names  = wp_list_pluck( $menus, 'name', 'id' );
@@ -79,78 +85,100 @@ trait CMM_Admin_Pages {
 			<h1 class="cmm-h1"><?php esc_html_e( 'Menus', 'restaurant-menu-manager' ); ?></h1>
 			<?php self::notice(); ?>
 			<?php if ( ! $menus ) : ?>
-				<?php // Nothing yet: one start block in the middle, like the first category on the dishes page. ?>
-				<div class="cmm-start">
-					<span class="dashicons dashicons-media-document cmm-start__icon" aria-hidden="true"></span>
-					<h2><?php esc_html_e( 'Create your first menu', 'restaurant-menu-manager' ); ?></h2>
-					<p><?php esc_html_e( 'A menu is what visitors see on your website. One dish can be in several menus.', 'restaurant-menu-manager' ); ?></p>
-					<a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus&action=new' ) ); ?>" data-menu-open="0"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New menu', 'restaurant-menu-manager' ); ?></a>
-					<?php if ( ! CMM_DB::dishes() ) : ?>
-						<p class="cmm-start__note">
-							<?php esc_html_e( 'You have no dishes yet.', 'restaurant-menu-manager' ); ?>
-							<a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm' ) ); ?>"><?php esc_html_e( 'Add dishes first', 'restaurant-menu-manager' ); ?></a>
-						</p>
-					<?php endif; ?>
-				</div>
+				<?php self::menus_start(); ?>
 			<?php else : ?>
 			<p><a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus&action=new' ) ); ?>" data-menu-open="0"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New menu', 'restaurant-menu-manager' ); ?></a></p>
 			<div class="cmm-menu-cards">
 				<?php foreach ( $menus as $m ) : ?>
-					<?php
-					$edit  = admin_url( 'admin.php?page=cmm-menus&action=edit&menu=' . $m['id'] );
-					$act   = static function ( $do ) use ( $m ) {
-						return wp_nonce_url( admin_url( 'admin-post.php?action=cmm_menu_action&do=' . $do . '&menu=' . $m['id'] ), 'cmm_menu_action' );
-					};
-					$count = isset( $counts[ $m['id'] ] ) ? $counts[ $m['id'] ] : 0;
-					// The menu's picture (Menus → the menu → Picture) by its name, as the dishes' photos in the card; none: the name alone.
-					$pic = empty( $m['settings']['image_id'] ) ? '' : (string) wp_get_attachment_image_url( (int) $m['settings']['image_id'], 'thumbnail' );
-					?>
-					<div class="cmm-card cmm-menu-card">
-						<div class="cmm-menu-card__head">
-							<span class="cmm-menu-card__title">
-								<?php if ( $pic ) : ?>
-									<img class="cmm-menu-card__pic" src="<?php echo esc_url( $pic ); ?>" alt="" width="36" height="36" loading="lazy">
-								<?php endif; ?>
-								<h2><?php echo esc_html( $m['name'] ); ?></h2>
-							</span>
-							<span class="cmm-menu-card__pills">
-								<?php if ( 'fixed' === $m['menu_type'] ) : ?>
-									<span class="cmm-pill cmm-pill--complex"><?php esc_html_e( 'Complex', 'restaurant-menu-manager' ); ?></span>
-								<?php endif; ?>
-								<span class="cmm-pill cmm-pill--<?php echo esc_attr( $m['status'] ); ?>"><?php echo 'published' === $m['status'] ? esc_html__( 'Published', 'restaurant-menu-manager' ) : esc_html__( 'Draft', 'restaurant-menu-manager' ); ?></span>
-							</span>
-						</div>
-						<?php self::menu_thumbnail( $m ); ?>
-						<p class="cmm-menu-card__facts">
-							<?php
-							$facts = array(
-								sprintf( /* translators: %d: count */ _n( '%d dish', '%d dishes', $count, 'restaurant-menu-manager' ), $count ),
-								$m['ordering'] ? __( 'Ordering: on', 'restaurant-menu-manager' ) : __( 'Ordering: off', 'restaurant-menu-manager' ),
-							);
-							// Menus inside menus (“Breakfasts” → “Classic breakfast”).
-							if ( $m['parent_id'] && isset( $names[ $m['parent_id'] ] ) ) {
-								/* translators: %s: menu name */
-								$facts[] = sprintf( __( 'Inside: %s', 'restaurant-menu-manager' ), $names[ $m['parent_id'] ] );
-							}
-							if ( ! empty( $kids[ $m['id'] ] ) ) {
-								/* translators: %s: menu names */
-								$facts[] = sprintf( __( 'Contains: %s', 'restaurant-menu-manager' ), implode( ', ', $kids[ $m['id'] ] ) );
-							}
-							echo esc_html( implode( ' · ', $facts ) );
-							?>
-						</p>
-						<div class="cmm-menu-card__actions cmm-row-actions">
-							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( $act( 'copy' ) ); ?>"><?php esc_html_e( 'Clone', 'restaurant-menu-manager' ); ?></a>
-							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( $edit ); ?>" data-menu-open="<?php echo esc_attr( $m['id'] ); ?>"><?php esc_html_e( 'Edit', 'restaurant-menu-manager' ); ?></a>
-							<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_export&menu=' . $m['id'] ), 'cmm_export' ) ); ?>" title="<?php esc_attr_e( 'Download this menu as a file for Excel', 'restaurant-menu-manager' ); ?>">Excel</a>
-							<a class="cmm-btn cmm-btn--small cmm-btn--danger" href="<?php echo esc_url( $act( 'delete' ) ); ?>" data-confirm="<?php echo esc_attr( sprintf( /* translators: %s: menu */ __( 'Delete the menu “%s”? The dishes are not deleted.', 'restaurant-menu-manager' ), $m['name'] ) ); ?>"><?php esc_html_e( 'Delete', 'restaurant-menu-manager' ); ?></a>
-						</div>
-					</div>
+					<?php self::menu_card( $m, $counts, $names, $kids ); ?>
 				<?php endforeach; ?>
 			</div>
 			<?php endif; ?>
 			<?php self::excel_section(); ?>
 			<?php self::drawer_html(); ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Menus with no menu yet: one start block in the middle, like the first category on the dishes page.
+	 */
+	protected static function menus_start() {
+		?>
+		<div class="cmm-start">
+			<span class="dashicons dashicons-media-document cmm-start__icon" aria-hidden="true"></span>
+			<h2><?php esc_html_e( 'Create your first menu', 'restaurant-menu-manager' ); ?></h2>
+			<p><?php esc_html_e( 'A menu is what visitors see on your website. One dish can be in several menus.', 'restaurant-menu-manager' ); ?></p>
+			<a class="cmm-btn cmm-btn--primary cmm-btn--big" href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus&action=new' ) ); ?>" data-menu-open="0"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'New menu', 'restaurant-menu-manager' ); ?></a>
+			<?php if ( ! CMM_DB::dishes() ) : ?>
+				<p class="cmm-start__note">
+					<?php esc_html_e( 'You have no dishes yet.', 'restaurant-menu-manager' ); ?>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm' ) ); ?>"><?php esc_html_e( 'Add dishes first', 'restaurant-menu-manager' ); ?></a>
+				</p>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Menus: the card of one menu – its picture, name, pills, thumbnail, facts and buttons.
+	 *
+	 * @param array $m      Menu.
+	 * @param array $counts Menu id => number of dishes.
+	 * @param array $names  Menu id => name.
+	 * @param array $kids   Parent id => names of the menus inside it.
+	 */
+	protected static function menu_card( $m, $counts, $names, $kids ) {
+		?>
+		<?php
+		$edit  = admin_url( 'admin.php?page=cmm-menus&action=edit&menu=' . $m['id'] );
+		$act   = static function ( $do ) use ( $m ) {
+			return wp_nonce_url( admin_url( 'admin-post.php?action=cmm_menu_action&do=' . $do . '&menu=' . $m['id'] ), 'cmm_menu_action' );
+		};
+		$count = isset( $counts[ $m['id'] ] ) ? $counts[ $m['id'] ] : 0;
+		// The menu's picture (Menus → the menu → Picture) by its name, as the dishes' photos in the card; none: the name alone.
+		$pic = empty( $m['settings']['image_id'] ) ? '' : (string) wp_get_attachment_image_url( (int) $m['settings']['image_id'], 'thumbnail' );
+		?>
+		<div class="cmm-card cmm-menu-card">
+			<div class="cmm-menu-card__head">
+				<span class="cmm-menu-card__title">
+					<?php if ( $pic ) : ?>
+						<img class="cmm-menu-card__pic" src="<?php echo esc_url( $pic ); ?>" alt="" width="36" height="36" loading="lazy">
+					<?php endif; ?>
+					<h2><?php echo esc_html( $m['name'] ); ?></h2>
+				</span>
+				<span class="cmm-menu-card__pills">
+					<?php if ( 'fixed' === $m['menu_type'] ) : ?>
+						<span class="cmm-pill cmm-pill--complex"><?php esc_html_e( 'Complex', 'restaurant-menu-manager' ); ?></span>
+					<?php endif; ?>
+					<span class="cmm-pill cmm-pill--<?php echo esc_attr( $m['status'] ); ?>"><?php echo 'published' === $m['status'] ? esc_html__( 'Published', 'restaurant-menu-manager' ) : esc_html__( 'Draft', 'restaurant-menu-manager' ); ?></span>
+				</span>
+			</div>
+			<?php self::menu_thumbnail( $m ); ?>
+			<p class="cmm-menu-card__facts">
+				<?php
+				$facts = array(
+					sprintf( /* translators: %d: count */ _n( '%d dish', '%d dishes', $count, 'restaurant-menu-manager' ), $count ),
+					$m['ordering'] ? __( 'Ordering: on', 'restaurant-menu-manager' ) : __( 'Ordering: off', 'restaurant-menu-manager' ),
+				);
+				// Menus inside menus (“Breakfasts” → “Classic breakfast”).
+				if ( $m['parent_id'] && isset( $names[ $m['parent_id'] ] ) ) {
+					/* translators: %s: menu name */
+					$facts[] = sprintf( __( 'Inside: %s', 'restaurant-menu-manager' ), $names[ $m['parent_id'] ] );
+				}
+				if ( ! empty( $kids[ $m['id'] ] ) ) {
+					/* translators: %s: menu names */
+					$facts[] = sprintf( __( 'Contains: %s', 'restaurant-menu-manager' ), implode( ', ', $kids[ $m['id'] ] ) );
+				}
+				echo esc_html( implode( ' · ', $facts ) );
+				?>
+			</p>
+			<div class="cmm-menu-card__actions cmm-row-actions">
+				<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( $act( 'copy' ) ); ?>"><?php esc_html_e( 'Clone', 'restaurant-menu-manager' ); ?></a>
+				<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( $edit ); ?>" data-menu-open="<?php echo esc_attr( $m['id'] ); ?>"><?php esc_html_e( 'Edit', 'restaurant-menu-manager' ); ?></a>
+				<a class="cmm-btn cmm-btn--small" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cmm_export&menu=' . $m['id'] ), 'cmm_export' ) ); ?>" title="<?php esc_attr_e( 'Download this menu as a file for Excel', 'restaurant-menu-manager' ); ?>">Excel</a>
+				<a class="cmm-btn cmm-btn--small cmm-btn--danger" href="<?php echo esc_url( $act( 'delete' ) ); ?>" data-confirm="<?php echo esc_attr( sprintf( /* translators: %s: menu */ __( 'Delete the menu “%s”? The dishes are not deleted.', 'restaurant-menu-manager' ), $m['name'] ) ); ?>"><?php esc_html_e( 'Delete', 'restaurant-menu-manager' ); ?></a>
+			</div>
 		</div>
 		<?php
 	}
@@ -296,17 +324,12 @@ trait CMM_Admin_Pages {
 	 * are drawn by admin-prices.js.
 	 */
 	protected static function prices_tabs() {
-		$s    = cmm_settings();
 		$tabs = array(
 			'change' => __( 'Change prices', 'restaurant-menu-manager' ),
 			'list'   => __( 'All prices', 'restaurant-menu-manager' ),
 		);
 		?>
-		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Prices', 'restaurant-menu-manager' ); ?>" data-remember="prices">
-			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
-				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-ptab-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-psub-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
-				<?php $first = false; endforeach; ?>
-		</div>
+		<?php self::subtabs( $tabs, __( 'Prices', 'restaurant-menu-manager' ), 'prices', 'cmm-ptab-%s', 'cmm-psub-%s' ); ?>
 
 		<div class="cmm-subpanel" id="cmm-psub-change" role="tabpanel" aria-labelledby="cmm-ptab-change">
 			<div class="cmm-card cmm-pc-last" id="cmm-pc-last" hidden>
@@ -315,51 +338,7 @@ trait CMM_Admin_Pages {
 				<button type="button" class="cmm-btn" id="cmm-pc-undo"><?php esc_html_e( 'Undo this change', 'restaurant-menu-manager' ); ?></button>
 			</div>
 			<div class="cmm-pricebox">
-				<form class="cmm-card cmm-form cmm-pc-form" id="cmm-pc-form" autocomplete="off">
-					<fieldset class="cmm-field">
-						<legend><span class="cmm-step-no">1</span> <?php esc_html_e( 'Which dishes?', 'restaurant-menu-manager' ); ?></legend>
-						<label class="cmm-choice"><input type="radio" name="pick" value="0" checked> <?php esc_html_e( 'All dishes', 'restaurant-menu-manager' ); ?></label>
-						<label class="cmm-choice"><input type="radio" name="pick" value="1"> <?php esc_html_e( 'Only in some categories or menus', 'restaurant-menu-manager' ); ?></label>
-						<div class="cmm-pc-pick" id="cmm-pc-pick" hidden>
-							<div class="cmm-pc-pick__col">
-								<h4><?php esc_html_e( 'Categories', 'restaurant-menu-manager' ); ?></h4>
-								<?php foreach ( CMM_DB::category_tree() as $c ) : ?>
-									<label class="cmm-choice<?php echo $c['depth'] ? ' is-sub' : ''; ?>"><input type="checkbox" name="cats" value="<?php echo (int) $c['id']; ?>"> <?php echo esc_html( $c['name'] ); ?></label>
-								<?php endforeach; ?>
-							</div>
-							<div class="cmm-pc-pick__col">
-								<h4><?php esc_html_e( 'Menus', 'restaurant-menu-manager' ); ?></h4>
-								<?php foreach ( CMM_DB::menus() as $m ) : ?>
-									<label class="cmm-choice"><input type="checkbox" name="menus" value="<?php echo (int) $m['id']; ?>"> <?php echo esc_html( $m['name'] ); ?></label>
-								<?php endforeach; ?>
-							</div>
-						</div>
-					</fieldset>
-
-					<fieldset class="cmm-field">
-						<legend><span class="cmm-step-no">2</span> <?php esc_html_e( 'How much?', 'restaurant-menu-manager' ); ?></legend>
-						<div class="cmm-inline">
-							<select name="direction" aria-label="<?php esc_attr_e( 'How', 'restaurant-menu-manager' ); ?>">
-								<option value="up"><?php esc_html_e( 'Raise prices by', 'restaurant-menu-manager' ); ?></option>
-								<option value="down"><?php esc_html_e( 'Lower prices by', 'restaurant-menu-manager' ); ?></option>
-								<option value="set"><?php esc_html_e( 'Set the price to', 'restaurant-menu-manager' ); ?></option>
-							</select>
-							<input type="text" inputmode="decimal" name="value" class="small-text cmm-input-big" placeholder="10" aria-label="<?php esc_attr_e( 'How much?', 'restaurant-menu-manager' ); ?>">
-							<select name="unit" aria-label="<?php esc_attr_e( 'Unit', 'restaurant-menu-manager' ); ?>">
-								<option value="percent"><?php esc_html_e( 'percent (%)', 'restaurant-menu-manager' ); ?></option>
-								<?php /* translators: %s: the currency, e.g. kr. */ ?>
-								<option value="amount"><?php echo esc_html( sprintf( __( 'amount (%s)', 'restaurant-menu-manager' ), $s['currency'] ) ); ?></option>
-							</select>
-						</div>
-						<p class="cmm-field"><label for="cmm-pc-rounding"><?php esc_html_e( 'Rounding', 'restaurant-menu-manager' ); ?></label>
-							<select id="cmm-pc-rounding" name="rounding">
-								<?php foreach ( CMM_Prices::roundings() as $k => $label ) : ?>
-									<option value="<?php echo esc_attr( $k ); ?>" <?php selected( 'whole', $k ); ?>><?php echo esc_html( $label ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						</p>
-					</fieldset>
-				</form>
+				<?php self::price_change_form(); ?>
 
 				<div class="cmm-card cmm-pc-preview" aria-live="polite">
 					<h2><?php esc_html_e( 'What changes', 'restaurant-menu-manager' ); ?></h2>
@@ -389,6 +368,63 @@ trait CMM_Admin_Pages {
 		<?php
 	}
 
+	/**
+	 * Prices → Change prices: the form – which dishes, how much, the rounding.
+	 */
+	protected static function price_change_form() {
+		$s = cmm_settings();
+		?>
+		<form class="cmm-card cmm-form cmm-pc-form" id="cmm-pc-form" autocomplete="off">
+			<fieldset class="cmm-field">
+				<legend><span class="cmm-step-no">1</span> <?php esc_html_e( 'Which dishes?', 'restaurant-menu-manager' ); ?></legend>
+				<label class="cmm-choice"><input type="radio" name="pick" value="0" checked> <?php esc_html_e( 'All dishes', 'restaurant-menu-manager' ); ?></label>
+				<label class="cmm-choice"><input type="radio" name="pick" value="1"> <?php esc_html_e( 'Only in some categories or menus', 'restaurant-menu-manager' ); ?></label>
+				<div class="cmm-pc-pick" id="cmm-pc-pick" hidden>
+					<div class="cmm-pc-pick__col">
+						<h4><?php esc_html_e( 'Categories', 'restaurant-menu-manager' ); ?></h4>
+						<?php foreach ( CMM_DB::category_tree() as $c ) : ?>
+							<label class="cmm-choice<?php echo $c['depth'] ? ' is-sub' : ''; ?>"><input type="checkbox" name="cats" value="<?php echo (int) $c['id']; ?>"> <?php echo esc_html( $c['name'] ); ?></label>
+						<?php endforeach; ?>
+					</div>
+					<div class="cmm-pc-pick__col">
+						<h4><?php esc_html_e( 'Menus', 'restaurant-menu-manager' ); ?></h4>
+						<?php foreach ( CMM_DB::menus() as $m ) : ?>
+							<label class="cmm-choice"><input type="checkbox" name="menus" value="<?php echo (int) $m['id']; ?>"> <?php echo esc_html( $m['name'] ); ?></label>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</fieldset>
+
+			<fieldset class="cmm-field">
+				<legend><span class="cmm-step-no">2</span> <?php esc_html_e( 'How much?', 'restaurant-menu-manager' ); ?></legend>
+				<div class="cmm-inline">
+					<select name="direction" aria-label="<?php esc_attr_e( 'How', 'restaurant-menu-manager' ); ?>">
+						<option value="up"><?php esc_html_e( 'Raise prices by', 'restaurant-menu-manager' ); ?></option>
+						<option value="down"><?php esc_html_e( 'Lower prices by', 'restaurant-menu-manager' ); ?></option>
+						<option value="set"><?php esc_html_e( 'Set the price to', 'restaurant-menu-manager' ); ?></option>
+					</select>
+					<input type="text" inputmode="decimal" name="value" class="small-text cmm-input-big" placeholder="10" aria-label="<?php esc_attr_e( 'How much?', 'restaurant-menu-manager' ); ?>">
+					<select name="unit" aria-label="<?php esc_attr_e( 'Unit', 'restaurant-menu-manager' ); ?>">
+						<option value="percent"><?php esc_html_e( 'percent (%)', 'restaurant-menu-manager' ); ?></option>
+						<?php /* translators: %s: the currency, e.g. kr. */ ?>
+						<option value="amount"><?php echo esc_html( sprintf( __( 'amount (%s)', 'restaurant-menu-manager' ), $s['currency'] ) ); ?></option>
+					</select>
+				</div>
+				<p class="cmm-field"><label for="cmm-pc-rounding"><?php esc_html_e( 'Rounding', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-pc-rounding" name="rounding">
+						<?php foreach ( CMM_Prices::roundings() as $k => $label ) : ?>
+							<option value="<?php echo esc_attr( $k ); ?>" <?php selected( 'whole', $k ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+			</fieldset>
+		</form>
+		<?php
+	}
+
+	/**
+	 * Prices: change many prices at once, or all prices in one list.
+	 */
 	public static function page_prices() {
 		?>
 		<div class="wrap cmm-admin">

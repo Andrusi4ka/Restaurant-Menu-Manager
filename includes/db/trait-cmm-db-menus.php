@@ -14,8 +14,6 @@ trait CMM_DB_Menus {
 	 */
 	public static function default_menu_settings() {
 		return array(
-			'min_order_amount'  => 0,
-			'discounts'         => array(),
 			'image_id'          => 0, // Picture of the menu (the menus as pictures on the website).
 			// A complex menu put together by the customer: [ { count, price } ] – choose that many of its
 			// dishes for that price per person (see cmm_menu_choice()); empty: a set menu.
@@ -86,31 +84,9 @@ trait CMM_DB_Menus {
 		$s   = is_array( $s ) ? $s : array();
 		$out = array();
 
-		$out['min_order_amount']   = max( 0, (float) cmm_parse_decimal( isset( $s['min_order_amount'] ) ? $s['min_order_amount'] : 0 ) );
-		$out['image_id']           = cmm_image_id( isset( $s['image_id'] ) ? $s['image_id'] : 0 );
+		$out['image_id'] = cmm_image_id( isset( $s['image_id'] ) ? $s['image_id'] : 0 );
 
-		$discounts = array();
-		$raw       = isset( $s['discounts'] ) ? $s['discounts'] : array();
-		if ( is_string( $raw ) ) {
-			// Text format: "50=5" per line (min persons = percent).
-			$tmp = array();
-			foreach ( preg_split( '/\r?\n/', $raw ) as $line ) {
-				if ( preg_match( '/(\d+)\s*[=:]\s*([\d.,]+)/', $line, $m ) ) {
-					$tmp[] = array( 'min_persons' => $m[1], 'percent' => $m[2] );
-				}
-			}
-			$raw = $tmp;
-		}
-		foreach ( (array) $raw as $tier ) {
-			$min = absint( isset( $tier['min_persons'] ) ? $tier['min_persons'] : 0 );
-			$pct = (float) cmm_parse_decimal( isset( $tier['percent'] ) ? $tier['percent'] : 0 );
-			if ( $min > 0 && $pct > 0 && $pct < 100 ) {
-				$discounts[ $min ] = array( 'min_persons' => $min, 'percent' => $pct );
-			}
-		}
-		ksort( $discounts );
-		$out['discounts'] = array_values( $discounts );
-		$out['choice']    = self::sanitize_choice( isset( $s['choice'] ) ? $s['choice'] : array() );
+		$out['choice']   = self::sanitize_choice( isset( $s['choice'] ) ? $s['choice'] : array() );
 		return $out;
 	}
 

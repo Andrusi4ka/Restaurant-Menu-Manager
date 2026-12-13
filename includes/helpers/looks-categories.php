@@ -91,16 +91,40 @@ function cmm_catimg_migrate( $s ) {
 	if ( ! is_array( $s ) ) {
 		return $s;
 	}
+	return cmm_migrate_menuimg( cmm_migrate_cats_hide_img( cmm_migrate_grid_ratio( cmm_migrate_badges( cmm_migrate_catimg_ratio( $s ) ) ) ) );
+}
+
+/**
+ * A proportion saved before it was two numbers: one of the list (“16/9”), “custom” (its own width : height) or none.
+ *
+ * @param string $one The saved choice.
+ * @param mixed  $w   Its own width.
+ * @param mixed  $h   Its own height.
+ * @return array Width, height ('', '': none).
+ */
+function cmm_old_ratio_pair( $one, $w, $h ) {
+	$w = is_scalar( $w ) ? max( 1, min( 50, absint( $w ) ) ) : 4;
+	$h = is_scalar( $h ) ? max( 1, min( 50, absint( $h ) ) ) : 3;
+	return 'custom' === $one ? array( $w, $h ) : ( preg_match( '#^(\d{1,2})/(\d{1,2})$#', (string) $one, $m ) ? array( (int) $m[1], (int) $m[2] ) : array( '', '' ) );
+}
+
+/**
+ * The proportions of the picture of a category (and of a complex menu as a category, fx…) from before: on each screen.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_migrate_catimg_ratio( $s ) {
 	foreach ( array( '', 'fx' ) as $p ) {
 		$k = $p . 'catimg_';
 		if ( isset( $s[ $k . 'ratio_w' ] ) && ! is_array( $s[ $k . 'ratio_w' ] ) || isset( $s[ $k . 'ratio' ] ) ) {
-			$w   = isset( $s[ $k . 'ratio_w' ] ) && is_scalar( $s[ $k . 'ratio_w' ] ) ? max( 1, min( 50, absint( $s[ $k . 'ratio_w' ] ) ) ) : 4;
-			$h   = isset( $s[ $k . 'ratio_h' ] ) && is_scalar( $s[ $k . 'ratio_h' ] ) ? max( 1, min( 50, absint( $s[ $k . 'ratio_h' ] ) ) ) : 3;
+			$w   = isset( $s[ $k . 'ratio_w' ] ) ? $s[ $k . 'ratio_w' ] : null;
+			$h   = isset( $s[ $k . 'ratio_h' ] ) ? $s[ $k . 'ratio_h' ] : null;
 			$all = cmm_dev_values( isset( $s[ $k . 'ratio' ] ) ? $s[ $k . 'ratio' ] : '' );
 			$rw  = array();
 			$rh  = array();
 			foreach ( $all as $dev => $one ) {
-				$pair       = 'custom' === $one ? array( $w, $h ) : ( preg_match( '#^(\d{1,2})/(\d{1,2})$#', (string) $one, $m ) ? array( (int) $m[1], (int) $m[2] ) : array( '', '' ) );
+				$pair       = cmm_old_ratio_pair( $one, $w, $h );
 				$rw[ $dev ] = (string) $pair[0];
 				$rh[ $dev ] = (string) $pair[1];
 			}
@@ -109,7 +133,16 @@ function cmm_catimg_migrate( $s ) {
 			unset( $s[ $k . 'ratio' ] );
 		}
 	}
-	// The markers of the dishes are gone; their switch showed the diets too: now the diets' own (the cards, a complex menu).
+	return $s;
+}
+
+/**
+ * The markers of the dishes are gone; their switch showed the diets too: now the diets' own (the cards, a complex menu).
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_migrate_badges( $s ) {
 	foreach ( array( 'show_' => 'show_diets', 'fx_show_' => 'fx_show_diets' ) as $p => $k ) {
 		if ( array_key_exists( $p . 'badges', $s ) ) {
 			if ( ! array_key_exists( $k, $s ) ) {
@@ -119,17 +152,33 @@ function cmm_catimg_migrate( $s ) {
 		}
 	}
 	unset( $s['dm_show_badges'] );
-	// The dish grid's proportions from before (a ratio of a list or “own” width : height, one for all screens): the computer's.
+	return $s;
+}
+
+/**
+ * The dish grid's proportions from before (a ratio of a list or “own” width : height, one for all screens): the computer's.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_migrate_grid_ratio( $s ) {
 	if ( isset( $s['grid_ratio_w'] ) && ! is_array( $s['grid_ratio_w'] ) || isset( $s['grid_ratio'] ) ) {
 		$one  = isset( $s['grid_ratio'] ) && is_scalar( $s['grid_ratio'] ) ? (string) $s['grid_ratio'] : '';
-		$w    = isset( $s['grid_ratio_w'] ) && is_scalar( $s['grid_ratio_w'] ) ? max( 1, min( 50, absint( $s['grid_ratio_w'] ) ) ) : 4;
-		$h    = isset( $s['grid_ratio_h'] ) && is_scalar( $s['grid_ratio_h'] ) ? max( 1, min( 50, absint( $s['grid_ratio_h'] ) ) ) : 3;
-		$pair = 'custom' === $one ? array( $w, $h ) : ( preg_match( '#^(\d{1,2})/(\d{1,2})$#', $one, $m ) ? array( (int) $m[1], (int) $m[2] ) : array( '', '' ) );
+		$pair = cmm_old_ratio_pair( $one, isset( $s['grid_ratio_w'] ) ? $s['grid_ratio_w'] : null, isset( $s['grid_ratio_h'] ) ? $s['grid_ratio_h'] : null );
 		$s['grid_ratio_w'] = array( 'd' => (string) $pair[0], 't' => '', 'm' => '' );
 		$s['grid_ratio_h'] = array( 'd' => (string) $pair[1], 't' => '', 'm' => '' );
 		unset( $s['grid_ratio'] );
 	}
-	// “Not while the category buttons are pictures” from before: the photo off on every screen while they are.
+	return $s;
+}
+
+/**
+ * “Not while the category buttons are pictures” from before: the photo off on every screen while they are.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_migrate_cats_hide_img( $s ) {
 	if ( array_key_exists( 'cats_hide_img', $s ) ) {
 		$view = isset( $s['cat_view'] ) ? $s['cat_view'] : 'menus';
 		$view = 'menus' === $view ? ( isset( $s['menus_nav'] ) && 'images' === $s['menus_nav'] ? 'images' : 'buttons' ) : $view;
@@ -138,8 +187,16 @@ function cmm_catimg_migrate( $s ) {
 		}
 		unset( $s['cats_hide_img'] );
 	}
-	// The menu photo's corners, the space under it and its frame (one width on the screens it was on) from before
-	// its Style of the photo: into its box, so it looks the same.
+	return $s;
+}
+
+/**
+ * The menu photo's corners, the space under it and its frame (one width on the screens it was on) from before its Style of the photo: into its box, so it looks the same.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_migrate_menuimg( $s ) {
 	$old = array( 'menuimg_space', 'menuimg_border_on', 'menuimg_bw' );
 	if ( array_intersect( $old, array_keys( $s ) ) || ( isset( $s['menuimg_radius']['d'] ) && ! is_array( $s['menuimg_radius']['d'] ) ) ) {
 		$val = static function ( $k ) use ( $s ) {

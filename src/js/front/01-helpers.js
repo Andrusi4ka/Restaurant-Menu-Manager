@@ -8,11 +8,6 @@
 
 	function $(sel, ctx) { return (ctx || document).querySelector(sel); }
 	function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
-	function esc(s) {
-		return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
-			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-		});
-	}
 	function norm(s) {
 		return String(s || '').toLowerCase().trim();
 	}

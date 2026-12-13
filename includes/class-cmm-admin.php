@@ -11,36 +11,54 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/admin/trait-cmm-admin-assets.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-pages.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-shortcodes.php';
-require_once __DIR__ . '/admin/trait-cmm-admin-cart.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-connect.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-design-cart.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-design-cart-icon.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-settings.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-maintenance.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-fields.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-fields-box.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-design-basics.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-design-dishes.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-design-dish-content.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-design-dish-window.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-design-complex.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-design-menus.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-design-pictures.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-design-tabs.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-design-categories.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-design-cat-look.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-design-filters.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-save-looks.php';
 require_once __DIR__ . '/admin/trait-cmm-admin-save.php';
+require_once __DIR__ . '/admin/trait-cmm-admin-save-cards.php';
 
 class CMM_Admin {
 
 	use CMM_Admin_Assets;
 	use CMM_Admin_Pages;
 	use CMM_Admin_Shortcodes;
-	use CMM_Admin_Cart;
+	use CMM_Admin_Connect;
+	use CMM_Admin_Design_Cart;
+	use CMM_Admin_Design_Cart_Icon;
 	use CMM_Admin_Settings;
+	use CMM_Admin_Maintenance;
 	use CMM_Admin_Fields;
+	use CMM_Admin_Fields_Box;
 	use CMM_Admin_Design_Basics;
 	use CMM_Admin_Design_Dishes;
+	use CMM_Admin_Design_Dish_Content;
 	use CMM_Admin_Design_Dish_Window;
 	use CMM_Admin_Design_Complex;
 	use CMM_Admin_Design_Menus;
+	use CMM_Admin_Design_Pictures;
+	use CMM_Admin_Design_Tabs;
 	use CMM_Admin_Design_Categories;
+	use CMM_Admin_Design_Cat_Look;
 	use CMM_Admin_Design_Filters;
 	use CMM_Admin_Save_Looks;
 	use CMM_Admin_Save;
+	use CMM_Admin_Save_Cards;
 
 	/**
 	 * Hooks.
@@ -94,8 +112,9 @@ class CMM_Admin {
 	/**
 	 * Redirect back with a message code.
 	 *
-	 * @param string $url URL.
-	 * @param string $msg Message key.
+	 * @param string $url      URL.
+	 * @param string $msg      Message key.
+	 * @param string $fragment The part of the page to open (#…).
 	 */
 	protected static function back( $url, $msg, $fragment = '' ) {
 		wp_safe_redirect( add_query_arg( 'cmm_msg', $msg, $url ) . ( $fragment ? '#' . $fragment : '' ) );

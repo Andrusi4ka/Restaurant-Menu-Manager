@@ -114,7 +114,6 @@ class CMM_Quote {
 	 * @return array Quote.
 	 */
 	public static function quote( $menu, $raw ) {
-		$s      = $menu['settings'];
 		$errors = array();
 		$cart   = self::normalize_cart( $raw );
 		$fixed  = 'fixed' === $menu['menu_type'];
@@ -126,9 +125,7 @@ class CMM_Quote {
 			$errors[] = __( 'The menu is not published.', 'restaurant-menu-manager' );
 		}
 
-		$guests  = (int) $cart['guests'];
-		$persons = $guests;
-
+		$persons = (int) $cart['guests'];
 		if ( $persons < 1 ) {
 			$errors[] = __( 'Enter the number of persons.', 'restaurant-menu-manager' );
 		} elseif ( $fixed && $menu['min_persons'] && $persons < $menu['min_persons'] ) { // Complex menus only.
@@ -136,100 +133,18 @@ class CMM_Quote {
 			$errors[] = sprintf( __( 'The minimum number of persons for this menu is %d.', 'restaurant-menu-manager' ), $menu['min_persons'] );
 		}
 
-		// Lines.
 		$catalogue = self::catalogue( $menu );
-		$units     = cmm_units();
-		$lines     = array();
-		$subtotal  = 0.0;
-		$on_req    = false;
-
-		$base = null;
-		if ( $fixed ) {
-			$adult_price = $menu['fixed_price'];
-			// Put together by the customer: the dishes chosen (of this menu, available now) set the price.
-			$tiers = cmm_menu_choice( $menu );
-			$picks = array();
-			if ( $tiers ) {
-				foreach ( $cart['picks'] as $pid ) {
-					if ( isset( $catalogue[ $pid ] ) ) {
-						$picks[ $pid ] = cmm_t( $catalogue[ $pid ]['name'], "dish_{$pid}_name" );
-					}
-				}
-				if ( isset( $tiers[ count( $picks ) ] ) ) {
-					$adult_price = $tiers[ count( $picks ) ];
-				} else {
-					/* translators: %s: “7, 8 or 9” */
-					$errors[]    = sprintf( __( 'Choose %s dishes of the menu.', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) );
-					$adult_price = 0.0;
-				}
-			}
-			$base = array(
-				'name'       => cmm_t( $menu['name'], "menu_{$menu['id']}_name" ),
-				'qty'        => $guests,
-				'price'      => $adult_price,
-				'on_request' => null === $adult_price,
-				'total'      => null === $adult_price ? 0.0 : round( $guests * $adult_price, 2 ),
-				'picks'      => array_values( $picks ), // The dishes chosen (a menu put together), their names.
-			);
-			$on_req    = $base['on_request'];
-			$subtotal += $base['total'];
-		}
-
-		foreach ( $cart['lines'] as $line ) {
-			$id = $line['dish'];
-			if ( ! isset( $catalogue[ $id ] ) ) {
-				$errors[] = __( 'One of the dishes you chose is no longer available. Remove it and try again.', 'restaurant-menu-manager' );
-				continue;
-			}
-			$d    = $catalogue[ $id ];
-			$name = cmm_t( $d['name'], "dish_{$id}_name" );
-			if ( $fixed ) {
-				continue; // Included in the fixed menu price.
-			}
-			$unit = $d['eff_unit'];
-			$qty  = 'kg' === $unit ? round( $line['qty'], 1 ) : round( $line['qty'] );
-			if ( $qty <= 0 ) {
-				continue;
-			}
-			$request    = null === $d['eff_price'];
-			$line_total = $request ? 0.0 : $qty * $d['eff_price'];
-			$on_req     = $on_req || $request;
-			$subtotal  += $line_total;
-			$lines[]    = array(
-				'dish_id'     => $id,
-				'name'        => $name,
-				'unit'        => $unit,
-				'unit_suffix' => $units[ $unit ]['suffix'],
-				'unit_qty'    => $units[ $unit ]['qty'],
-				'qty'         => $qty,
-				'price'       => $d['eff_price'],
-				'on_request'  => $request,
-				'total'       => round( $line_total, 2 ),
-			);
-		}
-
+		$base      = $fixed ? self::fixed_base( $menu, $cart, $catalogue, $persons, $errors ) : null;
+		$lines     = self::cart_lines( $cart, $catalogue, $fixed, $errors );
 		if ( ! $fixed && ! $lines ) {
 			$errors[] = __( 'You have not chosen any dishes yet.', 'restaurant-menu-manager' );
 		}
 
-		$subtotal = round( $subtotal, 2 );
-
-		// Volume discount (by number of persons).
-		$pct = 0.0;
-		foreach ( $s['discounts'] as $tier ) {
-			if ( $persons >= $tier['min_persons'] ) {
-				$pct = max( $pct, (float) $tier['percent'] );
-			}
-		}
-		$discount = round( $subtotal * $pct / 100, 2 );
-
-		if ( $s['min_order_amount'] && $subtotal < $s['min_order_amount'] ) {
-			$errors[] = sprintf(
-				/* translators: 1: minimum amount, 2: current amount */
-				__( 'The minimum order amount is %1$s. You have chosen %2$s.', 'restaurant-menu-manager' ),
-				cmm_money( $s['min_order_amount'] ),
-				cmm_money( $subtotal )
-			);
+		$total  = $base ? $base['total'] : 0.0;
+		$on_req = $base ? $base['on_request'] : false;
+		foreach ( $lines as $line ) {
+			$total += $line['total'];
+			$on_req = $on_req || $line['on_request'];
 		}
 
 		return array(
@@ -238,17 +153,97 @@ class CMM_Quote {
 			'menu_id'           => $menu['id'],
 			'menu_name'         => cmm_t( $menu['name'], "menu_{$menu['id']}_name" ),
 			'menu_type'         => $menu['menu_type'],
-			'guests'            => $guests,
+			'guests'            => $persons,
 			'persons'           => $persons,
 			'base'              => $base,
 			'lines'             => $lines,
-			'subtotal'          => $subtotal,
-			'discount_percent'  => $pct,
-			'discount'          => $discount,
-			'total'             => round( $subtotal - $discount, 2 ),
+			'total'             => round( $total, 2 ),
 			'has_request_items' => $on_req,
 			'cart'              => $cart,
 		);
+	}
+
+	/**
+	 * A complex menu: its price per person for the guests. Put together by
+	 * the customer: the dishes chosen (of this menu, available now) set the price.
+	 *
+	 * @param array $menu      Menu.
+	 * @param array $cart      normalize_cart().
+	 * @param array $catalogue catalogue().
+	 * @param int   $guests    Number of persons.
+	 * @param array $errors    The errors so far; one is added for a wrong number of dishes.
+	 * @return array Name, qty, price, on_request, total, picks (the names of the dishes chosen).
+	 */
+	protected static function fixed_base( $menu, $cart, $catalogue, $guests, &$errors ) {
+		$adult_price = $menu['fixed_price'];
+		$tiers       = cmm_menu_choice( $menu );
+		$picks       = array();
+		if ( $tiers ) {
+			foreach ( $cart['picks'] as $pid ) {
+				if ( isset( $catalogue[ $pid ] ) ) {
+					$picks[ $pid ] = cmm_t( $catalogue[ $pid ]['name'], "dish_{$pid}_name" );
+				}
+			}
+			if ( isset( $tiers[ count( $picks ) ] ) ) {
+				$adult_price = $tiers[ count( $picks ) ];
+			} else {
+				/* translators: %s: “7, 8 or 9” */
+				$errors[]    = sprintf( __( 'Choose %s dishes of the menu.', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) );
+				$adult_price = 0.0;
+			}
+		}
+		return array(
+			'name'       => cmm_t( $menu['name'], "menu_{$menu['id']}_name" ),
+			'qty'        => $guests,
+			'price'      => $adult_price,
+			'on_request' => null === $adult_price,
+			'total'      => null === $adult_price ? 0.0 : round( $guests * $adult_price, 2 ),
+			'picks'      => array_values( $picks ),
+		);
+	}
+
+	/**
+	 * The dishes of the cart with their prices. A dish no longer available
+	 * adds an error; in a complex menu the dishes are in its price: no lines.
+	 *
+	 * @param array $cart      normalize_cart().
+	 * @param array $catalogue catalogue().
+	 * @param bool  $fixed     A complex menu.
+	 * @param array $errors    The errors so far.
+	 * @return array The lines.
+	 */
+	protected static function cart_lines( $cart, $catalogue, $fixed, &$errors ) {
+		$units = cmm_units();
+		$lines = array();
+		foreach ( $cart['lines'] as $line ) {
+			$id = $line['dish'];
+			if ( ! isset( $catalogue[ $id ] ) ) {
+				$errors[] = __( 'One of the dishes you chose is no longer available. Remove it and try again.', 'restaurant-menu-manager' );
+				continue;
+			}
+			if ( $fixed ) {
+				continue; // Included in the fixed menu price.
+			}
+			$d    = $catalogue[ $id ];
+			$unit = $d['eff_unit'];
+			$qty  = 'kg' === $unit ? round( $line['qty'], 1 ) : round( $line['qty'] );
+			if ( $qty <= 0 ) {
+				continue;
+			}
+			$request = null === $d['eff_price'];
+			$lines[] = array(
+				'dish_id'     => $id,
+				'name'        => cmm_t( $d['name'], "dish_{$id}_name" ),
+				'unit'        => $unit,
+				'unit_suffix' => $units[ $unit ]['suffix'],
+				'unit_qty'    => $units[ $unit ]['qty'],
+				'qty'         => $qty,
+				'price'       => $d['eff_price'],
+				'on_request'  => $request,
+				'total'       => $request ? 0.0 : round( $qty * $d['eff_price'], 2 ),
+			);
+		}
+		return $lines;
 	}
 
 	/**

@@ -102,21 +102,15 @@ trait CMM_Cart_Order {
 			'errors'            => array_values( array_unique( $errors ) ),
 			'parts'             => $parts,
 			'guests'            => $cart['guests'],
-			'subtotal'          => 0.0,
-			'discount'          => 0.0,
 			'total'             => 0.0,
 			'has_request_items' => false,
 			'cart'              => $cart,
 		);
 		foreach ( $parts as $q ) {
-			$order['subtotal']         += $q['subtotal'];
-			$order['discount']         += $q['discount'];
 			$order['total']            += $q['total'];
 			$order['has_request_items'] = $order['has_request_items'] || $q['has_request_items'];
 		}
-		foreach ( array( 'subtotal', 'discount', 'total' ) as $k ) {
-			$order[ $k ] = round( $order[ $k ], 2 );
-		}
+		$order['total'] = round( $order['total'], 2 );
 		return $order;
 	}
 
@@ -187,8 +181,7 @@ trait CMM_Cart_Order {
 	 * @param array $order quote().
 	 */
 	public static function view( $order ) {
-		$units = cmm_units();
-		$view  = array(
+		$view = array(
 			'ok'         => $order['ok'],
 			'errors'     => $order['errors'],
 			'parts'      => array(),
@@ -226,30 +219,7 @@ trait CMM_Cart_Order {
 					continue;
 				}
 				if ( ! $it['dish'] ) {
-					// A whole complex menu (put together by the customer: the price of the number of dishes chosen).
-					$tiers = cmm_menu_choice( $menu );
-					$picks = $q && $q['base'] && ! empty( $q['base']['picks'] ) ? $q['base']['picks'] : array();
-					$price = $tiers ? ( isset( $tiers[ count( $picks ) ] ) ? $tiers[ count( $picks ) ] : null ) : $menu['fixed_price'];
-					$line  = array(
-						'key'        => $key,
-						'set'        => true,
-						'name'       => $part['name'],
-						/* translators: 1: number of dishes, 2: their names */
-						'desc'       => $picks ? sprintf( _n( '%1$d dish: %2$s', '%1$d dishes: %2$s', count( $picks ), 'restaurant-menu-manager' ), count( $picks ), implode( ', ', $picks ) ) : '',
-						'img'        => self::first_image( $cat ),
-						'qty'        => (int) $it['qty'],
-						'step'       => 1,
-						'qtyName'    => __( 'persons', 'restaurant-menu-manager' ),
-						'price'      => null === $price ? '' : cmm_money( $price ),
-						'total'      => $q && $q['base'] ? ( $q['base']['on_request'] ? __( 'Price on request', 'restaurant-menu-manager' ) : cmm_money( $q['base']['total'] ) ) : '',
-						'warn'       => $tiers && ! isset( $tiers[ count( $picks ) ] )
-							/* translators: %s: “7, 8 or 9” */
-							? sprintf( __( 'Choose %s dishes of the menu.', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) )
-							: ( $menu['min_persons'] && $it['qty'] < $menu['min_persons']
-							/* translators: %d: persons */
-							? sprintf( __( 'Minimum %d persons.', 'restaurant-menu-manager' ), $menu['min_persons'] ) : '' ),
-					);
-					$part['lines'][] = $line;
+					$part['lines'][] = self::set_line( $menu, $q, $it, $key, $part['name'], $cat );
 					continue;
 				}
 				$d = isset( $cat[ $it['dish'] ] ) ? $cat[ $it['dish'] ] : null;
@@ -258,22 +228,7 @@ trait CMM_Cart_Order {
 					continue;
 				}
 				$view['needGuests'] = self::persons_on();
-				$unit               = $d['eff_unit'];
-				$l                  = isset( $done[ (int) $d['id'] ] ) ? $done[ (int) $d['id'] ] : null;
-				$request            = null === $d['eff_price'];
-				$part['lines'][]    = array(
-					'key'        => $key,
-					'name'       => cmm_t( $d['name'], "dish_{$d['id']}_name" ),
-					'img'        => self::image( $d['image_id'] ),
-					// Plain text, only when it is shown (Settings).
-					'desc'       => empty( cmm_settings()['cart_show_desc'] ) ? '' : trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( cmm_t( $d['description'], "dish_{$d['id']}_description" ) ) ) ),
-					'qty'        => (float) $it['qty'],
-					'step'       => 'kg' === $unit ? 0.5 : 1,
-					'qtyName'    => $units[ $unit ]['qty'],
-					'price'      => $request ? '' : cmm_money( $d['eff_price'] ),
-					'total'      => $request ? __( 'Price on request', 'restaurant-menu-manager' ) : ( $l ? cmm_money( $l['total'] ) : cmm_money( 0 ) ),
-					'warn'       => '',
-				);
+				$part['lines'][]    = self::dish_line( $d, $it, $key, isset( $done[ (int) $d['id'] ] ) ? $done[ (int) $d['id'] ] : null );
 			}
 			$view['count']  += count( $part['lines'] );
 			$view['parts'][] = $part;
@@ -281,6 +236,70 @@ trait CMM_Cart_Order {
 
 		$view['totals'] = self::total_rows( $order );
 		return $view;
+	}
+
+	/**
+	 * A whole complex menu in the cart (put together by the customer: the price of the number of dishes chosen).
+	 *
+	 * @param array      $menu Menu.
+	 * @param array|null $q    Its quote.
+	 * @param array      $it   The cart item.
+	 * @param string     $key  menu:dish.
+	 * @param string     $name The menu's name.
+	 * @param array      $cat  CMM_Quote::catalogue().
+	 * @return array
+	 */
+	protected static function set_line( $menu, $q, $it, $key, $name, $cat ) {
+			$tiers = cmm_menu_choice( $menu );
+			$picks = $q && $q['base'] && ! empty( $q['base']['picks'] ) ? $q['base']['picks'] : array();
+			$price = $tiers ? ( isset( $tiers[ count( $picks ) ] ) ? $tiers[ count( $picks ) ] : null ) : $menu['fixed_price'];
+			return array(
+				'key'        => $key,
+				'set'        => true,
+				'name'       => $name,
+				/* translators: 1: number of dishes, 2: their names */
+				'desc'       => $picks ? sprintf( _n( '%1$d dish: %2$s', '%1$d dishes: %2$s', count( $picks ), 'restaurant-menu-manager' ), count( $picks ), implode( ', ', $picks ) ) : '',
+				'img'        => self::first_image( $cat ),
+				'qty'        => (int) $it['qty'],
+				'step'       => 1,
+				'qtyName'    => __( 'persons', 'restaurant-menu-manager' ),
+				'price'      => null === $price ? '' : cmm_money( $price ),
+				'total'      => $q && $q['base'] ? ( $q['base']['on_request'] ? __( 'Price on request', 'restaurant-menu-manager' ) : cmm_money( $q['base']['total'] ) ) : '',
+				'warn'       => $tiers && ! isset( $tiers[ count( $picks ) ] )
+					/* translators: %s: “7, 8 or 9” */
+					? sprintf( __( 'Choose %s dishes of the menu.', 'restaurant-menu-manager' ), cmm_choice_counts( $tiers ) )
+					: ( $menu['min_persons'] && $it['qty'] < $menu['min_persons']
+					/* translators: %d: persons */
+					? sprintf( __( 'Minimum %d persons.', 'restaurant-menu-manager' ), $menu['min_persons'] ) : '' ),
+			);
+	}
+
+	/**
+	 * A dish in the cart: its name, photo, description (plain text, only when shown), quantity, price and total.
+	 *
+	 * @param array      $d   Dish (CMM_Quote::catalogue()).
+	 * @param array      $it  The cart item.
+	 * @param string     $key menu:dish.
+	 * @param array|null $l   Its line of the quote.
+	 * @return array
+	 */
+	protected static function dish_line( $d, $it, $key, $l ) {
+		$units   = cmm_units();
+		$unit    = $d['eff_unit'];
+		$request = null === $d['eff_price'];
+		return array(
+			'key'        => $key,
+			'name'       => cmm_t( $d['name'], "dish_{$d['id']}_name" ),
+			'img'        => self::image( $d['image_id'] ),
+			// Plain text, only when it is shown (Settings).
+			'desc'       => empty( cmm_settings()['cart_show_desc'] ) ? '' : trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( cmm_t( $d['description'], "dish_{$d['id']}_description" ) ) ) ),
+			'qty'        => (float) $it['qty'],
+			'step'       => 'kg' === $unit ? 0.5 : 1,
+			'qtyName'    => $units[ $unit ]['qty'],
+			'price'      => $request ? '' : cmm_money( $d['eff_price'] ),
+			'total'      => $request ? __( 'Price on request', 'restaurant-menu-manager' ) : ( $l ? cmm_money( $l['total'] ) : cmm_money( 0 ) ),
+			'warn'       => '',
+		);
 	}
 
 	/**
@@ -306,14 +325,7 @@ trait CMM_Cart_Order {
 	 * @param array $order quote().
 	 */
 	protected static function total_rows( $order ) {
-		// “Subtotal” only when there is a discount: otherwise it is the same sum twice.
-		$rows = array();
-		if ( $order['discount'] > 0 ) {
-			$rows[] = array( __( 'Subtotal', 'restaurant-menu-manager' ), cmm_money( $order['subtotal'] ) );
-			$rows[] = array( __( 'Discount', 'restaurant-menu-manager' ), '−' . cmm_money( $order['discount'] ) );
-		}
-		$rows[] = array( __( 'Estimated total', 'restaurant-menu-manager' ), cmm_money( $order['total'] ) );
-		return $rows;
+		return array( array( __( 'Estimated total', 'restaurant-menu-manager' ), cmm_money( $order['total'] ) ) );
 	}
 
 	/**

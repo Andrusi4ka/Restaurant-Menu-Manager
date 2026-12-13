@@ -68,8 +68,6 @@ class CMM_Texts {
 				'Number of persons',
 				'Remove',
 				'Estimated total',
-				'Subtotal',
-				'Discount',
 				'Continue to order',
 				'The price is an estimate. We will contact you to confirm the order.',
 				'The cart is empty. Click “Add” on the dishes you want.',

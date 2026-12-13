@@ -49,14 +49,7 @@ class OrderTest extends RMM_TestCase {
 	}
 
 	public function test_rules_of_an_order() {
-		list( $menu, $soup, $cake ) = $this->shop(
-			array(
-				'settings' => array(
-					'min_order_amount' => 1000,
-					'discounts'        => array( array( 'min_persons' => 5, 'percent' => 10 ) ),
-				),
-			)
-		);
+		list( $menu, $soup, $cake ) = $this->shop();
 		$q = CMM_Quote::quote(
 			CMM_DB::menu( $menu ),
 			array(
@@ -72,13 +65,12 @@ class OrderTest extends RMM_TestCase {
 		$text = implode( "\n", $q['errors'] );
 		$this->assertStringNotContainsString( 'minimum quantity', $text, 'No minimum of a dish any more.' );
 		$this->assertStringContainsString( 'no longer available', $text );
-		$this->assertStringContainsString( 'minimum order amount', $text );
 		$soup_line = array_column( $q['lines'], null, 'dish_id' )[ $soup ];
 		$this->assertSame( 6 * 100.0, $soup_line['total'] );
 		$this->assertArrayNotHasKey( 'child', $soup_line );
 		$this->assertArrayNotHasKey( 'children', $q );
-		$this->assertSame( 10.0, $q['discount_percent'] );
-		$this->assertSame( round( $q['subtotal'] * 0.9, 2 ), $q['total'] );
+		$this->assertArrayNotHasKey( 'discount', $q, 'No discounts any more.' );
+		$this->assertSame( round( array_sum( array_column( $q['lines'], 'total' ) ), 2 ), $q['total'] );
 	}
 
 	public function test_menu_that_does_not_take_orders() {

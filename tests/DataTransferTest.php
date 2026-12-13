@@ -131,7 +131,7 @@ class DataTransferTest extends RMM_TestCase {
 		$img  = $this->image();
 		$cat  = $this->category( array( 'image_id' => $img ) );
 		$dish = $this->dish( array( 'category_id' => $cat, 'image_id' => $img, 'price' => 95 ) );
-		$menu = $this->menu( array( 'settings' => array( 'image_id' => $img, 'min_order_amount' => 100 ) ), array( $dish => null ) );
+		$menu = $this->menu( array( 'settings' => array( 'image_id' => $img ) ), array( $dish => null ) );
 		$this->settings(
 			array(
 				'currency'   => 'NOK',
@@ -157,7 +157,6 @@ class DataTransferTest extends RMM_TestCase {
 		$this->assertSame( 95.0, $d['price'] );
 		$m = CMM_DB::menu( $menu );
 		$this->assertSame( $img, $m['image_id'], 'The menu picture is in the backup too.' );
-		$this->assertEquals( 100, $m['settings']['min_order_amount'] );
 		$s = cmm_settings();
 		$this->assertSame( 'NOK', $s['currency'] );
 		$this->assertEquals( array( 'd' => 3, 't' => 2, 'm' => 1 ), $s['menus_cols'], 'Settings that are lists are restored too.' );
@@ -210,7 +209,7 @@ class DataTransferTest extends RMM_TestCase {
 		$this->assertSame( 0, $d['image_id'], 'A photo not in the backup is not kept.' );
 		$m = CMM_DB::menu( 3 );
 		$this->assertSame( 0, $m['image_id'] );
-		$this->assertSame( array(), $m['settings']['discounts'] );
+		$this->assertArrayNotHasKey( 'discounts', $m['settings'] );
 		$s = get_option( 'cmm_settings' );
 		$this->assertSame( 'kr', $s['currency'] );
 		$this->assertArrayNotHasKey( 'unknown', $s );

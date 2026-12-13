@@ -24,136 +24,159 @@ trait CMM_Admin_Assets {
 		wp_enqueue_script( 'cmm-admin-common', CMM_URL . 'assets/admin-common.js', array(), cmm_asset_ver( 'admin-common.js' ), true );
 
 		if ( 'cmm-settings' === $page ) {
-			// Settings → Appearance → Cart icon: own picture for the cart icon.
-			wp_enqueue_media();
-			wp_enqueue_script( 'cmm-admin-cart', CMM_URL . 'assets/admin-cart.js', array( 'jquery' ), cmm_asset_ver( 'admin-cart.js' ), true );
-			wp_localize_script(
-				'cmm-admin-cart',
-				'CMM_CARTSET',
-				array(
-					'title'  => __( 'Picture for the cart icon', 'restaurant-menu-manager' ),
-					'button' => __( 'Use this picture', 'restaurant-menu-manager' ),
-					'pickTitle' => __( 'Choose a picture', 'restaurant-menu-manager' ),
-					'addPhoto'    => __( 'Add photo', 'restaurant-menu-manager' ),
-					'changePhoto' => __( 'Change photo', 'restaurant-menu-manager' ),
-				)
-			);
-			// Pickr 1.9.1 (MIT) – the same colour picker as WP Swiper.
-			wp_enqueue_style( 'cmm-pickr', CMM_URL . 'assets/vendor/pickr/classic.min.css', array(), '1.9.1' );
-			wp_enqueue_script( 'cmm-pickr', CMM_URL . 'assets/vendor/pickr/pickr.min.js', array(), '1.9.1', true );
-			wp_enqueue_script( 'cmm-admin-colors', CMM_URL . 'assets/admin-colors.js', array( 'jquery', 'cmm-pickr' ), cmm_asset_ver( 'admin-colors.js' ), true );
-			// Settings → Appearance: the preview on the right (CMM_Preview).
-			wp_enqueue_script( 'cmm-admin-preview', CMM_URL . 'assets/admin-preview.js', array( 'jquery', 'cmm-admin-common' ), cmm_asset_ver( 'admin-preview.js' ), true );
-			wp_localize_script(
-				'cmm-admin-colors',
-				'CMM_COLORS',
-				array(
-					'palette' => cmm_palette(),
-					'i18n'    => array(
-						'ui:dialog'       => __( 'Colour picker', 'restaurant-menu-manager' ),
-						'btn:toggle'      => __( 'Choose colour', 'restaurant-menu-manager' ),
-						'btn:swatch'      => __( 'Colour', 'restaurant-menu-manager' ),
-						'btn:cancel'      => __( 'Cancel', 'restaurant-menu-manager' ),
-						'aria:btn:cancel' => __( 'Back to the colour it had when opened', 'restaurant-menu-manager' ),
-						'aria:input'      => __( 'Colour code', 'restaurant-menu-manager' ),
-						'aria:palette'    => __( 'Colour and brightness', 'restaurant-menu-manager' ),
-						'aria:hue'        => __( 'Hue', 'restaurant-menu-manager' ),
-						'default'         => __( 'Default', 'restaurant-menu-manager' ),
-						'defaultLabel'    => __( 'Back to the default colour', 'restaurant-menu-manager' ),
-						'eyedropper'      => __( 'Pick a colour from the screen', 'restaurant-menu-manager' ),
-					),
-				)
-			);
+			self::settings_assets();
 		}
 
 		// Prices: the change shown while it is set, all prices at once, undo (admin-prices.js).
 		if ( 'cmm-prices' === $page ) {
-			$s = cmm_settings();
-			wp_enqueue_script( 'cmm-admin-prices', CMM_URL . 'assets/admin-prices.js', array( 'wp-api-fetch' ), cmm_asset_ver( 'admin-prices.js' ), true );
-			wp_localize_script(
-				'cmm-admin-prices',
-				'CMM_PRICES',
-				array(
-					'data'     => CMM_REST::prices_data_array(),
-					'cats'     => array_map(
-						static function ( $c ) {
-							return array( 'id' => $c['id'], 'name' => $c['name'], 'depth' => $c['depth'] );
-						},
-						CMM_DB::category_tree()
-					),
-					'money'    => array(
-						'currency' => $s['currency'],
-						'position' => $s['currency_position'],
-						'decimals' => (int) $s['decimals'],
-					),
-					'i18n'     => array(
-						'dish'        => __( 'Dish', 'restaurant-menu-manager' ),
-						'now'         => __( 'Price now', 'restaurant-menu-manager' ),
-						'new'         => __( 'New price', 'restaurant-menu-manager' ),
-						'price'       => __( 'Price', 'restaurant-menu-manager' ),
-						'unit'        => __( 'Price applies to', 'restaurant-menu-manager' ),
-						'all'         => __( 'All', 'restaurant-menu-manager' ),
-						'include'     => __( 'Change this one', 'restaurant-menu-manager' ),
-						'typed'       => __( 'Typed by hand', 'restaurant-menu-manager' ),
-						'noRows'      => __( 'No dishes with a price were found in the selection.', 'restaurant-menu-manager' ),
-						'enterValue'  => __( 'Enter how much, and the new prices show here at once.', 'restaurant-menu-manager' ),
-						/* translators: %d: number of prices. */
-						'sum'         => __( 'Prices that change: %d', 'restaurant-menu-manager' ),
-						'applyNow'    => __( 'Change the prices now', 'restaurant-menu-manager' ),
-						/* translators: %d: number of prices. */
-						'confirmNow'  => __( 'Change %d prices now?', 'restaurant-menu-manager' ),
-						/* translators: 1: what was changed, 2: date and time. */
-						'last'        => __( 'Last change: %1$s (%2$s)', 'restaurant-menu-manager' ),
-						'confirmUndo' => __( 'Put the prices back as they were before this change?', 'restaurant-menu-manager' ),
-						'unsaved'     => __( 'The prices you changed are not saved yet.', 'restaurant-menu-manager' ),
-						'noMatch'     => __( 'Nothing found.', 'restaurant-menu-manager' ),
-						'other'       => __( 'Other', 'restaurant-menu-manager' ),
-						'onRequest'   => __( 'Price on request', 'restaurant-menu-manager' ),
-					),
-				)
-			);
+			self::prices_assets();
 		}
 
 		// Dishes page and menus page: the same app (dish, category and menu windows).
 		if ( 'cmm' === $page || 'cmm-menus' === $page ) {
-			wp_enqueue_media();
-			wp_enqueue_editor();
-			wp_enqueue_script( 'cmm-admin', CMM_URL . 'assets/admin.js', array( 'jquery', 'jquery-ui-sortable', 'jquery-ui-droppable', 'wp-api-fetch' ), cmm_asset_ver( 'admin.js' ), true );
-			$s = cmm_settings();
-			wp_localize_script(
-				'cmm-admin',
-				'CMM_ADMIN',
-				array(
-					'allergens'  => cmm_allergens(),
-					'diets'      => cmm_diets(),
-					'units'      => array_map(
-						static function ( $u ) {
-							return $u['label'];
-						},
-						cmm_units()
-					),
-					'currency'   => $s['currency'],
-					'currencyBefore' => 'before' === $s['currency_position'],
-					// Settings → General → Features: off – its fields hidden in the windows (their values kept).
-					'feat'       => array_map( 'cmm_feature', array_combine( array_keys( cmm_features() ), array_keys( cmm_features() ) ) ),
-					// Settings → General → Dish fields / Menu fields: must be filled in (checked again by the server).
-					'req'        => array_map( 'cmm_required', array_combine( cmm_required_keys(), cmm_required_keys() ) ),
-					'page'       => $page,
-					'previewUrl' => add_query_arg( 'cmm_preview', '__ID__', home_url( '/' ) ),
-					'menusUrl'   => admin_url( 'admin.php?page=cmm-menus' ),
-					'dishesUrl'  => admin_url( 'admin.php?page=cmm' ),
-					// Menu window: “Export to Excel” (+ &menu=ID) and “Import from Excel”.
-					'exportUrl'   => wp_nonce_url( admin_url( 'admin-post.php?action=cmm_export' ), 'cmm_export' ),
-					'importUrl'   => admin_url( 'admin-post.php' ),
-					'importNonce' => wp_create_nonce( 'cmm_import' ),
-					// The data of the page given with it (no waiting for requests).
-					'initial'     => CMM_REST::admin_data_array(),
-					'menusFull'   => 'cmm-menus' === $page ? CMM_REST::menus_full() : null,
-					'editor'     => cmm_editor_tinymce(),
-					'i18n'       => self::js_strings(),
-				)
-			);
+			self::app_assets( $page );
 		}
+	}
+
+	/**
+	 * The settings: the picture of the cart icon, the colour picker (Pickr 1.9.1, MIT), the preview.
+	 */
+	protected static function settings_assets() {
+		// Settings → Appearance → Cart icon: own picture for the cart icon.
+		wp_enqueue_media();
+		wp_enqueue_script( 'cmm-admin-cart', CMM_URL . 'assets/admin-cart.js', array( 'jquery' ), cmm_asset_ver( 'admin-cart.js' ), true );
+		wp_localize_script(
+			'cmm-admin-cart',
+			'CMM_CARTSET',
+			array(
+				'title'  => __( 'Picture for the cart icon', 'restaurant-menu-manager' ),
+				'button' => __( 'Use this picture', 'restaurant-menu-manager' ),
+				'pickTitle' => __( 'Choose a picture', 'restaurant-menu-manager' ),
+				'addPhoto'    => __( 'Add photo', 'restaurant-menu-manager' ),
+				'changePhoto' => __( 'Change photo', 'restaurant-menu-manager' ),
+			)
+		);
+		// Pickr 1.9.1 (MIT) – the same colour picker as WP Swiper.
+		wp_enqueue_style( 'cmm-pickr', CMM_URL . 'assets/vendor/pickr/classic.min.css', array(), '1.9.1' );
+		wp_enqueue_script( 'cmm-pickr', CMM_URL . 'assets/vendor/pickr/pickr.min.js', array(), '1.9.1', true );
+		wp_enqueue_script( 'cmm-admin-colors', CMM_URL . 'assets/admin-colors.js', array( 'jquery', 'cmm-pickr' ), cmm_asset_ver( 'admin-colors.js' ), true );
+		// Settings → Appearance: the preview on the right (CMM_Preview).
+		wp_enqueue_script( 'cmm-admin-preview', CMM_URL . 'assets/admin-preview.js', array( 'jquery', 'cmm-admin-common' ), cmm_asset_ver( 'admin-preview.js' ), true );
+		wp_localize_script(
+			'cmm-admin-colors',
+			'CMM_COLORS',
+			array(
+				'palette' => cmm_palette(),
+				'i18n'    => array(
+					'ui:dialog'       => __( 'Colour picker', 'restaurant-menu-manager' ),
+					'btn:toggle'      => __( 'Choose colour', 'restaurant-menu-manager' ),
+					'btn:swatch'      => __( 'Colour', 'restaurant-menu-manager' ),
+					'btn:cancel'      => __( 'Cancel', 'restaurant-menu-manager' ),
+					'aria:btn:cancel' => __( 'Back to the colour it had when opened', 'restaurant-menu-manager' ),
+					'aria:input'      => __( 'Colour code', 'restaurant-menu-manager' ),
+					'aria:palette'    => __( 'Colour and brightness', 'restaurant-menu-manager' ),
+					'aria:hue'        => __( 'Hue', 'restaurant-menu-manager' ),
+					'default'         => __( 'Default', 'restaurant-menu-manager' ),
+					'defaultLabel'    => __( 'Back to the default colour', 'restaurant-menu-manager' ),
+					'eyedropper'      => __( 'Pick a colour from the screen', 'restaurant-menu-manager' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * The Prices page: the change shown while it is set, all prices at once, undo (admin-prices.js).
+	 */
+	protected static function prices_assets() {
+		$s = cmm_settings();
+		wp_enqueue_script( 'cmm-admin-prices', CMM_URL . 'assets/admin-prices.js', array( 'wp-api-fetch' ), cmm_asset_ver( 'admin-prices.js' ), true );
+		wp_localize_script(
+			'cmm-admin-prices',
+			'CMM_PRICES',
+			array(
+				'data'     => CMM_REST::prices_data_array(),
+				'cats'     => array_map(
+					static function ( $c ) {
+						return array( 'id' => $c['id'], 'name' => $c['name'], 'depth' => $c['depth'] );
+					},
+					CMM_DB::category_tree()
+				),
+				'money'    => array(
+					'currency' => $s['currency'],
+					'position' => $s['currency_position'],
+					'decimals' => (int) $s['decimals'],
+				),
+				'i18n'     => array(
+					'dish'        => __( 'Dish', 'restaurant-menu-manager' ),
+					'now'         => __( 'Price now', 'restaurant-menu-manager' ),
+					'new'         => __( 'New price', 'restaurant-menu-manager' ),
+					'price'       => __( 'Price', 'restaurant-menu-manager' ),
+					'unit'        => __( 'Price applies to', 'restaurant-menu-manager' ),
+					'all'         => __( 'All', 'restaurant-menu-manager' ),
+					'include'     => __( 'Change this one', 'restaurant-menu-manager' ),
+					'typed'       => __( 'Typed by hand', 'restaurant-menu-manager' ),
+					'noRows'      => __( 'No dishes with a price were found in the selection.', 'restaurant-menu-manager' ),
+					'enterValue'  => __( 'Enter how much, and the new prices show here at once.', 'restaurant-menu-manager' ),
+					/* translators: %d: number of prices. */
+					'sum'         => __( 'Prices that change: %d', 'restaurant-menu-manager' ),
+					'applyNow'    => __( 'Change the prices now', 'restaurant-menu-manager' ),
+					/* translators: %d: number of prices. */
+					'confirmNow'  => __( 'Change %d prices now?', 'restaurant-menu-manager' ),
+					/* translators: 1: what was changed, 2: date and time. */
+					'last'        => __( 'Last change: %1$s (%2$s)', 'restaurant-menu-manager' ),
+					'confirmUndo' => __( 'Put the prices back as they were before this change?', 'restaurant-menu-manager' ),
+					'unsaved'     => __( 'The prices you changed are not saved yet.', 'restaurant-menu-manager' ),
+					'noMatch'     => __( 'Nothing found.', 'restaurant-menu-manager' ),
+					'other'       => __( 'Other', 'restaurant-menu-manager' ),
+					'onRequest'   => __( 'Price on request', 'restaurant-menu-manager' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * The dishes page and the menus page: the same app (dish, category and menu windows) and its data.
+	 *
+	 * @param string $page The admin page (its slug).
+	 */
+	protected static function app_assets( $page ) {
+		wp_enqueue_media();
+		wp_enqueue_editor();
+		wp_enqueue_script( 'cmm-admin', CMM_URL . 'assets/admin.js', array( 'jquery', 'jquery-ui-sortable', 'jquery-ui-droppable', 'wp-api-fetch' ), cmm_asset_ver( 'admin.js' ), true );
+		$s = cmm_settings();
+		wp_localize_script(
+			'cmm-admin',
+			'CMM_ADMIN',
+			array(
+				'allergens'  => cmm_allergens(),
+				'diets'      => cmm_diets(),
+				'units'      => array_map(
+					static function ( $u ) {
+						return $u['label'];
+					},
+					cmm_units()
+				),
+				'currency'   => $s['currency'],
+				'currencyBefore' => 'before' === $s['currency_position'],
+				// Settings → General → Features: off – its fields hidden in the windows (their values kept).
+				'feat'       => array_map( 'cmm_feature', array_combine( array_keys( cmm_features() ), array_keys( cmm_features() ) ) ),
+				// Settings → General → Dish fields / Menu fields: must be filled in (checked again by the server).
+				'req'        => array_map( 'cmm_required', array_combine( cmm_required_keys(), cmm_required_keys() ) ),
+				'page'       => $page,
+				'previewUrl' => add_query_arg( 'cmm_preview', '__ID__', home_url( '/' ) ),
+				'menusUrl'   => admin_url( 'admin.php?page=cmm-menus' ),
+				'dishesUrl'  => admin_url( 'admin.php?page=cmm' ),
+				// Menu window: “Export to Excel” (+ &menu=ID) and “Import from Excel”.
+				'exportUrl'   => wp_nonce_url( admin_url( 'admin-post.php?action=cmm_export' ), 'cmm_export' ),
+				'importUrl'   => admin_url( 'admin-post.php' ),
+				'importNonce' => wp_create_nonce( 'cmm_import' ),
+				// The data of the page given with it (no waiting for requests).
+				'initial'     => CMM_REST::admin_data_array(),
+				'menusFull'   => 'cmm-menus' === $page ? CMM_REST::menus_full() : null,
+				'editor'     => cmm_editor_tinymce(),
+				'i18n'       => self::js_strings(),
+			)
+		);
 	}
 
 	/**

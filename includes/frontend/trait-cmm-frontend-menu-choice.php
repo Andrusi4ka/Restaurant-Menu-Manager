@@ -40,7 +40,8 @@ trait CMM_Frontend_Menu_Choice {
 	 * cmm_menu_tile_layouts(). A menu without a picture shows the first letter
 	 * of its name; “All” its own picture or four small squares.
 	 *
-	 * @param array $top Menus of their own.
+	 * @param array $top  Menus of their own.
+	 * @param bool  $jump A click scrolls to the menu (all stay); else only it is shown.
 	 */
 	public static function menu_tiles( $top, $jump = false ) {
 		$s     = cmm_settings();
@@ -58,216 +59,9 @@ trait CMM_Frontend_Menu_Choice {
 	}
 
 	/**
-	 * One picture button: the picture and the name (and the number of dishes,
-	 * as set) inside the inner space (__in: between the frame and the picture).
-	 *
-	 * @param string $attrs  Its own attributes (escaped).
-	 * @param string $name   Name.
-	 * @param string $pic    tile_pic().
-	 * @param int    $n      Number of dishes.
-	 * @param bool   $active Lit.
-	 * @param array  $s      Settings of the pictures (menus_…).
-	 * @return string
-	 */
-	protected static function tile( $attrs, $name, $pic, $n, $active, $s ) {
-		/* translators: %d: number of dishes */
-		$sub = empty( $s['menus_tile_count'] ) ? '' : '<span class="cmm-menutile__count">' . esc_html( sprintf( _n( '%d dish', '%d dishes', $n, 'restaurant-menu-manager' ), $n ) ) . '</span>';
-		return '<button type="button" class="cmm-chip cmm-menutile' . ( $active ? ' is-active' : '' ) . '"' . $attrs . '>' .
-			'<span class="cmm-menutile__in">' . $pic . '<span class="cmm-menutile__cap"><span class="cmm-menutile__name">' . esc_html( $name ) . '</span>' . $sub . '</span></span></button>';
-	}
-
-	/**
-	 * The picture of a picture button: the image, else the first letter of the
-	 * name (“All”: four small squares).
-	 *
-	 * @param int    $image Attachment id.
-	 * @param string $name  Name.
-	 * @param bool   $all   “All”.
-	 * @return string
-	 */
-	protected static function tile_pic( $image, $name, $all = false ) {
-		$img = (int) $image ? wp_get_attachment_image( (int) $image, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
-		if ( $img ) {
-			return '<span class="cmm-menutile__img">' . $img . '</span>';
-		}
-		if ( $all ) {
-			return '<span class="cmm-menutile__img is-all" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>';
-		}
-		return '<span class="cmm-menutile__img is-empty" aria-hidden="true"><span class="cmm-menutile__letter">' . esc_html( mb_strtoupper( mb_substr( trim( $name ), 0, 1 ) ) ) . '</span></span>';
-	}
-
-	/**
-	 * A row of picture buttons with the look of Settings → Appearance (the
-	 * menus' pictures, or the categories' own read as them: cmm_cats_view()).
-	 *
-	 * @param array  $s     Settings (menus_…).
-	 * @param string $tiles The buttons (tile()).
-	 * @param string $class Class of the row (cmm-nav--menus …).
-	 * @param string $label Its name for screen readers.
-	 * @param string $attrs More attributes (escaped).
-	 * @return string
-	 */
-	protected static function tiles_nav( $s, $tiles, $class, $label, $attrs = '' ) {
-		$s      = cmm_menus_preset_view( cmm_menus_label_view( cmm_menus_box_view( cmm_tile_migrate( $s ) ) ) ); // Its switch off: the standard margin, border, padding & radius; the menu pictures' texts.
-		$layout = 'band' === $s['menus_tile'] ? 'above' : $s['menus_tile']; // “band” was the earlier name.
-		$layout = 'bottom' === $layout ? 'bottom' : 'below'; // Under (Default) or on the picture (the category pictures too).
-		$s['menus_tile'] = $layout;
-		// The name on the picture: the shade of the picture (empty: a gradient after the name).
-		$shade  = 'bottom' === $layout && in_array( $s['menus_shade'], array( 'flat', 'none' ), true ) ? ' is-shade-' . $s['menus_shade'] : '';
-		$shade .= empty( $s['menus_zoom'] ) ? ' no-zoom' : ''; // The picture does not grow on hover.
-		// A grid or one row scrolling sideways, on each screen (empty: as the larger screen).
-		$rows = '';
-		foreach ( cmm_dev_chain( $s['menus_row'], 'grid' ) as $dev => $row ) {
-			$rows .= ' cmm-menutiles--' . ( 'row' === $row ? 'row' : 'grid' ) . '-' . $dev;
-		}
-		$cols = (array) $s['menus_cols'];
-		$gap  = cmm_dev_chain( $s['menus_gap'], '16' ); // Empty: the standard 16 px, a tablet / phone the larger screen's.
-		$vars = '';
-		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$vars .= '--cmm-cols-' . $dev . ':' . max( 1, min( 6, (int) ( isset( $cols[ $dev ] ) ? $cols[ $dev ] : 3 ) ) ) . ';--cmm-gap-' . $dev . ':' . max( 0, min( 60, (int) $gap[ $dev ] ) ) . 'px;';
-		}
-		// Shape: own ratio on each screen (else the larger screen's, the computer the preset's), corners, frame.
-		$ratio = 'own';
-		$pairs = cmm_tile_ratio_pairs( $s );
-		$prev  = cmm_menus_preset( $s )['ratio'];
-		foreach ( $pairs as $dev => $pair ) {
-			$prev  = '' !== $pair[0] ? $pair : $prev;
-			$vars .= '--cmm-tile-ratio-' . $dev . ':' . $prev[0] . ' / ' . $prev[1] . ';';
-		}
-		// Outer space, frame, inner space and corners on each screen (an empty tablet / phone value: the larger screen's).
-		$r_unit  = cmm_box_units( $s['menus_radius_unit'] );
-		$m_unit  = cmm_box_units( $s['menus_margin_unit'] );
-		$p_unit  = cmm_box_units( $s['menus_padding_unit'] );
-		$radius  = cmm_box_resolved( cmm_menus_radius( $s ), 0 );
-		$border  = cmm_box_resolved( cmm_box_value( $s['menus_border'], cmm_box_max() ), 0 );
-		$margin  = cmm_box_resolved( cmm_box_clamp( cmm_box_value( $s['menus_margin'], cmm_box_max() ), $m_unit, 50 ), 0 );
-		$padding = cmm_box_resolved( cmm_box_clamp( cmm_box_value( $s['menus_padding'], cmm_box_max() ), $p_unit, 50 ), 0 );
-		// Four numbers with their own units: “10px 5% 10px 5%”.
-		$css = static function ( $nums, $units ) {
-			$out = array();
-			foreach ( $nums as $i => $n ) {
-				$out[] = $n . $units[ $i ];
-			}
-			return implode( ' ', $out );
-		};
-		// The picture's corners inside the inner space: the frame's, less the space at that corner (px with px).
-		$inner_of = static function ( $rad, $dev ) use ( $r_unit, $p_unit, $padding ) {
-			$inner = array();
-			$sides = array( array( 0, 3 ), array( 0, 1 ), array( 2, 1 ), array( 2, 3 ) ); // Corner => its two sides.
-			foreach ( $rad as $i => $r ) {
-				$a       = $sides[ $i ][0];
-				$b       = $sides[ $i ][1];
-				$pad     = 'px' === $p_unit[ $a ] && 'px' === $p_unit[ $b ] ? max( $padding[ $dev ][ $a ], $padding[ $dev ][ $b ] ) : 0;
-				$inner[] = '%' === $r_unit[ $i ] ? $r . '%' : max( 0, $r - $pad ) . 'px';
-			}
-			return implode( ' ', $inner );
-		};
-		// hover / active: the frame over the picture (empty: none), the corners (empty: as normal).
-		$frames = array();
-		$radii  = array();
-		foreach ( array( 'hover', 'active' ) as $st ) {
-			$frames[ $st ] = cmm_box_resolved( cmm_box_value( $s[ 'menus_border_' . $st ], cmm_box_max() ), 0 );
-			$own           = cmm_box_clamp( cmm_box_value( $s[ 'menus_radius_' . $st ], cmm_radius_max() ), $r_unit, 50 );
-			$set           = false;
-			foreach ( $own as $parts ) {
-				foreach ( $parts as $v ) {
-					$set = $set || '' !== $v;
-				}
-			}
-			if ( $set ) {
-				// An empty corner: the larger screen's own one of this state, else normal's on that screen.
-				$from = array_fill( 0, 4, false ); // The larger screen's value came from this state.
-				$prev = array_fill( 0, 4, 0 );
-				foreach ( array( 'd', 't', 'm' ) as $dev ) {
-					foreach ( $own[ $dev ] as $i => $v ) {
-						if ( '' !== $v ) {
-							$val        = (int) $v;
-							$from[ $i ] = true;
-						} elseif ( $from[ $i ] ) {
-							$val = $prev[ $i ];
-						} else {
-							$val = $radius[ $dev ][ $i ];
-						}
-						$radii[ $st ][ $dev ][ $i ] = $val;
-						$prev[ $i ]                 = $val;
-					}
-				}
-			}
-		}
-		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$vars .= '--cmm-tile-r-' . $dev . ':' . $css( $radius[ $dev ], $r_unit ) . ';' .
-				'--cmm-tile-ri-' . $dev . ':' . $inner_of( $radius[ $dev ], $dev ) . ';' .
-				'--cmm-tile-bw-' . $dev . ':' . implode( 'px ', $border[ $dev ] ) . 'px;' .
-				'--cmm-tile-m-' . $dev . ':' . $css( $margin[ $dev ], $m_unit ) . ';' .
-				'--cmm-tile-p-' . $dev . ':' . $css( $padding[ $dev ], $p_unit ) . ';' .
-				'--cmm-tile-hfw-' . $dev . ':' . implode( 'px ', $frames['hover'][ $dev ] ) . 'px;' .
-				'--cmm-tile-afw-' . $dev . ':' . implode( 'px ', $frames['active'][ $dev ] ) . 'px;';
-			foreach ( array( 'hover' => 'h', 'active' => 'a' ) as $st => $p ) {
-				if ( isset( $radii[ $st ] ) ) {
-					$vars .= '--cmm-tile-' . $p . 'r-' . $dev . ':' . $css( $radii[ $st ][ $dev ], $r_unit ) . ';--cmm-tile-' . $p . 'ri-' . $dev . ':' . $inner_of( $radii[ $st ][ $dev ], $dev ) . ';';
-				}
-			}
-		}
-		// Shadow: on, always there (also under the mouse); off, none.
-		// hover / active: the shadow as normal, its own (empty numbers: normal's), or none.
-		$shadow = cmm_shadow_css( $s, 'menus' );
-		$vars  .= '--cmm-tile-sh:' . $shadow['normal'] . ';--cmm-tile-shh:' . $shadow['hover'] . ';--cmm-tile-sha:' . $shadow['active'] . ';';
-		$styles = array( 'solid', 'dashed', 'dotted', 'double' );
-		$vars  .= '--cmm-tile-bs:' . ( in_array( $s['menus_border_style'], $styles, true ) ? $s['menus_border_style'] : 'solid' ) . ';';
-		$state_classes = '';
-		foreach ( array( 'hover' => 'h', 'active' => 'a' ) as $st => $p ) {
-			if ( in_array( $s[ 'menus_border_style_' . $st ], $styles, true ) ) {
-				$vars .= '--cmm-tile-' . $p . 'bs:' . $s[ 'menus_border_style_' . $st ] . ';';
-			}
-			$col = cmm_sanitize_color( $s[ 'menus_border_color_' . $st ] );
-			if ( $col ) {
-				$vars .= '--cmm-tile-' . $p . 'bc:' . $col . ';';
-			}
-		}
-		// The name's colour (a class, so the layout's own colour stays when empty), the darkening (Darken).
-		foreach ( array( '' => '', '_hover' => 'h', '_active' => 'a' ) as $sfx => $p ) {
-			$col = cmm_sanitize_color( $s[ 'menus_name_color' . $sfx ] );
-			if ( $col ) {
-				$vars          .= '--cmm-tile-nc' . $p . ':' . $col . ';';
-				$state_classes .= ' has-nc' . $p;
-			}
-			$ovc = cmm_overlay_color( $s[ 'menus_overlay' . $sfx ] );
-			if ( $ovc ) {
-				$vars .= '--cmm-tile-ovc' . $p . ':' . $ovc . ';';
-			}
-		}
-		$bc    = cmm_sanitize_color( $s['menus_border_color'] );
-		if ( $bc ) {
-			$vars .= '--cmm-tile-bc:' . $bc . ';';
-		}
-		// The photo's own corners on each screen (empty: the larger screen's; none set: the frame's, less the inner space).
-		$imr = cmm_dev_chain( isset( $s['menus_img_radius'] ) ? $s['menus_img_radius'] : '', '' );
-		if ( '' !== implode( '', $imr ) ) {
-			foreach ( $imr as $dev => $r ) {
-				$vars .= '--cmm-tile-imr-' . $dev . ':' . max( 0, min( 200, (int) $r ) ) . 'px;';
-			}
-			$state_classes .= ' has-imr';
-		}
-		// The category pictures: an empty font of the label (“As now”) is the name of a category's
-		// (Appearance → Categories → Name: its font and italic), so the name is the same everywhere.
-		if ( false !== strpos( $class, 'cmm-nav--cats' ) ) {
-			if ( '' === (string) $s['menus_name_font'] && isset( $s['type_cat_font'] ) ) {
-				$s['menus_name_font'] = cmm_type_value( 'font', $s['type_cat_font'] );
-			}
-			if ( '' === implode( '', cmm_dev_values( $s['menus_name_style'] ) ) && isset( $s['type_cat_style'] ) ) {
-				$s['menus_name_style'] = $s['type_cat_style'];
-			}
-		}
-		// The label: its font on each screen, the box behind it, the number of dishes (only what is set).
-		$label_css      = cmm_tile_label_css( $s );
-		$vars          .= $label_css[0];
-		$state_classes .= $label_css[1];
-		return '<nav style="' . esc_attr( $vars ) . '" class="cmm-nav ' . esc_attr( $class ) . ' cmm-menutiles' . esc_attr( $rows ) . ' cmm-menutiles--' . esc_attr( $layout . $shade ) . ( '' !== $ratio ? ' has-ratio' : '' ) . esc_attr( $state_classes ) . '"' . $attrs . ' aria-label="' . esc_attr( $label ) . '">' . $tiles . '</nav>';
-	}
-
-	/**
 	 * Classes of the menu tabs (Settings → Appearance): the look.
 	 *
+	 * @param array $s Settings.
 	 * @return string
 	 */
 	protected static function tabs_classes( $s = null ) {
@@ -279,15 +73,46 @@ trait CMM_Frontend_Menu_Choice {
 	 * padding and corners; the colours and shadows of each state; the text.
 	 * Empty settings: the look's (cmm_tab_styles()).
 	 *
+	 * @param array|null $s Settings (cmm_chips_view(): the category / filter buttons' own look).
 	 * @return string
 	 */
 	protected static function tabs_vars( $s = null ) {
 		$s     = $s ? $s : cmm_settings(); // cmm_chips_view(): the category / filter buttons' own look.
 		$look  = cmm_tab_style( $s );
+		$own   = cmm_tabs_box_on( $s ); // Off: the look's numbers, in px.
+		$vars  = self::tabs_box_vars( $s, $look, $own );
+		if ( ! $own ) {
+			$s['tabs_bcolor'] = $s['tabs_bcolor_hover'] = $s['tabs_bcolor_active'] = ''; // Off: the look's border colour too.
+			// The menu and category tabs, the filter buttons (their Style): the look's background and no shadow too.
+			$s['tabs_bg'] = $s['tabs_bg_hover'] = $s['tabs_bg_active'] = '';
+			foreach ( preg_grep( '/^tabs_shadow/', array_keys( cmm_default_settings() ) ) as $k ) {
+				$s[ $k ] = cmm_default_settings()[ $k ];
+			}
+		}
+		foreach ( cmm_tab_colors( $s ) as $st => $c ) {
+			$p     = array( 'normal' => '', 'hover' => 'h', 'active' => 'a' )[ $st ];
+			$vars .= '--cmm-tab-' . $p . 'bg:' . $c['bg'] . ';--cmm-tab-' . $p . 'c:' . $c['color'] . ';--cmm-tab-' . $p . 'bc:' . $c['bcolor'] . ';';
+		}
+		$shadow = cmm_shadow_css( $s, 'tabs' );
+		$vars  .= '--cmm-tab-sh:' . $shadow['normal'] . ';--cmm-tab-shh:' . $shadow['hover'] . ';--cmm-tab-sha:' . $shadow['active'] . ';';
+		if ( $own && in_array( $s['tabs_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
+			$vars .= '--cmm-tab-bs:' . $s['tabs_border_style'] . ';';
+		}
+		return $vars . self::tabs_text_vars( $s );
+	}
+
+	/**
+	 * The menu tabs on each screen: the gap (empty: the larger screen's, the look's), margin, border, padding and corners.
+	 *
+	 * @param array $s    Settings.
+	 * @param array $look cmm_tab_style().
+	 * @param bool  $own  Their Style on (off: the look's numbers, in px).
+	 * @return string
+	 */
+	protected static function tabs_box_vars( $s, $look, $own ) {
 		$vars  = '';
 		$gap   = (array) $s['tabs_gap'];
 		$prev  = (int) $look['gap'];
-		$own   = cmm_tabs_box_on( $s ); // Off: the look's numbers, in px.
 		$units = array(
 			'margin'  => cmm_box_units( $own ? $s['tabs_margin_unit'] : 'px' ),
 			'border'  => array_fill( 0, 4, 'px' ),
@@ -310,24 +135,17 @@ trait CMM_Frontend_Menu_Choice {
 				$vars .= '--cmm-tab-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
 			}
 		}
-		if ( ! $own ) {
-			$s['tabs_bcolor'] = $s['tabs_bcolor_hover'] = $s['tabs_bcolor_active'] = ''; // Off: the look's border colour too.
-			// The menu and category tabs, the filter buttons (their Style): the look's background and no shadow too.
-			$s['tabs_bg'] = $s['tabs_bg_hover'] = $s['tabs_bg_active'] = '';
-			foreach ( preg_grep( '/^tabs_shadow/', array_keys( cmm_default_settings() ) ) as $k ) {
-				$s[ $k ] = cmm_default_settings()[ $k ];
-			}
-		}
-		foreach ( cmm_tab_colors( $s ) as $st => $c ) {
-			$p     = array( 'normal' => '', 'hover' => 'h', 'active' => 'a' )[ $st ];
-			$vars .= '--cmm-tab-' . $p . 'bg:' . $c['bg'] . ';--cmm-tab-' . $p . 'c:' . $c['color'] . ';--cmm-tab-' . $p . 'bc:' . $c['bcolor'] . ';';
-		}
-		$shadow = cmm_shadow_css( $s, 'tabs' );
-		$vars  .= '--cmm-tab-sh:' . $shadow['normal'] . ';--cmm-tab-shh:' . $shadow['hover'] . ';--cmm-tab-sha:' . $shadow['active'] . ';';
-		if ( $own && in_array( $s['tabs_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
-			$vars .= '--cmm-tab-bs:' . $s['tabs_border_style'] . ';';
-		}
-		// On each screen (empty: the larger screen's): where they stand, scroll or wrap, the text.
+		return $vars;
+	}
+
+	/**
+	 * The menu tabs on each screen (empty: the larger screen's): where they stand, scroll or wrap, the text.
+	 *
+	 * @param array $s Settings.
+	 * @return string
+	 */
+	protected static function tabs_text_vars( $s ) {
+		$vars  = '';
 		$align = cmm_dev_chain( $s['tabs_align'], 'start' );
 		$wrap  = cmm_dev_chain( $s['tabs_wrap'], 'scroll' );
 		$fs    = cmm_dev_chain( $s['tabs_font_size'] );
@@ -367,6 +185,7 @@ trait CMM_Frontend_Menu_Choice {
 		}
 		return $vars;
 	}
+
 
 	/**
 	 * Menus with their menus inside. One menu without menus inside: as it is.
@@ -448,27 +267,38 @@ trait CMM_Frontend_Menu_Choice {
 		}
 
 		foreach ( $top as $m ) {
-			$mid      = (int) $m['id'];
-			$children = isset( $kids[ $mid ] ) ? $kids[ $mid ] : array();
-			$out     .= '<section class="cmm-multi__menu" id="meny-' . esc_attr( $mid ) . '" data-menu-id="' . esc_attr( $mid ) . '">';
-			$out .= self::menu_img( $m, cmm_settings() );
-			if ( 'no' !== $atts['title'] ) {
-				// As the heading of one menu (Appearance → Menu → Heading): off on a screen, only for screen readers there.
-				$t_off = cmm_dev_off( cmm_settings()['menutitle_show'] );
-				$out  .= '<h2 class="cmm-multi__title' . esc_attr( 3 === count( $t_off ) ? ' cmm-sr' : cmm_dev_classes( $t_off, 'cmm-sr' ) ) . '">' . esc_html( cmm_t( $m['name'], "menu_{$mid}_name" ) ) . '</h2>';
-			}
-			// A menu that only holds other menus has no dishes of its own – no “no dishes yet”.
-			$out .= self::render( $m, array_merge( $inner, array( 'has_children' => $children ? 'yes' : 'no' ) ), false );
-			foreach ( $children as $c ) {
-				$cid  = (int) $c['id'];
-				$out .= '<div class="cmm-multi__sub" id="meny-' . esc_attr( $cid ) . '">' .
-					'<h3 class="cmm-multi__subtitle' . ( 'no' === self::att( $atts, 'heading' ) ? ' cmm-sr' : '' ) . '">' . esc_html( cmm_t( $c['name'], "menu_{$cid}_name" ) ) . '</h3>' .
-					self::render( $c, $inner, false ) .
-					'</div>';
-			}
-			$out .= '</section>';
+			$out .= self::group_section( $m, isset( $kids[ (int) $m['id'] ] ) ? $kids[ (int) $m['id'] ] : array(), $atts, $inner );
 		}
 		$out .= '<p class="cmm-noresults" hidden>' . esc_html__( 'No dishes match the search or filter.', 'restaurant-menu-manager' ) . '</p>';
 		return $out . '</div>';
+	}
+
+	/**
+	 * One menu of the group: its picture, heading and dishes, then the menus inside it, each with its heading. A menu that only holds other menus has no dishes of its own – no “no dishes yet”.
+	 *
+	 * @param array $m        Menu.
+	 * @param array $children The menus inside it.
+	 * @param array $atts     Shortcode attributes.
+	 * @param array $inner    The attributes of each menu (no own search, filters, buttons).
+	 * @return string
+	 */
+	protected static function group_section( $m, $children, $atts, $inner ) {
+		$mid  = (int) $m['id'];
+		$out  = '<section class="cmm-multi__menu" id="meny-' . esc_attr( $mid ) . '" data-menu-id="' . esc_attr( $mid ) . '">';
+		$out .= self::menu_img( $m, cmm_settings() );
+		if ( 'no' !== $atts['title'] ) {
+			// As the heading of one menu (Appearance → Menu → Heading): off on a screen, only for screen readers there.
+			$t_off = cmm_dev_off( cmm_settings()['menutitle_show'] );
+			$out  .= '<h2 class="cmm-multi__title' . esc_attr( 3 === count( $t_off ) ? ' cmm-sr' : cmm_dev_classes( $t_off, 'cmm-sr' ) ) . '">' . esc_html( cmm_t( $m['name'], "menu_{$mid}_name" ) ) . '</h2>';
+		}
+		$out .= self::render( $m, array_merge( $inner, array( 'has_children' => $children ? 'yes' : 'no' ) ), false );
+		foreach ( $children as $c ) {
+			$cid  = (int) $c['id'];
+			$out .= '<div class="cmm-multi__sub" id="meny-' . esc_attr( $cid ) . '">' .
+				'<h3 class="cmm-multi__subtitle' . ( 'no' === self::att( $atts, 'heading' ) ? ' cmm-sr' : '' ) . '">' . esc_html( cmm_t( $c['name'], "menu_{$cid}_name" ) ) . '</h3>' .
+				self::render( $c, $inner, false ) .
+				'</div>';
+		}
+		return $out . '</section>';
 	}
 }

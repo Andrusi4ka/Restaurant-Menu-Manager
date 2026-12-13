@@ -188,8 +188,8 @@ class DBTest extends RMM_TestCase {
 				'menu_type'   => 'fixed',
 				'fixed_price' => '350',
 				'settings'    => array(
-					'min_order_amount' => '500',
-					'discounts'        => "10=5\n20: 10\nnonsense\n30=150",
+					'min_order_amount' => '500', // Removed: not kept.
+					'discounts'        => '10=5',
 					'image_id'         => 'x',
 				),
 			)
@@ -201,8 +201,8 @@ class DBTest extends RMM_TestCase {
 		$this->assertSame( 'fixed', $m['menu_type'] );
 		$this->assertSame( 350.0, $m['fixed_price'] );
 		$this->assertSame( 1, $m['ordering'] );
-		$this->assertEquals( 500, $m['settings']['min_order_amount'] );
-		$this->assertEquals( array( array( 'min_persons' => 10, 'percent' => 5.0 ), array( 'min_persons' => 20, 'percent' => 10.0 ) ), $m['settings']['discounts'] );
+		$this->assertArrayNotHasKey( 'min_order_amount', $m['settings'] );
+		$this->assertArrayNotHasKey( 'discounts', $m['settings'] );
 		$this->assertSame( $id, CMM_DB::menu( 'lunch' )['id'] );
 
 		$second = CMM_DB::save_menu( array( 'name' => 'Lunch' ) );

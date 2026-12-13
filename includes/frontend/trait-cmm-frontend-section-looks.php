@@ -133,19 +133,9 @@ trait CMM_Frontend_Section_Looks {
 		if ( ! cmm_menustyle_on( $s ) ) {
 			return $vars; // Off (or nothing set): the design's head, 18px under it.
 		}
-		$units = array(
-			'margin'  => cmm_box_units( $s['menubox_margin_unit'] ),
-			'border'  => array_fill( 0, 4, 'px' ),
-			'padding' => cmm_box_units( $s['menubox_padding_unit'] ),
-			'radius'  => cmm_box_units( $s['menubox_radius_unit'] ),
-		);
-		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
-			foreach ( cmm_look_box( $s, 'menubox', $g, cmm_menubox_look() ) as $dev => $nums ) {
-				$parts = array();
-				foreach ( $nums as $i => $n ) {
-					$parts[] = $n . $units[ $g ][ $i ];
-				}
-				$vars[ '--cmm-mh-' . $v . '-' . $dev ] = implode( ' ', $parts );
+		foreach ( cmm_box_css( $s, 'menubox', cmm_menubox_look() ) as $v => $devs ) {
+			foreach ( $devs as $dev => $one ) {
+				$vars[ '--cmm-mh-' . $v . '-' . $dev ] = $one;
 			}
 		}
 		$vars['--cmm-mh-bg'] = cmm_sanitize_color( $s['menubox_bg'] );
@@ -166,27 +156,17 @@ trait CMM_Frontend_Section_Looks {
 	 * @return array CSS variable => value.
 	 */
 	protected static function catbox_vars( $s ) {
-		$units = array(
-			'margin'  => cmm_box_units( $s['catbox_margin_unit'] ),
-			'border'  => array_fill( 0, 4, 'px' ),
-			'padding' => cmm_box_units( $s['catbox_padding_unit'] ),
-			'radius'  => cmm_box_units( $s['catbox_radius_unit'] ),
-		);
-		$vars  = array();
-		$set   = '' !== cmm_sanitize_color( $s['catbox_bg'] ) || '' !== cmm_sanitize_color( $s['catbox_border_color'] ) || ! empty( $s['catbox_shadow'] ) || cmm_catbox_inner( $s ) > 0;
-		foreach ( array_keys( $units ) as $g ) {
-			$set = $set || '' !== implode( '', array_map( 'implode', cmm_box_value( $s[ 'catbox_' . $g ], cmm_box_max() ) ) );
+		$vars = array();
+		$set  = '' !== cmm_sanitize_color( $s['catbox_bg'] ) || '' !== cmm_sanitize_color( $s['catbox_border_color'] ) || ! empty( $s['catbox_shadow'] ) || cmm_catbox_inner( $s ) > 0;
+		foreach ( array_keys( cmm_box_groups() ) as $g ) {
+			$set = $set || cmm_box_set( $s[ 'catbox_' . $g ] );
 		}
 		if ( ! $set ) {
 			return $vars; // Nothing set: the design's block (36px under it).
 		}
-		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
-			foreach ( cmm_look_box( $s, 'catbox', $g, cmm_catbox_look() ) as $dev => $nums ) {
-				$parts = array();
-				foreach ( $nums as $i => $n ) {
-					$parts[] = $n . $units[ $g ][ $i ];
-				}
-				$vars[ '--cmm-cb-' . $v . '-' . $dev ] = implode( ' ', $parts );
+		foreach ( cmm_box_css( $s, 'catbox', cmm_catbox_look() ) as $v => $devs ) {
+			foreach ( $devs as $dev => $one ) {
+				$vars[ '--cmm-cb-' . $v . '-' . $dev ] = $one;
 			}
 		}
 		// A thin line inside, this far from the edge (the second frame of a sheet).
@@ -217,34 +197,68 @@ trait CMM_Frontend_Section_Looks {
 	protected static function catimg_vars( $s ) {
 		// Its switch (Style of the photo) off: margin, border, padding & radius as now, no shadow (the values set are kept for later).
 		if ( ! cmm_catimg_box_on( $s ) ) {
-			$s['catimg_shadow'] = 0;
-			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
-				$s[ 'catimg_' . $g ]           = array();
-				$s[ 'catimg_' . $g . '_unit' ] = 'px';
-			}
-			$s['catimg_bs']           = '';
-			$s['catimg_border_color'] = '';
+			$s = self::pic_box_off( $s, 'catimg', 'catimg_border_color' );
 		}
-		$look  = cmm_catimg_look( $s );
+		$vars = self::pic_frame_vars( $s, 'catimg', 'ci', cmm_catimg_look( $s ), cmm_dev_aligns( $s['catimg_align'] ) );
+		self::catimg_place_vars( $s, $vars );
+		return array_merge( $vars, self::cattitle_vars( $s ), self::catdesc_vars( $s ) );
+	}
+
+	/**
+	 * A picture's Style (Appearance: a category's photo, a menu's photo) off: as now and no shadow
+	 * (the values set are kept for later).
+	 *
+	 * @param array  $s     Settings.
+	 * @param string $k     catimg or menuimg.
+	 * @param string $color Its border colour's key.
+	 * @return array
+	 */
+	protected static function pic_box_off( $s, $k, $color ) {
+		$s[ $k . '_shadow' ] = 0;
+		foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
+			$s[ $k . '_' . $g ]           = array();
+			$s[ $k . '_' . $g . '_unit' ] = 'px';
+		}
+		$s[ $k . '_bs' ] = '';
+		$s[ $color ]     = '';
+		return $s;
+	}
+
+	/**
+	 * A picture's frame on each screen: margin (its sides auto as the picture is placed: centre both,
+	 * right the left one), border, padding and corners, and the picture's own corners inside the padding.
+	 *
+	 * @param array  $s      Settings.
+	 * @param string $k      catimg or menuimg.
+	 * @param string $v      Its CSS variables' prefix (ci, mi).
+	 * @param array  $look   Its look (the numbers where none is set).
+	 * @param array  $aligns cmm_dev_aligns() of its place.
+	 * @return array CSS variable => value.
+	 */
+	protected static function pic_frame_vars( $s, $k, $v, $look, $aligns ) {
 		$units = array(
-			'margin'  => cmm_box_units( $s['catimg_margin_unit'] ),
+			'margin'  => cmm_box_units( $s[ $k . '_margin_unit' ] ),
 			'border'  => array_fill( 0, 4, 'px' ),
-			'padding' => cmm_box_units( $s['catimg_padding_unit'] ),
-			'radius'  => cmm_box_units( $s['catimg_radius_unit'] ),
+			'padding' => cmm_box_units( $s[ $k . '_padding_unit' ] ),
+			'radius'  => cmm_box_units( $s[ $k . '_radius_unit' ] ),
 		);
 		$boxes = array();
 		foreach ( array_keys( $units ) as $g ) {
-			$boxes[ $g ] = cmm_look_box( $s, 'catimg', $g, $look );
+			$boxes[ $g ] = cmm_look_box( $s, $k, $g, $look );
 		}
 		$vars  = array();
 		$sides = array( array( 0, 3 ), array( 0, 1 ), array( 2, 1 ), array( 2, 3 ) ); // A corner => its two sides.
 		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+			foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $x ) {
 				$parts = array();
 				foreach ( $boxes[ $g ][ $dev ] as $i => $n ) {
 					$parts[] = $n . $units[ $g ][ $i ];
 				}
-				$vars[ '--cmm-ci-' . $v . '-' . $dev ] = implode( ' ', $parts );
+				if ( 'margin' === $g && isset( $aligns[ $dev ] ) && 'left' !== $aligns[ $dev ] ) {
+					$parts[1] = 'center' === $aligns[ $dev ] ? 'auto' : $parts[1];
+					$parts[3] = 'auto';
+				}
+				$vars[ '--cmm-' . $v . '-' . $x . '-' . $dev ] = implode( ' ', $parts );
 			}
 			// The picture's corners: the frame's, less the padding at that corner (px with px).
 			$inner = array();
@@ -254,32 +268,53 @@ trait CMM_Frontend_Section_Looks {
 				$pad     = 'px' === $units['padding'][ $a ] && 'px' === $units['padding'][ $b ] ? max( $boxes['padding'][ $dev ][ $a ], $boxes['padding'][ $dev ][ $b ] ) : 0;
 				$inner[] = '%' === $units['radius'][ $i ] ? $r . '%' : max( 0, $r - $pad ) . 'px';
 			}
-			$vars[ '--cmm-ci-ri-' . $dev ] = implode( ' ', $inner );
+			$vars[ '--cmm-' . $v . '-ri-' . $dev ] = implode( ' ', $inner );
 		}
+		return $vars;
+	}
+
+	/**
+	 * The picture of a category: its proportions, width and place, the lift into the box above, the border's colour and style, the shadow.
+	 *
+	 * @param array $s    Settings (the switch applied).
+	 * @param array $vars CSS variable => value (catimg_frame_vars(); changed).
+	 */
+	protected static function catimg_place_vars( $s, &$vars ) {
 		// Proportions on each screen (none set: 16 : 9; an empty tablet / phone: the larger screen's).
 		$prev = array( 16, 9 );
 		foreach ( cmm_dev_pairs( $s['catimg_ratio_w'], $s['catimg_ratio_h'] ) as $dev => $pair ) {
 			$prev = '' !== $pair[0] ? $pair : $prev;
 			$vars[ '--cmm-ci-ratio-' . $dev ] = $prev[0] . ' / ' . $prev[1];
 		}
-		// The picture's width and its place (its margin's sides auto), on each screen.
+		// The picture's width (its place: its margin's sides, pic_frame_vars()), on each screen.
 		foreach ( cmm_dev_widths( $s['catimg_width'], $s['catimg_width_unit'] ) as $dev => $w ) {
 			$vars[ '--cmm-ci-w-' . $dev ] = $w;
 		}
-		foreach ( cmm_dev_aligns( $s['catimg_align'] ) as $dev => $a ) {
-			$m = explode( ' ', $vars[ '--cmm-ci-m-' . $dev ] );
-			if ( 4 === count( $m ) && 'left' !== $a ) {
-				// Centre: both sides auto; right: the left one.
-				$m[1] = 'center' === $a ? 'auto' : $m[1];
-				$m[3] = 'auto';
-				$vars[ '--cmm-ci-m-' . $dev ] = implode( ' ', $m );
-			}
+		$lift = cmm_dev_chain( cmm_dev_values( $s['catimg_lift'] ), '0' );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$top = explode( ' ', (string) $vars[ '--cmm-ci-m-' . $dev ] )[0];
+			$up  = max( 0, min( cmm_box_max(), (int) $lift[ $dev ] ) );
+			$vars[ '--cmm-ci-mt-' . $dev ] = $up ? 'calc(' . $top . ' - ' . $up . 'px)' : $top;
 		}
+		$vars['--cmm-ci-bc'] = cmm_sanitize_color( $s['catimg_border_color'] );
+		$vars['--cmm-ci-bs'] = in_array( $s['catimg_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['catimg_bs'] : '';
+		if ( ! empty( $s['catimg_shadow'] ) ) {
+			$vars['--cmm-ci-sh'] = (int) $s['catimg_shadow_x'] . 'px ' . (int) $s['catimg_shadow_y'] . 'px ' . max( 0, (int) $s['catimg_shadow_blur'] ) . 'px ' . (int) $s['catimg_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'catimg' );
+		}
+	}
+
+	/**
+	 * The name of a category: its alignment, the space under it (and under the description) and its colour; the ornament over it.
+	 *
+	 * @param array $s Settings.
+	 * @return array CSS variable => value.
+	 */
+	protected static function cattitle_vars( $s ) {
+		$vars = array();
 		// The name: its alignment, the space under it, its colour; the description: width, place, text, colour.
 		foreach ( cmm_dev_aligns( $s['cattitle_align'] ) as $dev => $a ) {
 			$vars[ '--cmm-ct-ta-' . $dev ] = $a;
 		}
-		// The space under the name and under the description, on each screen.
 		foreach ( array( 'cattitle_space' => '--cmm-ct-mb-', 'catdesc_space' => '--cmm-cd-mb-' ) as $k => $var ) {
 			$space = cmm_dev_values( $s[ $k ] );
 			if ( '' !== implode( '', $space ) ) {
@@ -312,6 +347,17 @@ trait CMM_Frontend_Section_Looks {
 				}
 			}
 		}
+		return $vars;
+	}
+
+	/**
+	 * The description of a category: its width, place, text alignment and colour.
+	 *
+	 * @param array $s Settings.
+	 * @return array CSS variable => value.
+	 */
+	protected static function catdesc_vars( $s ) {
+		$vars = array();
 		foreach ( cmm_dev_widths( $s['catdesc_width'], $s['catdesc_width_unit'] ) as $dev => $w ) {
 			$vars[ '--cmm-cd-w-' . $dev ] = $w;
 		}
@@ -322,18 +368,7 @@ trait CMM_Frontend_Section_Looks {
 		foreach ( cmm_dev_aligns( $s['catdesc_text'] ) as $dev => $a ) {
 			$vars[ '--cmm-cd-ta-' . $dev ] = $a;
 		}
-		$lift = cmm_dev_chain( cmm_dev_values( $s['catimg_lift'] ), '0' );
-		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$top = explode( ' ', (string) $vars[ '--cmm-ci-m-' . $dev ] )[0];
-			$up  = max( 0, min( cmm_box_max(), (int) $lift[ $dev ] ) );
-			$vars[ '--cmm-ci-mt-' . $dev ] = $up ? 'calc(' . $top . ' - ' . $up . 'px)' : $top;
-		}
 		$vars['--cmm-cd-c']  = cmm_sanitize_color( $s['catdesc_color'] );
-		$vars['--cmm-ci-bc'] = cmm_sanitize_color( $s['catimg_border_color'] );
-		$vars['--cmm-ci-bs'] = in_array( $s['catimg_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['catimg_bs'] : '';
-		if ( ! empty( $s['catimg_shadow'] ) ) {
-			$vars['--cmm-ci-sh'] = (int) $s['catimg_shadow_x'] . 'px ' . (int) $s['catimg_shadow_y'] . 'px ' . max( 0, (int) $s['catimg_shadow_blur'] ) . 'px ' . (int) $s['catimg_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'catimg' );
-		}
 		return $vars;
 	}
 
@@ -401,48 +436,9 @@ trait CMM_Frontend_Section_Looks {
 		}
 		// Style of the photo (as a category's): off, as now and no shadow (the ones set are kept for later).
 		if ( ! cmm_menuimg_box_on( $s ) ) {
-			$s['menuimg_shadow'] = 0;
-			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
-				$s[ 'menuimg_' . $g ]           = array();
-				$s[ 'menuimg_' . $g . '_unit' ] = 'px';
-			}
-			$s['menuimg_bs'] = '';
-			$s['menuimg_bc'] = '';
+			$s = self::pic_box_off( $s, 'menuimg', 'menuimg_bc' );
 		}
-		$look  = cmm_menuimg_look( $s );
-		$units = array(
-			'margin'  => cmm_box_units( $s['menuimg_margin_unit'] ),
-			'border'  => array_fill( 0, 4, 'px' ),
-			'padding' => cmm_box_units( $s['menuimg_padding_unit'] ),
-			'radius'  => cmm_box_units( $s['menuimg_radius_unit'] ),
-		);
-		$boxes = array();
-		foreach ( array_keys( $units ) as $g ) {
-			$boxes[ $g ] = cmm_look_box( $s, 'menuimg', $g, $look );
-		}
-		$sides  = array( array( 0, 3 ), array( 0, 1 ), array( 2, 1 ), array( 2, 3 ) ); // A corner => its two sides.
-		$aligns = cmm_dev_aligns( $s['menuimg_align'] );
-		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
-				$parts = array();
-				foreach ( $boxes[ $g ][ $dev ] as $i => $n ) {
-					$parts[] = $n . $units[ $g ][ $i ];
-				}
-				if ( 'margin' === $g && isset( $aligns[ $dev ] ) && 'left' !== $aligns[ $dev ] ) {
-					// Centre: both sides auto; right: the left one.
-					$parts[1] = 'center' === $aligns[ $dev ] ? 'auto' : $parts[1];
-					$parts[3] = 'auto';
-				}
-				$vars[ '--cmm-mi-' . $v . '-' . $dev ] = implode( ' ', $parts );
-			}
-			// The picture's corners: the frame's, less the padding at that corner (px with px).
-			$inner = array();
-			foreach ( $boxes['radius'][ $dev ] as $i => $r ) {
-				$pad     = 'px' === $units['padding'][ $sides[ $i ][0] ] && 'px' === $units['padding'][ $sides[ $i ][1] ] ? max( $boxes['padding'][ $dev ][ $sides[ $i ][0] ], $boxes['padding'][ $dev ][ $sides[ $i ][1] ] ) : 0;
-				$inner[] = '%' === $units['radius'][ $i ] ? $r . '%' : max( 0, $r - $pad ) . 'px';
-			}
-			$vars[ '--cmm-mi-ri-' . $dev ] = implode( ' ', $inner );
-		}
+		$vars = array_merge( $vars, self::pic_frame_vars( $s, 'menuimg', 'mi', cmm_menuimg_look( $s ), cmm_dev_aligns( $s['menuimg_align'] ) ) );
 		$vars['--cmm-mi-bs'] = in_array( $s['menuimg_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['menuimg_bs'] : '';
 		$vars['--cmm-mi-bc'] = cmm_sanitize_color( $s['menuimg_bc'] );
 		$vars['--cmm-mi-sh'] = empty( $s['menuimg_shadow'] ) ? '' : cmm_shadow_css( $s, 'menuimg', array() )['normal'];

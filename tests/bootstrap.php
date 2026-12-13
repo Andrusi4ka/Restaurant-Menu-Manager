@@ -49,3 +49,5 @@ CMM_Install::activate();
 
 require_once __DIR__ . '/stubs-wpforms.php';
 require_once __DIR__ . '/class-rmm-testcase.php';
+require_once __DIR__ . '/class-rmm-frontend-testcase.php';
+require_once __DIR__ . '/class-rmm-admin-testcase.php';

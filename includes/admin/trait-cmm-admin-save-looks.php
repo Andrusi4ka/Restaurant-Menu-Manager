@@ -37,12 +37,7 @@ trait CMM_Admin_Save_Looks {
 				$box['d'][ $i ] = '' === $v ? 0 : $v;
 			}
 		}
-		if ( $out[ $k . '_link' ] ) {
-			foreach ( $box as $dev => $parts ) {
-				$box[ $dev ] = array_fill( 0, 4, $parts[0] );
-			}
-		}
-		$out[ $k ] = $box;
+		$out[ $k ] = $out[ $k . '_link' ] ? cmm_box_linked( $box ) : $box;
 	}
 
 	/**
@@ -74,10 +69,10 @@ trait CMM_Admin_Save_Looks {
 			$out[ $pre . '_orn_align' ][ $dev ] = in_array( $one, array( 'left', 'center', 'right' ), true ) ? $one : '';
 		}
 		$out[ $pre . '_orn_on' ]         = isset( $in[ $pre . '_orn_on' ] ) ? ( empty( $in[ $pre . '_orn_on' ] ) ? 0 : 1 ) : ''; // '' (a backup from before): on while a kind is chosen.
-		$out[ $pre . '_ornament' ]       = isset( $in[ $pre . '_ornament' ] ) && in_array( $in[ $pre . '_ornament' ], array( 'number', 'diamond', 'line', 'image' ), true ) ? $in[ $pre . '_ornament' ] : '';
+		$out[ $pre . '_ornament' ]       = self::one_of( $in, $pre . '_ornament', array( 'number', 'diamond', 'line', 'image' ) );
 		$out[ $pre . '_orn_pos' ]        = isset( $in[ $pre . '_orn_pos' ] ) && 'below' === $in[ $pre . '_orn_pos' ] ? 'below' : '';
 		$out[ $pre . '_orn_img' ]        = isset( $in[ $pre . '_orn_img' ] ) ? absint( $in[ $pre . '_orn_img' ] ) : 0;
-		$out[ $pre . '_orn_style' ]      = isset( $in[ $pre . '_orn_style' ] ) && in_array( $in[ $pre . '_orn_style' ], array( 'double', 'dashed', 'dotted' ), true ) ? $in[ $pre . '_orn_style' ] : '';
+		$out[ $pre . '_orn_style' ]      = self::one_of( $in, $pre . '_orn_style', array( 'double', 'dashed', 'dotted' ) );
 		// Its numbers on each screen (empty: the standard; a tablet / phone: as the larger screen).
 		foreach ( cmm_orn_limits() as $k => $lim ) {
 			foreach ( cmm_dev_values( isset( $in[ $pre . '_orn_' . $k ] ) ? $in[ $pre . '_orn_' . $k ] : array() ) as $dev => $one ) {
@@ -101,7 +96,7 @@ trait CMM_Admin_Save_Looks {
 		self::save_frame( $in, 'menubox', $out );
 		$out['menubox_bg']           = cmm_sanitize_color( isset( $in['menubox_bg'] ) ? $in['menubox_bg'] : '' );
 		$out['menubox_border_color'] = cmm_sanitize_color( isset( $in['menubox_border_color'] ) ? $in['menubox_border_color'] : '' );
-		$out['menubox_bs']           = isset( $in['menubox_bs'] ) && in_array( $in['menubox_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $in['menubox_bs'] : '';
+		$out['menubox_bs']           = self::one_of( $in, 'menubox_bs', array( 'dashed', 'dotted', 'double' ) );
 		$out['menubox_shadow']       = empty( $in['menubox_shadow'] ) ? 0 : 1;
 		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 8 ), 'blur' => array( 0, 100, 20 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
 			$v                              = isset( $in[ 'menubox_shadow_' . $k ] ) ? $in[ 'menubox_shadow_' . $k ] : '';
@@ -149,7 +144,7 @@ trait CMM_Admin_Save_Looks {
 		// Margin, border, padding & radius: the switch ('' = not chosen yet, e.g. a backup from before: on when set), each box on each screen.
 		$out[ $p . 'catimg_box' ] = isset( $in[ $p . 'catimg_box' ] ) && '' !== (string) $in[ $p . 'catimg_box' ] ? ( empty( $in[ $p . 'catimg_box' ] ) ? 0 : 1 ) : '';
 		self::save_frame( $in, $p . 'catimg', $out );
-		$out[ $p . 'catimg_bs' ] = isset( $in[ $p . 'catimg_bs' ] ) && in_array( $in[ $p . 'catimg_bs' ], array( 'dashed', 'dotted', 'double' ), true ) ? $in[ $p . 'catimg_bs' ] : '';
+		$out[ $p . 'catimg_bs' ] = self::one_of( $in, $p . 'catimg_bs', array( 'dashed', 'dotted', 'double' ) );
 		foreach ( array( $p . 'catimg_align', $p . 'cattitle_align', $p . 'catdesc_align', $p . 'catdesc_text' ) as $k ) {
 			$out[ $k ] = $pick( $k, array( 'left', 'center', 'right' ), '' );
 		}
@@ -170,7 +165,7 @@ trait CMM_Admin_Save_Looks {
 			$out[ $p . 'catimg_lift' ][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 999, (int) $one ) ) : '';
 		}
 		$out[ $p . 'catbox_inner' ]       = isset( $in[ $p . 'catbox_inner' ] ) && is_numeric( $in[ $p . 'catbox_inner' ] ) && (int) $in[ $p . 'catbox_inner' ] > 0 ? (string) min( 200, (int) $in[ $p . 'catbox_inner' ] ) : '';
-		$out[ $p . 'catbox_bs' ]          = isset( $in[ $p . 'catbox_bs' ] ) && in_array( $in[ $p . 'catbox_bs' ], array( 'dashed', 'dotted', 'double' ), true ) ? $in[ $p . 'catbox_bs' ] : '';
+		$out[ $p . 'catbox_bs' ]          = self::one_of( $in, $p . 'catbox_bs', array( 'dashed', 'dotted', 'double' ) );
 		$out[ $p . 'catbox_inner_on' ]    = isset( $in[ $p . 'catbox_inner_on' ] ) ? ( empty( $in[ $p . 'catbox_inner_on' ] ) ? 0 : 1 ) : ''; // '' (a backup from before): on while a distance is set.
 		$out[ $p . 'catbox_inner_width' ] = isset( $in[ $p . 'catbox_inner_width' ] ) ? max( 1, min( 10, absint( $in[ $p . 'catbox_inner_width' ] ) ) ) : 1;
 		$out[ $p . 'catbox_inner_color' ] = cmm_sanitize_color( isset( $in[ $p . 'catbox_inner_color' ] ) ? $in[ $p . 'catbox_inner_color' ] : '' );
@@ -202,7 +197,8 @@ trait CMM_Admin_Save_Looks {
 	 * The settings of the pictures (the menus', or the categories' own read as
 	 * them): every menus_… of cmm_picture_keys(), from the form.
 	 *
-	 * @param array $in Sent settings (menus_…).
+	 * @param array $in  Sent settings (menus_…).
+	 * @param bool  $own A category's own pictures (no standard frame or border colour).
 	 * @return array
 	 */
 	protected static function sanitize_pictures( $in, $own = false ) {
@@ -220,6 +216,33 @@ trait CMM_Admin_Save_Looks {
 		foreach ( cmm_dev_values( isset( $in['menus_img_radius'] ) ? $in['menus_img_radius'] : '' ) as $dev => $one ) {
 			$out['menus_img_radius'][ $dev ] = '' !== trim( (string) $one ) && is_numeric( $one ) ? (string) max( 0, min( 200, (int) $one ) ) : '';
 		}
+		self::pictures_ratio( $in, $out );
+		// Spaces, frame and corners: four numbers on each screen, each with its unit
+		// (px or %, % at most 50; the frame px only); set together, the four are the first.
+		// Computer: an empty number is 0 (deleted; the menu pictures: the preset's). Tablet and phone: empty = as the larger screen.
+		self::save_frame( $in, 'menus', $out, array( 'radius', 'border', 'margin', 'padding' ), ! $own );
+
+		self::pictures_shadow( $in, $out );
+		self::pictures_states( $in, $out );
+		// The name's colour (Label) and the darkening (Layout) – each state.
+		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+			$out[ 'menus_name_color' . $sfx ] = cmm_sanitize_color( isset( $in[ 'menus_name_color' . $sfx ] ) ? $in[ 'menus_name_color' . $sfx ] : '' );
+			$out[ 'menus_overlay' . $sfx ]    = cmm_overlay_color( isset( $in[ 'menus_overlay' . $sfx ] ) ? $in[ 'menus_overlay' . $sfx ] : '' ); // A colour (a number from before: black, so dark in %).
+		}
+		$bc                       = cmm_sanitize_color( isset( $in['menus_border_color'] ) ? $in['menus_border_color'] : '' );
+		$out['menus_border_color'] = $bc ? $bc : ( $own ? '' : '#e5e5e5' ); // The menu pictures: empty, the standard (#e5e5e5).
+		self::pictures_label( $in, $out );
+		self::pictures_grid( $in, $out );
+		return $out;
+	}
+
+	/**
+	 * The pictures: Aspect-ratio on each screen.
+	 *
+	 * @param array $in  Sent settings (menus_…).
+	 * @param array $out Safe settings (changed).
+	 */
+	protected static function pictures_ratio( $in, &$out ) {
 		// Aspect-ratio: the two numbers on each screen (the form sends no menus_ratio); a screen with both: own,
 		// else the larger screen's / the layout's. From before (a backup): a ratio of the list or one own pair.
 		$ratio = isset( $in['menus_ratio'] ) ? (string) $in['menus_ratio'] : '';
@@ -242,11 +265,15 @@ trait CMM_Admin_Save_Looks {
 				$out['menus_ratio'] = 'custom';
 			}
 		}
-		// Spaces, frame and corners: four numbers on each screen, each with its unit
-		// (px or %, % at most 50; the frame px only); set together, the four are the first.
-		// Computer: an empty number is 0 (deleted; the menu pictures: the preset's). Tablet and phone: empty = as the larger screen.
-		self::save_frame( $in, 'menus', $out, array( 'radius', 'border', 'margin', 'padding' ), ! $own );
+	}
 
+	/**
+	 * The pictures: the shadow and the border style (normal).
+	 *
+	 * @param array $in  Sent settings (menus_…).
+	 * @param array $out Safe settings (changed).
+	 */
+	protected static function pictures_shadow( $in, &$out ) {
 		// Shadow of the menu pictures.
 		$out['menus_shadow']      = empty( $in['menus_shadow'] ) ? 0 : 1;
 		$out['menus_shadow_when'] = 'always'; // On: always there (the choice “only under the mouse” is gone).
@@ -256,54 +283,50 @@ trait CMM_Admin_Save_Looks {
 		$sc                          = cmm_sanitize_color( isset( $in['menus_shadow_color'] ) ? $in['menus_shadow_color'] : '' );
 		$out['menus_shadow_color']   = $sc ? $sc : 'rgba(0,0,0,0.1)';
 		$out['menus_shadow_opacity'] = 100; // The opacity is in the colour (cmm_shadow_color()).
-		$out['menus_border_style'] = isset( $in['menus_border_style'] ) && in_array( $in['menus_border_style'], array( 'solid', 'dashed', 'dotted', 'double' ), true ) ? $in['menus_border_style'] : 'solid';
+		$out['menus_border_style'] = self::one_of( $in, 'menus_border_style', cmm_border_styles(), 'solid' );
+	}
+
+	/**
+	 * The pictures under the mouse (hover) and chosen (active): their frame, corners and shadow.
+	 *
+	 * @param array $in  Sent settings (menus_…).
+	 * @param array $out Safe settings (changed).
+	 */
+	protected static function pictures_states( $in, &$out ) {
 		// hover and active (Settings → Appearance; empty: see the tooltips).
-		$styles = array( 'solid', 'dashed', 'dotted', 'double' );
-		$num    = static function ( $v, $min, $max, $float = false ) {
-			$v = trim( (string) $v );
-			if ( '' === $v || ! is_numeric( $v ) ) {
-				return '';
-			}
-			return $float ? max( $min, min( $max, round( (float) $v, 2 ) ) ) : max( $min, min( $max, (int) $v ) );
-		};
 		foreach ( array( 'hover', 'active' ) as $st ) {
 			// The frame over the picture, the corners (links and units as normal's).
 			$fw = cmm_box_value( isset( $in[ 'menus_border_' . $st ] ) && is_array( $in[ 'menus_border_' . $st ] ) ? $in[ 'menus_border_' . $st ] : array(), cmm_box_max() );
 			$rd = cmm_box_clamp( cmm_box_value( isset( $in[ 'menus_radius_' . $st ] ) && is_array( $in[ 'menus_radius_' . $st ] ) ? $in[ 'menus_radius_' . $st ] : array(), cmm_radius_max() ), $out['menus_radius_unit'], 50 );
-			foreach ( array( 'fw' => 'menus_border_link', 'rd' => 'menus_radius_link' ) as $var => $link ) {
-				if ( ! empty( $out[ $link ] ) ) {
-					foreach ( $$var as $dev => $parts ) {
-						${$var}[ $dev ] = array_fill( 0, 4, $parts[0] );
-					}
-				}
-			}
-			$out[ 'menus_border_' . $st ]       = $fw;
-			$out[ 'menus_radius_' . $st ]       = $rd;
-			$out[ 'menus_border_style_' . $st ] = isset( $in[ 'menus_border_style_' . $st ] ) && in_array( $in[ 'menus_border_style_' . $st ], $styles, true ) ? $in[ 'menus_border_style_' . $st ] : '';
+			$out[ 'menus_border_' . $st ]       = empty( $out['menus_border_link'] ) ? $fw : cmm_box_linked( $fw );
+			$out[ 'menus_radius_' . $st ]       = empty( $out['menus_radius_link'] ) ? $rd : cmm_box_linked( $rd );
+			$out[ 'menus_border_style_' . $st ] = self::one_of( $in, 'menus_border_style_' . $st, cmm_border_styles() );
 			$out[ 'menus_border_color_' . $st ] = cmm_sanitize_color( isset( $in[ 'menus_border_color_' . $st ] ) ? $in[ 'menus_border_color_' . $st ] : '' );
 			// The shadow: as normal, its own, none.
-			$out[ 'menus_shadow_mode_' . $st ] = isset( $in[ 'menus_shadow_mode_' . $st ] ) && in_array( $in[ 'menus_shadow_mode_' . $st ], array( 'own', 'none' ), true ) ? $in[ 'menus_shadow_mode_' . $st ] : '';
+			$out[ 'menus_shadow_mode_' . $st ] = self::one_of( $in, 'menus_shadow_mode_' . $st, array( 'own', 'none' ) );
 			foreach ( array( 'x' => array( -50, 50 ), 'y' => array( -50, 50 ), 'blur' => array( 0, 100 ), 'spread' => array( -30, 30 ) ) as $k => $lim ) {
-				$out[ 'menus_shadow_' . $k . '_' . $st ] = $num( isset( $in[ 'menus_shadow_' . $k . '_' . $st ] ) ? $in[ 'menus_shadow_' . $k . '_' . $st ] : '', $lim[0], $lim[1] );
+				$out[ 'menus_shadow_' . $k . '_' . $st ] = self::num_in( isset( $in[ 'menus_shadow_' . $k . '_' . $st ] ) ? $in[ 'menus_shadow_' . $k . '_' . $st ] : '', $lim[0], $lim[1] );
 			}
 			$out[ 'menus_shadow_color_' . $st ] = cmm_sanitize_color( isset( $in[ 'menus_shadow_color_' . $st ] ) ? $in[ 'menus_shadow_color_' . $st ] : '' );
 		}
-		// The name's colour (Label) and the darkening (Layout) – each state.
-		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
-			$out[ 'menus_name_color' . $sfx ] = cmm_sanitize_color( isset( $in[ 'menus_name_color' . $sfx ] ) ? $in[ 'menus_name_color' . $sfx ] : '' );
-			$out[ 'menus_overlay' . $sfx ]    = cmm_overlay_color( isset( $in[ 'menus_overlay' . $sfx ] ) ? $in[ 'menus_overlay' . $sfx ] : '' ); // A colour (a number from before: black, so dark in %).
-		}
-		$bc                       = cmm_sanitize_color( isset( $in['menus_border_color'] ) ? $in['menus_border_color'] : '' );
-		$out['menus_border_color'] = $bc ? $bc : ( $own ? '' : '#e5e5e5' ); // The menu pictures: empty, the standard (#e5e5e5).
+	}
+
+	/**
+	 * The pictures: the label (the name and the number of dishes) and the overlay.
+	 *
+	 * @param array $in  Sent settings (menus_…).
+	 * @param array $out Safe settings (changed).
+	 */
+	protected static function pictures_label( $in, &$out ) {
 		// The label: the name's font, on each screen its size, weight, transform, spacing and line height and the
 		// number's size ('' = as the layout), the box behind the name in each state, the number's colour.
-		$out['menus_name_font'] = isset( $in['menus_name_font'] ) && in_array( $in['menus_name_font'], array( 'main', 'heading' ), true ) ? $in['menus_name_font'] : '';
+		$out['menus_name_font'] = self::one_of( $in, 'menus_name_font', array( 'main', 'heading' ) );
 		foreach ( cmm_tile_label_props() as $k => $p ) {
 			foreach ( cmm_dev_values( isset( $in[ 'menus_' . $k ] ) ? $in[ 'menus_' . $k ] : array() ) as $dev => $one ) {
-				$out[ 'menus_' . $k ][ $dev ] = is_array( $p[1] ) ? ( in_array( $one, $p[1], true ) ? $one : '' ) : (string) $num( $one, $p[1], $p[2], $p[4] );
+				$out[ 'menus_' . $k ][ $dev ] = is_array( $p[1] ) ? ( in_array( $one, $p[1], true ) ? $one : '' ) : (string) self::num_in( $one, $p[1], $p[2], $p[4] );
 			}
 		}
-		$out['menus_cap_valign']    = isset( $in['menus_cap_valign'] ) && in_array( $in['menus_cap_valign'], array( 'start', 'center', 'end' ), true ) ? $in['menus_cap_valign'] : '';
+		$out['menus_cap_valign']    = self::one_of( $in, 'menus_cap_valign', array( 'start', 'center', 'end' ) );
 		// The overlay: its switch off, none; on, the whole picture or a gradient. Without the switch (a backup): as sent;
 		// the name on the picture from before the switch: its gradient.
 		$shade = isset( $in['menus_shade'] ) ? (string) $in['menus_shade'] : ( 'bottom' === $out['menus_tile'] && ! isset( $in['menus_shade_on'] ) ? 'gradient' : 'flat' );
@@ -313,12 +336,21 @@ trait CMM_Admin_Save_Looks {
 		}
 		$out['menus_shade']         = in_array( $shade, array( 'flat', 'gradient', 'none' ), true ) ? $shade : 'flat';
 		foreach ( array( 'name', 'count' ) as $k ) { // The corners of the name's and the number's boxes.
-			$out[ 'menus_' . $k . '_corners' ] = isset( $in[ 'menus_' . $k . '_corners' ] ) && in_array( $in[ 'menus_' . $k . '_corners' ], array( 'rounded', 'round' ), true ) ? $in[ 'menus_' . $k . '_corners' ] : '';
+			$out[ 'menus_' . $k . '_corners' ] = self::one_of( $in, 'menus_' . $k . '_corners', array( 'rounded', 'round' ) );
 		}
-		$out['menus_count_font'] = isset( $in['menus_count_font'] ) && in_array( $in['menus_count_font'], array( 'main', 'heading' ), true ) ? $in['menus_count_font'] : '';
+		$out['menus_count_font'] = self::one_of( $in, 'menus_count_font', array( 'main', 'heading' ) );
 		foreach ( array( 'name_bg', 'name_bg_hover', 'name_bg_active', 'count_color', 'count_color_hover', 'count_color_active', 'count_bg', 'count_bg_hover', 'count_bg_active', 'cap_bg', 'cap_bg_hover', 'cap_bg_active' ) as $k ) {
 			$out[ 'menus_' . $k ] = cmm_sanitize_color( isset( $in[ 'menus_' . $k ] ) ? $in[ 'menus_' . $k ] : '' );
 		}
+	}
+
+	/**
+	 * The pictures: a grid or one row, the columns and the gap on each screen.
+	 *
+	 * @param array $in  Sent settings (menus_…).
+	 * @param array $out Safe settings (changed).
+	 */
+	protected static function pictures_grid( $in, &$out ) {
 		foreach ( cmm_dev_values( isset( $in['menus_row'] ) ? $in['menus_row'] : '' ) as $dev => $one ) { // A grid or one row.
 			$out['menus_row'][ $dev ] = in_array( $one, array( 'grid', 'row' ), true ) ? $one : ( 'd' === $dev ? 'grid' : '' );
 		}
@@ -327,6 +359,5 @@ trait CMM_Admin_Save_Looks {
 			$gap                       = isset( $in['menus_gap'][ $dev ] ) && is_scalar( $in['menus_gap'][ $dev ] ) ? trim( (string) $in['menus_gap'][ $dev ] ) : (string) $def[1];
 			$out['menus_gap'][ $dev ]  = is_numeric( $gap ) ? max( 0, min( 60, absint( $gap ) ) ) : ''; // Empty: the standard / the larger screen's.
 		}
-		return $out;
 	}
 }

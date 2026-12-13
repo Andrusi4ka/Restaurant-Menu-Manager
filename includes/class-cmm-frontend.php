@@ -10,9 +10,12 @@ defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/frontend/trait-cmm-frontend-parts.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-menu-choice.php';
+require_once __DIR__ . '/frontend/trait-cmm-frontend-tiles.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-tools.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-dish-looks.php';
+require_once __DIR__ . '/frontend/trait-cmm-frontend-dish-window.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-render.php';
+require_once __DIR__ . '/frontend/trait-cmm-frontend-sections.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-section-looks.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-info.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-dishes.php';
@@ -22,9 +25,12 @@ class CMM_Frontend {
 
 	use CMM_Frontend_Parts;
 	use CMM_Frontend_Menu_Choice;
+	use CMM_Frontend_Tiles;
 	use CMM_Frontend_Tools;
 	use CMM_Frontend_Dish_Looks;
+	use CMM_Frontend_Dish_Window;
 	use CMM_Frontend_Render;
+	use CMM_Frontend_Sections;
 	use CMM_Frontend_Section_Looks;
 	use CMM_Frontend_Info;
 	use CMM_Frontend_Dishes;

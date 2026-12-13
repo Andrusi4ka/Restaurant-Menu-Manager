@@ -87,13 +87,6 @@ function cmm_setting( $key ) {
 }
 
 /**
- * Current time in the site timezone.
- */
-function cmm_now() {
-	return new DateTimeImmutable( 'now', wp_timezone() );
-}
-
-/**
  * Current user can manage menus.
  */
 function cmm_can_manage() {
@@ -163,8 +156,10 @@ function cmm_rich_html( $html ) {
 /**
  * TinyMCE settings for every description editor: full toolbar,
  * the colour palette (the theme's colours) and font sizes.
+ *
+ * @return array
  */
-function cmm_editor_tinymce( $for_php_editor = false ) {
+function cmm_editor_tinymce() {
 	$map = array();
 	foreach ( cmm_palette() as $c ) {
 		$map[] = strtoupper( substr( $c['color'], 1 ) );
@@ -176,14 +171,14 @@ function cmm_editor_tinymce( $for_php_editor = false ) {
 		'toolbar1'         => 'formatselect,fontsizeselect,bold,italic,underline,strikethrough,forecolor,backcolor',
 		'toolbar2'         => 'alignleft,aligncenter,alignright,alignjustify,bullist,numlist,outdent,indent,blockquote,hr,link,unlink,cmmmedia',
 		// "Insert image" in the toolbar (assets/tinymce-media.js) instead of the "Add Media" button above.
-		'external_plugins' => $for_php_editor ? wp_json_encode( array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ) ) : array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ),
+		'external_plugins' => array( 'cmmmedia' => CMM_URL . 'assets/tinymce-media.js?ver=' . cmm_asset_ver( 'tinymce-media.js' ) ),
 		'cmm_media_title'  => __( 'Insert image', 'restaurant-menu-manager' ),
 		'toolbar3'         => 'removeformat,charmap,undo,redo,fullscreen',
 		'toolbar4'         => '',
 		'block_formats'    => __( 'Paragraph', 'restaurant-menu-manager' ) . '=p;' . __( 'Heading 3', 'restaurant-menu-manager' ) . '=h3;' . __( 'Heading 4', 'restaurant-menu-manager' ) . '=h4;' . __( 'Heading 5', 'restaurant-menu-manager' ) . '=h5',
 		'fontsize_formats' => '12px 13px 14px 15px 16px 18px 20px 22px 24px 28px 32px',
-		// wp_editor() takes it as a JSON string; wp.editor.initialize() as an array.
-		'textcolor_map'    => $for_php_editor ? wp_json_encode( $map ) : $map,
+		// For wp.editor.initialize() (admin.js): arrays as they are.
+		'textcolor_map'    => $map,
 		'textcolor_cols'   => 5,
 		'wpautop'          => true,
 	);

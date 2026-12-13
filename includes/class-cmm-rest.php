@@ -7,7 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/rest/trait-cmm-rest-menus.php';
+require_once __DIR__ . '/rest/trait-cmm-rest-prices.php';
+
 class CMM_REST {
+
+	use CMM_REST_Menus;
+	use CMM_REST_Prices;
 
 	const NS = 'cmm/v1';
 
@@ -120,21 +126,6 @@ class CMM_REST {
 			$out['dishes'][] = self::admin_dish( $d );
 		}
 		return $out;
-	}
-
-	/**
-	 * Every menu with its dishes, as menu_get() gives one: given with the
-	 * menus page, so a menu window opens without a request.
-	 *
-	 * @return object menu id => menu (an object, so JSON keeps the ids as keys).
-	 */
-	public static function menus_full() {
-		$out = array();
-		foreach ( CMM_DB::menus() as $m ) {
-			$m['items']        = (object) CMM_DB::menu_items( $m['id'] );
-			$out[ $m['id'] ] = $m;
-		}
-		return (object) $out;
 	}
 
 	/**
@@ -281,215 +272,6 @@ class CMM_REST {
 		$p = self::params( $req );
 		CMM_DB::reorder_dishes( isset( $p['ids'] ) ? $p['ids'] : array() );
 		return rest_ensure_response( array( 'ok' => true ) );
-	}
-
-	/* Prices page ------------------------------------------------------- */
-
-	/**
-	 * The dishes with their prices (Prices → All prices), the last change
-	 * that can be undone.
-	 *
-	 * @return array
-	 */
-	public static function prices_data_array() {
-		$units  = cmm_units();
-		$dishes = array();
-		foreach ( CMM_DB::dishes() as $d ) {
-			$dishes[] = array(
-				'id'          => $d['id'],
-				'name'        => $d['name'],
-				'category_id' => $d['category_id'],
-				'price'       => $d['price'],
-				'unit'        => isset( $units[ $d['price_unit'] ]['label'] ) ? $units[ $d['price_unit'] ]['label'] : '',
-				'request'     => 'request' === $d['price_unit'],
-			);
-		}
-		$last = CMM_Prices::last_change();
-		return array(
-			'dishes' => $dishes,
-			'last'   => $last ? array(
-				'label' => $last['label'],
-				'when'  => wp_date( 'd.m.Y H:i', (int) $last['at'] ),
-				'count' => count( $last['items'] ),
-			) : null,
-		);
-	}
-
-	/**
-	 * GET /prices/data.
-	 */
-	public static function prices_data() {
-		return rest_ensure_response( self::prices_data_array() );
-	}
-
-	/**
-	 * POST /prices/preview: the prices before and after (no excluded dishes
-	 * left out: the page ticks them off itself).
-	 *
-	 * @param WP_REST_Request $req Request.
-	 */
-	public static function prices_preview( WP_REST_Request $req ) {
-		$p = self::params( $req );
-		unset( $p['exclude'] );
-		$c = CMM_Prices::from_params( $p );
-		if ( is_wp_error( $c ) ) {
-			return $c;
-		}
-		return rest_ensure_response(
-			array(
-				'rows'  => CMM_Prices::preview( $c['scope'], $c['mode'], $c['value'], $c['rounding'] ),
-				'label' => CMM_Prices::scope_label( $c['scope'] ) . ' · ' . CMM_Prices::describe( $c ) . ' · ' . CMM_Prices::roundings()[ $c['rounding'] ],
-			)
-		);
-	}
-
-	/**
-	 * POST /prices/apply: the change made now (a bulk change is never planned).
-	 *
-	 * @param WP_REST_Request $req Request.
-	 */
-	public static function prices_apply( WP_REST_Request $req ) {
-		$c = CMM_Prices::from_params( self::params( $req ) );
-		if ( is_wp_error( $c ) ) {
-			return $c;
-		}
-		$n = CMM_Prices::apply( $c['scope'], $c['mode'], $c['value'], $c['rounding'] );
-		/* translators: %d: number of changed prices. */
-		return rest_ensure_response( array_merge( self::prices_data_array(), array( 'message' => $n ? sprintf( _n( '%d price changed.', '%d prices changed.', $n, 'restaurant-menu-manager' ), $n ) : __( 'No price changed.', 'restaurant-menu-manager' ) ) ) );
-	}
-
-	/**
-	 * POST /prices/save: prices typed in Prices → All prices.
-	 *
-	 * @param WP_REST_Request $req Request.
-	 */
-	public static function prices_save( WP_REST_Request $req ) {
-		$p = self::params( $req );
-		$n = 0;
-		foreach ( isset( $p['items'] ) && is_array( $p['items'] ) ? $p['items'] : array() as $it ) {
-			$id = isset( $it['id'] ) ? absint( $it['id'] ) : 0;
-			if ( ! $id || ! CMM_DB::dish( $id ) ) {
-				continue;
-			}
-			$data = array();
-			if ( array_key_exists( 'price', $it ) ) {
-				$data['price'] = cmm_parse_decimal( $it['price'] );
-			}
-			if ( $data ) {
-				CMM_DB::update_dish( $id, $data );
-				++$n;
-			}
-		}
-		/* translators: %d: number of dishes. */
-		return rest_ensure_response( array_merge( self::prices_data_array(), array( 'message' => sprintf( _n( 'Saved: %d dish.', 'Saved: %d dishes.', $n, 'restaurant-menu-manager' ), $n ) ) ) );
-	}
-
-	/**
-	 * POST /prices/undo: the last bulk change undone.
-	 */
-	public static function prices_undo() {
-		$r = CMM_Prices::undo_last();
-		if ( null === $r ) {
-			return new WP_Error( 'cmm_invalid', __( 'There is no change to undo.', 'restaurant-menu-manager' ), array( 'status' => 400 ) );
-		}
-		/* translators: 1: prices put back, 2: prices left (changed again since). */
-		$msg = $r[1] ? sprintf( __( '%1$d prices put back; %2$d were changed again since and stay as they are.', 'restaurant-menu-manager' ), $r[0], $r[1] ) : sprintf( _n( '%d price put back.', '%d prices put back.', $r[0], 'restaurant-menu-manager' ), $r[0] );
-		return rest_ensure_response( array_merge( self::prices_data_array(), array( 'message' => $msg ) ) );
-	}
-
-	/* Menus (menu window on the menus page) ----------------------------- */
-
-	/**
-	 * A menu with its dishes (dish id => own price or null).
-	 *
-	 * @param WP_REST_Request $req Request.
-	 */
-	public static function menu_get( WP_REST_Request $req ) {
-		$menu = CMM_DB::menu( absint( $req['id'] ) );
-		if ( ! $menu ) {
-			return self::not_found( 'menu' );
-		}
-		$menu['items'] = (object) CMM_DB::menu_items( $menu['id'] );
-		return rest_ensure_response( $menu );
-	}
-
-	public static function menu_create( WP_REST_Request $req ) {
-		return self::menu_save( self::params( $req ), 0 );
-	}
-
-	public static function menu_update( WP_REST_Request $req ) {
-		$id = absint( $req['id'] );
-		if ( ! CMM_DB::menu( $id ) ) {
-			return self::not_found( 'menu' );
-		}
-		return self::menu_save( self::params( $req ), $id );
-	}
-
-	/**
-	 * Delete a menu (its dishes stay).
-	 *
-	 * @param WP_REST_Request $req Request.
-	 */
-	public static function menu_delete( WP_REST_Request $req ) {
-		$id = absint( $req['id'] );
-		if ( ! CMM_DB::menu( $id ) ) {
-			return self::not_found( 'menu' );
-		}
-		CMM_DB::delete_menu( $id );
-		return rest_ensure_response( array( 'deleted' => $id ) );
-	}
-
-	/**
-	 * Save a menu from the menu window.
-	 *
-	 * What is not in the window keeps its saved (or default) value: the
-	 * settings (minimum order amount, discounts, "Goes well
-	 * with") and whether the menu takes orders (Settings → Ordering).
-	 *
-	 * @param array $p  Params.
-	 * @param int   $id Menu id (0 = new).
-	 */
-	protected static function menu_save( $p, $id ) {
-		$no = self::check_required( 'menu', $p );
-		if ( $no ) {
-			return $no;
-		}
-		$old      = $id ? CMM_DB::menu( $id ) : null;
-		$settings = $old ? $old['settings'] : CMM_DB::default_menu_settings();
-		if ( isset( $p['image_id'] ) ) {
-			$settings['image_id'] = absint( $p['image_id'] );
-		}
-		// A complex menu put together by the customer: its numbers of dishes and prices; the price per
-		// person of the menu is then the lowest of them (shown where one price is shown).
-		if ( isset( $p['choice'] ) ) {
-			$settings['choice'] = CMM_DB::sanitize_choice( $p['choice'] );
-			if ( $settings['choice'] && isset( $p['menu_type'] ) && 'fixed' === $p['menu_type'] ) {
-				$p['fixed_price'] = (string) min( wp_list_pluck( $settings['choice'], 'price' ) );
-			}
-		}
-		$data = array(
-			'name'              => isset( $p['name'] ) ? $p['name'] : '',
-			'description'       => isset( $p['description'] ) ? $p['description'] : '',
-			'status'            => ! empty( $p['published'] ) ? 'published' : 'draft',
-			'parent_id'         => isset( $p['parent_id'] ) ? $p['parent_id'] : ( $old ? $old['parent_id'] : 0 ), // Checked in CMM_DB::valid_menu_parent().
-			'menu_type'         => isset( $p['menu_type'] ) ? $p['menu_type'] : 'alacarte',
-			'fixed_price'       => isset( $p['fixed_price'] ) ? $p['fixed_price'] : '',
-			'min_persons'       => isset( $p['min_persons'] ) ? $p['min_persons'] : 0,
-			'ordering'          => $old ? $old['ordering'] : 1, // New menus take orders.
-			'settings'          => $settings,
-		);
-		$id = CMM_DB::save_menu( $data, $id );
-
-		$items = array();
-		foreach ( isset( $p['items'] ) && is_array( $p['items'] ) ? $p['items'] : array() as $dish_id => $override ) {
-			$dish_id = absint( $dish_id );
-			if ( $dish_id ) {
-				$items[ $dish_id ] = null === $override || '' === $override ? null : cmm_parse_decimal( $override );
-			}
-		}
-		CMM_DB::set_menu_items( $id, $items );
-
-		return rest_ensure_response( array( 'id' => $id ) );
 	}
 
 	/* Public ----------------------------------------------------------- */

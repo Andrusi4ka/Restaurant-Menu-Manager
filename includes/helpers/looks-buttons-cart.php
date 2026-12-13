@@ -244,6 +244,23 @@ function cmm_cartv_look() {
 function cmm_cartv_css( $s ) {
 	$vars = array();
 	$cls  = '';
+	foreach ( array( 'cmm_cartv_panel_css', 'cmm_cartv_lines_css', 'cmm_cartv_box_css' ) as $part ) {
+		list( $v, $c ) = $part( $s );
+		$vars           = array_merge( $vars, $v );
+		$cls           .= $c;
+	}
+	return array( $vars, $cls );
+}
+
+/**
+ * The cart's panel: its width on each screen, side, colours, the title, the lines' widths.
+ *
+ * @param array $s Settings.
+ * @return array [ CSS variable => value, classes ].
+ */
+function cmm_cartv_panel_css( $s ) {
+	$vars = array();
+	$cls  = '';
 	$col  = static function ( $k ) use ( $s ) {
 		return isset( $s[ $k ] ) ? cmm_sanitize_color( $s[ $k ] ) : '';
 	};
@@ -283,7 +300,18 @@ function cmm_cartv_css( $s ) {
 			$vars[ '--cmm-cv-' . $p[0] ] = $v;
 		}
 	}
-	// The photo of a dish on each screen: its size (empty: the larger screen's, the computer's 64) and corners.
+	return array( $vars, $cls );
+}
+
+/**
+ * The cart: the photo of a dish on each screen (its size – empty: the larger screen's, the computer's 64 – and corners), the styles of the lines.
+ *
+ * @param array $s Settings.
+ * @return array [ CSS variable => value, classes ].
+ */
+function cmm_cartv_lines_css( $s ) {
+	$vars = array();
+	$cls  = '';
 	$is = cmm_dev_values( $s['cartv_img_size'] );
 	if ( array_filter( $is, 'is_numeric' ) ) {
 		foreach ( cmm_dev_chain( $is, '64' ) as $dev => $n ) {
@@ -308,23 +336,25 @@ function cmm_cartv_css( $s ) {
 	if ( 'none' === $s['cartv_total_line'] ) {
 		$cls .= ' has-cv-tl';
 	}
-	// Its box: only the groups set (the others stay as the design – e.g. the window's corners).
-	$units = array(
-		'margin'  => cmm_box_units( $s['cartv_margin_unit'] ),
-		'border'  => array_fill( 0, 4, 'px' ),
-		'padding' => cmm_box_units( $s['cartv_padding_unit'] ),
-		'radius'  => cmm_box_units( $s['cartv_radius_unit'] ),
-	);
-	foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
-		if ( '' === implode( '', array_map( 'implode', cmm_box_value( $s[ 'cartv_' . $g ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
+	return array( $vars, $cls );
+}
+
+/**
+ * The cart's box: only the groups set (the others stay as the design – e.g. the window's corners), the shadow.
+ *
+ * @param array $s Settings.
+ * @return array [ CSS variable => value, classes ].
+ */
+function cmm_cartv_box_css( $s ) {
+	$vars = array();
+	$cls  = '';
+	$css = cmm_box_css( $s, 'cartv', cmm_cartv_look() );
+	foreach ( cmm_box_groups() as $g => $v ) {
+		if ( ! cmm_box_set( $s[ 'cartv_' . $g ] ) ) {
 			continue;
 		}
-		foreach ( cmm_look_box( $s, 'cartv', $g, cmm_cartv_look() ) as $dev => $nums ) {
-			$parts = array();
-			foreach ( $nums as $i => $n ) {
-				$parts[] = $n . $units[ $g ][ $i ];
-			}
-			$vars[ '--cmm-cv-' . $v . '-' . $dev ] = implode( ' ', $parts );
+		foreach ( $css[ $v ] as $dev => $one ) {
+			$vars[ '--cmm-cv-' . $v . '-' . $dev ] = $one;
 		}
 		$cls .= ' has-cv-' . $v;
 	}

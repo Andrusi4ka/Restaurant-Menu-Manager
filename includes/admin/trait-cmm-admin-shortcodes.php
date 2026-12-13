@@ -23,12 +23,6 @@ trait CMM_Admin_Shortcodes {
 			return '<span class="cmm-sc"><span class="cmm-sc__label">' . esc_html( $label ) . '</span>' .
 				'<code class="cmm-copy" role="button" tabindex="0" data-copy="' . esc_attr( $code ) . '" title="' . esc_attr( $copy ) . '">' . esc_html( $code ) . '</code></span>';
 		};
-		$has_fixed = (bool) array_filter(
-			$menus,
-			static function ( $m ) {
-				return 'fixed' === $m['menu_type'];
-			}
-		);
 		// Sections of the page, as tabs.
 		$jumps = array(
 			'cmm-sc-sec-menus'  => __( 'Menus', 'restaurant-menu-manager' ),
@@ -39,11 +33,26 @@ trait CMM_Admin_Shortcodes {
 		);
 		?>
 		<?php // The sections as tabs (admin-cart.js; a link with .cmm-sc-jump opens its tab, admin-common.js). ?>
-		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Sections of this page', 'restaurant-menu-manager' ); ?>" data-remember="shortcodes">
-			<?php $first = true; foreach ( $jumps as $target => $label ) : ?>
-				<button type="button" role="tab" class="cmm-subtabs__tab" id="<?php echo esc_attr( $target ); ?>-tab" aria-controls="<?php echo esc_attr( $target ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $target ); ?>"><?php echo esc_html( $label ); ?></button>
-				<?php $first = false; endforeach; ?>
-		</div>
+		<?php self::subtabs( $jumps, __( 'Sections of this page', 'restaurant-menu-manager' ), 'shortcodes', '%s-tab', '%s' ); ?>
+		<?php self::sc_menus_card( $menus, $codes, $chip ); ?>
+
+		<?php self::shortcode_tables( $menus, $dishes, $chip ); ?>
+
+		<?php self::shortcode_cart(); ?>
+
+		<?php self::shortcode_reference( $codes ); ?>
+		<?php
+	}
+
+	/**
+	 * The tab "Menus": the shortcodes of each menu and of all menus.
+	 *
+	 * @param array    $menus CMM_DB::menus().
+	 * @param array    $codes cmm_shortcodes().
+	 * @param callable $chip  A shortcode to click and copy (shortcode_help()).
+	 */
+	protected static function sc_menus_card( $menus, $codes, $chip ) {
+		?>
 		<div class="cmm-card" id="cmm-sc-sec-menus" role="tabpanel" aria-labelledby="cmm-sc-sec-menus-tab">
 			<?php // Each table: its title and search, then for each row what a shortcode shows next to it. ?>
 			<div class="cmm-sc-head">
@@ -110,12 +119,6 @@ trait CMM_Admin_Shortcodes {
 				<p class="cmm-hint"><?php esc_html_e( 'You have no menus yet.', 'restaurant-menu-manager' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus' ) ); ?>"><?php esc_html_e( 'Create a menu', 'restaurant-menu-manager' ); ?></a></p>
 			<?php endif; ?>
 		</div>
-
-		<?php self::shortcode_tables( $menus, $dishes, $chip ); ?>
-
-		<?php self::shortcode_cart(); ?>
-
-		<?php self::shortcode_reference( $codes ); ?>
 		<?php
 	}
 
@@ -318,7 +321,20 @@ trait CMM_Admin_Shortcodes {
 		foreach ( CMM_DB::categories() as $c ) {
 			$cats[ (int) $c['id'] ] = $c;
 		}
-		// The categories of each menu (not a complex menu: one list, no categories), as on the website.
+		list( $rows, $in_menus ) = self::sc_cat_rows( $menus );
+		$find                   = __( 'Search', 'restaurant-menu-manager' );
+		self::sc_cats_card( $rows, $find, $cats, $chip );
+		self::sc_dishes_card( $dishes, $find, $in_menus, $cats, $chip );
+	}
+
+	/**
+	 * The categories of each menu (not a complex menu: one list, no categories),
+	 * as on the website, and the menus each dish is in.
+	 *
+	 * @param array $menus CMM_DB::menus().
+	 * @return array { rows: category, menu, dishes, is a sub-category; dish id => menu names }.
+	 */
+	protected static function sc_cat_rows( $menus ) {
 		$rows     = array();
 		$in_menus = array(); // Dish id => names of the menus it is in.
 		foreach ( $menus as $m ) {
@@ -344,7 +360,18 @@ trait CMM_Admin_Shortcodes {
 				}
 			}
 		}
-		$find = __( 'Search', 'restaurant-menu-manager' );
+		return array( $rows, $in_menus );
+	}
+
+	/**
+	 * The tab "Categories": a row of shortcodes for each category of each menu.
+	 *
+	 * @param array    $rows sc_cat_rows(): category, menu, dishes, is a sub-category.
+	 * @param string   $find The placeholder of the search.
+	 * @param array    $cats Category id => category.
+	 * @param callable $chip A shortcode to click and copy (shortcode_help()).
+	 */
+	protected static function sc_cats_card( $rows, $find, $cats, $chip ) {
 		?>
 		<div class="cmm-card" id="cmm-sc-sec-cats" role="tabpanel" aria-labelledby="cmm-sc-sec-cats-tab" hidden>
 		<div class="cmm-sc-head">
@@ -391,7 +418,20 @@ trait CMM_Admin_Shortcodes {
 			<p class="cmm-hint"><?php esc_html_e( 'No category has dishes in a menu yet.', 'restaurant-menu-manager' ); ?></p>
 		<?php endif; ?>
 		</div>
+		<?php
+	}
 
+	/**
+	 * The tab "Dishes": a row of shortcodes for each dish.
+	 *
+	 * @param array    $dishes   CMM_DB::dishes().
+	 * @param string   $find     The placeholder of the search.
+	 * @param array    $in_menus Dish id => names of the menus it is in.
+	 * @param array    $cats     Category id => category.
+	 * @param callable $chip     A shortcode to click and copy (shortcode_help()).
+	 */
+	protected static function sc_dishes_card( $dishes, $find, $in_menus, $cats, $chip ) {
+		?>
 		<div class="cmm-card" id="cmm-sc-sec-dishes" role="tabpanel" aria-labelledby="cmm-sc-sec-dishes-tab" hidden>
 		<div class="cmm-sc-head">
 			<h3><?php esc_html_e( 'Shortcodes of the dishes', 'restaurant-menu-manager' ); ?></h3>

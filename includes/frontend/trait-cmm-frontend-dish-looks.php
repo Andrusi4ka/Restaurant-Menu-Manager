@@ -20,163 +20,230 @@ trait CMM_Frontend_Dish_Looks {
 	 * @return array [ classes[], CSS variables ].
 	 */
 	protected static function dish_view( $s, $layout ) {
-		$cls  = array();
-		$vars = '';
-		$devs = array( 'd', 't', 'm' );
-		// On each screen: the values (with their standard), a class when one is set.
-		$per_dev = static function ( $key, $v, $look, $css ) use ( &$cls, &$vars, $devs ) {
-			$chain = cmm_dev_chain_look( $v, $look );
-			$set   = false;
-			foreach ( $devs as $dev ) {
-				$set = $set || $chain[ $dev ][1];
-			}
-			if ( ! $set ) {
-				return;
-			}
-			$cls[] = 'has-' . $key;
-			foreach ( $devs as $dev ) {
-				$vars .= '--cmm-' . $key . '-' . $dev . ':' . $css( $chain[ $dev ][0] ) . ';';
-			}
-		};
-		$px  = static function ( $n ) {
-			return max( 0, (int) $n ) . 'px';
-		};
-		if ( ! cmm_dish_box_on( $s ) ) { // Its switch off: the cards as now, their colours and shadow too (the ones set are kept for later).
-			$s['dish_shadow']            = 0;
-			$s['dish_shadow_mode_hover'] = '';
-			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
-				$s[ 'dish_' . $g ]           = array();
-				$s[ 'dish_' . $g . '_unit' ] = 'px';
-			}
-			foreach ( array( 'border_style', 'bg', 'bcolor', 'bg_hover', 'bcolor_hover' ) as $k ) {
-				$s[ 'dish_' . $k ] = '';
-			}
-		}
-		$box_look = cmm_dish_looks( $s );
-		if ( 'grid' === $layout ) {
-			$box_look = $box_look[ cmm_dish_look_key( $s, 'grid' ) ];
-			// The text on the photo: its own class (as the style “Text over the photo” before), its overlay and its colours.
-			$cls[]    = 'cmm--gs-' . ( cmm_grid_on_photo( $s ) ? 'overlay' : ( isset( cmm_grid_styles()[ $s['grid_style'] ] ) ? $s['grid_style'] : 'classic' ) );
-			$gshade = cmm_dish_pick( $s, 'grid_shade' );
-			if ( cmm_grid_on_photo( $s ) && in_array( $gshade, array( 'flat', 'none' ), true ) ) {
-				$cls[] = 'cmm--gov-' . $gshade;
-				foreach ( array( '' => '', '_hover' => 'h' ) as $sfx => $p ) {
-					$ovc = cmm_overlay_color( $s[ 'grid_overlay' . $sfx ] );
-					if ( $ovc && 'flat' === $gshade ) {
-						$vars .= '--cmm-g-ovc' . $p . ':' . $ovc . ';';
-					}
-				}
-			}
-			if ( ! empty( $s['grid_lift'] ) ) {
-				$cls[] = 'cmm--lift';
-			}
-			// The preset: its class, its columns and gap where none are set (always written: they differ by preset).
-			$preset = cmm_dish_preset( $s );
-			$cls[]  = 'cmm--gp-' . ( isset( cmm_dish_presets()[ $s['dish_preset'] ] ) ? $s['dish_preset'] : 'classic' );
-			$cols   = static function ( $n ) {
-				return '' === $n || 'auto' === $n ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(' . max( 1, min( 6, (int) $n ) ) . ', minmax(0, 1fr))';
-			};
-			foreach ( array( 'g-cols' => array( $s['grid_cols'], $preset['cols'], $cols ), 'g-gap' => array( $s['grid_gap'], $preset['gap'], $px ) ) as $key => $one ) {
-				$cls[] = 'has-' . $key;
-				foreach ( cmm_dev_chain_look( $one[0], $one[1] ) as $dev => $pair ) {
-					$vars .= '--cmm-' . $key . '-' . $dev . ':' . $one[2]( $pair[0] ) . ';';
-				}
-			}
-			// The pictures' proportions on each screen (empty: the larger screen's, or the preset's).
-			$ratios = array_filter( cmm_grid_ratio_css( $s ) );
-			if ( $ratios ) {
-				$cls[] = 'has-g-ratio';
-				foreach ( $ratios as $dev => $ratio ) {
-					$vars .= '--cmm-g-ratio-' . $dev . ':' . $ratio . ';--cmm-g-ih-' . $dev . ':auto;';
-				}
-			}
-			if ( 'image' === $s['grid_price'] ) {
-				$cls[] = 'cmm--price-img';
-			}
-		} else {
-			$style    = cmm_list_style( $s, $layout );
-			$lines    = 'lines' === $style;
-			$box_look = $box_look[ cmm_dish_look_key( $s, $layout ) ];
-			$looks    = cmm_list_looks( $style );
-			$cls[]    = 'cmm--ls-' . $style;
-			if ( ! empty( $s['list_lift'] ) ) {
-				$cls[] = 'cmm--lift';
-			}
-			// The columns on each screen, always (Default: two, a phone one – cmm_list_cols_look()).
-			$cls[] = 'has-l-cols';
-			foreach ( cmm_list_cols( $s ) as $dev => $n ) {
-				$vars .= '--cmm-l-cols-' . $dev . ':repeat(' . $n . ', minmax(0, 1fr));';
-			}
-			if ( 'compact' === $layout ) {
-				$cls[] = 'cmm--list'; // From before: a list with lines, no pictures.
-			}
-			if ( $lines ) {
-				$cls[] = 'cmm--lines';
-			}
-			// A line between the columns: the number of columns on each screen as classes (the design's CSS draws it).
-			if ( ! empty( $s['list_divider'] ) ) {
-				$cls[] = 'cmm--divider';
-				foreach ( cmm_list_cols( $s ) as $dev => $n ) {
-					$cls[] = 'cmm--lc-' . $dev . $n;
-				}
-				$dc = cmm_sanitize_color( $s['list_divider_color'] );
-				if ( $dc ) {
-					$vars .= '--cmm-dv-c:' . $dc . ';';
-				}
-			}
-			// The dots between the name and the price (with the price on the right): the screens they are on, then
-			// their colour, width, kind (only what is set).
-			foreach ( cmm_list_leader( $s, $style ) as $dev => $on ) {
-				if ( $on ) {
-					$cls[] = 'cmm--ld-on-' . $dev;
-				}
-			}
-			$lc = cmm_sanitize_color( $s['list_leader_color'] );
-			$vars .= $lc ? '--cmm-ld-c:' . $lc . ';' : '';
-			$vars .= '' !== (string) $s['list_leader_width'] ? '--cmm-ld-w:' . max( 1, min( 4, (int) $s['list_leader_width'] ) ) . 'px;' : '';
-			$vars .= in_array( $s['list_leader_style'], array( 'dashed', 'solid' ), true ) ? '--cmm-ld-s:' . $s['list_leader_style'] . ';' : '';
-			if ( in_array( $s['list_leader_pos'], array( 'middle', 'top' ), true ) ) {
-				$cls[] = 'cmm--ld-' . $s['list_leader_pos']; // The line in the middle or at the top of the name.
-			}
-			$per_dev( 'l-img', $s['list_img'], $looks['img'], $px );
-			$per_dev( 'l-gap', $s['list_gap'], $looks['gap'], $px );
-			if ( 'right' === $s['list_img_pos'] ) {
-				$cls[] = 'cmm--img-right';
-			}
-			if ( 'name' === $s['list_price'] ) {
-				$cls[] = 'cmm--price-name';
-			}
-		}
+		$s        = self::dish_box_off( $s );
+		$box_look = cmm_dish_looks( $s )[ cmm_dish_look_key( $s, $layout ) ];
+		$view     = 'grid' === $layout ? self::grid_view( $s ) : self::list_view( $s, $layout );
 		// The photo's corners, each screen: only when set (empty: the larger screen's, else the preset's).
 		$ir_look = cmm_dish_img_radius_look( array( 'default_layout' => 'grid' === $layout ? 'grid' : 'list' ) + $s );
-		$per_dev( 'dish-ir', isset( $s['dish_img_radius'] ) ? $s['dish_img_radius'] : '', $ir_look, $px );
-		// The card's box: a group only when something of it is set.
-		$units = array(
-			'margin'  => cmm_box_units( $s['dish_margin_unit'] ),
-			'border'  => array_fill( 0, 4, 'px' ),
-			'padding' => cmm_box_units( $s['dish_padding_unit'] ),
-			'radius'  => cmm_box_units( $s['dish_radius_unit'] ),
-		);
-		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
-			$own = false;
-			foreach ( cmm_box_value( $s[ 'dish_' . $g ], 100 ) as $parts ) {
-				foreach ( $parts as $n ) {
-					$own = $own || '' !== $n;
-				}
-			}
-			if ( ! $own ) {
+		$ir      = self::dev_vars( 'dish-ir', isset( $s['dish_img_radius'] ) ? $s['dish_img_radius'] : '', $ir_look, array( __CLASS__, 'px_css' ) );
+		$box     = self::dish_box_vars( $s, $box_look );
+		return array( array_merge( $view[0], $ir[0], $box[0] ), $view[1] . $ir[1] . $box[1] );
+	}
+
+	/**
+	 * The dish cards' box switched off: the cards as now, their colours and shadow too (the ones set are kept for later).
+	 *
+	 * @param array $s Settings.
+	 * @return array The settings to draw them with.
+	 */
+	protected static function dish_box_off( $s ) {
+		if ( cmm_dish_box_on( $s ) ) {
+			return $s;
+		}
+		$s['dish_shadow']            = 0;
+		$s['dish_shadow_mode_hover'] = '';
+		foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
+			$s[ 'dish_' . $g ]           = array();
+			$s[ 'dish_' . $g . '_unit' ] = 'px';
+		}
+		foreach ( array( 'border_style', 'bg', 'bcolor', 'bg_hover', 'bcolor_hover' ) as $k ) {
+			$s[ 'dish_' . $k ] = '';
+		}
+		return $s;
+	}
+
+	/**
+	 * On each screen: the CSS variables of a setting (with its standard), a class when one is set.
+	 *
+	 * @param string   $key  Its name in the CSS (--cmm-KEY-d / -t / -m, has-KEY).
+	 * @param mixed    $v    Its value on each screen.
+	 * @param array    $look Its standard on each screen.
+	 * @param callable $css  Its value as CSS.
+	 * @return array [ classes[], CSS variables ].
+	 */
+	protected static function dev_vars( $key, $v, $look, $css ) {
+		$devs  = array( 'd', 't', 'm' );
+		$chain = cmm_dev_chain_look( $v, $look );
+		$set   = false;
+		foreach ( $devs as $dev ) {
+			$set = $set || $chain[ $dev ][1];
+		}
+		if ( ! $set ) {
+			return array( array(), '' );
+		}
+		$vars = '';
+		foreach ( $devs as $dev ) {
+			$vars .= '--cmm-' . $key . '-' . $dev . ':' . call_user_func( $css, $chain[ $dev ][0] ) . ';';
+		}
+		return array( array( 'has-' . $key ), $vars );
+	}
+
+	/**
+	 * A box's groups as CSS variables (--cmm-P-m / bw / p / r-d|t|m) and has-P-… classes: only the groups with
+	 * a number of their own (and the ones in $always).
+	 *
+	 * @param array  $s      Settings.
+	 * @param string $p      Prefix of its settings and in the CSS.
+	 * @param array  $look   Its look (numbers of each group).
+	 * @param array  $always Groups always written.
+	 * @return array [ classes[], CSS variables ].
+	 */
+	protected static function box_vars( $s, $p, $look, $always = array() ) {
+		$cls  = array();
+		$vars = '';
+		$css  = cmm_box_css( $s, $p, $look );
+		foreach ( cmm_box_groups() as $g => $v ) {
+			if ( ! cmm_box_set( $s[ $p . '_' . $g ] ) && ! in_array( $g, $always, true ) ) {
 				continue;
 			}
-			$cls[] = 'has-dish-' . $v;
-			$box   = cmm_look_box( $s, 'dish', $g, $box_look );
-			foreach ( $devs as $dev ) {
-				$parts = array();
-				foreach ( $box[ $dev ] as $i => $n ) {
-					$parts[] = $n . $units[ $g ][ $i ];
-				}
-				$vars .= '--cmm-dish-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
+			$cls[] = 'has-' . $p . '-' . $v;
+			foreach ( $css[ $v ] as $dev => $one ) {
+				$vars .= '--cmm-' . $p . '-' . $v . '-' . $dev . ':' . $one . ';';
 			}
 		}
+		return array( $cls, $vars );
+	}
+
+	/**
+	 * A number as px (not below 0).
+	 *
+	 * @param mixed $n The number.
+	 * @return string
+	 */
+	protected static function px_css( $n ) {
+		return max( 0, (int) $n ) . 'px';
+	}
+
+	/**
+	 * The dish cards in a grid: the text on the photo or under it, the overlay, the preset, the columns, the gap,
+	 * the pictures' proportions.
+	 *
+	 * @param array $s Settings.
+	 * @return array [ classes[], CSS variables ].
+	 */
+	protected static function grid_view( $s ) {
+		$cls  = array();
+		$vars = '';
+		// The text on the photo: its own class (as the style “Text over the photo” before), its overlay and its colours.
+		$cls[]  = 'cmm--gs-' . ( cmm_grid_on_photo( $s ) ? 'overlay' : ( isset( cmm_grid_styles()[ $s['grid_style'] ] ) ? $s['grid_style'] : 'classic' ) );
+		$gshade = cmm_dish_pick( $s, 'grid_shade' );
+		if ( cmm_grid_on_photo( $s ) && in_array( $gshade, array( 'flat', 'none' ), true ) ) {
+			$cls[] = 'cmm--gov-' . $gshade;
+			foreach ( array( '' => '', '_hover' => 'h' ) as $sfx => $p ) {
+				$ovc = cmm_overlay_color( $s[ 'grid_overlay' . $sfx ] );
+				if ( $ovc && 'flat' === $gshade ) {
+					$vars .= '--cmm-g-ovc' . $p . ':' . $ovc . ';';
+				}
+			}
+		}
+		if ( ! empty( $s['grid_lift'] ) ) {
+			$cls[] = 'cmm--lift';
+		}
+		// The preset: its class, its columns and gap where none are set (always written: they differ by preset).
+		$preset = cmm_dish_preset( $s );
+		$cls[]  = 'cmm--gp-' . ( isset( cmm_dish_presets()[ $s['dish_preset'] ] ) ? $s['dish_preset'] : 'classic' );
+		$cols   = static function ( $n ) {
+			return '' === $n || 'auto' === $n ? 'repeat(auto-fill, minmax(250px, 1fr))' : 'repeat(' . max( 1, min( 6, (int) $n ) ) . ', minmax(0, 1fr))';
+		};
+		foreach ( array( 'g-cols' => array( $s['grid_cols'], $preset['cols'], $cols ), 'g-gap' => array( $s['grid_gap'], $preset['gap'], array( __CLASS__, 'px_css' ) ) ) as $key => $one ) {
+			$cls[] = 'has-' . $key;
+			foreach ( cmm_dev_chain_look( $one[0], $one[1] ) as $dev => $pair ) {
+				$vars .= '--cmm-' . $key . '-' . $dev . ':' . $one[2]( $pair[0] ) . ';';
+			}
+		}
+		// The pictures' proportions on each screen (empty: the larger screen's, or the preset's).
+		$ratios = array_filter( cmm_grid_ratio_css( $s ) );
+		if ( $ratios ) {
+			$cls[] = 'has-g-ratio';
+			foreach ( $ratios as $dev => $ratio ) {
+				$vars .= '--cmm-g-ratio-' . $dev . ':' . $ratio . ';--cmm-g-ih-' . $dev . ':auto;';
+			}
+		}
+		if ( 'image' === $s['grid_price'] ) {
+			$cls[] = 'cmm--price-img';
+		}
+		return array( $cls, $vars );
+	}
+
+	/**
+	 * The dish cards in a list: its style, columns, divider, the dots to the price, the pictures' size, the gap.
+	 *
+	 * @param array  $s      Settings.
+	 * @param string $layout list | compact.
+	 * @return array [ classes[], CSS variables ].
+	 */
+	protected static function list_view( $s, $layout ) {
+		$cls   = array();
+		$vars  = '';
+		$style = cmm_list_style( $s, $layout );
+		$lines = 'lines' === $style;
+		$looks = cmm_list_looks( $style );
+		$cls[] = 'cmm--ls-' . $style;
+		if ( ! empty( $s['list_lift'] ) ) {
+			$cls[] = 'cmm--lift';
+		}
+		// The columns on each screen, always (Default: two, a phone one – cmm_list_cols_look()).
+		$cls[] = 'has-l-cols';
+		foreach ( cmm_list_cols( $s ) as $dev => $n ) {
+			$vars .= '--cmm-l-cols-' . $dev . ':repeat(' . $n . ', minmax(0, 1fr));';
+		}
+		if ( 'compact' === $layout ) {
+			$cls[] = 'cmm--list'; // From before: a list with lines, no pictures.
+		}
+		if ( $lines ) {
+			$cls[] = 'cmm--lines';
+		}
+		// A line between the columns: the number of columns on each screen as classes (the design's CSS draws it).
+		if ( ! empty( $s['list_divider'] ) ) {
+			$cls[] = 'cmm--divider';
+			foreach ( cmm_list_cols( $s ) as $dev => $n ) {
+				$cls[] = 'cmm--lc-' . $dev . $n;
+			}
+			$dc = cmm_sanitize_color( $s['list_divider_color'] );
+			if ( $dc ) {
+				$vars .= '--cmm-dv-c:' . $dc . ';';
+			}
+		}
+		// The dots between the name and the price (with the price on the right): the screens they are on, then
+		// their colour, width, kind (only what is set).
+		foreach ( cmm_list_leader( $s, $style ) as $dev => $on ) {
+			if ( $on ) {
+				$cls[] = 'cmm--ld-on-' . $dev;
+			}
+		}
+		$lc = cmm_sanitize_color( $s['list_leader_color'] );
+		$vars .= $lc ? '--cmm-ld-c:' . $lc . ';' : '';
+		$vars .= '' !== (string) $s['list_leader_width'] ? '--cmm-ld-w:' . max( 1, min( 4, (int) $s['list_leader_width'] ) ) . 'px;' : '';
+		$vars .= in_array( $s['list_leader_style'], array( 'dashed', 'solid' ), true ) ? '--cmm-ld-s:' . $s['list_leader_style'] . ';' : '';
+		if ( in_array( $s['list_leader_pos'], array( 'middle', 'top' ), true ) ) {
+			$cls[] = 'cmm--ld-' . $s['list_leader_pos']; // The line in the middle or at the top of the name.
+		}
+		foreach ( array( 'img', 'gap' ) as $k ) {
+			$one   = self::dev_vars( 'l-' . $k, $s[ 'list_' . $k ], $looks[ $k ], array( __CLASS__, 'px_css' ) );
+			$cls   = array_merge( $cls, $one[0] );
+			$vars .= $one[1];
+		}
+		if ( 'right' === $s['list_img_pos'] ) {
+			$cls[] = 'cmm--img-right';
+		}
+		if ( 'name' === $s['list_price'] ) {
+			$cls[] = 'cmm--price-name';
+		}
+		return array( $cls, $vars );
+	}
+
+	/**
+	 * The dish card's box: its margin, border, padding, corners (each a group only when something of it is set),
+	 * its border style, colours and shadow.
+	 *
+	 * @param array $s        Settings.
+	 * @param array $box_look The look's box.
+	 * @return array [ classes[], CSS variables ].
+	 */
+	protected static function dish_box_vars( $s, $box_look ) {
+		$box   = self::box_vars( $s, 'dish', $box_look );
+		$cls   = $box[0];
+		$vars  = $box[1];
 		if ( in_array( $s['dish_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
 			$vars .= '--cmm-dish-bs:' . $s['dish_border_style'] . ';';
 		}
@@ -194,132 +261,6 @@ trait CMM_Frontend_Dish_Looks {
 			$vars .= '--cmm-dish-sh:' . $sh['normal'] . ';--cmm-dish-shh:' . $sh['hover'] . ';';
 		}
 		return array( $cls, $vars );
-	}
-
-	/**
-	 * The dish window (Settings → Appearance → Dish window): its classes
-	 * (data-dm-class on the menu, front.js puts them on the window) and CSS
-	 * variables (the window takes the menu's style). Empty: as now.
-	 *
-	 * @param array $s Settings.
-	 * @return array [ classes, CSS variables ].
-	 */
-	protected static function dm_view( $s ) {
-		if ( ! cmm_box_on( $s, 'dm', array( 'dm_bg', 'dm_bcolor' ) ) ) { // Its switch off: the window as now (the numbers set are kept for later).
-			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
-				$s[ 'dm_' . $g ]           = array();
-				$s[ 'dm_' . $g . '_unit' ] = 'px';
-			}
-			$s['dm_border_style'] = '';
-			$s['dm_bcolor']       = ''; // Its colours are in the same card: the border's and the background.
-			$s['dm_bg']           = '';
-			foreach ( cmm_default_settings() as $k => $v ) {
-				if ( 0 === strpos( $k, 'dm_shadow' ) ) {
-					$s[ $k ] = $v; // Its shadow (in the same card): the standard one, as now.
-				}
-			}
-		}
-		$layout = cmm_dm_layout( $s );
-		$cls    = array( 'cmm-dmodal--' . $layout, 'cmm-dmodal--phone-' . ( in_array( $s['dm_phone'], array( 'center', 'full' ), true ) ? $s['dm_phone'] : 'sheet' ) );
-		$text               = cmm_dm_text_css( $s ); // Its name, price and text, as set (only what is set).
-		// The photo on each screen: none anywhere, or not on some (cmm-dm--no-images-d / -t / -m).
-		$img = cmm_dev_bools( $s['dm_show_images'] );
-		if ( ! array_filter( $img ) ) {
-			$cls[] = 'cmm-dm--no-images';
-		} else {
-			foreach ( $img as $dev => $on ) {
-				if ( ! $on ) {
-					$cls[] = 'cmm-dm--no-images-' . $dev;
-				}
-			}
-		}
-		foreach ( array( 'prices', 'diets', 'desc', 'ingr', 'allergens', 'add' ) as $part ) {
-			if ( empty( $s[ 'dm_show_' . $part ] ) ) {
-				$cls[] = 'cmm-dm--no-' . $part;
-			}
-		}
-		$cls  = array_merge( $cls, $text[1] );
-		$vars = $text[0];
-		// The buttons as wide as the window: the screens.
-		foreach ( cmm_dev_full( $s['dm_btn_full'] ) as $dev => $on ) {
-			if ( $on ) {
-				$cls[] = 'cmm-dm--bf-' . $dev;
-			}
-		}
-		// The dots between the name and the price: the screens they are on, their look (only what is set).
-		foreach ( cmm_dev_bools( $s['dm_leader'] ) as $dev => $on ) {
-			if ( $on ) {
-				$cls[] = 'cmm-dm--ld-' . $dev;
-			}
-		}
-		$lc    = cmm_sanitize_color( $s['dm_leader_color'] );
-		$vars .= $lc ? '--cmm-dmld-c:' . $lc . ';' : '';
-		$vars .= is_numeric( $s['dm_leader_width'] ) ? '--cmm-dmld-w:' . max( 1, min( 4, (int) $s['dm_leader_width'] ) ) . 'px;' : '';
-		$vars .= in_array( $s['dm_leader_style'], array( 'dashed', 'solid' ), true ) ? '--cmm-dmld-s:' . $s['dm_leader_style'] . ';' : '';
-		if ( in_array( $s['dm_leader_pos'], array( 'middle', 'top' ), true ) ) {
-			$cls[] = 'cmm-dm--ld-' . $s['dm_leader_pos'];
-		}
-		// Width and the photo's proportions on each screen (a tablet / phone empty: the larger screen's; the computer's empty: the layout's / as now).
-		foreach ( cmm_dev_chain( $s['dm_width'] ) as $dev => $w ) {
-			if ( is_numeric( $w ) ) {
-				$vars .= '--cmm-dm-w-' . $dev . ':' . max( 280, min( 1600, (int) $w ) ) . 'px;';
-			}
-		}
-		// The photo's proportions (none set: 4 : 3 everywhere, the design's).
-		$pairs = cmm_dm_ratio_pairs( $s );
-		if ( array_filter( array_column( $pairs, 0 ) ) ) {
-			$prev = cmm_dm_presets()[ $layout ]['ratio']; // Empty: the preset's.
-			foreach ( $pairs as $dev => $pair ) {
-				$prev  = '' !== $pair[0] ? $pair : $prev;
-				$vars .= '--cmm-dm-ratio-' . $dev . ':' . $prev[0] . ' / ' . $prev[1] . ';';
-			}
-		}
-		// The box: a group only when something of it is set (the padding always: the preset's where empty).
-		$look  = cmm_dm_looks( $s )[ $layout ];
-		$units = array(
-			'margin'  => cmm_box_units( $s['dm_margin_unit'] ),
-			'border'  => array_fill( 0, 4, 'px' ),
-			'padding' => cmm_box_units( $s['dm_padding_unit'] ),
-			'radius'  => cmm_box_units( $s['dm_radius_unit'] ),
-		);
-		foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
-			$own = false;
-			foreach ( cmm_box_value( $s[ 'dm_' . $g ], 100 ) as $parts ) {
-				foreach ( $parts as $n ) {
-					$own = $own || '' !== $n;
-				}
-			}
-			if ( ! $own && 'padding' !== $g ) {
-				continue; // The others as the design draws them; the padding: the preset's (cmm_dm_looks()).
-			}
-			$cls[] = 'has-dm-' . $v;
-			$box   = cmm_look_box( $s, 'dm', $g, $look );
-			foreach ( array( 'd', 't', 'm' ) as $dev ) {
-				$parts = array();
-				foreach ( $box[ $dev ] as $i => $n ) {
-					$parts[] = $n . $units[ $g ][ $i ];
-				}
-				$vars .= '--cmm-dm-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
-			}
-		}
-		if ( in_array( $s['dm_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
-			$vars .= '--cmm-dm-bs:' . $s['dm_border_style'] . ';';
-		}
-		foreach ( array( 'bg' => 'bg', 'bcolor' => 'bc', 'overlay' => 'ov', 'close_bg' => 'cbg', 'close_color' => 'cc' ) as $k => $v ) { // The text's colours: Content of the window.
-			$col = cmm_sanitize_color( $s[ 'dm_' . $k ] );
-			if ( $col ) {
-				$cls[] = 'has-dm-' . $v;
-				$vars .= '--cmm-dm-' . $v . ':' . $col . ';';
-			}
-		}
-		if ( '' !== (string) $s['dm_blur'] && is_numeric( $s['dm_blur'] ) && (int) $s['dm_blur'] > 0 ) {
-			$vars .= '--cmm-dm-blur:' . min( 20, (int) $s['dm_blur'] ) . 'px;';
-		}
-		$vars .= '--cmm-dm-sh:' . cmm_shadow_css( $s, 'dm', array() )['normal'] . ';';
-		if ( is_numeric( $s['dm_close_size'] ) ) { // “×”: 24–64 px.
-			$vars .= '--cmm-dm-cs:' . max( 24, min( 64, (int) $s['dm_close_size'] ) ) . 'px;';
-		}
-		return array( implode( ' ', $cls ), $vars );
 	}
 
 	/**
@@ -402,32 +343,11 @@ trait CMM_Frontend_Dish_Looks {
 		$cls   = array();
 		$vars  = '';
 		$look  = cmm_fx_looks( $s )[ cmm_fx_layout( $s ) ];
-		$units = array(
-			'margin'  => cmm_box_units( $s['fx_margin_unit'] ),
-			'border'  => array_fill( 0, 4, 'px' ),
-			'padding' => cmm_box_units( $s['fx_padding_unit'] ),
-			'radius'  => cmm_box_units( $s['fx_radius_unit'] ),
-		);
 		$fx_on = cmm_fxbox_on( $s ); // Its switch off: the preset's box, colours and shadow (the values set kept for later).
-		foreach ( $fx_on ? array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) : array() as $g => $v ) {
-			$own = false;
-			foreach ( cmm_box_value( $s[ 'fx_' . $g ], 100 ) as $parts ) {
-				foreach ( $parts as $n ) {
-					$own = $own || '' !== $n;
-				}
-			}
-			if ( ! $own ) {
-				continue;
-			}
-			$cls[] = 'has-fx-' . $v;
-			$box   = cmm_look_box( $s, 'fx', $g, $look );
-			foreach ( array( 'd', 't', 'm' ) as $dev ) {
-				$parts = array();
-				foreach ( $box[ $dev ] as $i => $n ) {
-					$parts[] = $n . $units[ $g ][ $i ];
-				}
-				$vars .= '--cmm-fx-' . $v . '-' . $dev . ':' . implode( ' ', $parts ) . ';';
-			}
+		if ( $fx_on ) {
+			$box   = self::box_vars( $s, 'fx', $look );
+			$cls   = array_merge( $cls, $box[0] );
+			$vars .= $box[1];
 		}
 		if ( $fx_on && in_array( $s['fx_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
 			$vars .= '--cmm-fx-bs:' . $s['fx_border_style'] . ';';

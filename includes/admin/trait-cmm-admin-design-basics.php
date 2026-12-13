@@ -34,16 +34,43 @@ trait CMM_Admin_Design_Basics {
 		);
 		?>
 		<div class="cmm-tabsrow">
-			<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Appearance', 'restaurant-menu-manager' ); ?>" data-remember="design">
-				<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
-					<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"<?php echo 'window' === $key ? ' data-shown-by="s[dish_click]"' : ''; ?><?php disabled( 'window' === $key && 'modal' !== $s['dish_click'] ); ?>><?php echo esc_html( $label ); ?></button>
-					<?php $first = false; endforeach; ?>
-			</div>
+			<?php self::subtabs( $tabs, __( 'Appearance', 'restaurant-menu-manager' ), 'design', 'cmm-sub-%s', 'cmm-subpanel-%s', array( 'attrs' => array( 'window' => ' data-shown-by="s[dish_click]"' . disabled( 'modal' !== $s['dish_click'], true, false ) ) ) ); ?>
 			<?php // At the end of the row of tabs: the preview made again with the settings as they are now (admin-preview.js); a change alone does not. ?>
 			<button type="button" class="cmm-btn cmm-btn--primary cmm-pv-update" data-pv-update aria-controls="cmm-pv" hidden><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e( 'Update the preview', 'restaurant-menu-manager' ); ?></button>
 		</div>
 
-		<?php // The base of the whole look: colours and shape, fonts, the buttons. ?>
+		<?php self::base_panel( $s ); ?>
+
+		<?php self::menus_panel( $s ); ?>
+
+		<?php
+		// The other tabs: each its cards. The cart and its icon: before 2026-12-13 under Ordering on the website and under Cart.
+		$panels = array(
+			'menu'     => 'menuhead_cards',
+			'search'   => 'search_card',
+			'catnav'   => 'catnav_cards',
+			'cats'     => 'cats_cards',
+			'filters'  => 'filters_cards',
+			'dishes'   => 'dish_cards',
+			'window'   => 'dm_cards',
+			'fixed'    => 'fx_cards',
+			'cart'     => 'cart_design',
+			'carticon' => 'icon_tab',
+		);
+		foreach ( $panels as $key => $cards ) {
+			echo '<div class="cmm-subpanel" id="cmm-subpanel-' . esc_attr( $key ) . '" role="tabpanel" aria-labelledby="cmm-sub-' . esc_attr( $key ) . '" data-sub="' . esc_attr( $key ) . '" hidden>';
+			call_user_func( array( __CLASS__, $cards ), $s );
+			echo '</div>';
+		}
+	}
+
+	/**
+	 * Appearance → Basics: colours and shape, fonts, the buttons (the base of the whole look).
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function base_panel( $s ) {
+		?>
 		<div class="cmm-subpanel" id="cmm-subpanel-base" role="tabpanel" aria-labelledby="cmm-sub-base" data-sub="base">
 			<?php
 			$base = array(
@@ -52,11 +79,7 @@ trait CMM_Admin_Design_Basics {
 				'buttons' => __( 'Buttons', 'restaurant-menu-manager' ),
 			);
 			?>
-			<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Basics', 'restaurant-menu-manager' ); ?>" data-remember="base">
-				<?php $first = true; foreach ( $base as $key => $label ) : ?>
-					<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-btab-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
-					<?php $first = false; endforeach; ?>
-			</div>
+			<?php self::subtabs( $base, __( 'Basics', 'restaurant-menu-manager' ), 'base', 'cmm-btab-%s', 'cmm-subpanel-%s' ); ?>
 			<div class="cmm-subpanel" id="cmm-subpanel-colors" role="tabpanel" aria-labelledby="cmm-btab-colors">
 				<?php self::colors_card( $s ); ?>
 			</div>
@@ -67,7 +90,16 @@ trait CMM_Admin_Design_Basics {
 				<?php foreach ( array_keys( cmm_button_kinds() ) as $p ) { self::button_card( $s, $p ); } ?>
 			</div>
 		</div>
+		<?php
+	}
 
+	/**
+	 * Appearance → Choosing a menu: tabs or pictures, and the cards of each.
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function menus_panel( $s ) {
+		?>
 		<div class="cmm-subpanel" id="cmm-subpanel-menus" role="tabpanel" aria-labelledby="cmm-sub-menus" data-sub="menus" hidden>
 			<?php self::menunav_behaviour_card( $s ); ?>
 			<div class="cmm-card">
@@ -92,48 +124,6 @@ trait CMM_Admin_Design_Basics {
 			</div>
 			<?php self::tabs_cards( $s ); ?>
 			<?php self::picture_cards( $s ); ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-subpanel-menu" role="tabpanel" aria-labelledby="cmm-sub-menu" data-sub="menu" hidden>
-			<?php self::menuhead_cards( $s ); ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-subpanel-search" role="tabpanel" aria-labelledby="cmm-sub-search" data-sub="search" hidden>
-			<?php self::search_card( $s ); ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-subpanel-catnav" role="tabpanel" aria-labelledby="cmm-sub-catnav" data-sub="catnav" hidden>
-			<?php self::catnav_cards( $s ); ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-subpanel-cats" role="tabpanel" aria-labelledby="cmm-sub-cats" data-sub="cats" hidden>
-			<?php self::cats_cards( $s ); ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-subpanel-filters" role="tabpanel" aria-labelledby="cmm-sub-filters" data-sub="filters" hidden>
-			<?php self::filters_cards( $s ); ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-subpanel-dishes" role="tabpanel" aria-labelledby="cmm-sub-dishes" data-sub="dishes" hidden>
-			<?php self::dish_cards( $s ); ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-subpanel-window" role="tabpanel" aria-labelledby="cmm-sub-window" data-sub="window" hidden>
-			<?php self::dm_cards( $s ); ?>
-		</div>
-
-		<div class="cmm-subpanel" id="cmm-subpanel-fixed" role="tabpanel" aria-labelledby="cmm-sub-fixed" data-sub="fixed" hidden>
-			<?php self::fx_cards( $s ); ?>
-		</div>
-
-		<?php // The cart (before 2026-12-13 under Ordering on the website, which keeps the order form). ?>
-		<div class="cmm-subpanel" id="cmm-subpanel-cart" role="tabpanel" aria-labelledby="cmm-sub-cart" data-sub="cart" hidden>
-			<?php self::cart_design(); ?>
-		</div>
-
-		<?php // The cart icon (before 2026-12-13 a tab under Cart). ?>
-		<div class="cmm-subpanel" id="cmm-subpanel-carticon" role="tabpanel" aria-labelledby="cmm-sub-carticon" data-sub="carticon" hidden>
-			<?php self::icon_tab(); ?>
 		</div>
 		<?php
 	}
@@ -187,7 +177,6 @@ trait CMM_Admin_Design_Basics {
 	 * @param array $s Settings.
 	 */
 	protected static function typography_card( $s ) {
-		$as_now = 'Default';
 		$tip    = __( 'Empty: as now (as the design). The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px); empty on a tablet or phone: as on the larger screen. The fonts themselves are chosen above.', 'restaurant-menu-manager' );
 		$gtip   = __( 'Fonts marked “Google” are loaded from Google’s servers when the menu is shown. Under GDPR this may need to be mentioned in the privacy policy / cookie consent. The others are on every computer and need nothing.', 'restaurant-menu-manager' );
 		?>
@@ -268,8 +257,8 @@ trait CMM_Admin_Design_Basics {
 					</select>
 				</div>
 				<?php self::device_field( $p . '_size', 'Font-size', cmm_dev_values( $s[ $p . '_size' ] ), array( 'min' => 8, 'max' => 40, 'unit' => 'px', 'chain' => '' ) ); ?>
-				<?php self::device_field( $p . '_weight', 'Font-weight', cmm_dev_values( $s[ $p . '_weight' ] ), array( 'choices' => array( '' => $as_now, '300' => '300', '400' => '400', '500' => '500', '600' => '600', '700' => '700', '800' => '800' ), 'labels' => true, 'chain' => '' ) ); ?>
-				<?php self::device_field( $p . '_transform', 'Text-transform', cmm_dev_values( $s[ $p . '_transform' ] ), array( 'choices' => array( '' => $as_now, 'none' => 'none', 'uppercase' => 'uppercase', 'capitalize' => 'capitalize' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . '_weight', 'Font-weight', cmm_dev_values( $s[ $p . '_weight' ] ), array( 'choices' => self::css_choices( 'font-weight' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( $p . '_transform', 'Text-transform', cmm_dev_values( $s[ $p . '_transform' ] ), array( 'choices' => self::css_choices( 'text-transform' ), 'labels' => true, 'chain' => '' ) ); ?>
 			</div>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
 				<?php self::device_field( $p . '_letter', 'Letter-spacing', cmm_dev_values( $s[ $p . '_letter' ] ), array( 'min' => -2, 'max' => 10, 'step' => 0.1, 'unit' => 'px', 'chain' => '0' ) ); ?>
