@@ -221,6 +221,9 @@ class AdminTest extends RMM_TestCase {
 		foreach ( array( 'general', 'design', 'prices', 'ordering', 'texts', 'access', 'import' ) as $tab ) {
 			$this->assertStringContainsString( 'id="cmm-tab-' . $tab . '"', $html, $tab );
 		}
+		// The sections on the left in this order.
+		preg_match_all( '/class="cmm-settings__link" href="#cmm-tab-[a-z]+" data-tab="([a-z]+)"/', $html, $nav );
+		$this->assertSame( array( 'general', 'ordering', 'prices', 'design', 'texts', 'shortcodes', 'access', 'import' ), $nav[1] );
 		$this->assertStringContainsString( 'cmm-fields', $html );
 		$this->assertStringContainsString( 'name="s[accent_color]"', $html );
 		$this->assertStringNotContainsString( 'phpcs', $html, 'No code comments in the page.' );

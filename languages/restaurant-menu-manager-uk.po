@@ -135,48 +135,52 @@ msgstr "Сторінки кошика з бекапу («%1$s») немає на
 msgid "The cart page of the backup (“%s”) is not on this website. Choose the page in Settings → Appearance → Cart."
 msgstr "Сторінки кошика з бекапу («%s») немає на цьому сайті. Виберіть сторінку в Налаштування → Зовнішній вигляд → Кошик."
 
-#: includes/class-cmm-cart.php:127
+#: includes/class-cmm-cart.php:128
 msgid "Added to the cart"
 msgstr "Додано в кошик"
 
-#: includes/class-cmm-cart.php:128
+#: includes/class-cmm-cart.php:129
 msgid "Open the cart"
 msgstr "Відкрити кошик"
 
-#: includes/class-cmm-cart.php:129
+#: includes/class-cmm-cart.php:130
 msgid "Remove"
 msgstr "Прибрати"
 
-#: includes/class-cmm-cart.php:130
+#: includes/class-cmm-cart.php:131
 msgid "Checking the order…"
 msgstr "Перевірка замовлення…"
 
-#: includes/class-cmm-cart.php:131 includes/admin/trait-cmm-admin-pages.php:39
+#: includes/class-cmm-cart.php:132 includes/admin/trait-cmm-admin-pages.php:39
 msgid "Loading…"
 msgstr "Завантаження…"
 
-#: includes/class-cmm-cart.php:132
+#: includes/class-cmm-cart.php:133
 msgid "Something went wrong. Please try again."
 msgstr "Щось пішло не так. Спробуйте ще раз."
 
-#: includes/class-cmm-cart.php:133
+#: includes/class-cmm-cart.php:134
 msgid "per order"
 msgstr "за замовлення"
 
-#: includes/class-cmm-cart.php:134
+#: includes/class-cmm-cart.php:135
+msgid "In the preview the order is not sent."
+msgstr "У прев’ю замовлення не надсилається."
+
+#: includes/class-cmm-cart.php:136
 msgid "dish"
 msgstr "страва"
 
-#: includes/class-cmm-cart.php:135
+#: includes/class-cmm-cart.php:137
 #: includes/admin/trait-cmm-admin-assets.php:231
 msgid "dishes"
 msgstr "страв"
 
-#: includes/class-cmm-cart.php:136
+#: includes/class-cmm-cart.php:138
 msgid "This dish is no longer available."
 msgstr "Ця страва більше недоступна."
 
-#: includes/class-cmm-cart.php:137 includes/class-cmm-prices.php:212
+#: includes/class-cmm-cart.php:139 includes/class-cmm-prices.php:212
 #: includes/class-cmm-wpbakery.php:48
 #: includes/admin/trait-cmm-admin-design-basics.php:24
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
@@ -184,7 +188,7 @@ msgstr "Ця страва більше недоступна."
 msgid "Menu"
 msgstr "Меню"
 
-#: includes/class-cmm-cart.php:138
+#: includes/class-cmm-cart.php:140
 msgid "Your order has been sent. The page is reloaded for a new order."
 msgstr "Ваше замовлення надіслано. Сторінка перезавантажується для нового замовлення."
 
@@ -336,204 +340,204 @@ msgstr "Файл повинен мати колонку з назвою «Name»
 msgid "Menu manager"
 msgstr "Менеджер меню"
 
-#: includes/class-cmm-preview.php:80
+#: includes/class-cmm-preview.php:97
 msgid "The preview has expired. Reload the page of the settings."
 msgstr "Прев’ю застаріло. Перезавантажте сторінку налаштувань."
 
-#: includes/class-cmm-preview.php:159
+#: includes/class-cmm-preview.php:207
 msgid "The demo dishes could not be made on this server, so the dishes of your website are shown."
 msgstr "На цьому сервері не вдалося створити демо-страви, тому показано страви вашого сайту."
 
-#: includes/class-cmm-preview.php:392
+#: includes/class-cmm-preview.php:440
 #: includes/admin/trait-cmm-admin-design-basics.php:203
 msgid "Starters"
 msgstr "Закуски"
 
-#: includes/class-cmm-preview.php:392
+#: includes/class-cmm-preview.php:440
 msgid "Small dishes to start the meal."
 msgstr "Невеликі страви для початку трапези."
 
-#: includes/class-cmm-preview.php:393
+#: includes/class-cmm-preview.php:441
 msgid "Main courses"
 msgstr "Основні страви"
 
-#: includes/class-cmm-preview.php:393
+#: includes/class-cmm-preview.php:441
 msgid "Made from scratch every day."
 msgstr "Готуємо з нуля щодня."
 
-#: includes/class-cmm-preview.php:394 includes/helpers/format.php:18
+#: includes/class-cmm-preview.php:442 includes/helpers/format.php:18
 msgid "Fish"
 msgstr "Риба"
 
-#: includes/class-cmm-preview.php:395
+#: includes/class-cmm-preview.php:443
 msgid "Meat"
 msgstr "М’ясо"
 
-#: includes/class-cmm-preview.php:396
+#: includes/class-cmm-preview.php:444
 msgid "Desserts"
 msgstr "Десерти"
 
-#: includes/class-cmm-preview.php:396
+#: includes/class-cmm-preview.php:444
 msgid "Something sweet to finish."
 msgstr "Щось солодке наостанок."
 
-#: includes/class-cmm-preview.php:397
+#: includes/class-cmm-preview.php:445
 msgid "Drinks"
 msgstr "Напої"
 
-#: includes/class-cmm-preview.php:401
+#: includes/class-cmm-preview.php:449
 msgid "Tomato soup"
 msgstr "Томатний суп"
 
-#: includes/class-cmm-preview.php:401
+#: includes/class-cmm-preview.php:449
 msgid "Creamy soup of roasted tomatoes with fresh basil."
 msgstr "Кремовий суп із печених томатів зі свіжим базиліком."
 
-#: includes/class-cmm-preview.php:401
+#: includes/class-cmm-preview.php:449
 msgid "Tomatoes, cream, onion, garlic, basil"
 msgstr "Томати, вершки, цибуля, часник, базилік"
 
-#: includes/class-cmm-preview.php:402
+#: includes/class-cmm-preview.php:450
 msgid "Bruschetta"
 msgstr "Брускета"
 
-#: includes/class-cmm-preview.php:402
+#: includes/class-cmm-preview.php:450
 msgid "Toasted bread with tomatoes, garlic and olive oil."
 msgstr "Підсмажений хліб із томатами, часником та оливковою олією."
 
-#: includes/class-cmm-preview.php:402
+#: includes/class-cmm-preview.php:450
 msgid "Bread, tomatoes, garlic, olive oil, basil"
 msgstr "Хліб, томати, часник, оливкова олія, базилік"
 
-#: includes/class-cmm-preview.php:403
+#: includes/class-cmm-preview.php:451
 msgid "Caesar salad"
 msgstr "Салат «Цезар»"
 
-#: includes/class-cmm-preview.php:403
+#: includes/class-cmm-preview.php:451
 msgid "Crisp lettuce, croutons and parmesan with our own dressing."
 msgstr "Хрусткий салат, грінки й пармезан із нашою заправкою."
 
-#: includes/class-cmm-preview.php:403
+#: includes/class-cmm-preview.php:451
 msgid "Romaine lettuce, croutons, parmesan, anchovies, egg"
 msgstr "Салат ромен, грінки, пармезан, анчоуси, яйце"
 
-#: includes/class-cmm-preview.php:404
+#: includes/class-cmm-preview.php:452
 msgid "Tapas board"
 msgstr "Тапас-дошка"
 
-#: includes/class-cmm-preview.php:404
+#: includes/class-cmm-preview.php:452
 msgid "Olives, cheese, ham and bread to share."
 msgstr "Оливки, сир, шинка й хліб на компанію."
 
-#: includes/class-cmm-preview.php:404
+#: includes/class-cmm-preview.php:452
 msgid "Olives, cheese, cured ham, bread, tomatoes"
 msgstr "Оливки, сир, в’ялена шинка, хліб, томати"
 
-#: includes/class-cmm-preview.php:405
+#: includes/class-cmm-preview.php:453
 msgid "Baked salmon"
 msgstr "Запечений лосось"
 
-#: includes/class-cmm-preview.php:405
+#: includes/class-cmm-preview.php:453
 msgid "Oven-baked salmon with green asparagus and lemon."
 msgstr "Лосось із духовки із зеленою спаржею та лимоном."
 
-#: includes/class-cmm-preview.php:405
+#: includes/class-cmm-preview.php:453
 msgid "Salmon, asparagus, potatoes, lemon, butter"
 msgstr "Лосось, спаржа, картопля, лимон, вершкове масло"
 
-#: includes/class-cmm-preview.php:406
+#: includes/class-cmm-preview.php:454
 msgid "Beef steak"
 msgstr "Яловичий стейк"
 
-#: includes/class-cmm-preview.php:406
+#: includes/class-cmm-preview.php:454
 msgid "Grilled steak with fries and herb butter."
 msgstr "Стейк на грилі з картоплею фрі та трав’яним маслом."
 
-#: includes/class-cmm-preview.php:406
+#: includes/class-cmm-preview.php:454
 msgid "Beef, potatoes, butter, rosemary"
 msgstr "Яловичина, картопля, вершкове масло, розмарин"
 
-#: includes/class-cmm-preview.php:407
+#: includes/class-cmm-preview.php:455
 msgid "Pasta carbonara"
 msgstr "Паста карбонара"
 
-#: includes/class-cmm-preview.php:407
+#: includes/class-cmm-preview.php:455
 msgid "Spaghetti with bacon, egg yolk and parmesan."
 msgstr "Спагеті з беконом, жовтком і пармезаном."
 
-#: includes/class-cmm-preview.php:407
+#: includes/class-cmm-preview.php:455
 msgid "Spaghetti, bacon, egg, parmesan, black pepper"
 msgstr "Спагеті, бекон, яйце, пармезан, чорний перець"
 
-#: includes/class-cmm-preview.php:408
+#: includes/class-cmm-preview.php:456
 msgid "Chocolate cake"
 msgstr "Шоколадний торт"
 
-#: includes/class-cmm-preview.php:408
+#: includes/class-cmm-preview.php:456
 msgid "Rich chocolate cake with fresh raspberries."
 msgstr "Насичений шоколадний торт зі свіжою малиною."
 
-#: includes/class-cmm-preview.php:408
+#: includes/class-cmm-preview.php:456
 msgid "Chocolate, butter, eggs, flour, raspberries"
 msgstr "Шоколад, вершкове масло, яйця, борошно, малина"
 
-#: includes/class-cmm-preview.php:409
+#: includes/class-cmm-preview.php:457
 msgid "Ice cream"
 msgstr "Морозиво"
 
-#: includes/class-cmm-preview.php:409
+#: includes/class-cmm-preview.php:457
 msgid "Three scoops: vanilla, strawberry and chocolate."
 msgstr "Три кульки: ванільне, полуничне й шоколадне."
 
-#: includes/class-cmm-preview.php:409
+#: includes/class-cmm-preview.php:457
 msgid "Milk, cream, sugar, strawberries, cocoa"
 msgstr "Молоко, вершки, цукор, полуниця, какао"
 
-#: includes/class-cmm-preview.php:410
+#: includes/class-cmm-preview.php:458
 msgid "Cappuccino"
 msgstr "Капучино"
 
-#: includes/class-cmm-preview.php:410
+#: includes/class-cmm-preview.php:458
 msgid "Espresso with steamed milk."
 msgstr "Еспресо зі спіненим молоком."
 
-#: includes/class-cmm-preview.php:410
+#: includes/class-cmm-preview.php:458
 msgid "Espresso, milk"
 msgstr "Еспресо, молоко"
 
-#: includes/class-cmm-preview.php:411
+#: includes/class-cmm-preview.php:459
 msgid "Homemade lemonade"
 msgstr "Домашній лимонад"
 
-#: includes/class-cmm-preview.php:411
+#: includes/class-cmm-preview.php:459
 msgid "Fresh lemons, mint and a little sugar."
 msgstr "Свіжі лимони, м’ята й трохи цукру."
 
-#: includes/class-cmm-preview.php:411
+#: includes/class-cmm-preview.php:459
 msgid "Lemons, mint, sugar, water"
 msgstr "Лимони, м’ята, цукор, вода"
 
-#: includes/class-cmm-preview.php:417
+#: includes/class-cmm-preview.php:465
 msgid "Dinner"
 msgstr "Вечеря"
 
-#: includes/class-cmm-preview.php:418
+#: includes/class-cmm-preview.php:466
 msgid "Our evening menu with seasonal dishes."
 msgstr "Наше вечірнє меню із сезонних страв."
 
-#: includes/class-cmm-preview.php:428
+#: includes/class-cmm-preview.php:476
 msgid "Lunch"
 msgstr "Обід"
 
-#: includes/class-cmm-preview.php:429
+#: includes/class-cmm-preview.php:477
 msgid "Served every day from 11 to 15."
 msgstr "Подаємо щодня з 11 до 15."
 
-#: includes/class-cmm-preview.php:445
+#: includes/class-cmm-preview.php:493
 msgid "Tapas for the table"
 msgstr "Тапас на стіл"
 
-#: includes/class-cmm-preview.php:446
+#: includes/class-cmm-preview.php:494
 msgid "Choose your favourites – for 4 persons or more."
 msgstr "Оберіть улюблені страви – для 4 осіб і більше."
 

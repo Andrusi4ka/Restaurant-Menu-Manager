@@ -135,48 +135,52 @@ msgstr "Handlekurvsiden i sikkerhetskopien («%1$s») finnes ikke på denne nett
 msgid "The cart page of the backup (“%s”) is not on this website. Choose the page in Settings → Appearance → Cart."
 msgstr "Handlekurvsiden i sikkerhetskopien («%s») finnes ikke på denne nettsiden. Velg siden i Innstillinger → Utseende → Handlekurv."
 
-#: includes/class-cmm-cart.php:127
+#: includes/class-cmm-cart.php:128
 msgid "Added to the cart"
 msgstr "Lagt i handlekurven"
 
-#: includes/class-cmm-cart.php:128
+#: includes/class-cmm-cart.php:129
 msgid "Open the cart"
 msgstr "Åpne handlekurven"
 
-#: includes/class-cmm-cart.php:129
+#: includes/class-cmm-cart.php:130
 msgid "Remove"
 msgstr "Fjern"
 
-#: includes/class-cmm-cart.php:130
+#: includes/class-cmm-cart.php:131
 msgid "Checking the order…"
 msgstr "Sjekker bestillingen…"
 
-#: includes/class-cmm-cart.php:131 includes/admin/trait-cmm-admin-pages.php:39
+#: includes/class-cmm-cart.php:132 includes/admin/trait-cmm-admin-pages.php:39
 msgid "Loading…"
 msgstr "Laster…"
 
-#: includes/class-cmm-cart.php:132
+#: includes/class-cmm-cart.php:133
 msgid "Something went wrong. Please try again."
 msgstr "Noe gikk galt. Prøv igjen."
 
-#: includes/class-cmm-cart.php:133
+#: includes/class-cmm-cart.php:134
 msgid "per order"
 msgstr "per bestilling"
 
-#: includes/class-cmm-cart.php:134
+#: includes/class-cmm-cart.php:135
+msgid "In the preview the order is not sent."
+msgstr "I forhåndsvisningen sendes ikke bestillingen."
+
+#: includes/class-cmm-cart.php:136
 msgid "dish"
 msgstr "rett"
 
-#: includes/class-cmm-cart.php:135
+#: includes/class-cmm-cart.php:137
 #: includes/admin/trait-cmm-admin-assets.php:231
 msgid "dishes"
 msgstr "retter"
 
-#: includes/class-cmm-cart.php:136
+#: includes/class-cmm-cart.php:138
 msgid "This dish is no longer available."
 msgstr "Denne retten er ikke lenger tilgjengelig."
 
-#: includes/class-cmm-cart.php:137 includes/class-cmm-prices.php:212
+#: includes/class-cmm-cart.php:139 includes/class-cmm-prices.php:212
 #: includes/class-cmm-wpbakery.php:48
 #: includes/admin/trait-cmm-admin-design-basics.php:24
 #: includes/admin/trait-cmm-admin-shortcodes.php:59
@@ -184,7 +188,7 @@ msgstr "Denne retten er ikke lenger tilgjengelig."
 msgid "Menu"
 msgstr "Meny"
 
-#: includes/class-cmm-cart.php:138
+#: includes/class-cmm-cart.php:140
 msgid "Your order has been sent. The page is reloaded for a new order."
 msgstr "Bestillingen din er sendt. Siden lastes inn på nytt for en ny bestilling."
 
@@ -336,204 +340,204 @@ msgstr "Filen må ha en kolonne som heter «Navn»."
 msgid "Menu manager"
 msgstr "Menyansvarlig"
 
-#: includes/class-cmm-preview.php:80
+#: includes/class-cmm-preview.php:97
 msgid "The preview has expired. Reload the page of the settings."
 msgstr "Forhåndsvisningen er utløpt. Last inn siden med innstillingene på nytt."
 
-#: includes/class-cmm-preview.php:159
+#: includes/class-cmm-preview.php:207
 msgid "The demo dishes could not be made on this server, so the dishes of your website are shown."
 msgstr "Demorettene kunne ikke lages på denne serveren, derfor vises rettene fra nettsiden din."
 
-#: includes/class-cmm-preview.php:392
+#: includes/class-cmm-preview.php:440
 #: includes/admin/trait-cmm-admin-design-basics.php:203
 msgid "Starters"
 msgstr "Forretter"
 
-#: includes/class-cmm-preview.php:392
+#: includes/class-cmm-preview.php:440
 msgid "Small dishes to start the meal."
 msgstr "Små retter til å starte måltidet."
 
-#: includes/class-cmm-preview.php:393
+#: includes/class-cmm-preview.php:441
 msgid "Main courses"
 msgstr "Hovedretter"
 
-#: includes/class-cmm-preview.php:393
+#: includes/class-cmm-preview.php:441
 msgid "Made from scratch every day."
 msgstr "Laget fra bunnen av hver dag."
 
-#: includes/class-cmm-preview.php:394 includes/helpers/format.php:18
+#: includes/class-cmm-preview.php:442 includes/helpers/format.php:18
 msgid "Fish"
 msgstr "Fisk"
 
-#: includes/class-cmm-preview.php:395
+#: includes/class-cmm-preview.php:443
 msgid "Meat"
 msgstr "Kjøtt"
 
-#: includes/class-cmm-preview.php:396
+#: includes/class-cmm-preview.php:444
 msgid "Desserts"
 msgstr "Desserter"
 
-#: includes/class-cmm-preview.php:396
+#: includes/class-cmm-preview.php:444
 msgid "Something sweet to finish."
 msgstr "Noe søtt til slutt."
 
-#: includes/class-cmm-preview.php:397
+#: includes/class-cmm-preview.php:445
 msgid "Drinks"
 msgstr "Drikke"
 
-#: includes/class-cmm-preview.php:401
+#: includes/class-cmm-preview.php:449
 msgid "Tomato soup"
 msgstr "Tomatsuppe"
 
-#: includes/class-cmm-preview.php:401
+#: includes/class-cmm-preview.php:449
 msgid "Creamy soup of roasted tomatoes with fresh basil."
 msgstr "Kremet suppe av ristede tomater med frisk basilikum."
 
-#: includes/class-cmm-preview.php:401
+#: includes/class-cmm-preview.php:449
 msgid "Tomatoes, cream, onion, garlic, basil"
 msgstr "Tomater, fløte, løk, hvitløk, basilikum"
 
-#: includes/class-cmm-preview.php:402
+#: includes/class-cmm-preview.php:450
 msgid "Bruschetta"
 msgstr "Bruschetta"
 
-#: includes/class-cmm-preview.php:402
+#: includes/class-cmm-preview.php:450
 msgid "Toasted bread with tomatoes, garlic and olive oil."
 msgstr "Ristet brød med tomater, hvitløk og olivenolje."
 
-#: includes/class-cmm-preview.php:402
+#: includes/class-cmm-preview.php:450
 msgid "Bread, tomatoes, garlic, olive oil, basil"
 msgstr "Brød, tomater, hvitløk, olivenolje, basilikum"
 
-#: includes/class-cmm-preview.php:403
+#: includes/class-cmm-preview.php:451
 msgid "Caesar salad"
 msgstr "Cæsarsalat"
 
-#: includes/class-cmm-preview.php:403
+#: includes/class-cmm-preview.php:451
 msgid "Crisp lettuce, croutons and parmesan with our own dressing."
 msgstr "Sprø salat, krutonger og parmesan med vår egen dressing."
 
-#: includes/class-cmm-preview.php:403
+#: includes/class-cmm-preview.php:451
 msgid "Romaine lettuce, croutons, parmesan, anchovies, egg"
 msgstr "Romanosalat, krutonger, parmesan, ansjos, egg"
 
-#: includes/class-cmm-preview.php:404
+#: includes/class-cmm-preview.php:452
 msgid "Tapas board"
 msgstr "Tapasbrett"
 
-#: includes/class-cmm-preview.php:404
+#: includes/class-cmm-preview.php:452
 msgid "Olives, cheese, ham and bread to share."
 msgstr "Oliven, ost, skinke og brød til å dele."
 
-#: includes/class-cmm-preview.php:404
+#: includes/class-cmm-preview.php:452
 msgid "Olives, cheese, cured ham, bread, tomatoes"
 msgstr "Oliven, ost, spekeskinke, brød, tomater"
 
-#: includes/class-cmm-preview.php:405
+#: includes/class-cmm-preview.php:453
 msgid "Baked salmon"
 msgstr "Ovnsbakt laks"
 
-#: includes/class-cmm-preview.php:405
+#: includes/class-cmm-preview.php:453
 msgid "Oven-baked salmon with green asparagus and lemon."
 msgstr "Ovnsbakt laks med grønn asparges og sitron."
 
-#: includes/class-cmm-preview.php:405
+#: includes/class-cmm-preview.php:453
 msgid "Salmon, asparagus, potatoes, lemon, butter"
 msgstr "Laks, asparges, poteter, sitron, smør"
 
-#: includes/class-cmm-preview.php:406
+#: includes/class-cmm-preview.php:454
 msgid "Beef steak"
 msgstr "Biffsteik"
 
-#: includes/class-cmm-preview.php:406
+#: includes/class-cmm-preview.php:454
 msgid "Grilled steak with fries and herb butter."
 msgstr "Grillet biff med pommes frites og urtesmør."
 
-#: includes/class-cmm-preview.php:406
+#: includes/class-cmm-preview.php:454
 msgid "Beef, potatoes, butter, rosemary"
 msgstr "Storfekjøtt, poteter, smør, rosmarin"
 
-#: includes/class-cmm-preview.php:407
+#: includes/class-cmm-preview.php:455
 msgid "Pasta carbonara"
 msgstr "Pasta carbonara"
 
-#: includes/class-cmm-preview.php:407
+#: includes/class-cmm-preview.php:455
 msgid "Spaghetti with bacon, egg yolk and parmesan."
 msgstr "Spagetti med bacon, eggeplomme og parmesan."
 
-#: includes/class-cmm-preview.php:407
+#: includes/class-cmm-preview.php:455
 msgid "Spaghetti, bacon, egg, parmesan, black pepper"
 msgstr "Spagetti, bacon, egg, parmesan, sort pepper"
 
-#: includes/class-cmm-preview.php:408
+#: includes/class-cmm-preview.php:456
 msgid "Chocolate cake"
 msgstr "Sjokoladekake"
 
-#: includes/class-cmm-preview.php:408
+#: includes/class-cmm-preview.php:456
 msgid "Rich chocolate cake with fresh raspberries."
 msgstr "Fyldig sjokoladekake med friske bringebær."
 
-#: includes/class-cmm-preview.php:408
+#: includes/class-cmm-preview.php:456
 msgid "Chocolate, butter, eggs, flour, raspberries"
 msgstr "Sjokolade, smør, egg, mel, bringebær"
 
-#: includes/class-cmm-preview.php:409
+#: includes/class-cmm-preview.php:457
 msgid "Ice cream"
 msgstr "Iskrem"
 
-#: includes/class-cmm-preview.php:409
+#: includes/class-cmm-preview.php:457
 msgid "Three scoops: vanilla, strawberry and chocolate."
 msgstr "Tre kuler: vanilje, jordbær og sjokolade."
 
-#: includes/class-cmm-preview.php:409
+#: includes/class-cmm-preview.php:457
 msgid "Milk, cream, sugar, strawberries, cocoa"
 msgstr "Melk, fløte, sukker, jordbær, kakao"
 
-#: includes/class-cmm-preview.php:410
+#: includes/class-cmm-preview.php:458
 msgid "Cappuccino"
 msgstr "Cappuccino"
 
-#: includes/class-cmm-preview.php:410
+#: includes/class-cmm-preview.php:458
 msgid "Espresso with steamed milk."
 msgstr "Espresso med dampet melk."
 
-#: includes/class-cmm-preview.php:410
+#: includes/class-cmm-preview.php:458
 msgid "Espresso, milk"
 msgstr "Espresso, melk"
 
-#: includes/class-cmm-preview.php:411
+#: includes/class-cmm-preview.php:459
 msgid "Homemade lemonade"
 msgstr "Hjemmelaget limonade"
 
-#: includes/class-cmm-preview.php:411
+#: includes/class-cmm-preview.php:459
 msgid "Fresh lemons, mint and a little sugar."
 msgstr "Friske sitroner, mynte og litt sukker."
 
-#: includes/class-cmm-preview.php:411
+#: includes/class-cmm-preview.php:459
 msgid "Lemons, mint, sugar, water"
 msgstr "Sitroner, mynte, sukker, vann"
 
-#: includes/class-cmm-preview.php:417
+#: includes/class-cmm-preview.php:465
 msgid "Dinner"
 msgstr "Middag"
 
-#: includes/class-cmm-preview.php:418
+#: includes/class-cmm-preview.php:466
 msgid "Our evening menu with seasonal dishes."
 msgstr "Kveldsmenyen vår med sesongens retter."
 
-#: includes/class-cmm-preview.php:428
+#: includes/class-cmm-preview.php:476
 msgid "Lunch"
 msgstr "Lunsj"
 
-#: includes/class-cmm-preview.php:429
+#: includes/class-cmm-preview.php:477
 msgid "Served every day from 11 to 15."
 msgstr "Serveres hver dag fra 11 til 15."
 
-#: includes/class-cmm-preview.php:445
+#: includes/class-cmm-preview.php:493
 msgid "Tapas for the table"
 msgstr "Tapas til bordet"
 
-#: includes/class-cmm-preview.php:446
+#: includes/class-cmm-preview.php:494
 msgid "Choose your favourites – for 4 persons or more."
 msgstr "Velg favorittene dine – for 4 personer eller flere."
 

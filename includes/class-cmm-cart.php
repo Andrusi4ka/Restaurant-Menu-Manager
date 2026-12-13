@@ -114,6 +114,7 @@ class CMM_Cart {
 				'rest'    => esc_url_raw( rest_url( CMM_REST::NS . '/cart' ) ),
 				'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				'storage' => CMM_Preview::active() ? self::STORAGE . '-preview' : self::STORAGE, // The preview of the appearance: its demo dishes not in the real cart.
+				'preview' => CMM_Preview::cart(), // The preview's cart: its dishes and the answer for them, no server asked.
 				'mode'    => CMM_WPForms::checkout_mode(),
 				// “Goes to a page” (Settings → Appearance → Cart): the cart buttons lead there.
 				'page'    => self::cart_page_url(),
@@ -131,6 +132,7 @@ class CMM_Cart {
 					'loading'  => __( 'Loading…', 'restaurant-menu-manager' ),
 					'error'    => __( 'Something went wrong. Please try again.', 'restaurant-menu-manager' ),
 					'perOrder' => __( 'per order', 'restaurant-menu-manager' ),
+					'preview'  => __( 'In the preview the order is not sent.', 'restaurant-menu-manager' ),
 					'dish1'    => __( 'dish', 'restaurant-menu-manager' ),
 					'dishes'   => __( 'dishes', 'restaurant-menu-manager' ),
 					'gone'     => __( 'This dish is no longer available.', 'restaurant-menu-manager' ),

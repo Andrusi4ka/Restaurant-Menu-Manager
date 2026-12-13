@@ -17,12 +17,12 @@ trait CMM_Admin_Settings {
 	protected static function settings_tabs() {
 		return array(
 			'general'    => array( __( 'General', 'restaurant-menu-manager' ), 'dashicons-admin-generic', true ),
-			'design'     => array( __( 'Appearance', 'restaurant-menu-manager' ), 'dashicons-layout', true ),
-			'prices'     => array( __( 'Prices', 'restaurant-menu-manager' ), 'dashicons-money-alt', true ),
 			'ordering'   => array( __( 'Connecting to the website', 'restaurant-menu-manager' ), 'dashicons-admin-plugins', true ),
+			'prices'     => array( __( 'Prices', 'restaurant-menu-manager' ), 'dashicons-money-alt', true ),
+			'design'     => array( __( 'Appearance', 'restaurant-menu-manager' ), 'dashicons-layout', true ),
 			'texts'      => array( __( 'Texts', 'restaurant-menu-manager' ), 'dashicons-editor-textcolor', true ),
 			'shortcodes' => array( __( 'Shortcodes', 'restaurant-menu-manager' ), 'dashicons-shortcode', false ),
-			'access'   => array( __( 'Access', 'restaurant-menu-manager' ), 'dashicons-groups', false ),
+			'access'     => array( __( 'Access', 'restaurant-menu-manager' ), 'dashicons-groups', false ),
 			'import'     => array( __( 'Maintenance', 'restaurant-menu-manager' ), 'dashicons-admin-tools', false ),
 		);
 	}

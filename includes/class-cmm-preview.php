@@ -32,6 +32,23 @@ class CMM_Preview {
 	 */
 	protected static $on = false;
 
+	/**
+	 * The cart of the preview (the tabs Cart and Cart icon): a few demo dishes, the server's answer for them and
+	 * whether it opens at once (CMM_Cart::enqueue() gives it to cart.js); null: the cart as it is in the browser.
+	 *
+	 * @var array|null
+	 */
+	protected static $cart = null;
+
+	/**
+	 * The cart of the preview, for cart.js (null: none).
+	 *
+	 * @return array|null
+	 */
+	public static function cart() {
+		return self::$on ? self::$cart : null;
+	}
+
 	public static function init() {
 		if ( isset( $_GET['cmm_preview'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked in render().
 			add_action( 'template_redirect', array( __CLASS__, 'render' ), 0 );
@@ -102,14 +119,52 @@ class CMM_Preview {
 		$view = isset( $_POST['cmm_pv_view'] ) ? sanitize_key( wp_unslash( $_POST['cmm_pv_view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
 		// The whole page: all the menus, one for the category tabs and the dish window. A part (p-…): the menu it
 		// is in, the rest hidden by the class of the page (page()); the complex menu its own.
-		$one  = array( 'cats', 'dish', 'p-menu', 'p-search', 'p-catnav', 'p-cats', 'p-filters', 'p-dishes', 'p-window' );
+		$one  = array( 'cats', 'dish', 'p-menu', 'p-search', 'p-catnav', 'p-cats', 'p-filters', 'p-dishes', 'p-window', 'p-cart' );
 		$code = '[cmm_menu]';
 		if ( $demo && in_array( $view, $one, true ) ) {
 			$code = '[cmm_menu id="1"]';
 		} elseif ( $demo && 'p-fixed' === $view ) {
 			$code = '[cmm_menu id="3"]';
 		}
-		$html = do_shortcode( $code );
+		// The tabs Cart and Cart icon: a few demo dishes in the cart (not the real one: cart.js keeps it apart, CMM_Cart::enqueue()).
+		// Cart: it opens at once (the floating button behind it); on a page of its own (Presets: Page) that page.
+		// Cart icon: the icon in a header of a website, with the number and the sum.
+		// The other tabs: the cart empty (not the one of the tab Cart before).
+		$cartv = in_array( $view, array( 'p-cart', 'cart', 'p-carticon', 'carticon' ), true );
+		$empty = array(
+			'guests' => 1,
+			'items'  => array(),
+		);
+		self::$cart = array(
+			'cart' => $empty,
+			'view' => CMM_Cart::view( CMM_Cart::quote( $empty ) ),
+			'open' => 0,
+		);
+		if ( $demo && $cartv ) {
+			$cart       = array(
+				'guests' => 2,
+				'items'  => array(
+					array( 'menu' => 1, 'dish' => 1, 'qty' => 2 ),
+					array( 'menu' => 1, 'dish' => 5, 'qty' => 2 ),
+					array( 'menu' => 1, 'dish' => 9, 'qty' => 2 ),
+				),
+			);
+			$page       = 'page' === cmm_settings()['cart_click'];
+			self::$cart = array(
+				'cart' => $cart,
+				'view' => CMM_Cart::view( CMM_Cart::quote( $cart ) ),
+				'open' => in_array( $view, array( 'p-cart', 'cart' ), true ) && ! $page ? 1 : 0,
+			);
+			if ( 'p-cart' === $view && $page ) {
+				$code = '[cmm_cart]';
+			} elseif ( 'p-carticon' === $view ) {
+				$code = '';
+			}
+		}
+		$html = '' !== $code ? do_shortcode( $code ) : '';
+		if ( $demo && in_array( $view, array( 'p-carticon', 'carticon' ), true ) ) {
+			$html = '<header class="cmm-pv-header"><span class="cmm-pv-header__site">' . esc_html( get_bloginfo( 'name' ) ) . '</span><nav class="cmm-pv-header__nav" aria-hidden="true"><span></span><span></span><span></span></nav>' . do_shortcode( '[cmm_cart_icon]' ) . '</header>' . $html;
+		}
 		self::page( $html, $demo, 0 === strpos( $view, 'p-' ) ? substr( $view, 2 ) : '' );
 		self::demo_off();
 		exit;
@@ -150,6 +205,9 @@ body.cmm-preview-page > :not(.cmm-preview__wrap):not([class*="cmm"]):not(script)
 .cmm-pv-part--dishes .cmm-header, .cmm-pv-part--dishes .cmm-tools, .cmm-pv-part--dishes .cmm-cat ~ .cmm-cat,
 .cmm-pv-part--fixed .cmm-tools,
 .cmm-pv-part--menu .cmm-tools, .cmm-pv-part--menu .cmm-body { display: none !important; }
+.cmm-pv-header { display: flex; align-items: center; gap: 28px; margin: 0 0 32px; padding: 16px 24px; border-radius: 10px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); font: 600 18px/1.3 sans-serif; color: #1d2327; }
+.cmm-pv-header__nav { display: flex; gap: 18px; margin-left: auto; }
+.cmm-pv-header__nav span { width: 64px; height: 10px; border-radius: 5px; background: #dcdcde; }
 .cmm-preview__msg { margin: 0 0 20px; padding: 10px 14px; border-left: 4px solid #dba617; background: #fcf9e8; font: 14px/1.5 sans-serif; color: #1d2327; }
 </style>
 </head>

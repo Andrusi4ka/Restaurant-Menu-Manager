@@ -42,8 +42,8 @@
 		var el = document.getElementById(id);
 		return el && !el.hidden;
 	}
-	// The tab open: base | menus | search | catnav | cats | filters | dishes | window | fixed.
-	var TABS = ['base', 'menus', 'menu', 'search', 'catnav', 'cats', 'filters', 'dishes', 'window', 'fixed'];
+	// The tab open: base | menus | search | catnav | cats | filters | dishes | window | fixed | cart | carticon.
+	var TABS = ['base', 'menus', 'menu', 'search', 'catnav', 'cats', 'filters', 'dishes', 'window', 'fixed', 'cart', 'carticon'];
 	function tab() {
 		for (var i = 0; i < TABS.length; i++) {
 			if (shown('cmm-subpanel-' + TABS[i])) { return TABS[i]; }
@@ -59,6 +59,7 @@
 		var t = tab();
 		if (whole || t === 'base') {
 			if (t === 'window') { return 'dish'; }
+			if (t === 'cart' || t === 'carticon') { return t; } // The whole page with the demo cart (CMM_Preview::render()).
 			return t === 'catnav' || t === 'cats' ? 'cats' : '';
 		}
 		return 'p-' + t;

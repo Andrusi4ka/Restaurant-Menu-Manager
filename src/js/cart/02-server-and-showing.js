@@ -3,7 +3,27 @@
 	var seq = 0;
 	var timer = null;
 
+	// The preview of the appearance: the answer made with the page (its demo dishes are not in the database the
+	// server reads now), with the dishes still in the cart and their numbers; an order is not sent.
+	function previewAnswer(checkout) {
+		var v = JSON.parse(JSON.stringify(C.preview.view));
+		var qty = {};
+		state.items.forEach(function (i) { qty[i.menu + ':' + i.dish] = i.qty; });
+		v.parts = v.parts.map(function (p) {
+			p.lines = p.lines.filter(function (l) { return qty[l.key] !== undefined; });
+			p.lines.forEach(function (l) { l.qty = qty[l.key]; });
+			return p;
+		}).filter(function (p) { return p.lines.length; });
+		v.count = state.items.length;
+		if (checkout) {
+			v.ok = false;
+			v.errors = [I.preview];
+		}
+		return v;
+	}
+
 	function post(checkout) {
+		if (C.preview) { return Promise.resolve(previewAnswer(checkout)); }
 		var headers = { 'Content-Type': 'application/json' };
 		if (C.nonce) { headers['X-WP-Nonce'] = C.nonce; }
 		return fetch(C.rest, {

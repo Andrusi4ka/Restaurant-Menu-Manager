@@ -86,6 +86,7 @@
 	function load() {
 		var s = null;
 		try { s = JSON.parse(window.localStorage.getItem(C.storage) || 'null'); } catch (e) {}
+		if (C.preview) { s = JSON.parse(JSON.stringify(C.preview.cart)); } // The preview of the appearance: its demo cart.
 		state = {
 			guests: s && s.guests > 0 ? Math.round(s.guests) : 1, // At least one person.
 			items: s && Array.isArray(s.items) ? s.items.filter(function (i) { return i && i.menu; }) : [],

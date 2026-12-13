@@ -86,6 +86,7 @@
 	function load() {
 		var s = null;
 		try { s = JSON.parse(window.localStorage.getItem(C.storage) || 'null'); } catch (e) {}
+		if (C.preview) { s = JSON.parse(JSON.stringify(C.preview.cart)); } // The preview of the appearance: its demo cart.
 		state = {
 			guests: s && s.guests > 0 ? Math.round(s.guests) : 1, // At least one person.
 			items: s && Array.isArray(s.items) ? s.items.filter(function (i) { return i && i.menu; }) : [],
@@ -139,7 +140,27 @@
 	var seq = 0;
 	var timer = null;
 
+	// The preview of the appearance: the answer made with the page (its demo dishes are not in the database the
+	// server reads now), with the dishes still in the cart and their numbers; an order is not sent.
+	function previewAnswer(checkout) {
+		var v = JSON.parse(JSON.stringify(C.preview.view));
+		var qty = {};
+		state.items.forEach(function (i) { qty[i.menu + ':' + i.dish] = i.qty; });
+		v.parts = v.parts.map(function (p) {
+			p.lines = p.lines.filter(function (l) { return qty[l.key] !== undefined; });
+			p.lines.forEach(function (l) { l.qty = qty[l.key]; });
+			return p;
+		}).filter(function (p) { return p.lines.length; });
+		v.count = state.items.length;
+		if (checkout) {
+			v.ok = false;
+			v.errors = [I.preview];
+		}
+		return v;
+	}
+
 	function post(checkout) {
+		if (C.preview) { return Promise.resolve(previewAnswer(checkout)); }
 		var headers = { 'Content-Type': 'application/json' };
 		if (C.nonce) { headers['X-WP-Nonce'] = C.nonce; }
 		return fetch(C.rest, {
@@ -660,8 +681,9 @@
 
 	load();
 	restorePicks(); // A menu put together: its dishes chosen before, chosen again on the page.
-	view = state.items.length ? keptView(false) : null;
+	view = state.items.length ? (C.preview ? previewAnswer(false) : keptView(false)) : null;
 	renderAll();
+	if (C.preview && C.preview.open) { open(); } // The preview of the Cart tab: the cart open at once.
 	if (pageView) {
 		refresh(true); // The cart is on this page: show it now.
 	} else if (state.items.length && !viewIsFresh()) {

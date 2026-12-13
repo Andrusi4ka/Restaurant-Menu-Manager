@@ -108,8 +108,9 @@
 
 	load();
 	restorePicks(); // A menu put together: its dishes chosen before, chosen again on the page.
-	view = state.items.length ? keptView(false) : null;
+	view = state.items.length ? (C.preview ? previewAnswer(false) : keptView(false)) : null;
 	renderAll();
+	if (C.preview && C.preview.open) { open(); } // The preview of the Cart tab: the cart open at once.
 	if (pageView) {
 		refresh(true); // The cart is on this page: show it now.
 	} else if (state.items.length && !viewIsFresh()) {
