@@ -1069,6 +1069,20 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( '--cmm-b2-filter', $vars );
 	}
 
+	public function test_list_in_two_columns_by_default() {
+		// Default: two on a computer and a tablet, one on a phone; a larger screen's set one goes down.
+		$this->assertSame( array( 'd' => 2, 't' => 2, 'm' => 1 ), cmm_list_cols( cmm_default_settings() ) );
+		$this->assertSame( array( 'd' => 3, 't' => 3, 'm' => 3 ), cmm_list_cols( array( 'list_cols' => array( 'd' => '3', 't' => '', 'm' => '' ) ) ) );
+		$this->assertSame( array( 'd' => 1, 't' => 2, 'm' => 2 ), cmm_list_cols( array( 'list_cols' => array( 'd' => '1', 't' => '2', 'm' => '' ) ) ) );
+		$m    = $this->ids['menu'];
+		$this->settings( array( 'default_layout' => 'list', 'list_cols' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( 'has-l-cols', $html );
+		foreach ( array( '--cmm-l-cols-d:repeat(2, minmax(0, 1fr));', '--cmm-l-cols-t:repeat(2, minmax(0, 1fr));', '--cmm-l-cols-m:repeat(1, minmax(0, 1fr));' ) as $v ) {
+			$this->assertStringContainsString( $v, $html, $v );
+		}
+	}
+
 	public function test_buttons_frame_from_before() {
 		// Saved before 2026-12-13: one border, one corner, the padding above / below and at the sides: the box of four.
 		update_option(

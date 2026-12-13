@@ -509,10 +509,17 @@ class CMM_Admin {
 						return wp_nonce_url( admin_url( 'admin-post.php?action=cmm_menu_action&do=' . $do . '&menu=' . $m['id'] ), 'cmm_menu_action' );
 					};
 					$count = isset( $counts[ $m['id'] ] ) ? $counts[ $m['id'] ] : 0;
+					// The menu's picture (Menus → the menu → Picture) by its name, as the dishes' photos in the card; none: the name alone.
+					$pic = empty( $m['settings']['image_id'] ) ? '' : (string) wp_get_attachment_image_url( (int) $m['settings']['image_id'], 'thumbnail' );
 					?>
 					<div class="cmm-card cmm-menu-card">
 						<div class="cmm-menu-card__head">
-							<h2><?php echo esc_html( $m['name'] ); ?></h2>
+							<span class="cmm-menu-card__title">
+								<?php if ( $pic ) : ?>
+									<img class="cmm-menu-card__pic" src="<?php echo esc_url( $pic ); ?>" alt="" width="36" height="36" loading="lazy">
+								<?php endif; ?>
+								<h2><?php echo esc_html( $m['name'] ); ?></h2>
+							</span>
 							<span class="cmm-menu-card__pills">
 								<?php if ( 'fixed' === $m['menu_type'] ) : ?>
 									<span class="cmm-pill cmm-pill--complex"><?php esc_html_e( 'Complex', 'restaurant-menu-manager' ); ?></span>
@@ -1217,7 +1224,7 @@ class CMM_Admin {
 					</select>
 				</p>
 				<?php self::device_field( 'cartv_width', __( 'Width', 'restaurant-menu-manager' ), cmm_dev_values( $s['cartv_width'] ), array( 'min' => 260, 'max' => 1600, 'unit' => 'px', 'chain' => '440' ) ); ?>
-				<?php $colour( 'cartv_bg', 'Background-color', (string) $s['bg_color'] ); ?>
+				<?php $colour( 'cartv_bg', 'Background-color', '' !== (string) $s['bg_color'] ? (string) $s['bg_color'] : '#ffffff' ); ?>
 				<?php $colour( 'cartv_overlay', __( 'The page under the cart', 'restaurant-menu-manager' ), 'rgba(0,0,0,0.45)' ); ?>
 			</div>
 			<div class="cmm-row cmm-boxrow">
@@ -1291,7 +1298,7 @@ class CMM_Admin {
 					</select>
 				</p>
 				<?php $colour( 'cartv_total_color', __( 'Colour of the total', 'restaurant-menu-manager' ), (string) $s['text_color'] ); ?>
-				<?php $colour( 'cartv_foot_bg', __( 'Background of the bottom', 'restaurant-menu-manager' ), (string) $s['bg_color'] ); ?>
+				<?php $colour( 'cartv_foot_bg', __( 'Background of the bottom', 'restaurant-menu-manager' ), '' !== (string) $s['bg_color'] ? (string) $s['bg_color'] : '#ffffff' ); ?>
 			</div>
 			<h4 class="cmm-typo__sub"><?php esc_html_e( 'Total of the cart', 'restaurant-menu-manager' ); ?></h4>
 			<?php self::type_grid( $s, 'carttotal' ); ?>
@@ -3168,13 +3175,13 @@ class CMM_Admin {
 		<div class="cmm-card cmm-dish-for" data-view="list"<?php echo 'list' === $view ? '' : ' hidden'; ?>>
 			<h3 class="cmm-label-row"><?php esc_html_e( 'Arrangement', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_ll ); ?>" data-tip="<?php echo esc_attr( $tip_ll ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<?php self::device_field( 'list_cols', 'Columns', $s['list_cols'], array( 'choices' => array( '' => 'Default', '1' => '1', '2' => '2', '3' => '3' ), 'labels' => true, 'chain' => '' ) ); ?>
+				<?php self::device_field( 'list_cols', 'Columns', $s['list_cols'], array( 'choices' => array( '' => 'Default', '1' => '1', '2' => '2', '3' => '3' ), 'labels' => true, 'chain' => '', 'tip' => __( 'Default: 2 on a computer and a tablet, 1 on a phone. Empty on a tablet or phone: as on the larger screen when that one is set.', 'restaurant-menu-manager' ) ) ); ?>
 				<?php self::device_field( 'list_gap', 'Gap', $s['list_gap'], array( 'min' => 0, 'max' => 60, 'unit' => 'px', 'chain' => '', 'looks' => $llook['gap'] ) ); ?>
 				<?php
 				// The line between the columns, in the same row: its switch, then its colour (no label: the switch names it; both
 				// level with the fields of the row, admin.css). Greyed while the list has fewer
-				// than 2 columns on every screen (Default: 1; admin-cart.js: syncDivider()); its colour also while the line is off.
-				$div_cols = max( array_map( 'intval', cmm_dev_chain( cmm_dev_values( $s['list_cols'] ), '1' ) ) ) > 1;
+				// than 2 columns on every screen (Default: 2, a phone 1; admin-cart.js: syncDivider()); its colour also while the line is off.
+				$div_cols = max( cmm_list_cols( $s ) ) > 1;
 				$div_on   = ! empty( $s['list_divider'] );
 				$tip_dv   = __( 'Only on the screens where the list has 2 or 3 columns (Columns).', 'restaurant-menu-manager' );
 				?>
@@ -3780,7 +3787,7 @@ class CMM_Admin {
 				<div class="cmm-boxset__border">
 					<div class="cmm-field">
 						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Background-color' ); ?></label></span>
-						<?php self::color_pick( 's[dm_bg]', (string) $s['dm_bg'], (string) $s['bg_color'], 'background-color', true ); ?>
+						<?php self::color_pick( 's[dm_bg]', (string) $s['dm_bg'], '' !== (string) $s['bg_color'] ? (string) $s['bg_color'] : '#ffffff', 'background-color', true ); ?>
 					</div>
 					<p class="cmm-field cmm-bdep<?php echo esc_attr( $bd_off ); ?>"><label for="cmm-dm-border-style">Border-style</label>
 						<select id="cmm-dm-border-style" name="s[dm_border_style]"<?php echo $bd_off ? ' tabindex="-1"' : ''; ?>>
@@ -4035,7 +4042,7 @@ class CMM_Admin {
 			'card_color'   => __( 'Card background', 'restaurant-menu-manager' ),
 			'line_color'   => __( 'Line colour', 'restaurant-menu-manager' ),
 		);
-		$tip      = __( 'The colours of the whole menu. Main colour: buttons, headings, the chosen tab and other accents. Muted text: descriptions, units, notes. Menu background: under the menu. Card background: dish cards, menu pictures, boxes. Line colour: the thin lines and borders (tabs, the search field, frames, dots, the cart’s lines); empty: as now. Every part with a colour of its own under Appearance takes these when that is empty.', 'restaurant-menu-manager' );
+		$tip      = __( 'The colours of the whole menu. Main colour: buttons, headings, the chosen tab and other accents. Muted text: descriptions, units, notes. Menu background: under the menu; empty – the page’s own (the cart, the dish window and the search bar stay white). Card background: dish cards, menu pictures, boxes. Line colour: the thin lines and borders (tabs, the search field, frames, dots, the cart’s lines); empty: as now. Every part with a colour of its own under Appearance takes these when that is empty.', 'restaurant-menu-manager' );
 		$tip_r    = __( 'The corners every part takes while its own Border-radius is empty: the buttons (Basics → Buttons), the dish cards and their photos, the dish window, the photos of the menu and of the categories, the menu and category pictures, the complex menu, the cart, the box “No dishes match”. The tabs and the filter buttons keep their look’s corners.', 'restaurant-menu-manager' );
 		?>
 		<div class="cmm-card cmm-basecolors">
@@ -4045,7 +4052,7 @@ class CMM_Admin {
 				<?php foreach ( $colors as $k => $label ) : ?>
 					<div class="cmm-field">
 						<div class="cmm-resp__head"><span><?php echo esc_html( $label ); ?></span></div>
-						<?php self::color_pick( 's[' . $k . ']', (string) $s[ $k ], 'line_color' === $k ? 'rgba(0,0,0,0.1)' : (string) $defaults[ $k ], $label, 'line_color' === $k ); // The lines: may stay empty (as now). ?>
+						<?php self::color_pick( 's[' . $k . ']', (string) $s[ $k ], 'line_color' === $k ? 'rgba(0,0,0,0.1)' : ( 'bg_color' === $k ? 'rgba(0,0,0,0)' : (string) $defaults[ $k ] ), $label, in_array( $k, array( 'line_color', 'bg_color' ), true ) ); // The lines and the menu's background: may stay empty (as now; the page's own). ?>
 					</div>
 				<?php endforeach; ?>
 			</div>
@@ -6055,10 +6062,11 @@ class CMM_Admin {
 		$in  = cmm_catimg_migrate( cmm_dm_migrate( cmm_filt_migrate( cmm_cat_view_migrate( $in ) ) ) ); // Looks chosen as before (a backup): the categories', the filter buttons', the dish window's, the category photo's four sides.
 		$d   = cmm_default_settings();
 		$out = array();
-		foreach ( array( 'accent_color', 'text_color', 'muted_color', 'bg_color', 'card_color' ) as $k ) {
+		foreach ( array( 'accent_color', 'text_color', 'muted_color', 'card_color' ) as $k ) {
 			$c         = cmm_sanitize_color( isset( $in[ $k ] ) ? $in[ $k ] : '' );
 			$out[ $k ] = $c ? $c : $d[ $k ];
 		}
+		$out['bg_color'] = cmm_sanitize_color( isset( $in['bg_color'] ) ? $in['bg_color'] : '' ); // '' = the page's own.
 		$out['line_color'] = cmm_sanitize_color( isset( $in['line_color'] ) ? $in['line_color'] : '' ); // '' = as now.
 		$out['currency'] = sanitize_text_field( isset( $in['currency'] ) ? $in['currency'] : '' );
 		// Fonts: "f:{key}" of cmm_fonts(), "g:{family}" of the Google catalogue

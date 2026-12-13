@@ -1229,8 +1229,30 @@
 		}
 	}
 
+	// The bar staying at the top (the search, the tabs): solid only while it is there and the page scrolls under it
+	// (is-pinned); in its own place it is as the page (no band of another colour). A mark of 1 px just before it
+	// shows where its own place is.
+	function pinWatch(bar) {
+		var mark = document.createElement('span');
+		mark.setAttribute('aria-hidden', 'true');
+		mark.style.cssText = 'display:block;height:0;margin:0;padding:0;visibility:hidden';
+		bar.parentNode.insertBefore(mark, bar);
+		var busy = false;
+		function check() {
+			busy = false;
+			var cs = getComputedStyle(bar);
+			var pinned = cs.position === 'sticky' && mark.getBoundingClientRect().top < (parseFloat(cs.top) || 0) - 0.5;
+			bar.classList.toggle('is-pinned', pinned);
+		}
+		function later() { if (!busy) { busy = true; window.requestAnimationFrame(check); } }
+		window.addEventListener('scroll', later, { passive: true });
+		window.addEventListener('resize', later);
+		check();
+	}
+
 	function boot() {
 		$$('.cmm-part--sticky').forEach(freeSticky);
+		$$('.cmm-tools, .cmm.cmm-part--sticky').forEach(pinWatch);
 		$$('.cmm-multi').forEach(setupMulti);
 		$$('.cmm[data-menu]').forEach(init);
 		$$('.cmm-cattiles').forEach(setupCompact);

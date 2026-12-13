@@ -46,8 +46,8 @@ function cmm_build_default_settings() {
 		'accent_color'      => '#b5651d',
 		'text_color'        => '#222222',
 		'muted_color'       => '#6b6b6b',
-		'bg_color'          => '#ffffff',
-		'card_color'        => '#faf7f2',
+		'bg_color'          => '', // Under the menu: '' = the page's own (the cart, the dish window, the search bar: white).
+		'card_color'        => '#f5f5f5', // Neutral (before 2026-12-13: #faf7f2).
 		'line_color'        => '', // The lines and thin borders ('' = rgba(0,0,0,0.1), as now): cmm_line_color().
 		'font_family'       => 'inherit', // See cmm_font_stack().
 		'heading_font'      => 'inherit',
@@ -74,7 +74,7 @@ function cmm_build_default_settings() {
 		'grid_lift'         => 0, // The card rises a little under the mouse.
 		// Dish cards as a list.
 		'list_style'        => 'cards', // cards | lines | menu (name …… price) | compact; see cmm_list_styles().
-		'list_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // Columns of the list ('' = 1).
+		'list_cols'         => array( 'd' => '', 't' => '', 'm' => '' ), // Columns of the list ('' = cmm_list_cols_look(): 2, a phone 1).
 		'list_divider'      => 0,  // A line between the columns of the list.
 		'list_divider_color' => '', // '' = the line colour.
 		// The dots between the name and the price (Restaurant menu, price on the right): '' = the line colour, 2px, dotted.
@@ -3924,6 +3924,31 @@ function cmm_list_leader( $s, $style = '' ) {
  * @param string $style cmm_list_styles() key.
  * @return array [ 'img' => d/t/m, 'gap' => d/t/m ].
  */
+/**
+ * The list's columns when not set (Default): two on a computer and a tablet,
+ * one on a phone.
+ *
+ * @return array 'd' | 't' | 'm' => number.
+ */
+function cmm_list_cols_look() {
+	return array( 'd' => 2, 't' => 2, 'm' => 1 );
+}
+
+/**
+ * The columns of the list on each screen: its own, else the larger screen's
+ * set one, else the default (cmm_list_cols_look()).
+ *
+ * @param array $s Settings.
+ * @return array 'd' | 't' | 'm' => 1–3.
+ */
+function cmm_list_cols( $s ) {
+	$out = array();
+	foreach ( cmm_dev_chain_look( isset( $s['list_cols'] ) ? $s['list_cols'] : array(), cmm_list_cols_look() ) as $dev => $one ) {
+		$out[ $dev ] = max( 1, min( 3, (int) $one[0] ) );
+	}
+	return $out;
+}
+
 function cmm_list_looks( $style ) {
 	$small = array( 'd' => 64, 't' => 64, 'm' => 56 );
 	$big   = array( 'd' => 120, 't' => 120, 'm' => 84 );

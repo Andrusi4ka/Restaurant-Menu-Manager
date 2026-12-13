@@ -185,7 +185,8 @@ class CMM_Frontend {
 			'--cmm-accent' => cmm_sanitize_color( $s['accent_color'] ),
 			'--cmm-text'   => cmm_sanitize_color( $s['text_color'] ),
 			'--cmm-muted'  => cmm_sanitize_color( $s['muted_color'] ),
-			'--cmm-bg'     => cmm_sanitize_color( $s['bg_color'] ),
+			'--cmm-bg'     => cmm_sanitize_color( $s['bg_color'] ), // Empty: white for the cart, the dish window, the search bar (the design's).
+			'--cmm-menu-bg' => cmm_sanitize_color( $s['bg_color'] ), // Under the menu; empty: the page's own.
 			'--cmm-card'   => cmm_sanitize_color( $s['card_color'] ),
 			'--cmm-line'   => cmm_sanitize_color( $s['line_color'] ), // Empty: the design's.
 			'--cmm-add-ok' => cmm_sanitize_color( $s['add_added_color'] ), // “✓ Added” (empty: as the look).
@@ -1311,14 +1312,11 @@ class CMM_Frontend {
 			if ( ! empty( $s['list_lift'] ) ) {
 				$cls[] = 'cmm--lift';
 			}
-			$per_dev(
-				'l-cols',
-				$s['list_cols'],
-				array( 'd' => 1, 't' => 1, 'm' => 1 ),
-				static function ( $n ) {
-					return 'repeat(' . max( 1, min( 3, (int) $n ) ) . ', minmax(0, 1fr))';
-				}
-			);
+			// The columns on each screen, always (Default: two, a phone one – cmm_list_cols_look()).
+			$cls[] = 'has-l-cols';
+			foreach ( cmm_list_cols( $s ) as $dev => $n ) {
+				$vars .= '--cmm-l-cols-' . $dev . ':repeat(' . $n . ', minmax(0, 1fr));';
+			}
 			if ( 'compact' === $layout ) {
 				$cls[] = 'cmm--list'; // From before: a list with lines, no pictures.
 			}
@@ -1328,8 +1326,8 @@ class CMM_Frontend {
 			// A line between the columns: the number of columns on each screen as classes (the design's CSS draws it).
 			if ( ! empty( $s['list_divider'] ) ) {
 				$cls[] = 'cmm--divider';
-				foreach ( cmm_dev_chain( cmm_dev_values( $s['list_cols'] ), '1' ) as $dev => $n ) {
-					$cls[] = 'cmm--lc-' . $dev . max( 1, min( 3, (int) $n ) );
+				foreach ( cmm_list_cols( $s ) as $dev => $n ) {
+					$cls[] = 'cmm--lc-' . $dev . $n;
 				}
 				$dc = cmm_sanitize_color( $s['list_divider_color'] );
 				if ( $dc ) {

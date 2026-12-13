@@ -334,13 +334,14 @@
 		$('.cmm-more-on').on('change', syncMore);
 		syncMore();
 		// Dish cards → Arrangement (a list): the line between the columns greyed while the list has fewer than 2 columns
-		// on every screen (an empty tablet / phone: as the larger screen; Default: 1); its colour also while the line is off.
+		// on every screen (an empty tablet / phone: as the larger screen when that one is set, else Default: 2, a phone 1 –
+		// cmm_list_cols()); its colour also while the line is off.
 		function syncDivider() {
-			var prev = '1', cols = false;
+			var look = { d: '2', t: '2', m: '1' }, prev = '', cols = false;
 			DEVS.forEach(function (d) {
 				var v = String($('[name="s[list_cols][' + d + ']"]').val() || '');
 				prev = v !== '' ? v : prev;
-				cols = cols || Number(prev) > 1;
+				cols = cols || Number(prev !== '' ? prev : look[d]) > 1;
 			});
 			var on = $('.cmm-divider-on').prop('checked');
 			$('.cmm-divider-dep').toggleClass('is-off', !cols);

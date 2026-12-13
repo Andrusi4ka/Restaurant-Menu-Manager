@@ -70,6 +70,8 @@
 .cmm-menu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; }
 .cmm-menu-card__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .cmm-menu-card__head h2 { margin: 0; }
+.cmm-menu-card__title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cmm-menu-card__pic { flex: none; width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #e2e4e7; } /* The menu's picture by its name: as the dishes' photos in the card (.cmm-thumb__img). */
 .cmm-menu-card { display: flex; flex-direction: column; }
 .cmm-menu-card__facts { margin: 12px 0 14px; color: #50575e; font-size: 14px; }
 /* Buttons as in the dishes table (.cmm-row-actions, small buttons), at the bottom of the card. */

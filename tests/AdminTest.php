@@ -163,6 +163,17 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringContainsString( 'notice-success', $html );
 	}
 
+	public function test_menu_cards_with_the_menu_picture() {
+		$img = $this->image();
+		$this->menu( array( 'name' => 'Pictured', 'settings' => array( 'image_id' => $img ) ) );
+		$this->menu( array( 'name' => 'Plain' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_menus' ) );
+		// By the name (as the dishes' photos), only for the menu with a picture.
+		$this->assertMatchesRegularExpression( '/<span class="cmm-menu-card__title">\s*<img class="cmm-menu-card__pic" src="[^"]+" alt="" width="36" height="36" loading="lazy">\s*<h2>Pictured<\/h2>/', $html );
+		$this->assertMatchesRegularExpression( '/<span class="cmm-menu-card__title">\s*<h2>Plain<\/h2>/', $html );
+		$this->assertSame( 1, substr_count( $html, 'cmm-menu-card__pic' ) );
+	}
+
 	public function test_prices_page() {
 		$this->data();
 		$_GET['cmm_msg'] = 'invalid';
@@ -435,17 +446,17 @@ class AdminTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( 'Margin, border, padding &amp; radius', $box );
 		$this->assertMatchesRegularExpression( '/name="s\[card_btn_full\]\[t\]"(?:(?!<\/select>).)*<option value="auto"[^>]*>Default/s', $html, '“Add”: its width in a list.' );
 		// Arrangement (both views); a list: the line between the columns in the row of Columns and Gap – its switch, then
-		// Border-color; greyed with fewer than 2 columns on every screen (Default: 1), its colour also while the line is off.
+		// Border-color; greyed with fewer than 2 columns on every screen (Default: 2, a phone 1 – so on), its colour also while the line is off.
 		$this->assertSame( 2, substr_count( substr( $html, strpos( $html, 'id="cmm-subpanel-dishes"' ), strpos( $html, 'id="cmm-subpanel-window"' ) - strpos( $html, 'id="cmm-subpanel-dishes"' ) ), '<h3 class="cmm-label-row">Arrangement' ) );
 		$this->assertStringNotContainsString( '<h3 class="cmm-label-row">Layout', $html );
-		$this->assertMatchesRegularExpression( '/name="s\[list_gap\]\[m\]"[^>]*>\s*<span class="cmm-resp__unit"[^<]*<\/span>\s*<\/div>\s*<\/div>\s*<div class="cmm-field cmm-resp cmm-resp--check cmm-divider-dep is-off">\s*<div class="cmm-resp__head">\s*<label class="cmm-choice"><input type="checkbox" class="cmm-divider-on" name="s\[list_divider\]" value="1"\s+tabindex="-1">/', $html );
-		$this->assertMatchesRegularExpression( '/<div class="cmm-field cmm-divider-dep cmm-divider-more is-off is-unset">\s*<span class="cmm-color-pick/', $html, 'Its colour without a label (the switch names it).' );
+		$this->assertMatchesRegularExpression( '/name="s\[list_gap\]\[m\]"[^>]*>\s*<span class="cmm-resp__unit"[^<]*<\/span>\s*<\/div>\s*<\/div>\s*<div class="cmm-field cmm-resp cmm-resp--check cmm-divider-dep">\s*<div class="cmm-resp__head">\s*<label class="cmm-choice"><input type="checkbox" class="cmm-divider-on" name="s\[list_divider\]" value="1"\s*>/', $html, 'Default: 2 columns, the line can be switched on.' );
+		$this->assertMatchesRegularExpression( '/<div class="cmm-field cmm-divider-dep cmm-divider-more is-unset">\s*<span class="cmm-color-pick/', $html, 'Its colour without a label (the switch names it).' );
 		// A list as lines: the preset's line is a border, so they are on.
-		$this->settings( array( 'default_layout' => 'list', 'list_style' => 'lines', 'list_divider' => 1 ) );
+		$this->settings( array( 'default_layout' => 'list', 'list_style' => 'lines', 'list_divider' => 1, 'list_cols' => array( 'd' => '1', 't' => '', 'm' => '' ) ) );
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$this->assertStringContainsString( '<p class="cmm-field cmm-bdep"><label for="cmm-dish-border-style">', $html );
-		$this->assertStringContainsString( '<div class="cmm-field cmm-divider-dep cmm-divider-more is-off">', $html, 'The line on, still 1 column.' );
-		$this->settings( array( 'list_cols' => array( 'd' => '', 't' => '2', 'm' => '' ) ) );
+		$this->assertStringContainsString( '<div class="cmm-field cmm-divider-dep cmm-divider-more is-off">', $html, 'The line on, 1 column everywhere.' );
+		$this->settings( array( 'list_cols' => array( 'd' => '1', 't' => '2', 'm' => '' ) ) );
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$this->assertStringContainsString( '<div class="cmm-field cmm-divider-dep cmm-divider-more">', $html, '2 columns on a tablet (and a phone): on.' );
 		$this->assertStringContainsString( '<div class="cmm-field cmm-resp cmm-resp--check cmm-divider-dep">', $html );
@@ -1866,7 +1877,7 @@ class AdminTest extends RMM_TestCase {
 		// As the pictures look: the corners of Basics greyed (not filled in), the background the card's colour, the photo's corners the frame's.
 		$this->assertMatchesRegularExpression( '/id="cmm-menus-radius-d-0"[^>]*value=""[^>]*placeholder="10"/', $st );
 		$this->assertMatchesRegularExpression( '/id="cmm-menus-margin-d-0"[^>]*value=""[^>]*placeholder="0"/', $st, 'Empty: the preset\'s, greyed.' );
-		$this->assertStringContainsString( '<span class="cmm-color-pick" data-default="#faf7f2" data-empty="1">' . "\n\t\t\t<input type=\"hidden\" class=\"cmm-color-pick__value\" name=\"s[menus_cap_bg]\"", $st );
+		$this->assertStringContainsString( '<span class="cmm-color-pick" data-default="#f5f5f5" data-empty="1">' . "\n\t\t\t<input type=\"hidden\" class=\"cmm-color-pick__value\" name=\"s[menus_cap_bg]\"", $st );
 		$this->assertMatchesRegularExpression( '/name="s\[menus_img_radius\]\[d\]"[^>]*placeholder="10"/', $pics );
 		$block = substr( $pics, strpos( $pics, 'id="cmm-menus-lbl-block"' ) );
 		$block = substr( $block, 0, strpos( $block, 'id="cmm-menus-lbl-name"' ) );
