@@ -578,6 +578,15 @@
 		});
 		// The pictures → Content → Number of dishes: its fields only while it is shown.
 		$('.cmm-menus-count-on input').on('change', function () { picScope(this).find('.cmm-menus-count-more').prop('hidden', !this.checked); });
+		// An aspect-ratio's width : height on each screen: the empty ones show the larger screen's (the computer's: prev).
+		function ratioPlaceholders($r, prev) {
+			$r.find('.cmm-ratio-own__inputs').each(function () {
+				var $n = $(this).find('input');
+				$n.eq(0).attr('placeholder', prev[0]);
+				$n.eq(1).attr('placeholder', prev[1]);
+				if (Number($n.eq(0).val()) > 0 && Number($n.eq(1).val()) > 0) { prev = [$n.eq(0).val(), $n.eq(1).val()]; }
+			});
+		}
 		// The pictures' aspect-ratio on each screen: empty numbers greyed, the larger screen's
 		// (the computer: the layout's, 4 : 3; the name on the picture 4 : 5).
 		$('.cmm-tile-ratio').each(function () {
@@ -585,12 +594,7 @@
 			var $tile = $('[name="' + $r.data('tile') + '"]');
 			function sync() {
 				var prev = $r.data('presetRatio') || ratios[tileOf($r.data('tile'))] || [4, 3]; // The menu pictures: their preset's.
-				$r.find('.cmm-ratio-own__inputs').each(function () {
-					var $n = $(this).find('input');
-					$n.eq(0).attr('placeholder', prev[0]);
-					$n.eq(1).attr('placeholder', prev[1]);
-					if (Number($n.eq(0).val()) > 0 && Number($n.eq(1).val()) > 0) { prev = [$n.eq(0).val(), $n.eq(1).val()]; }
-				});
+				ratioPlaceholders($r, prev);
 			}
 			$tile.on('change', sync);
 			$r.on('input change', 'input', sync);
@@ -716,12 +720,7 @@
 			$r.on('input change', 'input', function () {
 				// The dish cards' photos: the preset's (data-def, changed with it).
 				var prev = $r.is('[data-def]') ? String($r.attr('data-def')).split(':') : def;
-				$r.find('.cmm-ratio-own__inputs').each(function () {
-					var $n = $(this).find('input');
-					$n.eq(0).attr('placeholder', prev[0]);
-					$n.eq(1).attr('placeholder', prev[1]);
-					if (Number($n.eq(0).val()) > 0 && Number($n.eq(1).val()) > 0) { prev = [$n.eq(0).val(), $n.eq(1).val()]; }
-				});
+				ratioPlaceholders($r, prev);
 			});
 		});
 		function syncMd() {

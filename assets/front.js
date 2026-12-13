@@ -16,13 +16,49 @@
 	function norm(s) {
 		return String(s || '').toLowerCase().trim();
 	}
-	function storageGet(key) {
-		try { return JSON.parse(window.localStorage.getItem(key) || 'null'); } catch (e) { return null; }
+	// Whether a dish matches the search words, the diets chosen and the allergens left out.
+	function dishMatch(art, words, sel) {
+		var key = art.getAttribute('data-search') || '';
+		var d = (art.getAttribute('data-diets') || '').split(' ');
+		var a = (art.getAttribute('data-allergens') || '').split(' ');
+		return words.every(function (w) { return key.indexOf(w) !== -1; }) &&
+			sel.diets.every(function (x) { return d.indexOf(x) !== -1; }) &&
+			!sel.without.some(function (x) { return a.indexOf(x) !== -1; });
 	}
-	function storageSet(key, val) {
-		try {
-			if (val === null) { window.localStorage.removeItem(key); } else { window.localStorage.setItem(key, JSON.stringify(val)); }
-		} catch (e) { /* private mode – fine */ }
+	// The search, the diet buttons, the allergens and “Clear” of a block (f: its finder): each change
+	// keeps the choice in sel and calls apply.
+	function wireFilters(f, search, boxes, sel, apply) {
+		if (search) {
+			var timer;
+			search.addEventListener('input', function () {
+				clearTimeout(timer);
+				timer = setTimeout(apply, 120);
+			});
+		}
+		f.all('.cmm-chip--diet').forEach(function (chip) {
+			chip.addEventListener('click', function (e) {
+				toggleDiet(chip, e);
+				sel.diets = f.all('.cmm-chip--diet[aria-pressed="true"]').map(function (x) { return x.getAttribute('data-diet'); })
+					.filter(function (k, i, all) { return all.indexOf(k) === i; });
+				apply();
+			});
+		});
+		f.all('.cmm-allergen-filter input').forEach(function (cb) {
+			cb.addEventListener('change', function () {
+				sel.without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
+				f.all('.cmm-allergen-filter__toggle').forEach(function (sum) { sum.classList.toggle('is-active', sel.without.length > 0); });
+				apply();
+			});
+		});
+		pruneFilters(f, boxes);
+		f.all('.cmm-filters__clear').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				clearFilters(f);
+				sel.diets = [];
+				sel.without = [];
+				apply();
+			});
+		});
 	}
 	function toast(root, msg) {
 		var t = document.createElement('div');
@@ -193,8 +229,7 @@
 		var activeCat = '';
 		var anchor = catMode(f.one(CHIPS)) === 'anchor'; // The buttons go to their category (no filter).
 		var deepLink = false; // A category is being shown for a link (no scroll, the address is kept).
-		var diets = [];
-		var without = [];
+		var sel = { diets: [], without: [] }; // The diets chosen, the allergens left out.
 		var everywhere = searchesAll(search);
 		var shown = searchExtras(search, function () { apply(); });
 
@@ -212,13 +247,7 @@
 				var secVisible = false;
 				var catOk = !cat || whole || sec.getAttribute('data-cat') === cat;
 				$$('.cmm-dish', sec).forEach(function (art) {
-					var key = art.getAttribute('data-search') || '';
-					var d = (art.getAttribute('data-diets') || '').split(' ');
-					var a = (art.getAttribute('data-allergens') || '').split(' ');
-					var ok = catOk &&
-						words.every(function (w) { return key.indexOf(w) !== -1; }) &&
-						diets.every(function (x) { return d.indexOf(x) !== -1; }) &&
-						!without.some(function (x) { return a.indexOf(x) !== -1; });
+					var ok = catOk && dishMatch(art, words, sel);
 					art.parentNode.hidden = !ok;
 					if (ok) { secVisible = true; }
 				});
@@ -229,21 +258,13 @@
 				if (secVisible) { any = true; }
 			});
 			if (noRes) { noRes.hidden = any; }
-			groupResults(root, cat || words.length || diets.length || without.length);
+			groupResults(root, cat || words.length || sel.diets.length || sel.without.length);
 			shown(groupBoxes(root), words.length > 0);
-			showClear(f, diets.length > 0 || without.length > 0);
+			showClear(f, sel.diets.length > 0 || sel.without.length > 0);
 			refold(root); // Long categories: a search or filter shows every match.
 			groupSpy(root);
 		}
 		root.cmmApply = apply;
-
-		if (search) {
-			var timer;
-			search.addEventListener('input', function () {
-				clearTimeout(timer);
-				timer = setTimeout(apply, 120);
-			});
-		}
 
 		// Table of contents (only the group's first block moves the page).
 		if (anchor && groupBoxes(root)[0] === root) {
@@ -280,32 +301,7 @@
 			});
 		}
 
-		f.all('.cmm-chip--diet').forEach(function (chip) {
-			chip.addEventListener('click', function (e) {
-				toggleDiet(chip, e);
-				diets = f.all('.cmm-chip--diet[aria-pressed="true"]').map(function (x) { return x.getAttribute('data-diet'); })
-					.filter(function (k, i, all) { return all.indexOf(k) === i; });
-				apply();
-			});
-		});
-
-		f.all('.cmm-allergen-filter input').forEach(function (cb) {
-			cb.addEventListener('change', function () {
-				without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
-				f.all('.cmm-allergen-filter__toggle').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
-				apply();
-			});
-		});
-
-		pruneFilters(f, groupBoxes(root));
-		f.all('.cmm-filters__clear').forEach(function (btn) {
-			btn.addEventListener('click', function () {
-				clearFilters(f);
-				diets = [];
-				without = [];
-				apply();
-			});
-		});
+		wireFilters(f, search, groupBoxes(root), sel, apply);
 
 		// Share a direct link to a dish.
 		$$('.cmm-share', root).forEach(function (btn) {
@@ -1074,8 +1070,7 @@
 		var catChips = f.all('.cmm-nav:not(.cmm-nav--menus) .cmm-chip');
 		var activeCat = '';
 		var anchor = catMode(catChips[0]) === 'anchor'; // The buttons go to their category (no filter).
-		var diets = [];
-		var without = [];
+		var sel = { diets: [], without: [] }; // The diets chosen, the allergens left out.
 		var everywhere = searchesAll(search);
 		var shown = searchExtras(search, function () { apply(); });
 
@@ -1090,7 +1085,7 @@
 		function apply() {
 			var q = norm(search ? search.value : '');
 			var words = q ? q.split(/\s+/) : [];
-			var filtering = words.length || diets.length || without.length;
+			var filtering = words.length || sel.diets.length || sel.without.length;
 			var any = false;
 			var cur = words.length && everywhere ? '' : activeMenu; // “In all menus”: “All” while searching.
 			var pick = words.length && everywhere ? '' : activeCat;
@@ -1107,13 +1102,7 @@
 					var sub = cat.closest('.cmm-multi__sub');
 					var partOk = !pick || pick === (sub ? subKey(sub) : cat.getAttribute('data-cat'));
 					$$('.cmm-dish', cat).forEach(function (art) {
-						var key = art.getAttribute('data-search') || '';
-						var d = (art.getAttribute('data-diets') || '').split(' ');
-						var a = (art.getAttribute('data-allergens') || '').split(' ');
-						var ok = menuOk && partOk &&
-							words.every(function (w) { return key.indexOf(w) !== -1; }) &&
-							diets.every(function (x) { return d.indexOf(x) !== -1; }) &&
-							!without.some(function (x) { return a.indexOf(x) !== -1; });
+						var ok = menuOk && partOk && dishMatch(art, words, sel);
 						art.parentNode.hidden = !ok;
 						if (ok) { catAny = true; }
 					});
@@ -1134,7 +1123,7 @@
 			if (noRes) { noRes.hidden = any; }
 			groupResults(box, filtering || pick);
 			shown(groupBoxes(box), words.length > 0);
-			showClear(f, diets.length > 0 || without.length > 0);
+			showClear(f, sel.diets.length > 0 || sel.without.length > 0);
 			refold(box); // Long categories: a search or filter shows every match.
 			groupSpy(box);
 		}
@@ -1174,38 +1163,7 @@
 				}, 0);
 			});
 		});
-		if (search) {
-			var timer;
-			search.addEventListener('input', function () {
-				clearTimeout(timer);
-				timer = setTimeout(apply, 120);
-			});
-		}
-		f.all('.cmm-chip--diet').forEach(function (chip) {
-			chip.addEventListener('click', function (e) {
-				toggleDiet(chip, e);
-				diets = f.all('.cmm-chip--diet[aria-pressed="true"]').map(function (x) { return x.getAttribute('data-diet'); })
-					.filter(function (k, i, all) { return all.indexOf(k) === i; });
-				apply();
-			});
-		});
-		f.all('.cmm-allergen-filter input').forEach(function (cb) {
-			cb.addEventListener('change', function () {
-				without = f.all('.cmm-allergen-filter input:checked').map(function (x) { return x.value; });
-				f.all('.cmm-allergen-filter__toggle').forEach(function (sum) { sum.classList.toggle('is-active', without.length > 0); });
-				apply();
-			});
-		});
-
-		pruneFilters(f, groupBoxes(box));
-		f.all('.cmm-filters__clear').forEach(function (btn) {
-			btn.addEventListener('click', function () {
-				clearFilters(f);
-				diets = [];
-				without = [];
-				apply();
-			});
-		});
+		wireFilters(f, search, groupBoxes(box), sel, apply);
 
 		// #meny-ID: only that menu.
 		var m = /^#meny-(\d+)$/.exec(location.hash);

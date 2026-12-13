@@ -1,0 +1,321 @@
+<?php
+/**
+ * Looks: the buttons and the cart.
+ *
+ * @package CateringMenuManager
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * The two kinds of buttons of the website (Settings → Appearance → Basics →
+ * Buttons): btn1 = main (filled: Add, Add the menu, Order …), btn2 = other
+ * (outlined: Cancel, Print …). Their own buttons (categories, filters, tabs,
+ * search, cart icon) have their own settings.
+ *
+ * @return array prefix => label.
+ */
+function cmm_button_kinds() {
+	return array(
+		'btn1' => __( 'Main button', 'restaurant-menu-manager' ),
+		'btn2' => __( 'Other buttons', 'restaurant-menu-manager' ),
+	);
+}
+
+/**
+ * What a button sets on each screen: key => [ CSS variable, min, max, unit ]
+ * (numbers) or [ CSS variable, allowed values ] (lists).
+ *
+ * @return array
+ */
+function cmm_button_dev_props() {
+	return array(
+		'size'      => array( 'fs', 8, 40, 'px' ),
+		'weight'    => array( 'fw', array( '300', '400', '500', '600', '700', '800' ) ),
+		'transform' => array( 'tt', array( 'none', 'uppercase', 'capitalize' ) ),
+		'letter'    => array( 'ls', -2, 10, 'px', true ), // Letter-spacing: decimals.
+		'height'    => array( 'h', 0, 120, 'px' ),
+	);
+}
+
+/**
+ * The buttons as the design draws them (empty numbers of their frame, Basics
+ * → Buttons: these): a border of 1 px, 8 px above and below, 18 px at the
+ * sides, the corners of Colours and shape.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_button_look( $s ) {
+	$r = max( 0, min( 30, (int) $s['radius'] ) );
+	return array(
+		'margin'  => array( 0, 0, 0, 0 ),
+		'border'  => array( 1, 1, 1, 1 ),
+		'padding' => array( 8, 18, 8, 18 ),
+		'radius'  => array( $r, $r, $r, $r ),
+	);
+}
+
+/**
+ * The buttons' frame saved before 2026-12-13 (one border, one corner, the
+ * padding above and below and at the sides on each screen): as the box of
+ * four (the sides, the corners) it is now.
+ *
+ * @param array $saved Saved settings.
+ * @return array
+ */
+function cmm_button_migrate( $saved ) {
+	foreach ( array_keys( cmm_button_kinds() ) as $p ) {
+		foreach ( array( 'border', 'radius' ) as $g ) {
+			$k = $p . '_' . $g;
+			if ( isset( $saved[ $k ] ) && ! is_array( isset( $saved[ $k ]['d'] ) ? $saved[ $k ]['d'] : ( is_array( $saved[ $k ] ) ? reset( $saved[ $k ] ) : null ) ) ) {
+				$box = array();
+				foreach ( cmm_dev_values( $saved[ $k ] ) as $dev => $v ) {
+					$box[ $dev ] = array_fill( 0, 4, $v );
+				}
+				$saved[ $k ] = $box;
+			}
+		}
+		if ( isset( $saved[ $p . '_pad_y' ] ) || isset( $saved[ $p . '_pad_x' ] ) ) {
+			if ( ! isset( $saved[ $p . '_padding' ] ) ) {
+				$y    = cmm_dev_values( isset( $saved[ $p . '_pad_y' ] ) ? $saved[ $p . '_pad_y' ] : '' );
+				$x    = cmm_dev_values( isset( $saved[ $p . '_pad_x' ] ) ? $saved[ $p . '_pad_x' ] : '' );
+				$box  = array();
+				$same = true;
+				foreach ( $y as $dev => $v ) {
+					$box[ $dev ] = array( $v, $x[ $dev ], $v, $x[ $dev ] );
+					$same         = $same && $v === $x[ $dev ];
+				}
+				$saved[ $p . '_padding' ]      = $box;
+				$saved[ $p . '_padding_link' ] = $same ? 1 : 0;
+			}
+			unset( $saved[ $p . '_pad_y' ], $saved[ $p . '_pad_x' ] );
+		}
+		// Saved before the choice Default / Custom: custom when a number of the frame is set (the look as it was).
+		if ( ! isset( $saved[ $p . '_frame' ] ) ) {
+			foreach ( array( 'border', 'padding', 'radius' ) as $g ) {
+				if ( isset( $saved[ $p . '_' . $g ] ) && '' !== implode( '', array_map( 'implode', cmm_box_value( $saved[ $p . '_' . $g ], cmm_radius_max() ) ) ) ) {
+					$saved[ $p . '_frame' ] = 'custom';
+				}
+			}
+		}
+	}
+	return $saved;
+}
+
+/**
+ * The buttons' settings, all empty (= as the design).
+ *
+ * @return array
+ */
+function cmm_button_defaults() {
+	$d = array();
+	foreach ( array_keys( cmm_button_kinds() ) as $p ) {
+		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+			foreach ( array( 'bg', 'color', 'bcolor' ) as $k ) {
+				$d[ $p . '_' . $k . $sfx ] = '';
+			}
+		}
+		foreach ( array_keys( cmm_button_dev_props() ) as $k ) {
+			$d[ $p . '_' . $k ] = array( 'd' => '', 't' => '', 'm' => '' );
+		}
+		$d[ $p . '_font' ]  = ''; // '' (as now) | main | heading.
+		$d[ $p . '_frame' ] = ''; // The frame: '' (Default: the design's; what is set kept) | custom.
+		// The frame (cmm_button_look()): its sides, the space in it, the corners; on each screen, px (the space and the corners also %).
+		foreach ( array( 'border' => 1, 'padding' => 0, 'radius' => 1 ) as $g => $link ) {
+			$d[ $p . '_' . $g ]           = array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
+			$d[ $p . '_' . $g . '_link' ] = $link;
+		}
+		$d[ $p . '_padding_unit' ] = array( 'px', 'px', 'px', 'px' );
+		$d[ $p . '_radius_unit' ]  = array( 'px', 'px', 'px', 'px' );
+		$d[ $p . '_shadow' ]        = 0;
+		$d[ $p . '_shadow_x' ]      = 0;
+		$d[ $p . '_shadow_y' ]      = 4;
+		$d[ $p . '_shadow_blur' ]   = 12;
+		$d[ $p . '_shadow_spread' ] = 0;
+		$d[ $p . '_shadow_color' ]  = 'rgba(0,0,0,0.15)';
+	}
+	return $d;
+}
+
+/**
+ * The buttons' CSS variables (the design's CSS: --cmm-b1-… / --cmm-b2-…, on
+ * each screen -d / -t / -m); none set: none.
+ *
+ * @param array $s Settings.
+ * @return array CSS variable => value.
+ */
+function cmm_button_vars( $s ) {
+	$vars = array();
+	foreach ( array( 'btn1' => 'b1', 'btn2' => 'b2' ) as $p => $v ) {
+		$hover = false;
+		foreach ( array( '' => '', '_hover' => '-h', '_active' => '-a' ) as $sfx => $st ) {
+			foreach ( array( 'bg' => 'bg', 'color' => 'c', 'bcolor' => 'bc' ) as $k => $css ) {
+				$c = cmm_sanitize_color( isset( $s[ $p . '_' . $k . $sfx ] ) ? $s[ $p . '_' . $k . $sfx ] : '' );
+				if ( $c ) {
+					$vars[ '--cmm-' . $v . '-' . $css . $st ] = $c;
+					$hover = $hover || '' !== $st;
+				}
+			}
+		}
+		if ( $hover ) {
+			$vars[ '--cmm-' . $v . '-filter' ] = 'none'; // Own hover / active colours: not also darker.
+		}
+		foreach ( cmm_button_dev_props() as $k => $prop ) {
+			$all = cmm_dev_values( isset( $s[ $p . '_' . $k ] ) ? $s[ $p . '_' . $k ] : '' );
+			if ( '' === implode( '', $all ) ) {
+				continue;
+			}
+			foreach ( cmm_dev_chain( $all, '' ) as $dev => $one ) {
+				if ( '' === $one ) {
+					continue;
+				}
+				if ( is_array( $prop[1] ) ) {
+					if ( in_array( $one, $prop[1], true ) ) {
+						$vars[ '--cmm-' . $v . '-' . $prop[0] . '-' . $dev ] = $one;
+					}
+				} elseif ( is_numeric( $one ) ) {
+					$vars[ '--cmm-' . $v . '-' . $prop[0] . '-' . $dev ] = max( $prop[1], min( $prop[2], empty( $prop[4] ) ? (int) $one : round( (float) $one, 2 ) ) ) . $prop[3];
+				}
+			}
+		}
+		if ( isset( $s[ $p . '_font' ] ) && in_array( $s[ $p . '_font' ], array( 'main', 'heading' ), true ) ) {
+			$vars[ '--cmm-' . $v . '-ff' ] = 'var(' . ( 'heading' === $s[ $p . '_font' ] ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit)';
+		}
+		// The frame (Custom): only the groups set, on each screen the four (the empty ones: the design's, the larger screen's).
+		foreach ( array( 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $css ) {
+			$k = $p . '_' . $g;
+			if ( ! isset( $s[ $p . '_frame' ] ) || 'custom' !== $s[ $p . '_frame' ] || ! isset( $s[ $k ] ) || '' === implode( '', array_map( 'implode', cmm_box_value( $s[ $k ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
+				continue;
+			}
+			$units = 'border' === $g ? array_fill( 0, 4, 'px' ) : cmm_box_units( isset( $s[ $k . '_unit' ] ) ? $s[ $k . '_unit' ] : 'px' );
+			foreach ( cmm_look_box( $s + array( $k . '_unit' => 'px' ), $p, $g, cmm_button_look( $s ) ) as $dev => $nums ) {
+				$parts = array();
+				foreach ( $nums as $i => $n ) {
+					$parts[] = $n . $units[ $i ];
+				}
+				$vars[ '--cmm-' . $v . '-' . $css . '-' . $dev ] = implode( ' ', $parts );
+			}
+		}
+		if ( ! empty( $s[ $p . '_shadow' ] ) ) {
+			$vars[ '--cmm-' . $v . '-sh' ] = (int) $s[ $p . '_shadow_x' ] . 'px ' . (int) $s[ $p . '_shadow_y' ] . 'px ' . max( 0, (int) $s[ $p . '_shadow_blur' ] ) . 'px ' . (int) $s[ $p . '_shadow_spread' ] . 'px ' . cmm_shadow_color( $s, $p );
+		}
+	}
+	return $vars;
+}
+
+/**
+ * The choices of a button's width on each screen (cmm_dev_width_values()):
+ * Default is '' on the computer and “auto” on a tablet / phone, where an
+ * empty value is as the larger screen.
+ *
+ * @return array value => text.
+ */
+function cmm_btn_widths() {
+	return array(
+		''     => 'Default',
+		'auto' => 'Default',
+		'full' => __( 'Full width', 'restaurant-menu-manager' ),
+	);
+}
+
+/**
+ * The cart's panel as the design draws it (empty box settings: these).
+ *
+ * @return array
+ */
+function cmm_cartv_look() {
+	return array(
+		'margin'  => array( 0, 0, 0, 0 ),
+		'border'  => array( 0, 0, 0, 0 ),
+		'padding' => array( 0, 0, 0, 0 ),
+		'radius'  => array( 0, 0, 0, 0 ),
+	);
+}
+
+/**
+ * The look of the cart (Appearance → Cart → Look of the cart) as CSS
+ * variables and classes of its wrapper – only what is set, the rest as the
+ * design.
+ *
+ * @param array $s Settings.
+ * @return array [ CSS variable => value, classes ].
+ */
+function cmm_cartv_css( $s ) {
+	$vars = array();
+	$cls  = '';
+	$col  = static function ( $k ) use ( $s ) {
+		return isset( $s[ $k ] ) ? cmm_sanitize_color( $s[ $k ] ) : '';
+	};
+	$px   = static function ( $k, $min, $max ) use ( $s ) {
+		return isset( $s[ $k ] ) && is_numeric( $s[ $k ] ) && '' !== trim( (string) $s[ $k ] ) ? max( $min, min( $max, (int) $s[ $k ] ) ) . 'px' : '';
+	};
+	// The panel: its width on each screen, side, background, the page under it.
+	$w = cmm_dev_values( $s['cartv_width'] );
+	if ( '' !== implode( '', $w ) ) {
+		foreach ( cmm_dev_chain( $w, '' ) as $dev => $n ) {
+			if ( is_numeric( $n ) ) {
+				$vars[ '--cmm-cv-w-' . $dev ] = max( 260, min( 1600, (int) $n ) ) . 'px';
+			}
+		}
+	}
+	if ( 'left' === $s['cartv_side'] ) {
+		$cls                  .= ' cmm-cart--left';
+		$vars['--cmm-cv-from'] = '-100%';
+	}
+	foreach ( array( 'cartv_bg' => 'bg', 'cartv_overlay' => 'ov', 'cartv_border_color' => 'bc', 'cartv_head_bg' => 'hbg', 'cartv_close_bg' => 'cbg', 'cartv_close_color' => 'cc', 'cartv_line_color' => 'lc', 'cartv_price_color' => 'pc', 'cartv_step_bg' => 'sbg', 'cartv_step_color' => 'sc', 'cartv_step_bg_hover' => 'shbg', 'cartv_total_color' => 'gc', 'cartv_foot_bg' => 'fbg' ) as $k => $v ) {
+		$c = $col( $k );
+		if ( $c ) {
+			$vars[ '--cmm-cv-' . $v ] = $c;
+		}
+	}
+	$tc = $col( 'cartv_title_color' );
+	if ( $tc ) {
+		$vars['--cmm-cv-tc'] = $tc;
+		$cls                .= ' has-cv-tc';
+	}
+	if ( 'center' === $s['cartv_title_align'] ) {
+		$cls .= ' cmm-cart--title-center';
+	}
+	foreach ( array( 'cartv_close_size' => array( 'cs', 24, 64 ), 'cartv_img_radius' => array( 'ir', 0, 999 ), 'cartv_step_radius' => array( 'sr', 0, 999 ) ) as $k => $p ) {
+		$v = $px( $k, $p[1], $p[2] );
+		if ( '' !== $v ) {
+			$vars[ '--cmm-cv-' . $p[0] ] = $v;
+		}
+	}
+	$is = $px( 'cartv_img_size', 32, 200 );
+	if ( '' !== $is ) {
+		$vars['--cmm-cv-is'] = $is;
+		$cls                .= ' has-cv-is';
+	}
+	if ( in_array( $s['cartv_line_style'], array( 'dotted', 'dashed', 'none' ), true ) ) {
+		$vars['--cmm-cv-ls'] = $s['cartv_line_style'];
+	}
+	if ( 'none' === $s['cartv_total_line'] ) {
+		$cls .= ' has-cv-tl';
+	}
+	// Its box: only the groups set (the others stay as the design – e.g. the window's corners).
+	$units = array(
+		'margin'  => cmm_box_units( $s['cartv_margin_unit'] ),
+		'border'  => array_fill( 0, 4, 'px' ),
+		'padding' => cmm_box_units( $s['cartv_padding_unit'] ),
+		'radius'  => cmm_box_units( $s['cartv_radius_unit'] ),
+	);
+	foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+		if ( '' === implode( '', array_map( 'implode', cmm_box_value( $s[ 'cartv_' . $g ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
+			continue;
+		}
+		foreach ( cmm_look_box( $s, 'cartv', $g, cmm_cartv_look() ) as $dev => $nums ) {
+			$parts = array();
+			foreach ( $nums as $i => $n ) {
+				$parts[] = $n . $units[ $g ][ $i ];
+			}
+			$vars[ '--cmm-cv-' . $v . '-' . $dev ] = implode( ' ', $parts );
+		}
+		$cls .= ' has-cv-' . $v;
+	}
+	if ( ! empty( $s['cartv_shadow'] ) ) {
+		$vars['--cmm-cv-sh'] = (int) $s['cartv_shadow_x'] . 'px ' . (int) $s['cartv_shadow_y'] . 'px ' . max( 0, (int) $s['cartv_shadow_blur'] ) . 'px ' . (int) $s['cartv_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'cartv' );
+	}
+	return array( $vars, $cls );
+}

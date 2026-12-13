@@ -22,6 +22,7 @@
 		}
 	},
 	"scripts": {
+		"build": "php tools/build-assets.php",
 		"test": "phpunit",
 		"coverage": "phpunit --coverage-text --coverage-html tools/coverage",
 		"phpcs": "phpcs",

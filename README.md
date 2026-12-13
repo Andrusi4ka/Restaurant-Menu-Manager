@@ -10,7 +10,7 @@ Download `restaurant-menu-manager.zip` from the [latest release](https://github.
 
 Show a menu with the shortcode `[catalog_commerce id="1"]` (also `[cmm_menu menu="1"]`; the old `[catering_menu]` still works).
 
-Its parts can also be put on a page one by one, e.g. the search in the header and the categories in a sidebar: `[cmm_dishes]`, `[cmm_dish]`, `[cmm_search]`, `[cmm_categories]`, `[cmm_filters]`, `[cmm_menus]`, `[cmm_menu_price]`. The parts on one page work together (another set on the same page: `group="name"`). Their options are listed under **Settings → Shortcodes** (`cmm_shortcodes()` in `includes/helpers.php`).
+Its parts can also be put on a page one by one, e.g. the search in the header and the categories in a sidebar: `[cmm_dishes]`, `[cmm_dish]`, `[cmm_search]`, `[cmm_categories]`, `[cmm_filters]`, `[cmm_menus]`, `[cmm_menu_price]`. The parts on one page work together (another set on the same page: `group="name"`). Their options are listed under **Settings → Shortcodes** (`cmm_shortcodes()` in `includes/helpers/features.php`).
 
 ## Updates
 
@@ -18,7 +18,7 @@ Sites with the plugin get new versions from this repository's releases through t
 
 ## Designs
 
-The look of the menu on the website is chosen under **Settings → Appearance**. A design is a stylesheet in `assets/designs/{key}.css` for the same HTML; the menu's wrapper gets the class `cmm-design-{key}`. The colours, fonts and layouts (list, cards, compact) from the settings apply to every design. To add one, create the stylesheet and add it to `cmm_designs()` in `includes/helpers.php` (or from elsewhere with the `cmm_designs` filter).
+The look of the menu on the website is chosen under **Settings → Appearance**. A design is a stylesheet in `assets/designs/{key}.css` for the same HTML; the menu's wrapper gets the class `cmm-design-{key}`. The colours, fonts and layouts (list, cards, compact) from the settings apply to every design. To add one, create the stylesheet and add it to `cmm_designs()` in `includes/helpers/core.php` (or from elsewhere with the `cmm_designs` filter).
 
 ## Languages
 
@@ -31,6 +31,29 @@ php tools/make-languages.php <path to a WordPress install>
 ```
 
 It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated ones), and compiles the `.mo` files. For a new language, copy the `.pot` to `restaurant-menu-manager-{locale}.po`, set the `Language` and `Plural-Forms` headers, translate and run the script: the language then appears in the settings.
+
+## Code structure
+
+- `restaurant-menu-manager.php` loads the classes in `includes/`.
+- A large class keeps only its hooks and shared helpers; its parts are traits in a folder of the same name, one topic per file:
+  - `includes/admin/`: the admin pages, the Settings tabs, the fields, saving the settings;
+  - `includes/frontend/`: the shortcodes, the menu, the dish cards, the looks;
+  - `includes/db/`: categories, dishes, menus, price history;
+  - `includes/cart/`: the panel, the icon, the order.
+  The methods are called as before (`CMM_Admin::…`, `self::…`).
+- `includes/helpers.php` loads the helper functions in `includes/helpers/` (one topic per file). The default settings are in `includes/helpers/defaults/`, one part per file.
+- The big scripts and stylesheets are built from their parts in `src/`, one topic per part:
+  - `src/js/admin/` builds `assets/admin.js`;
+  - `src/js/admin-cart/` builds `assets/admin-cart.js`;
+  - `src/js/front/` builds `assets/front.js`;
+  - `src/js/cart/` builds `assets/cart.js`;
+  - `src/css/admin/` builds `assets/admin.css`;
+  - `src/css/classic/` builds `assets/designs/classic.css`.
+
+  The parts are joined in the order of their names (`01-…`, `02-…`), as they are; nothing is added. A part is a piece of its file, so the first part of a script opens its function and the last part closes it.
+- Edit the parts, never the built files. Then run `php tools/build-assets.php` (or `composer build`) and commit both.
+- `php tools/build-assets.php --check` and the tests (`AssetsTest`) fail when a built file is not up to date. The release does the same check.
+- `src/` is not in the plugin's zip.
 
 ## Tests and code checks
 

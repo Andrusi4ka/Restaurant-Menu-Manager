@@ -35,6 +35,10 @@ jobs:
           php -v | head -1
           find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l > /dev/null
 
+      # The scripts and stylesheets in assets/ are built from src/ (and committed).
+      - name: Check that assets/ is built from src/
+        run: php tools/build-assets.php --check
+
       # git archive leaves out what .gitattributes marks export-ignore.
       - name: Build restaurant-menu-manager.zip
         run: |

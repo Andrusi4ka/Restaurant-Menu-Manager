@@ -1,0 +1,51 @@
+/* Mobile */
+@media (max-width: 900px) {
+	.cmm-tools { position: static; }
+}
+@media (max-width: 640px) {
+	.cmm-fab--float { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); justify-content: center; }
+	html.cmm-has-cart body { padding-bottom: 80px; }
+	.cmm-drawer__panel { top: auto; max-width: none; max-height: 92vh; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgba(0, 0, 0, .2); animation-name: cmm-slide-up; }
+}
+@media (max-width: 560px) {
+	.cmm-title { font-size: 1.5em; }
+	.cmm-dish { gap: 12px; padding: 14px; }
+	.cmm-dish__img { flex-basis: 84px; }
+	.cmm-dish__img img { width: 84px; height: 84px; }
+	.cmm-dish__head { flex-direction: column; gap: 2px; }
+	.cmm-dish__price { text-align: left; }
+	.cmm--grid .cmm-dishes { grid-template-columns: 1fr; }
+	/* Restaurant menu, or the dots on a phone, with the price on the right: name ···· price stays one row (a long name goes on to two lines). */
+	.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head, .cmm--list.cmm--ld-on-m:not(.cmm--price-name) .cmm-dish__head { flex-direction: row; gap: 8px; }
+	.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__price, .cmm--list.cmm--ld-on-m:not(.cmm--price-name) .cmm-dish__price { text-align: right; }
+}
+
+@media print {
+	.cmm-tools, .cmm-cartbox, .cmm-fixed-add, .cmm-dish__actions, .cmm-showall { display: none !important; }
+	.cmm-dishes.is-folded > .is-over { display: revert !important; } /* A long category is printed whole. */
+	.cmm-dish { break-inside: avoid; background: none; padding: 6px 0; }
+}
+
+/* Rich-text descriptions (editor output). */
+.cmm-dish__desc > :first-child, .cmm-cat__desc > :first-child, .cmm-intro > :first-child { margin-top: 0; }
+.cmm-dish__desc > :last-child, .cmm-cat__desc > :last-child, .cmm-intro > :last-child { margin-bottom: 0; }
+.cmm-dish__desc p, .cmm-cat__desc p { margin: 0 0 .5em; }
+.cmm-dish__desc ul, .cmm-dish__desc ol, .cmm-cat__desc ul, .cmm-cat__desc ol { margin: .3em 0 .6em 1.3em; padding: 0; }
+.cmm-dish__desc h3, .cmm-dish__desc h4, .cmm-dish__desc h5 { margin: .6em 0 .3em; font-size: 1em; }
+.cmm-dish__desc blockquote, .cmm-cat__desc blockquote { margin: .5em 0; padding-left: 12px; border-left: 3px solid var(--cmm-accent); }
+.cmm-dish__desc a, .cmm-cat__desc a, .cmm-intro a { color: var(--cmm-accent); }
+.cmm-dish__desc hr, .cmm-cat__desc hr { border: 0; border-top: 1px solid var(--cmm-line); margin: .6em 0; }
+
+/* Category image (above the heading) */
+/* The picture of a category (above its dishes, [cmm_category]): on each screen (an empty tablet / phone: the larger
+   screen's) its proportions, width, place, its margin, border, padding and corners (the picture's own inside the padding),
+   the border's style and colour, a shadow – Settings → Appearance → Categories → Photo (CMM_Frontend::catimg_vars()). Over
+   the top edge of the block: its margin at the top less that. */
+.cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-d, 16 / 9); --cmm-ci-w: var(--cmm-ci-w-d, auto); --cmm-ci-m: var(--cmm-ci-m-d, 0 0 .8em); --cmm-ci-mt: var(--cmm-ci-mt-d, 0px); --cmm-ci-bw: var(--cmm-ci-bw-d, 0); --cmm-ci-p: var(--cmm-ci-p-d, 0); --cmm-ci-r: var(--cmm-ci-r-d, var(--cmm-radius)); --cmm-ci-ri: var(--cmm-ci-ri-d, var(--cmm-radius)); }
+@media (max-width: 1024px) { .cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-t, var(--cmm-ci-ratio-d, 16 / 9)); --cmm-ci-w: var(--cmm-ci-w-t, var(--cmm-ci-w-d, auto)); --cmm-ci-m: var(--cmm-ci-m-t, var(--cmm-ci-m-d, 0 0 .8em)); --cmm-ci-mt: var(--cmm-ci-mt-t, var(--cmm-ci-mt-d, 0px)); --cmm-ci-bw: var(--cmm-ci-bw-t, var(--cmm-ci-bw-d, 0)); --cmm-ci-p: var(--cmm-ci-p-t, var(--cmm-ci-p-d, 0)); --cmm-ci-r: var(--cmm-ci-r-t, var(--cmm-ci-r-d, var(--cmm-radius))); --cmm-ci-ri: var(--cmm-ci-ri-t, var(--cmm-ci-ri-d, var(--cmm-radius))); } }
+@media (max-width: 600px) { .cmm { --cmm-ci-ratio: var(--cmm-ci-ratio-m, var(--cmm-ci-ratio-t, var(--cmm-ci-ratio-d, 16 / 9))); --cmm-ci-w: var(--cmm-ci-w-m, var(--cmm-ci-w-t, var(--cmm-ci-w-d, auto))); --cmm-ci-m: var(--cmm-ci-m-m, var(--cmm-ci-m-t, var(--cmm-ci-m-d, 0 0 .8em))); --cmm-ci-mt: var(--cmm-ci-mt-m, var(--cmm-ci-mt-t, var(--cmm-ci-mt-d, 0px))); --cmm-ci-bw: var(--cmm-ci-bw-m, var(--cmm-ci-bw-t, var(--cmm-ci-bw-d, 0))); --cmm-ci-p: var(--cmm-ci-p-m, var(--cmm-ci-p-t, var(--cmm-ci-p-d, 0))); --cmm-ci-r: var(--cmm-ci-r-m, var(--cmm-ci-r-t, var(--cmm-ci-r-d, var(--cmm-radius)))); --cmm-ci-ri: var(--cmm-ci-ri-m, var(--cmm-ci-ri-t, var(--cmm-ci-ri-d, var(--cmm-radius)))); } }
+.cmm-cat__img { box-sizing: border-box; width: var(--cmm-ci-w); max-width: 100%; margin: var(--cmm-ci-m); padding: var(--cmm-ci-p); border: 0 var(--cmm-ci-bs, solid) var(--cmm-ci-bc, var(--cmm-line)); border-width: var(--cmm-ci-bw); border-radius: var(--cmm-ci-r); box-shadow: var(--cmm-ci-sh, none); overflow: hidden; }
+.cmm-cat__img img { display: block; width: 100%; height: auto; aspect-ratio: var(--cmm-ci-ratio); object-fit: cover; border-radius: var(--cmm-ci-ri); }
+.cmm-subcat .cmm-cat__img img { max-height: 180px; }
+.cmm.cmm-part--category { margin-bottom: 0; }
+

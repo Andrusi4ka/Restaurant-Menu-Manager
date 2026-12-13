@@ -1,0 +1,224 @@
+/* ---------- Settings: sections menu on the left, one panel each ---------- */
+.cmm-settings { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 16px; }
+.cmm-settings__side { position: sticky; top: 46px; display: flex; flex-direction: column; gap: 14px; }
+.cmm-settings__nav { display: flex; flex-direction: column; gap: 2px; padding: 8px; background: #fff; border: 1px solid var(--cmm-line); border-radius: 10px; }
+.cmm-settings__link { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 6px; color: #1d2327; font-size: 15px; font-weight: 500; line-height: 1.3; text-decoration: none; }
+.cmm-settings__link .dashicons { flex: none; color: #787c82; }
+.cmm-settings__link:hover, .cmm-settings__link:focus { background: var(--cmm-soft); color: var(--cmm-a); }
+.cmm-settings__link:hover .dashicons { color: var(--cmm-a); }
+.cmm-settings__link:focus-visible { outline: 3px solid #72aee6; outline-offset: -1px; box-shadow: none; }
+.cmm-settings__link.is-active, .cmm-settings__link.is-active:hover { background: var(--cmm-a); color: #fff; }
+.cmm-settings__link.is-active .dashicons { color: #fff; }
+.cmm-panel__title { font-size: 21px; font-weight: 600; margin: 4px 0 14px; }
+.cmm-panel__title:focus { outline: none; }
+.cmm-panel + .cmm-panel, .cmm-form + .cmm-panel { margin-top: 32px; } /* without JS all panels are shown */
+.cmm-settings.is-tabs .cmm-panel, .cmm-settings.is-tabs .cmm-form + .cmm-panel { margin-top: 0; }
+.cmm-card h3 { font-size: 17px; margin: 0 0 14px; }
+/* “Save settings” under the sections on the left, as wide as them (hidden on Shortcodes and Backup: admin-common.js). */
+.cmm-settings .cmm-savebar { position: static; background: none; border: 0; padding: 0; margin: 0; }
+.cmm-settings .cmm-savebar .cmm-btn--big { width: 100%; min-height: 56px; padding: 10px 12px; border-radius: 10px; font-size: 16px; line-height: 1.25; white-space: normal; text-align: center; justify-content: center; }
+
+/* The preview's switch: only the part of the open tab, or the whole page. */
+.cmm-pv__mode { display: inline-flex; margin-left: auto; margin-right: 10px; border: 1px solid #c3c4c7; border-radius: 6px; overflow: hidden; }
+.cmm-pv__mode button { margin: 0; padding: 3px 10px; border: 0; background: #fff; color: #50575e; font-size: 12px; line-height: 1.6; cursor: pointer; }
+.cmm-pv__mode button + button { border-left: 1px solid #c3c4c7; }
+.cmm-pv__mode button[aria-pressed="true"] { background: var(--cmm-a); color: #fff; }
+.cmm-pv__mode button:disabled { cursor: default; opacity: .6; }
+/* Settings → Appearance: the preview (admin-preview.js), under the tabs on the right of the
+   settings. The page in it is drawn at the width of the screen chosen and made smaller
+   (transform) to fit. Its box stays on the screen while the settings scroll: as high as
+   the screen, but not higher than the settings next to it (at least 560 px). */
+.cmm-pv[hidden] { display: none; }
+.cmm-pv__box { position: sticky; top: 46px; display: flex; flex-direction: column; box-sizing: border-box; height: calc(100vh - 66px); max-height: 100%; background: #fff; border: 1px solid var(--cmm-line); border-radius: 10px; overflow: hidden; }
+.cmm-pv__bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--cmm-line); }
+.cmm-pv__title { margin-right: auto; font-size: 15px; }
+.cmm-pv__bar .cmm-devices { margin: 0; }
+.cmm-pv-toggle .dashicons { margin-right: 4px; }
+.cmm-pv__screen { position: relative; flex: 1; overflow: hidden; background: #dcdcde; }
+.cmm-pv[data-dev="d"] .cmm-pv__screen { background: #fff; }
+.cmm-pv__stage { position: absolute; inset: 0; }
+.cmm-pv__frame { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; }
+.cmm-pv__frame.is-next { visibility: hidden; pointer-events: none; }
+.cmm-pv__busy.spinner { position: absolute; top: 10px; right: 10px; z-index: 2; margin: 0; opacity: 0; transition: opacity .2s; }
+.cmm-pv.is-busy .cmm-pv__busy { opacity: 1; }
+/* The row of tabs of Appearance: the blue line under the tabs and the preview button at its end. */
+.cmm-tabsrow { display: flex; align-items: flex-end; gap: 12px; margin: 0 0 18px; border-bottom: 3px solid var(--cmm-a, #2271b1); }
+.cmm-tabsrow > .cmm-subtabs { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 6px; margin: 0; border-bottom: 0; }
+.cmm-tabsrow .cmm-subtabs__tab { padding: 10px 16px; white-space: nowrap; }
+.cmm-pv-toggle { flex: none; align-self: flex-start; margin: 0 0 8px; padding: 6px 18px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.cmm-pv-toggle .dashicons { width: 20px; height: 20px; font-size: 20px; }
+.cmm-pv-toggle[hidden] { display: none; }
+/* The settings and the preview side by side under the title and the tabs. */
+@media (min-width: 1280px) {
+	.cmm-settings.has-pv { grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
+	.cmm-settings.has-pv .cmm-panel[data-panel="design"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(432px, 54%); column-gap: 20px; align-items: start; }
+	.cmm-settings.has-pv .cmm-panel[data-panel="design"] > * { grid-column: 1; }
+	.cmm-settings.has-pv .cmm-panel[data-panel="design"] > .cmm-panel__title, .cmm-settings.has-pv .cmm-panel[data-panel="design"] > .cmm-tabsrow { grid-column: 1 / -1; }
+	.cmm-settings.has-pv .cmm-panel[data-panel="design"] > .cmm-pv { grid-column: 2; grid-row: 3 / span 20; align-self: stretch; min-height: 560px; contain: size; }
+}
+/* Too narrow for the settings and the preview side by side: no preview. */
+@media (max-width: 1279px) {
+	.cmm-pv, .cmm-pv-toggle { display: none !important; }
+}
+
+@media (max-width: 782px) {
+	.cmm-settings { grid-template-columns: 1fr; gap: 16px; }
+	.cmm-settings__side { position: static; }
+	.cmm-settings__nav { flex-direction: row; overflow-x: auto; padding: 6px; }
+	/* A phone: the button at the bottom of the screen. */
+	.cmm-settings .cmm-savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; padding: 10px 16px; background: #fff; border-top: 1px solid var(--cmm-line); }
+	.cmm-settings .cmm-savebar .cmm-btn--big { min-height: 48px; }
+	.cmm-settings__body { padding-bottom: 80px; }
+	.cmm-settings__link { flex: none; white-space: nowrap; }
+}
+
+/* Dishes page before the first category: one centred start block */
+.cmm-start { max-width: 560px; margin: 48px auto; padding: 40px 32px; text-align: center; background: #fff; border: 1px solid var(--cmm-line); border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.cmm-start__icon { width: 56px; height: 56px; font-size: 56px; color: var(--cmm-a); margin-bottom: 8px; }
+.cmm-start h2 { font-size: 22px; margin: 0 0 10px; }
+.cmm-start p { font-size: 16px; color: #50575e; margin: 0 0 24px; line-height: 1.5; }
+.cmm-start p.cmm-start__note { font-size: 14px; margin: 18px 0 0; }
+@media (max-width: 600px) { .cmm-start { margin: 24px 0; padding: 28px 18px; } }
+
+/* The same window as a dialog in the middle of the screen (categories) */
+.cmm-drawer--modal { display: flex; align-items: center; justify-content: center; padding: 24px; }
+.cmm-drawer--modal .cmm-drawer__panel { position: relative; inset: auto; width: min(620px, 100%); max-height: calc(100vh - 48px); border-radius: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.25); overflow: hidden; }
+.cmm-drawer--modal .cmm-drawer__body { flex: 1 1 auto; min-height: 0; padding-bottom: 0; }
+.cmm-drawer--modal .cmm-drawer__save { bottom: 0; margin-top: 18px; }
+@media (max-width: 600px) { .cmm-drawer--modal { padding: 12px; } .cmm-drawer--modal .cmm-drawer__panel { max-height: calc(100vh - 24px); } }
+/* Shown once its text editor is ready (admin.js: reveal()), then fades in – no jump. */
+.cmm-drawer--modal .cmm-drawer__panel { transition: opacity .18s ease, transform .18s ease; }
+.cmm-drawer--modal.is-loading .cmm-drawer__panel { opacity: 0; transform: translateY(10px) scale(.98); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cmm-drawer--modal .cmm-drawer__panel { transition: none; } }
+/* Category window: the name across the whole width */
+.cmm-drawer .cmm-field input.cmm-input-big { width: 100%; max-width: none; }
+
+/* Image tile: an empty square with a camera and "+", or the photo with "Change" and × */
+.cmm-tile { position: relative; width: 120px; height: 120px; }
+.cmm-tile__btn { position: relative; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 2px dashed #a7aaad; border-radius: 10px; background: var(--cmm-soft); color: #50575e; cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; }
+.cmm-tile__btn:hover, .cmm-tile__btn:focus { border-color: var(--cmm-a); background: #f0f6fc; color: var(--cmm-a); }
+.cmm-tile__btn:focus-visible { outline: 3px solid #72aee6; outline-offset: 2px; }
+.cmm-tile__empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.cmm-tile__icon { position: relative; display: inline-flex; }
+.cmm-tile__icon .dashicons { width: 36px; height: 36px; font-size: 36px; }
+.cmm-tile__plus { position: absolute; right: -8px; bottom: -4px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; background: var(--cmm-a); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; }
+.cmm-tile__label { font-size: 13px; font-weight: 600; }
+.cmm-tile .cmm-image-preview, .cmm-tile .cmm-image-preview img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.cmm-tile__change { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.45); color: #fff; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .15s; }
+/* Red round remove button, centred on the tile's top-right corner */
+.cmm-tile__remove { position: absolute; top: -16px; right: -16px; display: none; width: 32px; height: 32px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--cmm-bad); color: #fff; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: background-color .15s, transform .15s; }
+.cmm-tile__remove .dashicons { width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
+.cmm-tile__remove:hover, .cmm-tile__remove:focus { background: #a4282a; transform: scale(1.08); }
+.cmm-tile__remove:focus-visible { outline: 3px solid #72aee6; outline-offset: 1px; }
+.cmm-tile.has-image .cmm-tile__btn { border-style: solid; border-color: var(--cmm-line); }
+.cmm-tile.has-image .cmm-tile__empty { display: none; }
+.cmm-tile.has-image .cmm-tile__change { display: flex; }
+.cmm-tile.has-image .cmm-tile__btn:hover .cmm-tile__change, .cmm-tile.has-image .cmm-tile__btn:focus-visible .cmm-tile__change { opacity: 1; }
+.cmm-tile.has-image .cmm-tile__remove { display: flex; align-items: center; justify-content: center; }
+
+/* On/off switch (checkbox with role="switch") in the plugin's blue */
+.cmm-switch { display: inline-flex; align-items: center; gap: 12px; margin: 18px 0 6px; font-size: 16px; font-weight: 600; cursor: pointer; user-select: none; }
+.cmm-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.cmm-switch__track { position: relative; flex: none; width: 48px; height: 28px; border-radius: 14px; background: #c3c4c7; transition: background-color .2s; }
+.cmm-switch__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.cmm-switch input:checked + .cmm-switch__track { background: var(--cmm-a); }
+.cmm-switch input:checked + .cmm-switch__track::after { transform: translateX(20px); }
+.cmm-switch input:focus-visible + .cmm-switch__track { outline: 3px solid #72aee6; outline-offset: 2px; }
+.cmm-switch:hover .cmm-switch__track { background: #a7aaad; }
+.cmm-switch:hover input:checked + .cmm-switch__track { background: var(--cmm-a-dark); }
+.cmm-advanced { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .cmm-switch__track, .cmm-switch__track::after { transition: none; } }
+/* "Show on the website": first thing in the dish, category and menu windows */
+.cmm-switch--visible { margin: 0 0 14px; }
+.cmm-switch--visible + .cmm-switch__hint { margin: -8px 0 16px; }
+
+/* A dish just created: highlighted for a moment */
+.cmm-grid tr.cmm-grid-row.is-new td, .cmm-grid tr.cmm-grid-row.is-new:nth-child(even) td { background: #fff8d6; transition: background-color 1.5s; }
+/* Windows in the middle: text fields and selects use the whole width of their column */
+.cmm-drawer--modal .cmm-field input[type=text], .cmm-drawer--modal .cmm-field select { width: 100%; max-width: none; }
+
+/* Icons in buttons (+, search …): one size, centred with the text */
+.cmm-btn .dashicons { flex: none; width: 22px; height: 22px; font-size: 22px; line-height: 22px; margin: 0 2px 0 -4px; }
+.cmm-btn--small .dashicons { width: 18px; height: 18px; font-size: 18px; line-height: 18px; }
+.cmm-hint a .dashicons { width: 14px; height: 14px; font-size: 14px; margin-left: 2px; vertical-align: -2px; text-decoration: none; }
+
+/* New dish window: wider, fields in blocks */
+.cmm-drawer--wide .cmm-drawer__panel { width: min(1180px, 100%); }
+.cmm-box { border: 1px solid var(--cmm-line); border-radius: 10px; padding: 16px 16px 2px; margin: 0 0 14px; background: #f9f9f9; }
+.cmm-box--allergens .cmm-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+	.cmm-box--allergens .cmm-checks { grid-template-columns: 1fr; }
+}
+/* New dish: both rows on the same 2 : 1 grid, so price sits under the name and the unit under the category; all fields one height. */
+.cmm-row--name { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 24px; }
+.cmm-row--name > :only-child { grid-column: 1 / -1; }
+.cmm-dish-new .cmm-row--name input, .cmm-dish-new .cmm-row--name select { height: 46px; min-height: 46px; font-size: 16px; }
+.cmm-cat-form .cmm-box select { height: 46px; min-height: 46px; font-size: 16px; }
+@media (max-width: 600px) { .cmm-row--name { grid-template-columns: 1fr; } }
+.cmm-checks--diets, .cmm-box--allergens .cmm-checks--diets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 600px) { .cmm-checks--diets, .cmm-box--allergens .cmm-checks--diets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* New dish (large window): two independent columns (no gaps under the shorter one).
+   Narrow screens: one column, blocks in the order name, photo, ingredients, allergens, description. */
+.cmm-dish-new__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+@media (max-width: 960px) {
+	.cmm-dish-new__grid { display: flex; flex-direction: column; }
+	.cmm-dish-new__col { display: contents; }
+	.cmm-area-name { order: 1; } .cmm-area-photo { order: 2; } .cmm-area-ingr { order: 3; } .cmm-area-allergens { order: 4; } .cmm-area-desc { order: 5; }
+}
+
+/* Saving: spinner on the submit button (admin.js busy()); the button keeps its size */
+.cmm-spinner { flex: none; width: 18px; height: 18px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cmm-spin .7s linear infinite; }
+@keyframes cmm-spin { to { transform: rotate(360deg); } }
+.cmm-btn[aria-busy="true"] { cursor: progress; opacity: .85; }
+form.is-busy { cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .cmm-spinner { animation-duration: 2s; } }
+
+/* Price field with the currency inside it (admin.js moneyInput()) */
+.cmm-money { position: relative; display: block; }
+.cmm-money input[type=text] { width: 100%; padding-right: 48px; }
+.cmm-money--before input[type=text] { padding-right: 10px; padding-left: 48px; }
+.cmm-money__unit { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); color: #787c82; font-size: 15px; pointer-events: none; }
+.cmm-money--before .cmm-money__unit { right: auto; left: 14px; }
+
+/* Dish name in the table: a link to the dish window */
+.cmm-name-link { display: block; width: 100%; padding: 6px 2px; border: 0; background: none; color: var(--cmm-a); font-size: 15px; font-weight: 600; line-height: 1.35; text-align: left; cursor: pointer; }
+.cmm-name-link:hover { color: var(--cmm-a-dark); text-decoration: underline; }
+.cmm-name-link:focus-visible { outline: 3px solid #72aee6; outline-offset: 1px; border-radius: 4px; }
+.cmm-grid tr.cmm-grid-row:hover .cmm-img { cursor: pointer; }
+
+/* Read-only table: the cells open the dish window */
+.cmm-grid td.cmm-open-cell { cursor: pointer; }
+.cmm-grid tr.cmm-grid-row:hover td { background: #f6f9fc; }
+.cmm-desc-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.35; color: #1d2327; }
+/* The price stands out: a light blue box with a border */
+.cmm-price-text { display: inline-block; padding: 4px 10px; border: 1px solid #c5d9ed; border-radius: 6px; background: #f0f6fc; color: #0a4b78; font-size: 15px; font-weight: 700; white-space: nowrap; }
+.cmm-col-unit { font-size: 14px; color: #50575e; }
+
+/* Dish window → Advanced: blocks two by two (one column on narrow screens) */
+.cmm-adv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; align-items: start; }
+.cmm-box h3 { font-size: 16px; margin: 0 0 8px; }
+.cmm-box .cmm-history table { background: #fff; }
+@media (max-width: 960px) { .cmm-adv-grid { grid-template-columns: 1fr; } }
+
+/* Table rows: content centred vertically; image and drag columns only as wide as their content */
+.cmm-grid tr.cmm-grid-row td { vertical-align: middle; }
+.cmm-grid tr.cmm-grid-row td.cmm-col-drag { padding-top: 4px !important; }
+.cmm-grid th.cmm-col-img, .cmm-grid td.cmm-col-img { width: 56px; min-width: 56px; max-width: 56px; padding-left: 4px; padding-right: 8px; }
+
+/* Tooltip (e.g. the ⓘ over the drag column): shown on hover and on keyboard focus */
+.cmm-tip { position: relative; display: inline-flex; color: #787c82; cursor: help; border-radius: 50%; }
+.cmm-tip .dashicons { width: 18px; height: 18px; font-size: 18px; }
+.cmm-tip:hover, .cmm-tip:focus { color: var(--cmm-a); }
+.cmm-tip:focus-visible { outline: 2px solid #72aee6; outline-offset: 2px; }
+.cmm-tip::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: -6px; z-index: 20; width: 280px; padding: 8px 10px; border-radius: 6px; background: #1d2327; color: #fff; font-size: 13px; font-weight: 400; line-height: 1.4; text-align: left; white-space: normal; box-shadow: 0 4px 12px rgba(0,0,0,.2); opacity: 0; visibility: hidden; transition: opacity .15s; pointer-events: none; }
+.cmm-tip:hover::after, .cmm-tip:focus::after { opacity: 1; visibility: visible; }
+
+/* Zebra rows in the dishes table (hover still wins) */
+.cmm-grid tr.cmm-grid-row:nth-child(even) td { background: #f8f9fa; }
+.cmm-grid tr.cmm-grid-row:hover td { background: #eef4fa; }
+
+/* More room between the description and the price */
+.cmm-grid td.cmm-col-desc, .cmm-grid th.cmm-col-desc { padding-right: 28px; }
+.cmm-grid td.cmm-col-price, .cmm-grid th.cmm-col-price { padding-left: 12px; }
+

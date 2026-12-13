@@ -1,0 +1,139 @@
+/* Restaurant Menu Manager – front end, design "Classic". Colours/typography come from CSS variables (Settings → Appearance → Colours and shape, Fonts). */
+
+.cmm {
+	--cmm-accent: #b5651d;
+	--cmm-text: #222;
+	--cmm-muted: #6b6b6b;
+	--cmm-bg: #fff;
+	--cmm-card: #f5f5f5;
+	--cmm-line: rgba(0, 0, 0, .1);
+	--cmm-size: var(--cmm-size-d, 16px); /* The base size on each screen (Settings → Appearance → Fonts). */
+	--cmm-ico: var(--cmm-ico-d, 18px);   /* The icons of the diets and allergens on each screen (Filters → Icons). */
+	--cmm-radius: 10px;
+	--cmm-font: inherit;
+	--cmm-heading-font: inherit;
+	color: var(--cmm-text);
+	background: var(--cmm-menu-bg, transparent); /* Menu background (Basics → Colours); not set: the page's own. */
+	font-family: var(--cmm-font);
+	font-size: var(--cmm-size);
+	line-height: 1.5;
+	position: relative;
+	box-sizing: border-box;
+}
+.cmm *, .cmm *::before, .cmm *::after { box-sizing: border-box; }
+/* A theme may give its fields content-box with a stronger selector (input[type="search"]): the fields of the menu
+   and the cart stay in their width (a full-width search no longer runs out of its row). */
+.cmm input, .cmm select, .cmm textarea, .cmm .cmm-search__input, .cmm .cmm-input { box-sizing: border-box; }
+/* … and its font: a theme sets the size of fields (WoodMart: input[type="search"] 14px) – the search field, its placeholder
+   and the menu’s fields take the menu’s text (Basics → Fonts: the main font and base size). */
+.cmm .cmm-search__input, .cmm .cmm-input { font-family: inherit; font-size: 1em; }
+.cmm .cmm-search__input::placeholder { font: inherit; }
+/* What a theme gives every button (WoodMart: :is(.btn, .button, button, [type="button"]) – a grey box,
+   13 px capitals, 42 px high, 5 px 20 px inside) left out of the menu's own: what the rules below do not
+   set is as the menu around it. As strong as the theme's rule; this stylesheet comes after the theme's
+   (CMM_Frontend::init()) and the rules below come after this one, so theirs stay. */
+:where(.cmm, .cmm-drawer, .cmm-cartpane) :is(button, [type="button"], [type="submit"]) { min-height: 0; padding: 0; border-radius: 0; background-color: transparent; color: inherit; font-size: inherit; font-weight: inherit; line-height: inherit; text-transform: none; letter-spacing: normal; box-shadow: none; }
+/* Headings: the font of the website's headings (the theme's); a chosen headings font comes with the settings' CSS (cmm_type_css()). */
+.cmm h2, .cmm h3, .cmm h4, .cmm h5 { color: var(--cmm-text); line-height: 1.25; }
+.cmm [hidden] { display: none !important; }
+.cmm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.cmm-preview-bar { background: #fff4d6; border: 1px solid #f0d58a; border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 0 0 16px; }
+
+/* Header */
+.cmm-header { margin-bottom: 18px; }
+/* The name and the description of a menu (Appearance → Menu): as set on each screen, else as the design. */
+.cmm { --cmm-mt-ta: var(--cmm-mt-ta-d, start); --cmm-mt-mb: var(--cmm-mt-mb-d, .3em); --cmm-md-ml: var(--cmm-md-ml-d, 0); --cmm-md-mr: var(--cmm-md-mr-d, 0); --cmm-md-ta: var(--cmm-md-ta-d, start); --cmm-md-mb: var(--cmm-md-mb-d, 0); }
+@media (max-width: 1024px) { .cmm { --cmm-mt-ta: var(--cmm-mt-ta-t, var(--cmm-mt-ta-d, start)); --cmm-mt-mb: var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .3em)); --cmm-md-ml: var(--cmm-md-ml-t, var(--cmm-md-ml-d, 0)); --cmm-md-mr: var(--cmm-md-mr-t, var(--cmm-md-mr-d, 0)); --cmm-md-ta: var(--cmm-md-ta-t, var(--cmm-md-ta-d, start)); --cmm-md-mb: var(--cmm-md-mb-t, var(--cmm-md-mb-d, 0)); } }
+@media (max-width: 600px) { .cmm { --cmm-mt-ta: var(--cmm-mt-ta-m, var(--cmm-mt-ta-t, var(--cmm-mt-ta-d, start))); --cmm-mt-mb: var(--cmm-mt-mb-m, var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .3em))); --cmm-md-ml: var(--cmm-md-ml-m, var(--cmm-md-ml-t, var(--cmm-md-ml-d, 0))); --cmm-md-mr: var(--cmm-md-mr-m, var(--cmm-md-mr-t, var(--cmm-md-mr-d, 0))); --cmm-md-ta: var(--cmm-md-ta-m, var(--cmm-md-ta-t, var(--cmm-md-ta-d, start))); --cmm-md-mb: var(--cmm-md-mb-m, var(--cmm-md-mb-t, var(--cmm-md-mb-d, 0))); } }
+/* The photo of a menu over its name (Appearance → Menu → Photo): 16 : 9 unless set, the corners of Basics, 16px under it. */
+.cmm { --cmm-mi-w: var(--cmm-mi-w-d, 100%); --cmm-mi-ratio: var(--cmm-mi-ratio-d, 16 / 9); --cmm-mi-m: var(--cmm-mi-m-d, 0 0 16px); --cmm-mi-bw: var(--cmm-mi-bw-d, 0px); --cmm-mi-p: var(--cmm-mi-p-d, 0px); --cmm-mi-r: var(--cmm-mi-r-d, var(--cmm-radius)); --cmm-mi-ri: var(--cmm-mi-ri-d, var(--cmm-radius)); }
+@media (max-width: 1024px) { .cmm { --cmm-mi-w: var(--cmm-mi-w-t, var(--cmm-mi-w-d, 100%)); --cmm-mi-ratio: var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9)); --cmm-mi-m: var(--cmm-mi-m-t, var(--cmm-mi-m-d, 0 0 16px)); --cmm-mi-bw: var(--cmm-mi-bw-t, var(--cmm-mi-bw-d, 0px)); --cmm-mi-p: var(--cmm-mi-p-t, var(--cmm-mi-p-d, 0px)); --cmm-mi-r: var(--cmm-mi-r-t, var(--cmm-mi-r-d, var(--cmm-radius))); --cmm-mi-ri: var(--cmm-mi-ri-t, var(--cmm-mi-ri-d, var(--cmm-radius))); } }
+@media (max-width: 600px) { .cmm { --cmm-mi-w: var(--cmm-mi-w-m, var(--cmm-mi-w-t, var(--cmm-mi-w-d, 100%))); --cmm-mi-ratio: var(--cmm-mi-ratio-m, var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9))); --cmm-mi-m: var(--cmm-mi-m-m, var(--cmm-mi-m-t, var(--cmm-mi-m-d, 0 0 16px))); --cmm-mi-bw: var(--cmm-mi-bw-m, var(--cmm-mi-bw-t, var(--cmm-mi-bw-d, 0px))); --cmm-mi-p: var(--cmm-mi-p-m, var(--cmm-mi-p-t, var(--cmm-mi-p-d, 0px))); --cmm-mi-r: var(--cmm-mi-r-m, var(--cmm-mi-r-t, var(--cmm-mi-r-d, var(--cmm-radius)))); --cmm-mi-ri: var(--cmm-mi-ri-m, var(--cmm-mi-ri-t, var(--cmm-mi-ri-d, var(--cmm-radius)))); } }
+.cmm-menu-img { box-sizing: border-box; width: var(--cmm-mi-w); max-width: 100%; margin: var(--cmm-mi-m); padding: var(--cmm-mi-p); overflow: hidden; border: 0 var(--cmm-mi-bs, solid) var(--cmm-mi-bc, var(--cmm-line)); border-width: var(--cmm-mi-bw); border-radius: var(--cmm-mi-r); box-shadow: var(--cmm-mi-sh, none); }
+.cmm-menu-img img { display: block; width: 100%; height: auto; aspect-ratio: var(--cmm-mi-ratio); object-fit: cover; border-radius: var(--cmm-mi-ri); }
+.cmm-title { font-size: 1.9em; margin: 0 0 var(--cmm-mt-mb); text-align: var(--cmm-mt-ta); color: var(--cmm-mt-c, inherit); }
+.cmm-intro { color: var(--cmm-md-c, var(--cmm-muted)); max-width: 70ch; margin-left: var(--cmm-md-ml); margin-right: var(--cmm-md-mr); margin-bottom: var(--cmm-md-mb); text-align: var(--cmm-md-ta); }
+.cmm-intro p { margin: 0 0 .6em; }
+/* [cmm_menu_info]: the picture of a menu on its own. */
+.cmm-menu__img, .cmm-dishinfo__img { overflow: hidden; border-radius: var(--cmm-radius); }
+.cmm-menu__img img, .cmm-dishinfo__img img { display: block; width: 100%; height: auto; }
+.cmm-fixed-price { font-size: 1.15em; margin: .4em 0; }
+.cmm-fixed-price strong { color: var(--cmm-accent); }
+.cmm-print-link { color: var(--cmm-muted); margin: .3em 0; }
+.cmm-print-link a { color: var(--cmm-accent); }
+
+/* Tools */
+.cmm-tools { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; position: sticky; top: var(--cmm-top, 0); z-index: 5; background: var(--cmm-menu-bg, transparent); padding: 10px 0; }
+/* At the top while the page scrolls under it (front.js: is-pinned): solid, the menu's background or white. In its place: as the page. */
+.cmm-tools.is-pinned, .cmm.cmm-part--sticky.is-pinned { background: var(--cmm-menu-bg, var(--cmm-bg, #fff)); }
+.cmm-search__input { width: 100%; font: inherit; font-size: 1em; padding: 12px 16px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; color: var(--cmm-text); min-height: 48px; }
+.cmm-search__input:focus { outline: 2px solid var(--cmm-accent); outline-offset: 1px; }
+.cmm-nav, .cmm-filters { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+.cmm-filters { flex-wrap: wrap; align-items: flex-start; }
+.cmm-chip { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--cmm-line); background: #fff; color: var(--cmm-text); font: inherit; font-size: .92em; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.cmm-chip:hover { border-color: var(--cmm-accent); color: var(--cmm-accent); }
+.cmm-chip.is-active { background: var(--cmm-accent); border-color: var(--cmm-accent); color: #fff; }
+/* The allergy filter: its button in the row of buttons, its list a row of its own under them (last),
+   so the button does not move when it opens (front.js). */
+.cmm-allergen-filter:not(.cmm-allergen-filter--chips) { display: contents; }
+.cmm-allergen-filter[hidden] { display: none; }
+.cmm-allergen-filter__toggle { display: inline-flex; align-items: center; min-height: 40px; margin: 0; padding: 6px 16px; border-radius: 999px; border: 1px dashed var(--cmm-line); background: none; color: inherit; font: inherit; font-size: .92em; line-height: 1.2; cursor: pointer; }
+.cmm-allergen-filter__toggle::after { content: '▾'; margin-left: 6px; transition: transform .15s; }
+.cmm-allergen-filter__toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+.cmm-allergen-filter__toggle:focus-visible { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
+.cmm-allergen-filter__toggle.is-active { border-style: solid; border-color: var(--cmm-accent); color: var(--cmm-accent); }
+.cmm-allergen-filter__panel { flex-basis: 100%; order: 99; }
+.cmm-allergen-filter__panel[hidden] { display: none; }
+.cmm-allergen-filter p { margin: 10px 0 6px; font-size: .9em; color: var(--cmm-muted); }
+.cmm-allergen-filter__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
+.cmm-allergen-filter__list label { display: flex; gap: 8px; align-items: center; font-size: .92em; cursor: pointer; padding: 4px 0; }
+/* Its ticks: round, in the main colour (a ring with a dot when ticked). */
+.cmm-allergen-filter__panel input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: none; display: inline-grid; place-content: center; width: 18px; height: 18px; margin: 0; border: 2px solid rgba(0, 0, 0, .28); border-radius: 50%; background: #fff; cursor: pointer; transition: border-color .15s; }
+.cmm-allergen-filter__panel input[type="checkbox"]::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cmm-accent); transform: scale(0); transition: transform .15s; }
+.cmm-allergen-filter__panel input[type="checkbox"]:hover { border-color: var(--cmm-accent); }
+.cmm-allergen-filter__panel input[type="checkbox"]:checked { border-color: var(--cmm-accent); }
+.cmm-allergen-filter__panel input[type="checkbox"]:checked::before { transform: scale(1); }
+.cmm-allergen-filter__panel input[type="checkbox"]:focus-visible { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
+
+/* Sections */
+.cmm-cat { margin: 0 0 36px; scroll-margin-top: 140px; }
+/* The block of a category (Appearance → Categories → Block), on each screen; nothing set: as above. */
+.cmm { --cmm-cb-m: var(--cmm-cb-m-d, 0 0 36px); --cmm-cb-bw: var(--cmm-cb-bw-d, 0); --cmm-cb-p: var(--cmm-cb-p-d, 0); --cmm-cb-r: var(--cmm-cb-r-d, 0); }
+@media (max-width: 1024px) { .cmm { --cmm-cb-m: var(--cmm-cb-m-t, var(--cmm-cb-m-d, 0 0 36px)); --cmm-cb-bw: var(--cmm-cb-bw-t, var(--cmm-cb-bw-d, 0)); --cmm-cb-p: var(--cmm-cb-p-t, var(--cmm-cb-p-d, 0)); --cmm-cb-r: var(--cmm-cb-r-t, var(--cmm-cb-r-d, 0)); } }
+@media (max-width: 600px) { .cmm { --cmm-cb-m: var(--cmm-cb-m-m, var(--cmm-cb-m-d, 0 0 36px)); --cmm-cb-bw: var(--cmm-cb-bw-m, var(--cmm-cb-bw-d, 0)); --cmm-cb-p: var(--cmm-cb-p-m, var(--cmm-cb-p-d, 0)); --cmm-cb-r: var(--cmm-cb-r-m, var(--cmm-cb-r-d, 0)); } }
+.cmm-cat:not(.cmm-cat--flat) { box-sizing: border-box; margin: var(--cmm-cb-m); padding: var(--cmm-cb-p); border: 0 var(--cmm-cb-bs, solid) var(--cmm-cb-bc, var(--cmm-line)); border-width: var(--cmm-cb-bw); border-radius: var(--cmm-cb-r); background: var(--cmm-cb-bg, transparent); box-shadow: var(--cmm-cb-sh, none); }
+.cmm-cat__title { font-size: 1.5em; margin: 0 0 .4em; }
+.cmm-cat__desc { color: var(--cmm-muted); margin: 0 0 1em; }
+.cmm-subcat { margin: 22px 0 0; scroll-margin-top: 140px; }
+.cmm-subcat__title { font-size: 1.2em; margin: 0 0 .5em; color: var(--cmm-accent); }
+.cmm-dishes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.cmm-dishes__item { margin: 0; padding: 0; }
+.cmm-dishes__item::before { content: none; }
+
+/* Dish */
+.cmm-dish { display: flex; gap: 16px; background: var(--cmm-card); border-radius: var(--cmm-radius); padding: 16px; height: 100%; scroll-margin-top: 140px; transition: box-shadow .3s; }
+.cmm-dish.cmm-target, .cmm-cat.cmm-target { box-shadow: 0 0 0 3px var(--cmm-accent); }
+.cmm-dish__img { flex: 0 0 120px; }
+.cmm-dish__img img { width: 120px; height: 120px; object-fit: cover; border-radius: calc(var(--cmm-radius) - 2px); display: block; }
+.cmm-dish__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cmm-dish__head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.cmm-dish__name { font-size: 1.1em; margin: 0; font-weight: 700; }
+.cmm-dish__price { font-weight: 700; color: var(--cmm-accent); white-space: nowrap; text-align: right; }
+.cmm-dish__diets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.cmm-diet { display: inline-block; font-size: .75em; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #e3f1e0; color: #24622a; letter-spacing: .01em; }
+.cmm-diet--vegan { background: #cfe9c8; color: #1d5321; }
+.cmm-dish__desc { margin: .5em 0 0; }
+
+/* Description shortened to some lines (Settings → Appearance); “Read more” shows it all. */
+.cmm--clamp .cmm-dish__desc:not(.is-open) { max-height: calc(var(--cmm-type-lh, 1.5) * 1em * var(--cmm-desc-lines, 3)); overflow: hidden; }
+.cmm--clamp .cmm-dish__desc.is-cut { -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); cursor: pointer; }
+.cmm-more { align-self: flex-start; background: none; border: 0; padding: 2px 0; margin: .2em 0 0; font: inherit; font-size: .88em; font-weight: 600; color: var(--cmm-accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.cmm-more:hover { text-decoration-thickness: 2px; }
+/* Long categories (Settings → Appearance → Dish cards): the first dishes of a list, “Show all dishes (N)” for the rest (front.js). */
+.cmm-dishes.is-folded:not(.is-unfolded) > .is-over { display: none; }
+.cmm-showall { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 18px auto 6px; padding: 8px 24px; border: 1px solid var(--cmm-line); border-radius: 999px; background: var(--cmm-bg); color: var(--cmm-accent); font: inherit; font-weight: 600; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.cmm-showall::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.cmm-showall[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(-135deg); }
+.cmm-showall:hover, .cmm-showall:focus-visible { border-color: var(--cmm-accent); }
+

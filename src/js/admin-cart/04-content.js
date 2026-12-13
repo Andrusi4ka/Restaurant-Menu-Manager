@@ -1,0 +1,274 @@
+		// Dish cards → Content: the description's lines only when it is shown.
+		// Content of the cards → Photo: its proportions only while it is shown (as the dish window's).
+		// “Choose” as a round “+”: its text, width and look greyed (as the dish cards' Button tab).
+		$('.cmm-fxpick-plus').on('change', function () { $('.cmm-fxpick-text').toggleClass('is-off', this.checked); });
+		$('#cmm-fx-show-desc').on('change', function () { $('.cmm-fx-desc-more').prop('hidden', !this.checked); });
+		$('#cmm-fx-show-allergens').on('change', function () { $('.cmm-fx-allergens-more').prop('hidden', !this.checked); });
+		$('#cmm-fx-show-images').on('change', function () {
+			$('.cmm-fxc-photo-more').prop('hidden', !this.checked);
+		});
+		$('#cmm-show-images').on('change', function () {
+			$('.cmm-dcc-photo-more').prop('hidden', !this.checked);
+		});
+		// The allergens (the cards, the window): the look of the diets and allergens beside them only while they are on;
+		// that look is one setting in both places, kept the same.
+		$('#cmm-show-allergens').on('change', function () { $('.cmm-allergens-more').prop('hidden', !this.checked); });
+		$('#cmm-dm-show-allergens').on('change', function () { $('.cmm-dm-allergens-more').prop('hidden', !this.checked); });
+		$(document).on('change', '.cmm-iconcards', function () { $('.cmm-iconcards').val(this.value); });
+		$('#cmm-show-desc').on('change', function () {
+			$('.cmm-desc-more').prop('hidden', !this.checked);
+		});
+		// The search button on each screen: its settings only while it is on for the screen chosen (the icons).
+		function syncSearchBtn() {
+			var $on = $('.cmm-searchbtn-on').not('[hidden]').find('.cmm-search-btn');
+			$('.cmm-searchbtn__more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-search-btn').on('change', syncSearchBtn);
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(syncSearchBtn, 0); });
+		// Own ratio (the menu pictures, the grid cards, the dish window): its width and height, by the list, only for “Own”.
+		// Fields of some layouts only (the backgrounds and corners of the label's boxes).
+		// The layout: radios (the category pictures) or a list (the menu pictures' Placement; Default: under the picture).
+		function tileOf(name) {
+			var $el = $('[name="' + name + '"]').not('[type="hidden"]');
+			return $el.is('select') ? ($el.val() || String($el.data('preset') || '') || 'below') : $el.filter(':checked').val();
+		}
+		$('.cmm-tile-only').each(function () {
+			var $f = $(this), layouts = $f.data('layouts') || [];
+			$('[name="' + $f.data('tile') + '"]').on('change', function () {
+				$f.prop('hidden', layouts.indexOf(tileOf($f.data('tile'))) === -1);
+			});
+		});
+		// The menu (category) pictures: Kind greyed under the picture; the whole photo's colours only for it. Each in its own
+		// tab of the settings (Choosing a menu, Choosing a category: the same cards, their own names).
+		function picScope(el) { return $(el).closest('.cmm-subpanel'); }
+		function syncMenusPlace($sc) {
+			var photo = gridPick($sc.find('.cmm-menus-place')) === 'bottom', flat = photo && gridPick($sc.find('.cmm-menus-kind-type')) === 'flat';
+			$sc.find('.cmm-menus-kind').toggleClass('is-off', !photo).find('select').attr('tabindex', photo ? null : '-1');
+			$sc.find('.cmm-menus-ovlflat').prop('hidden', !flat);
+		}
+		$('.cmm-menus-place, .cmm-menus-kind-type').on('change', function () { syncMenusPlace(picScope(this)); });
+		// The pictures → Presets: what the empty fields take, greyed at once (placement, overlay, ratio, the photo's corners, the frame).
+		$('.cmm-menus-preset').on('change', function () {
+			var $sc = picScope(this);
+			var p = ($sc.find('.cmm-menus-presets').data('presets') || {})[this.value];
+			if (!this.checked || !p) { return; }
+			$sc.find('.cmm-menus-place').attr('data-preset', p.tile).data('preset', p.tile).trigger('change');
+			$sc.find('.cmm-menus-kind-type').attr('data-preset', p.shade).data('preset', p.shade);
+			syncMenusPlace($sc);
+			$sc.find('.cmm-tile-ratio[data-preset-ratio]').attr('data-preset-ratio', JSON.stringify(p.ratio)).data('presetRatio', p.ratio).find('input').first().trigger('change');
+			$sc.find('[name$="_img_radius][d]"]').attr('placeholder', String(p.imr));
+			var $f = $sc.find('.cmm-boxfield[data-prefix="menus"], .cmm-boxfield[data-prefix="cats"]').first(); // The pictures' frame (the tabs' is in the same tab).
+			GROUPS.forEach(function (g) {
+				[0, 1, 2, 3].forEach(function (part) {
+					['normal', 'hover', 'active'].forEach(function (st) { boxInput($f, g, part, 'd', st).attr('placeholder', String(p.look[g][part])); });
+				});
+			});
+			syncBox($f);
+			borderLook();
+		});
+		// The pictures → Content → Number of dishes: its fields only while it is shown.
+		$('.cmm-menus-count-on input').on('change', function () { picScope(this).find('.cmm-menus-count-more').prop('hidden', !this.checked); });
+		// An aspect-ratio's width : height on each screen: the empty ones show the larger screen's (the computer's: prev).
+		function ratioPlaceholders($r, prev) {
+			$r.find('.cmm-ratio-own__inputs').each(function () {
+				var $n = $(this).find('input');
+				$n.eq(0).attr('placeholder', prev[0]);
+				$n.eq(1).attr('placeholder', prev[1]);
+				if (Number($n.eq(0).val()) > 0 && Number($n.eq(1).val()) > 0) { prev = [$n.eq(0).val(), $n.eq(1).val()]; }
+			});
+		}
+		// The pictures' aspect-ratio on each screen: empty numbers greyed, the larger screen's
+		// (the computer: the layout's, 4 : 3; the name on the picture 4 : 5).
+		$('.cmm-tile-ratio').each(function () {
+			var $r = $(this), ratios = $r.data('ratios') || {};
+			var $tile = $('[name="' + $r.data('tile') + '"]');
+			function sync() {
+				var prev = $r.data('presetRatio') || ratios[tileOf($r.data('tile'))] || [4, 3]; // The menu pictures: their preset's.
+				ratioPlaceholders($r, prev);
+			}
+			$tile.on('change', sync);
+			$r.on('input change', 'input', sync);
+		});
+		// Filters: an icon's own picture only for “Own picture”.
+		$('.cmm-icon-mode').on('change', function () {
+			$(this).closest('.cmm-iconrow').find('.cmm-iconrow__pic').prop('hidden', this.value !== 'own');
+		});
+		// The cards of the pictures or of the tabs, as the menus are shown.
+		$('.cmm-menus-nav').on('change', function () {
+			if (!this.checked) { return; }
+			$('.cmm-menus-allimg').prop('hidden', this.value !== 'images');
+			$('.cmm-menus-tabs').prop('hidden', this.value === 'images');
+		});
+		// On / off on each screen as one checkbox (device_check): its tick is the screen chosen's
+		// (an empty tablet / phone: the larger screen's); a dot on a screen with its own.
+		function checkVal($f, dev) {
+			var prev = '1';
+			DEVS.slice(0, DEVS.indexOf(dev) + 1).forEach(function (d) {
+				var v = $f.find('.cmm-dev-input[data-dev="' + d + '"]').val();
+				prev = v ? v : prev;
+			});
+			return prev;
+		}
+		// One value for every screen (data-one, no screen icons): always the computer's.
+		function checkDev($f) { return $f.is('[data-one]') ? 'd' : curDev; }
+		function syncChecks() {
+			$('.cmm-resp--check').each(function () {
+				var $f = $(this);
+				$f.find('.cmm-resp__check').prop('checked', checkVal($f, checkDev($f)) !== '0');
+				$f.find('.cmm-devices__btn').each(function () {
+					var d = $(this).data('dev');
+					$(this).toggleClass('has-value', d !== 'd' && $f.find('.cmm-dev-input[data-dev="' + d + '"]').val() !== '');
+				});
+			});
+		}
+		$('.cmm-resp__check').on('change', function () {
+			var $f = $(this).closest('.cmm-resp--check');
+			var v = this.checked ? '1' : '0';
+			var dev = checkDev($f);
+			// The same as the larger screen: back to “as the larger screen”.
+			var same = dev !== 'd' && checkVal($f, DEVS[DEVS.indexOf(dev) - 1]) === v;
+			$f.find('.cmm-dev-input[data-dev="' + dev + '"]').val(same ? '' : v).trigger('change');
+			syncChecks();
+		});
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(syncChecks, 0); });
+		syncChecks();
+		// Categories: the cards of their own tabs or pictures (the tile chosen).
+		function syncCatView() {
+			var v = $('.cmm-cat-view:checked').val();
+			$('.cmm-cats-tabs').prop('hidden', v !== 'buttons');
+			$('#cmm-cats-own').prop('hidden', v !== 'images');
+		}
+		$('.cmm-cat-view').on('change', syncCatView);
+		// The dish window's photo: its proportions only while it is shown.
+		function syncDmImg() {
+			var $on = $('.cmm-dm-img-on').not('[hidden]').find('.cmm-dm-img');
+			$('.cmm-dmc-photo-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-dm-img').on('change', syncDmImg);
+		// The heading of a menu: its settings only while it is on for the screen chosen.
+		function syncMt() {
+			var $on = $('.cmm-mt-on').not('[hidden]').find('.cmm-mt-show');
+			$('.cmm-mt-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-mt-show').on('change', syncMt);
+		function syncMi() {
+			var $on = $('.cmm-mi-on').not('[hidden]').find('.cmm-mi-show');
+			$('.cmm-mi-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-mi-show').on('change', syncMi);
+		// The menu (category) tabs' small picture: its settings while it is on the screen chosen, each in its card.
+		function syncTp() {
+			$('.cmm-tp-more').each(function () {
+				$(this).prop('hidden', !$(this).closest('.cmm-card').find('.cmm-tp-on').not('[hidden]').find('.cmm-tp-show').prop('checked'));
+			});
+		}
+		$('.cmm-tp-show').on('change', syncTp);
+		// The photo of a category (and of a complex menu as a category): its settings while it is on the screen chosen.
+		function syncCi() {
+			$('.cmm-ci-card').each(function () {
+				var $on = $(this).find('.cmm-ci-on').not('[hidden]').find('.cmm-ci-show');
+				$(this).find('.cmm-ci-more').prop('hidden', !$on.prop('checked'));
+			});
+		}
+		$('.cmm-ci-show').on('change', syncCi);
+		// The name of a category (and of a complex menu as a category): its settings while it is on the screen chosen.
+		function syncCt() {
+			$('.cmm-ct-card').each(function () {
+				var $on = $(this).find('.cmm-ct-on').not('[hidden]').find('.cmm-ct-show');
+				$(this).find('.cmm-ct-more').prop('hidden', !$on.prop('checked'));
+			});
+		}
+		$('.cmm-ct-show').on('change', syncCt);
+		// The description of a category (and of a complex menu as a category): the same.
+		function syncCd() {
+			$('.cmm-cd-card').each(function () {
+				var $on = $(this).find('.cmm-cd-on').not('[hidden]').find('.cmm-cd-show');
+				$(this).find('.cmm-cd-more').prop('hidden', !$on.prop('checked'));
+			});
+		}
+		$('.cmm-cd-show').on('change', syncCd);
+		// The ornament over the name: its fields while it is on.
+		$('.cmm-orn-on').on('change', function () {
+			$(this).closest('.cmm-ct-orn').find('.cmm-orn__more').prop('hidden', !this.checked);
+		});
+		// The inner line of a category's block: its fields while it is on.
+		$('.cmm-cbi-on').on('change', function () {
+			$(this).closest('.cmm-cb-inner').find('.cmm-cbi__more').prop('hidden', !this.checked);
+		});
+		// Its kind: the fields of that kind only (the text before the number, the diamond, its own picture).
+		$('.cmm-orn-kind').on('change', function () {
+			var kind = this.value;
+			$(this).closest('.cmm-ct-orn').find('.cmm-orn-for').each(function () {
+				$(this).prop('hidden', String($(this).data('orn')).split(' ').indexOf(kind) < 0);
+			});
+		});
+		// Aspect-ratio on each screen (the dish window, the menu and category photos): an empty tablet / phone shows the larger screen's.
+		$('.cmm-resp').not('.cmm-tile-ratio').has('.cmm-ratio-own__inputs').each(function () {
+			var $r = $(this);
+			var $first = $r.find('.cmm-ratio-own__inputs').first().find('input');
+			var def = [$first.eq(0).attr('placeholder'), $first.eq(1).attr('placeholder')];
+			$r.on('input change', 'input', function () {
+				// The dish cards' photos: the preset's (data-def, changed with it).
+				var prev = $r.is('[data-def]') ? String($r.attr('data-def')).split(':') : def;
+				ratioPlaceholders($r, prev);
+			});
+		});
+		function syncMd() {
+			var $on = $('.cmm-md-on').not('[hidden]').find('.cmm-md-show');
+			$('.cmm-md-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-md-show').on('change', syncMd);
+		// The “Cart” button in the dish window: one setting in two places, kept the same.
+		$(document).on('change', '.cmm-cartdm', function () {
+			$('.cmm-cartdm').prop('checked', this.checked);
+			// Its icon: greyed while the button is off (its value kept).
+			$('.cmm-dmc-sub').not('.cmm-cardcart-sub').toggleClass('is-off', !this.checked).find('input').attr('tabindex', this.checked ? null : '-1');
+		});
+		// The dish cards' Button tab: without “Add” the rest greyed; with the round “+” (of the view chosen) its text
+		// button's − 1 +, “Cart” and width greyed; the “Cart” icon greyed while the button is off. Their values kept.
+		function syncCardBtn() {
+			var view = $('.cmm-dish-view:checked').val() || 'list';
+			var off = function ($el, yes) { $el.toggleClass('is-off', yes).find('input').attr('tabindex', yes ? '-1' : null); };
+			var plus = $('.cmm-plus-on[name="s[' + view + '_plus]"]').prop('checked');
+			off($('.cmm-dcc-addmore'), !$('#cmm-show-add').prop('checked'));
+			off($('.cmm-dcc-textadd'), !!plus);
+			off($('.cmm-cardcart-sub'), !$('.cmm-cartcard').prop('checked'));
+		}
+		$(document).on('change', '#cmm-show-add, .cmm-plus-on, .cmm-cartcard, .cmm-dish-view', syncCardBtn);
+		// The dots between the name and the price: their look only while they are on the screen chosen.
+		function syncDmLd() {
+			var $on = $('.cmm-dm-ld-on').not('[hidden]').find('.cmm-dm-ld');
+			$('.cmm-dmc-ld-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-dm-ld').on('change', syncDmLd);
+		// The same for the dish cards' dots (Content of the cards → Price).
+		function syncCardLd() {
+			var $on = $('.cmm-card-ld-on').not('[hidden]').find('.cmm-card-ld');
+			$('.cmm-cardld-more').prop('hidden', !$on.prop('checked'));
+		}
+		$('.cmm-card-ld').on('change', syncCardLd);
+		// Never switched (Default): they follow the list's preset (on in Restaurant menu only) and are not sent, so they
+		// stay the preset's; the first switch by hand makes them the visitor's own.
+		var ldAuto = $('.cmm-dmc-ldhead').is('[data-auto]');
+		function ldNames(on) {
+			$('.cmm-card-ld-on input').each(function () {
+				var $i = $(this);
+				if (on) { if ($i.data('n')) { $i.attr('name', $i.data('n')); } } else if ($i.attr('name')) { $i.data('n', $i.attr('name')).removeAttr('name'); }
+			});
+		}
+		if (ldAuto) { ldNames(false); }
+		$('.cmm-card-ld').on('change', function (e, auto) {
+			if (auto || !ldAuto) { return; }
+			ldAuto = false;
+			ldNames(true);
+		});
+		$('.cmm-list-style').on('change', function () {
+			if (ldAuto) { $('.cmm-card-ld').prop('checked', this.value === 'menu').trigger('change', [true]); }
+		});
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncTp(); syncCi(); syncCt(); syncCd(); }, 0); });
+		// The space at the top (and its screen icons): greyed while the buttons do not stay at the top.
+		function syncStick(sw) {
+			$(sw).closest('.cmm-card').find('.cmm-stick-dep').toggleClass('is-off', !sw.checked).find('input, select, button').attr('tabindex', sw.checked ? null : '-1');
+		}
+		$('#cmm-cat-sticky, #cmm-menu-sticky').on('change', function () { syncStick(this); }).each(function () { syncStick(this); });
+

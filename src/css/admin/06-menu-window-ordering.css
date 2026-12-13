@@ -1,0 +1,128 @@
+/* Menu window (menus page): blocks in two columns like the dish window, the dishes on the right.
+   Narrow screens: name, price, dishes, season, display, ordering. */
+.cmm-menu-form .cmm-pick { max-height: 60vh; overflow-y: auto; margin: 0 -6px 14px; padding: 0 6px; }
+.cmm-menu-form .cmm-filter-dishes { max-width: none; }
+.cmm-menu-form .cmm-pick__override { width: 150px; }
+.cmm-menu-form .cmm-pick__override .cmm-money { width: 140px; }
+.cmm-menu-form .cmm-pick__override input { width: 100%; min-height: 36px; font-size: 14px; }
+.cmm-menu-form .cmm-box .notice { margin: 8px 0 14px; }
+@media (max-width: 960px) {
+	.cmm-menu-form .cmm-mo-1 { order: 1; } .cmm-menu-form .cmm-mo-2 { order: 2; } .cmm-menu-form .cmm-mo-3 { order: 3; }
+	.cmm-menu-form .cmm-mo-4 { order: 4; }
+	.cmm-menu-form .cmm-pick { max-height: none; }
+}
+
+/* Settings → Import and export: two parts (Excel, full backup) */
+.cmm-section-title { font-size: 19px; margin: 28px 0 4px; }
+.cmm-section-title:first-child { margin-top: 0; }
+.cmm-card .notice.inline { margin: 6px 0 14px; }
+
+/* Buttons in the windows (dish, category, menu) and in the rows of the dishes table / menu cards:
+   our blue instead of black, and the window buttons a bit smaller. Red stays for “Delete”. */
+.cmm-drawer .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger),
+.cmm-row-actions .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger) { color: var(--cmm-a); border-color: var(--cmm-a); background: #fff; }
+.cmm-drawer .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger):hover,
+.cmm-drawer .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger):focus,
+.cmm-row-actions .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger):hover,
+.cmm-row-actions .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--danger):focus { color: var(--cmm-a-dark); border-color: var(--cmm-a-dark); background: #f0f6fc; }
+.cmm-drawer .cmm-btn--big { min-height: 42px; padding: 6px 18px; font-size: 15px; }
+.cmm-drawer .cmm-btn--big .dashicons { width: 20px; height: 20px; font-size: 20px; line-height: 20px; }
+
+/* Menu card thumbnail: dish photos (36 px, like an app icon) and the fade-out at the bottom.
+   Fixed height (.cmm-thumb) ≈ 10 dishes with photos, so the cards in a row are equally high. */
+.cmm-thumb--photos .cmm-thumb__list li { align-items: center; gap: 10px; margin-top: 4px; }
+.cmm-thumb__img { flex: none; width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #e2e4e7; }
+.cmm-thumb__img--none { display: inline-block; }
+.cmm-thumb--photos .cmm-thumb__dots { transform: none; align-self: center; margin-top: 8px; }
+.cmm-thumb.is-long::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(to bottom, rgba(246, 247, 247, 0), var(--cmm-soft) 85%); pointer-events: none; }
+@media (max-width: 600px) { .cmm-thumb { height: 380px; } }
+/* Row buttons (dishes table, menu cards): more compact. */
+.cmm-row-actions .cmm-btn { min-height: 28px; padding: 2px 10px; font-size: 13px; border-radius: 5px; }
+
+/* Menu window → dishes: categories as an accordion, dish photos */
+.cmm-pick--accordion .cmm-pick__group { border: 1px solid var(--cmm-line); border-radius: 8px; background: #fff; margin: 0 0 8px; }
+.cmm-pick__head { display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.cmm-pick__head .cmm-pick-all { flex: none; transform: scale(1.2); margin: 0; }
+.cmm-pick__toggle { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0; border: 0; background: none; text-align: left; font-size: 15px; font-weight: 600; color: #1d2327; cursor: pointer; }
+.cmm-pick__toggle:hover .cmm-pick__title, .cmm-pick__toggle:focus-visible .cmm-pick__title { color: var(--cmm-a); }
+.cmm-pick__toggle:focus-visible { outline: 2px solid #72aee6; outline-offset: 2px; border-radius: 4px; }
+.cmm-pick__title { flex: 1; }
+.cmm-pick__count { flex: none; padding: 2px 8px; border-radius: 99px; background: #f0f0f1; color: #50575e; font-size: 12px; font-weight: 600; }
+.cmm-pick__toggle .dashicons { flex: none; color: #787c82; transition: transform .2s; }
+.cmm-pick__group.is-open .cmm-pick__toggle .dashicons { transform: rotate(180deg); }
+.cmm-pick__group.is-open .cmm-pick__head { border-bottom: 1px solid var(--cmm-line); }
+.cmm-pick__cat--d1.cmm-pick__head { padding-left: 28px; }
+.cmm-pick__body { padding: 0 6px; }
+.cmm-pick__body .cmm-pick__table tr:last-child td { border-bottom: 0; }
+.cmm-pick__img { width: 40px; padding-left: 0 !important; padding-right: 0 !important; }
+.cmm-pick__img img, .cmm-pick__img span { display: block; width: 32px; height: 32px; border-radius: 5px; object-fit: cover; background: #e2e4e7; }
+@media (prefers-reduced-motion: reduce) { .cmm-pick__toggle .dashicons { transition: none; } }
+
+/* Menu window: wider, and the dishes column wider than the settings column (2 : 3),
+   so the dish names have room. Price and unit in two lines. */
+.cmm-drawer--wide .cmm-drawer__panel:has(.cmm-menu-form) { width: min(1320px, 100%); }
+.cmm-menu-form .cmm-dish-new__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.cmm-menu-form .cmm-pick__price { white-space: nowrap; line-height: 1.25; text-align: right; }
+.cmm-menu-form .cmm-pick__price strong { display: block; color: #1d2327; font-weight: 600; }
+.cmm-menu-form .cmm-pick__unit { display: block; font-size: 12px; color: #787c82; }
+
+/* Label and field in one line */
+.cmm-inline-field { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 15px; cursor: pointer; }
+.cmm-inline-field input { flex: none; width: 90px; min-height: 40px; }
+.cmm-inline-fields[hidden] { display: none; }
+.cmm-inline-field .cmm-money { flex: none; width: 150px; }
+.cmm-inline-field .cmm-money input[type=text] { min-height: 40px; }
+/* The fields fill the rest of the line, so they all end at the right edge (nothing “floats”). */
+.cmm-inline-field > span:first-child { flex: none; }
+.cmm-inline-field > input, .cmm-inline-field > .cmm-money { flex: 1 1 auto; width: auto; min-width: 90px; }
+.cmm-inline-field > .cmm-money input[type=text] { width: 100%; }
+/* Menus page → Excel: the import on the left, the columns of the file on the right (one column on narrow screens). */
+.cmm-excel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.cmm-excel > .cmm-card { margin: 0; }
+.cmm-excel .cmm-help ul { margin: 10px 0 0; padding-left: 18px; list-style: disc; }
+.cmm-excel .cmm-help li { margin-bottom: 6px; font-size: 14px; }
+@media (max-width: 960px) { .cmm-excel { grid-template-columns: 1fr; } }
+
+/* Menu window buttons: “Delete” on the right end; “Export” waits while there are unsaved changes. */
+.cmm-drawer__save .cmm-drawer__save-end { margin-left: auto; }
+.cmm-btn.is-disabled, .cmm-btn.is-disabled:hover, .cmm-btn.is-disabled:focus { opacity: .45; cursor: not-allowed; }
+.cmm-thumb__fixed + .cmm-thumb__list li:first-child, .cmm-thumb__list:first-child li:first-child { margin-top: 0; }
+.cmm-thumb__fixed + .cmm-thumb__list li { margin-left: 0; }
+/* Menu card: “Complex” next to the status */
+.cmm-menu-card__pills { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.cmm-pill--complex { background: #e5effa; color: #0a4b78; }
+
+/* Settings → Ordering → Cart */
+.cmm-cartset__icon { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
+.cmm-cartset__preview { display: inline-flex; align-items: center; gap: 10px; min-width: 96px; min-height: 80px; padding: 16px 20px; border-radius: 8px; background: #f6f7f7; color: #1d2327; font-size: 15px; }
+.cmm-cartset__pic { position: relative; display: inline-flex; line-height: 0; }
+.cmm-cartset__pic svg, .cmm-cartset__img { display: block; width: var(--cmm-icon, 22px); height: var(--cmm-icon, 22px); object-fit: contain; }
+.cmm-cartset [hidden], .cmm-cartset__std[hidden], .cmm-cartset__img[hidden], .cmm-cartset__badge[hidden], .cmm-cartset__total[hidden] { display: none; }
+.cmm-cartset__badge { position: absolute; top: -8px; right: -10px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #b5651d; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-sizing: border-box; }
+.cmm-cartset__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cmm-cartset__actions .cmm-hint { flex-basis: 100%; margin: 0; }
+.cmm-cartset__badge--text { position: static; display: inline-block; }
+
+/* Tabs inside a settings section (Ordering on the website: Cart, Icon) */
+.cmm-subtabs { display: flex; gap: 4px; margin: 0 0 16px; border-bottom: 1px solid var(--cmm-line, #dcdcde); }
+.cmm-subtabs__tab { position: relative; margin: 0 0 -1px; padding: 10px 18px; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; background: none; color: #50575e; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.cmm-subtabs__tab:hover { color: var(--cmm-a, #2271b1); }
+.cmm-subtabs__tab[aria-selected="true"] { border-color: var(--cmm-line, #dcdcde); background: #fff; color: #1d2327; font-weight: 600; }
+.cmm-subtabs__tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; top: -1px; height: 3px; border-radius: 0 0 3px 3px; background: var(--cmm-a, #2271b1); }
+.cmm-subtabs__tab:focus-visible { outline: 2px solid var(--cmm-a, #2271b1); outline-offset: 2px; }
+.cmm-subpanel[hidden] { display: none; }
+.cmm-choice-row { display: flex; align-items: center; gap: 6px; }
+.cmm-choice-row .cmm-choice { display: inline-block; }
+
+/* Settings → Texts */
+.cmm-texts__row[hidden], .cmm-texts__group[hidden], .cmm-texts__none[hidden] { display: none; }
+.cmm-texts__table { margin-top: 0; }
+.cmm-texts__table th { width: 34%; padding: 10px 10px 10px 0; font-weight: 500; }
+.cmm-texts__table td { padding: 8px 0; }
+.cmm-texts__table .regular-text, .cmm-texts__table .large-text { width: 100%; max-width: 520px; }
+.cmm-texts__intro .cmm-field { margin-bottom: 0; }
+@media (max-width: 782px) { .cmm-texts__table th { width: auto; padding-bottom: 0; } }
+.cmm-cart-pagefield[hidden] { display: none; }
+.cmm-label-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.cmm-label-row label { margin: 0; font-weight: 600; font-size: 15px; }
+

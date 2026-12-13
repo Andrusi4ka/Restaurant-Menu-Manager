@@ -22,7 +22,8 @@ class DBTest extends RMM_TestCase {
 		$sub = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );
 		$cat = CMM_DB::category( $top );
 		$this->assertSame( 'Mains x', $cat['name'] );
-		$this->assertSame( '<p>Hot</p>1', $cat['description'] );
+		$this->assertStringStartsWith( '<p>Hot</p>', $cat['description'] ); // What is left of the script depends on the WordPress version.
+		$this->assertStringNotContainsString( '<script', $cat['description'] );
 		$this->assertSame( $top, CMM_DB::category( $sub )['parent_id'] );
 
 		$tree = CMM_DB::category_tree();
@@ -207,7 +208,8 @@ class DBTest extends RMM_TestCase {
 		);
 		$m = CMM_DB::menu( $id );
 		$this->assertSame( 'lunch', $m['slug'] );
-		$this->assertSame( '<p>Daily</p>x', $m['description'] );
+		$this->assertStringStartsWith( '<p>Daily</p>', $m['description'] ); // What is left of the script depends on the WordPress version.
+		$this->assertStringNotContainsString( '<script', $m['description'] );
 		$this->assertSame( 'fixed', $m['menu_type'] );
 		$this->assertSame( 350.0, $m['fixed_price'] );
 		$this->assertSame( 1, $m['ordering'] );

@@ -1,0 +1,69 @@
+/* Dish blocks of one group (e.g. a category each, with the page's own pictures between them): a block
+   with nothing to show for the search, filter or category chosen is out of the way (front.js groupResults()). */
+.cmm.cmm--none { display: none; }
+
+/* Category buttons with a picture (Settings → Appearance → Filters and categories): a small picture before the
+   name, round or a rounded square, its size as set; the buttons' own look otherwise. Without a picture: the first
+   letter; “All”: four small squares. */
+.cmm-nav--pics .cmm-chip { gap: 8px; }
+.cmm-nav--pics .cmm-chip__img { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--cmm-chip-img, 32px); height: var(--cmm-chip-img, 32px); margin: 2px 0; overflow: hidden; border-radius: 50%; background: color-mix(in srgb, var(--cmm-accent) 14%, var(--cmm-bg, #fff)); color: var(--cmm-accent); font-family: var(--cmm-heading-font, inherit); font-size: calc(var(--cmm-chip-img, 32px) * .45); font-weight: 700; line-height: 1; }
+/* The menus' buttons with a picture: the size and shape on each screen. */
+.cmm-nav--pics-dev { --cmm-chip-img: var(--cmm-chip-img-d); --cmm-chip-r: var(--cmm-chip-r-d); }
+@media (max-width: 1024px) { .cmm-nav--pics-dev { --cmm-chip-img: var(--cmm-chip-img-t); --cmm-chip-r: var(--cmm-chip-r-t); } }
+@media (max-width: 600px) { .cmm-nav--pics-dev { --cmm-chip-img: var(--cmm-chip-img-m); --cmm-chip-r: var(--cmm-chip-r-m); } }
+.cmm-nav--pics-dev .cmm-chip__img { border-radius: var(--cmm-chip-r, 50%); }
+.cmm-nav--pics .cmm-chip__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cmm-nav--pics .cmm-chip__img.is-all svg { width: 55%; height: 55%; }
+.cmm-nav--pics .cmm-chip.is-active .cmm-chip__img.is-empty, .cmm-nav--pics .cmm-chip.is-active .cmm-chip__img.is-all { background: rgba(255, 255, 255, .25); color: inherit; }
+
+/* Hidden on a screen as set (e.g. the picture above a category): computer, tablet (≤ 1024px), phone (≤ 600px). */
+@media (min-width: 1025px) { .cmm-hide-d { display: none !important; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-hide-t { display: none !important; } }
+@media (max-width: 600px) { .cmm-hide-m { display: none !important; } }
+/* The menu tabs' small picture off on a screen (Choosing a menu → Content of the menu tabs → Photo). */
+@media (min-width: 1025px) { .cmm-nav--nopics-d .cmm-chip__img { display: none; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-nav--nopics-t .cmm-chip__img { display: none; } }
+@media (max-width: 600px) { .cmm-nav--nopics-m .cmm-chip__img { display: none; } }
+
+/* Settings → Appearance → Categories: the picture's width and place, the name's alignment, space and colour,
+   the description's width, place, text and colour – on each screen (style_vars(): -d / -t / -m). */
+.cmm { --cmm-ct-ta: var(--cmm-ct-ta-d, start); --cmm-ct-mb: var(--cmm-ct-mb-d, .4em); --cmm-cd-mb: var(--cmm-cd-mb-d, 1em); --cmm-cd-w: var(--cmm-cd-w-d, auto); --cmm-cd-ml: var(--cmm-cd-ml-d, 0); --cmm-cd-mr: var(--cmm-cd-mr-d, 0); --cmm-cd-ta: var(--cmm-cd-ta-d, start); }
+@media (max-width: 1024px) { .cmm { --cmm-ct-ta: var(--cmm-ct-ta-t, start); --cmm-ct-mb: var(--cmm-ct-mb-t, .4em); --cmm-cd-mb: var(--cmm-cd-mb-t, 1em); --cmm-cd-w: var(--cmm-cd-w-t, auto); --cmm-cd-ml: var(--cmm-cd-ml-t, 0); --cmm-cd-mr: var(--cmm-cd-mr-t, 0); --cmm-cd-ta: var(--cmm-cd-ta-t, start); } }
+@media (max-width: 600px) { .cmm { --cmm-ct-ta: var(--cmm-ct-ta-m, start); --cmm-ct-mb: var(--cmm-ct-mb-m, .4em); --cmm-cd-mb: var(--cmm-cd-mb-m, 1em); --cmm-cd-w: var(--cmm-cd-w-m, auto); --cmm-cd-ml: var(--cmm-cd-ml-m, 0); --cmm-cd-mr: var(--cmm-cd-mr-m, 0); --cmm-cd-ta: var(--cmm-cd-ta-m, start); } }
+.cmm-cat__title, .cmm-subcat__title { text-align: var(--cmm-ct-ta); }
+.cmm-cat__title { margin-bottom: var(--cmm-ct-mb); }
+.cmm-cat__title.has-color { color: var(--cmm-ct-c); }
+/* Over the name: “◆ N° 01 ◆” or “◆” between two lines (Appearance → Categories → Name). */
+.cmm-cat__orn { margin: 0 0 .6em; text-align: var(--cmm-co-ta, var(--cmm-ct-ta, start)); color: var(--cmm-co-c, var(--cmm-accent)); line-height: 1; }
+/* Its numbers (Categories → Name → Ornament) on each screen: set, else the standard. */
+.cmm, .cmm .cmm-menu__orn { --cmm-co-ta: var(--cmm-co-ta-d); --cmm-co-len: var(--cmm-co-len-d, 150px); --cmm-co-thick: var(--cmm-co-thick-d, 1px); --cmm-co-opacity: var(--cmm-co-opacity-d, .45); --cmm-co-size: var(--cmm-co-size-d, 6px); --cmm-co-fsize: var(--cmm-co-fsize-d, 13px); --cmm-co-h: var(--cmm-co-h-d, 40px); }
+@media (max-width: 1024px) { .cmm, .cmm .cmm-menu__orn { --cmm-co-ta: var(--cmm-co-ta-t); --cmm-co-len: var(--cmm-co-len-t, 150px); --cmm-co-thick: var(--cmm-co-thick-t, 1px); --cmm-co-opacity: var(--cmm-co-opacity-t, .45); --cmm-co-size: var(--cmm-co-size-t, 6px); --cmm-co-fsize: var(--cmm-co-fsize-t, 13px); --cmm-co-h: var(--cmm-co-h-t, 40px); } }
+@media (max-width: 600px) { .cmm, .cmm .cmm-menu__orn { --cmm-co-ta: var(--cmm-co-ta-m); --cmm-co-len: var(--cmm-co-len-m, 48px); --cmm-co-thick: var(--cmm-co-thick-m, 1px); --cmm-co-opacity: var(--cmm-co-opacity-m, .45); --cmm-co-size: var(--cmm-co-size-m, 6px); --cmm-co-fsize: var(--cmm-co-fsize-m, 13px); --cmm-co-h: var(--cmm-co-h-m, 40px); } }
+.cmm-cat__orn-in { display: inline-flex; align-items: center; gap: 14px; max-width: 100%; font-size: var(--cmm-co-fsize); font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.cmm-cat__orn-in::before, .cmm-cat__orn-in::after { content: ""; display: block; width: var(--cmm-co-len); flex: 0 1 auto; min-width: 0; height: 0; border-top: var(--cmm-co-thick) var(--cmm-co-ls, solid) currentColor; opacity: var(--cmm-co-opacity); }
+.cmm-cat__orn-in i { display: block; flex: none; width: var(--cmm-co-size); height: var(--cmm-co-size); background: currentColor; transform: rotate(45deg); }
+.cmm-cat__orn-in b { font-weight: inherit; flex: none; }
+.cmm-cat__orn--line .cmm-cat__orn-in::after { display: none; } /* Just a line: one. */
+.cmm-cat__orn-img { display: block; flex: none; height: var(--cmm-co-h); width: auto; max-width: 100%; }
+/* The picture over the top edge of the block (Appearance → Categories → Photo), on each screen. */
+.cmm-cat > .cmm-cat__img { position: relative; z-index: 1; margin-top: var(--cmm-ci-mt); }
+.cmm-cat__desc { box-sizing: border-box; width: var(--cmm-cd-w); max-width: 100%; margin-left: var(--cmm-cd-ml); margin-right: var(--cmm-cd-mr); margin-bottom: var(--cmm-cd-mb); text-align: var(--cmm-cd-ta); color: var(--cmm-cd-c, var(--cmm-muted)); }
+/* Only for screen readers on a screen as set (the name of a category off there). */
+@media (min-width: 1025px) { .cmm-sr-d { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-sr-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 600px) { .cmm-sr-m { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+
+/* The block's inner line (Appearance → Categories → Block): a second frame inside the sheet. */
+.cmm-cat:not(.cmm-cat--flat) { outline: var(--cmm-cb-ol, none); outline-offset: var(--cmm-cb-oo, 0px); }
+/* A line between the columns of the list (Appearance → Dish cards), as many columns as on each screen. */
+.cmm--list.cmm--divider.has-l-cols .cmm-dishes { column-gap: 64px; }
+@media (min-width: 1025px) { .cmm--divider.cmm--lc-d2 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc(50% - .5px) 0 / 1px 100%; } .cmm--divider.cmm--lc-d3 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) / 3 + 32px) 0 / 1px 100%, linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) * 2 / 3 + 96px) 0 / 1px 100%; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm--divider.cmm--lc-t2 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc(50% - .5px) 0 / 1px 100%; } .cmm--divider.cmm--lc-t3 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) / 3 + 32px) 0 / 1px 100%, linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) * 2 / 3 + 96px) 0 / 1px 100%; } }
+@media (max-width: 600px) { .cmm--divider.cmm--lc-m2 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc(50% - .5px) 0 / 1px 100%; } .cmm--divider.cmm--lc-m3 .cmm-dishes { background: linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) / 3 + 32px) 0 / 1px 100%, linear-gradient(var(--cmm-dv-c, var(--cmm-line)), var(--cmm-dv-c, var(--cmm-line))) no-repeat calc((100% - 128px) * 2 / 3 + 96px) 0 / 1px 100%; } }
+/* “Add” as a text link with an arrow (Dish cards → Content of the cards → Button: Look); added: “✓ Added” in its colour (green by default). The round + on a photo stays. */
+.cmm--add-link .cmm-btn.cmm-add:not(.cmm-add--plus) { min-height: 0; padding: 0 0 3px; gap: 8px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; background: none; color: var(--cmm-b1-bg, var(--cmm-accent)); font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; box-shadow: none; filter: none; }
+.cmm--add-link .cmm-btn.cmm-add:not(.cmm-add--plus)::after { content: "\2192"; letter-spacing: 0; }
+.cmm--add-link .cmm-btn.cmm-add:not(.cmm-add--plus):hover, .cmm--add-link .cmm-btn.cmm-add:not(.cmm-add--plus):active { background: none; color: var(--cmm-b1-bg-h, var(--cmm-b1-bg, var(--cmm-accent))); filter: none; }
+.cmm--add-link .cmm-btn.cmm-add.is-added:not(.cmm-add--plus) { color: var(--cmm-add-ok, #2e7d32); border-bottom-color: transparent; }
+.cmm--add-link .cmm-btn.cmm-add.is-added:not(.cmm-add--plus)::after { content: none; }
+

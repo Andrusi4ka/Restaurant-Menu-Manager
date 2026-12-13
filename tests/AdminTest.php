@@ -144,6 +144,29 @@ class AdminTest extends RMM_TestCase {
 		$this->assertFalse( wp_style_is( 'cmm-admin', 'enqueued' ) );
 	}
 
+	public function test_settings_from_a_changed_form() {
+		// A list where one value belongs, a list inside a screen's value, a word where a list belongs:
+		// as not sent, without an error.
+		$s = CMM_Admin::sanitize_settings(
+			array(
+				'grid_style'     => array( 'x' ),
+				'menuimg_radius' => 'abc',
+				'menuimg_space'  => '5',
+				'list_cols'      => array( 'd' => array( '2' ) ),
+				'tabs_gap'       => array( 'd' => array( '4' ) ),
+				'search_in'      => array( array( 'x' ), 'name' ),
+			)
+		);
+		$this->assertSame( 'classic', $s['grid_style'] );
+		$this->assertSame( '', $s['list_cols']['d'] );
+		$this->assertSame( '', $s['tabs_gap']['d'] );
+		$this->assertSame( array( 'name' ), $s['search_in'] );
+		$this->assertSame( 5, $s['menuimg_margin']['d'][2], 'The space under the photo from before: into its box.' );
+		// The category buttons' pictures on each screen: a list by default, so a backup keeps it.
+		$this->assertSame( array( 'd' => 0, 't' => 0, 'm' => 0 ), cmm_default_settings()['catnav_pics'] );
+		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 0 ), CMM_Backup::clean_settings( array( 'catnav_pics' => array( 'd' => 1, 't' => 0, 'm' => 0 ) ) )['catnav_pics'] );
+	}
+
 	public function test_dishes_page() {
 		$html = $this->out( array( 'CMM_Admin', 'page_dishes' ) );
 		$this->assertStringContainsString( 'cmm-start', $html, 'Before the first category: the start block.' );

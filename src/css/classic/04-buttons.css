@@ -1,0 +1,53 @@
+/* Buttons */
+/* The buttons (Settings → Appearance → Basics → Buttons; style_vars()): the main one (--cmm-b1-…) and the others
+   (--cmm-b2-…), on each screen -d / -t / -m; none set: the design's values. */
+.cmm { --cmm-b1-fs: var(--cmm-b1-fs-d); --cmm-b1-fw: var(--cmm-b1-fw-d); --cmm-b1-tt: var(--cmm-b1-tt-d); --cmm-b1-h: var(--cmm-b1-h-d); --cmm-b1-p: var(--cmm-b1-p-d); --cmm-b1-ls: var(--cmm-b1-ls-d); --cmm-b1-bw: var(--cmm-b1-bw-d); --cmm-b1-r: var(--cmm-b1-r-d); --cmm-b2-fs: var(--cmm-b2-fs-d); --cmm-b2-fw: var(--cmm-b2-fw-d); --cmm-b2-tt: var(--cmm-b2-tt-d); --cmm-b2-h: var(--cmm-b2-h-d); --cmm-b2-p: var(--cmm-b2-p-d); --cmm-b2-ls: var(--cmm-b2-ls-d); --cmm-b2-bw: var(--cmm-b2-bw-d); --cmm-b2-r: var(--cmm-b2-r-d); }
+@media (max-width: 1024px) { .cmm { --cmm-b1-fs: var(--cmm-b1-fs-t); --cmm-b1-fw: var(--cmm-b1-fw-t); --cmm-b1-tt: var(--cmm-b1-tt-t); --cmm-b1-h: var(--cmm-b1-h-t); --cmm-b1-p: var(--cmm-b1-p-t); --cmm-b1-ls: var(--cmm-b1-ls-t); --cmm-b1-bw: var(--cmm-b1-bw-t); --cmm-b1-r: var(--cmm-b1-r-t); --cmm-b2-fs: var(--cmm-b2-fs-t); --cmm-b2-fw: var(--cmm-b2-fw-t); --cmm-b2-tt: var(--cmm-b2-tt-t); --cmm-b2-h: var(--cmm-b2-h-t); --cmm-b2-p: var(--cmm-b2-p-t); --cmm-b2-ls: var(--cmm-b2-ls-t); --cmm-b2-bw: var(--cmm-b2-bw-t); --cmm-b2-r: var(--cmm-b2-r-t); } }
+@media (max-width: 600px) { .cmm { --cmm-b1-fs: var(--cmm-b1-fs-m); --cmm-b1-fw: var(--cmm-b1-fw-m); --cmm-b1-tt: var(--cmm-b1-tt-m); --cmm-b1-h: var(--cmm-b1-h-m); --cmm-b1-p: var(--cmm-b1-p-m); --cmm-b1-ls: var(--cmm-b1-ls-m); --cmm-b1-bw: var(--cmm-b1-bw-m); --cmm-b1-r: var(--cmm-b1-r-m); --cmm-b2-fs: var(--cmm-b2-fs-m); --cmm-b2-fw: var(--cmm-b2-fw-m); --cmm-b2-tt: var(--cmm-b2-tt-m); --cmm-b2-h: var(--cmm-b2-h-m); --cmm-b2-p: var(--cmm-b2-p-m); --cmm-b2-ls: var(--cmm-b2-ls-m); --cmm-b2-bw: var(--cmm-b2-bw-m); --cmm-b2-r: var(--cmm-b2-r-m); } }
+.cmm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--cmm-b2-h, 44px); padding: var(--cmm-b2-p, 8px 18px); border-radius: var(--cmm-b2-r, var(--cmm-radius)); border-width: var(--cmm-b2-bw, 1px); border-style: solid; border-color: var(--cmm-b2-bc, var(--cmm-accent)); background: var(--cmm-b2-bg, #fff); color: var(--cmm-b2-c, var(--cmm-accent)); font: inherit; font-family: var(--cmm-b2-ff, inherit); letter-spacing: var(--cmm-b2-ls, inherit); font-size: var(--cmm-b2-fs, inherit); font-weight: var(--cmm-b2-fw, 600); text-transform: var(--cmm-b2-tt, none); box-shadow: var(--cmm-b2-sh, none); cursor: pointer; text-decoration: none; line-height: 1.2; }
+.cmm-btn:hover { filter: var(--cmm-b2-filter, brightness(.95)); }
+.cmm-btn:not(.cmm-btn--ghost):hover { background: var(--cmm-b2-bg-h, var(--cmm-b2-bg, #fff)); color: var(--cmm-b2-c-h, var(--cmm-b2-c, var(--cmm-accent))); border-color: var(--cmm-b2-bc-h, var(--cmm-b2-bc, var(--cmm-accent))); }
+.cmm-btn:not(.cmm-btn--ghost):active { background: var(--cmm-b2-bg-a, var(--cmm-b2-bg-h, var(--cmm-b2-bg, #fff))); color: var(--cmm-b2-c-a, var(--cmm-b2-c-h, var(--cmm-b2-c, var(--cmm-accent)))); border-color: var(--cmm-b2-bc-a, var(--cmm-b2-bc-h, var(--cmm-b2-bc, var(--cmm-accent)))); }
+.cmm-btn:focus-visible, .cmm-step:focus-visible { outline: 3px solid var(--cmm-accent); outline-offset: 2px; }
+.cmm-btn--primary { min-height: var(--cmm-b1-h, 44px); padding: var(--cmm-b1-p, 8px 18px); font-family: var(--cmm-b1-ff, inherit); letter-spacing: var(--cmm-b1-ls, inherit); border-radius: var(--cmm-b1-r, var(--cmm-radius)); border-width: var(--cmm-b1-bw, 1px); border-color: var(--cmm-b1-bc, var(--cmm-accent)); background: var(--cmm-b1-bg, var(--cmm-accent)); color: var(--cmm-b1-c, #fff); font-size: var(--cmm-b1-fs, inherit); font-weight: var(--cmm-b1-fw, 600); text-transform: var(--cmm-b1-tt, none); box-shadow: var(--cmm-b1-sh, none); }
+.cmm-btn.cmm-btn--primary:hover { filter: var(--cmm-b1-filter, brightness(.95)); background: var(--cmm-b1-bg-h, var(--cmm-b1-bg, var(--cmm-accent))); color: var(--cmm-b1-c-h, var(--cmm-b1-c, #fff)); border-color: var(--cmm-b1-bc-h, var(--cmm-b1-bc, var(--cmm-accent))); }
+.cmm-btn.cmm-btn--primary:active { background: var(--cmm-b1-bg-a, var(--cmm-b1-bg-h, var(--cmm-b1-bg, var(--cmm-accent)))); color: var(--cmm-b1-c-a, var(--cmm-b1-c-h, var(--cmm-b1-c, #fff))); border-color: var(--cmm-b1-bc-a, var(--cmm-b1-bc-h, var(--cmm-b1-bc, var(--cmm-accent)))); }
+.cmm-btn--ghost { border-color: transparent; background: none; padding-left: 0; }
+.cmm-btn--block { width: 100%; }
+.cmm-btn--small { min-height: 34px; padding: 4px 12px; font-size: .88em; }
+.cmm-btn[disabled] { opacity: .6; cursor: wait; }
+.cmm-add.is-added, .cmm-add-set.is-added { background: #fff; color: var(--cmm-add-ok, var(--cmm-accent)); }
+.cmm-fixed-add { margin: .6em 0 0; }
+/* Complex menus (fixed price; Settings → Appearance → Complex menu). */
+.cmm--fixed { --cmm-fx-m: var(--cmm-fx-m-d); --cmm-fx-bw: var(--cmm-fx-bw-d); --cmm-fx-p: var(--cmm-fx-p-d); --cmm-fx-r: var(--cmm-fx-r-d); }
+@media (max-width: 1024px) { .cmm--fixed { --cmm-fx-m: var(--cmm-fx-m-t); --cmm-fx-bw: var(--cmm-fx-bw-t); --cmm-fx-p: var(--cmm-fx-p-t); --cmm-fx-r: var(--cmm-fx-r-t); } }
+@media (max-width: 600px) { .cmm--fixed { --cmm-fx-m: var(--cmm-fx-m-m); --cmm-fx-bw: var(--cmm-fx-bw-m); --cmm-fx-p: var(--cmm-fx-p-m); --cmm-fx-r: var(--cmm-fx-r-m); } }
+/* The price block: price, persons (− N +), “Add the menu”. */
+.cmm-fixed__persons { display: inline-flex; align-items: center; gap: 8px; margin-right: 10px; vertical-align: middle; }
+.cmm-fixed__plabel { color: var(--cmm-muted); font-size: .92em; }
+.cmm-fixed-add { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cmm-fixed:has(.cmm-add-set.is-added) .cmm-fixed__persons { display: none; }
+/* Under the dishes, or sticking to the bottom of the screen while the menu is in view (its place on each screen: one block for each place, the others hidden). */
+.cmm-fixed.cmm-fixed--bottom, .cmm-fixed.cmm-fixed--sticky { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--cmm-line); }
+.cmm-fixed--bottom .cmm-fixed-price, .cmm-fixed--sticky .cmm-fixed-price, .cmm-fixed--bottom .cmm-fixed-add, .cmm-fixed--sticky .cmm-fixed-add { margin: 0; }
+.cmm-fixed.cmm-fixed--sticky { position: sticky; bottom: 0; z-index: 4; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--cmm-fx-bg, var(--cmm-bg)); box-shadow: 0 -10px 18px -12px rgba(0, 0, 0, .18); }
+/* Set card: the whole menu in one card, the dishes in it with a line between. */
+/* The menu's header is a <header>: what themes give every <header> (TheFox: white, at least 101 px high, z-index 999) taken away. */
+.cmm .cmm-header { min-height: 0; background: none; box-shadow: none; z-index: auto; transition: none; }
+/* Style of the menu (Appearance → Menu): the block of its head on each screen; nothing set: as above (18px under it). */
+.cmm { --cmm-mh-m: var(--cmm-mh-m-d, 0 0 18px); --cmm-mh-bw: var(--cmm-mh-bw-d, 0); --cmm-mh-p: var(--cmm-mh-p-d, 0); --cmm-mh-r: var(--cmm-mh-r-d, 0); }
+@media (max-width: 1024px) { .cmm { --cmm-mh-m: var(--cmm-mh-m-t, var(--cmm-mh-m-d, 0 0 18px)); --cmm-mh-bw: var(--cmm-mh-bw-t, var(--cmm-mh-bw-d, 0)); --cmm-mh-p: var(--cmm-mh-p-t, var(--cmm-mh-p-d, 0)); --cmm-mh-r: var(--cmm-mh-r-t, var(--cmm-mh-r-d, 0)); } }
+@media (max-width: 600px) { .cmm { --cmm-mh-m: var(--cmm-mh-m-m, var(--cmm-mh-m-d, 0 0 18px)); --cmm-mh-bw: var(--cmm-mh-bw-m, var(--cmm-mh-bw-d, 0)); --cmm-mh-p: var(--cmm-mh-p-m, var(--cmm-mh-p-d, 0)); --cmm-mh-r: var(--cmm-mh-r-m, var(--cmm-mh-r-d, 0)); } }
+.cmm .cmm-header { box-sizing: border-box; margin: var(--cmm-mh-m); padding: var(--cmm-mh-p); border: 0 var(--cmm-mh-bs, solid) var(--cmm-mh-bc, var(--cmm-line)); border-width: var(--cmm-mh-bw); border-radius: var(--cmm-mh-r); background: var(--cmm-mh-bg, none); box-shadow: var(--cmm-mh-sh, none); }
+/* A complex menu inside a menu (its soft box with the title): the set card or the compact box is the box, not one more in it. */
+/* By courses: the categories as courses (small headings), the dishes under each with a line between. */
+/* Compact: the dishes in one line with “·” between, names only. */
+/* The box, colours, shadow (only what is set). */
+.cmm--fixed.has-fx-m { margin: var(--cmm-fx-m); }
+.cmm--fixed.has-fx-bw { border-width: var(--cmm-fx-bw); border-style: var(--cmm-fx-bs, solid); border-color: var(--cmm-fx-bc, var(--cmm-line)); }
+.cmm--fixed.has-fx-p { padding: var(--cmm-fx-p); }
+.cmm--fixed.has-fx-r { border-radius: var(--cmm-fx-r); }
+.cmm--fixed.has-fx-bg { background: var(--cmm-fx-bg); }
+.cmm--fixed.has-fx-bc { border-color: var(--cmm-fx-bc); }
+.cmm--fixed.has-fx-sh { box-shadow: var(--cmm-fx-sh); }
+

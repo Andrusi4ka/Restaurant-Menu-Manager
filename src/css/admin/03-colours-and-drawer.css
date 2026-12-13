@@ -1,0 +1,35 @@
+/* ---------- Colour fields (as WP Swiper): swatch + Pickr ---------- */
+.cmm-color-pick { display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; }
+.cmm-color-pick__swatch { display: block; width: 64px; height: 40px; padding: 3px; border: 1px solid #8c8f94; border-radius: 4px; background: #fff; cursor: pointer; }
+.cmm-color-pick__swatch:hover { border-color: #2c3338; }
+.cmm-color-pick__swatch:focus-visible, .cmm-color-pick__swatch[aria-expanded="true"] { border-color: var(--wp-admin-theme-color, #2271b1); outline: none; box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1); }
+.cmm-color-pick__chip { display: block; width: 100%; height: 100%; border-radius: 2px; }
+.cmm-color-pick__code { font-size: 13px; color: #50575e; background: none; padding: 0; }
+.pcr-app.cmm-pcr { z-index: 100060; }
+.pcr-app.cmm-pcr[data-theme="classic"] { width: 20em; }
+.pcr-app.cmm-pcr[data-theme="classic"] .pcr-selection .pcr-color-palette { height: 11em; }
+.pcr-app.cmm-pcr .pcr-interaction .pcr-result { flex: 1 0 100%; height: 2.6em; font-size: .85em; padding: 0 .6em; border: 0; border-radius: .15em; background: #f1f3f4; color: #75797e; transition: background .2s, box-shadow .2s; }
+.pcr-app.cmm-pcr .pcr-interaction .pcr-result:focus { box-shadow: 0 0 0 1px rgba(255,255,255,.85), 0 0 0 3px rgba(66,133,244,.75); }
+.pcr-app.cmm-pcr .pcr-interaction .pcr-type, .pcr-app.cmm-pcr .pcr-interaction .pcr-cancel, .pcr-app.cmm-pcr .pcr-interaction .pcr-clear { flex: 1 1 auto; }
+.pcr-app.cmm-pcr:not(.visible) { pointer-events: none; }
+.pcr-app.cmm-pcr .pcr-interaction .pcr-cancel { background: #f1f3f4; color: #75797e; }
+.pcr-app.cmm-pcr .pcr-interaction .pcr-cancel:hover { filter: brightness(.92); }
+.pcr-app.cmm-pcr .pcr-interaction input { min-height: 0; box-shadow: none; line-height: normal; }
+.pcr-app.cmm-pcr .pcr-interaction .cmm-pcr__dropper { display: flex; flex: 0 0 2.6em; align-items: center; justify-content: center; height: 2.6em; margin: .75em .2em 0; padding: 0; font-size: .85em; border: 0; border-radius: .15em; background: #f1f3f4; color: #50575e; cursor: pointer; }
+.pcr-app.cmm-pcr .pcr-interaction .cmm-pcr__dropper:hover { background: #e2e4e7; color: #2271b1; }
+.pcr-app.cmm-pcr .pcr-interaction .cmm-pcr__dropper svg { display: block; width: 18px; height: 18px; }
+.pcr-app.cmm-pcr .pcr-interaction .cmm-pcr__dropper + .cmm-pcr__break { flex-basis: 100%; height: 0; }
+.pcr-app.cmm-pcr .pcr-interaction .pcr-result:has(+ .cmm-pcr__dropper) { flex: 1 1 0; min-width: 0; }
+
+/* ---------- Description: table cell + rich text editor ---------- */
+.cmm-admin .wp-editor-wrap { max-width: 100%; }
+.cmm-admin .wp-editor-container { border-radius: 4px; }
+.cmm-drawer .mce-toolbar .mce-btn button { padding: 4px 6px; }
+.cmm-drawer .mce-panel { z-index: auto; }
+/* TinyMCE menus/colour windows above the drawer (100050). */
+#mce-modal-block { z-index: 100090 !important; }
+.mce-floatpanel, .mce-menu, .mce-window { z-index: 100100 !important; }
+/* Above our window (.cmm-drawer, 100050); each backdrop one layer BELOW its dialog – the backdrop comes after the dialog in the HTML, so with the same z-index it would cover it. */
+#wp-link-backdrop, .media-modal-backdrop { z-index: 100110 !important; }
+#wp-link-wrap, .media-modal { z-index: 100120 !important; }
+

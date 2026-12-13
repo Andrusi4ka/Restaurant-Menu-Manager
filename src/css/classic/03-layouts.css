@@ -1,0 +1,175 @@
+/* Layouts */
+.cmm--grid .cmm-dishes { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.cmm--grid .cmm-dish { flex-direction: column; padding: 0; overflow: hidden; }
+.cmm--grid .cmm-dish__img { flex: none; }
+.cmm--grid .cmm-dish__img img { width: 100%; height: 190px; border-radius: 0; }
+.cmm--grid .cmm-dish__body { padding: 14px 16px 16px; }
+.cmm--grid .cmm-dish__head { flex-direction: column; gap: 4px; }
+/* Preset Classic (the grid): the name above all, the price its accent, the text quieter (cmm_dish_type_preset(): the
+   same numbers, shown greyed in the settings; the type set there wins, its CSS comes after this). */
+.cmm--grid .cmm-dish__name { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.cmm--grid .cmm-dish__price { font-family: var(--cmm-font, inherit); font-size: 17px; font-weight: 600; line-height: 1.2; }
+.cmm--grid .cmm-dish__desc { --cmm-type-lh: 1.5; font-size: 15px; line-height: 1.5; }
+.cmm--grid :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 14px; line-height: 1.45; }
+@media (max-width: 1024px) { .cmm--grid .cmm-dish__name { font-size: 17px; } .cmm--grid .cmm-dish__price { font-size: 16px; } .cmm--grid .cmm-dish__desc { font-size: 14px; } .cmm--grid :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 13px; } }
+@media (max-width: 600px) { .cmm--grid .cmm-dish__name { font-size: 16px; } .cmm--grid .cmm-dish__price { font-size: 15px; } }
+.cmm--grid .cmm-dish__price { text-align: left; }
+.cmm--list .cmm-dish__head .cmm-dish__name { flex: 1; }
+.cmm--compact .cmm-dishes { gap: 0; }
+.cmm--compact .cmm-dish { background: none; border-radius: 0; padding: 10px 0; border-bottom: 1px dotted var(--cmm-line); }
+.cmm--compact .cmm-dish__img { display: none; }
+.cmm--compact .cmm-dish__desc { font-size: .92em; color: var(--cmm-muted); margin-top: .2em; }
+.cmm--compact .cmm-dish__actions { padding-top: 6px; }
+/* Dish cards (Settings → Appearance → Dish cards): only what is set (a has-… class each). On each screen (computer, tablet up to 1024 px, phone up to 600 px). */
+.cmm { --cmm-g-ratio: var(--cmm-g-ratio-d); --cmm-g-ih: var(--cmm-g-ih-d); --cmm-g-cols: var(--cmm-g-cols-d); --cmm-l-cols: var(--cmm-l-cols-d); --cmm-g-gap: var(--cmm-g-gap-d); --cmm-l-img: var(--cmm-l-img-d); --cmm-l-gap: var(--cmm-l-gap-d); --cmm-dish-m: var(--cmm-dish-m-d); --cmm-dish-bw: var(--cmm-dish-bw-d); --cmm-dish-p: var(--cmm-dish-p-d); --cmm-dish-r: var(--cmm-dish-r-d); }
+@media (max-width: 1024px) { .cmm { --cmm-g-ratio: var(--cmm-g-ratio-t); --cmm-g-ih: var(--cmm-g-ih-t); --cmm-g-cols: var(--cmm-g-cols-t); --cmm-l-cols: var(--cmm-l-cols-t); --cmm-g-gap: var(--cmm-g-gap-t); --cmm-l-img: var(--cmm-l-img-t); --cmm-l-gap: var(--cmm-l-gap-t); --cmm-dish-m: var(--cmm-dish-m-t); --cmm-dish-bw: var(--cmm-dish-bw-t); --cmm-dish-p: var(--cmm-dish-p-t); --cmm-dish-r: var(--cmm-dish-r-t); } }
+@media (max-width: 600px) { .cmm { --cmm-g-ratio: var(--cmm-g-ratio-m); --cmm-g-ih: var(--cmm-g-ih-m); --cmm-g-cols: var(--cmm-g-cols-m); --cmm-l-cols: var(--cmm-l-cols-m); --cmm-g-gap: var(--cmm-g-gap-m); --cmm-l-img: var(--cmm-l-img-m); --cmm-l-gap: var(--cmm-l-gap-m); --cmm-dish-m: var(--cmm-dish-m-m); --cmm-dish-bw: var(--cmm-dish-bw-m); --cmm-dish-p: var(--cmm-dish-p-m); --cmm-dish-r: var(--cmm-dish-r-m); } }
+.cmm--grid.has-g-cols .cmm-dishes { grid-template-columns: var(--cmm-g-cols); }
+.cmm--grid.has-g-gap .cmm-dishes { gap: var(--cmm-g-gap); }
+.cmm--list.has-l-gap .cmm-dishes { gap: var(--cmm-l-gap); }
+/* The photos' proportions (Content of the cards → Photo; empty: the preset's). */
+.cmm--grid.has-g-ratio .cmm-dish__img img { height: auto; aspect-ratio: var(--cmm-g-ratio); object-fit: cover; }
+/* The photo's corners (Content of the cards → Photo), each screen. */
+.cmm { --cmm-dish-ir: var(--cmm-dish-ir-d); }
+@media (max-width: 1024px) { .cmm { --cmm-dish-ir: var(--cmm-dish-ir-t); } }
+@media (max-width: 600px) { .cmm { --cmm-dish-ir: var(--cmm-dish-ir-m); } }
+.cmm.has-dish-ir .cmm-dish__img img { border-radius: var(--cmm-dish-ir); }
+/* The other presets of the grid (cmm_dish_presets(): the same numbers). :where() keeps them as weak as Classic's, so
+   the type and box set in the settings still win. */
+.cmm--grid:where(.cmm--gp-overlay) .cmm-dish__name { font-size: 20px; }
+.cmm--grid:where(.cmm--gp-overlay) .cmm-dish__price { font-size: 18px; }
+.cmm--grid:where(.cmm--gp-overlay) .cmm-dish__desc { font-size: 14px; }
+@media (max-width: 1024px) { .cmm--grid:where(.cmm--gp-overlay) .cmm-dish__name { font-size: 18px; } .cmm--grid:where(.cmm--gp-overlay) .cmm-dish__price { font-size: 17px; } }
+@media (max-width: 600px) { .cmm--grid:where(.cmm--gp-overlay) .cmm-dish__name { font-size: 17px; } .cmm--grid:where(.cmm--gp-overlay) .cmm-dish__price { font-size: 16px; } }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish { background: none; border-radius: 0; overflow: visible; }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__img img { border-radius: var(--cmm-radius); }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__body { padding: 12px 0 0; }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__name { font-size: 17px; font-weight: 500; }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__price { font-size: 16px; font-weight: 500; }
+.cmm--grid:where(.cmm--gp-minimal) .cmm-dish__desc { font-size: 14px; }
+@media (max-width: 1024px) { .cmm--grid:where(.cmm--gp-minimal) .cmm-dish__name { font-size: 16px; } .cmm--grid:where(.cmm--gp-minimal) .cmm-dish__price { font-size: 15px; } }
+.cmm--grid:where(.cmm--gp-compact) .cmm-dish__body { padding: 10px 12px 12px; }
+.cmm--grid:where(.cmm--gp-compact) .cmm-dish__name { font-size: 16px; }
+.cmm--grid:where(.cmm--gp-compact) .cmm-dish__price { font-size: 15px; }
+.cmm--grid:where(.cmm--gp-compact) .cmm-dish__desc { font-size: 13px; }
+.cmm--grid:where(.cmm--gp-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 12px; }
+@media (max-width: 1024px) { .cmm--grid:where(.cmm--gp-compact) .cmm-dish__name { font-size: 15px; } .cmm--grid:where(.cmm--gp-compact) .cmm-dish__price { font-size: 14px; } .cmm--grid:where(.cmm--gp-compact) .cmm-dish__desc { font-size: 13px; } .cmm--grid:where(.cmm--gp-compact) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { font-size: 12px; } }
+/* Grid: the price on the picture. */
+.cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) { position: relative; }
+.cmm--grid.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 4px 11px; border-radius: 999px; background: var(--cmm-bg, #fff); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+/* List: the picture's size, on the right, the price under the name; as lines (a line between the dishes). */
+.cmm--list.has-l-img .cmm-dish__img { flex-basis: var(--cmm-l-img); }
+.cmm--list.has-l-img .cmm-dish__img img { width: var(--cmm-l-img); height: var(--cmm-l-img); }
+.cmm--list.cmm--img-right .cmm-dish { flex-direction: row-reverse; }
+.cmm--list.cmm--price-name .cmm-dish__head { flex-direction: column; gap: 2px; }
+.cmm--list.cmm--price-name .cmm-dish__price { text-align: left; }
+.cmm--lines .cmm-dishes { gap: 0; }
+.cmm--lines .cmm-dish { background: none; border-radius: 0; padding: 10px 0; border-bottom: 1px dotted var(--cmm-line); }
+/* The card's box, colours, shadow. */
+/* The card's margin on its place in the list, not on the card: the card keeps the height of its row, so its
+   “Add” stays under the text (with the margin on the card the row grew by it and the button moved away). */
+.cmm.has-dish-m .cmm-dishes__item { margin: var(--cmm-dish-m); }
+.cmm.has-dish-bw .cmm-dish { border-width: var(--cmm-dish-bw); border-style: var(--cmm-dish-bs, solid); border-color: var(--cmm-dish-bc, var(--cmm-line)); }
+.cmm.has-dish-p .cmm-dish { padding: var(--cmm-dish-p); }
+/* The grid: the padding of the text (the photo stays at the card's edges). */
+.cmm--grid.has-dish-p .cmm-dish { padding: 0; }
+.cmm--grid.has-dish-p .cmm-dish__body, .cmm--grid.has-dish-p.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__body { padding: var(--cmm-dish-p); }
+.cmm.has-dish-r .cmm-dish { border-radius: var(--cmm-dish-r); }
+.cmm.has-dish-bg .cmm-dish { background: var(--cmm-dish-bg); }
+.cmm.has-dish-bc .cmm-dish { border-color: var(--cmm-dish-bc); }
+.cmm.has-dish-sh .cmm-dish { box-shadow: var(--cmm-dish-sh); transition: box-shadow .3s, background-color .2s, border-color .2s; }
+.cmm.has-dish-sh .cmm-dish:hover { box-shadow: var(--cmm-dish-shh); }
+.cmm.has-dish-hbg .cmm-dish:hover { background: var(--cmm-dish-hbg); }
+.cmm.has-dish-hbc .cmm-dish:hover { border-color: var(--cmm-dish-hbc); }
+/* Parts the cards leave out (Settings → Appearance → Dish cards); the dish window (no such class) shows them. */
+.cmm--no-desc .cmm-dish__desc, .cmm--no-desc .cmm-more, .cmm--no-ingr .cmm-dish__ingr, .cmm--no-allergens .cmm-dish__allergens, .cmm--no-diets .cmm-dish__diets, .cmm--no-add .cmm-dish__actions { display: none; }
+/* The whole description in the card (front.js): the card opens over the dishes under it; its place keeps its height. */
+.cmm-dishes__item { position: relative; }
+.cmm-dishes__item.is-expanded { z-index: 3; } /* Under the sticky search and filters (5). */
+.cmm-dishes__item.is-expanded > .cmm-dish { position: absolute; top: 0; left: 0; right: 0; height: auto; min-height: 100%; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }
+.cmm--lines .cmm-dishes__item.is-expanded > .cmm-dish, .cmm--compact .cmm-dishes__item.is-expanded > .cmm-dish { left: -12px; right: -12px; padding-left: 12px; padding-right: 12px; background: var(--cmm-bg, #fff); border-radius: 8px; }
+/* Grid styles (Settings → Appearance → Dish cards → Grid). Classic: as above. */
+/* Text over the photo: the photo fills the card (3:4, or the ratio set), the text on a dark gradient at the bottom. Without a photo: classic. */
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) { position: relative; justify-content: flex-end; aspect-ratio: var(--cmm-g-ratio, 3 / 4); color: #fff; }
+.cmm--gs-overlay .cmm-dish__img { position: absolute; inset: 0; }
+.cmm--gs-overlay .cmm-dish .cmm-dish__img img, .cmm--grid.has-g-ratio.cmm--gs-overlay .cmm-dish__img img { width: 100%; height: 100%; aspect-ratio: auto; }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__body { position: relative; flex: none; padding-top: 56px; background: linear-gradient(transparent, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, .78)); }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) :is(.cmm-dish__name, .cmm-dish__price, .cmm-dish__desc, .cmm-more) { color: #fff; }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) :is(.cmm-dish__ingr, .cmm-dish__allergens, .cmm-dish__meta) { color: rgba(255, 255, 255, .82); }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-allergen { color: #fff; }
+.cmm--gs-overlay .cmm-dish:has(.cmm-dish__img) .cmm-dish__desc.is-cut { -webkit-mask-image: none; mask-image: none; }
+.cmm--gs-overlay.cmm--price-img .cmm-dish:has(.cmm-dish__img) .cmm-dish__price { color: var(--cmm-accent); }
+/* Minimal: no box, the photo with rounded corners, the text under it. */
+/* The text on the photo, its overlay: the whole photo (its colour in each state: Settings → Appearance → Dish cards) or none. */
+.cmm--gov-flat .cmm-dish:has(.cmm-dish__img) .cmm-dish__body, .cmm--gov-none .cmm-dish:has(.cmm-dish__img) .cmm-dish__body { background: none; }
+.cmm--gov-flat .cmm-dish__img::before { content: ""; position: absolute; inset: 0; background: var(--cmm-g-ovc, rgba(0, 0, 0, .4)); transition: background .2s; pointer-events: none; }
+.cmm--gov-flat .cmm-dish:hover .cmm-dish__img::before { background: var(--cmm-g-ovch, rgba(0, 0, 0, .5)); }
+/* Horizontal: a small photo on the left, the text on the right; cards at least 340 px wide. */
+/* “Add” as a round “+” on the photo (bottom right); “✓” when in the cart. */
+.cmm-dish__img { position: relative; }
+.cmm-dish__img .cmm-add--plus { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; min-height: 0; padding: 0; border-radius: 50%; font-size: 0; line-height: 1; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); }
+/* The “+” and “✓” drawn (a mask in the button's text colour), not letters of a font: the same size and right in the middle with any theme. */
+.cmm-dish__img .cmm-add--plus { gap: 0; text-indent: 0; letter-spacing: 0; }
+/* Placed in the middle of the circle itself: the hidden text, a gap or a theme's padding do not move it. */
+.cmm-dish__img .cmm-add--plus::before { content: ""; position: absolute; inset: 0; margin: auto; display: block; width: 46%; height: 46%; background: currentColor; -webkit-mask: var(--cmm-plus-ico) center / contain no-repeat; mask: var(--cmm-plus-ico) center / contain no-repeat; }
+.cmm-dish__img .cmm-add--plus { --cmm-plus-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v16M4 12h16' stroke='%23000' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"); }
+/* Added: the same full button with a tick (not the white “added” look of the text buttons). */
+.cmm-dish__img .cmm-add--plus.is-added, .cmm-dish__img .cmm-add--plus.cmm-pick.is-on { --cmm-plus-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"); background: var(--cmm-accent); border-color: var(--cmm-accent); color: #fff; }
+.cmm--gs-overlay .cmm-dish__img .cmm-add--plus { top: 10px; bottom: auto; }
+.cmm--gs-overlay.cmm--price-img .cmm-dish__img .cmm-add--plus { top: 10px; left: 10px; right: auto; bottom: auto; }
+.cmm--no-add .cmm-dish__img .cmm-add--plus { display: none; }
+.cmm-dish__actions:empty { display: none; }
+/* By “Add” on the card (Content of the cards → Button), as in the dish window: − 1 + (hidden once it is in the cart), a “Cart”
+   button, the buttons as wide as the card on the screens chosen (“Add” by the quantity, “Cart” under them). Not in the window. */
+.cmm:not(.cmm-dmodal) .cmm-dish__actions .cmm-add { flex: var(--cmm-bf-add, 0 1 auto); justify-content: center; }
+.cmm:not(.cmm-dmodal) .cmm-dish__actions .cmm-dish__cart { flex: var(--cmm-bf-cart, 0 1 auto); justify-content: center; }
+@media (min-width: 1025px) { .cmm--bf-d { --cmm-bf-add: 1 1 0; --cmm-bf-cart: 1 1 100%; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm--bf-t { --cmm-bf-add: 1 1 0; --cmm-bf-cart: 1 1 100%; } }
+@media (max-width: 600px) { .cmm--bf-m { --cmm-bf-add: 1 1 0; --cmm-bf-cart: 1 1 100%; } }
+.cmm-dish__actions:has(.cmm-dish__qty, .cmm-dish__cart) { flex-wrap: wrap; align-items: stretch; } /* The buttons and − 1 + of one row: the same height. */
+.cmm-dish__actions:has(.cmm-add.is-added) .cmm-dish__qty { display: none; }
+/* − N + of a dish card and of a complex menu's persons: as the second button (Basics → Buttons). */
+.cmm .cmm-dish__qty, .cmm .cmm-fixed__qty { min-height: var(--cmm-b2-h, 44px); border-width: var(--cmm-b2-bw, 1px); border-style: solid; border-color: var(--cmm-b2-bc, var(--cmm-accent)); border-radius: var(--cmm-b2-r, var(--cmm-radius)); background: var(--cmm-b2-bg, #fff); box-shadow: var(--cmm-b2-sh, none); }
+.cmm .cmm-dish__qty .cmm-step, .cmm .cmm-fixed__qty .cmm-step { display: flex; align-items: center; justify-content: center; width: 40px; height: auto; min-height: 0; padding: 0; background: transparent; color: var(--cmm-b2-c, var(--cmm-accent)); font-weight: var(--cmm-b2-fw, 600); }
+.cmm .cmm-dish__qty .cmm-step svg, .cmm .cmm-fixed__qty .cmm-step svg { display: block; flex: none; }
+.cmm .cmm-dish__qty .cmm-step:hover, .cmm .cmm-fixed__qty .cmm-step:hover { background: var(--cmm-b2-bg-h, var(--cmm-b2-bg, #fff)); color: var(--cmm-b2-c-h, var(--cmm-b2-c, var(--cmm-accent))); filter: var(--cmm-b2-filter, brightness(.95)); }
+.cmm .cmm-dish__qty .cmm-input, .cmm .cmm-fixed__qty .cmm-input { width: 44px; height: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; line-height: 1; background: transparent; color: var(--cmm-b2-c, var(--cmm-accent)); font-size: var(--cmm-b2-fs, inherit); font-weight: var(--cmm-b2-fw, 600); }
+.cmm .cmm-dish__cart { background: transparent; color: var(--cmm-accent); }
+.cmm .cmm-dish__cart:hover { background: var(--cmm-accent); color: #fff; }
+.cmm-dish__cartico { display: inline-flex; flex: none; }
+.cmm-dish__cartico svg, .cmm-dish__cartico img { display: block; width: 18px; height: 18px; object-fit: contain; }
+/* The card rises a little under the mouse. */
+.cmm--lift .cmm-dish { transition: transform .25s, box-shadow .25s, background-color .2s, border-color .2s; }
+.cmm--lift .cmm-dish:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(0, 0, 0, .12); }
+@media (prefers-reduced-motion: reduce) { .cmm--lift .cmm-dish:hover { transform: none; } }
+/* List styles (Settings → Appearance → Dish cards → List): cards and lines as above; columns of the list. */
+.cmm--list.has-l-cols .cmm-dishes { grid-template-columns: var(--cmm-l-cols); }
+.cmm--list.has-l-cols.cmm--lines .cmm-dishes, .cmm--list.has-l-cols.cmm--ls-menu .cmm-dishes { column-gap: 32px; }
+/* Restaurant menu: name …… price on one line, no box, a small photo. */
+.cmm--ls-menu .cmm-dishes { gap: 0; }
+.cmm--ls-menu .cmm-dish { background: none; border-radius: 0; padding: 8px 0; }
+.cmm--ls-menu:not(.cmm--price-name) .cmm-dish__head { align-items: baseline; }
+/* The dots between the name and the price (Dish cards → Content of the cards → Price): a list with the price on the right,
+   on the screens chosen (cmm--ld-on-d / -t / -m). */
+.cmm--list:not(.cmm--price-name) .cmm-dish__head .cmm-dish__name { flex: 0 1 auto; }
+.cmm--list:not(.cmm--price-name) .cmm-dish__head::after { content: ""; display: var(--cmm-ld, none); order: 1; flex: 1 1 24px; min-width: 24px; margin: 0 2px; border-bottom: var(--cmm-ld-w, 2px) var(--cmm-ld-s, dotted) var(--cmm-ld-c, var(--cmm-line)); transform: translateY(-5px); }
+.cmm--list:not(.cmm--price-name) .cmm-dish__price { order: 2; }
+@media (min-width: 1025px) { .cmm--ld-on-d { --cmm-ld: block; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm--ld-on-t { --cmm-ld: block; } }
+@media (max-width: 600px) { .cmm--ld-on-m { --cmm-ld: block; } }
+/* The line between the name and the price in the middle or at the top of the name's row. */
+.cmm--list.cmm--ld-middle:not(.cmm--price-name) .cmm-dish__head::after { align-self: center; transform: none; }
+.cmm--list.cmm--ld-top:not(.cmm--price-name) .cmm-dish__head::after { align-self: flex-start; transform: translateY(.45em); }
+.cmm--ls-menu .cmm-dish__desc { margin-top: .25em; font-size: .94em; color: var(--cmm-muted); }
+/* Compact: a small photo, less space. */
+.cmm--ls-compact .cmm-dishes { gap: 8px; }
+.cmm--ls-compact .cmm-dish { gap: 12px; padding: 10px; }
+.cmm--ls-compact .cmm-dish__desc { margin-top: .3em; font-size: .94em; }
+.cmm--ls-compact .cmm-dish__actions { padding-top: 8px; }
+.cmm--ls-menu .cmm-dish__img, .cmm--ls-compact .cmm-dish__img { flex-basis: 64px; }
+.cmm--ls-menu .cmm-dish__img img, .cmm--ls-compact .cmm-dish__img img { width: 64px; height: 64px; }
+@media (max-width: 600px) { .cmm--ls-menu .cmm-dish__img, .cmm--ls-compact .cmm-dish__img { flex-basis: 56px; } .cmm--ls-menu .cmm-dish__img img, .cmm--ls-compact .cmm-dish__img img { width: 56px; height: 56px; } }
+/* The “+” on a list's photo: smaller. */
+.cmm--list .cmm-dish__img .cmm-add--plus { right: 6px; bottom: 6px; width: 34px; height: 34px; }
+.cmm--ls-menu .cmm-dish__img .cmm-add--plus, .cmm--ls-compact .cmm-dish__img .cmm-add--plus { right: -6px; bottom: -6px; width: 28px; height: 28px; }
+

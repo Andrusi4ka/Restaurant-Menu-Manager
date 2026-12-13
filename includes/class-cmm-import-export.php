@@ -64,7 +64,7 @@ class CMM_Import_Export {
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM for Excel.
 		foreach ( self::rows( $menu ? $menu['id'] : 0 ) as $row ) {
-			fputcsv( $out, array_map( array( __CLASS__, 'csv_cell' ), $row ), ';' );
+			fputcsv( $out, array_map( array( __CLASS__, 'csv_cell' ), $row ), ';', '"', '\\' );
 		}
 		fclose( $out );
 		exit;
@@ -303,7 +303,7 @@ class CMM_Import_Export {
 		fwrite( $fh, $raw );
 		rewind( $fh );
 
-		$header = fgetcsv( $fh, 0, $delim );
+		$header = fgetcsv( $fh, 0, $delim, '"', '\\' ); // Each argument given: PHP 8.4 asks for the escape character.
 		if ( ! $header ) {
 			return array( 'error' => __( 'No column headings were found in the file.', 'restaurant-menu-manager' ) );
 		}
@@ -395,7 +395,7 @@ class CMM_Import_Export {
 			return isset( $map[ $key ], $row[ $map[ $key ] ] ) ? self::csv_value( $row[ $map[ $key ] ] ) : null;
 		};
 
-		while ( ( $row = fgetcsv( $fh, 0, $delim ) ) !== false ) {
+		while ( ( $row = fgetcsv( $fh, 0, $delim, '"', '\\' ) ) !== false ) {
 			$name = $get( $row, 'name' );
 			if ( null === $name || '' === $name ) {
 				continue;

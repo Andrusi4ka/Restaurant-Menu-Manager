@@ -417,7 +417,9 @@ class HelpersTest extends RMM_TestCase {
 
 	public function test_text_helpers() {
 		$this->assertSame( 'æøå soup', cmm_search_key( "  <b>ÆØÅ</b>\n Soup " ) );
-		$this->assertSame( '<p>Hi</p>x', cmm_kses_rich( ' <p>Hi</p><script>x</script> ' ) );
+		$rich = cmm_kses_rich( ' <p>Hi</p><script>x</script> ' ); // What is left of the script depends on the WordPress version.
+		$this->assertStringStartsWith( '<p>Hi</p>', $rich );
+		$this->assertStringNotContainsString( '<script', $rich );
 		$this->assertStringContainsString( '<p>Line</p>', cmm_rich_html( 'Line' ) );
 		$this->assertSame( 'Hello', cmm_t( 'Hello', 'x' ) );
 		$this->assertSame( '', cmm_t( '', 'x' ) );

@@ -1,0 +1,99 @@
+/* Parts of a menu as shortcodes of their own ([cmm_search], [cmm_categories], [cmm_filters], [cmm_menus], [cmm_menu_price]):
+   no background of their own, a space under them; categories one under another for a sidebar. */
+.cmm.cmm-part { background: transparent; margin-bottom: 18px; }
+.cmm-part--categories.cmm-part--column .cmm-nav { flex-direction: column; align-items: stretch; overflow: visible; }
+.cmm-part--categories.cmm-part--column .cmm-chip { justify-content: flex-start; border-radius: var(--cmm-radius); }
+/* The space at the top per screen (Settings → Appearance → Filters and categories). */
+.cmm { --cmm-top: var(--cmm-top-d, 0px); }
+@media (max-width: 1024px) { .cmm { --cmm-top: var(--cmm-top-t, 0px); } }
+@media (max-width: 600px) { .cmm { --cmm-top: var(--cmm-top-m, 0px); } }
+/* The menu choice staying at the top (Choosing a menu → Behaviour) with its own space above (empty: the categories'). */
+.cmm.has-menutop, .cmm .has-menutop { --cmm-top: var(--cmm-mtop-d, var(--cmm-top-d, 0px)); }
+@media (max-width: 1024px) { .cmm.has-menutop, .cmm .has-menutop { --cmm-top: var(--cmm-mtop-t, var(--cmm-top-t, 0px)); } }
+@media (max-width: 600px) { .cmm.has-menutop, .cmm .has-menutop { --cmm-top: var(--cmm-mtop-m, var(--cmm-top-m, 0px)); } }
+/* [cmm_categories] staying at the top while scrolling (Settings → Appearance → Filters and categories), under a sticky header of the theme (--cmm-top). */
+.cmm.cmm-part--sticky { position: sticky; top: var(--cmm-top, 0); z-index: 5; background: var(--cmm-menu-bg, transparent); padding: 10px 0; }
+.cmm-part--price .cmm-fixed { padding: 16px 20px; border: 1px solid var(--cmm-line); border-radius: var(--cmm-radius); background: var(--cmm-card); }
+
+/* Filters “As the menu tabs”: they still wrap into more rows; no box of their own (segmented); the allergy filter's button as a tab. */
+.cmm-filters.cmm-tabs { flex-wrap: wrap; overflow: visible; }
+.cmm-filters.cmm-tabs--segmented { width: auto; margin: 0; padding: 0; background: none; border-radius: 0; }
+.cmm-filters.cmm-tabs--underline { box-shadow: none; }
+.cmm-filters.cmm-tabs .cmm-allergen-filter__toggle { line-height: var(--cmm-tab-lh, 1.2); padding: var(--cmm-tab-p, 6px 16px); border-width: var(--cmm-tab-bw, 1px); border-style: var(--cmm-tab-bs, solid); border-color: var(--cmm-tab-bc); background: var(--cmm-tab-bg); color: var(--cmm-tab-c); border-radius: var(--cmm-tab-r, 999px); font-family: var(--cmm-tab-ff, inherit); font-size: var(--cmm-tab-fs, .92em); font-weight: var(--cmm-tab-fw, 600); text-transform: var(--cmm-tab-tt, none); letter-spacing: var(--cmm-tab-ls, normal); }
+/* “Clear filters”: a quiet link-like button while a filter is on. */
+.cmm-filters__clear { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 4px; border: 0; background: none; color: var(--cmm-accent); font: inherit; font-size: .92em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.cmm-filters__clear:hover { text-decoration-thickness: 2px; }
+
+/* Icons of the diets and allergens (Settings → Appearance → Filters and categories → Icons): size and colour from the settings. */
+.cmm-ico { flex: none; width: var(--cmm-ico, 18px); height: var(--cmm-ico, 18px); color: var(--cmm-ico-c, currentColor); vertical-align: -.2em; }
+img.cmm-ico { object-fit: contain; border-radius: 0; }
+.cmm-ico + .cmm-ilabel__text { margin-left: .4em; }
+.cmm-chip--diet { gap: 0; }
+.cmm-filters--icons-icon .cmm-chip--diet { padding-left: 11px; padding-right: 11px; }
+/* The allergy filter as buttons: each allergen a button (its tick hidden); on: the dishes with it are hidden. */
+.cmm-allergen-filter--chips { flex-basis: 100%; }
+.cmm-allergen-filter--chips > p { margin: 2px 0 8px; }
+.cmm-allergen-filter--chips .cmm-allergen-filter__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmm-allergen-filter--chips .cmm-allergen-filter__list label.cmm-chip { position: relative; gap: 0; padding: 6px 14px; font-size: .92em; cursor: pointer; }
+.cmm-filters--icons-icon .cmm-allergen-filter--chips .cmm-allergen-filter__list label.cmm-chip { padding-left: 11px; padding-right: 11px; }
+.cmm-chip--allergen input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.cmm-chip--allergen:has(input:focus-visible) { outline: 2px solid var(--cmm-accent); outline-offset: 2px; }
+.cmm-chip--allergen:has(input:checked) { background: var(--cmm-accent); border-color: var(--cmm-accent); color: #fff; }
+.cmm-chip--allergen:has(input:checked) .cmm-ilabel__text { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.cmm-tabs .cmm-chip--allergen:has(input:checked) { border-color: var(--cmm-tab-abc); background: var(--cmm-tab-abg); color: var(--cmm-tab-ac); box-shadow: var(--cmm-tab-sha, none); }
+/* On the dish cards and in the dish window: the diets and allergens with their icons. */
+.cmm-diet.has-ico { display: inline-flex; align-items: center; gap: 0; }
+.cmm-diet.has-ico .cmm-ico { width: 1.25em; height: 1.25em; }
+.cmm-dish__allergens.has-ico .cmm-allergen { display: inline-flex; align-items: center; padding: 1px 6px; }
+.cmm-dish__allergens.has-ico .cmm-ico { width: 1.15em; height: 1.15em; }
+
+/* “Added to the cart · Open the cart”: the message with its button. */
+.cmm-toast.has-open { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; white-space: nowrap; }
+.cmm-toast__open { padding: 6px 14px; border: 0; border-radius: 999px; background: var(--cmm-accent, #b5651d); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cmm-toast__open:hover, .cmm-toast__open:focus-visible { filter: brightness(1.1); outline: none; }
+/* The dish window: “Cart” by “Add”, quieter (outlined). */
+.cmm-dmodal .cmm-dmodal__cart { background: transparent; color: var(--cmm-accent); }
+.cmm-dmodal__cartico { display: inline-flex; flex: none; }
+.cmm-dmodal__cartico svg, .cmm-dmodal__cartico img { display: block; width: 18px; height: 18px; object-fit: contain; }
+.cmm-dmodal .cmm-dmodal__cart:hover { background: var(--cmm-accent); color: #fff; }
+.cmm-dmodal .cmm-dish__actions:has(.cmm-dmodal__cart) { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+
+/* The menu pictures and the category pictures: on each screen a grid or one row scrolling sideways
+   (the columns set show at a time; Size and shape → The pictures). */
+.cmm-menutiles--row-d { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
+.cmm-menutiles--row-d > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-d, 4) - 1) * var(--cmm-gap-d, 16px)) / var(--cmm-cols-d, 4)); }
+@media (max-width: 1024px) {
+	.cmm-menutiles--grid-t { display: grid; overflow: visible; padding-bottom: 0; }
+	.cmm-menutiles--grid-t > .cmm-menutile { flex: initial; }
+	.cmm-menutiles--row-t { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
+	.cmm-menutiles--row-t > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-t, 3) - 1) * var(--cmm-gap-t, 14px)) / var(--cmm-cols-t, 3)); }
+}
+@media (max-width: 600px) {
+	.cmm-menutiles--grid-m { display: grid; overflow: visible; padding-bottom: 0; }
+	.cmm-menutiles--grid-m > .cmm-menutile { flex: initial; }
+	.cmm-menutiles--row-m { display: flex; overflow-x: auto; scrollbar-width: thin; padding-top: 4px; padding-bottom: 12px; } /* Room for the shadow. */
+	.cmm-menutiles--row-m > .cmm-menutile { flex: 0 0 calc((100% - (var(--cmm-cols-m, 2) - 1) * var(--cmm-gap-m, 10px)) / var(--cmm-cols-m, 2)); }
+}
+/* Staying at the top (category or menu pictures): not the big pictures (they scroll with the page; in the whole menu the tools then
+   do too) but a small copy of them at the top of the screen (front.js setupCompact(): .cmm-compactbar,
+   .is-shown once the pictures have gone up past it) – a round picture and the name in one row, as
+   buttons, so they do not cover the dishes. Whatever the layout of the pictures. */
+.cmm-tools.cmm-tools--tiles, .cmm-tools.cmm-tools--static { position: static; } /* Not staying at the top: Choosing a category → Behaviour. */
+.cmm.cmm-compactbar { position: fixed; top: var(--cmm-top, 0); left: 0; z-index: 90; margin: 0; padding: 8px 0; background: var(--cmm-bg, #fff); box-shadow: 0 8px 14px -12px rgba(0, 0, 0, .3); visibility: hidden; opacity: 0; transform: translateY(-10px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+.cmm.cmm-compactbar.is-shown { visibility: visible; opacity: 1; transform: none; transition: opacity .2s, transform .2s; }
+@media print { .cmm.cmm-compactbar { display: none; } }
+.is-stuck .cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile { flex: none; flex-direction: row; align-items: center; margin: 0; padding: 3px 14px 3px 3px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; box-shadow: none; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile.is-active { border-color: var(--cmm-accent); }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile::after { display: none; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__in { flex-direction: row; align-items: center; gap: 8px; border-radius: 999px; overflow: visible; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img { flex: none; width: 32px; height: 32px; aspect-ratio: auto; border-radius: 50%; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img::after { display: none; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img img { transform: none; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__letter { display: block; font-size: 15px; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__img.is-all svg { width: 18px; height: 18px; opacity: 1; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__cap { position: static; order: 0; padding: 0; background: none; color: var(--cmm-text); white-space: nowrap; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__name { padding: 0; background: none; color: inherit; font-size: .92em; font-weight: 600; text-transform: none; letter-spacing: normal; }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile.is-active .cmm-menutile__name { color: var(--cmm-accent); }
+.is-stuck .cmm-menutiles .cmm-chip.cmm-menutile .cmm-menutile__count { display: none; }
+

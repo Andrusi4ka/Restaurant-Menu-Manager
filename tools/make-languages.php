@@ -81,7 +81,7 @@ function cmm_tool_literal( $arg ) {
 }
 
 $entries = array();
-$files   = array_merge( glob( "$plugin/*.php" ), glob( "$plugin/includes/*.php" ) );
+$files   = array_merge( glob( "$plugin/*.php" ), glob( "$plugin/includes/*.php" ), glob( "$plugin/includes/*/*.php" ), glob( "$plugin/includes/*/*/*.php" ) ); // The classes and their parts (admin/, frontend/, helpers/ …).
 foreach ( $files as $file ) {
 	$tokens = token_get_all( file_get_contents( $file ) );
 	$count  = count( $tokens );

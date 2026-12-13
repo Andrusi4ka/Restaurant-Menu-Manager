@@ -1,0 +1,99 @@
+/* Restaurant Menu Manager – admin. Large, clear controls for non-technical users. */
+.cmm-admin [hidden], .cmm-drawer[hidden], .cmm-popover[hidden] { display: none !important; }
+
+.cmm-admin { --cmm-a: #2271b1; --cmm-a-dark: #135e96; --cmm-line: #dcdcde; --cmm-soft: #f6f7f7; --cmm-ok: #00a32a; --cmm-bad: #d63638; font-size: 15px; }
+.cmm-admin .cmm-h1 { font-size: 26px; font-weight: 600; margin: 10px 0 6px; }
+.cmm-admin .cmm-lead { font-size: 15px; color: #50575e; margin: 0 0 16px; }
+.cmm-admin .cmm-hint { color: #50575e; font-size: 13px; line-height: 1.45; margin: 4px 0 10px; }
+.cmm-admin .cmm-muted { color: #787c82; font-weight: normal; }
+.cmm-admin .cmm-empty { padding: 24px; text-align: center; font-size: 16px; color: #50575e; background: var(--cmm-soft); border-radius: 8px; }
+
+/* Buttons */
+.cmm-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 16px; border: 1px solid #8c8f94; border-radius: 6px; background: #fff; color: #1d2327; font-size: 15px; line-height: 1.2; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.cmm-btn:hover, .cmm-btn:focus { border-color: var(--cmm-a); color: var(--cmm-a); }
+.cmm-btn:focus-visible { outline: 3px solid #72aee6; outline-offset: 1px; }
+.cmm-btn--primary { background: var(--cmm-a); border-color: var(--cmm-a); color: #fff; }
+.cmm-btn--primary:hover, .cmm-btn--primary:focus { background: var(--cmm-a-dark); border-color: var(--cmm-a-dark); color: #fff; }
+/* Nothing to save yet (admin-common.js): grey, not clickable. */
+.cmm-btn--primary:disabled, .cmm-btn--primary:disabled:hover { background: #dcdcde; border-color: #dcdcde; color: #8c8f94; cursor: default; }
+.cmm-btn--danger { color: var(--cmm-bad); border-color: #e6a5a6; }
+.cmm-btn--danger:hover, .cmm-btn--danger:focus { color: #fff; background: var(--cmm-bad); border-color: var(--cmm-bad); }
+.cmm-btn--big { min-height: 48px; padding: 8px 22px; font-size: 16px; font-weight: 600; }
+.cmm-btn--small { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.cmm-btn--block { display: flex; width: 100%; margin-top: 10px; }
+
+/* Cards & forms */
+.cmm-card { background: #fff; border: 1px solid var(--cmm-line); border-radius: 10px; padding: 20px 22px; margin: 0 0 18px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.cmm-card h2 { font-size: 19px; margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+.cmm-step-no { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--cmm-a); color: #fff; font-size: 14px; align-items: center; justify-content: center; flex: none; }
+.cmm-field { margin: 0 0 14px; }
+.cmm-field > label, .cmm-field > legend { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+.cmm-field input[type=text], .cmm-field input[type=number], .cmm-field input[type=date], .cmm-field input[type=time], .cmm-field input[type=search], .cmm-field select, .cmm-field textarea { min-height: 40px; font-size: 15px; max-width: 100%; }
+.cmm-field textarea { width: 100%; }
+.cmm-field input[type=text]:not(.small-text) { width: 100%; max-width: 460px; }
+.cmm-field input[type=password] { width: 100%; max-width: 320px; min-height: 40px; font-size: 15px; }
+/* Settings → Backup → Delete everything. */
+.cmm-danger-zone { border-color: #e6a5a6; margin-top: 6px; }
+.cmm-danger-zone h2 { color: var(--cmm-bad); }
+.cmm-field input[type=color] { width: 70px; height: 40px; padding: 2px; }
+.cmm-field--button { align-self: flex-end; }
+.cmm-input-big { font-size: 18px !important; min-height: 46px !important; }
+.cmm-choice { display: block; padding: 8px 0; font-size: 15px; cursor: pointer; }
+.cmm-choice input { margin-right: 8px; transform: scale(1.25); }
+.cmm-row { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.cmm-row > * { flex: 1 1 220px; }
+.cmm-row--top { align-items: flex-start; }
+.cmm-row--top > .cmm-card { flex: 1 1 380px; }
+.cmm-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.cmm-inline select, .cmm-inline input { min-height: 44px; font-size: 16px; }
+.cmm-help > summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+.cmm-steps li { font-size: 15px; margin-bottom: 4px; }
+.cmm-savebar { position: sticky; bottom: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff; border-top: 1px solid var(--cmm-line); padding: 14px 0; margin-top: 10px; }
+.cmm-table-scroll { overflow-x: auto; }
+.cmm-table td, .cmm-table th { font-size: 14px; vertical-align: middle; }
+.cmm-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; background: #f0f0f1; color: #50575e; vertical-align: middle; }
+.cmm-pill--published { background: #d7f2dd; color: #0a6b22; }
+.cmm-notice p { font-size: 15px; }
+
+/* Menu cards */
+.cmm-menu-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; }
+.cmm-menu-card__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cmm-menu-card__head h2 { margin: 0; }
+.cmm-menu-card__title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cmm-menu-card__pic { flex: none; width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #e2e4e7; } /* The menu's picture by its name: as the dishes' photos in the card (.cmm-thumb__img). */
+.cmm-menu-card { display: flex; flex-direction: column; }
+.cmm-menu-card__facts { margin: 12px 0 14px; color: #50575e; font-size: 14px; }
+/* Buttons as in the dishes table (.cmm-row-actions, small buttons), at the bottom of the card. */
+.cmm-menu-card__actions { margin-top: auto; }
+
+/* Menu thumbnail: the first dishes as on the website */
+.cmm-thumb { position: relative; height: 470px; overflow: hidden; margin-top: 14px; padding: 14px 16px; background: var(--cmm-soft); border: 1px solid var(--cmm-line); border-radius: 8px; font-size: 15px; }
+.cmm-thumb p { margin: 0; }
+.cmm-thumb__fixed { font-weight: 600; margin-bottom: 6px !important; }
+.cmm-thumb__cat { font-weight: 600; color: #1d2327; margin-top: 8px !important; }
+.cmm-thumb__cat:first-child, .cmm-thumb__fixed + .cmm-thumb__cat { margin-top: 0 !important; }
+.cmm-thumb__list { margin: 2px 0 0; padding: 0; list-style: none; }
+.cmm-thumb__list li { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 0 12px; }
+.cmm-thumb__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmm-thumb__dots { flex: 1; border-bottom: 1px dotted #a7aaad; min-width: 12px; transform: translateY(-4px); }
+.cmm-thumb__price { white-space: nowrap; }
+.cmm-thumb__empty { color: #50575e; margin-top: 8px !important; }
+.cmm-thumb__empty:first-child { margin-top: 0 !important; }
+
+/* Dish picker in menu editor */
+.cmm-filter-dishes { min-height: 40px; width: 100%; max-width: 360px; margin-bottom: 10px; font-size: 15px; }
+.cmm-pick__cat { font-size: 16px; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--cmm-line); }
+.cmm-pick__cat--d1 { font-size: 15px; margin-left: 20px; }
+.cmm-pick__cat label { cursor: pointer; }
+.cmm-pick__table { width: 100%; border-collapse: collapse; }
+.cmm-pick__table td { padding: 6px 8px; border-bottom: 1px solid #f0f0f1; font-size: 15px; }
+.cmm-pick__check { width: 30px; }
+.cmm-pick__check input { transform: scale(1.3); }
+.cmm-pick__table label { cursor: pointer; display: block; }
+.cmm-pick__price { color: #50575e; white-space: nowrap; }
+.cmm-pick__override { width: 130px; }
+.cmm-pick__override input { width: 120px; min-height: 36px; }
+.cmm-pick__row.is-hidden label { color: #8c8f94; }
+.cmm-groups .cmm-group-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cmm-groups .cmm-group-form input, .cmm-groups .cmm-group-form select { min-height: 40px; }
+
