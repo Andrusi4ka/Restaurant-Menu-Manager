@@ -3,7 +3,7 @@
  * Plugin Name:       Restaurant Menu Manager
  * Plugin URI:        https://github.com/Andrusi4ka/Restaurant-Menu-Manager
  * Description:       Restaurant, café and catering menus: dishes, categories, prices, allergens, order rules and ordering through WPForms. No WooCommerce needed.
- * Version:           1.11.1
+ * Version:           1.12.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Relevant AS
@@ -23,7 +23,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CMM_VERSION', '1.11.1' );
+define( 'CMM_VERSION', '1.12.0' );
 define( 'CMM_FILE', __FILE__ );
 define( 'CMM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CMM_URL', plugin_dir_url( __FILE__ ) );
@@ -91,7 +91,8 @@ add_action( 'init', array( 'CMM_I18n', 'init' ), 0 );
 add_action(
 	'plugins_loaded',
 	static function () {
-		CMM_Install::maybe_upgrade();
+		// After the language (init, 0): the upgrade names the role in it.
+		add_action( 'init', array( 'CMM_Install', 'maybe_upgrade' ), 1 );
 		CMM_Images::init();
 		CMM_Requests::init();
 		CMM_Cart::init();

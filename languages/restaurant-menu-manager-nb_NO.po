@@ -289,7 +289,7 @@ msgstr "ja"
 msgid "no"
 msgstr "nei"
 
-#: includes/class-cmm-install.php:61
+#: includes/class-cmm-install.php:87
 msgid "Menu manager"
 msgstr "Menyansvarlig"
 

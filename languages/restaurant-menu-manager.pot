@@ -288,7 +288,7 @@ msgstr ""
 msgid "no"
 msgstr ""
 
-#: includes/class-cmm-install.php:61
+#: includes/class-cmm-install.php:87
 msgid "Menu manager"
 msgstr ""
 

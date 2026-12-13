@@ -22,10 +22,31 @@ class SystemTest extends RMM_TestCase {
 		CMM_Install::schedule();
 	}
 
+	public function test_an_update_empties_the_page_caches_once() {
+		$flushed = 0;
+		$count   = static function () use ( &$flushed ) {
+			++$flushed;
+		};
+		add_action( 'litespeed_purge_all', $count );
+		update_option( 'cmm_version', '1.0.0' ); // The version before the update.
+		CMM_Install::maybe_upgrade();
+		$this->assertSame( 1, $flushed, 'A new version: the caches emptied.' );
+		$this->assertSame( CMM_VERSION, get_option( 'cmm_version' ) );
+		CMM_Install::maybe_upgrade();
+		$this->assertSame( 1, $flushed, 'The same version: not again.' );
+		remove_action( 'litespeed_purge_all', $count );
+	}
+
+	public function test_the_upgrade_runs_after_the_language() {
+		$this->assertSame( 1, has_action( 'init', array( 'CMM_Install', 'maybe_upgrade' ) ), 'On init, after CMM_I18n::init (0): the role is named in the language chosen.' );
+		$this->assertSame( 0, has_action( 'init', array( 'CMM_I18n', 'init' ) ) );
+	}
+
 	public function test_uninstall_removes_everything() {
 		global $wpdb;
 		update_option( 'cmm_texts', array( 'x' => 'y' ) );
 		update_option( 'cmm_last_bulk', array( 'at' => time() ) );
+		update_option( 'cmm_version', CMM_VERSION );
 		set_transient( 'cmm_import_result_1', array( 1 ), 60 );
 		$this->dish();
 
@@ -45,7 +66,7 @@ class SystemTest extends RMM_TestCase {
 			foreach ( self::TABLES as $t ) {
 				$this->assertContains( 'DROP TABLE IF EXISTS ' . CMM_DB::t( $t ), $queries, $t );
 			}
-			foreach ( array( 'cmm_settings', 'cmm_db_version', 'cmm_texts', 'cmm_last_bulk' ) as $o ) {
+			foreach ( array( 'cmm_settings', 'cmm_db_version', 'cmm_version', 'cmm_texts', 'cmm_last_bulk' ) as $o ) {
 				$this->assertFalse( get_option( $o ), $o );
 			}
 			$this->assertFalse( get_transient( 'cmm_import_result_1' ) );

@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.11.1
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,13 +14,13 @@ Catering menus with dishes, prices, allergens and online ordering through WPForm
 
 Restaurant Menu Manager adds a "Menu Manager" menu to the admin where a catering business or café keeps its dishes and menus and shows them anywhere with `[catalog_commerce id="1"]` (the old `[catering_menu]` still works).
 
-* Dishes in a clear table (drag & drop order, search across the whole menu); each dish is created and edited in one window: name, category, price, photo, description (rich text editor), ingredients, diet, the 14 EU allergens, and under "Advanced" labels, "from" prices, season, add-ons, recommendations, menus, scheduled prices and price history.
+* Dishes in a clear table (drag & drop order, search across the whole menu); each dish is created and edited in one window: name, category, price, photo, description (rich text editor), ingredients, diet, the 14 EU allergens and the menus it is in.
 * Categories and subcategories with an image; a dish can be used in several menus.
-* Prices per person, piece, portion or kilo, fixed price, "from" price, price on request, shared price groups and menu-specific prices.
-* Bulk price changes in kroner or percent, scheduled price changes and a price history showing who changed what.
-* Seasonal menus and dishes, hidden dishes, preview before publishing, print / PDF.
-* Front end: search, category and diet filters, allergen filter, direct links to dishes and categories, three layouts, colours and fonts from the settings, schema.org Menu data.
-* Optional ordering per menu: the guest picks dishes, number of persons and add-ons and sees an estimated total. "Continue to order" opens the page with the shop's own WPForms form, where the list of dishes is filled in; date, delivery and contact details are fields of that form. The shop receives the order by the form's e-mail. Set-up, once: in WPForms give a field (e.g. Paragraph Text "Order") the smart tag {cmm_order_summary} ("Menu: order summary") as its default value and put the form on a page – the plugin finds the form and the page itself.
+* Prices per person, piece, portion or kilo, price on request and menu-specific prices; complex menus with a fixed price per person, or one the customer puts together (the price of the number of dishes chosen).
+* Bulk price changes in kroner or percent, with “Undo the last change”.
+* Hidden dishes, preview before publishing, print / PDF.
+* Front end: search, category and diet filters, allergen filter, direct links to dishes and categories, cards in a grid or a list, a dish window, colours, fonts and the look of every part from Settings → Appearance (with a live preview), schema.org Menu data.
+* Optional ordering per menu: the guest picks dishes and the number of persons and sees an estimated total. "Continue to order" opens the page with the shop's own WPForms form, where the list of dishes is filled in; date, delivery and contact details are fields of that form. The shop receives the order by the form's e-mail. Set-up, once: in WPForms give a field (e.g. Paragraph Text "Order") the smart tag {cmm_order_summary} ("Menu: order summary") as its default value and put the form on a page – the plugin finds the form and the page itself.
 * Prices are checked again on the server when the form is sent.
 * A "Menu manager" role for staff who should only manage the menu (uploads limited to real images).
 * English, Norwegian (Bokmål) and Ukrainian; the language of the admin and of the website can each be chosen under Settings. Ready for more translations (text domain `restaurant-menu-manager`) and WPML String Translation.
@@ -29,7 +29,7 @@ Restaurant Menu Manager adds a "Menu Manager" menu to the admin where a catering
 
 1. Download `restaurant-menu-manager.zip` from the latest release on GitHub.
 2. Plugins → Add New → Upload Plugin, choose the zip and activate.
-3. Go to Cateringmeny → Innstillinger, then add categories, dishes and a menu.
+3. Go to Menu Manager → Settings, then add categories, dishes and a menu.
 
 == Updates ==
 
@@ -37,10 +37,17 @@ New versions are published as GitHub releases and show up under Plugins like any
 
 == Uninstall ==
 
-Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, price history, settings and the "Menyansvarlig" role. Orders already sent stay in WPForms → Entries.
+Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, settings and the "Menu manager" role. Orders already sent stay in WPForms → Entries.
 
 == Changelog ==
 
+= 1.12.0 =
+* Settings → Appearance reworked: a live preview, one design for every part (Basics, buttons, search, choosing a menu or a category, categories, dish cards with presets for the grid and the list, the dish window, the complex menu, the cart and its icon), and each setting on the computer, the tablet and the phone.
+* Menu cards with the menu's picture; the card of the menu shown below is marked.
+* Settings: Shortcodes, Connecting to the website and Maintenance (backup, restore, reset) in sections of their own; Save settings is greyed out until something changes; the theme colours of Woodmart can be chosen.
+* Removed, as they were not used: dish markers (labels), “from” prices, children's prices, minimum quantities, price groups, scheduled prices, price history, add-ons, recommendations, the season of menus and dishes, and the minimum order amount and volume discounts. What was saved for them is left out; everything else carries over.
+* After an update the page caches are emptied (WP Fastest Cache, WP Rocket, W3 Total Cache, WP Super Cache, LiteSpeed Cache), so the pages get the new styles and scripts at once.
+* Code split into small files, duplicates and dead code removed, more tests.
 = 1.11.1 =
 * Phones: the cart (window or side panel) and its order form with less space around them, so the dishes and the fields get the width.
 

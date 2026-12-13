@@ -41,6 +41,32 @@ class CMM_Install {
 			self::activate();
 		}
 		self::schedule();
+		if ( get_option( 'cmm_version' ) !== CMM_VERSION ) {
+			update_option( 'cmm_version', CMM_VERSION, false );
+			self::flush_page_caches();
+		}
+	}
+
+	/**
+	 * After an update of the plugin: empty the page caches. Their pages and
+	 * the CSS / JS they minified or combined hold the old version's files,
+	 * which do not go with its new pages (WP Fastest Cache does not empty
+	 * them itself after a plugin update).
+	 */
+	public static function flush_page_caches() {
+		if ( function_exists( 'wpfc_clear_all_cache' ) ) {
+			wpfc_clear_all_cache( true ); // WP Fastest Cache, the minified files too.
+		}
+		if ( function_exists( 'rocket_clean_domain' ) ) {
+			rocket_clean_domain(); // WP Rocket.
+		}
+		if ( function_exists( 'w3tc_flush_all' ) ) {
+			w3tc_flush_all(); // W3 Total Cache.
+		}
+		if ( function_exists( 'wp_cache_clear_cache' ) ) {
+			wp_cache_clear_cache(); // WP Super Cache.
+		}
+		do_action( 'litespeed_purge_all' ); // LiteSpeed Cache.
 	}
 
 	/**
@@ -216,6 +242,7 @@ class CMM_Install {
 		// Settings and version.
 		delete_option( 'cmm_settings' );
 		delete_option( 'cmm_db_version' );
+		delete_option( 'cmm_version' ); // The plugin's version last run (CMM_Install::maybe_upgrade()).
 		delete_option( 'cmm_cart_page' ); // From before.
 		delete_option( 'cmm_texts' ); // Settings → Texts.
 		delete_option( 'cmm_last_bulk' ); // Prices → “Undo the last change”.
