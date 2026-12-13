@@ -984,6 +984,12 @@ class AdminTest extends RMM_TestCase {
 			$this->assertStringNotContainsString( $gone, $base, $gone );
 		}
 		$this->assertSame( 2, substr_count( $base, 'cmm-bm cmm-bm--nomargin' ) );
+		// Under the text: the style (Default / Custom); the frame only for Custom, the colours and the shadow always.
+		$this->assertMatchesRegularExpression( '/name="s\[btn1_height\]\[d\]".*?<label for="cmm-btn1-frame">Style of the main button<\/label>\s*<select id="cmm-btn1-frame" class="cmm-btnframe-pick" name="s\[btn1_frame\]">\s*<option value=""\s+selected=\'selected\'>Default<\/option>\s*<option value="custom" >Custom<\/option>\s*<\/select>\s*<\/p>\s*<\/div>\s*<div class="cmm-btnframe" hidden>\s*<div class="cmm-field cmm-resp cmm-boxfield" data-prefix="btn1"/s', $base );
+		$this->assertStringContainsString( '<label for="cmm-btn2-frame">Style of other buttons</label>', $base );
+		$this->settings( array( 'btn1_frame' => 'custom' ) );
+		$this->assertStringContainsString( '<div class="cmm-btnframe">', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
+		$this->settings( array( 'btn1_frame' => '' ) );
 		$this->assertMatchesRegularExpression( '/<label for="cmm-btn1-font">Font-family<\/label>.*?name="s\[btn1_size\]\[d\]".*?name="s\[btn1_weight\]\[d\]".*?name="s\[btn1_transform\]\[d\]".*?name="s\[btn1_letter\]\[d\]".*?name="s\[btn1_height\]\[d\]".*?data-prefix="btn1"/s', $base, 'The text in a row of four, then Letter-spacing and Min-height, then the frame.' );
 		$this->assertMatchesRegularExpression( '/name="s\[btn1_padding\]\[d\]\[1\]"[^>]*placeholder="18"/', $base, 'The design’s padding greyed.' );
 
@@ -1000,6 +1006,8 @@ class AdminTest extends RMM_TestCase {
 				'btn1_padding_unit' => array( 'px', '%', 'px', 'px' ),
 				'btn1_border'     => array( 'd' => array( '2', '0', '2', '0' ) ),
 				'btn1_font'       => 'heading',
+				'btn1_frame'      => 'custom',
+				'btn2_frame'      => 'mine',
 				'btn2_font'       => 'nope',
 				'btn1_letter'     => array( 'd' => '1.25', 't' => '99', 'm' => 'x' ),
 				'btn2_shadow'     => '1',
@@ -1020,6 +1028,7 @@ class AdminTest extends RMM_TestCase {
 		$this->assertSame( array( 'heading', '' ), array( $s['btn1_font'], $s['btn2_font'] ) );
 		$this->assertSame( array( 'd' => '1.25', 't' => '10', 'm' => '' ), $s['btn1_letter'] );
 		$this->assertArrayNotHasKey( 'btn1_pad_y', $s );
+		$this->assertSame( array( 'custom', '' ), array( $s['btn1_frame'], $s['btn2_frame'] ) );
 		$this->assertSame( array( 1, 100 ), array( $s['btn2_shadow'], $s['btn2_shadow_blur'] ) );
 	}
 

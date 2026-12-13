@@ -253,6 +253,11 @@
 			$(this).closest('.cmm-card').find('.cmm-boxset__more').prop('hidden', !this.checked);
 		});
 
+		// Basics → Buttons: the frame only for Custom.
+		$('.cmm-btnframe-pick').on('change', function () {
+			$(this).closest('.cmm-btnset').find('.cmm-btnframe').prop('hidden', this.value !== 'custom');
+		});
+
 		// Shadow (the menu pictures, the tabs): its fields only when it is on.
 		$('.cmm-shadow-on').on('change', function () {
 			var $set = $(this).closest('.cmm-shadowset');

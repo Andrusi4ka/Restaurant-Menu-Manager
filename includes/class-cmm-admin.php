@@ -2373,8 +2373,22 @@ class CMM_Admin {
 				<?php self::device_field( $p . '_letter', 'Letter-spacing', cmm_dev_values( $s[ $p . '_letter' ] ), array( 'min' => -2, 'max' => 10, 'step' => 0.1, 'unit' => 'px', 'chain' => '0' ) ); ?>
 				<?php self::device_field( $p . '_height', 'Min-height', cmm_dev_values( $s[ $p . '_height' ] ), array( 'min' => 0, 'max' => 120, 'unit' => 'px', 'chain' => '44' ) ); ?>
 			</div>
-			<?php // The frame (as the dish window's): its sides, the space in it, the corners; empty: as now (greyed). ?>
-			<?php self::frame_field( $s, $p ); ?>
+			<?php
+			// The frame (as the dish window's): its sides, the space in it, the corners – only for Custom (Default: the design's; what is set kept).
+			$custom = 'custom' === $s[ $p . '_frame' ];
+			$fsid   = 'cmm-' . $p . '-frame';
+			?>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<p class="cmm-field"><label for="<?php echo esc_attr( $fsid ); ?>"><?php echo esc_html( $main ? __( 'Style of the main button', 'restaurant-menu-manager' ) : __( 'Style of other buttons', 'restaurant-menu-manager' ) ); ?></label>
+					<select id="<?php echo esc_attr( $fsid ); ?>" class="cmm-btnframe-pick" name="s[<?php echo esc_attr( $p ); ?>_frame]">
+						<option value="" <?php selected( ! $custom ); ?>><?php echo esc_html( 'Default' ); ?></option>
+						<option value="custom" <?php selected( $custom ); ?>><?php esc_html_e( 'Custom', 'restaurant-menu-manager' ); ?></option>
+					</select>
+				</p>
+			</div>
+			<div class="cmm-btnframe"<?php echo $custom ? '' : ' hidden'; ?>>
+				<?php self::frame_field( $s, $p ); ?>
+			</div>
 			<?php // The colours, each in its state (the switch by the title), the name over the colour. ?>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
 				<?php foreach ( array( 'bg' => 'Background-color', 'color' => 'Color', 'bcolor' => 'Border-color' ) as $i => $label ) : ?>
@@ -6238,6 +6252,7 @@ class CMM_Admin {
 					}
 				}
 			}
+			$out[ $bp . '_frame' ] = isset( $in[ $bp . '_frame' ] ) && 'custom' === $in[ $bp . '_frame' ] ? 'custom' : '';
 			$out[ $bp . '_font' ] = isset( $in[ $bp . '_font' ] ) && in_array( $in[ $bp . '_font' ], array( 'main', 'heading' ), true ) ? $in[ $bp . '_font' ] : '';
 			// The frame (as the cart's): the sides px, the space and the corners px or % (at most 50).
 			foreach ( array( 'border' => array( cmm_box_max(), false ), 'padding' => array( cmm_box_max(), true ), 'radius' => array( cmm_radius_max(), true ) ) as $g => $def ) {

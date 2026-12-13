@@ -1054,6 +1054,11 @@ class FrontendTest extends RMM_TestCase {
 				'btn2_letter'    => array( 'd' => '0.5', 't' => '', 'm' => '' ),
 			)
 		);
+		// The frame Default (Basics → Buttons → Style of …): as the design, its numbers kept; the rest as set.
+		$vars = CMM_Frontend::style_vars();
+		$this->assertStringNotContainsString( '--cmm-b2-r-', $vars );
+		$this->assertStringContainsString( '--cmm-b2-ls-d:0.5px;', $vars );
+		$this->settings( array( 'btn2_frame' => 'custom' ) );
 		$vars = CMM_Frontend::style_vars();
 		foreach ( array( '--cmm-b1-bg:#ff0000;', '--cmm-b1-bg-h:#aa0000;', '--cmm-b1-filter:none;', '--cmm-b1-fs-d:18px;', '--cmm-b1-fs-t:18px;', '--cmm-b1-fs-m:14px;', '--cmm-b1-tt-m:uppercase;', '--cmm-b2-r-m:4px 4px 4px 4px;', '--cmm-b2-sh:0px 4px 12px 0px rgba(0,0,0,0.15);', '--cmm-b1-ff:var(--cmm-heading-font, inherit);', '--cmm-b2-ls-d:0.5px;' ) as $v ) {
 			$this->assertStringContainsString( $v, $vars, $v );
@@ -1084,6 +1089,7 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertSame( array( 'd' => array_fill( 0, 4, '2' ), 't' => $none, 'm' => $none ), $s['btn2_border'] );
 		$this->assertSame( array_fill( 0, 4, '4' ), $s['btn2_radius']['m'] );
 		$this->assertArrayNotHasKey( 'btn1_pad_y', $s );
+		$this->assertSame( array( 'custom', 'custom' ), array( $s['btn1_frame'], $s['btn2_frame'] ), 'A frame set before the choice: Custom (the look as it was).' );
 		$vars = CMM_Frontend::style_vars();
 		foreach ( array( '--cmm-b1-p-d:10px 20px 10px 20px;', '--cmm-b1-p-t:10px 20px 10px 20px;', '--cmm-b1-p-m:6px 20px 6px 20px;', '--cmm-b2-bw-d:2px 2px 2px 2px;', '--cmm-b2-r-m:4px 4px 4px 4px;' ) as $v ) {
 			$this->assertStringContainsString( $v, $vars, $v );

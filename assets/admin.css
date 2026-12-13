@@ -1256,7 +1256,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-ci-box:has(> .cmm-boxset__more[hidden]) > h3 { margin-bottom: 0; }
 
 /* Basics → Buttons: the colours as a table (a row for each state), then the rows of sizes apart. */
-.cmm-btnset > .cmm-sizegrid + .cmm-sizegrid, .cmm-btnset > .cmm-sizegrid + .cmm-boxfield, .cmm-btnset > .cmm-boxfield + .cmm-sizegrid { margin-top: 18px; } /* The text, the frame, the colours. */
+.cmm-btnset > .cmm-sizegrid + .cmm-sizegrid, .cmm-btnset > .cmm-btnframe + .cmm-sizegrid, .cmm-btnframe > .cmm-boxfield { margin-top: 18px; } /* The text, the style, the frame (Custom), the colours. */
+.cmm-btnframe[hidden] { display: none; }
 .cmm-dm-more > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; } /* Dish window → Arrangement: “×” under the width. */
 .cmm-btnset > .cmm-sizegrid + .cmm-shadowset { margin-top: 14px; }
 

@@ -4462,6 +4462,14 @@ function cmm_button_migrate( $saved ) {
 			}
 			unset( $saved[ $p . '_pad_y' ], $saved[ $p . '_pad_x' ] );
 		}
+		// Saved before the choice Default / Custom: custom when a number of the frame is set (the look as it was).
+		if ( ! isset( $saved[ $p . '_frame' ] ) ) {
+			foreach ( array( 'border', 'padding', 'radius' ) as $g ) {
+				if ( isset( $saved[ $p . '_' . $g ] ) && '' !== implode( '', array_map( 'implode', cmm_box_value( $saved[ $p . '_' . $g ], cmm_radius_max() ) ) ) ) {
+					$saved[ $p . '_frame' ] = 'custom';
+				}
+			}
+		}
 	}
 	return $saved;
 }
@@ -4482,7 +4490,8 @@ function cmm_button_defaults() {
 		foreach ( array_keys( cmm_button_dev_props() ) as $k ) {
 			$d[ $p . '_' . $k ] = array( 'd' => '', 't' => '', 'm' => '' );
 		}
-		$d[ $p . '_font' ] = ''; // '' (as now) | main | heading.
+		$d[ $p . '_font' ]  = ''; // '' (as now) | main | heading.
+		$d[ $p . '_frame' ] = ''; // The frame: '' (Default: the design's; what is set kept) | custom.
 		// The frame (cmm_button_look()): its sides, the space in it, the corners; on each screen, px (the space and the corners also %).
 		foreach ( array( 'border' => 1, 'padding' => 0, 'radius' => 1 ) as $g => $link ) {
 			$d[ $p . '_' . $g ]           = array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
@@ -4544,10 +4553,10 @@ function cmm_button_vars( $s ) {
 		if ( isset( $s[ $p . '_font' ] ) && in_array( $s[ $p . '_font' ], array( 'main', 'heading' ), true ) ) {
 			$vars[ '--cmm-' . $v . '-ff' ] = 'var(' . ( 'heading' === $s[ $p . '_font' ] ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit)';
 		}
-		// The frame: only the groups set, on each screen the four (the empty ones: the design's, the larger screen's).
+		// The frame (Custom): only the groups set, on each screen the four (the empty ones: the design's, the larger screen's).
 		foreach ( array( 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $css ) {
 			$k = $p . '_' . $g;
-			if ( ! isset( $s[ $k ] ) || '' === implode( '', array_map( 'implode', cmm_box_value( $s[ $k ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
+			if ( ! isset( $s[ $p . '_frame' ] ) || 'custom' !== $s[ $p . '_frame' ] || ! isset( $s[ $k ] ) || '' === implode( '', array_map( 'implode', cmm_box_value( $s[ $k ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
 				continue;
 			}
 			$units = 'border' === $g ? array_fill( 0, 4, 'px' ) : cmm_box_units( isset( $s[ $k . '_unit' ] ) ? $s[ $k . '_unit' ] : 'px' );
