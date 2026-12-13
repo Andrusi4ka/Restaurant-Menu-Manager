@@ -103,7 +103,7 @@ class CMM_WPForms {
 	}
 
 	/**
-	 * The order form chosen in Settings → Ordering → Cart, its order field
+	 * The order form chosen in Settings → Ordering on the website, its order field
 	 * (the field whose default value holds {cmm_order_summary}; 0 when the
 	 * form has none yet) and the published page it is placed on (WPForms
 	 * keeps the form's locations itself).

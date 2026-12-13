@@ -106,10 +106,10 @@ class CMM_Cart {
 				'nonce'   => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 				'storage' => CMM_Preview::active() ? self::STORAGE . '-preview' : self::STORAGE, // The preview of the appearance: its demo dishes not in the real cart.
 				'mode'    => CMM_WPForms::checkout_mode(),
-				// “Goes to a page” (Settings → Ordering → Cart): the cart buttons lead there.
+				// “Goes to a page” (Settings → Appearance → Cart): the cart buttons lead there.
 				'page'    => self::cart_page_url(),
 				'form'    => self::form_ids(),
-				// The message after “Add” (Settings → Ordering → Cart buttons); off: the button and the cart icon show it.
+				// The message after “Add” (Settings → Appearance → Cart → Cart buttons); off: the button and the cart icon show it.
 				'toast'   => empty( cmm_settings()['cart_toast'] ) ? 0 : 1,
 				'i18n'    => array(
 					'added'    => cmm_add_label( true ), // Basics → Buttons: own texts, or the plugin's.
@@ -133,7 +133,7 @@ class CMM_Cart {
 	}
 
 	/**
-	 * Parts of the cart that can be turned off (Settings → Ordering → Cart).
+	 * Parts of the cart that can be turned off (Settings → Appearance → Cart).
 	 *
 	 * @return array part => label.
 	 */
@@ -163,7 +163,7 @@ class CMM_Cart {
 	}
 
 	/**
-	 * The cart asks for the number of persons (Settings → Ordering → Cart).
+	 * The cart asks for the number of persons (Settings → Appearance → Cart).
 	 */
 	public static function persons_on() {
 		return ! empty( cmm_settings()['cart_show_persons'] );
@@ -200,7 +200,7 @@ class CMM_Cart {
 		if ( ! self::active() ) {
 			return;
 		}
-		// The floating cart button on a page with a menu (Settings → Ordering → Cart), unless [cmm_cart_button float="yes"] is there already.
+		// The floating cart button on a page with a menu (Settings → Appearance → Cart), unless [cmm_cart_button float="yes"] is there already.
 		if ( ! self::$float_done && ! empty( cmm_settings()['cart_float'] ) && CMM_Frontend::rendered() ) {
 			echo self::shortcode_button( array( 'float' => 'yes' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in opener().
 		}
@@ -253,7 +253,7 @@ class CMM_Cart {
 						<p class="cmm-note"><?php echo esc_html( self::note() ); ?></p>
 					<?php endif; ?>
 				<?php elseif ( cmm_can_manage_settings() ) : ?>
-					<p class="cmm-note cmm-note--admin"><?php esc_html_e( 'Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website → Cart.', 'restaurant-menu-manager' ); ?></p>
+					<p class="cmm-note cmm-note--admin"><?php esc_html_e( 'Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website.', 'restaurant-menu-manager' ); ?></p>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -352,7 +352,7 @@ class CMM_Cart {
 	}
 
 	/**
-	 * Icon options: the settings (Settings → Ordering → Cart), changed by the
+	 * Icon options: the settings (Settings → Appearance → Cart), changed by the
 	 * shortcode attributes view="icon|text|both", text="…",
 	 * show="count|total|both|none", size="24" (px) and the older total="yes" (= both).
 	 *
@@ -486,7 +486,7 @@ class CMM_Cart {
 	}
 
 	/**
-	 * Button (or link) that opens the cart: at the side of the page or in a window (Settings → Ordering).
+	 * Button (or link) that opens the cart: at the side of the page or in a window (Settings → Appearance → Cart).
 	 *
 	 * @param string $cls  Class.
 	 * @param string $html Contents.

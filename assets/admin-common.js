@@ -41,7 +41,7 @@
 
 	// Settings → Shortcodes: links to a section of the page (data-target="<id>"): its tab
 	// opened, the tabs scrolled to (not the address: its #cmm-tab-… is the open settings section).
-	// From another settings section (e.g. Ordering → Cart): that section is opened first.
+	// From another settings section (e.g. Appearance → Cart): that section is opened first.
 	document.addEventListener('click', function (e) {
 		var jump = e.target.closest && e.target.closest('.cmm-sc-jump');
 		if (!jump) { return; }

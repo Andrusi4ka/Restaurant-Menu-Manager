@@ -504,14 +504,14 @@
 			qty.hidden = add.classList.contains('is-added');
 			actions.insertBefore(qty, add);
 		}
-		// “Cart” by “Add” (Settings → Ordering → Cart): opens the cart (cart.js: [data-cmm-open]).
+		// “Cart” by “Add” (Settings → Appearance → Cart): opens the cart (cart.js: [data-cmm-open]).
 		var cartLabel = root.getAttribute('data-dm-cart');
 		if (cartLabel && actions) {
 			var cartBtn = document.createElement('button');
 			cartBtn.type = 'button';
 			cartBtn.className = 'cmm-btn cmm-dmodal__cart';
 			cartBtn.setAttribute('data-cmm-open', '');
-			// Its icon: the cart icon of the website (Settings → Ordering → Icon), unless switched off.
+			// Its icon: the cart icon of the website (Settings → Appearance → Cart → Icon), unless switched off.
 			var cartIcon = root.getAttribute('data-dm-cart-icon');
 			if (cartIcon) {
 				var ico = document.createElement('span');

@@ -217,7 +217,7 @@ class CMM_Frontend {
 		$vars   += self::catbox_vars( cmm_catstyle_settings( $s ) ); // Style of a category off: the design's block.
 		$vars   += self::menubox_vars( $s ); // Style of the menu: the block of its head.
 		$vars   += cmm_button_vars( $s ); // The buttons (Appearance → Basics → Buttons).
-		$vars   += cmm_cartv_css( $s )[0]; // The look of the cart (Ordering → Look of the cart).
+		$vars   += cmm_cartv_css( $s )[0]; // The look of the cart (Appearance → Cart → Look of the cart).
 		$font    = cmm_font_stack( $s['font_family'], $s );
 		$heading = cmm_font_stack( $s['heading_font'], $s );
 		if ( $font ) {

@@ -687,7 +687,7 @@ function cmm_build_default_settings() {
 		'cart_show_persons' => 1, // Off: no “Number of persons”, every dish has its own quantity.
 		// Cart icon: icon | text | both, own text ('' = “Cart”), own image (attachment id, 0 = the standard cart),
 		// size in px, next to it: count | total | both | none.
-		// The look of the cart (Ordering on the website → Look of the cart): all empty = as the design.
+		// The look of the cart (Appearance → Cart → Look of the cart): all empty = as the design.
 		'cartv_side'         => 'right', // The side panel: right | left.
 		'cartv_width'        => array( 'd' => '', 't' => '', 'm' => '' ), // px ('' = 440, in a window 560).
 		'cartv_bg'           => '',
@@ -1812,9 +1812,9 @@ function cmm_type_elements() {
 		'fxname'    => array( __( 'Name of a dish in a complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fixed .cmm-dish__name', 'fx' ),
 		'fxprice'   => array( __( 'Price of a complex menu', 'restaurant-menu-manager' ), '.cmm .cmm-fixed .cmm-fixed-price', 'fx' ),
 		'fxdesc'    => array( __( 'Description of a dish in a complex menu', 'restaurant-menu-manager' ), '.cmm.cmm--fixed .cmm-dish__desc', 'fx' ),
-		// cart: set under Ordering on the website → Icon (the text of the cart icon, anywhere on the website).
+		// cart: set under Appearance → Cart → Icon (the text of the cart icon, anywhere on the website).
 		'carticon' => array( __( 'Text of the cart icon', 'restaurant-menu-manager' ), '.cmm-carticon .cmm-carticon__text', 'cart' ),
-		// Ordering → Look of the cart.
+		// Appearance → Cart → Look of the cart.
 		'carttitle' => array( __( 'Title of the cart', 'restaurant-menu-manager' ), '.cmm-cartpane .cmm-drawer__title, .cmm-drawer .cmm-drawer__title', 'cart' ),
 		'cartname'  => array( __( 'Name of a dish in the cart', 'restaurant-menu-manager' ), '.cmm-cartpane .cmm-line__name', 'cart' ),
 		'cartprice' => array( __( 'Price of a dish in the cart', 'restaurant-menu-manager' ), '.cmm-cartpane .cmm-line__total', 'cart' ),
@@ -4889,7 +4889,7 @@ function cmm_cartv_look() {
 }
 
 /**
- * The look of the cart (Ordering on the website → Look of the cart) as CSS
+ * The look of the cart (Appearance → Cart → Look of the cart) as CSS
  * variables and classes of its wrapper – only what is set, the rest as the
  * design.
  *

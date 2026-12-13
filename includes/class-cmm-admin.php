@@ -73,7 +73,7 @@ class CMM_Admin {
 		wp_enqueue_script( 'cmm-admin-common', CMM_URL . 'assets/admin-common.js', array(), cmm_asset_ver( 'admin-common.js' ), true );
 
 		if ( 'cmm-settings' === $page ) {
-			// Settings → Ordering → Cart: own picture for the cart icon.
+			// Settings → Appearance → Cart → Icon: own picture for the cart icon.
 			wp_enqueue_media();
 			wp_enqueue_script( 'cmm-admin-cart', CMM_URL . 'assets/admin-cart.js', array( 'jquery' ), cmm_asset_ver( 'admin-cart.js' ), true );
 			wp_localize_script(
@@ -773,7 +773,7 @@ class CMM_Admin {
 
 	/**
 	 * Settings → Shortcodes → Cart: the cart, its button and the cart icon
-	 * (how they look and behave: Settings → Ordering on the website).
+	 * (how they look and behave: Settings → Appearance → Cart).
 	 */
 	protected static function shortcode_cart() {
 		?>
@@ -789,7 +789,7 @@ class CMM_Admin {
 			?>
 
 			<h3><?php esc_html_e( 'Cart icon', 'restaurant-menu-manager' ); ?></h3>
-			<?php echo self::sc_list( array( __( 'The cart icon or text as set under Ordering on the website → Icon, anywhere', 'restaurant-menu-manager' ) => '[cmm_cart_icon]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list(). ?>
+			<?php echo self::sc_list( array( __( 'The cart icon or text as set under Appearance → Cart → Icon, anywhere', 'restaurant-menu-manager' ) => '[cmm_cart_icon]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_list(). ?>
 			<p><strong><?php esc_html_e( 'Cart in the menu of the website (Appearance → Menus)', 'restaurant-menu-manager' ); ?></strong></p>
 			<ul class="cmm-steps">
 				<li><?php esc_html_e( 'Add a “Custom link” with the shortcode as its name, e.g. [cmm_cart_icon] (link: #).', 'restaurant-menu-manager' ); ?></li>
@@ -1157,31 +1157,40 @@ class CMM_Admin {
 	 * here, per menu.
 	 */
 	protected static function order_setup_section() {
+		// How the cart looks and opens, its buttons and icon: Appearance → Cart (cart_design()).
+		self::order_form_card();
+	}
+
+	/**
+	 * Settings → Appearance → Cart, in tabs (as Basics): how the cart opens, its
+	 * buttons and what it shows; the cart icon; the look of the cart.
+	 */
+	protected static function cart_design() {
 		$tabs = array(
-			'cart' => __( 'Cart', 'restaurant-menu-manager' ),
-			'icon' => __( 'Icon', 'restaurant-menu-manager' ),
-			'look' => __( 'Look of the cart', 'restaurant-menu-manager' ),
+			'cartbase' => __( 'Cart', 'restaurant-menu-manager' ),
+			'carticon' => __( 'Icon', 'restaurant-menu-manager' ),
+			'cartlook' => __( 'Look of the cart', 'restaurant-menu-manager' ),
 		);
 		?>
-		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Ordering on the website', 'restaurant-menu-manager' ); ?>" data-remember="ordering">
+		<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Cart', 'restaurant-menu-manager' ); ?>" data-remember="cart">
 			<?php $first = true; foreach ( $tabs as $key => $label ) : ?>
-				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
+				<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-ctab-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></button>
 				<?php $first = false; endforeach; ?>
 		</div>
-		<div class="cmm-subpanel" id="cmm-subpanel-cart" role="tabpanel" aria-labelledby="cmm-sub-cart" data-sub="cart">
+		<div class="cmm-subpanel" id="cmm-subpanel-cartbase" role="tabpanel" aria-labelledby="cmm-ctab-cartbase">
 			<?php self::cart_tab(); ?>
 		</div>
-		<div class="cmm-subpanel" id="cmm-subpanel-icon" role="tabpanel" aria-labelledby="cmm-sub-icon" data-sub="icon" hidden>
+		<div class="cmm-subpanel" id="cmm-subpanel-carticon" role="tabpanel" aria-labelledby="cmm-ctab-carticon" hidden>
 			<?php self::icon_tab(); ?>
 		</div>
-		<div class="cmm-subpanel" id="cmm-subpanel-look" role="tabpanel" aria-labelledby="cmm-sub-look" data-sub="look" hidden>
+		<div class="cmm-subpanel" id="cmm-subpanel-cartlook" role="tabpanel" aria-labelledby="cmm-ctab-cartlook" hidden>
 			<?php self::cart_look_tab(); ?>
 		</div>
 		<?php
 	}
 
 	/**
-	 * Settings → Ordering on the website → Look of the cart: the panel or
+	 * Settings → Appearance → Cart → Look of the cart: the panel or
 	 * window, its title and close button, the lines of the dishes, the total
 	 * and the bottom. Empty: as the design.
 	 */
@@ -1291,11 +1300,10 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → Ordering → Cart: how the cart opens, its shortcodes, the order form.
+	 * Settings → Appearance → Cart → Cart: how the cart opens, its buttons, what it shows.
 	 */
 	protected static function cart_tab() {
-		$s    = cmm_settings();
-		$form = CMM_WPForms::available() ? CMM_WPForms::order_form() : null;
+		$s = cmm_settings();
 		?>
 		<div class="cmm-card">
 			<h3><?php esc_html_e( 'How the cart opens', 'restaurant-menu-manager' ); ?></h3>
@@ -1338,7 +1346,7 @@ class CMM_Admin {
 		</div>
 
 		<div class="cmm-card">
-			<h3><?php esc_html_e( 'Look of the cart', 'restaurant-menu-manager' ); ?></h3>
+			<h3><?php esc_html_e( 'Content of the cart', 'restaurant-menu-manager' ); ?></h3>
 			<p class="cmm-hint"><?php esc_html_e( 'The name of the cart and all its texts: Settings → Texts.', 'restaurant-menu-manager' ); ?></p>
 			<p class="cmm-field__label"><strong><?php esc_html_e( 'Show in the cart', 'restaurant-menu-manager' ); ?></strong></p>
 			<?php foreach ( CMM_Cart::parts() as $p => $label ) : ?>
@@ -1353,7 +1361,17 @@ class CMM_Admin {
 				<?php endif; ?>
 			<?php endforeach; ?>
 		</div>
+		<?php
+	}
 
+	/**
+	 * Settings → Ordering on the website → Order form: the WPForms form the cart
+	 * opens, where it opens, its state and how to connect it.
+	 */
+	protected static function order_form_card() {
+		$s    = cmm_settings();
+		$form = CMM_WPForms::available() ? CMM_WPForms::order_form() : null;
+		?>
 		<div class="cmm-card cmm-orderset">
 			<h3><?php esc_html_e( 'Order form', 'restaurant-menu-manager' ); ?></h3>
 			<div class="cmm-orderset__grid">
@@ -1403,11 +1421,12 @@ class CMM_Admin {
 			</div>
 			<?php self::order_form_howto( $form, $s ); ?>
 			</div>
-		</div>		<?php
+		</div>
+		<?php
 	}
 
 	/**
-	 * Settings → Ordering → Cart → Order form: how to connect a WPForms form,
+	 * Settings → Ordering on the website → Order form: how to connect a WPForms form,
 	 * step by step, each step ticked when it is done.
 	 *
 	 * @param array|null $form CMM_WPForms::order_form().
@@ -1491,7 +1510,7 @@ class CMM_Admin {
 	}
 
 	/**
-	 * Settings → Ordering → Icon: how the cart icon looks and where to put it.
+	 * Settings → Appearance → Cart → Icon: how the cart icon looks and where to put it.
 	 */
 	protected static function icon_tab() {
 		$s    = cmm_settings();
@@ -2430,7 +2449,7 @@ class CMM_Admin {
 				<span class="cmm-typo__pv-text"><?php esc_html_e( 'Creamy soup with fresh herbs and homemade bread.', 'restaurant-menu-manager' ); ?> 1234567890</span>
 			</div>
 			<?php
-			// The texts set here (the others under their own tab: Dish cards, Categories, Ordering → Icon…); none: no heading.
+			// The texts set here (the others under their own tab: Dish cards, Categories, Cart → Icon…); none: no heading.
 			$own = array_filter(
 				cmm_type_elements(),
 				static function ( $meta ) {
@@ -3416,7 +3435,7 @@ class CMM_Admin {
 				$add_on  = ! empty( $s['show_add'] );
 				$plus_on = ! empty( $s[ $view . '_plus' ] );
 				$cart_on = ! empty( $s['cart_card_button'] );
-				$tip_ci  = __( 'The icon of the cart on the website (Ordering → Icon: the standard cart or your own picture).', 'restaurant-menu-manager' );
+				$tip_ci  = __( 'The icon of the cart on the website (Appearance → Cart → Icon: the standard cart or your own picture).', 'restaurant-menu-manager' );
 				$tip_pl  = __( 'The round “+” takes the place of the “Add” button: then there is no quantity, no “Cart” button and no width by it (a dish without a photo shows “Add” alone).', 'restaurant-menu-manager' );
 				?>
 				<?php $choice( 'show_add', __( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ), 'cmm-show-add' ); ?>
@@ -3728,10 +3747,10 @@ class CMM_Admin {
 			<div role="tabpanel" id="cmm-dmc-button" aria-labelledby="cmm-dmc-button-tab" hidden>
 				<?php $choice( 'dm_show_add', __( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ) ); ?>
 				<?php $choice( 'dm_qty', __( 'Quantity (− 1 +) by “Add”', 'restaurant-menu-manager' ) ); ?>
-				<?php // The same switch as under Ordering → Cart buttons (kept the same by admin-cart.js); its icon beside it, greyed while it is off. ?>
+				<?php // The same switch as under Appearance → Cart → Cart buttons (kept the same by admin-cart.js); its icon beside it, greyed while it is off. ?>
 				<div class="cmm-dmc-cartrow">
 				<label class="cmm-choice"><input type="checkbox" class="cmm-cartdm" name="s[cart_dm_button]" value="1" <?php checked( ! empty( $s['cart_dm_button'] ) ); ?>> <?php esc_html_e( 'A “Cart” button in the dish window, by “Add”', 'restaurant-menu-manager' ); ?></label>
-				<?php $tip_ci = __( 'The icon of the cart on the website (Ordering → Icon: the standard cart or your own picture).', 'restaurant-menu-manager' ); ?>
+				<?php $tip_ci = __( 'The icon of the cart on the website (Appearance → Cart → Icon: the standard cart or your own picture).', 'restaurant-menu-manager' ); ?>
 				<label class="cmm-choice cmm-label-row cmm-dmc-sub<?php echo empty( $s['cart_dm_button'] ) ? ' is-off' : ''; ?>"><input type="checkbox" name="s[dm_cart_icon]" value="1" <?php checked( ! empty( $s['dm_cart_icon'] ) ); ?><?php echo empty( $s['cart_dm_button'] ) ? ' tabindex="-1"' : ''; ?>> <span><?php esc_html_e( 'An icon on the “Cart” button', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_ci ); ?>" data-tip="<?php echo esc_attr( $tip_ci ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span></label>
 				</div>
 				<?php
@@ -5416,6 +5435,7 @@ class CMM_Admin {
 			'dishes'  => __( 'Dish cards', 'restaurant-menu-manager' ),
 			'window' => __( 'Dish window', 'restaurant-menu-manager' ),
 			'fixed'  => __( 'Complex menu', 'restaurant-menu-manager' ),
+			'cart'   => __( 'Cart', 'restaurant-menu-manager' ),
 		);
 		?>
 		<div class="cmm-tabsrow">
@@ -5509,6 +5529,11 @@ class CMM_Admin {
 
 		<div class="cmm-subpanel" id="cmm-subpanel-fixed" role="tabpanel" aria-labelledby="cmm-sub-fixed" data-sub="fixed" hidden>
 			<?php self::fx_cards( $s ); ?>
+		</div>
+
+		<?php // The cart (before 2026-12-13 under Ordering on the website, which keeps the order form). ?>
+		<div class="cmm-subpanel" id="cmm-subpanel-cart" role="tabpanel" aria-labelledby="cmm-sub-cart" data-sub="cart" hidden>
+			<?php self::cart_design(); ?>
 		</div>
 		<?php
 	}

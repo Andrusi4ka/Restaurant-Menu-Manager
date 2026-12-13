@@ -866,9 +866,34 @@ class AdminTest extends RMM_TestCase {
 		}
 	}
 
+	public function test_the_cart_under_appearance() {
+		$html  = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$panel = function ( $id ) use ( $html ) {
+			$p = substr( $html, strpos( $html, 'id="cmm-tab-' . $id . '"' ) );
+			return substr( $p, 0, strpos( $p, '</section>' ) );
+		};
+		// Ordering on the website: only the connection (the order form, how to connect WPForms).
+		$order = $panel( 'ordering' );
+		$this->assertStringContainsString( 'cmm-card cmm-orderset', $order );
+		foreach ( array( 's[cart_click]', 's[cart_page_id]', 's[cart_float]', 's[cart_icon_view]', 's[cartv_side]', 's[cart_show_note]', 'cmm-subtabs' ) as $gone ) {
+			$this->assertStringNotContainsString( $gone, $order, $gone );
+		}
+		// Appearance → Cart, last, in tabs: the cart (how it opens with its page, the buttons, its content), the icon, the look.
+		$design = $panel( 'design' );
+		$this->assertMatchesRegularExpression( '/data-sub="fixed"[^>]*>Complex menu<\/button>\s*<button[^>]+id="cmm-sub-cart"[^>]+data-sub="cart"[^>]*>Cart<\/button>/', $design );
+		$cart = substr( $design, strpos( $design, 'id="cmm-subpanel-cart"' ) );
+		$this->assertMatchesRegularExpression( '/data-remember="cart">\s*<button[^>]+aria-controls="cmm-subpanel-cartbase"[^>]*>Cart<\/button>\s*<button[^>]+aria-controls="cmm-subpanel-carticon"[^>]*>Icon<\/button>\s*<button[^>]+aria-controls="cmm-subpanel-cartlook"[^>]*>Look of the cart<\/button>/', $cart );
+		foreach ( array( 's[cart_click]', 's[cart_float]', 's[cart_dm_button]', 's[cart_toast]', 's[cart_show_note]', 's[cart_icon_view][d]', 's[cart_icon_text]', 's[cartv_side]' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $cart, $name );
+		}
+		$this->assertStringContainsString( 'class="cmm-cart-pagefield"', $cart, 'The page of the cart with its choice.' );
+		$this->assertStringContainsString( '<h3>Content of the cart</h3>', $cart );
+		$this->assertStringNotContainsString( 's[order_form_id]', $cart );
+	}
+
 	public function test_look_of_the_cart_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$look = substr( $html, strpos( $html, 'id="cmm-subpanel-look"' ) );
+		$look = substr( $html, strpos( $html, 'id="cmm-subpanel-cartlook"' ) );
 		foreach ( array( 's[cartv_side]', 's[cartv_width][m]', 's[cartv_bg]', 's[cartv_overlay]', 's[cartv_padding][d][0]', 's[cartv_radius][t][0]', 's[cartv_shadow]', 's[cartv_title_align]', 's[cartv_close_size]', 's[cartv_line_style]', 's[cartv_img_size]', 's[cartv_step_bg_hover]', 's[cartv_total_line]', 's[cartv_foot_bg]', 's[type_carttitle_size][d]', 's[type_cartname_weight][d]', 's[type_cartprice_size][m]', 's[type_carttotal_size][d]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $look, $name );
 		}
