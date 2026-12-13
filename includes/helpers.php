@@ -48,6 +48,7 @@ function cmm_build_default_settings() {
 		'muted_color'       => '#6b6b6b',
 		'bg_color'          => '#ffffff',
 		'card_color'        => '#faf7f2',
+		'line_color'        => '', // The lines and thin borders ('' = rgba(0,0,0,0.1), as now): cmm_line_color().
 		'font_family'       => 'inherit', // See cmm_font_stack().
 		'heading_font'      => 'inherit',
 		'google_fonts'      => array(), // The chosen Google fonts: family => [ category, weights ] (cmm_google_font()).
@@ -220,14 +221,19 @@ function cmm_build_default_settings() {
 		'dm_name_weight'    => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_name_transform' => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_name_style'     => array( 'd' => '', 't' => '', 'm' => '' ),
-		'dm_name_letter'    => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_name_line'      => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_name_color'     => '',
 		'dm_price_font'     => '', // '' | main | heading.
 		'dm_price_size'     => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_price_weight'   => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_price_transform' => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_price_style'    => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_price_line'     => array( 'd' => '', 't' => '', 'm' => '' ),
 		'dm_price_color'    => '',
+		'dm_text_font'      => '', // '' | main | heading.
+		'dm_text_weight'    => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_text_transform' => array( 'd' => '', 't' => '', 'm' => '' ),
+		'dm_text_style'     => array( 'd' => '', 't' => '', 'm' => '' ),
 		'card_qty'          => 0, // − 1 + by “Add” on the dish cards (not for dishes counted per person).
 		'cart_card_button'  => 0, // A “Cart” button on the dish cards, by “Add”.
 		'card_cart_icon'    => 1, // The icon on it (the cart icon of the website).
@@ -246,24 +252,15 @@ function cmm_build_default_settings() {
 		'dm_bcolor'         => '',
 		'dm_overlay'        => '', // The backdrop ('' = rgba(0,0,0,0.55)).
 		'dm_blur'           => '', // The page behind blurred, px.
+		'dm_close_size'     => '', // “×”, px ('' = 38).
+		'dm_close_bg'       => '', // “×” and ‹ › ('' = rgba(255,255,255,0.92)).
+		'dm_close_color'    => '', // “×” and ‹ › ('' = #222).
 		'dm_shadow'               => 1,
 		'dm_shadow_x'             => 0,
 		'dm_shadow_y'             => 12,
 		'dm_shadow_blur'          => 40,
 		'dm_shadow_spread'        => 0,
 		'dm_shadow_color'         => 'rgba(0,0,0,0.3)',
-		'dm_shadow_mode_hover'    => '',
-		'dm_shadow_mode_active'   => '',
-		'dm_shadow_x_hover'       => '',
-		'dm_shadow_y_hover'       => '',
-		'dm_shadow_blur_hover'    => '',
-		'dm_shadow_spread_hover'  => '',
-		'dm_shadow_color_hover'   => '',
-		'dm_shadow_x_active'      => '',
-		'dm_shadow_y_active'      => '',
-		'dm_shadow_blur_active'   => '',
-		'dm_shadow_spread_active' => '',
-		'dm_shadow_color_active'  => '',
 		'show_images'       => 1,
 		// What the dish cards show (the dish window shows everything).
 		'show_desc'         => 1,
@@ -406,6 +403,7 @@ function cmm_build_default_settings() {
 		'tabs_font_weight'   => array( 'd' => '', 't' => '', 'm' => '' ),
 		'tabs_transform'     => array( 'd' => '', 't' => '', 'm' => '' ), // '' | uppercase | capitalize.
 		'tabs_letter'        => array( 'd' => '', 't' => '', 'm' => '' ), // letter-spacing, px.
+		'tabs_line'          => array( 'd' => '', 't' => '', 'm' => '' ), // line-height, a number.
 		'tabs_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
 		'tabs_margin_link'   => 1,
 		'tabs_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
@@ -517,10 +515,20 @@ function cmm_build_default_settings() {
 		'menuimg_align'        => array( 'd' => '', 't' => '', 'm' => '' ),  // left | center | right.
 		'menuimg_ratio_w'      => array( 'd' => '', 't' => '', 'm' => '' ),  // width : height on each screen ('' = 16 : 9 / the larger screen's).
 		'menuimg_ratio_h'      => array( 'd' => '', 't' => '', 'm' => '' ),
-		'menuimg_radius'       => array( 'd' => '', 't' => '', 'm' => '' ),  // px ('' = the corners of Basics).
-		'menuimg_space'        => array( 'd' => '', 't' => '', 'm' => '' ),  // The space under it, px ('' = 16).
-		'menuimg_border_on'    => array( 'd' => 0, 't' => 0, 'm' => 0 ),    // A frame on each screen; off by default.
-		'menuimg_bw'           => array( 'd' => '', 't' => '', 'm' => '' ),  // A frame: one width for every side, px ('' = 1).
+		// Style of the photo (as a category's): its switch ('' = not chosen: on when set), margin, border, padding,
+		// corners on each screen ('' on the computer: as now, cmm_menuimg_look(); a tablet / phone: the larger screen's).
+		'menuimg_box'          => '',
+		'menuimg_margin'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menuimg_margin_link'  => 0,
+		'menuimg_border'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menuimg_border_link'  => 1,
+		'menuimg_padding'      => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menuimg_padding_link' => 1,
+		'menuimg_radius'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'menuimg_radius_link'  => 1,
+		'menuimg_margin_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'menuimg_padding_unit' => array( 'px', 'px', 'px', 'px' ),
+		'menuimg_radius_unit'  => array( 'px', 'px', 'px', 'px' ),
 		'menuimg_bs'           => '',  // '' (solid) | dashed | dotted | double.
 		'menuimg_bc'           => '',  // '' = the colour of the lines.
 		'menuimg_shadow'        => 0,   // Its shadow, off by default.
@@ -625,6 +633,8 @@ function cmm_build_default_settings() {
 		// The search field's margin, border, padding, corners on each screen (empty: as now, see
 		// cmm_search_look()), its border-style, its colours normal / focus ('' = as now).
 		'search_font_size'    => array( 'd' => '', 't' => '', 'm' => '' ), // px on each screen ('' = as now; a tablet / phone: the larger screen's).
+		'search_font'         => '', // '' (as now) | main | heading.
+		'search_font_weight'  => array( 'd' => '', 't' => '', 'm' => '' ), // 300–800 on each screen ('' = as now).
 		// The search field's shadow (on by default: a light one), focus: as normal | own | none; the button takes it too.
 		'search_shadow'             => 1,
 		'search_shadow_x'           => 0,
@@ -735,6 +745,10 @@ function cmm_build_default_settings() {
 	$d['add_view']       = 'button';
 	$d['add_text']       = '';
 	$d['add_added_text'] = '';
+	$d['add_added_color'] = ''; // The text of “✓ Added” ('' = the main colour on the button, green on the link).
+	// … and in the dish window ('' = as on the dish cards).
+	$d['dm_add_text']       = '';
+	$d['dm_add_added_text'] = '';
 	// The buttons (Settings → Appearance → Basics → Buttons): all empty = as the design.
 	$d += cmm_button_defaults();
 	// Required fields: none.
@@ -917,6 +931,34 @@ function cmm_catstyle_settings( $s ) {
  */
 function cmm_catimg_box_on( $s, $p = '' ) {
 	return cmm_box_on( $s, $p . 'catimg', array( $p . 'catimg_shadow' ) );
+}
+
+/**
+ * The Style of the photo of a menu (Menu → Content of the menu → Photo): its switch; not chosen yet, on when
+ * its box or its shadow is set.
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_menuimg_box_on( $s ) {
+	return cmm_box_on( $s, 'menuimg', array( 'menuimg_shadow' ) );
+}
+
+/**
+ * The photo of a menu as it is with nothing set: 16 px under it, no frame, the corners of Basics (at most 30).
+ *
+ * @param array|null $s Settings.
+ * @return array margin | border | padding | radius => [4 numbers].
+ */
+function cmm_menuimg_look( $s = null ) {
+	$s = null === $s ? cmm_settings() : $s;
+	$r = max( 0, min( 30, (int) $s['radius'] ) );
+	return array(
+		'margin'  => array( 0, 0, 16, 0 ),
+		'border'  => array( 0, 0, 0, 0 ),
+		'padding' => array( 0, 0, 0, 0 ),
+		'radius'  => array( $r, $r, $r, $r ),
+	);
 }
 
 /**
@@ -1828,6 +1870,7 @@ function cmm_type_defaults() {
 	$out['type_desc_color']  = ''; // Colour of the description, ingredients, allergens ('' = the muted colour).
 	$out['type_fxname_color'] = ''; // The same of a complex menu's dishes ('' = the dish cards').
 	$out['type_fxdesc_color'] = '';
+	$out['type_fxprice_color'] = ''; // The complex menu's price ('' = as the dish cards' price).
 	return $out;
 }
 
@@ -1929,7 +1972,7 @@ function cmm_type_css( $s = null ) {
 	}
 	// Colour of the dish names and of their texts (description, ingredients, allergens): the cards and the dish window
 	// (its own colours are stronger); on a photo (Text over the photo) they stay white.
-	foreach ( array( 'type_name_color' => '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name', 'type_desc_color' => '.cmm :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens),.cmm-dmodal :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)', 'type_fxname_color' => '.cmm.cmm--fixed .cmm-dish__name', 'type_fxdesc_color' => '.cmm.cmm--fixed :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)' ) as $k => $sel ) {
+	foreach ( array( 'type_name_color' => '.cmm .cmm-dish__name,.cmm-dmodal .cmm-dish__name', 'type_desc_color' => '.cmm :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens),.cmm-dmodal :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)', 'type_fxname_color' => '.cmm.cmm--fixed .cmm-dish__name', 'type_fxdesc_color' => '.cmm.cmm--fixed :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens)', 'type_fxprice_color' => '.cmm .cmm-fixed .cmm-fixed-price strong' ) as $k => $sel ) {
 		$c = isset( $s[ $k ] ) ? cmm_sanitize_color( $s[ $k ] ) : '';
 		if ( $c ) {
 			$rules['d'] .= $sel . '{color:' . $c . '}';
@@ -2269,6 +2312,7 @@ function cmm_settings() {
 			}
 		}
 		$saved        = cmm_menus_preset_migrate( cmm_menus_preset_migrate( $saved ), 'cats_' );
+		$saved        = cmm_button_migrate( $saved ); // The buttons' frame from before: its box of four.
 		$saved        = cmm_grid_migrate( cmm_catimg_migrate( cmm_dm_migrate( cmm_cat_view_migrate( $saved ) ) ) ); // The look of the categories chosen as before; the dish window “Text only”.
 		$merged       = cmm_tile_migrate( cmm_tile_migrate( wp_parse_args( $saved, $defaults ) ), 'cats_' ); // The pictures' layouts from before.
 		$merged       = cmm_filt_migrate( $merged ); // The filter buttons as the category buttons from before.
@@ -2857,8 +2901,19 @@ function cmm_tab_style( $s ) {
 }
 
 /**
- * The colours of the tabs in each state: the saved one, else the look's
- * (hover / active null in the look: normal's).
+ * The colour of the lines and thin borders (Basics → Colours → Line colour; empty: rgba(0,0,0,0.1)).
+ *
+ * @param array|null $s Settings.
+ * @return string
+ */
+function cmm_line_color( $s = null ) {
+	$s = null === $s ? cmm_settings() : $s;
+	$c = cmm_sanitize_color( isset( $s['line_color'] ) ? $s['line_color'] : '' );
+	return $c ? $c : 'rgba(0,0,0,0.1)';
+}
+
+/**
+ * The colours of the tabs / buttons in each state (cmm_tab_styles()).
  *
  * @param array $s   Settings.
  * @param bool  $css true: the site's CSS (var(--cmm-accent) …); false: the colours (the admin).
@@ -2867,7 +2922,7 @@ function cmm_tab_style( $s ) {
 function cmm_tab_colors( $s, $css = true ) {
 	$tokens = $css
 		? array( 'accent' => 'var(--cmm-accent)', 'text' => 'var(--cmm-text)', 'line' => 'var(--cmm-line)', 'card' => 'var(--cmm-card)', 'white' => '#ffffff', 'none' => 'transparent' )
-		: array( 'accent' => (string) $s['accent_color'], 'text' => (string) $s['text_color'], 'line' => 'rgba(0,0,0,0.1)', 'card' => (string) $s['card_color'], 'white' => '#ffffff', 'none' => 'rgba(0,0,0,0)' );
+		: array( 'accent' => (string) $s['accent_color'], 'text' => (string) $s['text_color'], 'line' => cmm_line_color( $s ), 'card' => (string) $s['card_color'], 'white' => '#ffffff', 'none' => 'rgba(0,0,0,0)' );
 	$look   = cmm_tab_style( $s );
 	$out    = array();
 	foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) {
@@ -3542,12 +3597,16 @@ function cmm_dm_text_props() {
 		'name_weight'    => array( 'fw', $weights ),
 		'name_transform' => array( 'tt', array( 'none', 'uppercase', 'capitalize' ) ),
 		'name_style'     => array( 'fst', array( 'normal', 'italic' ) ),
-		'name_letter'    => array( 'ls', -2, 10, 'px', true ),
 		'name_line'      => array( 'lh', 0.8, 3, '', true ),
 		'price_size'     => array( 'ps', 10, 48, 'px', false ),
 		'price_weight'   => array( 'pfw', $weights ),
+		'price_transform' => array( 'ptt', array( 'none', 'uppercase', 'capitalize' ) ),
+		'price_style'    => array( 'pfst', array( 'normal', 'italic' ) ),
 		'price_line'     => array( 'plh', 0.8, 3, '', true ),
 		'text_size'      => array( 'xs', 10, 30, 'px', false ),
+		'text_weight'    => array( 'xfw', $weights ),
+		'text_transform' => array( 'xtt', array( 'none', 'uppercase', 'capitalize' ) ),
+		'text_style'     => array( 'xfst', array( 'normal', 'italic' ) ),
 		'text_line'      => array( 'xlh', 0.8, 3, '', true ),
 	);
 }
@@ -3599,7 +3658,7 @@ function cmm_dm_text_css( $s ) {
 			$cls[] = 'has-dmt-' . $p[0];
 		}
 	}
-	foreach ( array( 'name_font' => 'ff', 'price_font' => 'pff' ) as $k => $v ) {
+	foreach ( array( 'name_font' => 'ff', 'price_font' => 'pff', 'text_font' => 'xff' ) as $k => $v ) {
 		$font = isset( $s[ 'dm_' . $k ] ) ? (string) $s[ 'dm_' . $k ] : '';
 		if ( in_array( $font, array( 'main', 'heading' ), true ) ) {
 			$vars .= '--cmm-dmt-' . $v . ':var(' . ( 'heading' === $font ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit);';
@@ -4022,9 +4081,36 @@ function cmm_catimg_migrate( $s ) {
 		}
 		unset( $s['cats_hide_img'] );
 	}
-	// The frame of the menu photo saved before its switch: on where a width was set.
-	if ( ! isset( $s['menuimg_border_on'] ) && isset( $s['menuimg_bw'] ) && is_array( $s['menuimg_bw'] ) && array_filter( array_map( 'intval', $s['menuimg_bw'] ) ) ) {
-		$s['menuimg_border_on'] = array( 'd' => 1, 't' => 1, 'm' => 1 );
+	// The menu photo's corners, the space under it and its frame (one width on the screens it was on) from before
+	// its Style of the photo: into its box, so it looks the same.
+	$old = array( 'menuimg_space', 'menuimg_border_on', 'menuimg_bw' );
+	if ( array_intersect( $old, array_keys( $s ) ) || ( isset( $s['menuimg_radius']['d'] ) && ! is_array( $s['menuimg_radius']['d'] ) ) ) {
+		$val = static function ( $k ) use ( $s ) {
+			return cmm_dev_values( isset( $s[ $k ] ) ? $s[ $k ] : '' );
+		};
+		$num = static function ( $v, $max ) {
+			return is_numeric( $v ) ? (string) max( 0, min( $max, (int) $v ) ) : '';
+		};
+		$bw  = $val( 'menuimg_bw' );
+		$on  = isset( $s['menuimg_border_on'] ) ? $s['menuimg_border_on'] : ( array_filter( array_map( 'intval', $bw ) ) ? 1 : 0 ); // Before its switch: on where a width was set.
+		$on  = cmm_dev_bools( cmm_dev_chain( $on, '0' ) );
+		$bw  = cmm_dev_chain( $bw, '' );
+		$rad = isset( $s['menuimg_radius'] ) && ! ( isset( $s['menuimg_radius']['d'] ) && is_array( $s['menuimg_radius']['d'] ) ) ? $val( 'menuimg_radius' ) : array( 'd' => '', 't' => '', 'm' => '' );
+		$sp  = $val( 'menuimg_space' );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$r = $num( $rad[ $dev ], 200 );
+			$w = array_filter( $on ) ? ( $on[ $dev ] ? ( is_numeric( $bw[ $dev ] ) ? $num( $bw[ $dev ], 20 ) : '1' ) : '0' ) : ''; // Each screen given: one without it not the larger screen's.
+			$s['menuimg_radius'][ $dev ] = array_fill( 0, 4, $r );
+			$s['menuimg_border'][ $dev ] = array_fill( 0, 4, $w );
+			$s['menuimg_margin'][ $dev ] = array( '', '', $num( $sp[ $dev ], 200 ), '' );
+			$s['menuimg_padding'][ $dev ] = array( '', '', '', '' );
+		}
+		$s['menuimg_margin_link'] = 0;
+		$s['menuimg_border_link'] = 1;
+		$s['menuimg_radius_link'] = 1;
+		foreach ( $old as $k ) {
+			unset( $s[ $k ] );
+		}
 	}
 	return $s;
 }
@@ -4318,12 +4404,66 @@ function cmm_button_dev_props() {
 		'size'      => array( 'fs', 8, 40, 'px' ),
 		'weight'    => array( 'fw', array( '300', '400', '500', '600', '700', '800' ) ),
 		'transform' => array( 'tt', array( 'none', 'uppercase', 'capitalize' ) ),
+		'letter'    => array( 'ls', -2, 10, 'px', true ), // Letter-spacing: decimals.
 		'height'    => array( 'h', 0, 120, 'px' ),
-		'pad_y'     => array( 'py', 0, 60, 'px' ),
-		'pad_x'     => array( 'px', 0, 100, 'px' ),
-		'border'    => array( 'bw', 0, 10, 'px' ),
-		'radius'    => array( 'r', 0, 999, 'px' ), // cmm_radius_max().
 	);
+}
+
+/**
+ * The buttons as the design draws them (empty numbers of their frame, Basics
+ * → Buttons: these): a border of 1 px, 8 px above and below, 18 px at the
+ * sides, the corners of Colours and shape.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_button_look( $s ) {
+	$r = max( 0, min( 30, (int) $s['radius'] ) );
+	return array(
+		'margin'  => array( 0, 0, 0, 0 ),
+		'border'  => array( 1, 1, 1, 1 ),
+		'padding' => array( 8, 18, 8, 18 ),
+		'radius'  => array( $r, $r, $r, $r ),
+	);
+}
+
+/**
+ * The buttons' frame saved before 2026-12-13 (one border, one corner, the
+ * padding above and below and at the sides on each screen): as the box of
+ * four (the sides, the corners) it is now.
+ *
+ * @param array $saved Saved settings.
+ * @return array
+ */
+function cmm_button_migrate( $saved ) {
+	foreach ( array_keys( cmm_button_kinds() ) as $p ) {
+		foreach ( array( 'border', 'radius' ) as $g ) {
+			$k = $p . '_' . $g;
+			if ( isset( $saved[ $k ] ) && ! is_array( isset( $saved[ $k ]['d'] ) ? $saved[ $k ]['d'] : ( is_array( $saved[ $k ] ) ? reset( $saved[ $k ] ) : null ) ) ) {
+				$box = array();
+				foreach ( cmm_dev_values( $saved[ $k ] ) as $dev => $v ) {
+					$box[ $dev ] = array_fill( 0, 4, $v );
+				}
+				$saved[ $k ] = $box;
+			}
+		}
+		if ( isset( $saved[ $p . '_pad_y' ] ) || isset( $saved[ $p . '_pad_x' ] ) ) {
+			if ( ! isset( $saved[ $p . '_padding' ] ) ) {
+				$y    = cmm_dev_values( isset( $saved[ $p . '_pad_y' ] ) ? $saved[ $p . '_pad_y' ] : '' );
+				$x    = cmm_dev_values( isset( $saved[ $p . '_pad_x' ] ) ? $saved[ $p . '_pad_x' ] : '' );
+				$box  = array();
+				$same = true;
+				foreach ( $y as $dev => $v ) {
+					$box[ $dev ] = array( $v, $x[ $dev ], $v, $x[ $dev ] );
+					$same         = $same && $v === $x[ $dev ];
+				}
+				$saved[ $p . '_padding' ]      = $box;
+				$saved[ $p . '_padding_link' ] = $same ? 1 : 0;
+			}
+			unset( $saved[ $p . '_pad_y' ], $saved[ $p . '_pad_x' ] );
+		}
+	}
+	return $saved;
 }
 
 /**
@@ -4342,6 +4482,14 @@ function cmm_button_defaults() {
 		foreach ( array_keys( cmm_button_dev_props() ) as $k ) {
 			$d[ $p . '_' . $k ] = array( 'd' => '', 't' => '', 'm' => '' );
 		}
+		$d[ $p . '_font' ] = ''; // '' (as now) | main | heading.
+		// The frame (cmm_button_look()): its sides, the space in it, the corners; on each screen, px (the space and the corners also %).
+		foreach ( array( 'border' => 1, 'padding' => 0, 'radius' => 1 ) as $g => $link ) {
+			$d[ $p . '_' . $g ]           = array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
+			$d[ $p . '_' . $g . '_link' ] = $link;
+		}
+		$d[ $p . '_padding_unit' ] = array( 'px', 'px', 'px', 'px' );
+		$d[ $p . '_radius_unit' ]  = array( 'px', 'px', 'px', 'px' );
 		$d[ $p . '_shadow' ]        = 0;
 		$d[ $p . '_shadow_x' ]      = 0;
 		$d[ $p . '_shadow_y' ]      = 4;
@@ -4389,8 +4537,26 @@ function cmm_button_vars( $s ) {
 						$vars[ '--cmm-' . $v . '-' . $prop[0] . '-' . $dev ] = $one;
 					}
 				} elseif ( is_numeric( $one ) ) {
-					$vars[ '--cmm-' . $v . '-' . $prop[0] . '-' . $dev ] = max( $prop[1], min( $prop[2], (int) $one ) ) . $prop[3];
+					$vars[ '--cmm-' . $v . '-' . $prop[0] . '-' . $dev ] = max( $prop[1], min( $prop[2], empty( $prop[4] ) ? (int) $one : round( (float) $one, 2 ) ) ) . $prop[3];
 				}
+			}
+		}
+		if ( isset( $s[ $p . '_font' ] ) && in_array( $s[ $p . '_font' ], array( 'main', 'heading' ), true ) ) {
+			$vars[ '--cmm-' . $v . '-ff' ] = 'var(' . ( 'heading' === $s[ $p . '_font' ] ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit)';
+		}
+		// The frame: only the groups set, on each screen the four (the empty ones: the design's, the larger screen's).
+		foreach ( array( 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $css ) {
+			$k = $p . '_' . $g;
+			if ( ! isset( $s[ $k ] ) || '' === implode( '', array_map( 'implode', cmm_box_value( $s[ $k ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
+				continue;
+			}
+			$units = 'border' === $g ? array_fill( 0, 4, 'px' ) : cmm_box_units( isset( $s[ $k . '_unit' ] ) ? $s[ $k . '_unit' ] : 'px' );
+			foreach ( cmm_look_box( $s + array( $k . '_unit' => 'px' ), $p, $g, cmm_button_look( $s ) ) as $dev => $nums ) {
+				$parts = array();
+				foreach ( $nums as $i => $n ) {
+					$parts[] = $n . $units[ $i ];
+				}
+				$vars[ '--cmm-' . $v . '-' . $css . '-' . $dev ] = implode( ' ', $parts );
 			}
 		}
 		if ( ! empty( $s[ $p . '_shadow' ] ) ) {
@@ -4676,7 +4842,8 @@ function cmm_btn_widths() {
 
 /**
  * The text of “Add” on the dish cards and of the added state (Settings →
- * Appearance → Basics → Buttons; '' = the plugin's, in the site's language).
+ * Appearance → Dish cards → Content → Button; '' = the plugin's, in the site's
+ * language). The dish window's own: cmm_dm_add_label().
  *
  * @param bool $added The added state.
  * @return string
@@ -4685,6 +4852,18 @@ function cmm_add_label( $added = false ) {
 	$s = cmm_settings();
 	$t = trim( (string) ( $added ? $s['add_added_text'] : $s['add_text'] ) );
 	return '' !== $t ? $t : ( $added ? __( 'Added', 'restaurant-menu-manager' ) : __( 'Add', 'restaurant-menu-manager' ) );
+}
+
+/**
+ * The dish window's own text of “Add” and of the added state (Dish window →
+ * Content → Button); '' = as on the dish cards.
+ *
+ * @param bool $added The added state.
+ * @return string
+ */
+function cmm_dm_add_label( $added = false ) {
+	$s = cmm_settings();
+	return trim( (string) ( $added ? $s['dm_add_added_text'] : $s['dm_add_text'] ) );
 }
 /**
  * The cart's panel as the design draws it (empty box settings: these).

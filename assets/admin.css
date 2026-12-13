@@ -757,26 +757,11 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-resp__row .cmm-dev-input[hidden] { display: none; }
 .cmm-resp__unit { color: #646970; }
 .cmm-resprow > .cmm-resp { flex: 0 1 240px; }
-/* Settings → Appearance → Filters and categories → Category buttons: the space at the top as narrow as the other per-screen fields (the screen icons next to its label). */
-.cmm-catset .cmm-row > .cmm-field { flex: 0 1 auto; }
-.cmm-catset .cmm-row > .cmm-resp { flex: 0 1 240px; }
-/* Dish cards → Behaviour: the switch for the first dishes and, beside it, how many (as wide as a field in the rows of four); greyed while off. */
-.cmm-catset .cmm-row.cmm-morerow { flex-wrap: nowrap; align-items: flex-end; gap: 0 32px; margin-top: -26px; padding-bottom: 4px; } /* The field's label in the free space above: the switches the same distance apart as the others. */
-.cmm-catset .cmm-morerow > .cmm-choice { flex: 0 1 auto; display: flex; align-items: center; min-height: 32px; margin: 0; padding: 0; } /* As high as the field beside it: the switch level with it. */
-.cmm-catset .cmm-morerow > .cmm-morerow__count { display: block; flex: 0 0 230px; max-width: none; }
-.cmm-catset .cmm-morerow select { width: 100%; }
-.cmm-morerow__count.is-off { opacity: .4; pointer-events: none; }
-@media (max-width: 960px) { .cmm-catset .cmm-row.cmm-morerow { flex-wrap: wrap; margin-top: 0; } }
-/* Staying at the top, its space above at the right, the switch level with the field. */
-.cmm-catstick { flex-wrap: nowrap; align-items: flex-end; }
-.cmm-catstick > .cmm-choice { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; min-width: 0; min-height: 32px; margin: 0; }
-.cmm-catstick { gap: 20px; }
-.cmm-catstick > .cmm-catstick-on { flex: 0 0 230px; }
-.cmm-catstick > .cmm-choice .cmm-tip { vertical-align: middle; }
-.cmm-admin .cmm-catstick .cmm-resp__row > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 32px; padding-right: 38px; }
-.cmm-catstick .cmm-resp__row { position: relative; }
-.cmm-catstick .cmm-resp__unit { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); pointer-events: none; }
-.cmm-catstick > .cmm-catstick-on > .cmm-field { margin: 0; }
+/* Switches one under the other, as in Dish cards → Content of the cards → Button; the row of fields under them. */
+.cmm-switchcol { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.cmm-switchcol > .cmm-choice { min-height: 24px; margin: 0; padding: 0; }
+.cmm-switchcol > .cmm-choice[hidden] { display: none; }
+.cmm-switchcol + .cmm-sizegrid { margin-top: 16px; }
 
 /* The menu pictures' box (as WP Banner's): the outer space, in it the frame
    (sides by its sides, corners at its corners, drawn as they are), in it the
@@ -786,6 +771,7 @@ code.cmm-copy.is-copied::after { content: "✓"; margin-left: 6px; color: #1a7f3
 .cmm-bm { max-width: 100%; overflow-x: auto; padding-bottom: 2px; }
 .cmm-bm__layer { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "head head head" "tl top tr" "left mid right" "bl bottom br"; gap: 8px; align-items: center; justify-items: center; padding: 10px; border-radius: 8px; }
 .cmm-bm__layer--margin { width: max-content; border: 1px solid #dcdcde; background: #f6f7f7; }
+.cmm-bm--nomargin > .cmm-bm__layer--margin { display: block; padding: 0; border: 0; background: none; } /* A button's frame: no space around it. */
 .cmm-bm__layer--border { grid-area: mid; justify-self: stretch; background: #fff; }
 .cmm-bm__layer--padding { grid-area: mid; justify-self: stretch; border: 1px dashed #c3c4c7; background: #f0f0f1; }
 .cmm-bm__layer--border > :not(.cmm-bm__frame) { position: relative; z-index: 1; }
@@ -1052,7 +1038,6 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-dmc-ldhead { margin-top: 22px; }
 .cmm-mi-shadow, .cmm-mi-border { margin-top: 22px; } /* Menu → Photo: its frame and shadow (switches). */
 .cmm-mi-border h3 { font-size: 15px; }
-.cmm-mi-border:has(> .cmm-mib-more[hidden]) > h3 { margin-bottom: 0; }
 .cmm-mi-shadow h3 { font-size: 15px; }
 /* The “Cart” button and its icon in one row; the icon greyed while the button is off. */
 .cmm-dmc-cartrow { display: flex; flex-wrap: nowrap; align-items: center; gap: 0 32px; }
@@ -1271,7 +1256,8 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 .cmm-ci-box:has(> .cmm-boxset__more[hidden]) > h3 { margin-bottom: 0; }
 
 /* Basics → Buttons: the colours as a table (a row for each state), then the rows of sizes apart. */
-.cmm-btnset > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; }
+.cmm-btnset > .cmm-sizegrid + .cmm-sizegrid, .cmm-btnset > .cmm-sizegrid + .cmm-boxfield, .cmm-btnset > .cmm-boxfield + .cmm-sizegrid { margin-top: 18px; } /* The text, the frame, the colours. */
+.cmm-dm-more > .cmm-sizegrid + .cmm-sizegrid { margin-top: 18px; } /* Dish window → Arrangement: “×” under the width. */
 .cmm-btnset > .cmm-sizegrid + .cmm-shadowset { margin-top: 14px; }
 
 /* Tabs inside a tab (Appearance → Basics, → Categories): a segmented switch, not tabs again. */

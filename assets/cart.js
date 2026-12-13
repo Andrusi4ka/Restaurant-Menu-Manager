@@ -220,7 +220,8 @@
 		$$('.cmm-add[data-menu]').forEach(function (b) {
 			var on = !!find(Number(b.getAttribute('data-menu')), Number(b.getAttribute('data-id')));
 			b.classList.toggle('is-added', on);
-			b.textContent = on ? '✓ ' + I.added : I.add;
+			// The dish window's “Add” may have texts of its own (front.js: data-add / data-added).
+			b.textContent = on ? '✓ ' + (b.getAttribute('data-added') || I.added) : (b.getAttribute('data-add') || I.add);
 		});
 		$$('.cmm-add-set[data-menu]').forEach(function (b) {
 			var on = !!find(Number(b.getAttribute('data-menu')), 0);

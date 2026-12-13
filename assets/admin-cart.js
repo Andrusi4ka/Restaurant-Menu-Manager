@@ -481,7 +481,7 @@
 			// Its type and photo proportions (the preset's, greyed where empty).
 			var pre = ($c.data('presets') || {})[this.value];
 			if (pre) {
-				[['name-size', 'ns'], ['price-size', 'ps'], ['text-size', 'xs'], ['text-line', 'xlh']].forEach(function (f) {
+				[['name-size', 'ns'], ['name-line', 'nlh'], ['price-size', 'ps'], ['price-line', 'plh'], ['text-size', 'xs'], ['text-line', 'xlh']].forEach(function (f) {
 					DEVS.forEach(function (d) { $('#cmm-dm-' + f[0] + '-' + d).attr('data-look', String(pre[f[1]][d])).data('look', pre[f[1]][d]); });
 				});
 				$('#cmm-dm-name-size-d').trigger('change');
@@ -663,11 +663,6 @@
 			});
 		}
 		$('.cmm-tp-show').on('change', syncTp);
-		// The frame of the menu photo: its settings while it is on the screen chosen.
-		function syncMib() {
-			$('.cmm-mib-more').prop('hidden', !$('.cmm-mib-on').not('[hidden]').find('.cmm-mib-show').prop('checked'));
-		}
-		$('.cmm-mib-show').on('change', syncMib);
 		// The photo of a category (and of a complex menu as a category): its settings while it is on the screen chosen.
 		function syncCi() {
 			$('.cmm-ci-card').each(function () {
@@ -775,11 +770,12 @@
 		$('.cmm-list-style').on('change', function () {
 			if (ldAuto) { $('.cmm-card-ld').prop('checked', this.value === 'menu').trigger('change', [true]); }
 		});
-		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncTp(); syncMib(); syncCi(); syncCt(); syncCd(); }, 0); });
-		// The space at the top (and its screen icons): only while the buttons stay at the top.
-		$('#cmm-cat-sticky, #cmm-menu-sticky').on('change', function () {
-			$(this).closest('.cmm-catstick').find('.cmm-catstick-on').prop('hidden', !this.checked);
-		});
+		$(document).on('click', '.cmm-devices__btn', function () { setTimeout(function () { syncDmImg(); syncDmLd(); syncCardLd();syncMt(); syncMd(); syncMi(); syncTp(); syncCi(); syncCt(); syncCd(); }, 0); });
+		// The space at the top (and its screen icons): greyed while the buttons do not stay at the top.
+		function syncStick(sw) {
+			$(sw).closest('.cmm-card').find('.cmm-stick-dep').toggleClass('is-off', !sw.checked).find('input, select, button').attr('tabindex', sw.checked ? null : '-1');
+		}
+		$('#cmm-cat-sticky, #cmm-menu-sticky').on('change', function () { syncStick(this); }).each(function () { syncStick(this); });
 
 		// “Goes to a page”: the choice of the page.
 		$('#cmm-cart-click').on('change', function () {

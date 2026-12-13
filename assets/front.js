@@ -362,6 +362,13 @@
 		if (dishModalFocus && dishModalFocus.focus) { dishModalFocus.focus(); }
 	}
 
+	// “Add” in the window: its own texts (Dish window → Content → Button: data-add / data-added), else the card's.
+	function dmAddText(b) {
+		var on = b.classList.contains('is-added');
+		var own = b.getAttribute(on ? 'data-added' : 'data-add');
+		if (own) { b.textContent = on ? '✓ ' + own : own; }
+	}
+
 	// Buttons in the window do what the same buttons in the menu do.
 	function syncDishModal() {
 		if (!dishModal || !dishModalFrom) { return; }
@@ -370,6 +377,7 @@
 			if (orig) {
 				b.className = orig.className.replace(' cmm-add--plus', '');
 				b.textContent = orig.textContent;
+				if (b.classList.contains('cmm-add')) { dmAddText(b); }
 			}
 		});
 		// In the cart already: no quantity (“Add” then shows the cart).
@@ -474,6 +482,13 @@
 		});
 		// − 1 + by “Add” (not for dishes counted per person: they follow the number of persons).
 		var add = $('.cmm-add', copy);
+		if (add) {
+			['add', 'added'].forEach(function (k) {
+				var t = root.getAttribute('data-dm-' + k);
+				if (t) { add.setAttribute('data-' + k, t); }
+			});
+			dmAddText(add);
+		}
 		if (add && actions && root.getAttribute('data-dm-qty') === '1' && add.getAttribute('data-pp') !== '1') {
 			var min = Math.max(1, Math.ceil(Number(add.getAttribute('data-min')) || 1));
 			var label = root.getAttribute('data-qty-label') || 'Quantity';

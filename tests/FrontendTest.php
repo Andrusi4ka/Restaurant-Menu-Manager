@@ -243,13 +243,14 @@ class FrontendTest extends RMM_TestCase {
 		$menu  = '[cmm_menu id="' . $this->ids['menu'] . '"]';
 		$this->settings( array( 'fx_layout' => 'card', 'desc_lines' => 3, 'icon_cards' => 'text' ) );
 		$this->assertStringContainsString( '--cmm-desc-lines:3;', $this->sc( $fixed ), 'Default: the cards’.' );
-		$this->settings( array( 'fx_desc_lines' => '0', 'fx_icon_cards' => 'icon', 'type_fxname_color' => '#112233', 'type_fxdesc_color' => '#445566' ) );
+		$this->settings( array( 'fx_desc_lines' => '0', 'fx_icon_cards' => 'icon', 'type_fxname_color' => '#112233', 'type_fxdesc_color' => '#445566', 'type_fxprice_color' => '#778899' ) );
 		$this->assertStringNotContainsString( '--cmm-desc-lines', $this->sc( $fixed ), 'The whole description.' );
 		$this->assertStringContainsString( '--cmm-desc-lines:3;', $this->sc( $menu ) );
 		$this->assertSame( array( 'icon', 'text' ), array( cmm_card_icons( true ), cmm_card_icons() ) );
 		$css = cmm_type_css();
 		$this->assertStringContainsString( '.cmm.cmm--fixed .cmm-dish__name{color:#112233}', $css );
 		$this->assertStringContainsString( '.cmm.cmm--fixed :is(.cmm-dish__desc,.cmm-dish__ingr,.cmm-dish__allergens){color:#445566}', $css );
+		$this->assertStringContainsString( '.cmm .cmm-fixed .cmm-fixed-price strong{color:#778899}', $css, 'The complex menu’s price: its own colour.' );
 	}
 
 	public function test_photos_of_a_complex_menu_over_the_dish_cards() {
@@ -389,6 +390,13 @@ class FrontendTest extends RMM_TestCase {
 		foreach ( array_keys( cmm_tab_styles() ) as $style ) {
 			$this->settings( array( 'menus_nav' => 'tabs', 'tabs_style' => $style, 'tabs_align' => array( 'd' => 'center', 't' => 'stretch', 'm' => 'end' ), 'tabs_wrap' => array( 'd' => 'wrap' ), 'tabs_shadow' => 1, 'tabs_font_size' => array( 'd' => 15 ), 'tabs_transform' => array( 'd' => 'uppercase' ), 'tabs_letter' => array( 'd' => '1' ), 'tabs_font_weight' => array( 'd' => '600' ), 'tabs_gap' => array( 'd' => 4 ) ) );
 			$this->assertStringContainsString( 'Dinner', $this->sc( '[catering_menu]' ) );
+		}
+		// Line-height of the tabs and buttons (each screen; empty: as now, none given).
+		$this->assertStringNotContainsString( '--cmm-tab-lh-', $this->sc( '[catering_menu]' ) );
+		$this->settings( array( 'tabs_line' => array( 'd' => '1.4', 't' => '', 'm' => '1.1' ), 'chips_line' => array( 'd' => '1.4', 't' => '', 'm' => '1.1' ), 'filt_line' => array( 'd' => '1.4', 't' => '', 'm' => '1.1' ) ) );
+		$html = $this->sc( '[catering_menu]' );
+		foreach ( array( '--cmm-tab-lh-d:1.4;', '--cmm-tab-lh-t:1.4;', '--cmm-tab-lh-m:1.1;' ) as $part ) {
+			$this->assertStringContainsString( $part, $html, $part );
 		}
 		// Nothing published: nothing shown.
 		global $wpdb;
@@ -1040,16 +1048,73 @@ class FrontendTest extends RMM_TestCase {
 				'btn1_bg_hover'  => '#aa0000',
 				'btn1_size'      => array( 'd' => '18', 't' => '', 'm' => '14' ),
 				'btn1_transform' => array( 'd' => 'uppercase', 't' => '', 'm' => '' ),
-				'btn2_radius'    => array( 'd' => '', 't' => '', 'm' => '4' ),
+				'btn2_radius'    => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( 4, 4, 4, 4 ) ),
 				'btn2_shadow'    => 1,
+				'btn1_font'      => 'heading',
+				'btn2_letter'    => array( 'd' => '0.5', 't' => '', 'm' => '' ),
 			)
 		);
 		$vars = CMM_Frontend::style_vars();
-		foreach ( array( '--cmm-b1-bg:#ff0000;', '--cmm-b1-bg-h:#aa0000;', '--cmm-b1-filter:none;', '--cmm-b1-fs-d:18px;', '--cmm-b1-fs-t:18px;', '--cmm-b1-fs-m:14px;', '--cmm-b1-tt-m:uppercase;', '--cmm-b2-r-m:4px;', '--cmm-b2-sh:0px 4px 12px 0px rgba(0,0,0,0.15);' ) as $v ) {
+		foreach ( array( '--cmm-b1-bg:#ff0000;', '--cmm-b1-bg-h:#aa0000;', '--cmm-b1-filter:none;', '--cmm-b1-fs-d:18px;', '--cmm-b1-fs-t:18px;', '--cmm-b1-fs-m:14px;', '--cmm-b1-tt-m:uppercase;', '--cmm-b2-r-m:4px 4px 4px 4px;', '--cmm-b2-sh:0px 4px 12px 0px rgba(0,0,0,0.15);', '--cmm-b1-ff:var(--cmm-heading-font, inherit);', '--cmm-b2-ls-d:0.5px;' ) as $v ) {
 			$this->assertStringContainsString( $v, $vars, $v );
 		}
-		$this->assertStringNotContainsString( '--cmm-b2-r-d', $vars, 'Only the phone: the larger screens as the design.' );
+		$this->assertStringContainsString( '--cmm-b2-r-d:10px 10px 10px 10px;', $vars, 'Only the phone: the larger screens as the design (the corners of Colours and shape).' );
+		$this->assertStringNotContainsString( '--cmm-b2-p-', $vars, 'The padding not set: as the design.' );
+		$this->assertStringNotContainsString( '--cmm-b1-ls', $vars );
 		$this->assertStringNotContainsString( '--cmm-b2-filter', $vars );
+	}
+
+	public function test_buttons_frame_from_before() {
+		// Saved before 2026-12-13: one border, one corner, the padding above / below and at the sides: the box of four.
+		update_option(
+			'cmm_settings',
+			array(
+				'btn1_pad_y'  => array( 'd' => '10', 't' => '', 'm' => '6' ),
+				'btn1_pad_x'  => array( 'd' => '20', 't' => '', 'm' => '' ),
+				'btn2_pad_y'  => array( 'd' => '12', 't' => '', 'm' => '' ),
+				'btn2_pad_x'  => array( 'd' => '12', 't' => '', 'm' => '' ),
+				'btn2_border' => array( 'd' => '2', 't' => '', 'm' => '' ),
+				'btn2_radius' => array( 'd' => '', 't' => '', 'm' => '4' ),
+			)
+		);
+		$s    = cmm_settings();
+		$none = array( '', '', '', '' );
+		$this->assertSame( array( 'd' => array( '10', '20', '10', '20' ), 't' => $none, 'm' => array( '6', '', '6', '' ) ), $s['btn1_padding'] );
+		$this->assertSame( array( 0, 1 ), array( $s['btn1_padding_link'], $s['btn2_padding_link'] ) );
+		$this->assertSame( array( 'd' => array_fill( 0, 4, '2' ), 't' => $none, 'm' => $none ), $s['btn2_border'] );
+		$this->assertSame( array_fill( 0, 4, '4' ), $s['btn2_radius']['m'] );
+		$this->assertArrayNotHasKey( 'btn1_pad_y', $s );
+		$vars = CMM_Frontend::style_vars();
+		foreach ( array( '--cmm-b1-p-d:10px 20px 10px 20px;', '--cmm-b1-p-t:10px 20px 10px 20px;', '--cmm-b1-p-m:6px 20px 6px 20px;', '--cmm-b2-bw-d:2px 2px 2px 2px;', '--cmm-b2-r-m:4px 4px 4px 4px;' ) as $v ) {
+			$this->assertStringContainsString( $v, $vars, $v );
+		}
+		$this->assertStringNotContainsString( '--cmm-b1-bw', $vars );
+		// The design: the four of each screen; the old variables gone; − 1 + takes the four too.
+		$css = file_get_contents( CMM_DIR . 'assets/designs/classic.css' );
+		$this->assertStringContainsString( 'padding: var(--cmm-b2-p, 8px 18px);', $css );
+		$this->assertStringContainsString( 'padding: var(--cmm-b1-p, 8px 18px); font-family: var(--cmm-b1-ff, inherit); letter-spacing: var(--cmm-b1-ls, inherit);', $css );
+		$this->assertStringNotContainsString( '--cmm-b1-py', $css );
+		$this->assertStringNotContainsString( 'border: var(--cmm-b2-bw', $css, 'Four widths: not in the shorthand.' );
+		$this->assertSame( 3, substr_count( $css, 'border-width: var(--cmm-b2-bw, 1px); border-style: solid;' ) );
+	}
+
+	public function test_line_added_and_close_vars() {
+		$m    = $this->ids['menu'];
+		$vars = CMM_Frontend::style_vars();
+		$this->assertStringNotContainsString( '--cmm-line:', $vars, 'None set: the design’s.' );
+		$this->assertStringNotContainsString( '--cmm-add-ok:', $vars );
+		$this->settings( array( 'line_color' => '#123456', 'add_added_color' => '#00aa00', 'dish_click' => 'modal', 'dm_close_size' => '44', 'dm_close_bg' => '#000000', 'dm_close_color' => '#ffffff' ) );
+		$vars = CMM_Frontend::style_vars();
+		$this->assertStringContainsString( '--cmm-line:#123456;', $vars );
+		$this->assertStringContainsString( '--cmm-add-ok:#00aa00;', $vars );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		foreach ( array( '--cmm-dm-cs:44px;', '--cmm-dm-cbg:#000000;', '--cmm-dm-cc:#ffffff;', 'has-dm-cbg' ) as $v ) {
+			$this->assertStringContainsString( $v, $html, $v );
+		}
+		$css = file_get_contents( CMM_DIR . 'assets/designs/classic.css' );
+		$this->assertStringContainsString( 'width: var(--cmm-dm-cs, 38px); height: var(--cmm-dm-cs, 38px);', $css );
+		$this->assertSame( 2, substr_count( $css, 'background: var(--cmm-dm-cbg, rgba(255, 255, 255, .92)); color: var(--cmm-dm-cc, #222);' ), 'The colours: “×” and ‹ ›.' );
+		$this->assertStringContainsString( 'color: var(--cmm-add-ok, var(--cmm-accent))', $css );
 	}
 
 	public function test_category_parts_on_each_screen() {
@@ -1310,6 +1375,14 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringContainsString( '--cmm-sf-fs-d:18px;--cmm-sf-fs-t:18px;--cmm-sf-fs-m:16px;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->settings( array( 'search_font_size' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
 		$this->assertStringNotContainsString( '--cmm-sf-fs-', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// Its font and weight: none set, none given; set, as the other texts.
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringNotContainsString( '--cmm-sf-ff', $html );
+		$this->assertStringNotContainsString( '--cmm-sf-fw-', $html );
+		$this->settings( array( 'search_font' => 'heading', 'search_font_weight' => array( 'd' => '600', 't' => '', 'm' => '400' ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-sf-ff:var(--cmm-heading-font, inherit);', $html );
+		$this->assertStringContainsString( '--cmm-sf-fw-d:600;--cmm-sf-fw-t:600;--cmm-sf-fw-m:400;', $html );
 		$this->assertSame( array( 'd' => 40, 't' => '', 'm' => 10 ), CMM_Admin::sanitize_settings( array( 'search_font_size' => array( 'd' => '99', 't' => 'x', 'm' => '2' ) ) )['search_font_size'] );
 		$this->settings( array( 'search_show' => 0 ) );
 		$this->assertStringNotContainsString( 'cmm-search__input', $this->sc( "[cmm_menu id=\"$m\" filters=\"no\" nav=\"no\" title=\"no\"]" ) );
@@ -1699,7 +1772,7 @@ class FrontendTest extends RMM_TestCase {
 		$this->assertStringNotContainsString( '--cmm-dm-bs:', $html );
 		$this->assertStringNotContainsString( '#ff0000', $html );
 		$this->assertStringNotContainsString( ' 55px ', $html );
-		$this->assertStringContainsString( '--cmm-dm-sh:' . cmm_shadow_css( cmm_default_settings(), 'dm' )['normal'] . ';', $html, 'The standard shadow.' );
+		$this->assertStringContainsString( '--cmm-dm-sh:' . cmm_shadow_css( cmm_default_settings(), 'dm', array() )['normal'] . ';', $html, 'The standard shadow.' );
 		$this->assertSame( $pad, cmm_settings()['dm_padding'] );
 		$this->assertSame( array( 1, 0 ), array( CMM_Admin::sanitize_settings( array( 'dm_box' => '1' ) )['dm_box'], CMM_Admin::sanitize_settings( array() )['dm_box'] ) );
 	}
@@ -1757,6 +1830,29 @@ class FrontendTest extends RMM_TestCase {
 			$this->assertStringContainsString( 'has-dmt-' . $c, $html, $c );
 		}
 		$this->assertStringNotContainsString( 'has-dmt-pc', $html );
+		// The price as the name: its text-transform and font-style; no letter-spacing of the name any more.
+		$this->settings( array( 'dm_price_transform' => array( 'd' => 'uppercase', 't' => '', 'm' => 'none' ), 'dm_price_style' => array( 'd' => 'italic', 't' => '', 'm' => '' ), 'dm_name_letter' => array( 'd' => '2', 't' => '', 'm' => '' ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-dmt-ptt-d:uppercase;--cmm-dmt-ptt-t:uppercase;--cmm-dmt-ptt-m:none;', $html );
+		$this->assertStringContainsString( '--cmm-dmt-pfst-d:italic;', $html );
+		$this->assertStringContainsString( 'has-dmt-ptt', $html );
+		$this->assertStringContainsString( 'has-dmt-pfst', $html );
+		$this->assertStringNotContainsString( '--cmm-dmt-ls', $html );
+		// The window's text: its font, weight, transform and style too.
+		$this->settings( array( 'dm_text_font' => 'heading', 'dm_text_weight' => array( 'd' => '300', 't' => '', 'm' => '' ), 'dm_text_transform' => array( 'd' => 'uppercase', 't' => '', 'm' => '' ), 'dm_text_style' => array( 'd' => 'italic', 't' => '', 'm' => '' ) ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		foreach ( array( '--cmm-dmt-xff:var(--cmm-heading-font, inherit);', '--cmm-dmt-xfw-d:300;', '--cmm-dmt-xtt-d:uppercase;', '--cmm-dmt-xfst-d:italic;', 'has-dmt-xff', 'has-dmt-xfw', 'has-dmt-xtt', 'has-dmt-xfst' ) as $part ) {
+			$this->assertStringContainsString( $part, $html, $part );
+		}
+		// “Add” in the window: its own texts on the menu (front.js puts them on the window's button), none when empty.
+		$this->assertStringNotContainsString( 'data-dm-add', $html );
+		$this->settings( array( 'add_view' => 'button', 'dm_add_text' => 'Legg i kurven', 'dm_add_added_text' => 'I kurven' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( ' data-dm-add="Legg i kurven" data-dm-added="I kurven"', $html );
+		$this->settings( array( 'dm_add_text' => '', 'dm_add_added_text' => 'I kurven' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringNotContainsString( 'data-dm-add=', $html );
+		$this->assertStringContainsString( ' data-dm-added="I kurven"', $html );
 		$s = CMM_Admin::sanitize_settings( array( 'dm_name_weight' => array( 'd' => '900', 't' => '600', 'm' => '' ), 'dm_text_size' => array( 'd' => '5', 't' => 'x', 'm' => '14' ), 'dm_name_font' => 'other', 'dm_price_font' => 'x', 'dm_price_color' => 'nope' ) );
 		$this->assertSame( '', $s['dm_price_font'] );
 		$this->assertSame( array( 'd' => '', 't' => '600', 'm' => '' ), $s['dm_name_weight'] );
@@ -1925,26 +2021,50 @@ class FrontendTest extends RMM_TestCase {
 		$m = $this->menu( array( 'name' => 'Dinner', 'settings' => array( 'image_id' => $this->ids['img'] ) ), array( $this->ids['cake'] => null ) );
 		// Off by default: none.
 		$this->assertStringNotContainsString( 'cmm-menu-img', $this->sc( "[cmm_menu id=\"$m\"]" ) );
-		// On the computer and tablet, over the name; 4 : 3 on the phone (the others 16 : 9), corners, space.
-		$this->settings( array( 'menuimg_show' => array( 'd' => 1, 't' => 1, 'm' => 0 ), 'menuimg_ratio_w' => array( 'd' => '', 't' => '', 'm' => '4' ), 'menuimg_ratio_h' => array( 'd' => '', 't' => '', 'm' => '3' ), 'menuimg_radius' => array( 'd' => '0', 't' => '', 'm' => '' ), 'menuimg_space' => array( 'd' => '24', 't' => '', 'm' => '' ), 'menuimg_border_on' => array( 'd' => 1, 't' => '', 'm' => '' ), 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ), 'menuimg_bs' => 'dashed', 'menuimg_bc' => '#abcdef' ) );
+		// On the computer and tablet, over the name; 4 : 3 on the phone (the others 16 : 9).
+		$this->settings( array( 'menuimg_show' => array( 'd' => 1, 't' => 1, 'm' => 0 ), 'menuimg_ratio_w' => array( 'd' => '', 't' => '', 'm' => '4' ), 'menuimg_ratio_h' => array( 'd' => '', 't' => '', 'm' => '3' ) ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertMatchesRegularExpression( '#<header class="cmm-header"><div class="cmm-menu-img cmm-hide-m"><img [^>]+></div><h2 class="cmm-title#', $html );
 		$this->assertStringContainsString( '--cmm-mi-ratio-d:16 / 9;--cmm-mi-ratio-t:16 / 9;--cmm-mi-ratio-m:4 / 3;', $html );
-		$this->assertStringContainsString( '--cmm-mi-r-d:0px;', $html );
-		$this->assertStringContainsString( '--cmm-mi-mb-d:24px;', $html );
-		$this->assertStringContainsString( '--cmm-mi-bw-d:2px;--cmm-mi-bw-t:2px;--cmm-mi-bw-m:2px;', $html, 'One width for every side.' );
-		// Saved before its switch: on where a width was set.
-		$this->assertSame( array( 'd' => 1, 't' => 1, 'm' => 1 ), cmm_catimg_migrate( array( 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ) ) )['menuimg_border_on'] );
-		$this->assertArrayNotHasKey( 'menuimg_border_on', cmm_catimg_migrate( array( 'menuimg_bw' => array( 'd' => '', 't' => '0', 'm' => '' ) ) ) );
-		// Its switch: off on a phone (0 there, not the larger screen's); on without a width: 1px; off everywhere: none.
-		$this->settings( array( 'menuimg_border_on' => array( 'd' => 1, 't' => '', 'm' => 0 ), 'menuimg_bw' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
-		$this->assertStringContainsString( '--cmm-mi-bw-d:1px;--cmm-mi-bw-t:1px;--cmm-mi-bw-m:0px;', CMM_Frontend::style_vars() );
-		$this->settings( array( 'menuimg_border_on' => array( 'd' => 0, 't' => 0, 'm' => 0 ), 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ) ) );
-		$this->assertStringNotContainsString( '--cmm-mi-bw-', CMM_Frontend::style_vars() );
-		$this->assertStringContainsString( '--cmm-mi-bs:dashed;--cmm-mi-bc:#abcdef;', $html );
+		// Nothing set: as now – 16 px under it, no frame, the corners of Basics, no shadow.
+		$this->assertStringContainsString( '--cmm-mi-m-d:0px 0px 16px 0px;', $html );
+		$this->assertStringContainsString( '--cmm-mi-bw-d:0px 0px 0px 0px;', $html );
+		$this->assertStringContainsString( '--cmm-mi-r-d:10px 10px 10px 10px;', $html );
 		$this->assertStringNotContainsString( '--cmm-mi-sh', $html, 'No shadow by default.' );
-		$this->settings( array( 'menuimg_shadow' => 1, 'menuimg_shadow_y' => 6, 'menuimg_shadow_blur' => 20, 'menuimg_shadow_color' => '#000000' ) );
-		$this->assertStringContainsString( '--cmm-mi-sh:0px 6px 20px 0px #000000;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// Style of the photo, as a category's: its box on each screen, the border's style and colour, its place by the margin's sides, the shadow.
+		$b = static function ( $d ) { return array( 'd' => array_fill( 0, 4, $d ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ); };
+		$this->settings( array( 'menuimg_box' => 1, 'menuimg_border' => $b( '2' ), 'menuimg_padding' => $b( '4' ), 'menuimg_radius' => $b( '12' ), 'menuimg_margin' => array( 'd' => array( '', '', '24', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ), 'menuimg_align' => array( 'd' => 'center', 't' => '', 'm' => '' ), 'menuimg_bs' => 'dashed', 'menuimg_bc' => '#abcdef', 'menuimg_shadow' => 1, 'menuimg_shadow_y' => 6, 'menuimg_shadow_blur' => 20, 'menuimg_shadow_color' => '#000000' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-mi-m-d:0px auto 24px auto;', $html );
+		$this->assertStringContainsString( '--cmm-mi-bw-d:2px 2px 2px 2px;', $html );
+		$this->assertStringContainsString( '--cmm-mi-bw-m:2px 2px 2px 2px;', $html, 'An empty phone: the larger screen\'s.' );
+		$this->assertStringContainsString( '--cmm-mi-r-d:12px 12px 12px 12px;', $html );
+		$this->assertStringContainsString( '--cmm-mi-ri-d:8px 8px 8px 8px;', $html, 'The picture\'s corners: less the padding.' );
+		$this->assertStringContainsString( '--cmm-mi-bs:dashed;--cmm-mi-bc:#abcdef;--cmm-mi-sh:0px 6px 20px 0px #000000;', $html );
+		// Off: as now, no shadow (the values kept).
+		$this->settings( array( 'menuimg_box' => 0 ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-mi-bw-d:0px 0px 0px 0px;', $html );
+		$this->assertStringNotContainsString( '--cmm-mi-sh', $html );
+		$this->assertSame( '2', cmm_settings()['menuimg_border']['d'][0] );
+		// From before (corners, space, the frame on some screens, one width): into the box, the same look.
+		$old = cmm_catimg_migrate( array( 'menuimg_radius' => array( 'd' => '0', 't' => '', 'm' => '' ), 'menuimg_space' => array( 'd' => '24', 't' => '', 'm' => '8' ), 'menuimg_border_on' => array( 'd' => 1, 't' => '', 'm' => 0 ), 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ) ) );
+		$this->assertSame( array( '0', '0', '0', '0' ), $old['menuimg_radius']['d'] );
+		$this->assertSame( array( '', '', '', '' ), $old['menuimg_radius']['t'] );
+		$this->assertSame( array( '', '', '24', '' ), $old['menuimg_margin']['d'] );
+		$this->assertSame( array( '', '', '8', '' ), $old['menuimg_margin']['m'] );
+		$this->assertSame( array( array( '2', '2', '2', '2' ), array( '2', '2', '2', '2' ), array( '0', '0', '0', '0' ) ), array( $old['menuimg_border']['d'], $old['menuimg_border']['t'], $old['menuimg_border']['m'] ) );
+		foreach ( array( 'menuimg_space', 'menuimg_border_on', 'menuimg_bw' ) as $k ) {
+			$this->assertArrayNotHasKey( $k, $old, $k );
+		}
+		$this->assertTrue( cmm_menuimg_box_on( array_merge( cmm_default_settings(), $old ) ), 'Not chosen yet: on, as something is set.' );
+		// Before its switch: a frame where a width was set; none set: no frame.
+		$this->assertSame( array( '3', '3', '3', '3' ), cmm_catimg_migrate( array( 'menuimg_bw' => array( 'd' => '3', 't' => '', 'm' => '' ) ) )['menuimg_border']['m'] );
+		$this->assertSame( array( '', '', '', '' ), cmm_catimg_migrate( array( 'menuimg_bw' => array( 'd' => '', 't' => '', 'm' => '' ) ) )['menuimg_border']['d'] );
+		// Saved now: as a category's box.
+		$r = CMM_Admin::sanitize_settings( array( 'menuimg_box' => '1', 'menuimg_border' => $b( '3' ), 'menuimg_border_link' => 1 ) );
+		$this->assertSame( array( 1, array( 3, 3, 3, 3 ) ), array( $r['menuimg_box'], $r['menuimg_border']['d'] ) );
+		$this->assertArrayNotHasKey( 'menuimg_space', $r );
 		// A menu without a picture: none.
 		$plain = $this->menu( array( 'name' => 'Plain' ), array( $this->ids['cake'] => null ) );
 		$this->assertStringNotContainsString( 'cmm-menu-img', $this->sc( "[cmm_menu id=\"$plain\"]" ) );

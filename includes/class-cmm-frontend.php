@@ -187,6 +187,8 @@ class CMM_Frontend {
 			'--cmm-muted'  => cmm_sanitize_color( $s['muted_color'] ),
 			'--cmm-bg'     => cmm_sanitize_color( $s['bg_color'] ),
 			'--cmm-card'   => cmm_sanitize_color( $s['card_color'] ),
+			'--cmm-line'   => cmm_sanitize_color( $s['line_color'] ), // Empty: the design's.
+			'--cmm-add-ok' => cmm_sanitize_color( $s['add_added_color'] ), // “✓ Added” (empty: as the look).
 			'--cmm-radius' => max( 0, min( 30, (int) $s['radius'] ) ) . 'px',
 			// Icons of the diets and allergens: size and colour ('' = the text's).
 			'--cmm-ico-c'  => cmm_sanitize_color( $s['icon_color'] ),
@@ -1035,6 +1037,7 @@ class CMM_Frontend {
 		$fw    = cmm_dev_chain( $s['tabs_font_weight'] );
 		$tt    = cmm_dev_chain( $s['tabs_transform'] );
 		$ls    = cmm_dev_chain( $s['tabs_letter'] );
+		$lh    = cmm_dev_chain( isset( $s['tabs_line'] ) ? $s['tabs_line'] : '' );
 		if ( isset( $s['tabs_font'] ) && in_array( $s['tabs_font'], array( 'main', 'heading' ), true ) ) {
 			$vars .= '--cmm-tab-ff:var(' . ( 'heading' === $s['tabs_font'] ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit);';
 		}
@@ -1060,6 +1063,9 @@ class CMM_Frontend {
 			}
 			if ( is_numeric( $ls[ $dev ] ) ) {
 				$vars .= '--cmm-tab-ls-' . $dev . ':' . max( -2, min( 10, round( (float) $ls[ $dev ], 2 ) ) ) . 'px;';
+			}
+			if ( is_numeric( $lh[ $dev ] ) ) {
+				$vars .= '--cmm-tab-lh-' . $dev . ':' . max( 0.8, min( 3, round( (float) $lh[ $dev ], 2 ) ) ) . ';';
 			}
 		}
 		return $vars;
@@ -1511,7 +1517,7 @@ class CMM_Frontend {
 		if ( in_array( $s['dm_border_style'], array( 'dashed', 'dotted', 'double' ), true ) ) {
 			$vars .= '--cmm-dm-bs:' . $s['dm_border_style'] . ';';
 		}
-		foreach ( array( 'bg' => 'bg', 'bcolor' => 'bc', 'overlay' => 'ov' ) as $k => $v ) { // The text's colours: Content of the window.
+		foreach ( array( 'bg' => 'bg', 'bcolor' => 'bc', 'overlay' => 'ov', 'close_bg' => 'cbg', 'close_color' => 'cc' ) as $k => $v ) { // The text's colours: Content of the window.
 			$col = cmm_sanitize_color( $s[ 'dm_' . $k ] );
 			if ( $col ) {
 				$cls[] = 'has-dm-' . $v;
@@ -1521,7 +1527,10 @@ class CMM_Frontend {
 		if ( '' !== (string) $s['dm_blur'] && is_numeric( $s['dm_blur'] ) && (int) $s['dm_blur'] > 0 ) {
 			$vars .= '--cmm-dm-blur:' . min( 20, (int) $s['dm_blur'] ) . 'px;';
 		}
-		$vars .= '--cmm-dm-sh:' . cmm_shadow_css( $s, 'dm' )['normal'] . ';';
+		$vars .= '--cmm-dm-sh:' . cmm_shadow_css( $s, 'dm', array() )['normal'] . ';';
+		if ( is_numeric( $s['dm_close_size'] ) ) { // “×”: 24–64 px.
+			$vars .= '--cmm-dm-cs:' . max( 24, min( 64, (int) $s['dm_close_size'] ) ) . 'px;';
+		}
 		return array( implode( ' ', $cls ), $vars );
 	}
 
@@ -1714,6 +1723,15 @@ class CMM_Frontend {
 		foreach ( cmm_dev_chain( $s['search_font_size'], '' ) as $dev => $fs ) {
 			if ( is_numeric( $fs ) ) {
 				$vars .= '--cmm-sf-fs-' . $dev . ':' . max( 10, min( 40, (int) $fs ) ) . 'px;';
+			}
+		}
+		// Its font and weight (as the other texts: empty = as now).
+		if ( in_array( $s['search_font'], array( 'main', 'heading' ), true ) ) {
+			$vars .= '--cmm-sf-ff:var(' . ( 'heading' === $s['search_font'] ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit);';
+		}
+		foreach ( cmm_dev_chain( $s['search_font_weight'], '' ) as $dev => $fw ) {
+			if ( in_array( (string) $fw, array( '300', '400', '500', '600', '700', '800' ), true ) ) {
+				$vars .= '--cmm-sf-fw-' . $dev . ':' . $fw . ';';
 			}
 		}
 		if ( cmm_sanitize_color( $s['search_bcolor_focus'] ) ) {
@@ -2183,7 +2201,7 @@ class CMM_Frontend {
 			' data-more-less="' . esc_attr__( 'Show fewer dishes', 'restaurant-menu-manager' ) . '"' : '';
 
 		ob_start();
-		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="0"' . ( $ordering && ! $fixed && ! empty( $s['cart_dm_button'] ) && CMM_Cart::active() ? ' data-dm-cart="' . esc_attr__( 'Cart', 'restaurant-menu-manager' ) . '"' . ( empty( $s['dm_cart_icon'] ) ? '' : ' data-dm-cart-icon="' . esc_attr( CMM_Cart::icon_picture( 18 ) ) . '"' ) : '' ) . ' data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '"' . $more_attr . ' style="' . esc_attr( $style ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (group_attr(), $more_attr too).
+		echo '<div id="' . esc_attr( $uid ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" data-menu="' . esc_attr( $mid ) . '"' . self::group_attr( $atts ) . ' data-dish-open="' . esc_attr( $dish_open ) . '" data-dm-class="' . esc_attr( $dm[0] ) . '" data-dm-qty="' . ( empty( $s['dm_qty'] ) ? '0' : '1' ) . '" data-dm-arrows="0"' . ( '' !== cmm_dm_add_label() ? ' data-dm-add="' . esc_attr( cmm_dm_add_label() ) . '"' : '' ) . ( '' !== cmm_dm_add_label( true ) ? ' data-dm-added="' . esc_attr( cmm_dm_add_label( true ) ) . '"' : '' ) . ( $ordering && ! $fixed && ! empty( $s['cart_dm_button'] ) && CMM_Cart::active() ? ' data-dm-cart="' . esc_attr__( 'Cart', 'restaurant-menu-manager' ) . '"' . ( empty( $s['dm_cart_icon'] ) ? '' : ' data-dm-cart-icon="' . esc_attr( CMM_Cart::icon_picture( 18 ) ) . '"' ) : '' ) . ' data-prev="' . esc_attr__( 'Previous dish', 'restaurant-menu-manager' ) . '" data-next="' . esc_attr__( 'Next dish', 'restaurant-menu-manager' ) . '" data-qty-label="' . esc_attr__( 'Quantity', 'restaurant-menu-manager' ) . '" data-desc-lines="' . esc_attr( $lines ) . '" data-close="' . esc_attr__( 'Close', 'restaurant-menu-manager' ) . '" data-copied="' . esc_attr__( 'The link has been copied', 'restaurant-menu-manager' ) . '"' . $more_attr . ' style="' . esc_attr( $style ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (group_attr(), $more_attr too).
 
 		if ( $preview && ( 'published' !== $menu['status'] || ! CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ) ) {
 			echo '<p class="cmm-preview-bar">' . esc_html__( 'Preview – only you as an administrator can see this menu now (draft or out of season).', 'restaurant-menu-manager' ) . '</p>';
@@ -2716,10 +2734,6 @@ class CMM_Frontend {
 		foreach ( cmm_dev_widths( $s['menuimg_width'], $s['menuimg_width_unit'] ) as $dev => $w ) {
 			$vars[ '--cmm-mi-w-' . $dev ] = $w;
 		}
-		foreach ( cmm_dev_aligns( $s['menuimg_align'] ) as $dev => $a ) {
-			$vars[ '--cmm-mi-ml-' . $dev ] = 'left' === $a ? '0px' : 'auto';
-			$vars[ '--cmm-mi-mr-' . $dev ] = 'right' === $a ? '0px' : 'auto';
-		}
 		$pairs = cmm_dev_pairs( $s['menuimg_ratio_w'], $s['menuimg_ratio_h'] );
 		if ( array_filter( array_column( $pairs, 0 ) ) ) {
 			$prev = array( 16, 9 );
@@ -2728,20 +2742,49 @@ class CMM_Frontend {
 				$vars[ '--cmm-mi-ratio-' . $dev ] = $prev[0] . ' / ' . $prev[1];
 			}
 		}
-		// The frame on the screens it is on (1px unless set); each screen given, so one without it does not take the larger screen's.
-		$on = cmm_dev_bools( cmm_dev_chain( isset( $s['menuimg_border_on'] ) ? $s['menuimg_border_on'] : 0, '0' ) );
-		if ( array_filter( $on ) ) {
-			$bw = cmm_dev_chain( cmm_dev_values( $s['menuimg_bw'] ), '' );
-			foreach ( $on as $dev => $yes ) {
-				$vars[ '--cmm-mi-bw-' . $dev ] = ( $yes ? ( is_numeric( $bw[ $dev ] ) ? max( 0, min( 20, (int) $bw[ $dev ] ) ) : 1 ) : 0 ) . 'px';
+		// Style of the photo (as a category's): off, as now and no shadow (the ones set are kept for later).
+		if ( ! cmm_menuimg_box_on( $s ) ) {
+			$s['menuimg_shadow'] = 0;
+			foreach ( array( 'margin', 'border', 'padding', 'radius' ) as $g ) {
+				$s[ 'menuimg_' . $g ]           = array();
+				$s[ 'menuimg_' . $g . '_unit' ] = 'px';
 			}
+			$s['menuimg_bs'] = '';
+			$s['menuimg_bc'] = '';
 		}
-		foreach ( array( 'radius' => 'r', 'space' => 'mb' ) as $k => $v ) {
-			foreach ( cmm_dev_chain( cmm_dev_values( $s[ 'menuimg_' . $k ] ), '' ) as $dev => $px ) {
-				if ( is_numeric( $px ) ) {
-					$vars[ '--cmm-mi-' . $v . '-' . $dev ] = max( 0, min( 200, (int) $px ) ) . 'px';
+		$look  = cmm_menuimg_look( $s );
+		$units = array(
+			'margin'  => cmm_box_units( $s['menuimg_margin_unit'] ),
+			'border'  => array_fill( 0, 4, 'px' ),
+			'padding' => cmm_box_units( $s['menuimg_padding_unit'] ),
+			'radius'  => cmm_box_units( $s['menuimg_radius_unit'] ),
+		);
+		$boxes = array();
+		foreach ( array_keys( $units ) as $g ) {
+			$boxes[ $g ] = cmm_look_box( $s, 'menuimg', $g, $look );
+		}
+		$sides  = array( array( 0, 3 ), array( 0, 1 ), array( 2, 1 ), array( 2, 3 ) ); // A corner => its two sides.
+		$aligns = cmm_dev_aligns( $s['menuimg_align'] );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			foreach ( array( 'margin' => 'm', 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $v ) {
+				$parts = array();
+				foreach ( $boxes[ $g ][ $dev ] as $i => $n ) {
+					$parts[] = $n . $units[ $g ][ $i ];
 				}
+				if ( 'margin' === $g && isset( $aligns[ $dev ] ) && 'left' !== $aligns[ $dev ] ) {
+					// Centre: both sides auto; right: the left one.
+					$parts[1] = 'center' === $aligns[ $dev ] ? 'auto' : $parts[1];
+					$parts[3] = 'auto';
+				}
+				$vars[ '--cmm-mi-' . $v . '-' . $dev ] = implode( ' ', $parts );
 			}
+			// The picture's corners: the frame's, less the padding at that corner (px with px).
+			$inner = array();
+			foreach ( $boxes['radius'][ $dev ] as $i => $r ) {
+				$pad     = 'px' === $units['padding'][ $sides[ $i ][0] ] && 'px' === $units['padding'][ $sides[ $i ][1] ] ? max( $boxes['padding'][ $dev ][ $sides[ $i ][0] ], $boxes['padding'][ $dev ][ $sides[ $i ][1] ] ) : 0;
+				$inner[] = '%' === $units['radius'][ $i ] ? $r . '%' : max( 0, $r - $pad ) . 'px';
+			}
+			$vars[ '--cmm-mi-ri-' . $dev ] = implode( ' ', $inner );
 		}
 		$vars['--cmm-mi-bs'] = in_array( $s['menuimg_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['menuimg_bs'] : '';
 		$vars['--cmm-mi-bc'] = cmm_sanitize_color( $s['menuimg_bc'] );
