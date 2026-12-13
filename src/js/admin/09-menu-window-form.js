@@ -2,7 +2,7 @@
 	// columns (the dishes on the right). Narrow screens: one column (admin.css).
 	function showMenuWindow(m) {
 		var isNew = !m;
-		m = m || { id: 0, name: '', description: '', status: 'draft', menu_type: 'alacarte', fixed_price: null, min_persons: 0, active_from: '', active_to: '', items: {} };
+		m = m || { id: 0, name: '', description: '', status: 'draft', menu_type: 'alacarte', fixed_price: null, min_persons: 0, items: {} };
 		var fixed = m.menu_type === 'fixed';
 		// Menus inside this one: it keeps its own prices (no complex menu with menus inside).
 		var hasMenusInside = !!m.id && state.menus.some(function (x) { return Number(x.parent_id) === Number(m.id); });
@@ -35,12 +35,6 @@
 					// A menu the customer puts together: “7 = 440” per line (CMM_DB::sanitize_choice()).
 					'<label class="cmm-inline-field cmm-choice-field"><span>' + esc(T.choice) + '</span><textarea name="choice" rows="3" placeholder="7 = 440&#10;8 = 485&#10;9 = 525">' + esc(((m.settings && m.settings.choice) || []).map(function (t) { return t.count + ' = ' + fmt(t.price); }).join('\n')) + '</textarea>' +
 						'<small class="cmm-hint">' + esc(T.choiceHint) + '</small></label>' +
-				'</div>')) +
-			feat('menu_season', box('cmm-mo-4', T.menuSeason,
-				'<p class="cmm-hint">' + esc(T.seasonHint) + '</p>' +
-				'<div class="cmm-row">' +
-					field(T.fromDate, '<input type="date" name="active_from" value="' + esc(m.active_from || '') + '">') +
-					field(T.toDate, '<input type="date" name="active_to" value="' + esc(m.active_to || '') + '">') +
 				'</div>')) +
 			'</div><div class="cmm-dish-new__col">' +
 			box('cmm-mo-3', T.menuDishes, '<p class="cmm-hint">' + esc(T.menuDishesHint) + '</p>' + menuDishPicker(m.items || {})) +
@@ -140,8 +134,6 @@
 				fixed_price: val('fixed_price'),
 				min_persons: val('min_persons'),
 				choice: $form.find('[name="complex"]').is(':checked') ? String(val('choice') || '') : '',
-				active_from: val('active_from'),
-				active_to: val('active_to'),
 				items: items,
 				full: 1
 			};

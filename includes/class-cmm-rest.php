@@ -476,8 +476,6 @@ class CMM_REST {
 			'fixed_price'       => isset( $p['fixed_price'] ) ? $p['fixed_price'] : '',
 			'min_persons'       => isset( $p['min_persons'] ) ? $p['min_persons'] : 0,
 			'ordering'          => $old ? $old['ordering'] : 1, // New menus take orders.
-			'active_from'       => isset( $p['active_from'] ) ? $p['active_from'] : '',
-			'active_to'         => isset( $p['active_to'] ) ? $p['active_to'] : '',
 			'settings'          => $settings,
 		);
 		$id = CMM_DB::save_menu( $data, $id );

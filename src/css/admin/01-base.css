@@ -34,7 +34,7 @@
 .cmm-field input[type=password] { width: 100%; max-width: 320px; min-height: 40px; font-size: 15px; }
 /* Settings → Backup → Delete everything. */
 .cmm-danger-zone { border-color: #e6a5a6; margin-top: 6px; }
-.cmm-danger-zone h2 { color: var(--cmm-bad); }
+.cmm-danger-zone h3 { color: var(--cmm-bad); }
 .cmm-field input[type=color] { width: 70px; height: 40px; padding: 2px; }
 .cmm-field--button { align-self: flex-end; }
 .cmm-input-big { font-size: 18px !important; min-height: 46px !important; }

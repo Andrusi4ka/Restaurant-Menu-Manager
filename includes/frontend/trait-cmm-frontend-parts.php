@@ -55,7 +55,7 @@ trait CMM_Frontend_Parts {
 		if ( cmm_can_manage() ) {
 			return $menu;
 		}
-		return 'published' === $menu['status'] && CMM_Quote::menu_in_season( $menu, cmm_now()->format( 'Y-m-d' ) ) ? $menu : null;
+		return 'published' === $menu['status'] ? $menu : null;
 	}
 
 	/**
@@ -354,15 +354,14 @@ trait CMM_Frontend_Parts {
 	}
 
 	/**
-	 * Menus that are shown on the website now: published and in season.
+	 * Menus that are shown on the website: the published ones.
 	 *
 	 * @return array id => menu, in the order of the menus page.
 	 */
 	protected static function visible_menus() {
-		$today = cmm_now()->format( 'Y-m-d' );
-		$out   = array();
+		$out = array();
 		foreach ( CMM_DB::menus() as $m ) {
-			if ( 'published' === $m['status'] && CMM_Quote::menu_in_season( $m, $today ) ) {
+			if ( 'published' === $m['status'] ) {
 				$out[ (int) $m['id'] ] = $m;
 			}
 		}

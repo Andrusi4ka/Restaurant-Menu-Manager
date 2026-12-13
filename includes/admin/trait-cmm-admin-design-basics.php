@@ -39,8 +39,8 @@ trait CMM_Admin_Design_Basics {
 					<button type="button" role="tab" class="cmm-subtabs__tab" id="cmm-sub-<?php echo esc_attr( $key ); ?>" aria-controls="cmm-subpanel-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $first ? 'true' : 'false'; ?>" tabindex="<?php echo $first ? '0' : '-1'; ?>" data-sub="<?php echo esc_attr( $key ); ?>"<?php echo 'window' === $key ? ' data-shown-by="s[dish_click]"' : ''; ?><?php disabled( 'window' === $key && 'modal' !== $s['dish_click'] ); ?>><?php echo esc_html( $label ); ?></button>
 					<?php $first = false; endforeach; ?>
 			</div>
-			<?php // At the end of the row of tabs: the preview on or off (admin-preview.js). ?>
-			<button type="button" class="cmm-btn cmm-btn--primary cmm-pv-toggle" data-pv-toggle aria-controls="cmm-pv" aria-expanded="false" data-show="<?php esc_attr_e( 'Show the preview', 'restaurant-menu-manager' ); ?>" data-hide="<?php esc_attr_e( 'Hide the preview', 'restaurant-menu-manager' ); ?>" hidden><span class="dashicons dashicons-visibility" aria-hidden="true"></span><span class="cmm-pv-toggle__text"><?php esc_html_e( 'Show the preview', 'restaurant-menu-manager' ); ?></span></button>
+			<?php // At the end of the row of tabs: the preview made again with the settings as they are now (admin-preview.js); a change alone does not. ?>
+			<button type="button" class="cmm-btn cmm-btn--primary cmm-pv-update" data-pv-update aria-controls="cmm-pv" hidden><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e( 'Update the preview', 'restaurant-menu-manager' ); ?></button>
 		</div>
 
 		<?php // The base of the whole look: colours and shape, fonts, the buttons. ?>

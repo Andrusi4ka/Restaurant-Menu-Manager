@@ -89,7 +89,6 @@ function cmm_features() {
 		// More.
 		'menu_nested'    => array( __( 'Menus inside menus', 'restaurant-menu-manager' ), 'menu', __( 'A menu shown inside another menu.', 'restaurant-menu-manager' ) ),
 		'menu_complex'   => array( __( 'Complex menus', 'restaurant-menu-manager' ), 'menu', __( 'A set of dishes for a price per person.', 'restaurant-menu-manager' ) ),
-		'menu_season'    => array( __( 'Season of a menu', 'restaurant-menu-manager' ), 'menu', __( 'A menu shown only in a period.', 'restaurant-menu-manager' ) ),
 	);
 }
 
@@ -137,7 +136,6 @@ function cmm_field_table( $group ) {
 		$add( 'menu_dishes', 'base', 'opt', __( 'Dishes', 'restaurant-menu-manager' ), __( 'Required: at least one dish in the menu.', 'restaurant-menu-manager' ) );
 		$add( 'menu_nested', 'more', '' );
 		$add( 'menu_complex', 'more', 'opt', '', '', __( 'Required: a complex menu needs its price per person.', 'restaurant-menu-manager' ) );
-		$add( 'menu_season', 'more', '' );
 		return $rows;
 	}
 	$add( 'name', 'base', 'lock', __( 'Name', 'restaurant-menu-manager' ), __( 'The name of the dish.', 'restaurant-menu-manager' ) );

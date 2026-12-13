@@ -115,7 +115,8 @@ class PreviewTest extends RMM_TestCase {
 		CMM_Admin::page_settings();
 		$html = ob_get_clean();
 		$this->assertMatchesRegularExpression( '/<aside class="cmm-pv" id="cmm-pv" data-url="[^"]*cmm_preview=1[^"]*"[^>]* hidden>/', $html );
-		$this->assertStringContainsString( 'data-pv-toggle', $html );
+		$this->assertMatchesRegularExpression( '/<button type="button" class="cmm-btn cmm-btn--primary cmm-pv-update" data-pv-update aria-controls="cmm-pv" hidden>.*?Update the preview<\/button>/', $html );
+		$this->assertStringNotContainsString( 'Hide the preview', $html, 'The preview is always there.' );
 		set_current_screen( 'front' );
 	}
 }

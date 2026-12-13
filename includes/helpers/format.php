@@ -190,23 +190,6 @@ function cmm_parse_ids( $value ) {
 }
 
 /**
- * Sanitize a Y-m-d date or return null.
- *
- * @param mixed $value Value.
- */
-function cmm_parse_date( $value ) {
-	$value = trim( (string) $value );
-	if ( preg_match( '/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/', $value, $m ) ) {
-		$value = sprintf( '%04d-%02d-%02d', $m[3], $m[2], $m[1] );
-	}
-	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {
-		return null;
-	}
-	$parts = array_map( 'intval', explode( '-', $value ) );
-	return checkdate( $parts[1], $parts[2], $parts[0] ) ? $value : null;
-}
-
-/**
  * Where the search looks (Settings → Appearance → Search).
  *
  * @return array key => label.

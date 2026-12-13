@@ -85,7 +85,6 @@ trait CMM_DB_Categories {
 			'menu_image'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE settings REGEXP '\"image_id\":[1-9]'" ),
 			'menu_nested'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE parent_id > 0" ),
 			'menu_complex'   => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE menu_type = 'fixed'" ),
-			'menu_season'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $m WHERE active_from IS NOT NULL OR active_to IS NOT NULL" ),
 		);
 		// phpcs:enable
 		return $out;
@@ -94,7 +93,7 @@ trait CMM_DB_Categories {
 	/**
 	 * What the website sees of a category, dish or menu: a feature turned off
 	 * under Settings → General → Features acts as if it were empty (a
-	 * description, the allergens, a season of a menu …). The admin – the windows, Excel, backups –
+	 * description, the allergens, a picture of a menu …). The admin – the windows, Excel, backups –
 	 * sees everything, so nothing is lost and turning it on again brings it back.
 	 *
 	 * @param string $kind dish | menu.
@@ -119,7 +118,6 @@ trait CMM_DB_Categories {
 				'menu_image'   => array( 'image_id' => 0, 'image_url' => '' ),
 				'menu_nested'  => array( 'parent_id' => 0 ),
 				'menu_complex' => array( 'menu_type' => 'alacarte' ),
-				'menu_season'  => array( 'active_from' => '', 'active_to' => '' ),
 			);
 		}
 		foreach ( $off as $feature => $empty ) {

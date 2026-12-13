@@ -23,7 +23,7 @@ msgstr "Retter og kategorier"
 #: includes/class-cmm-admin.php:89 includes/class-cmm-import-export.php:36
 #: includes/class-cmm-prices.php:193
 #: includes/admin/trait-cmm-admin-pages.php:79
-#: includes/admin/trait-cmm-admin-pages.php:334
+#: includes/admin/trait-cmm-admin-pages.php:331
 #: includes/admin/trait-cmm-admin-shortcodes.php:34
 #: includes/admin/trait-cmm-admin-shortcodes.php:406
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:57
@@ -31,8 +31,8 @@ msgstr "Retter og kategorier"
 msgid "Menus"
 msgstr "Menyer"
 
-#: includes/class-cmm-admin.php:90 includes/admin/trait-cmm-admin-pages.php:308
-#: includes/admin/trait-cmm-admin-pages.php:398
+#: includes/class-cmm-admin.php:90 includes/admin/trait-cmm-admin-pages.php:305
+#: includes/admin/trait-cmm-admin-pages.php:395
 #: includes/admin/trait-cmm-admin-settings.php:21
 msgid "Prices"
 msgstr "Priser"
@@ -83,7 +83,7 @@ msgid "The password is wrong. Nothing was deleted."
 msgstr "Feil passord. Ingenting ble slettet."
 
 #: includes/class-cmm-backup.php:273
-#: includes/admin/trait-cmm-admin-settings.php:297
+#: includes/admin/trait-cmm-admin-settings.php:266
 msgid "This server cannot make ZIP files (the PHP extension “zip” is missing)."
 msgstr "Denne serveren kan ikke lage ZIP-filer (PHP-utvidelsen «zip» mangler)."
 
@@ -124,8 +124,8 @@ msgid "The order form of the backup (“%1$s”) is not on this website. The ord
 msgstr "Bestillingsskjemaet i sikkerhetskopien («%1$s») finnes ikke på denne nettsiden. Bestillingsskjemaet som er valgt her, beholdes: «%2$s»."
 
 #: includes/class-cmm-backup.php:565
-msgid "The order form of the backup (“%s”) is not on this website. Choose the order form in Settings → Ordering on the website."
-msgstr "Bestillingsskjemaet i sikkerhetskopien («%s») finnes ikke på denne nettsiden. Velg bestillingsskjemaet i Innstillinger → Bestilling på nettsiden."
+msgid "The order form of the backup (“%s”) is not on this website. Choose the order form in Settings → Connecting to the website."
+msgstr "Bestillingsskjemaet i sikkerhetskopien («%s») finnes ikke på denne nettsiden. Velg bestillingsskjemaet i Innstillinger → Tilkobling til nettstedet."
 
 #: includes/class-cmm-backup.php:569
 msgid "The cart page of the backup (“%1$s”) is not on this website. The cart page chosen here stays: “%2$s”."
@@ -195,7 +195,7 @@ msgstr "Bare du som administrator ser dette"
 #: includes/class-cmm-frontend.php:94
 #: includes/admin/trait-cmm-admin-assets.php:199
 #: includes/admin/trait-cmm-admin-fields.php:194
-#: includes/admin/trait-cmm-admin-pages.php:172
+#: includes/admin/trait-cmm-admin-pages.php:169
 #: includes/cart/trait-cmm-cart-panel.php:99
 #: includes/frontend/trait-cmm-frontend-render.php:245
 msgid "Close"
@@ -213,7 +213,7 @@ msgstr "Denne filen er ikke et bilde i et tillatt format (JPG, PNG, GIF, WebP el
 #: includes/admin/trait-cmm-admin-assets.php:214
 #: includes/admin/trait-cmm-admin-shortcodes.php:360
 #: includes/admin/trait-cmm-admin-shortcodes.php:406
-#: includes/helpers/features.php:144 includes/helpers/format.php:219
+#: includes/helpers/features.php:142 includes/helpers/format.php:202
 msgid "Category"
 msgstr "Kategori"
 
@@ -233,7 +233,7 @@ msgstr "Underkategori"
 #: includes/admin/trait-cmm-admin-shortcodes.php:71
 #: includes/admin/trait-cmm-admin-shortcodes.php:373
 #: includes/admin/trait-cmm-admin-shortcodes.php:421
-#: includes/helpers/features.php:134 includes/helpers/features.php:143
+#: includes/helpers/features.php:133 includes/helpers/features.php:141
 msgid "Name"
 msgstr "Navn"
 
@@ -249,7 +249,7 @@ msgstr "Navn"
 #: includes/admin/trait-cmm-admin-shortcodes.php:375
 #: includes/admin/trait-cmm-admin-shortcodes.php:422
 #: includes/helpers/features.php:82 includes/helpers/fonts.php:175
-#: includes/helpers/format.php:218
+#: includes/helpers/format.php:201
 msgid "Description"
 msgstr "Beskrivelse"
 
@@ -259,7 +259,7 @@ msgstr "Beskrivelse"
 #: includes/admin/trait-cmm-admin-design-dish-window.php:231
 #: includes/admin/trait-cmm-admin-design-dishes.php:413
 #: includes/admin/trait-cmm-admin-shortcodes.php:425
-#: includes/helpers/features.php:84 includes/helpers/format.php:217
+#: includes/helpers/features.php:84 includes/helpers/format.php:200
 msgid "Ingredients"
 msgstr "Ingredienser"
 
@@ -270,13 +270,13 @@ msgstr "Ingredienser"
 #: includes/admin/trait-cmm-admin-design-dish-window.php:101
 #: includes/admin/trait-cmm-admin-design-dishes.php:263
 #: includes/admin/trait-cmm-admin-shortcodes.php:423
-#: includes/helpers/features.php:24 includes/helpers/features.php:145
+#: includes/helpers/features.php:24 includes/helpers/features.php:143
 #: includes/helpers/fonts.php:176
 msgid "Price"
 msgstr "Pris"
 
 #: includes/class-cmm-import-export.php:32
-#: includes/admin/trait-cmm-admin-pages.php:445
+#: includes/admin/trait-cmm-admin-pages.php:442
 msgid "Price unit"
 msgstr "Prisenhet"
 
@@ -286,21 +286,21 @@ msgstr "Prisenhet"
 #: includes/admin/trait-cmm-admin-design-dish-window.php:234
 #: includes/admin/trait-cmm-admin-design-dishes.php:416
 #: includes/admin/trait-cmm-admin-design-filters.php:77
-#: includes/admin/trait-cmm-admin-pages.php:446
+#: includes/admin/trait-cmm-admin-pages.php:443
 #: includes/admin/trait-cmm-admin-shortcodes.php:426
-#: includes/helpers/features.php:86 includes/helpers/format.php:220
+#: includes/helpers/features.php:86 includes/helpers/format.php:203
 msgid "Allergens"
 msgstr "Allergener"
 
 #: includes/class-cmm-import-export.php:34
 #: includes/admin/trait-cmm-admin-assets.php:191
-#: includes/admin/trait-cmm-admin-pages.php:447
+#: includes/admin/trait-cmm-admin-pages.php:444
 msgid "Labels"
 msgstr "Merking"
 
 #: includes/class-cmm-import-export.php:35
 #: includes/admin/trait-cmm-admin-assets.php:195
-#: includes/admin/trait-cmm-admin-pages.php:448
+#: includes/admin/trait-cmm-admin-pages.php:445
 msgid "Hidden"
 msgstr "Skjult"
 
@@ -560,7 +560,7 @@ msgstr "Skriv inn hvor mye."
 #: includes/class-cmm-prices.php:185
 #: includes/admin/trait-cmm-admin-design-basics.php:27
 #: includes/admin/trait-cmm-admin-pages.php:38
-#: includes/admin/trait-cmm-admin-pages.php:328
+#: includes/admin/trait-cmm-admin-pages.php:325
 #: includes/admin/trait-cmm-admin-shortcodes.php:35
 #: includes/frontend/trait-cmm-frontend-tools.php:208
 #: includes/frontend/trait-cmm-frontend-tools.php:315
@@ -570,7 +570,7 @@ msgstr "Kategorier"
 
 #: includes/class-cmm-prices.php:195 includes/class-cmm-prices.php:214
 #: includes/admin/trait-cmm-admin-assets.php:164
-#: includes/admin/trait-cmm-admin-pages.php:324
+#: includes/admin/trait-cmm-admin-pages.php:321
 msgid "All dishes"
 msgstr "Alle retter"
 
@@ -584,62 +584,50 @@ msgstr[1] "unntatt %d retter"
 msgid "New price: %s"
 msgstr "Ny pris: %s"
 
-#: includes/class-cmm-quote.php:140
+#: includes/class-cmm-quote.php:123
 msgid "Ordering is not enabled for this menu."
 msgstr "Bestilling er ikke aktivert for denne menyen."
 
-#: includes/class-cmm-quote.php:143
+#: includes/class-cmm-quote.php:126
 msgid "The menu is not published."
 msgstr "Menyen er ikke publisert."
 
-#: includes/class-cmm-quote.php:150
+#: includes/class-cmm-quote.php:133
 msgid "Enter the number of persons."
 msgstr "Oppgi antall personer."
 
-#: includes/class-cmm-quote.php:153
+#: includes/class-cmm-quote.php:136
 msgid "The minimum number of persons for this menu is %d."
 msgstr "Minimum antall personer for denne menyen er %d."
 
-#: includes/class-cmm-quote.php:183 includes/cart/trait-cmm-cart-order.php:247
+#: includes/class-cmm-quote.php:162 includes/cart/trait-cmm-cart-order.php:247
 msgid "Choose %s dishes of the menu."
 msgstr "Velg %s retter fra menyen."
 
-#: includes/class-cmm-quote.php:202 includes/cart/trait-cmm-cart-order.php:90
+#: includes/class-cmm-quote.php:181 includes/cart/trait-cmm-cart-order.php:90
 msgid "One of the dishes you chose is no longer available. Remove it and try again."
 msgstr "En av rettene du har valgt er ikke lenger tilgjengelig. Fjern den og prøv igjen."
 
-#: includes/class-cmm-quote.php:233 includes/class-cmm-wpforms.php:328
+#: includes/class-cmm-quote.php:212 includes/class-cmm-wpforms.php:328
 #: includes/cart/trait-cmm-cart-order.php:98
 msgid "You have not chosen any dishes yet."
 msgstr "Du har ikke valgt noen retter ennå."
 
-#: includes/class-cmm-quote.php:250
+#: includes/class-cmm-quote.php:229
 msgid "The minimum order amount is %1$s. You have chosen %2$s."
 msgstr "Minste bestillingsbeløp er %1$s. Du har valgt for %2$s."
 
-#: includes/class-cmm-quote.php:306
-msgid "The menu is available from %1$s to %2$s."
-msgstr "Menyen er tilgjengelig fra %1$s til %2$s."
-
-#: includes/class-cmm-quote.php:310
-msgid "The menu is available from %s."
-msgstr "Menyen er tilgjengelig fra %s."
-
-#: includes/class-cmm-quote.php:313
-msgid "The menu is available until and including %s."
-msgstr "Menyen er tilgjengelig til og med %s."
-
-#: includes/class-cmm-quote.php:325
+#: includes/class-cmm-quote.php:273
 msgid "price on request"
 msgstr "pris på forespørsel"
 
-#: includes/class-cmm-quote.php:325
+#: includes/class-cmm-quote.php:273
 #: includes/frontend/trait-cmm-frontend-dish-looks.php:350
 #: includes/helpers/format.php:51
 msgid "per person"
 msgstr "per person"
 
-#: includes/class-cmm-quote.php:329
+#: includes/class-cmm-quote.php:277
 #: includes/admin/trait-cmm-admin-pages.php:127
 #: includes/frontend/trait-cmm-frontend-dish-looks.php:347
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:74
@@ -648,7 +636,7 @@ msgid_plural "%d dishes"
 msgstr[0] "%d rett"
 msgstr[1] "%d retter"
 
-#: includes/class-cmm-quote.php:330 includes/class-cmm-quote.php:341
+#: includes/class-cmm-quote.php:278 includes/class-cmm-quote.php:289
 msgid "On request"
 msgstr "På forespørsel"
 
@@ -661,7 +649,7 @@ msgid "Dish not found."
 msgstr "Fant ikke retten."
 
 #: includes/class-cmm-rest.php:160
-#: includes/admin/trait-cmm-admin-assets.php:267
+#: includes/admin/trait-cmm-admin-assets.php:263
 #: includes/frontend/trait-cmm-frontend-print.php:23
 #: includes/frontend/trait-cmm-frontend-print.php:39
 msgid "Menu not found."
@@ -702,15 +690,15 @@ msgid_plural "%d prices put back."
 msgstr[0] "%d pris satt tilbake."
 msgstr[1] "%d priser satt tilbake."
 
-#: includes/class-cmm-rest.php:529
+#: includes/class-cmm-rest.php:527
 msgid "Ordering is not set up yet. Please contact us directly."
 msgstr "Bestilling er ikke satt opp ennå. Ta gjerne kontakt med oss direkte."
 
-#: includes/class-cmm-rest.php:553
+#: includes/class-cmm-rest.php:551
 msgid "Too many orders were started from your connection. Please wait a few minutes and try again."
 msgstr "For mange bestillinger ble startet fra tilkoblingen din. Vent noen minutter og prøv igjen."
 
-#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:590
+#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:673
 #: includes/admin/trait-cmm-admin-design-basics.php:32
 #: includes/admin/trait-cmm-admin-shortcodes.php:37
 #: includes/cart/trait-cmm-cart-icon.php:30
@@ -722,7 +710,7 @@ msgstr "Handlekurv"
 
 #: includes/class-cmm-texts.php:47
 #: includes/admin/trait-cmm-admin-shortcodes.php:36
-#: includes/helpers/features.php:22 includes/helpers/features.php:137
+#: includes/helpers/features.php:22 includes/helpers/features.php:136
 msgid "Dishes"
 msgstr "Retter"
 
@@ -832,7 +820,7 @@ msgid "We could not find your order. Go back to the menu and click “Continue t
 msgstr "Vi fant ikke bestillingen din. Gå tilbake til menyen og trykk «Gå videre til bestilling» på nytt."
 
 #: includes/class-cmm-wpforms.php:414
-#: includes/admin/trait-cmm-admin-cart.php:430
+#: includes/admin/trait-cmm-admin-cart.php:507
 msgid "Menu: order summary"
 msgstr "Meny: bestillingssammendrag"
 
@@ -850,13 +838,13 @@ msgstr "Velg et bilde"
 
 #: includes/admin/trait-cmm-admin-assets.php:37
 #: includes/admin/trait-cmm-admin-assets.php:225
-#: includes/admin/trait-cmm-admin-cart.php:491
+#: includes/admin/trait-cmm-admin-cart.php:574
 msgid "Add photo"
 msgstr "Legg til bilde"
 
 #: includes/admin/trait-cmm-admin-assets.php:38
 #: includes/admin/trait-cmm-admin-assets.php:226
-#: includes/admin/trait-cmm-admin-cart.php:492
+#: includes/admin/trait-cmm-admin-cart.php:575
 msgid "Change photo"
 msgstr "Endre bilde"
 
@@ -945,7 +933,7 @@ msgid "No dishes with a price were found in the selection."
 msgstr "Ingen retter med pris ble funnet i utvalget."
 
 #: includes/admin/trait-cmm-admin-assets.php:99
-#: includes/admin/trait-cmm-admin-pages.php:370
+#: includes/admin/trait-cmm-admin-pages.php:367
 msgid "Enter how much, and the new prices show here at once."
 msgstr "Skriv inn hvor mye, så vises de nye prisene her med en gang."
 
@@ -954,7 +942,7 @@ msgid "Prices that change: %d"
 msgstr "Priser som endres: %d"
 
 #: includes/admin/trait-cmm-admin-assets.php:102
-#: includes/admin/trait-cmm-admin-pages.php:373
+#: includes/admin/trait-cmm-admin-pages.php:370
 msgid "Change the prices now"
 msgstr "Endre prisene nå"
 
@@ -996,7 +984,7 @@ msgstr "Uten kategori"
 
 #: includes/admin/trait-cmm-admin-assets.php:166
 #: includes/admin/trait-cmm-admin-pages.php:40
-#: includes/db/trait-cmm-db-categories.php:196
+#: includes/db/trait-cmm-db-categories.php:194
 msgid "New category"
 msgstr "Ny kategori"
 
@@ -1013,7 +1001,7 @@ msgid "E.g. Coffee"
 msgstr "F.eks. Kaffe"
 
 #: includes/admin/trait-cmm-admin-assets.php:171
-#: includes/admin/trait-cmm-admin-pages.php:147
+#: includes/admin/trait-cmm-admin-pages.php:144
 msgid "Edit"
 msgstr "Rediger"
 
@@ -1090,12 +1078,12 @@ msgid "Actions"
 msgstr "Handlinger"
 
 #: includes/admin/trait-cmm-admin-assets.php:196
-#: includes/admin/trait-cmm-admin-pages.php:146
+#: includes/admin/trait-cmm-admin-pages.php:143
 msgid "Clone"
 msgstr "Klon"
 
 #: includes/admin/trait-cmm-admin-assets.php:197
-#: includes/admin/trait-cmm-admin-pages.php:149
+#: includes/admin/trait-cmm-admin-pages.php:146
 msgid "Delete"
 msgstr "Slett"
 
@@ -1181,7 +1169,7 @@ msgstr "skjult"
 #: includes/admin/trait-cmm-admin-assets.php:234
 #: includes/admin/trait-cmm-admin-pages.php:87
 #: includes/admin/trait-cmm-admin-pages.php:96
-#: includes/db/trait-cmm-db-menus.php:178
+#: includes/db/trait-cmm-db-menus.php:174
 msgid "New menu"
 msgstr "Ny meny"
 
@@ -1240,7 +1228,7 @@ msgid "One set of dishes for a price per person. On the website the dishes are o
 msgstr "Et sett med retter til pris per person. På nettsiden vises rettene som én liste, uten kategorier og egne priser."
 
 #: includes/admin/trait-cmm-admin-assets.php:251
-#: includes/helpers/features.php:202
+#: includes/helpers/features.php:200
 msgid "Price per person"
 msgstr "Pris per person"
 
@@ -1287,43 +1275,27 @@ msgid "Own price in this menu"
 msgstr "Egen pris i denne menyen"
 
 #: includes/admin/trait-cmm-admin-assets.php:262
-msgid "Season (optional)"
-msgstr "Sesong (valgfritt)"
-
-#: includes/admin/trait-cmm-admin-assets.php:263
-msgid "E.g. a Christmas menu. Leave empty to show it all year."
-msgstr "F.eks. en julemeny. La stå tomt for å vise den hele året."
-
-#: includes/admin/trait-cmm-admin-assets.php:264
-msgid "From date"
-msgstr "Fra dato"
-
-#: includes/admin/trait-cmm-admin-assets.php:265
-msgid "To date"
-msgstr "Til dato"
-
-#: includes/admin/trait-cmm-admin-assets.php:266
 msgid "Save menu"
 msgstr "Lagre menyen"
 
-#: includes/admin/trait-cmm-admin-assets.php:269
-#: includes/admin/trait-cmm-admin-pages.php:149
+#: includes/admin/trait-cmm-admin-assets.php:265
+#: includes/admin/trait-cmm-admin-pages.php:146
 msgid "Delete the menu “%s”? The dishes are not deleted."
 msgstr "Vil du slette menyen «%s»? Rettene blir ikke slettet."
 
-#: includes/admin/trait-cmm-admin-assets.php:270
+#: includes/admin/trait-cmm-admin-assets.php:266
 msgid "Export to Excel"
 msgstr "Eksporter til Excel"
 
-#: includes/admin/trait-cmm-admin-assets.php:271
+#: includes/admin/trait-cmm-admin-assets.php:267
 msgid "Import from Excel"
 msgstr "Importer fra Excel"
 
-#: includes/admin/trait-cmm-admin-assets.php:272
+#: includes/admin/trait-cmm-admin-assets.php:268
 msgid "Save the changes first"
 msgstr "Lagre endringene først"
 
-#: includes/admin/trait-cmm-admin-assets.php:273
+#: includes/admin/trait-cmm-admin-assets.php:269
 msgid "The changes in the menu are not saved and will be lost. Continue?"
 msgstr "Endringene i menyen er ikke lagret og går tapt. Fortsette?"
 
@@ -1331,34 +1303,128 @@ msgstr "Endringene i menyen er ikke lagret og går tapt. Fortsette?"
 msgid "Orders come in through the form “%1$s” on the page %2$s."
 msgstr "Bestillinger kommer inn via skjemaet «%1$s» på siden %2$s."
 
-#: includes/admin/trait-cmm-admin-cart.php:73
+#: includes/admin/trait-cmm-admin-cart.php:48
+#: includes/admin/trait-cmm-admin-cart.php:442
+#: includes/admin/trait-cmm-admin-cart.php:451
+msgid "Order form"
+msgstr "Bestillingsskjema"
+
+#: includes/admin/trait-cmm-admin-cart.php:49
+#: includes/admin/trait-cmm-admin-cart.php:112
+#: includes/admin/trait-cmm-admin-design-basics.php:33
+#: includes/admin/trait-cmm-admin-shortcodes.php:139
+msgid "Cart icon"
+msgstr "Handlekurvikon"
+
+#: includes/admin/trait-cmm-admin-cart.php:52
+#: includes/admin/trait-cmm-admin-settings.php:22
+msgid "Connecting to the website"
+msgstr "Tilkobling til nettstedet"
+
+#: includes/admin/trait-cmm-admin-cart.php:75
+msgid "Copy the shortcode"
+msgstr "Kopier kortkoden"
+
+#: includes/admin/trait-cmm-admin-cart.php:76
+msgid "Click it to copy."
+msgstr "Klikk på den for å kopiere."
+
+#: includes/admin/trait-cmm-admin-cart.php:77
+msgid "the cart icon: the number of dishes and the sum; a click opens the cart"
+msgstr "handlekurvikonet: antall retter og summen; et klikk åpner handlekurven"
+
+#: includes/admin/trait-cmm-admin-cart.php:78
+msgid "the button “Cart · 3 dishes · 1 250 kr”"
+msgstr "knappen «Handlekurv · 3 retter · 1 250 kr»"
+
+#: includes/admin/trait-cmm-admin-cart.php:83
+msgid "Open the settings of the website menu"
+msgstr "Åpne innstillingene for menyen på nettsiden"
+
+#: includes/admin/trait-cmm-admin-cart.php:84
+msgid "Appearance → Menus: choose the top menu of the website."
+msgstr "Utseende → Menyer: velg toppmenyen på nettsiden."
+
+#: includes/admin/trait-cmm-admin-cart.php:87
+msgid "Add a link"
+msgstr "Legg til en lenke"
+
+#: includes/admin/trait-cmm-admin-cart.php:88
+msgid "Custom Links: URL “#”, Link Text: the shortcode, then “Add to Menu”."
+msgstr "Egendefinerte lenker: URL «#», Lenketekst: kortkoden, deretter «Legg til i meny»."
+
+#: includes/admin/trait-cmm-admin-cart.php:91
+msgid "Save the menu"
+msgstr "Lagre menyen"
+
+#: includes/admin/trait-cmm-admin-cart.php:92
+msgid "Drag the item to its place and click “Save Menu”. On the website the cart icon is shown instead of the text."
+msgstr "Dra elementet til sin plass og klikk «Lagre meny». På nettsiden vises handlekurvikonet i stedet for teksten."
+
+#: includes/admin/trait-cmm-admin-cart.php:98
+msgid "Open the header builder of the theme"
+msgstr "Åpne temaets header-bygger"
+
+#: includes/admin/trait-cmm-admin-cart.php:99
+msgid "For example WoodMart → Header builder: edit the header of the website."
+msgstr "For eksempel WoodMart → Header builder: rediger headeren på nettsiden."
+
+#: includes/admin/trait-cmm-admin-cart.php:102
+msgid "Add an element"
+msgstr "Legg til et element"
+
+#: includes/admin/trait-cmm-admin-cart.php:103
+msgid "Drag a “Text/HTML” element to its place and put the shortcode into it."
+msgstr "Dra et «Text/HTML»-element til sin plass og sett kortkoden i det."
+
+#: includes/admin/trait-cmm-admin-cart.php:106
+msgid "Save the header"
+msgstr "Lagre headeren"
+
+#: includes/admin/trait-cmm-admin-cart.php:107
+msgid "Save the header. On the website the cart icon is shown in its place."
+msgstr "Lagre headeren. På nettsiden vises handlekurvikonet på denne plassen."
+
+#: includes/admin/trait-cmm-admin-cart.php:114
+msgid "Way 1. A menu item of the website"
+msgstr "Måte 1. Et menyelement på nettsiden"
+
+#: includes/admin/trait-cmm-admin-cart.php:115
+msgid "Way 2. The header builder of the theme"
+msgstr "Måte 2. Temaets header-bygger"
+
+#: includes/admin/trait-cmm-admin-cart.php:117
+msgid "The look of the icon: Settings → Appearance → Cart icon."
+msgstr "Utseendet på ikonet: Innstillinger → Utseende → Handlekurvikon."
+
+#: includes/admin/trait-cmm-admin-cart.php:145
 msgid "Empty: as now. The panel at the side or the window in the middle (Presets); the cart on its own page takes the lines, the total and the fonts."
 msgstr "Tomt: som nå. Panelet på siden eller vinduet i midten (Forhåndsvalg); handlekurven på egen side får linjene, totalen og skriftene."
 
-#: includes/admin/trait-cmm-admin-cart.php:77
+#: includes/admin/trait-cmm-admin-cart.php:149
 msgid "What a click on the cart icon or button opens. Side panel: the cart at the side of the page, the whole height (its side: Arrangement). Window: the cart in the middle of the screen. Page: goes to a page with [cmm_cart], chosen below."
 msgstr "Hva et klikk på handlekurvikonet eller -knappen åpner. Sidepanel: handlekurven på siden av siden, i hele høyden (siden: Plassering). Vindu: handlekurven midt på skjermen. Side: går til en side med [cmm_cart], valgt nedenfor."
 
-#: includes/admin/trait-cmm-admin-cart.php:79
+#: includes/admin/trait-cmm-admin-cart.php:151
 #: includes/helpers/looks-dish-window.php:19
 msgid "Side panel"
 msgstr "Sidepanel"
 
-#: includes/admin/trait-cmm-admin-cart.php:80
-#: includes/admin/trait-cmm-admin-cart.php:171
+#: includes/admin/trait-cmm-admin-cart.php:152
+#: includes/admin/trait-cmm-admin-cart.php:243
 msgid "Window"
 msgstr "Vindu"
 
-#: includes/admin/trait-cmm-admin-cart.php:81
-#: includes/admin/trait-cmm-admin-cart.php:108
+#: includes/admin/trait-cmm-admin-cart.php:153
+#: includes/admin/trait-cmm-admin-cart.php:180
 msgid "Page"
 msgstr "Side"
 
-#: includes/admin/trait-cmm-admin-cart.php:85
+#: includes/admin/trait-cmm-admin-cart.php:157
 msgid "Besides the cart icon in the menu of the website."
 msgstr "I tillegg til handlekurvikonet i menyen på nettsiden."
 
-#: includes/admin/trait-cmm-admin-cart.php:87
+#: includes/admin/trait-cmm-admin-cart.php:159
 #: includes/admin/trait-cmm-admin-design-categories.php:217
 #: includes/admin/trait-cmm-admin-design-dishes.php:43
 #: includes/admin/trait-cmm-admin-design-filters.php:122
@@ -1366,18 +1432,18 @@ msgstr "I tillegg til handlekurvikonet i menyen på nettsiden."
 msgid "Behaviour"
 msgstr "Oppførsel"
 
-#: includes/admin/trait-cmm-admin-cart.php:88
+#: includes/admin/trait-cmm-admin-cart.php:160
 msgid "A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)"
 msgstr "En flytende handlekurvknapp på sider med en meny (nederst på skjermen når noe ligger i handlekurven)"
 
-#: includes/admin/trait-cmm-admin-cart.php:89
+#: includes/admin/trait-cmm-admin-cart.php:161
 msgid "A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)"
 msgstr "En kort melding etter «Legg til» («Lagt i handlekurven» med «Åpne handlekurven», nederst på skjermen)"
 
-#: includes/admin/trait-cmm-admin-cart.php:93
-#: includes/admin/trait-cmm-admin-cart.php:95
-#: includes/admin/trait-cmm-admin-cart.php:527
-#: includes/admin/trait-cmm-admin-cart.php:529
+#: includes/admin/trait-cmm-admin-cart.php:165
+#: includes/admin/trait-cmm-admin-cart.php:167
+#: includes/admin/trait-cmm-admin-cart.php:610
+#: includes/admin/trait-cmm-admin-cart.php:612
 #: includes/admin/trait-cmm-admin-design-categories.php:44
 #: includes/admin/trait-cmm-admin-design-categories.php:46
 #: includes/admin/trait-cmm-admin-design-dish-window.php:39
@@ -1391,27 +1457,27 @@ msgstr "En kort melding etter «Legg til» («Lagt i handlekurven» med «Åpne 
 msgid "Presets"
 msgstr "Forhåndsvalg"
 
-#: includes/admin/trait-cmm-admin-cart.php:107
-msgid "Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (Settings → Ordering on the website), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed."
-msgstr "Sett [cmm_cart] på den siden. For bestillingsskjemaet er det to måter: «I handlekurven, som et andre steg» (Innstillinger → Bestilling på nettsiden), eller sett bestillingsskjemaet på samme side – da fylles det ut mens kunden velger, og «Gå videre til bestilling» trengs ikke."
+#: includes/admin/trait-cmm-admin-cart.php:179
+msgid "Put [cmm_cart] on that page: the cart is shown there. What “Continue to order” does: Settings → Connecting to the website → Order form."
+msgstr "Sett [cmm_cart] på den siden: handlekurven vises der. Hva «Gå videre til bestilling» gjør: Innstillinger → Tilkobling til nettstedet → Bestillingsskjema."
 
-#: includes/admin/trait-cmm-admin-cart.php:115
+#: includes/admin/trait-cmm-admin-cart.php:187
 msgid "— Choose a page —"
 msgstr "— Velg en side —"
 
-#: includes/admin/trait-cmm-admin-cart.php:122
+#: includes/admin/trait-cmm-admin-cart.php:194
 msgid "Choose a published page. Until then the cart opens at the side of the page."
 msgstr "Velg en publisert side. Inntil da åpnes handlekurven på siden av skjermen."
 
-#: includes/admin/trait-cmm-admin-cart.php:129
+#: includes/admin/trait-cmm-admin-cart.php:201
 msgid "Width: the most the cart takes; on a narrower screen it is narrower. Empty on the computer: 440 px for the panel, 560 px for the window; on a tablet or phone: as on the larger screen."
 msgstr "Bredde: det meste handlekurven tar; på en smalere skjerm blir den smalere. Tomt på datamaskinen: 440 px for panelet, 560 px for vinduet; på nettbrett eller mobil: som på den større skjermen."
 
-#: includes/admin/trait-cmm-admin-cart.php:130
+#: includes/admin/trait-cmm-admin-cart.php:202
 msgid "Where and how wide the cart opens, and the page behind it. Side: of the panel (the window opens in the middle). Backdrop: the colour over the page behind the cart (its opacity in the colour). Empty: as now (the greyed value)."
 msgstr "Hvor og hvor bred handlekurven åpnes, og siden bak den. Side: for panelet (vinduet åpnes i midten). Bakteppe: fargen over siden bak handlekurven (gjennomsiktigheten i fargen). Tomt: som nå (den grå verdien)."
 
-#: includes/admin/trait-cmm-admin-cart.php:133
+#: includes/admin/trait-cmm-admin-cart.php:205
 #: includes/admin/trait-cmm-admin-design-categories.php:61
 #: includes/admin/trait-cmm-admin-design-dish-window.php:60
 #: includes/admin/trait-cmm-admin-design-dishes.php:118
@@ -1421,11 +1487,11 @@ msgstr "Hvor og hvor bred handlekurven åpnes, og siden bak den. Side: for panel
 msgid "Arrangement"
 msgstr "Plassering"
 
-#: includes/admin/trait-cmm-admin-cart.php:137
+#: includes/admin/trait-cmm-admin-cart.php:209
 msgid "Side of the panel"
 msgstr "Side for panelet"
 
-#: includes/admin/trait-cmm-admin-cart.php:139
+#: includes/admin/trait-cmm-admin-cart.php:211
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:62
 #: includes/admin/trait-cmm-admin-design-complex.php:143
@@ -1437,8 +1503,8 @@ msgstr "Side for panelet"
 msgid "Right"
 msgstr "Høyre"
 
-#: includes/admin/trait-cmm-admin-cart.php:140
-#: includes/admin/trait-cmm-admin-cart.php:252
+#: includes/admin/trait-cmm-admin-cart.php:212
+#: includes/admin/trait-cmm-admin-cart.php:324
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:60
 #: includes/admin/trait-cmm-admin-design-complex.php:142
@@ -1449,44 +1515,44 @@ msgstr "Høyre"
 msgid "Left"
 msgstr "Venstre"
 
-#: includes/admin/trait-cmm-admin-cart.php:152
+#: includes/admin/trait-cmm-admin-cart.php:224
 msgid "Content of the cart"
 msgstr "Innholdet i handlekurven"
 
-#: includes/admin/trait-cmm-admin-cart.php:155
+#: includes/admin/trait-cmm-admin-cart.php:227
 msgid "Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it."
 msgstr "Under «Gå videre til bestilling». Teksten: Innstillinger → Tekster. Behold en setning om at bestillingen ikke er bindende før du bekrefter den."
 
-#: includes/admin/trait-cmm-admin-cart.php:168
-#: includes/admin/trait-cmm-admin-cart.php:179
+#: includes/admin/trait-cmm-admin-cart.php:240
+#: includes/admin/trait-cmm-admin-cart.php:251
 msgid "Look of the cart"
 msgstr "Utseendet til handlekurven"
 
-#: includes/admin/trait-cmm-admin-cart.php:172
+#: includes/admin/trait-cmm-admin-cart.php:244
 msgid "Title"
 msgstr "Tittel"
 
-#: includes/admin/trait-cmm-admin-cart.php:173
+#: includes/admin/trait-cmm-admin-cart.php:245
 msgid "Photo of the dish"
 msgstr "Bildet av retten"
 
-#: includes/admin/trait-cmm-admin-cart.php:174 includes/helpers/format.php:216
+#: includes/admin/trait-cmm-admin-cart.php:246 includes/helpers/format.php:199
 msgid "Name of the dish"
 msgstr "Navnet på retten"
 
-#: includes/admin/trait-cmm-admin-cart.php:175
+#: includes/admin/trait-cmm-admin-cart.php:247
 msgid "Price of the dish"
 msgstr "Prisen på retten"
 
-#: includes/admin/trait-cmm-admin-cart.php:176
+#: includes/admin/trait-cmm-admin-cart.php:248
 msgid "Total and bottom"
 msgstr "Total og bunn"
 
-#: includes/admin/trait-cmm-admin-cart.php:217
+#: includes/admin/trait-cmm-admin-cart.php:289
 msgid "Line between the dishes"
 msgstr "Linje mellom rettene"
 
-#: includes/admin/trait-cmm-admin-cart.php:253
+#: includes/admin/trait-cmm-admin-cart.php:325
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:61
 #: includes/admin/trait-cmm-admin-design-menus.php:342
@@ -1494,150 +1560,149 @@ msgstr "Linje mellom rettene"
 msgid "Centre"
 msgstr "Midtstilt"
 
-#: includes/admin/trait-cmm-admin-cart.php:271
+#: includes/admin/trait-cmm-admin-cart.php:343
 #: includes/admin/trait-cmm-admin-design-complex.php:130
 #: includes/admin/trait-cmm-admin-design-dish-window.php:133
 #: includes/admin/trait-cmm-admin-design-dishes.php:293
 msgid "Show the photo"
 msgstr "Vis bildet"
 
-#: includes/admin/trait-cmm-admin-cart.php:278
+#: includes/admin/trait-cmm-admin-cart.php:350
 #: includes/admin/trait-cmm-admin-design-complex.php:146
 #: includes/admin/trait-cmm-admin-design-dishes.php:323
 msgid "Picture size"
 msgstr "Bildestørrelse"
 
-#: includes/admin/trait-cmm-admin-cart.php:339
+#: includes/admin/trait-cmm-admin-cart.php:411
 msgid "Line over the total"
 msgstr "Linje over totalen"
 
-#: includes/admin/trait-cmm-admin-cart.php:370
-#: includes/admin/trait-cmm-admin-cart.php:379
-msgid "Order form"
-msgstr "Bestillingsskjema"
-
-#: includes/admin/trait-cmm-admin-cart.php:373
+#: includes/admin/trait-cmm-admin-cart.php:445
 msgid "“Continue to order” in the cart opens your order form with the chosen dishes already filled in."
 msgstr "«Gå videre til bestilling» i handlekurven åpner bestillingsskjemaet ditt med de valgte rettene allerede fylt inn."
 
-#: includes/admin/trait-cmm-admin-cart.php:375
+#: includes/admin/trait-cmm-admin-cart.php:447
 msgid "WPForms is not active. Activate WPForms to use ordering."
 msgstr "WPForms er ikke aktivert. Aktiver WPForms for å bruke bestilling."
 
-#: includes/admin/trait-cmm-admin-cart.php:381
+#: includes/admin/trait-cmm-admin-cart.php:453
 msgid "— Choose a form —"
 msgstr "— Velg et skjema —"
 
-#: includes/admin/trait-cmm-admin-cart.php:389
-msgid "Where the form opens"
-msgstr "Hvor skjemaet åpnes"
+#: includes/admin/trait-cmm-admin-cart.php:465
+msgid "After “Continue to order”"
+msgstr "Etter «Gå videre til bestilling»"
 
-#: includes/admin/trait-cmm-admin-cart.php:390
-msgid "On its own page (the page where the form is placed)"
-msgstr "På sin egen side (siden der skjemaet står)"
+#: includes/admin/trait-cmm-admin-cart.php:466
+msgid "The form in the cart, as a second step"
+msgstr "Skjemaet i handlekurven, som et andre steg"
 
-#: includes/admin/trait-cmm-admin-cart.php:391
-msgid "In the cart, as a second step"
-msgstr "I handlekurven, som et andre steg"
+#: includes/admin/trait-cmm-admin-cart.php:467
+msgid "Go to the page with the form (“%s”)"
+msgstr "Gå til siden med skjemaet («%s»)"
 
-#: includes/admin/trait-cmm-admin-cart.php:395
+#: includes/admin/trait-cmm-admin-cart.php:467
+msgid "Go to the page with the form"
+msgstr "Gå til siden med skjemaet"
+
+#: includes/admin/trait-cmm-admin-cart.php:469
+msgid "How the cart itself opens (side panel, window or page): Settings → Appearance → Cart."
+msgstr "Hvordan selve handlekurven åpnes (sidepanel, vindu eller side): Innstillinger → Utseende → Handlekurv."
+
+#: includes/admin/trait-cmm-admin-cart.php:472
 msgid "Choose the order form and save. Until then customers cannot send the order."
 msgstr "Velg bestillingsskjemaet og lagre. Inntil da kan kundene ikke sende bestillingen."
 
-#: includes/admin/trait-cmm-admin-cart.php:398
+#: includes/admin/trait-cmm-admin-cart.php:475
 msgid "The form “%s” has no field for the order yet."
 msgstr "Skjemaet «%s» har ikke noe felt for bestillingen ennå."
 
-#: includes/admin/trait-cmm-admin-cart.php:399
+#: includes/admin/trait-cmm-admin-cart.php:476
 msgid "Click “Save settings”: the field is added by itself. If it does not work, add a paragraph text field in WPForms with the smart tag “Menu: order summary” as its default value."
 msgstr "Klikk «Lagre innstillinger»: feltet legges til av seg selv. Hvis det ikke virker, legg til et avsnittsfelt i WPForms med smart-taggen «Menu: order summary» som standardverdi."
 
-#: includes/admin/trait-cmm-admin-cart.php:402
+#: includes/admin/trait-cmm-admin-cart.php:479
 msgid "Ready: the form “%s” opens in the cart after “Continue to order”."
 msgstr "Klart: skjemaet «%s» åpnes i handlekurven etter «Gå videre til bestilling»."
 
-#: includes/admin/trait-cmm-admin-cart.php:404
+#: includes/admin/trait-cmm-admin-cart.php:481
 msgid "Tip: turn on “Enable AJAX form submission” in the settings of the form in WPForms. Then the thank-you message appears in the cart without reloading the page."
 msgstr "Tips: slå på «Enable AJAX form submission» i innstillingene for skjemaet i WPForms. Da vises takkemeldingen i handlekurven uten at siden lastes på nytt."
 
-#: includes/admin/trait-cmm-admin-cart.php:409
+#: includes/admin/trait-cmm-admin-cart.php:486
 msgid "The order form “%s” is not on a published page yet."
 msgstr "Bestillingsskjemaet «%s» er ikke på en publisert side ennå."
 
-#: includes/admin/trait-cmm-admin-cart.php:412
+#: includes/admin/trait-cmm-admin-cart.php:489
 msgid "The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed."
 msgstr "Bestillingen havner i feltet «Bestilling» i skjemaet, i e-posten og i WPForms → Entries. Andre skjemaer på nettsiden endres ikke."
 
-#: includes/admin/trait-cmm-admin-cart.php:434
+#: includes/admin/trait-cmm-admin-cart.php:511
 msgid "Create the form in WPForms"
 msgstr "Lag skjemaet i WPForms"
 
-#: includes/admin/trait-cmm-admin-cart.php:435
+#: includes/admin/trait-cmm-admin-cart.php:512
 msgid "WPForms → Add New. Add the fields you need: name, phone, e-mail, date and time, delivery or pick-up, a message. Add a “Paragraph Text” field named “Order” for the list of dishes."
 msgstr "WPForms → Legg til ny (Add New). Legg til feltene du trenger: navn, telefon, e-post, dato og tid, levering eller henting, en melding. Legg til et «Avsnittstekst»-felt (Paragraph Text) med navnet «Bestilling» for listen over retter."
 
-#: includes/admin/trait-cmm-admin-cart.php:439
+#: includes/admin/trait-cmm-admin-cart.php:515
 msgid "Choose the form here"
 msgstr "Velg skjemaet her"
 
-#: includes/admin/trait-cmm-admin-cart.php:440
-msgid "Choose it under “Order form”, choose where it opens and click “Save settings”."
-msgstr "Velg det under «Bestillingsskjema», velg hvor det åpnes, og klikk «Lagre innstillinger»."
+#: includes/admin/trait-cmm-admin-cart.php:516
+msgid "Choose it under “Order form”, choose what “Continue to order” does and click “Save settings”."
+msgstr "Velg det under «Bestillingsskjema», velg hva «Gå videre til bestilling» gjør, og klikk «Lagre innstillinger»."
 
-#: includes/admin/trait-cmm-admin-cart.php:444
+#: includes/admin/trait-cmm-admin-cart.php:519
 msgid "Give the “Order” field the smart tag"
 msgstr "Gi feltet «Bestilling» den smarte taggen"
 
-#: includes/admin/trait-cmm-admin-cart.php:446
+#: includes/admin/trait-cmm-admin-cart.php:521
 msgid "In WPForms open the field → Advanced → Default Value → Show Smart Tags → “%s”. If the form has no such field, saving here adds it by itself. Put the same smart tag (or {all_fields}) into the message of the e-mail under Settings → Notifications."
 msgstr "I WPForms åpner du feltet → Avansert (Advanced) → Standardverdi (Default Value) → Vis smarte tagger (Show Smart Tags) → «%s». Har skjemaet ikke et slikt felt, legges det til av seg selv når du lagrer her. Sett den samme taggen (eller {all_fields}) inn i e-postteksten under Innstillinger → Varsler (Settings → Notifications)."
 
-#: includes/admin/trait-cmm-admin-cart.php:450
+#: includes/admin/trait-cmm-admin-cart.php:524
 msgid "Put the form on a page"
 msgstr "Legg skjemaet på en side"
 
-#: includes/admin/trait-cmm-admin-cart.php:451
+#: includes/admin/trait-cmm-admin-cart.php:525
 msgid "Not needed: the form opens in the cart. Tip: turn on “Enable AJAX form submission” in the form’s settings in WPForms."
 msgstr "Ikke nødvendig: skjemaet åpnes i handlekurven. Tips: slå på «Enable AJAX form submission» i skjemaets innstillinger i WPForms."
 
-#: includes/admin/trait-cmm-admin-cart.php:451
+#: includes/admin/trait-cmm-admin-cart.php:525
 msgid "Add the form to a page (in WPBakery or the block editor: the WPForms element) and publish the page."
 msgstr "Legg skjemaet på en side (i WPBakery eller blokkredigeringen: WPForms-elementet) og publiser siden."
 
-#: includes/admin/trait-cmm-admin-cart.php:455
+#: includes/admin/trait-cmm-admin-cart.php:528
 msgid "Test it"
 msgstr "Test at det virker"
 
-#: includes/admin/trait-cmm-admin-cart.php:456
+#: includes/admin/trait-cmm-admin-cart.php:529
 msgid "On the website put a dish in the cart and click “Continue to order”: the “Order” field shows the dishes. Send the form and check the e-mail and WPForms → Entries."
 msgstr "Legg en rett i handlekurven på nettstedet og klikk «Gå videre til bestilling»: feltet «Bestilling» viser rettene. Send skjemaet og sjekk e-posten og WPForms → Oppføringer (Entries)."
 
-#: includes/admin/trait-cmm-admin-cart.php:462
+#: includes/admin/trait-cmm-admin-cart.php:532
 msgid "How to connect WPForms"
 msgstr "Slik kobler du til WPForms"
 
-#: includes/admin/trait-cmm-admin-cart.php:468
+#: includes/admin/trait-cmm-admin-cart.php:551
 msgid "Step %1$d. %2$s"
 msgstr "Trinn %1$d. %2$s"
 
-#: includes/admin/trait-cmm-admin-cart.php:469
-msgid "done"
-msgstr "ferdig"
-
-#: includes/admin/trait-cmm-admin-cart.php:519
+#: includes/admin/trait-cmm-admin-cart.php:602
 msgid "What the cart icon shows: the icon, the text (like a normal menu item) or both. On each screen (the icons at the right); on a tablet or phone, until one is chosen: as on the larger screen (its tile outlined)."
 msgstr "Hva handlekurvikonet viser: ikonet, teksten (som et vanlig menypunkt) eller begge. På hver skjerm (ikonene til høyre); på nettbrett eller mobil, til noe er valgt: som på den større skjermen (flisen er markert)."
 
-#: includes/admin/trait-cmm-admin-cart.php:521
-#: includes/admin/trait-cmm-admin-cart.php:561
+#: includes/admin/trait-cmm-admin-cart.php:604
+#: includes/admin/trait-cmm-admin-cart.php:644
 #: includes/admin/trait-cmm-admin-design-filters.php:217
 #: includes/cart/trait-cmm-cart-icon.php:19
 msgid "Icon"
 msgstr "Ikon"
 
-#: includes/admin/trait-cmm-admin-cart.php:522
-#: includes/admin/trait-cmm-admin-cart.php:562
-#: includes/admin/trait-cmm-admin-cart.php:589
+#: includes/admin/trait-cmm-admin-cart.php:605
+#: includes/admin/trait-cmm-admin-cart.php:645
+#: includes/admin/trait-cmm-admin-cart.php:672
 #: includes/admin/trait-cmm-admin-design-categories.php:72
 #: includes/admin/trait-cmm-admin-design-categories.php:109
 #: includes/admin/trait-cmm-admin-design-complex.php:101
@@ -1651,7 +1716,7 @@ msgstr "Ikon"
 msgid "Text"
 msgstr "Tekst"
 
-#: includes/admin/trait-cmm-admin-cart.php:523
+#: includes/admin/trait-cmm-admin-cart.php:606
 #: includes/admin/trait-cmm-admin-design-complex.php:176
 #: includes/admin/trait-cmm-admin-design-dish-window.php:237
 #: includes/admin/trait-cmm-admin-design-dishes.php:419
@@ -1661,28 +1726,28 @@ msgstr "Tekst"
 msgid "Icon and text"
 msgstr "Ikon og tekst"
 
-#: includes/admin/trait-cmm-admin-cart.php:563
+#: includes/admin/trait-cmm-admin-cart.php:646
 msgid "Number and sum"
 msgstr "Antall og sum"
 
-#: includes/admin/trait-cmm-admin-cart.php:567
-#: includes/admin/trait-cmm-admin-cart.php:568
+#: includes/admin/trait-cmm-admin-cart.php:650
+#: includes/admin/trait-cmm-admin-cart.php:651
 msgid "Style of the cart icon"
 msgstr "Stil på handlekurvikonet"
 
-#: includes/admin/trait-cmm-admin-cart.php:579
+#: includes/admin/trait-cmm-admin-cart.php:662
 msgid "Back to the standard icon"
 msgstr "Tilbake til standardikonet"
 
-#: includes/admin/trait-cmm-admin-cart.php:579
+#: includes/admin/trait-cmm-admin-cart.php:662
 msgid "Replace the icon"
 msgstr "Bytt ikonet"
 
-#: includes/admin/trait-cmm-admin-cart.php:582
+#: includes/admin/trait-cmm-admin-cart.php:665
 msgid "Size of the icon"
 msgstr "Størrelse på ikonet"
 
-#: includes/admin/trait-cmm-admin-cart.php:611
+#: includes/admin/trait-cmm-admin-cart.php:694
 msgid "Next to the icon or text"
 msgstr "Ved siden av ikonet eller teksten"
 
@@ -1712,23 +1777,14 @@ msgstr "Rettkort"
 msgid "Dish window"
 msgstr "Rettvindu"
 
-#: includes/admin/trait-cmm-admin-design-basics.php:33
-#: includes/admin/trait-cmm-admin-shortcodes.php:139
-msgid "Cart icon"
-msgstr "Handlekurvikon"
-
 #: includes/admin/trait-cmm-admin-design-basics.php:37
 #: includes/admin/trait-cmm-admin-settings.php:20
 msgid "Appearance"
 msgstr "Utseende"
 
 #: includes/admin/trait-cmm-admin-design-basics.php:43
-msgid "Show the preview"
-msgstr "Vis forhåndsvisningen"
-
-#: includes/admin/trait-cmm-admin-design-basics.php:43
-msgid "Hide the preview"
-msgstr "Skjul forhåndsvisningen"
+msgid "Update the preview"
+msgstr "Oppdater forhåndsvisningen"
 
 #: includes/admin/trait-cmm-admin-design-basics.php:50
 msgid "Colours and shape"
@@ -3026,7 +3082,7 @@ msgstr "Skjerm"
 
 #: includes/admin/trait-cmm-admin-fields.php:144
 #: includes/admin/trait-cmm-admin-fields.php:365
-#: includes/admin/trait-cmm-admin-pages.php:351
+#: includes/admin/trait-cmm-admin-pages.php:348
 msgid "Unit"
 msgstr "Enhet"
 
@@ -3048,7 +3104,7 @@ msgid "Own…"
 msgstr "Egen…"
 
 #: includes/admin/trait-cmm-admin-fields.php:193
-#: includes/admin/trait-cmm-admin-pages.php:384
+#: includes/admin/trait-cmm-admin-pages.php:381
 msgid "Search by name…"
 msgstr "Søk etter navn…"
 
@@ -3252,137 +3308,137 @@ msgstr "Bestilling: på"
 msgid "Ordering: off"
 msgstr "Bestilling: av"
 
-#: includes/admin/trait-cmm-admin-pages.php:136
+#: includes/admin/trait-cmm-admin-pages.php:133
 msgid "Inside: %s"
 msgstr "Inne i: %s"
 
-#: includes/admin/trait-cmm-admin-pages.php:140
+#: includes/admin/trait-cmm-admin-pages.php:137
 msgid "Contains: %s"
 msgstr "Inneholder: %s"
 
-#: includes/admin/trait-cmm-admin-pages.php:148
+#: includes/admin/trait-cmm-admin-pages.php:145
 msgid "Download this menu as a file for Excel"
 msgstr "Last ned denne menyen som en fil for Excel"
 
-#: includes/admin/trait-cmm-admin-pages.php:223
+#: includes/admin/trait-cmm-admin-pages.php:220
 msgid "No dishes in this menu yet. Click “Edit” to choose them."
 msgstr "Det er ingen retter i denne menyen ennå. Klikk på «Rediger» for å velge dem."
 
-#: includes/admin/trait-cmm-admin-pages.php:304
+#: includes/admin/trait-cmm-admin-pages.php:301
 msgid "Change prices"
 msgstr "Endre priser"
 
-#: includes/admin/trait-cmm-admin-pages.php:305
-#: includes/admin/trait-cmm-admin-pages.php:382
+#: includes/admin/trait-cmm-admin-pages.php:302
+#: includes/admin/trait-cmm-admin-pages.php:379
 msgid "All prices"
 msgstr "Alle priser"
 
-#: includes/admin/trait-cmm-admin-pages.php:318
+#: includes/admin/trait-cmm-admin-pages.php:315
 msgid "Undo this change"
 msgstr "Angre denne endringen"
 
-#: includes/admin/trait-cmm-admin-pages.php:323
+#: includes/admin/trait-cmm-admin-pages.php:320
 msgid "Which dishes?"
 msgstr "Hvilke retter?"
 
-#: includes/admin/trait-cmm-admin-pages.php:325
+#: includes/admin/trait-cmm-admin-pages.php:322
 msgid "Only in some categories or menus"
 msgstr "Bare i noen kategorier eller menyer"
 
-#: includes/admin/trait-cmm-admin-pages.php:343
-#: includes/admin/trait-cmm-admin-pages.php:350
+#: includes/admin/trait-cmm-admin-pages.php:340
+#: includes/admin/trait-cmm-admin-pages.php:347
 msgid "How much?"
 msgstr "Hvor mye?"
 
-#: includes/admin/trait-cmm-admin-pages.php:345
+#: includes/admin/trait-cmm-admin-pages.php:342
 msgid "How"
 msgstr "Hvordan"
 
-#: includes/admin/trait-cmm-admin-pages.php:346
+#: includes/admin/trait-cmm-admin-pages.php:343
 msgid "Raise prices by"
 msgstr "Øk prisene med"
 
-#: includes/admin/trait-cmm-admin-pages.php:347
+#: includes/admin/trait-cmm-admin-pages.php:344
 msgid "Lower prices by"
 msgstr "Senk prisene med"
 
-#: includes/admin/trait-cmm-admin-pages.php:348
+#: includes/admin/trait-cmm-admin-pages.php:345
 msgid "Set the price to"
 msgstr "Sett prisen til"
 
-#: includes/admin/trait-cmm-admin-pages.php:352
+#: includes/admin/trait-cmm-admin-pages.php:349
 msgid "percent (%)"
 msgstr "prosent (%)"
 
-#: includes/admin/trait-cmm-admin-pages.php:354
+#: includes/admin/trait-cmm-admin-pages.php:351
 msgid "amount (%s)"
 msgstr "beløp (%s)"
 
-#: includes/admin/trait-cmm-admin-pages.php:357
+#: includes/admin/trait-cmm-admin-pages.php:354
 msgid "Rounding"
 msgstr "Avrunding"
 
-#: includes/admin/trait-cmm-admin-pages.php:368
+#: includes/admin/trait-cmm-admin-pages.php:365
 msgid "What changes"
 msgstr "Hva som endres"
 
-#: includes/admin/trait-cmm-admin-pages.php:383
+#: includes/admin/trait-cmm-admin-pages.php:380
 msgid "Change any prices here and save them together."
 msgstr "Endre hvilke priser som helst her og lagre dem samlet."
 
-#: includes/admin/trait-cmm-admin-pages.php:387
+#: includes/admin/trait-cmm-admin-pages.php:384
 msgid "Save prices"
 msgstr "Lagre prisene"
 
-#: includes/admin/trait-cmm-admin-pages.php:418
+#: includes/admin/trait-cmm-admin-pages.php:415
 msgid "Import finished: %1$d new dishes, %2$d updated."
 msgstr "Importen er ferdig: %1$d nye retter, %2$d oppdaterte."
 
-#: includes/admin/trait-cmm-admin-pages.php:421
+#: includes/admin/trait-cmm-admin-pages.php:418
 msgid "Menu in Excel"
 msgstr "Menyen i Excel"
 
-#: includes/admin/trait-cmm-admin-pages.php:422
+#: includes/admin/trait-cmm-admin-pages.php:419
 msgid "For changing many dishes and prices at once in Excel."
 msgstr "For å endre mange retter og priser på én gang i Excel."
 
-#: includes/admin/trait-cmm-admin-pages.php:426
+#: includes/admin/trait-cmm-admin-pages.php:423
 msgid "Click “Excel” on a menu card and open the file in Excel."
 msgstr "Klikk på «Excel» på et menykort og åpne filen i Excel."
 
-#: includes/admin/trait-cmm-admin-pages.php:427
+#: includes/admin/trait-cmm-admin-pages.php:424
 msgid "Change or add rows. Keep the column headings."
 msgstr "Endre eller legg til rader. La kolonneoverskriftene stå."
 
-#: includes/admin/trait-cmm-admin-pages.php:428
+#: includes/admin/trait-cmm-admin-pages.php:425
 msgid "Save as “CSV UTF-8” and upload it here."
 msgstr "Lagre som «CSV UTF-8» og last opp her."
 
-#: includes/admin/trait-cmm-admin-pages.php:434
+#: includes/admin/trait-cmm-admin-pages.php:431
 msgid "Update existing dishes and add new ones"
 msgstr "Oppdater eksisterende retter og legg til nye"
 
-#: includes/admin/trait-cmm-admin-pages.php:435
+#: includes/admin/trait-cmm-admin-pages.php:432
 msgid "Just add all rows as new dishes"
 msgstr "Bare legg til alle radene som nye retter"
 
-#: includes/admin/trait-cmm-admin-pages.php:436
+#: includes/admin/trait-cmm-admin-pages.php:433
 msgid "Start import"
 msgstr "Importer"
 
-#: includes/admin/trait-cmm-admin-pages.php:438
+#: includes/admin/trait-cmm-admin-pages.php:435
 msgid "The dishes go into the right menu by themselves (the “Menu: …” column). Missing categories and menus are created."
 msgstr "Rettene havner selv i riktig meny (kolonnen «Meny: …»). Manglende kategorier og menyer opprettes."
 
-#: includes/admin/trait-cmm-admin-pages.php:442
+#: includes/admin/trait-cmm-admin-pages.php:439
 msgid "Columns in the file"
 msgstr "Kolonner i filen"
 
-#: includes/admin/trait-cmm-admin-pages.php:444
+#: includes/admin/trait-cmm-admin-pages.php:441
 msgid "leave empty for new dishes"
 msgstr "la stå tom for nye retter"
 
-#: includes/admin/trait-cmm-admin-pages.php:449
+#: includes/admin/trait-cmm-admin-pages.php:446
 msgid "one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu."
 msgstr "én kolonne per meny: tom = ikke i menyen, «%s» = med i den til rettens pris, et tall = med i den med egen pris. En ny kolonne legger til en ny meny."
 
@@ -3390,10 +3446,6 @@ msgstr "én kolonne per meny: tom = ikke i menyen, «%s» = med i den til retten
 #: includes/admin/trait-cmm-admin-settings.php:75
 msgid "General"
 msgstr "Generelt"
-
-#: includes/admin/trait-cmm-admin-settings.php:22
-msgid "Ordering on the website"
-msgstr "Bestilling på nettsiden"
 
 #: includes/admin/trait-cmm-admin-settings.php:23
 msgid "Texts"
@@ -3411,6 +3463,7 @@ msgid "Access"
 msgstr "Tilgang"
 
 #: includes/admin/trait-cmm-admin-settings.php:26
+#: includes/admin/trait-cmm-admin-settings.php:268
 msgid "Maintenance"
 msgstr "Vedlikehold"
 
@@ -3501,177 +3554,206 @@ msgstr "Finn en tekst…"
 msgid "No text found."
 msgstr "Fant ingen tekst."
 
-#: includes/admin/trait-cmm-admin-settings.php:258
-msgid "Backup and restore"
-msgstr "Sikkerhetskopi og gjenoppretting"
+#: includes/admin/trait-cmm-admin-settings.php:261
+msgid "Backup"
+msgstr "Sikkerhetskopi"
 
-#: includes/admin/trait-cmm-admin-settings.php:259
+#: includes/admin/trait-cmm-admin-settings.php:262
+msgid "Restoring"
+msgstr "Gjenoppretting"
+
+#: includes/admin/trait-cmm-admin-settings.php:263
+msgid "Reset and delete"
+msgstr "Tilbakestill og slett"
+
+#: includes/admin/trait-cmm-admin-settings.php:276
+msgid "Download a backup"
+msgstr "Last ned en sikkerhetskopi"
+
+#: includes/admin/trait-cmm-admin-settings.php:277
 msgid "A ZIP file with the photos in it, which only this plugin can open. For a copy before big changes or to move the menu to another website."
 msgstr "En ZIP-fil med bildene, som bare denne utvidelsen kan åpne. For en kopi før store endringer eller for å flytte menyen til en annen nettside."
 
-#: includes/admin/trait-cmm-admin-settings.php:269
+#: includes/admin/trait-cmm-admin-settings.php:283
+msgid "Full backup"
+msgstr "Full sikkerhetskopi"
+
+#: includes/admin/trait-cmm-admin-settings.php:284
+#: includes/admin/trait-cmm-admin-settings.php:290
+msgid "In it:"
+msgstr "Inneholder:"
+
+#: includes/admin/trait-cmm-admin-settings.php:284
+msgid "dishes, categories, menus, photos – and all the settings (appearance, connecting to the website, general, prices) and the texts."
+msgstr "retter, kategorier, menyer, bilder – og alle innstillingene (utseende, tilkobling til nettstedet, generelt, priser) og tekstene."
+
+#: includes/admin/trait-cmm-admin-settings.php:285
+msgid "Restoring it makes the menu on the other website the same as here: the dishes and the look."
+msgstr "Når den gjenopprettes, blir menyen på den andre nettsiden lik som her: rettene og utseendet."
+
+#: includes/admin/trait-cmm-admin-settings.php:286
+msgid "Download full backup (ZIP)"
+msgstr "Last ned full sikkerhetskopi (ZIP)"
+
+#: includes/admin/trait-cmm-admin-settings.php:289
+#: includes/admin/trait-cmm-admin-shortcodes.php:372
+msgid "Only the dishes"
+msgstr "Bare rettene"
+
+#: includes/admin/trait-cmm-admin-settings.php:290
+msgid "dishes, categories, menus, photos. No settings and no texts."
+msgstr "retter, kategorier, menyer, bilder. Ingen innstillinger og ingen tekster."
+
+#: includes/admin/trait-cmm-admin-settings.php:291
+msgid "Restoring it changes the dishes, not the look: the website keeps its own settings and texts."
+msgstr "Når den gjenopprettes, endres rettene, ikke utseendet: nettsiden beholder sine egne innstillinger og tekster."
+
+#: includes/admin/trait-cmm-admin-settings.php:292
+msgid "Download only the dishes (ZIP)"
+msgstr "Last ned bare rettene (ZIP)"
+
+#: includes/admin/trait-cmm-admin-settings.php:295
+msgid "Never in a backup: the pages of the website with the menu on them, the WPForms form and the orders sent with it, the theme."
+msgstr "Aldri i en sikkerhetskopi: sidene på nettsiden med menyen, WPForms-skjemaet og bestillingene sendt med det, temaet."
+
+#: includes/admin/trait-cmm-admin-settings.php:302
+msgid "Restore from a backup"
+msgstr "Gjenopprett fra en sikkerhetskopi"
+
+#: includes/admin/trait-cmm-admin-settings.php:313
+msgid "Largest file this server accepts: %s."
+msgstr "Største fil denne serveren tar imot: %s."
+
+#: includes/admin/trait-cmm-admin-settings.php:314
+msgid "Keep the settings and texts of this website (only the dishes from the file; the look does not change)"
+msgstr "Behold innstillingene og tekstene på denne nettsiden (bare rettene fra filen; utseendet endres ikke)"
+
+#: includes/admin/trait-cmm-admin-settings.php:315
+msgid "I understand that the current menu data will be replaced"
+msgstr "Jeg forstår at de nåværende menydataene blir erstattet"
+
+#: includes/admin/trait-cmm-admin-settings.php:316
+msgid "Replace all dishes, categories and menus with the ones in the backup?"
+msgstr "Erstatte alle retter, kategorier og menyer med dem i sikkerhetskopien?"
+
+#: includes/admin/trait-cmm-admin-settings.php:316
+msgid "Restore"
+msgstr "Gjenopprett"
+
+#: includes/admin/trait-cmm-admin-settings.php:322
+msgid "How restoring works"
+msgstr "Slik fungerer gjenoppretting"
+
+#: includes/admin/trait-cmm-admin-settings.php:325
+msgid "Keep a copy"
+msgstr "Ta vare på en kopi"
+
+#: includes/admin/trait-cmm-admin-settings.php:326
+msgid "Download a backup of the current menu first (the Backup tab) if you may need it."
+msgstr "Last ned en sikkerhetskopi av den nåværende menyen først (fanen Sikkerhetskopi) hvis du kan få bruk for den."
+
+#: includes/admin/trait-cmm-admin-settings.php:329
+msgid "Choose the file"
+msgstr "Velg filen"
+
+#: includes/admin/trait-cmm-admin-settings.php:330
+msgid "A ZIP made with “Download a backup” on this or another website."
+msgstr "En ZIP laget med «Last ned en sikkerhetskopi» på denne eller en annen nettside."
+
+#: includes/admin/trait-cmm-admin-settings.php:333
+msgid "Choose what to take"
+msgstr "Velg hva som tas med"
+
+#: includes/admin/trait-cmm-admin-settings.php:334
+msgid "A full backup also brings its settings and texts, unless “Keep the settings and texts of this website” is ticked; the order form and the cart page only when the same ones are on this website. A backup of only the dishes: the settings and texts of this website stay."
+msgstr "En full sikkerhetskopi tar også med sine innstillinger og tekster, med mindre «Behold innstillingene og tekstene på denne nettsiden» er krysset av; bestillingsskjemaet og handlekurvsiden bare når de samme finnes på denne nettsiden. En sikkerhetskopi av bare rettene: innstillingene og tekstene på denne nettsiden blir stående."
+
+#: includes/admin/trait-cmm-admin-settings.php:337
+msgid "Restore the backup"
+msgstr "Gjenopprett kopien"
+
+#: includes/admin/trait-cmm-admin-settings.php:338
+msgid "All dishes, categories and menus on this website are replaced with the ones in the file. Photos are added to the media library; the ones already there are used again, nothing is deleted."
+msgstr "Alle retter, kategorier og menyer på denne nettsiden erstattes med dem i filen. Bilder legges til i mediebiblioteket; de som allerede finnes, brukes igjen, ingenting slettes."
+
+#: includes/admin/trait-cmm-admin-settings.php:370
 msgid "The backup has been restored: %1$d categories, %2$d dishes, %3$d menus, %4$d photos."
 msgstr "Sikkerhetskopien er gjenopprettet: %1$d kategorier, %2$d retter, %3$d menyer, %4$d bilder."
 
-#: includes/admin/trait-cmm-admin-settings.php:278
+#: includes/admin/trait-cmm-admin-settings.php:378
 msgid "%d photo could not be added."
 msgid_plural "%d photos could not be added."
 msgstr[0] "%d bilde kunne ikke legges til."
 msgstr[1] "%d bilder kunne ikke legges til."
 
-#: includes/admin/trait-cmm-admin-settings.php:281
+#: includes/admin/trait-cmm-admin-settings.php:381
 msgid "The settings and texts of this website stay as they were."
 msgstr "Innstillingene og tekstene på denne nettsiden forblir som de var."
 
-#: includes/admin/trait-cmm-admin-settings.php:283
+#: includes/admin/trait-cmm-admin-settings.php:383
 msgid "The settings and texts are restored too."
 msgstr "Innstillingene og tekstene er også gjenopprettet."
 
-#: includes/admin/trait-cmm-admin-settings.php:301
-msgid "Download a backup"
-msgstr "Last ned en sikkerhetskopi"
-
-#: includes/admin/trait-cmm-admin-settings.php:303
-msgid "Download full backup (ZIP)"
-msgstr "Last ned full sikkerhetskopi (ZIP)"
-
-#: includes/admin/trait-cmm-admin-settings.php:304
-#: includes/admin/trait-cmm-admin-settings.php:309
-msgid "In it:"
-msgstr "Inneholder:"
-
-#: includes/admin/trait-cmm-admin-settings.php:304
-msgid "dishes, categories, menus, photos – and all the settings (appearance, ordering on the website, general, prices) and the texts."
-msgstr "retter, kategorier, menyer, bilder – og alle innstillingene (utseende, bestilling på nettsiden, generelt, priser) og tekstene."
-
-#: includes/admin/trait-cmm-admin-settings.php:305
-msgid "Restoring it makes the menu on the other website the same as here: the dishes and the look."
-msgstr "Når den gjenopprettes, blir menyen på den andre nettsiden lik som her: rettene og utseendet."
-
-#: includes/admin/trait-cmm-admin-settings.php:308
-msgid "Download only the dishes (ZIP)"
-msgstr "Last ned bare rettene (ZIP)"
-
-#: includes/admin/trait-cmm-admin-settings.php:309
-msgid "dishes, categories, menus, photos. No settings and no texts."
-msgstr "retter, kategorier, menyer, bilder. Ingen innstillinger og ingen tekster."
-
-#: includes/admin/trait-cmm-admin-settings.php:310
-msgid "Restoring it changes the dishes, not the look: the website keeps its own settings and texts."
-msgstr "Når den gjenopprettes, endres rettene, ikke utseendet: nettsiden beholder sine egne innstillinger og tekster."
-
-#: includes/admin/trait-cmm-admin-settings.php:312
-msgid "Never in a backup: the pages of the website with the menu on them, the WPForms form and the orders sent with it, the theme."
-msgstr "Aldri i en sikkerhetskopi: sidene på nettsiden med menyen, WPForms-skjemaet og bestillingene sendt med det, temaet."
-
-#: includes/admin/trait-cmm-admin-settings.php:315
-msgid "Restore from a backup"
-msgstr "Gjenopprett fra en sikkerhetskopi"
-
-#: includes/admin/trait-cmm-admin-settings.php:316
-msgid "What is replaced:"
-msgstr "Hva som erstattes:"
-
-#: includes/admin/trait-cmm-admin-settings.php:318
-msgid "Always: all dishes, categories, menus on this website – with the ones in the file."
-msgstr "Alltid: alle retter, kategorier, menyer på denne nettsiden – med dem i filen."
-
-#: includes/admin/trait-cmm-admin-settings.php:319
-msgid "Photos: added to the media library; the ones already there are used again, nothing is deleted."
-msgstr "Bilder: legges til i mediebiblioteket; de som allerede finnes, brukes igjen, ingenting slettes."
-
-#: includes/admin/trait-cmm-admin-settings.php:320
-msgid "From a full backup also the settings and texts, unless “Keep the settings and texts of this website” is ticked below. The order form and the cart page only when the same ones are on this website."
-msgstr "Fra en full sikkerhetskopi også innstillingene og tekstene, med mindre «Behold innstillingene og tekstene på denne nettsiden» er krysset av nedenfor. Bestillingsskjemaet og handlekurvsiden bare når de samme finnes på denne nettsiden."
-
-#: includes/admin/trait-cmm-admin-settings.php:321
-msgid "From a backup of only the dishes: the settings and texts of this website stay."
-msgstr "Fra en sikkerhetskopi av bare rettene: innstillingene og tekstene på denne nettsiden blir værende."
-
-#: includes/admin/trait-cmm-admin-settings.php:323
-msgid "Download a backup of the current menu first if you may need it."
-msgstr "Last ned en kopi av den nåværende menyen først hvis du kan trenge den."
-
-#: includes/admin/trait-cmm-admin-settings.php:328
-msgid "Largest file this server accepts: %s."
-msgstr "Største fil denne serveren tar imot: %s."
-
-#: includes/admin/trait-cmm-admin-settings.php:329
-msgid "Keep the settings and texts of this website (only the dishes from the file; the look does not change)"
-msgstr "Behold innstillingene og tekstene på denne nettsiden (bare rettene fra filen; utseendet endres ikke)"
-
-#: includes/admin/trait-cmm-admin-settings.php:330
-msgid "I understand that the current menu data will be replaced"
-msgstr "Jeg forstår at de nåværende menydataene blir erstattet"
-
-#: includes/admin/trait-cmm-admin-settings.php:331
-msgid "Replace all dishes, categories and menus with the ones in the backup?"
-msgstr "Erstatte alle retter, kategorier og menyer med dem i sikkerhetskopien?"
-
-#: includes/admin/trait-cmm-admin-settings.php:331
-msgid "Restore"
-msgstr "Gjenopprett"
-
-#: includes/admin/trait-cmm-admin-settings.php:352
-#: includes/admin/trait-cmm-admin-settings.php:362
+#: includes/admin/trait-cmm-admin-settings.php:406
+#: includes/admin/trait-cmm-admin-settings.php:416
 msgid "Reset the settings"
 msgstr "Tilbakestill innstillingene"
 
-#: includes/admin/trait-cmm-admin-settings.php:356
+#: includes/admin/trait-cmm-admin-settings.php:410
 msgid "The settings are back as they were before the reset."
 msgstr "Innstillingene er tilbake slik de var før tilbakestillingen."
 
-#: includes/admin/trait-cmm-admin-settings.php:356
-#: includes/admin/trait-cmm-admin-settings.php:408
+#: includes/admin/trait-cmm-admin-settings.php:410
+#: includes/admin/trait-cmm-admin-settings.php:463
 msgid "The settings and texts are back to the defaults."
 msgstr "Innstillingene og tekstene er tilbakestilt til standard."
 
-#: includes/admin/trait-cmm-admin-settings.php:358
-msgid "All the settings of the plugin – appearance, ordering on the website, general, prices and texts – back to the defaults. The dishes, categories, menus, prices and photos stay."
-msgstr "Alle innstillingene i utvidelsen – utseende, bestilling på nettstedet, generelt, priser og tekster – tilbake til standard. Rettene, kategoriene, menyene, prisene og bildene blir stående."
+#: includes/admin/trait-cmm-admin-settings.php:412
+msgid "All the settings of the plugin – appearance, connecting to the website, general, prices and texts – back to the defaults. The dishes, categories, menus, prices and photos stay."
+msgstr "Alle innstillingene i utvidelsen – utseende, tilkobling til nettstedet, generelt, priser og tekster – tilbake til standard. Rettene, kategoriene, menyene, prisene og bildene blir stående."
 
-#: includes/admin/trait-cmm-admin-settings.php:362
+#: includes/admin/trait-cmm-admin-settings.php:416
 msgid "Reset all the settings? The dishes, categories and menus stay. Afterwards it can be undone here."
 msgstr "Tilbakestille alle innstillingene? Rettene, kategoriene og menyene blir stående. Etterpå kan det angres her."
 
-#: includes/admin/trait-cmm-admin-settings.php:372
+#: includes/admin/trait-cmm-admin-settings.php:427
 msgid "Reset on %s."
 msgstr "Tilbakestilt %s."
 
-#: includes/admin/trait-cmm-admin-settings.php:375
+#: includes/admin/trait-cmm-admin-settings.php:430
 msgid "Put the settings back as they were before the reset? What was changed since then is replaced."
 msgstr "Sette innstillingene tilbake slik de var før tilbakestillingen? Det som er endret siden, erstattes."
 
-#: includes/admin/trait-cmm-admin-settings.php:375
+#: includes/admin/trait-cmm-admin-settings.php:430
 msgid "Put the settings back as before the reset"
 msgstr "Sett innstillingene tilbake som før tilbakestillingen"
 
-#: includes/admin/trait-cmm-admin-settings.php:392
-#: includes/admin/trait-cmm-admin-settings.php:427
+#: includes/admin/trait-cmm-admin-settings.php:447
+#: includes/admin/trait-cmm-admin-settings.php:482
 msgid "Delete everything"
 msgstr "Slett alt"
 
-#: includes/admin/trait-cmm-admin-settings.php:401
+#: includes/admin/trait-cmm-admin-settings.php:456
 msgid "Everything has been deleted: %1$d categories, %2$d dishes, %3$d menus."
 msgstr "Alt er slettet: %1$d kategorier, %2$d retter, %3$d menyer."
 
-#: includes/admin/trait-cmm-admin-settings.php:413
+#: includes/admin/trait-cmm-admin-settings.php:468
 msgid "All dishes, categories, menus and orders not yet sent are deleted for good."
 msgstr "Alle retter, kategorier, menyer og bestillinger som ikke er sendt, slettes for godt."
 
-#: includes/admin/trait-cmm-admin-settings.php:413
+#: includes/admin/trait-cmm-admin-settings.php:468
 msgid "Photos stay in the media library. Download a backup first if you may need the menu again."
 msgstr "Bildene blir liggende i mediebiblioteket. Last ned en sikkerhetskopi først hvis du kan trenge menyen igjen."
 
-#: includes/admin/trait-cmm-admin-settings.php:417
+#: includes/admin/trait-cmm-admin-settings.php:472
 msgid "Also put the settings and texts back to the defaults"
 msgstr "Tilbakestill også innstillingene og tekstene til standard"
 
-#: includes/admin/trait-cmm-admin-settings.php:422
+#: includes/admin/trait-cmm-admin-settings.php:477
 msgid "Your password (%s)"
 msgstr "Passordet ditt (%s)"
 
-#: includes/admin/trait-cmm-admin-settings.php:427
+#: includes/admin/trait-cmm-admin-settings.php:482
 msgid "Delete all dishes, categories and menus? This cannot be undone."
 msgstr "Slette alle retter, kategorier og menyer? Dette kan ikke angres."
 
@@ -3830,10 +3912,6 @@ msgstr "Søk i kategoriene"
 msgid "Whole category"
 msgstr "Hele kategorien"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:372
-msgid "Only the dishes"
-msgstr "Bare rettene"
-
 #: includes/admin/trait-cmm-admin-shortcodes.php:389
 msgid "The dishes of one category of a menu, e.g. a block each with your own pictures between them; the category buttons, search and filters of the page work with all of them."
 msgstr "Rettene i én kategori av en meny, f.eks. en blokk for hver med dine egne bilder imellom; kategoriknappene, søket og filtrene på siden virker med alle."
@@ -3966,15 +4044,15 @@ msgid "Continue to order"
 msgstr "Gå videre til bestilling"
 
 #: includes/cart/trait-cmm-cart-panel.php:141
-msgid "Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website."
-msgstr "Bare du ser dette: bestillingsskjemaet er ikke satt opp ennå, så kundene kan ikke sende bestillingen. Innstillinger → Bestilling på nettsiden."
+msgid "Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Connecting to the website."
+msgstr "Bare du ser dette: bestillingsskjemaet er ikke satt opp ennå, så kundene kan ikke sende bestillingen. Innstillinger → Tilkobling til nettstedet."
 
 #: includes/cart/trait-cmm-cart-panel.php:168
 msgid "Back to the cart"
 msgstr "Tilbake til handlekurven"
 
 #: includes/db/trait-cmm-db-dishes.php:207
-#: includes/db/trait-cmm-db-menus.php:273
+#: includes/db/trait-cmm-db-menus.php:269
 msgid "%s (copy)"
 msgstr "%s (kopi)"
 
@@ -4112,8 +4190,8 @@ msgid "The link has been copied"
 msgstr "Lenken er kopiert"
 
 #: includes/frontend/trait-cmm-frontend-render.php:248
-msgid "Preview – only you as an administrator can see this menu now (draft or out of season)."
-msgstr "Forhåndsvisning – bare du som administrator ser denne menyen nå (kladd eller utenfor sesong)."
+msgid "Preview – only you as an administrator can see this menu now (draft)."
+msgstr "Forhåndsvisning – bare du som administrator ser denne menyen nå (kladd)."
 
 #: includes/frontend/trait-cmm-frontend-render.php:251
 msgid "Ordering is on, but the order form is not set up yet."
@@ -4437,39 +4515,31 @@ msgstr "Fastprismenyer"
 msgid "A set of dishes for a price per person."
 msgstr "Et sett med retter til en pris per person."
 
-#: includes/helpers/features.php:92
-msgid "Season of a menu"
-msgstr "Sesong for en meny"
-
-#: includes/helpers/features.php:92
-msgid "A menu shown only in a period."
-msgstr "En meny som bare vises i en periode."
-
-#: includes/helpers/features.php:134
+#: includes/helpers/features.php:133
 msgid "The name of the menu."
 msgstr "Navnet på menyen."
 
-#: includes/helpers/features.php:137
+#: includes/helpers/features.php:136
 msgid "Required: at least one dish in the menu."
 msgstr "Påkrevd: minst én rett i menyen."
 
-#: includes/helpers/features.php:139
+#: includes/helpers/features.php:138
 msgid "Required: a complex menu needs its price per person."
 msgstr "Påkrevd: en kompleks meny trenger pris per person."
 
-#: includes/helpers/features.php:143
+#: includes/helpers/features.php:141
 msgid "The name of the dish."
 msgstr "Navnet på retten."
 
-#: includes/helpers/features.php:144
+#: includes/helpers/features.php:142
 msgid "Where the dish is in the menu."
 msgstr "Hvor retten står i menyen."
 
-#: includes/helpers/features.php:145
+#: includes/helpers/features.php:143
 msgid "Required: not for “price on request”."
 msgstr "Påkrevd: ikke for «pris på forespørsel»."
 
-#: includes/helpers/features.php:150
+#: includes/helpers/features.php:148
 msgid "In Norway guests must be told about allergens in food. Turn this off only if you tell them in another way."
 msgstr "I Norge skal gjester informeres om allergener i maten. Slå dette av bare hvis du informerer dem på en annen måte."
 

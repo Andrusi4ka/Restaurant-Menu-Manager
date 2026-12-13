@@ -33,7 +33,6 @@
 .cmm-pv__bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--cmm-line); }
 .cmm-pv__title { margin-right: auto; font-size: 15px; }
 .cmm-pv__bar .cmm-devices { margin: 0; }
-.cmm-pv-toggle .dashicons { margin-right: 4px; }
 .cmm-pv__screen { position: relative; flex: 1; overflow: hidden; background: #dcdcde; }
 .cmm-pv[data-dev="d"] .cmm-pv__screen { background: #fff; }
 .cmm-pv__stage { position: absolute; inset: 0; }
@@ -45,9 +44,13 @@
 .cmm-tabsrow { display: flex; align-items: flex-end; gap: 12px; margin: 0 0 18px; border-bottom: 3px solid var(--cmm-a, #2271b1); }
 .cmm-tabsrow > .cmm-subtabs { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 6px; margin: 0; border-bottom: 0; }
 .cmm-tabsrow .cmm-subtabs__tab { padding: 10px 16px; white-space: nowrap; }
-.cmm-pv-toggle { flex: none; align-self: flex-start; margin: 0 0 8px; padding: 6px 18px; font-size: 15px; font-weight: 600; white-space: nowrap; }
-.cmm-pv-toggle .dashicons { width: 20px; height: 20px; font-size: 20px; }
-.cmm-pv-toggle[hidden] { display: none; }
+.cmm-pv-update { position: relative; flex: none; align-self: flex-start; margin: 0 0 8px; padding: 6px 18px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.cmm-pv-update .dashicons { width: 20px; height: 20px; margin-right: 4px; font-size: 20px; }
+.cmm-pv-update[hidden] { display: none; }
+/* Settings changed since the preview was made: a dot on the button. */
+.cmm-pv-update.is-stale::after { content: ""; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #d63638; }
+.cmm-pv-update.is-busy .dashicons { animation: cmm-pv-spin 1s linear infinite; }
+@keyframes cmm-pv-spin { to { transform: rotate(360deg); } }
 /* The settings and the preview side by side under the title and the tabs. */
 @media (min-width: 1280px) {
 	.cmm-settings.has-pv { grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
@@ -58,7 +61,7 @@
 }
 /* Too narrow for the settings and the preview side by side: no preview. */
 @media (max-width: 1279px) {
-	.cmm-pv, .cmm-pv-toggle { display: none !important; }
+	.cmm-pv, .cmm-pv-update { display: none !important; }
 }
 
 @media (max-width: 782px) {

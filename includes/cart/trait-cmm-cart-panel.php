@@ -138,7 +138,7 @@ trait CMM_Cart_Panel {
 						<p class="cmm-note"><?php echo esc_html( self::note() ); ?></p>
 					<?php endif; ?>
 				<?php elseif ( cmm_can_manage_settings() ) : ?>
-					<p class="cmm-note cmm-note--admin"><?php esc_html_e( 'Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website.', 'restaurant-menu-manager' ); ?></p>
+					<p class="cmm-note cmm-note--admin"><?php esc_html_e( 'Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Connecting to the website.', 'restaurant-menu-manager' ); ?></p>
 				<?php endif; ?>
 			</div>
 		</div>

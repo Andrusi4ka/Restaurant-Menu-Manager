@@ -1307,14 +1307,10 @@ class FrontendTest extends RMM_TestCase {
 		}
 	}
 
-	public function test_hidden_draft_and_seasonal_menus() {
+	public function test_hidden_and_draft_menus() {
 		$draft = $this->menu( array( 'name' => 'Secret', 'status' => 'draft' ) );
 		$this->assertSame( '', $this->sc( "[cmm_menu id=\"$draft\"]" ) );
 		$this->assertStringContainsString( 'Secret', $this->sc_admin( "[cmm_menu id=\"$draft\"]" ), 'Staff see a preview.' );
-		$later = $this->menu( array( 'name' => 'Christmas', 'active_from' => '2999-12-01' ) );
-		$this->assertStringContainsString( 'cmm-season-notice', $this->sc( "[cmm_menu id=\"$later\"]" ) );
-		$past = $this->menu( array( 'name' => 'Old', 'active_to' => '2000-01-01' ) );
-		$this->assertSame( '', $this->sc( "[cmm_menu id=\"$past\"]" ) );
 		$empty = $this->menu( array( 'name' => 'Empty' ) );
 		$this->assertStringContainsString( 'no dishes yet', $this->sc( "[cmm_menu id=\"$empty\"]" ) );
 	}

@@ -23,7 +23,7 @@ msgstr "Страви та категорії"
 #: includes/class-cmm-admin.php:89 includes/class-cmm-import-export.php:36
 #: includes/class-cmm-prices.php:193
 #: includes/admin/trait-cmm-admin-pages.php:79
-#: includes/admin/trait-cmm-admin-pages.php:334
+#: includes/admin/trait-cmm-admin-pages.php:331
 #: includes/admin/trait-cmm-admin-shortcodes.php:34
 #: includes/admin/trait-cmm-admin-shortcodes.php:406
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:57
@@ -31,8 +31,8 @@ msgstr "Страви та категорії"
 msgid "Menus"
 msgstr "Меню"
 
-#: includes/class-cmm-admin.php:90 includes/admin/trait-cmm-admin-pages.php:308
-#: includes/admin/trait-cmm-admin-pages.php:398
+#: includes/class-cmm-admin.php:90 includes/admin/trait-cmm-admin-pages.php:305
+#: includes/admin/trait-cmm-admin-pages.php:395
 #: includes/admin/trait-cmm-admin-settings.php:21
 msgid "Prices"
 msgstr "Ціни"
@@ -83,7 +83,7 @@ msgid "The password is wrong. Nothing was deleted."
 msgstr "Неправильний пароль. Нічого не видалено."
 
 #: includes/class-cmm-backup.php:273
-#: includes/admin/trait-cmm-admin-settings.php:297
+#: includes/admin/trait-cmm-admin-settings.php:266
 msgid "This server cannot make ZIP files (the PHP extension “zip” is missing)."
 msgstr "Цей сервер не може створювати ZIP-файли (бракує розширення PHP «zip»)."
 
@@ -124,8 +124,8 @@ msgid "The order form of the backup (“%1$s”) is not on this website. The ord
 msgstr "Форми замовлення з бекапу («%1$s») немає на цьому сайті. Залишається форма замовлення, вибрана тут: «%2$s»."
 
 #: includes/class-cmm-backup.php:565
-msgid "The order form of the backup (“%s”) is not on this website. Choose the order form in Settings → Ordering on the website."
-msgstr "Форми замовлення з бекапу («%s») немає на цьому сайті. Виберіть форму замовлення в Налаштування → Замовлення на сайті."
+msgid "The order form of the backup (“%s”) is not on this website. Choose the order form in Settings → Connecting to the website."
+msgstr "Форми замовлення з бекапу («%s») немає на цьому сайті. Виберіть форму замовлення в Налаштування → Підключення до сайту."
 
 #: includes/class-cmm-backup.php:569
 msgid "The cart page of the backup (“%1$s”) is not on this website. The cart page chosen here stays: “%2$s”."
@@ -195,7 +195,7 @@ msgstr "Це бачите лише ви як адміністратор"
 #: includes/class-cmm-frontend.php:94
 #: includes/admin/trait-cmm-admin-assets.php:199
 #: includes/admin/trait-cmm-admin-fields.php:194
-#: includes/admin/trait-cmm-admin-pages.php:172
+#: includes/admin/trait-cmm-admin-pages.php:169
 #: includes/cart/trait-cmm-cart-panel.php:99
 #: includes/frontend/trait-cmm-frontend-render.php:245
 msgid "Close"
@@ -213,7 +213,7 @@ msgstr "Цей файл не є зображенням у дозволеному
 #: includes/admin/trait-cmm-admin-assets.php:214
 #: includes/admin/trait-cmm-admin-shortcodes.php:360
 #: includes/admin/trait-cmm-admin-shortcodes.php:406
-#: includes/helpers/features.php:144 includes/helpers/format.php:219
+#: includes/helpers/features.php:142 includes/helpers/format.php:202
 msgid "Category"
 msgstr "Категорія"
 
@@ -233,7 +233,7 @@ msgstr "Підкатегорія"
 #: includes/admin/trait-cmm-admin-shortcodes.php:71
 #: includes/admin/trait-cmm-admin-shortcodes.php:373
 #: includes/admin/trait-cmm-admin-shortcodes.php:421
-#: includes/helpers/features.php:134 includes/helpers/features.php:143
+#: includes/helpers/features.php:133 includes/helpers/features.php:141
 msgid "Name"
 msgstr "Назва"
 
@@ -249,7 +249,7 @@ msgstr "Назва"
 #: includes/admin/trait-cmm-admin-shortcodes.php:375
 #: includes/admin/trait-cmm-admin-shortcodes.php:422
 #: includes/helpers/features.php:82 includes/helpers/fonts.php:175
-#: includes/helpers/format.php:218
+#: includes/helpers/format.php:201
 msgid "Description"
 msgstr "Опис"
 
@@ -259,7 +259,7 @@ msgstr "Опис"
 #: includes/admin/trait-cmm-admin-design-dish-window.php:231
 #: includes/admin/trait-cmm-admin-design-dishes.php:413
 #: includes/admin/trait-cmm-admin-shortcodes.php:425
-#: includes/helpers/features.php:84 includes/helpers/format.php:217
+#: includes/helpers/features.php:84 includes/helpers/format.php:200
 msgid "Ingredients"
 msgstr "Склад"
 
@@ -270,13 +270,13 @@ msgstr "Склад"
 #: includes/admin/trait-cmm-admin-design-dish-window.php:101
 #: includes/admin/trait-cmm-admin-design-dishes.php:263
 #: includes/admin/trait-cmm-admin-shortcodes.php:423
-#: includes/helpers/features.php:24 includes/helpers/features.php:145
+#: includes/helpers/features.php:24 includes/helpers/features.php:143
 #: includes/helpers/fonts.php:176
 msgid "Price"
 msgstr "Ціна"
 
 #: includes/class-cmm-import-export.php:32
-#: includes/admin/trait-cmm-admin-pages.php:445
+#: includes/admin/trait-cmm-admin-pages.php:442
 msgid "Price unit"
 msgstr "Одиниця ціни"
 
@@ -286,21 +286,21 @@ msgstr "Одиниця ціни"
 #: includes/admin/trait-cmm-admin-design-dish-window.php:234
 #: includes/admin/trait-cmm-admin-design-dishes.php:416
 #: includes/admin/trait-cmm-admin-design-filters.php:77
-#: includes/admin/trait-cmm-admin-pages.php:446
+#: includes/admin/trait-cmm-admin-pages.php:443
 #: includes/admin/trait-cmm-admin-shortcodes.php:426
-#: includes/helpers/features.php:86 includes/helpers/format.php:220
+#: includes/helpers/features.php:86 includes/helpers/format.php:203
 msgid "Allergens"
 msgstr "Алергени"
 
 #: includes/class-cmm-import-export.php:34
 #: includes/admin/trait-cmm-admin-assets.php:191
-#: includes/admin/trait-cmm-admin-pages.php:447
+#: includes/admin/trait-cmm-admin-pages.php:444
 msgid "Labels"
 msgstr "Мітки"
 
 #: includes/class-cmm-import-export.php:35
 #: includes/admin/trait-cmm-admin-assets.php:195
-#: includes/admin/trait-cmm-admin-pages.php:448
+#: includes/admin/trait-cmm-admin-pages.php:445
 msgid "Hidden"
 msgstr "Прихована"
 
@@ -560,7 +560,7 @@ msgstr "Введіть, на скільки."
 #: includes/class-cmm-prices.php:185
 #: includes/admin/trait-cmm-admin-design-basics.php:27
 #: includes/admin/trait-cmm-admin-pages.php:38
-#: includes/admin/trait-cmm-admin-pages.php:328
+#: includes/admin/trait-cmm-admin-pages.php:325
 #: includes/admin/trait-cmm-admin-shortcodes.php:35
 #: includes/frontend/trait-cmm-frontend-tools.php:208
 #: includes/frontend/trait-cmm-frontend-tools.php:315
@@ -570,7 +570,7 @@ msgstr "Категорії"
 
 #: includes/class-cmm-prices.php:195 includes/class-cmm-prices.php:214
 #: includes/admin/trait-cmm-admin-assets.php:164
-#: includes/admin/trait-cmm-admin-pages.php:324
+#: includes/admin/trait-cmm-admin-pages.php:321
 msgid "All dishes"
 msgstr "Усі страви"
 
@@ -585,62 +585,50 @@ msgstr[2] "крім %d страв"
 msgid "New price: %s"
 msgstr "Нова ціна: %s"
 
-#: includes/class-cmm-quote.php:140
+#: includes/class-cmm-quote.php:123
 msgid "Ordering is not enabled for this menu."
 msgstr "Для цього меню замовлення не ввімкнено."
 
-#: includes/class-cmm-quote.php:143
+#: includes/class-cmm-quote.php:126
 msgid "The menu is not published."
 msgstr "Меню не опубліковано."
 
-#: includes/class-cmm-quote.php:150
+#: includes/class-cmm-quote.php:133
 msgid "Enter the number of persons."
 msgstr "Введіть кількість осіб."
 
-#: includes/class-cmm-quote.php:153
+#: includes/class-cmm-quote.php:136
 msgid "The minimum number of persons for this menu is %d."
 msgstr "Мінімальна кількість осіб для цього меню – %d."
 
-#: includes/class-cmm-quote.php:183 includes/cart/trait-cmm-cart-order.php:247
+#: includes/class-cmm-quote.php:162 includes/cart/trait-cmm-cart-order.php:247
 msgid "Choose %s dishes of the menu."
 msgstr "Оберіть %s страв із меню."
 
-#: includes/class-cmm-quote.php:202 includes/cart/trait-cmm-cart-order.php:90
+#: includes/class-cmm-quote.php:181 includes/cart/trait-cmm-cart-order.php:90
 msgid "One of the dishes you chose is no longer available. Remove it and try again."
 msgstr "Одна з вибраних страв більше недоступна. Приберіть її і спробуйте ще раз."
 
-#: includes/class-cmm-quote.php:233 includes/class-cmm-wpforms.php:328
+#: includes/class-cmm-quote.php:212 includes/class-cmm-wpforms.php:328
 #: includes/cart/trait-cmm-cart-order.php:98
 msgid "You have not chosen any dishes yet."
 msgstr "Ви ще не вибрали жодної страви."
 
-#: includes/class-cmm-quote.php:250
+#: includes/class-cmm-quote.php:229
 msgid "The minimum order amount is %1$s. You have chosen %2$s."
 msgstr "Мінімальна сума замовлення – %1$s. Ви вибрали на %2$s."
 
-#: includes/class-cmm-quote.php:306
-msgid "The menu is available from %1$s to %2$s."
-msgstr "Меню доступне з %1$s до %2$s."
-
-#: includes/class-cmm-quote.php:310
-msgid "The menu is available from %s."
-msgstr "Меню доступне з %s."
-
-#: includes/class-cmm-quote.php:313
-msgid "The menu is available until and including %s."
-msgstr "Меню доступне до %s включно."
-
-#: includes/class-cmm-quote.php:325
+#: includes/class-cmm-quote.php:273
 msgid "price on request"
 msgstr "ціна за запитом"
 
-#: includes/class-cmm-quote.php:325
+#: includes/class-cmm-quote.php:273
 #: includes/frontend/trait-cmm-frontend-dish-looks.php:350
 #: includes/helpers/format.php:51
 msgid "per person"
 msgstr "на особу"
 
-#: includes/class-cmm-quote.php:329
+#: includes/class-cmm-quote.php:277
 #: includes/admin/trait-cmm-admin-pages.php:127
 #: includes/frontend/trait-cmm-frontend-dish-looks.php:347
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:74
@@ -650,7 +638,7 @@ msgstr[0] "%d страва"
 msgstr[1] "%d страви"
 msgstr[2] "%d страв"
 
-#: includes/class-cmm-quote.php:330 includes/class-cmm-quote.php:341
+#: includes/class-cmm-quote.php:278 includes/class-cmm-quote.php:289
 msgid "On request"
 msgstr "За запитом"
 
@@ -663,7 +651,7 @@ msgid "Dish not found."
 msgstr "Страву не знайдено."
 
 #: includes/class-cmm-rest.php:160
-#: includes/admin/trait-cmm-admin-assets.php:267
+#: includes/admin/trait-cmm-admin-assets.php:263
 #: includes/frontend/trait-cmm-frontend-print.php:23
 #: includes/frontend/trait-cmm-frontend-print.php:39
 msgid "Menu not found."
@@ -707,15 +695,15 @@ msgstr[0] "Повернуто %d ціну."
 msgstr[1] "Повернуто %d ціни."
 msgstr[2] "Повернуто %d цін."
 
-#: includes/class-cmm-rest.php:529
+#: includes/class-cmm-rest.php:527
 msgid "Ordering is not set up yet. Please contact us directly."
 msgstr "Замовлення ще не налаштовано. Будь ласка, зв’яжіться з нами напряму."
 
-#: includes/class-cmm-rest.php:553
+#: includes/class-cmm-rest.php:551
 msgid "Too many orders were started from your connection. Please wait a few minutes and try again."
 msgstr "З вашого підключення розпочато забагато замовлень. Зачекайте кілька хвилин і спробуйте ще раз."
 
-#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:590
+#: includes/class-cmm-texts.php:46 includes/admin/trait-cmm-admin-cart.php:673
 #: includes/admin/trait-cmm-admin-design-basics.php:32
 #: includes/admin/trait-cmm-admin-shortcodes.php:37
 #: includes/cart/trait-cmm-cart-icon.php:30
@@ -727,7 +715,7 @@ msgstr "Кошик"
 
 #: includes/class-cmm-texts.php:47
 #: includes/admin/trait-cmm-admin-shortcodes.php:36
-#: includes/helpers/features.php:22 includes/helpers/features.php:137
+#: includes/helpers/features.php:22 includes/helpers/features.php:136
 msgid "Dishes"
 msgstr "Страви"
 
@@ -837,7 +825,7 @@ msgid "We could not find your order. Go back to the menu and click “Continue t
 msgstr "Не вдалося знайти ваше замовлення. Поверніться до меню і знову натисніть «Перейти до замовлення»."
 
 #: includes/class-cmm-wpforms.php:414
-#: includes/admin/trait-cmm-admin-cart.php:430
+#: includes/admin/trait-cmm-admin-cart.php:507
 msgid "Menu: order summary"
 msgstr "Меню: підсумок замовлення"
 
@@ -855,13 +843,13 @@ msgstr "Вибрати зображення"
 
 #: includes/admin/trait-cmm-admin-assets.php:37
 #: includes/admin/trait-cmm-admin-assets.php:225
-#: includes/admin/trait-cmm-admin-cart.php:491
+#: includes/admin/trait-cmm-admin-cart.php:574
 msgid "Add photo"
 msgstr "Додати фото"
 
 #: includes/admin/trait-cmm-admin-assets.php:38
 #: includes/admin/trait-cmm-admin-assets.php:226
-#: includes/admin/trait-cmm-admin-cart.php:492
+#: includes/admin/trait-cmm-admin-cart.php:575
 msgid "Change photo"
 msgstr "Змінити фото"
 
@@ -950,7 +938,7 @@ msgid "No dishes with a price were found in the selection."
 msgstr "У вибраному не знайдено страв із ціною."
 
 #: includes/admin/trait-cmm-admin-assets.php:99
-#: includes/admin/trait-cmm-admin-pages.php:370
+#: includes/admin/trait-cmm-admin-pages.php:367
 msgid "Enter how much, and the new prices show here at once."
 msgstr "Введіть, на скільки змінити, і нові ціни одразу з’являться тут."
 
@@ -959,7 +947,7 @@ msgid "Prices that change: %d"
 msgstr "Ціни, що зміняться: %d"
 
 #: includes/admin/trait-cmm-admin-assets.php:102
-#: includes/admin/trait-cmm-admin-pages.php:373
+#: includes/admin/trait-cmm-admin-pages.php:370
 msgid "Change the prices now"
 msgstr "Змінити ціни зараз"
 
@@ -1001,7 +989,7 @@ msgstr "Без категорії"
 
 #: includes/admin/trait-cmm-admin-assets.php:166
 #: includes/admin/trait-cmm-admin-pages.php:40
-#: includes/db/trait-cmm-db-categories.php:196
+#: includes/db/trait-cmm-db-categories.php:194
 msgid "New category"
 msgstr "Нова категорія"
 
@@ -1018,7 +1006,7 @@ msgid "E.g. Coffee"
 msgstr "Напр. Кава"
 
 #: includes/admin/trait-cmm-admin-assets.php:171
-#: includes/admin/trait-cmm-admin-pages.php:147
+#: includes/admin/trait-cmm-admin-pages.php:144
 msgid "Edit"
 msgstr "Редагувати"
 
@@ -1095,12 +1083,12 @@ msgid "Actions"
 msgstr "Дії"
 
 #: includes/admin/trait-cmm-admin-assets.php:196
-#: includes/admin/trait-cmm-admin-pages.php:146
+#: includes/admin/trait-cmm-admin-pages.php:143
 msgid "Clone"
 msgstr "Клонувати"
 
 #: includes/admin/trait-cmm-admin-assets.php:197
-#: includes/admin/trait-cmm-admin-pages.php:149
+#: includes/admin/trait-cmm-admin-pages.php:146
 msgid "Delete"
 msgstr "Видалити"
 
@@ -1186,7 +1174,7 @@ msgstr "прихованих"
 #: includes/admin/trait-cmm-admin-assets.php:234
 #: includes/admin/trait-cmm-admin-pages.php:87
 #: includes/admin/trait-cmm-admin-pages.php:96
-#: includes/db/trait-cmm-db-menus.php:178
+#: includes/db/trait-cmm-db-menus.php:174
 msgid "New menu"
 msgstr "Нове меню"
 
@@ -1245,7 +1233,7 @@ msgid "One set of dishes for a price per person. On the website the dishes are o
 msgstr "Один набір страв за ціною на особу. На сайті страви показуються одним списком, без категорій і власних цін."
 
 #: includes/admin/trait-cmm-admin-assets.php:251
-#: includes/helpers/features.php:202
+#: includes/helpers/features.php:200
 msgid "Price per person"
 msgstr "Ціна на особу"
 
@@ -1292,43 +1280,27 @@ msgid "Own price in this menu"
 msgstr "Власна ціна в цьому меню"
 
 #: includes/admin/trait-cmm-admin-assets.php:262
-msgid "Season (optional)"
-msgstr "Сезон (необов’язково)"
-
-#: includes/admin/trait-cmm-admin-assets.php:263
-msgid "E.g. a Christmas menu. Leave empty to show it all year."
-msgstr "Напр. різдвяне меню. Залиште порожнім, щоб показувати цілий рік."
-
-#: includes/admin/trait-cmm-admin-assets.php:264
-msgid "From date"
-msgstr "З дати"
-
-#: includes/admin/trait-cmm-admin-assets.php:265
-msgid "To date"
-msgstr "До дати"
-
-#: includes/admin/trait-cmm-admin-assets.php:266
 msgid "Save menu"
 msgstr "Зберегти меню"
 
-#: includes/admin/trait-cmm-admin-assets.php:269
-#: includes/admin/trait-cmm-admin-pages.php:149
+#: includes/admin/trait-cmm-admin-assets.php:265
+#: includes/admin/trait-cmm-admin-pages.php:146
 msgid "Delete the menu “%s”? The dishes are not deleted."
 msgstr "Видалити меню «%s»? Страви не видаляються."
 
-#: includes/admin/trait-cmm-admin-assets.php:270
+#: includes/admin/trait-cmm-admin-assets.php:266
 msgid "Export to Excel"
 msgstr "Експорт в Excel"
 
-#: includes/admin/trait-cmm-admin-assets.php:271
+#: includes/admin/trait-cmm-admin-assets.php:267
 msgid "Import from Excel"
 msgstr "Імпорт з Excel"
 
-#: includes/admin/trait-cmm-admin-assets.php:272
+#: includes/admin/trait-cmm-admin-assets.php:268
 msgid "Save the changes first"
 msgstr "Спочатку збережіть зміни"
 
-#: includes/admin/trait-cmm-admin-assets.php:273
+#: includes/admin/trait-cmm-admin-assets.php:269
 msgid "The changes in the menu are not saved and will be lost. Continue?"
 msgstr "Зміни в меню не збережено, і їх буде втрачено. Продовжити?"
 
@@ -1336,34 +1308,128 @@ msgstr "Зміни в меню не збережено, і їх буде втр�
 msgid "Orders come in through the form “%1$s” on the page %2$s."
 msgstr "Замовлення надходять через форму «%1$s» на сторінці %2$s."
 
-#: includes/admin/trait-cmm-admin-cart.php:73
+#: includes/admin/trait-cmm-admin-cart.php:48
+#: includes/admin/trait-cmm-admin-cart.php:442
+#: includes/admin/trait-cmm-admin-cart.php:451
+msgid "Order form"
+msgstr "Форма замовлення"
+
+#: includes/admin/trait-cmm-admin-cart.php:49
+#: includes/admin/trait-cmm-admin-cart.php:112
+#: includes/admin/trait-cmm-admin-design-basics.php:33
+#: includes/admin/trait-cmm-admin-shortcodes.php:139
+msgid "Cart icon"
+msgstr "Іконка кошика"
+
+#: includes/admin/trait-cmm-admin-cart.php:52
+#: includes/admin/trait-cmm-admin-settings.php:22
+msgid "Connecting to the website"
+msgstr "Підключення до сайту"
+
+#: includes/admin/trait-cmm-admin-cart.php:75
+msgid "Copy the shortcode"
+msgstr "Скопіюйте шорткод"
+
+#: includes/admin/trait-cmm-admin-cart.php:76
+msgid "Click it to copy."
+msgstr "Натисніть на нього, щоб скопіювати."
+
+#: includes/admin/trait-cmm-admin-cart.php:77
+msgid "the cart icon: the number of dishes and the sum; a click opens the cart"
+msgstr "іконка кошика: кількість страв і сума; натискання відкриває кошик"
+
+#: includes/admin/trait-cmm-admin-cart.php:78
+msgid "the button “Cart · 3 dishes · 1 250 kr”"
+msgstr "кнопка «Кошик · 3 страви · 1 250 kr»"
+
+#: includes/admin/trait-cmm-admin-cart.php:83
+msgid "Open the settings of the website menu"
+msgstr "Відкрийте налаштування меню сайту"
+
+#: includes/admin/trait-cmm-admin-cart.php:84
+msgid "Appearance → Menus: choose the top menu of the website."
+msgstr "Зовнішній вигляд → Меню: виберіть верхнє меню сайту."
+
+#: includes/admin/trait-cmm-admin-cart.php:87
+msgid "Add a link"
+msgstr "Додайте посилання"
+
+#: includes/admin/trait-cmm-admin-cart.php:88
+msgid "Custom Links: URL “#”, Link Text: the shortcode, then “Add to Menu”."
+msgstr "Довільні посилання: URL «#», Текст посилання: шорткод, потім «Додати до меню»."
+
+#: includes/admin/trait-cmm-admin-cart.php:91
+msgid "Save the menu"
+msgstr "Збережіть меню"
+
+#: includes/admin/trait-cmm-admin-cart.php:92
+msgid "Drag the item to its place and click “Save Menu”. On the website the cart icon is shown instead of the text."
+msgstr "Перетягніть пункт на його місце й натисніть «Зберегти меню». На сайті замість тексту буде іконка кошика."
+
+#: includes/admin/trait-cmm-admin-cart.php:98
+msgid "Open the header builder of the theme"
+msgstr "Відкрийте конструктор шапки теми"
+
+#: includes/admin/trait-cmm-admin-cart.php:99
+msgid "For example WoodMart → Header builder: edit the header of the website."
+msgstr "Наприклад, WoodMart → Header builder: відредагуйте шапку сайту."
+
+#: includes/admin/trait-cmm-admin-cart.php:102
+msgid "Add an element"
+msgstr "Додайте елемент"
+
+#: includes/admin/trait-cmm-admin-cart.php:103
+msgid "Drag a “Text/HTML” element to its place and put the shortcode into it."
+msgstr "Перетягніть елемент «Text/HTML» на потрібне місце й вставте в нього шорткод."
+
+#: includes/admin/trait-cmm-admin-cart.php:106
+msgid "Save the header"
+msgstr "Збережіть шапку"
+
+#: includes/admin/trait-cmm-admin-cart.php:107
+msgid "Save the header. On the website the cart icon is shown in its place."
+msgstr "Збережіть шапку. На сайті на цьому місці буде іконка кошика."
+
+#: includes/admin/trait-cmm-admin-cart.php:114
+msgid "Way 1. A menu item of the website"
+msgstr "Спосіб 1. Пункт меню сайту"
+
+#: includes/admin/trait-cmm-admin-cart.php:115
+msgid "Way 2. The header builder of the theme"
+msgstr "Спосіб 2. Конструктор шапки теми"
+
+#: includes/admin/trait-cmm-admin-cart.php:117
+msgid "The look of the icon: Settings → Appearance → Cart icon."
+msgstr "Вигляд іконки: Налаштування → Зовнішній вигляд → Іконка кошика."
+
+#: includes/admin/trait-cmm-admin-cart.php:145
 msgid "Empty: as now. The panel at the side or the window in the middle (Presets); the cart on its own page takes the lines, the total and the fonts."
 msgstr "Порожньо: як зараз. Панель збоку або вікно посередині (Пресети); кошик на окремій сторінці бере лінії, підсумок і шрифти."
 
-#: includes/admin/trait-cmm-admin-cart.php:77
+#: includes/admin/trait-cmm-admin-cart.php:149
 msgid "What a click on the cart icon or button opens. Side panel: the cart at the side of the page, the whole height (its side: Arrangement). Window: the cart in the middle of the screen. Page: goes to a page with [cmm_cart], chosen below."
 msgstr "Що відкриває клік по іконці чи кнопці кошика. Бічна панель: кошик збоку сторінки, на всю висоту (її бік: Розташування). Вікно: кошик посередині екрана. Сторінка: перехід на сторінку з [cmm_cart], вибрану нижче."
 
-#: includes/admin/trait-cmm-admin-cart.php:79
+#: includes/admin/trait-cmm-admin-cart.php:151
 #: includes/helpers/looks-dish-window.php:19
 msgid "Side panel"
 msgstr "Бічна панель"
 
-#: includes/admin/trait-cmm-admin-cart.php:80
-#: includes/admin/trait-cmm-admin-cart.php:171
+#: includes/admin/trait-cmm-admin-cart.php:152
+#: includes/admin/trait-cmm-admin-cart.php:243
 msgid "Window"
 msgstr "Вікно"
 
-#: includes/admin/trait-cmm-admin-cart.php:81
-#: includes/admin/trait-cmm-admin-cart.php:108
+#: includes/admin/trait-cmm-admin-cart.php:153
+#: includes/admin/trait-cmm-admin-cart.php:180
 msgid "Page"
 msgstr "Сторінка"
 
-#: includes/admin/trait-cmm-admin-cart.php:85
+#: includes/admin/trait-cmm-admin-cart.php:157
 msgid "Besides the cart icon in the menu of the website."
 msgstr "Окрім іконки кошика в меню сайту."
 
-#: includes/admin/trait-cmm-admin-cart.php:87
+#: includes/admin/trait-cmm-admin-cart.php:159
 #: includes/admin/trait-cmm-admin-design-categories.php:217
 #: includes/admin/trait-cmm-admin-design-dishes.php:43
 #: includes/admin/trait-cmm-admin-design-filters.php:122
@@ -1371,18 +1437,18 @@ msgstr "Окрім іконки кошика в меню сайту."
 msgid "Behaviour"
 msgstr "Поведінка"
 
-#: includes/admin/trait-cmm-admin-cart.php:88
+#: includes/admin/trait-cmm-admin-cart.php:160
 msgid "A floating cart button on pages with a menu (at the bottom of the screen, when something is in the cart)"
 msgstr "Плаваюча кнопка кошика на сторінках із меню (внизу екрана, коли в кошику щось є)"
 
-#: includes/admin/trait-cmm-admin-cart.php:89
+#: includes/admin/trait-cmm-admin-cart.php:161
 msgid "A short message after “Add” (“Added to the cart” with “Open the cart”, at the bottom of the screen)"
 msgstr "Коротке повідомлення після «Додати» («Додано в кошик» з «Відкрити кошик», унизу екрана)"
 
-#: includes/admin/trait-cmm-admin-cart.php:93
-#: includes/admin/trait-cmm-admin-cart.php:95
-#: includes/admin/trait-cmm-admin-cart.php:527
-#: includes/admin/trait-cmm-admin-cart.php:529
+#: includes/admin/trait-cmm-admin-cart.php:165
+#: includes/admin/trait-cmm-admin-cart.php:167
+#: includes/admin/trait-cmm-admin-cart.php:610
+#: includes/admin/trait-cmm-admin-cart.php:612
 #: includes/admin/trait-cmm-admin-design-categories.php:44
 #: includes/admin/trait-cmm-admin-design-categories.php:46
 #: includes/admin/trait-cmm-admin-design-dish-window.php:39
@@ -1396,27 +1462,27 @@ msgstr "Коротке повідомлення після «Додати» («�
 msgid "Presets"
 msgstr "Пресети"
 
-#: includes/admin/trait-cmm-admin-cart.php:107
-msgid "Put [cmm_cart] on that page. For the order form there are two ways: “In the cart, as a second step” (Settings → Ordering on the website), or put the order form on the same page – then it is filled in while the customer chooses, and “Continue to order” is not needed."
-msgstr "Розмістіть [cmm_cart] на цій сторінці. Для форми замовлення є два способи: «У кошику, як другий крок» (Налаштування → Замовлення на сайті) або розмістити форму замовлення на тій самій сторінці – тоді вона заповнюється, поки клієнт вибирає, і «Перейти до замовлення» не потрібне."
+#: includes/admin/trait-cmm-admin-cart.php:179
+msgid "Put [cmm_cart] on that page: the cart is shown there. What “Continue to order” does: Settings → Connecting to the website → Order form."
+msgstr "Розмістіть [cmm_cart] на цій сторінці: там буде кошик. Що робить «Перейти до замовлення»: Налаштування → Підключення до сайту → Форма замовлення."
 
-#: includes/admin/trait-cmm-admin-cart.php:115
+#: includes/admin/trait-cmm-admin-cart.php:187
 msgid "— Choose a page —"
 msgstr "— Виберіть сторінку —"
 
-#: includes/admin/trait-cmm-admin-cart.php:122
+#: includes/admin/trait-cmm-admin-cart.php:194
 msgid "Choose a published page. Until then the cart opens at the side of the page."
 msgstr "Виберіть опубліковану сторінку. Доти кошик відкривається збоку сторінки."
 
-#: includes/admin/trait-cmm-admin-cart.php:129
+#: includes/admin/trait-cmm-admin-cart.php:201
 msgid "Width: the most the cart takes; on a narrower screen it is narrower. Empty on the computer: 440 px for the panel, 560 px for the window; on a tablet or phone: as on the larger screen."
 msgstr "Ширина: найбільша, яку займає кошик; на вужчому екрані він вужчий. Порожньо на комп’ютері: 440 px для панелі, 560 px для вікна; на планшеті чи телефоні: як на більшому екрані."
 
-#: includes/admin/trait-cmm-admin-cart.php:130
+#: includes/admin/trait-cmm-admin-cart.php:202
 msgid "Where and how wide the cart opens, and the page behind it. Side: of the panel (the window opens in the middle). Backdrop: the colour over the page behind the cart (its opacity in the colour). Empty: as now (the greyed value)."
 msgstr "Де і якої ширини відкривається кошик, та сторінка за ним. Бік: панелі (вікно відкривається посередині). Затемнення: колір над сторінкою за кошиком (його прозорість – у кольорі). Порожньо: як зараз (сіре значення)."
 
-#: includes/admin/trait-cmm-admin-cart.php:133
+#: includes/admin/trait-cmm-admin-cart.php:205
 #: includes/admin/trait-cmm-admin-design-categories.php:61
 #: includes/admin/trait-cmm-admin-design-dish-window.php:60
 #: includes/admin/trait-cmm-admin-design-dishes.php:118
@@ -1426,11 +1492,11 @@ msgstr "Де і якої ширини відкривається кошик, т�
 msgid "Arrangement"
 msgstr "Розташування"
 
-#: includes/admin/trait-cmm-admin-cart.php:137
+#: includes/admin/trait-cmm-admin-cart.php:209
 msgid "Side of the panel"
 msgstr "Бік панелі"
 
-#: includes/admin/trait-cmm-admin-cart.php:139
+#: includes/admin/trait-cmm-admin-cart.php:211
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:62
 #: includes/admin/trait-cmm-admin-design-complex.php:143
@@ -1442,8 +1508,8 @@ msgstr "Бік панелі"
 msgid "Right"
 msgstr "Справа"
 
-#: includes/admin/trait-cmm-admin-cart.php:140
-#: includes/admin/trait-cmm-admin-cart.php:252
+#: includes/admin/trait-cmm-admin-cart.php:212
+#: includes/admin/trait-cmm-admin-cart.php:324
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:60
 #: includes/admin/trait-cmm-admin-design-complex.php:142
@@ -1454,44 +1520,44 @@ msgstr "Справа"
 msgid "Left"
 msgstr "Зліва"
 
-#: includes/admin/trait-cmm-admin-cart.php:152
+#: includes/admin/trait-cmm-admin-cart.php:224
 msgid "Content of the cart"
 msgstr "Вміст кошика"
 
-#: includes/admin/trait-cmm-admin-cart.php:155
+#: includes/admin/trait-cmm-admin-cart.php:227
 msgid "Under “Continue to order”. Its text: Settings → Texts. Keep a sentence that the order is not binding until you confirm it."
 msgstr "Під «Перейти до замовлення». Його текст: Налаштування → Тексти. Залиште речення про те, що замовлення не є обов’язковим, доки ви його не підтвердите."
 
-#: includes/admin/trait-cmm-admin-cart.php:168
-#: includes/admin/trait-cmm-admin-cart.php:179
+#: includes/admin/trait-cmm-admin-cart.php:240
+#: includes/admin/trait-cmm-admin-cart.php:251
 msgid "Look of the cart"
 msgstr "Вигляд кошика"
 
-#: includes/admin/trait-cmm-admin-cart.php:172
+#: includes/admin/trait-cmm-admin-cart.php:244
 msgid "Title"
 msgstr "Заголовок"
 
-#: includes/admin/trait-cmm-admin-cart.php:173
+#: includes/admin/trait-cmm-admin-cart.php:245
 msgid "Photo of the dish"
 msgstr "Фото страви"
 
-#: includes/admin/trait-cmm-admin-cart.php:174 includes/helpers/format.php:216
+#: includes/admin/trait-cmm-admin-cart.php:246 includes/helpers/format.php:199
 msgid "Name of the dish"
 msgstr "Назва страви"
 
-#: includes/admin/trait-cmm-admin-cart.php:175
+#: includes/admin/trait-cmm-admin-cart.php:247
 msgid "Price of the dish"
 msgstr "Ціна страви"
 
-#: includes/admin/trait-cmm-admin-cart.php:176
+#: includes/admin/trait-cmm-admin-cart.php:248
 msgid "Total and bottom"
 msgstr "Підсумок і низ"
 
-#: includes/admin/trait-cmm-admin-cart.php:217
+#: includes/admin/trait-cmm-admin-cart.php:289
 msgid "Line between the dishes"
 msgstr "Лінія між стравами"
 
-#: includes/admin/trait-cmm-admin-cart.php:253
+#: includes/admin/trait-cmm-admin-cart.php:325
 #: includes/admin/trait-cmm-admin-design-categories.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:61
 #: includes/admin/trait-cmm-admin-design-menus.php:342
@@ -1499,150 +1565,149 @@ msgstr "Лінія між стравами"
 msgid "Centre"
 msgstr "По центру"
 
-#: includes/admin/trait-cmm-admin-cart.php:271
+#: includes/admin/trait-cmm-admin-cart.php:343
 #: includes/admin/trait-cmm-admin-design-complex.php:130
 #: includes/admin/trait-cmm-admin-design-dish-window.php:133
 #: includes/admin/trait-cmm-admin-design-dishes.php:293
 msgid "Show the photo"
 msgstr "Показувати фото"
 
-#: includes/admin/trait-cmm-admin-cart.php:278
+#: includes/admin/trait-cmm-admin-cart.php:350
 #: includes/admin/trait-cmm-admin-design-complex.php:146
 #: includes/admin/trait-cmm-admin-design-dishes.php:323
 msgid "Picture size"
 msgstr "Розмір зображення"
 
-#: includes/admin/trait-cmm-admin-cart.php:339
+#: includes/admin/trait-cmm-admin-cart.php:411
 msgid "Line over the total"
 msgstr "Лінія над підсумком"
 
-#: includes/admin/trait-cmm-admin-cart.php:370
-#: includes/admin/trait-cmm-admin-cart.php:379
-msgid "Order form"
-msgstr "Форма замовлення"
-
-#: includes/admin/trait-cmm-admin-cart.php:373
+#: includes/admin/trait-cmm-admin-cart.php:445
 msgid "“Continue to order” in the cart opens your order form with the chosen dishes already filled in."
 msgstr "«Перейти до замовлення» в кошику відкриває вашу форму замовлення з уже заповненими вибраними стравами."
 
-#: includes/admin/trait-cmm-admin-cart.php:375
+#: includes/admin/trait-cmm-admin-cart.php:447
 msgid "WPForms is not active. Activate WPForms to use ordering."
 msgstr "WPForms не активний. Активуйте WPForms, щоб використовувати замовлення."
 
-#: includes/admin/trait-cmm-admin-cart.php:381
+#: includes/admin/trait-cmm-admin-cart.php:453
 msgid "— Choose a form —"
 msgstr "— Виберіть форму —"
 
-#: includes/admin/trait-cmm-admin-cart.php:389
-msgid "Where the form opens"
-msgstr "Де відкривається форма"
+#: includes/admin/trait-cmm-admin-cart.php:465
+msgid "After “Continue to order”"
+msgstr "Після «Перейти до замовлення»"
 
-#: includes/admin/trait-cmm-admin-cart.php:390
-msgid "On its own page (the page where the form is placed)"
-msgstr "На окремій сторінці (сторінці, де розміщено форму)"
+#: includes/admin/trait-cmm-admin-cart.php:466
+msgid "The form in the cart, as a second step"
+msgstr "Форма в кошику, як другий крок"
 
-#: includes/admin/trait-cmm-admin-cart.php:391
-msgid "In the cart, as a second step"
-msgstr "У кошику, як другий крок"
+#: includes/admin/trait-cmm-admin-cart.php:467
+msgid "Go to the page with the form (“%s”)"
+msgstr "Перехід на сторінку з формою («%s»)"
 
-#: includes/admin/trait-cmm-admin-cart.php:395
+#: includes/admin/trait-cmm-admin-cart.php:467
+msgid "Go to the page with the form"
+msgstr "Перехід на сторінку з формою"
+
+#: includes/admin/trait-cmm-admin-cart.php:469
+msgid "How the cart itself opens (side panel, window or page): Settings → Appearance → Cart."
+msgstr "Як відкривається сам кошик (бічна панель, вікно чи сторінка): Налаштування → Зовнішній вигляд → Кошик."
+
+#: includes/admin/trait-cmm-admin-cart.php:472
 msgid "Choose the order form and save. Until then customers cannot send the order."
 msgstr "Виберіть форму замовлення і збережіть. Доти клієнти не можуть надіслати замовлення."
 
-#: includes/admin/trait-cmm-admin-cart.php:398
+#: includes/admin/trait-cmm-admin-cart.php:475
 msgid "The form “%s” has no field for the order yet."
 msgstr "Форма «%s» ще не має поля для замовлення."
 
-#: includes/admin/trait-cmm-admin-cart.php:399
+#: includes/admin/trait-cmm-admin-cart.php:476
 msgid "Click “Save settings”: the field is added by itself. If it does not work, add a paragraph text field in WPForms with the smart tag “Menu: order summary” as its default value."
 msgstr "Натисніть «Зберегти налаштування»: поле додасться автоматично. Якщо не спрацює, додайте у WPForms поле «Paragraph Text» зі смарт-тегом «Menu: order summary» як значенням за замовчуванням."
 
-#: includes/admin/trait-cmm-admin-cart.php:402
+#: includes/admin/trait-cmm-admin-cart.php:479
 msgid "Ready: the form “%s” opens in the cart after “Continue to order”."
 msgstr "Готово: форма «%s» відкривається в кошику після «Перейти до замовлення»."
 
-#: includes/admin/trait-cmm-admin-cart.php:404
+#: includes/admin/trait-cmm-admin-cart.php:481
 msgid "Tip: turn on “Enable AJAX form submission” in the settings of the form in WPForms. Then the thank-you message appears in the cart without reloading the page."
 msgstr "Порада: увімкніть «Enable AJAX form submission» у налаштуваннях форми у WPForms. Тоді повідомлення з подякою з’явиться в кошику без перезавантаження сторінки."
 
-#: includes/admin/trait-cmm-admin-cart.php:409
+#: includes/admin/trait-cmm-admin-cart.php:486
 msgid "The order form “%s” is not on a published page yet."
 msgstr "Форма замовлення «%s» ще не розміщена на опублікованій сторінці."
 
-#: includes/admin/trait-cmm-admin-cart.php:412
+#: includes/admin/trait-cmm-admin-cart.php:489
 msgid "The order goes into the field “Order” of the form, the e-mail and WPForms → Entries. Other forms on the website are not changed."
 msgstr "Замовлення потрапляє в поле «Замовлення» форми, у лист і в WPForms → Entries. Інші форми на сайті не змінюються."
 
-#: includes/admin/trait-cmm-admin-cart.php:434
+#: includes/admin/trait-cmm-admin-cart.php:511
 msgid "Create the form in WPForms"
 msgstr "Створіть форму у WPForms"
 
-#: includes/admin/trait-cmm-admin-cart.php:435
+#: includes/admin/trait-cmm-admin-cart.php:512
 msgid "WPForms → Add New. Add the fields you need: name, phone, e-mail, date and time, delivery or pick-up, a message. Add a “Paragraph Text” field named “Order” for the list of dishes."
 msgstr "WPForms → Add New. Додайте потрібні поля: ім’я, телефон, e-mail, дату й час, доставку чи самовивіз, повідомлення. Додайте поле «Paragraph Text» з назвою «Замовлення» для списку страв."
 
-#: includes/admin/trait-cmm-admin-cart.php:439
+#: includes/admin/trait-cmm-admin-cart.php:515
 msgid "Choose the form here"
 msgstr "Виберіть форму тут"
 
-#: includes/admin/trait-cmm-admin-cart.php:440
-msgid "Choose it under “Order form”, choose where it opens and click “Save settings”."
-msgstr "Виберіть її в розділі «Форма замовлення», виберіть, де вона відкривається, і натисніть «Зберегти налаштування»."
+#: includes/admin/trait-cmm-admin-cart.php:516
+msgid "Choose it under “Order form”, choose what “Continue to order” does and click “Save settings”."
+msgstr "Виберіть її в розділі «Форма замовлення», виберіть, що робить «Перейти до замовлення», і натисніть «Зберегти налаштування»."
 
-#: includes/admin/trait-cmm-admin-cart.php:444
+#: includes/admin/trait-cmm-admin-cart.php:519
 msgid "Give the “Order” field the smart tag"
 msgstr "Додайте до поля «Замовлення» смарт-тег"
 
-#: includes/admin/trait-cmm-admin-cart.php:446
+#: includes/admin/trait-cmm-admin-cart.php:521
 msgid "In WPForms open the field → Advanced → Default Value → Show Smart Tags → “%s”. If the form has no such field, saving here adds it by itself. Put the same smart tag (or {all_fields}) into the message of the e-mail under Settings → Notifications."
 msgstr "У WPForms відкрийте поле → Advanced → Default Value → Show Smart Tags → «%s». Якщо у формі немає такого поля, збереження тут додасть його автоматично. Вставте той самий смарт-тег (або {all_fields}) у текст листа в Settings → Notifications."
 
-#: includes/admin/trait-cmm-admin-cart.php:450
+#: includes/admin/trait-cmm-admin-cart.php:524
 msgid "Put the form on a page"
 msgstr "Розмістіть форму на сторінці"
 
-#: includes/admin/trait-cmm-admin-cart.php:451
+#: includes/admin/trait-cmm-admin-cart.php:525
 msgid "Not needed: the form opens in the cart. Tip: turn on “Enable AJAX form submission” in the form’s settings in WPForms."
 msgstr "Не потрібно: форма відкривається в кошику. Порада: увімкніть «Enable AJAX form submission» у налаштуваннях форми у WPForms."
 
-#: includes/admin/trait-cmm-admin-cart.php:451
+#: includes/admin/trait-cmm-admin-cart.php:525
 msgid "Add the form to a page (in WPBakery or the block editor: the WPForms element) and publish the page."
 msgstr "Додайте форму на сторінку (у WPBakery чи редакторі блоків: елемент WPForms) і опублікуйте сторінку."
 
-#: includes/admin/trait-cmm-admin-cart.php:455
+#: includes/admin/trait-cmm-admin-cart.php:528
 msgid "Test it"
 msgstr "Перевірте"
 
-#: includes/admin/trait-cmm-admin-cart.php:456
+#: includes/admin/trait-cmm-admin-cart.php:529
 msgid "On the website put a dish in the cart and click “Continue to order”: the “Order” field shows the dishes. Send the form and check the e-mail and WPForms → Entries."
 msgstr "На сайті додайте страву в кошик і натисніть «Перейти до замовлення»: у полі «Замовлення» з’являться страви. Надішліть форму і перевірте лист і WPForms → Entries."
 
-#: includes/admin/trait-cmm-admin-cart.php:462
+#: includes/admin/trait-cmm-admin-cart.php:532
 msgid "How to connect WPForms"
 msgstr "Як підключити WPForms"
 
-#: includes/admin/trait-cmm-admin-cart.php:468
+#: includes/admin/trait-cmm-admin-cart.php:551
 msgid "Step %1$d. %2$s"
 msgstr "Крок %1$d. %2$s"
 
-#: includes/admin/trait-cmm-admin-cart.php:469
-msgid "done"
-msgstr "готово"
-
-#: includes/admin/trait-cmm-admin-cart.php:519
+#: includes/admin/trait-cmm-admin-cart.php:602
 msgid "What the cart icon shows: the icon, the text (like a normal menu item) or both. On each screen (the icons at the right); on a tablet or phone, until one is chosen: as on the larger screen (its tile outlined)."
 msgstr "Що показує іконка кошика: іконку, текст (як звичайний пункт меню) або обидва. На кожному екрані (іконки праворуч); на планшеті чи телефоні, доки не вибрано: як на більшому екрані (його плитка обведена)."
 
-#: includes/admin/trait-cmm-admin-cart.php:521
-#: includes/admin/trait-cmm-admin-cart.php:561
+#: includes/admin/trait-cmm-admin-cart.php:604
+#: includes/admin/trait-cmm-admin-cart.php:644
 #: includes/admin/trait-cmm-admin-design-filters.php:217
 #: includes/cart/trait-cmm-cart-icon.php:19
 msgid "Icon"
 msgstr "Іконка"
 
-#: includes/admin/trait-cmm-admin-cart.php:522
-#: includes/admin/trait-cmm-admin-cart.php:562
-#: includes/admin/trait-cmm-admin-cart.php:589
+#: includes/admin/trait-cmm-admin-cart.php:605
+#: includes/admin/trait-cmm-admin-cart.php:645
+#: includes/admin/trait-cmm-admin-cart.php:672
 #: includes/admin/trait-cmm-admin-design-categories.php:72
 #: includes/admin/trait-cmm-admin-design-categories.php:109
 #: includes/admin/trait-cmm-admin-design-complex.php:101
@@ -1656,7 +1721,7 @@ msgstr "Іконка"
 msgid "Text"
 msgstr "Текст"
 
-#: includes/admin/trait-cmm-admin-cart.php:523
+#: includes/admin/trait-cmm-admin-cart.php:606
 #: includes/admin/trait-cmm-admin-design-complex.php:176
 #: includes/admin/trait-cmm-admin-design-dish-window.php:237
 #: includes/admin/trait-cmm-admin-design-dishes.php:419
@@ -1666,28 +1731,28 @@ msgstr "Текст"
 msgid "Icon and text"
 msgstr "Іконка і текст"
 
-#: includes/admin/trait-cmm-admin-cart.php:563
+#: includes/admin/trait-cmm-admin-cart.php:646
 msgid "Number and sum"
 msgstr "Кількість і сума"
 
-#: includes/admin/trait-cmm-admin-cart.php:567
-#: includes/admin/trait-cmm-admin-cart.php:568
+#: includes/admin/trait-cmm-admin-cart.php:650
+#: includes/admin/trait-cmm-admin-cart.php:651
 msgid "Style of the cart icon"
 msgstr "Стиль іконки кошика"
 
-#: includes/admin/trait-cmm-admin-cart.php:579
+#: includes/admin/trait-cmm-admin-cart.php:662
 msgid "Back to the standard icon"
 msgstr "Повернути стандартну іконку"
 
-#: includes/admin/trait-cmm-admin-cart.php:579
+#: includes/admin/trait-cmm-admin-cart.php:662
 msgid "Replace the icon"
 msgstr "Замінити іконку"
 
-#: includes/admin/trait-cmm-admin-cart.php:582
+#: includes/admin/trait-cmm-admin-cart.php:665
 msgid "Size of the icon"
 msgstr "Розмір іконки"
 
-#: includes/admin/trait-cmm-admin-cart.php:611
+#: includes/admin/trait-cmm-admin-cart.php:694
 msgid "Next to the icon or text"
 msgstr "Поруч з іконкою чи текстом"
 
@@ -1717,23 +1782,14 @@ msgstr "Картки страв"
 msgid "Dish window"
 msgstr "Вікно страви"
 
-#: includes/admin/trait-cmm-admin-design-basics.php:33
-#: includes/admin/trait-cmm-admin-shortcodes.php:139
-msgid "Cart icon"
-msgstr "Іконка кошика"
-
 #: includes/admin/trait-cmm-admin-design-basics.php:37
 #: includes/admin/trait-cmm-admin-settings.php:20
 msgid "Appearance"
 msgstr "Зовнішній вигляд"
 
 #: includes/admin/trait-cmm-admin-design-basics.php:43
-msgid "Show the preview"
-msgstr "Показати прев’ю"
-
-#: includes/admin/trait-cmm-admin-design-basics.php:43
-msgid "Hide the preview"
-msgstr "Сховати прев’ю"
+msgid "Update the preview"
+msgstr "Оновити прев’ю"
 
 #: includes/admin/trait-cmm-admin-design-basics.php:50
 msgid "Colours and shape"
@@ -3032,7 +3088,7 @@ msgstr "Екран"
 
 #: includes/admin/trait-cmm-admin-fields.php:144
 #: includes/admin/trait-cmm-admin-fields.php:365
-#: includes/admin/trait-cmm-admin-pages.php:351
+#: includes/admin/trait-cmm-admin-pages.php:348
 msgid "Unit"
 msgstr "Одиниця"
 
@@ -3054,7 +3110,7 @@ msgid "Own…"
 msgstr "Власний…"
 
 #: includes/admin/trait-cmm-admin-fields.php:193
-#: includes/admin/trait-cmm-admin-pages.php:384
+#: includes/admin/trait-cmm-admin-pages.php:381
 msgid "Search by name…"
 msgstr "Пошук за назвою…"
 
@@ -3258,137 +3314,137 @@ msgstr "Замовлення: увімк."
 msgid "Ordering: off"
 msgstr "Замовлення: вимк."
 
-#: includes/admin/trait-cmm-admin-pages.php:136
+#: includes/admin/trait-cmm-admin-pages.php:133
 msgid "Inside: %s"
 msgstr "Всередині: %s"
 
-#: includes/admin/trait-cmm-admin-pages.php:140
+#: includes/admin/trait-cmm-admin-pages.php:137
 msgid "Contains: %s"
 msgstr "Містить: %s"
 
-#: includes/admin/trait-cmm-admin-pages.php:148
+#: includes/admin/trait-cmm-admin-pages.php:145
 msgid "Download this menu as a file for Excel"
 msgstr "Завантажити це меню як файл для Excel"
 
-#: includes/admin/trait-cmm-admin-pages.php:223
+#: includes/admin/trait-cmm-admin-pages.php:220
 msgid "No dishes in this menu yet. Click “Edit” to choose them."
 msgstr "У цьому меню ще немає страв. Натисніть «Редагувати», щоб вибрати їх."
 
-#: includes/admin/trait-cmm-admin-pages.php:304
+#: includes/admin/trait-cmm-admin-pages.php:301
 msgid "Change prices"
 msgstr "Змінити ціни"
 
-#: includes/admin/trait-cmm-admin-pages.php:305
-#: includes/admin/trait-cmm-admin-pages.php:382
+#: includes/admin/trait-cmm-admin-pages.php:302
+#: includes/admin/trait-cmm-admin-pages.php:379
 msgid "All prices"
 msgstr "Усі ціни"
 
-#: includes/admin/trait-cmm-admin-pages.php:318
+#: includes/admin/trait-cmm-admin-pages.php:315
 msgid "Undo this change"
 msgstr "Скасувати цю зміну"
 
-#: includes/admin/trait-cmm-admin-pages.php:323
+#: includes/admin/trait-cmm-admin-pages.php:320
 msgid "Which dishes?"
 msgstr "Які страви?"
 
-#: includes/admin/trait-cmm-admin-pages.php:325
+#: includes/admin/trait-cmm-admin-pages.php:322
 msgid "Only in some categories or menus"
 msgstr "Лише в деяких категоріях чи меню"
 
-#: includes/admin/trait-cmm-admin-pages.php:343
-#: includes/admin/trait-cmm-admin-pages.php:350
+#: includes/admin/trait-cmm-admin-pages.php:340
+#: includes/admin/trait-cmm-admin-pages.php:347
 msgid "How much?"
 msgstr "На скільки?"
 
-#: includes/admin/trait-cmm-admin-pages.php:345
+#: includes/admin/trait-cmm-admin-pages.php:342
 msgid "How"
 msgstr "Як"
 
-#: includes/admin/trait-cmm-admin-pages.php:346
+#: includes/admin/trait-cmm-admin-pages.php:343
 msgid "Raise prices by"
 msgstr "Підвищити ціни на"
 
-#: includes/admin/trait-cmm-admin-pages.php:347
+#: includes/admin/trait-cmm-admin-pages.php:344
 msgid "Lower prices by"
 msgstr "Знизити ціни на"
 
-#: includes/admin/trait-cmm-admin-pages.php:348
+#: includes/admin/trait-cmm-admin-pages.php:345
 msgid "Set the price to"
 msgstr "Встановити ціну"
 
-#: includes/admin/trait-cmm-admin-pages.php:352
+#: includes/admin/trait-cmm-admin-pages.php:349
 msgid "percent (%)"
 msgstr "відсотки (%)"
 
-#: includes/admin/trait-cmm-admin-pages.php:354
+#: includes/admin/trait-cmm-admin-pages.php:351
 msgid "amount (%s)"
 msgstr "сума (%s)"
 
-#: includes/admin/trait-cmm-admin-pages.php:357
+#: includes/admin/trait-cmm-admin-pages.php:354
 msgid "Rounding"
 msgstr "Округлення"
 
-#: includes/admin/trait-cmm-admin-pages.php:368
+#: includes/admin/trait-cmm-admin-pages.php:365
 msgid "What changes"
 msgstr "Що зміниться"
 
-#: includes/admin/trait-cmm-admin-pages.php:383
+#: includes/admin/trait-cmm-admin-pages.php:380
 msgid "Change any prices here and save them together."
 msgstr "Змініть тут будь-які ціни і збережіть їх разом."
 
-#: includes/admin/trait-cmm-admin-pages.php:387
+#: includes/admin/trait-cmm-admin-pages.php:384
 msgid "Save prices"
 msgstr "Зберегти ціни"
 
-#: includes/admin/trait-cmm-admin-pages.php:418
+#: includes/admin/trait-cmm-admin-pages.php:415
 msgid "Import finished: %1$d new dishes, %2$d updated."
 msgstr "Імпорт завершено: нових страв – %1$d, оновлено – %2$d."
 
-#: includes/admin/trait-cmm-admin-pages.php:421
+#: includes/admin/trait-cmm-admin-pages.php:418
 msgid "Menu in Excel"
 msgstr "Меню в Excel"
 
-#: includes/admin/trait-cmm-admin-pages.php:422
+#: includes/admin/trait-cmm-admin-pages.php:419
 msgid "For changing many dishes and prices at once in Excel."
 msgstr "Щоб змінити багато страв і цін одночасно в Excel."
 
-#: includes/admin/trait-cmm-admin-pages.php:426
+#: includes/admin/trait-cmm-admin-pages.php:423
 msgid "Click “Excel” on a menu card and open the file in Excel."
 msgstr "Натисніть «Excel» на картці меню і відкрийте файл в Excel."
 
-#: includes/admin/trait-cmm-admin-pages.php:427
+#: includes/admin/trait-cmm-admin-pages.php:424
 msgid "Change or add rows. Keep the column headings."
 msgstr "Змініть або додайте рядки. Заголовки колонок залиште."
 
-#: includes/admin/trait-cmm-admin-pages.php:428
+#: includes/admin/trait-cmm-admin-pages.php:425
 msgid "Save as “CSV UTF-8” and upload it here."
 msgstr "Збережіть як «CSV UTF-8» і завантажте тут."
 
-#: includes/admin/trait-cmm-admin-pages.php:434
+#: includes/admin/trait-cmm-admin-pages.php:431
 msgid "Update existing dishes and add new ones"
 msgstr "Оновити наявні страви і додати нові"
 
-#: includes/admin/trait-cmm-admin-pages.php:435
+#: includes/admin/trait-cmm-admin-pages.php:432
 msgid "Just add all rows as new dishes"
 msgstr "Просто додати всі рядки як нові страви"
 
-#: includes/admin/trait-cmm-admin-pages.php:436
+#: includes/admin/trait-cmm-admin-pages.php:433
 msgid "Start import"
 msgstr "Почати імпорт"
 
-#: includes/admin/trait-cmm-admin-pages.php:438
+#: includes/admin/trait-cmm-admin-pages.php:435
 msgid "The dishes go into the right menu by themselves (the “Menu: …” column). Missing categories and menus are created."
 msgstr "Страви самі потрапляють у потрібне меню (колонка «Меню: …»). Відсутні категорії та меню створюються."
 
-#: includes/admin/trait-cmm-admin-pages.php:442
+#: includes/admin/trait-cmm-admin-pages.php:439
 msgid "Columns in the file"
 msgstr "Колонки у файлі"
 
-#: includes/admin/trait-cmm-admin-pages.php:444
+#: includes/admin/trait-cmm-admin-pages.php:441
 msgid "leave empty for new dishes"
 msgstr "залиште порожнім для нових страв"
 
-#: includes/admin/trait-cmm-admin-pages.php:449
+#: includes/admin/trait-cmm-admin-pages.php:446
 msgid "one column per menu: empty = not in the menu, “%s” = in it at the dish’s price, a number = in it with an own price. A new column adds a new menu."
 msgstr "по одній колонці на меню: порожньо = не в меню, «%s» = у меню за ціною страви, число = у меню з власною ціною. Нова колонка додає нове меню."
 
@@ -3396,10 +3452,6 @@ msgstr "по одній колонці на меню: порожньо = не в
 #: includes/admin/trait-cmm-admin-settings.php:75
 msgid "General"
 msgstr "Загальні"
-
-#: includes/admin/trait-cmm-admin-settings.php:22
-msgid "Ordering on the website"
-msgstr "Замовлення на сайті"
 
 #: includes/admin/trait-cmm-admin-settings.php:23
 msgid "Texts"
@@ -3417,6 +3469,7 @@ msgid "Access"
 msgstr "Доступ"
 
 #: includes/admin/trait-cmm-admin-settings.php:26
+#: includes/admin/trait-cmm-admin-settings.php:268
 msgid "Maintenance"
 msgstr "Обслуговування"
 
@@ -3507,178 +3560,207 @@ msgstr "Знайти текст…"
 msgid "No text found."
 msgstr "Текст не знайдено."
 
-#: includes/admin/trait-cmm-admin-settings.php:258
-msgid "Backup and restore"
-msgstr "Резервна копія та відновлення"
+#: includes/admin/trait-cmm-admin-settings.php:261
+msgid "Backup"
+msgstr "Резервна копія"
 
-#: includes/admin/trait-cmm-admin-settings.php:259
+#: includes/admin/trait-cmm-admin-settings.php:262
+msgid "Restoring"
+msgstr "Відновлення"
+
+#: includes/admin/trait-cmm-admin-settings.php:263
+msgid "Reset and delete"
+msgstr "Скидання та видалення"
+
+#: includes/admin/trait-cmm-admin-settings.php:276
+msgid "Download a backup"
+msgstr "Завантажити резервну копію"
+
+#: includes/admin/trait-cmm-admin-settings.php:277
 msgid "A ZIP file with the photos in it, which only this plugin can open. For a copy before big changes or to move the menu to another website."
 msgstr "ZIP-файл разом із фото, який може відкрити лише цей плагін. Для копії перед великими змінами або щоб перенести меню на інший сайт."
 
-#: includes/admin/trait-cmm-admin-settings.php:269
+#: includes/admin/trait-cmm-admin-settings.php:283
+msgid "Full backup"
+msgstr "Повна копія"
+
+#: includes/admin/trait-cmm-admin-settings.php:284
+#: includes/admin/trait-cmm-admin-settings.php:290
+msgid "In it:"
+msgstr "Що в ній:"
+
+#: includes/admin/trait-cmm-admin-settings.php:284
+msgid "dishes, categories, menus, photos – and all the settings (appearance, connecting to the website, general, prices) and the texts."
+msgstr "страви, категорії, меню, фото – а також усі налаштування (зовнішній вигляд, підключення до сайту, загальні, ціни) і тексти."
+
+#: includes/admin/trait-cmm-admin-settings.php:285
+msgid "Restoring it makes the menu on the other website the same as here: the dishes and the look."
+msgstr "Після відновлення меню на іншому сайті буде таким самим, як тут: і страви, і вигляд."
+
+#: includes/admin/trait-cmm-admin-settings.php:286
+msgid "Download full backup (ZIP)"
+msgstr "Завантажити повну копію (ZIP)"
+
+#: includes/admin/trait-cmm-admin-settings.php:289
+#: includes/admin/trait-cmm-admin-shortcodes.php:372
+msgid "Only the dishes"
+msgstr "Лише страви"
+
+#: includes/admin/trait-cmm-admin-settings.php:290
+msgid "dishes, categories, menus, photos. No settings and no texts."
+msgstr "страви, категорії, меню, фото. Без налаштувань і текстів."
+
+#: includes/admin/trait-cmm-admin-settings.php:291
+msgid "Restoring it changes the dishes, not the look: the website keeps its own settings and texts."
+msgstr "Відновлення змінює страви, а не вигляд: сайт зберігає свої налаштування й тексти."
+
+#: includes/admin/trait-cmm-admin-settings.php:292
+msgid "Download only the dishes (ZIP)"
+msgstr "Завантажити лише страви (ZIP)"
+
+#: includes/admin/trait-cmm-admin-settings.php:295
+msgid "Never in a backup: the pages of the website with the menu on them, the WPForms form and the orders sent with it, the theme."
+msgstr "Ніколи не входять у копію: сторінки сайту з меню, форма WPForms і надіслані через неї замовлення, тема."
+
+#: includes/admin/trait-cmm-admin-settings.php:302
+msgid "Restore from a backup"
+msgstr "Відновити з резервної копії"
+
+#: includes/admin/trait-cmm-admin-settings.php:313
+msgid "Largest file this server accepts: %s."
+msgstr "Найбільший файл, який приймає цей сервер: %s."
+
+#: includes/admin/trait-cmm-admin-settings.php:314
+msgid "Keep the settings and texts of this website (only the dishes from the file; the look does not change)"
+msgstr "Залишити налаштування й тексти цього сайту (з файлу лише страви; вигляд не зміниться)"
+
+#: includes/admin/trait-cmm-admin-settings.php:315
+msgid "I understand that the current menu data will be replaced"
+msgstr "Я розумію, що поточні дані меню буде замінено"
+
+#: includes/admin/trait-cmm-admin-settings.php:316
+msgid "Replace all dishes, categories and menus with the ones in the backup?"
+msgstr "Замінити всі страви, категорії та меню тими, що в резервній копії?"
+
+#: includes/admin/trait-cmm-admin-settings.php:316
+msgid "Restore"
+msgstr "Відновити"
+
+#: includes/admin/trait-cmm-admin-settings.php:322
+msgid "How restoring works"
+msgstr "Як працює відновлення"
+
+#: includes/admin/trait-cmm-admin-settings.php:325
+msgid "Keep a copy"
+msgstr "Збережіть копію"
+
+#: includes/admin/trait-cmm-admin-settings.php:326
+msgid "Download a backup of the current menu first (the Backup tab) if you may need it."
+msgstr "Спочатку завантажте резервну копію поточного меню (вкладка «Резервна копія»), якщо воно може знадобитися."
+
+#: includes/admin/trait-cmm-admin-settings.php:329
+msgid "Choose the file"
+msgstr "Виберіть файл"
+
+#: includes/admin/trait-cmm-admin-settings.php:330
+msgid "A ZIP made with “Download a backup” on this or another website."
+msgstr "ZIP-файл, зроблений через «Завантажити резервну копію» на цьому чи іншому сайті."
+
+#: includes/admin/trait-cmm-admin-settings.php:333
+msgid "Choose what to take"
+msgstr "Виберіть, що взяти"
+
+#: includes/admin/trait-cmm-admin-settings.php:334
+msgid "A full backup also brings its settings and texts, unless “Keep the settings and texts of this website” is ticked; the order form and the cart page only when the same ones are on this website. A backup of only the dishes: the settings and texts of this website stay."
+msgstr "Повна копія приносить і свої налаштування й тексти, якщо не відмічено «Залишити налаштування й тексти цього сайту»; форму замовлення й сторінку кошика – лише якщо такі самі є на цьому сайті. Копія лише страв: налаштування й тексти цього сайту залишаються."
+
+#: includes/admin/trait-cmm-admin-settings.php:337
+msgid "Restore the backup"
+msgstr "Відновіть копію"
+
+#: includes/admin/trait-cmm-admin-settings.php:338
+msgid "All dishes, categories and menus on this website are replaced with the ones in the file. Photos are added to the media library; the ones already there are used again, nothing is deleted."
+msgstr "Усі страви, категорії й меню на цьому сайті замінюються тими, що у файлі. Фото додаються в медіатеку; ті, що вже є, використовуються повторно, нічого не видаляється."
+
+#: includes/admin/trait-cmm-admin-settings.php:370
 msgid "The backup has been restored: %1$d categories, %2$d dishes, %3$d menus, %4$d photos."
 msgstr "Резервну копію відновлено: категорій – %1$d, страв – %2$d, меню – %3$d, фото – %4$d."
 
-#: includes/admin/trait-cmm-admin-settings.php:278
+#: includes/admin/trait-cmm-admin-settings.php:378
 msgid "%d photo could not be added."
 msgid_plural "%d photos could not be added."
 msgstr[0] "Не вдалося додати %d фото."
 msgstr[1] "Не вдалося додати %d фото."
 msgstr[2] "Не вдалося додати %d фото."
 
-#: includes/admin/trait-cmm-admin-settings.php:281
+#: includes/admin/trait-cmm-admin-settings.php:381
 msgid "The settings and texts of this website stay as they were."
 msgstr "Налаштування й тексти цього сайту залишилися без змін."
 
-#: includes/admin/trait-cmm-admin-settings.php:283
+#: includes/admin/trait-cmm-admin-settings.php:383
 msgid "The settings and texts are restored too."
 msgstr "Налаштування й тексти теж відновлено."
 
-#: includes/admin/trait-cmm-admin-settings.php:301
-msgid "Download a backup"
-msgstr "Завантажити резервну копію"
-
-#: includes/admin/trait-cmm-admin-settings.php:303
-msgid "Download full backup (ZIP)"
-msgstr "Завантажити повну копію (ZIP)"
-
-#: includes/admin/trait-cmm-admin-settings.php:304
-#: includes/admin/trait-cmm-admin-settings.php:309
-msgid "In it:"
-msgstr "Що в ній:"
-
-#: includes/admin/trait-cmm-admin-settings.php:304
-msgid "dishes, categories, menus, photos – and all the settings (appearance, ordering on the website, general, prices) and the texts."
-msgstr "страви, категорії, меню, фото – а також усі налаштування (зовнішній вигляд, замовлення на сайті, загальні, ціни) і тексти."
-
-#: includes/admin/trait-cmm-admin-settings.php:305
-msgid "Restoring it makes the menu on the other website the same as here: the dishes and the look."
-msgstr "Після відновлення меню на іншому сайті буде таким самим, як тут: і страви, і вигляд."
-
-#: includes/admin/trait-cmm-admin-settings.php:308
-msgid "Download only the dishes (ZIP)"
-msgstr "Завантажити лише страви (ZIP)"
-
-#: includes/admin/trait-cmm-admin-settings.php:309
-msgid "dishes, categories, menus, photos. No settings and no texts."
-msgstr "страви, категорії, меню, фото. Без налаштувань і текстів."
-
-#: includes/admin/trait-cmm-admin-settings.php:310
-msgid "Restoring it changes the dishes, not the look: the website keeps its own settings and texts."
-msgstr "Відновлення змінює страви, а не вигляд: сайт зберігає свої налаштування й тексти."
-
-#: includes/admin/trait-cmm-admin-settings.php:312
-msgid "Never in a backup: the pages of the website with the menu on them, the WPForms form and the orders sent with it, the theme."
-msgstr "Ніколи не входять у копію: сторінки сайту з меню, форма WPForms і надіслані через неї замовлення, тема."
-
-#: includes/admin/trait-cmm-admin-settings.php:315
-msgid "Restore from a backup"
-msgstr "Відновити з резервної копії"
-
-#: includes/admin/trait-cmm-admin-settings.php:316
-msgid "What is replaced:"
-msgstr "Що замінюється:"
-
-#: includes/admin/trait-cmm-admin-settings.php:318
-msgid "Always: all dishes, categories, menus on this website – with the ones in the file."
-msgstr "Завжди: усі страви, категорії, меню на цьому сайті – тими, що у файлі."
-
-#: includes/admin/trait-cmm-admin-settings.php:319
-msgid "Photos: added to the media library; the ones already there are used again, nothing is deleted."
-msgstr "Фото: додаються в медіатеку; ті, що вже є, використовуються повторно, нічого не видаляється."
-
-#: includes/admin/trait-cmm-admin-settings.php:320
-msgid "From a full backup also the settings and texts, unless “Keep the settings and texts of this website” is ticked below. The order form and the cart page only when the same ones are on this website."
-msgstr "З повної копії також налаштування й тексти, якщо нижче не відмічено «Залишити налаштування й тексти цього сайту». Форма замовлення й сторінка кошика – лише якщо такі самі є на цьому сайті."
-
-#: includes/admin/trait-cmm-admin-settings.php:321
-msgid "From a backup of only the dishes: the settings and texts of this website stay."
-msgstr "З копії лише страв: налаштування й тексти цього сайту залишаються."
-
-#: includes/admin/trait-cmm-admin-settings.php:323
-msgid "Download a backup of the current menu first if you may need it."
-msgstr "Спочатку завантажте резервну копію поточного меню, якщо вона може знадобитися."
-
-#: includes/admin/trait-cmm-admin-settings.php:328
-msgid "Largest file this server accepts: %s."
-msgstr "Найбільший файл, який приймає цей сервер: %s."
-
-#: includes/admin/trait-cmm-admin-settings.php:329
-msgid "Keep the settings and texts of this website (only the dishes from the file; the look does not change)"
-msgstr "Залишити налаштування й тексти цього сайту (з файлу лише страви; вигляд не зміниться)"
-
-#: includes/admin/trait-cmm-admin-settings.php:330
-msgid "I understand that the current menu data will be replaced"
-msgstr "Я розумію, що поточні дані меню буде замінено"
-
-#: includes/admin/trait-cmm-admin-settings.php:331
-msgid "Replace all dishes, categories and menus with the ones in the backup?"
-msgstr "Замінити всі страви, категорії та меню тими, що в резервній копії?"
-
-#: includes/admin/trait-cmm-admin-settings.php:331
-msgid "Restore"
-msgstr "Відновити"
-
-#: includes/admin/trait-cmm-admin-settings.php:352
-#: includes/admin/trait-cmm-admin-settings.php:362
+#: includes/admin/trait-cmm-admin-settings.php:406
+#: includes/admin/trait-cmm-admin-settings.php:416
 msgid "Reset the settings"
 msgstr "Скинути налаштування"
 
-#: includes/admin/trait-cmm-admin-settings.php:356
+#: includes/admin/trait-cmm-admin-settings.php:410
 msgid "The settings are back as they were before the reset."
 msgstr "Налаштування повернуто, як були до скидання."
 
-#: includes/admin/trait-cmm-admin-settings.php:356
-#: includes/admin/trait-cmm-admin-settings.php:408
+#: includes/admin/trait-cmm-admin-settings.php:410
+#: includes/admin/trait-cmm-admin-settings.php:463
 msgid "The settings and texts are back to the defaults."
 msgstr "Налаштування і тексти повернуто до стандартних."
 
-#: includes/admin/trait-cmm-admin-settings.php:358
-msgid "All the settings of the plugin – appearance, ordering on the website, general, prices and texts – back to the defaults. The dishes, categories, menus, prices and photos stay."
-msgstr "Усі налаштування плагіна – зовнішній вигляд, замовлення на сайті, загальні, ціни й тексти – повертаються до заводських. Страви, категорії, меню, ціни й фото лишаються."
+#: includes/admin/trait-cmm-admin-settings.php:412
+msgid "All the settings of the plugin – appearance, connecting to the website, general, prices and texts – back to the defaults. The dishes, categories, menus, prices and photos stay."
+msgstr "Усі налаштування плагіна – зовнішній вигляд, підключення до сайту, загальні, ціни й тексти – повертаються до заводських. Страви, категорії, меню, ціни й фото лишаються."
 
-#: includes/admin/trait-cmm-admin-settings.php:362
+#: includes/admin/trait-cmm-admin-settings.php:416
 msgid "Reset all the settings? The dishes, categories and menus stay. Afterwards it can be undone here."
 msgstr "Скинути всі налаштування? Страви, категорії й меню лишаються. Потім це можна скасувати тут."
 
-#: includes/admin/trait-cmm-admin-settings.php:372
+#: includes/admin/trait-cmm-admin-settings.php:427
 msgid "Reset on %s."
 msgstr "Скинуто %s."
 
-#: includes/admin/trait-cmm-admin-settings.php:375
+#: includes/admin/trait-cmm-admin-settings.php:430
 msgid "Put the settings back as they were before the reset? What was changed since then is replaced."
 msgstr "Повернути налаштування, як були до скидання? Те, що змінено після нього, буде замінено."
 
-#: includes/admin/trait-cmm-admin-settings.php:375
+#: includes/admin/trait-cmm-admin-settings.php:430
 msgid "Put the settings back as before the reset"
 msgstr "Повернути налаштування, як були до скидання"
 
-#: includes/admin/trait-cmm-admin-settings.php:392
-#: includes/admin/trait-cmm-admin-settings.php:427
+#: includes/admin/trait-cmm-admin-settings.php:447
+#: includes/admin/trait-cmm-admin-settings.php:482
 msgid "Delete everything"
 msgstr "Видалити все"
 
-#: includes/admin/trait-cmm-admin-settings.php:401
+#: includes/admin/trait-cmm-admin-settings.php:456
 msgid "Everything has been deleted: %1$d categories, %2$d dishes, %3$d menus."
 msgstr "Усе видалено: категорій – %1$d, страв – %2$d, меню – %3$d."
 
-#: includes/admin/trait-cmm-admin-settings.php:413
+#: includes/admin/trait-cmm-admin-settings.php:468
 msgid "All dishes, categories, menus and orders not yet sent are deleted for good."
 msgstr "Усі страви, категорії, меню і ще не надіслані замовлення видаляються назавжди."
 
-#: includes/admin/trait-cmm-admin-settings.php:413
+#: includes/admin/trait-cmm-admin-settings.php:468
 msgid "Photos stay in the media library. Download a backup first if you may need the menu again."
 msgstr "Фото залишаються в медіатеці. Спочатку завантажте резервну копію, якщо меню може знову знадобитися."
 
-#: includes/admin/trait-cmm-admin-settings.php:417
+#: includes/admin/trait-cmm-admin-settings.php:472
 msgid "Also put the settings and texts back to the defaults"
 msgstr "Також повернути налаштування і тексти до стандартних"
 
-#: includes/admin/trait-cmm-admin-settings.php:422
+#: includes/admin/trait-cmm-admin-settings.php:477
 msgid "Your password (%s)"
 msgstr "Ваш пароль (%s)"
 
-#: includes/admin/trait-cmm-admin-settings.php:427
+#: includes/admin/trait-cmm-admin-settings.php:482
 msgid "Delete all dishes, categories and menus? This cannot be undone."
 msgstr "Видалити всі страви, категорії та меню? Цю дію не можна скасувати."
 
@@ -3837,10 +3919,6 @@ msgstr "Шукати категорії"
 msgid "Whole category"
 msgstr "Уся категорія"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:372
-msgid "Only the dishes"
-msgstr "Лише страви"
-
 #: includes/admin/trait-cmm-admin-shortcodes.php:389
 msgid "The dishes of one category of a menu, e.g. a block each with your own pictures between them; the category buttons, search and filters of the page work with all of them."
 msgstr "Страви однієї категорії меню, напр. окремий блок для кожної з вашими зображеннями між ними; кнопки категорій, пошук і фільтри сторінки працюють з усіма ними."
@@ -3974,15 +4052,15 @@ msgid "Continue to order"
 msgstr "Перейти до замовлення"
 
 #: includes/cart/trait-cmm-cart-panel.php:141
-msgid "Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Ordering on the website."
-msgstr "Це бачите лише ви: форму замовлення ще не налаштовано, тож клієнти не можуть надіслати замовлення. Налаштування → Замовлення на сайті."
+msgid "Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Connecting to the website."
+msgstr "Це бачите лише ви: форму замовлення ще не налаштовано, тож клієнти не можуть надіслати замовлення. Налаштування → Підключення до сайту."
 
 #: includes/cart/trait-cmm-cart-panel.php:168
 msgid "Back to the cart"
 msgstr "Назад до кошика"
 
 #: includes/db/trait-cmm-db-dishes.php:207
-#: includes/db/trait-cmm-db-menus.php:273
+#: includes/db/trait-cmm-db-menus.php:269
 msgid "%s (copy)"
 msgstr "%s (копія)"
 
@@ -4120,8 +4198,8 @@ msgid "The link has been copied"
 msgstr "Посилання скопійовано"
 
 #: includes/frontend/trait-cmm-frontend-render.php:248
-msgid "Preview – only you as an administrator can see this menu now (draft or out of season)."
-msgstr "Попередній перегляд – це меню зараз бачите лише ви як адміністратор (чернетка або поза сезоном)."
+msgid "Preview – only you as an administrator can see this menu now (draft)."
+msgstr "Попередній перегляд – це меню зараз бачите лише ви як адміністратор (чернетка)."
 
 #: includes/frontend/trait-cmm-frontend-render.php:251
 msgid "Ordering is on, but the order form is not set up yet."
@@ -4445,39 +4523,31 @@ msgstr "Комплексні меню"
 msgid "A set of dishes for a price per person."
 msgstr "Набір страв за ціною на особу."
 
-#: includes/helpers/features.php:92
-msgid "Season of a menu"
-msgstr "Сезон меню"
-
-#: includes/helpers/features.php:92
-msgid "A menu shown only in a period."
-msgstr "Меню, що показується лише в певний період."
-
-#: includes/helpers/features.php:134
+#: includes/helpers/features.php:133
 msgid "The name of the menu."
 msgstr "Назва меню."
 
-#: includes/helpers/features.php:137
+#: includes/helpers/features.php:136
 msgid "Required: at least one dish in the menu."
 msgstr "Обов’язково: щонайменше одна страва в меню."
 
-#: includes/helpers/features.php:139
+#: includes/helpers/features.php:138
 msgid "Required: a complex menu needs its price per person."
 msgstr "Обов’язково: комплексному меню потрібна ціна на особу."
 
-#: includes/helpers/features.php:143
+#: includes/helpers/features.php:141
 msgid "The name of the dish."
 msgstr "Назва страви."
 
-#: includes/helpers/features.php:144
+#: includes/helpers/features.php:142
 msgid "Where the dish is in the menu."
 msgstr "Де страва знаходиться в меню."
 
-#: includes/helpers/features.php:145
+#: includes/helpers/features.php:143
 msgid "Required: not for “price on request”."
 msgstr "Обов’язково: окрім «ціни за запитом»."
 
-#: includes/helpers/features.php:150
+#: includes/helpers/features.php:148
 msgid "In Norway guests must be told about allergens in food. Turn this off only if you tell them in another way."
 msgstr "У Норвегії гостей обов’язково інформують про алергени в їжі. Вимикайте це, лише якщо повідомляєте їх в інший спосіб."
 

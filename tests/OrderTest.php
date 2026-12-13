@@ -82,12 +82,11 @@ class OrderTest extends RMM_TestCase {
 	}
 
 	public function test_menu_that_does_not_take_orders() {
-		list( $menu ) = $this->shop( array( 'ordering' => 0, 'status' => 'draft', 'active_to' => '2000-01-01' ) );
+		list( $menu ) = $this->shop( array( 'ordering' => 0, 'status' => 'draft' ) );
 		$q = CMM_Quote::quote( CMM_DB::menu( $menu ), array() );
 		$text = implode( "\n", $q['errors'] );
 		$this->assertStringContainsString( 'not enabled', $text );
 		$this->assertStringContainsString( 'not published', $text );
-		$this->assertStringContainsString( 'available until', $text );
 		$this->assertStringContainsString( 'number of persons', $text );
 	}
 
@@ -113,7 +112,6 @@ class OrderTest extends RMM_TestCase {
 		$this->assertSame( array( $shown ), array_keys( $cat ), 'Only the dishes of the menu that are shown.' );
 		$q = CMM_Quote::quote( CMM_DB::menu( $menu ), array( 'guests' => 1, 'lines' => array( array( 'dish' => $other, 'qty' => 1 ) ) ) );
 		$this->assertStringContainsString( 'no longer available', implode( ' ', $q['errors'] ) );
-		$this->assertFalse( CMM_Quote::menu_in_season( array( 'active_from' => '2999-01-01', 'active_to' => '' ), '2026-01-01' ) );
 	}
 
 	public function test_menu_prices() {
@@ -127,12 +125,6 @@ class OrderTest extends RMM_TestCase {
 	public function test_helpers_of_the_quote() {
 		$this->assertSame( '2', CMM_Quote::num( 2.0004 ) );
 		$this->assertSame( '1,5', CMM_Quote::num( 1.5 ) );
-		$this->assertSame( '01.02.2026', CMM_Quote::format_date( '2026-02-01' ) );
-		$this->assertSame( '', CMM_Quote::format_date( '' ) );
-		$this->assertSame( 'x', CMM_Quote::format_date( 'x' ) );
-		$this->assertStringContainsString( 'from', CMM_Quote::season_text( array( 'active_from' => '2026-01-01', 'active_to' => '2026-02-01' ) ) );
-		$this->assertStringContainsString( 'from', CMM_Quote::season_text( array( 'active_from' => '2026-01-01', 'active_to' => '' ) ) );
-		$this->assertStringContainsString( 'until', CMM_Quote::season_text( array( 'active_from' => '', 'active_to' => '2026-01-01' ) ) );
 		$n = CMM_Quote::normalize_cart( array( 'guests' => 10000000, 'lines' => array_fill( 0, 300, array( 'dish' => 1, 'qty' => -5 ) ) ) );
 		$this->assertSame( 100000, $n['guests'] );
 		$this->assertEquals( 0, $n['lines'][0]['qty'] );

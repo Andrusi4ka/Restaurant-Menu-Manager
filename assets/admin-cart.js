@@ -44,7 +44,8 @@
 		});
 		var saved = null;
 		try { saved = window.sessionStorage.getItem(key); } catch (e) {}
-		if (saved && $tabs.filter('[data-sub="' + saved + '"]:not(:disabled)').length) { show(saved, false); }
+		var open = $list.attr('data-open'); // Set by the page (Maintenance: the tab with the result of an action).
+		if (open && $tabs.filter('[data-sub="' + open + '"]').length) { show(open, false); } else if (saved && $tabs.filter('[data-sub="' + saved + '"]:not(:disabled)').length) { show(saved, false); }
 		// A tab shown by a switch (the label's number of dishes: “Show the number of dishes”): off with it; open, the first tab instead.
 		$tabs.filter('[data-shown-by]').each(function () {
 			var $t = $(this), $sw = $('input[type="checkbox"][name="' + $t.data('shown-by') + '"]');

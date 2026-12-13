@@ -127,9 +127,6 @@ trait CMM_Admin_Pages {
 								sprintf( /* translators: %d: count */ _n( '%d dish', '%d dishes', $count, 'restaurant-menu-manager' ), $count ),
 								$m['ordering'] ? __( 'Ordering: on', 'restaurant-menu-manager' ) : __( 'Ordering: off', 'restaurant-menu-manager' ),
 							);
-							if ( $m['active_from'] || $m['active_to'] ) {
-								$facts[] = CMM_Quote::season_text( $m );
-							}
 							// Menus inside menus (“Breakfasts” → “Classic breakfast”).
 							if ( $m['parent_id'] && isset( $names[ $m['parent_id'] ] ) ) {
 								/* translators: %s: menu name */
@@ -180,7 +177,7 @@ trait CMM_Admin_Pages {
 
 	/**
 	 * Small picture of a menu on its card: its dishes with photo and price,
-	 * grouped by category as on the website (hidden and out-of-season dishes
+	 * grouped by category as on the website (hidden dishes
 	 * are left out there too). The box has a fixed height (about 10 dishes)
 	 * so the cards in a row are equally high; when there are more dishes the
 	 * list fades out at the bottom (the number of dishes is under the box).

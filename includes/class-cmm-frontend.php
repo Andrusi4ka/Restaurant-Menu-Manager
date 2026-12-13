@@ -307,15 +307,8 @@ class CMM_Frontend {
 			return cmm_can_manage() ? '<p class="cmm-admin-notice">' . esc_html__( 'Restaurant Menu Manager: menu not found. Check the id in the shortcode.', 'restaurant-menu-manager' ) . '</p>' : '';
 		}
 		$preview = cmm_can_manage();
-		$today   = cmm_now()->format( 'Y-m-d' );
 
 		if ( 'published' !== $menu['status'] && ! $preview ) {
-			return '';
-		}
-		if ( ! CMM_Quote::menu_in_season( $menu, $today ) && ! $preview ) {
-			if ( $menu['active_from'] && $today < $menu['active_from'] ) {
-				return '<p class="cmm-season-notice">' . esc_html( CMM_Quote::season_text( $menu ) ) . '</p>';
-			}
 			return '';
 		}
 

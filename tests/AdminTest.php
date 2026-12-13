@@ -63,7 +63,9 @@ class AdminTest extends RMM_TestCase {
 		// Not under General or Ordering any more: there only a link to them.
 		$this->assertStringNotContainsString( 'cmm-gsub-shortcodes', $html );
 		$rest = str_replace( $sc[1], '', $html );
-		$this->assertStringNotContainsString( 'data-copy="[cmm_cart', $rest );
+		// Besides: the cart icon and button under Connecting to the website → Cart icon, only there.
+		$this->assertSame( 4, substr_count( $rest, 'data-copy="[cmm_cart' ) );
+		$this->assertSame( 4, substr_count( substr( $rest, strpos( $rest, 'id="cmm-osubpanel-icon"' ) ), 'data-copy="[cmm_cart' ) );
 		$this->assertSame( 0, substr_count( $rest, 'class="cmm-sc-jump" data-target="cmm-sc-sec-cart"' ), 'No links to them from the cart or the cart icon.' );
 	}
 
@@ -907,10 +909,19 @@ class AdminTest extends RMM_TestCase {
 			$p = substr( $html, strpos( $html, 'id="cmm-tab-' . $id . '"' ) );
 			return substr( $p, 0, strpos( $p, '</section>' ) );
 		};
-		// Ordering on the website: only the connection (the order form, how to connect WPForms).
+		// Connecting to the website (before Ordering on the website): only the connection, in tabs: the order form
+		// (how to connect WPForms), the cart icon (its shortcodes, how to put it into the menu of the website).
 		$order = $panel( 'ordering' );
-		$this->assertStringContainsString( 'cmm-card cmm-orderset', $order );
-		foreach ( array( 's[cart_click]', 's[cart_page_id]', 's[cart_float]', 's[cart_icon_view]', 's[cartv_side]', 's[cart_show_note]', 'cmm-subtabs' ) as $gone ) {
+		$this->assertStringContainsString( 'id="cmm-tab-ordering-title" tabindex="-1">Connecting to the website</h2>', $order );
+		$this->assertMatchesRegularExpression( '/<div class="cmm-subtabs" role="tablist"[^>]*data-remember="ordering">\s*<button[^>]+id="cmm-osub-form"[^>]*>Order form<\/button>\s*<button[^>]+id="cmm-osub-icon"[^>]*>Cart icon<\/button>/', $order );
+		$oform = substr( $order, strpos( $order, 'id="cmm-osubpanel-form"' ) );
+		$oicon = substr( $oform, strpos( $oform, 'id="cmm-osubpanel-icon"' ) );
+		$oform = substr( $oform, 0, strpos( $oform, 'id="cmm-osubpanel-icon"' ) );
+		$this->assertStringContainsString( 'cmm-card cmm-orderset', $oform );
+		$this->assertStringContainsString( 'How to connect WPForms', $oform );
+		$this->assertStringStartsWith( 'id="cmm-osubpanel-icon" role="tabpanel" aria-labelledby="cmm-osub-icon" data-sub="icon" hidden>', $oicon );
+		$this->assertMatchesRegularExpression( '/<h3>Cart icon<\/h3>\s*<div class="cmm-howto-ways">\s*<aside class="cmm-howto" aria-labelledby="cmm-howto-icon-menu">.*Way 1\. A menu item of the website.*Step 1\. Copy the shortcode.*data-copy="\[cmm_cart_icon\]".*Step 2\. Open the settings of the website menu.*Step 4\. Save the menu.*<aside class="cmm-howto" aria-labelledby="cmm-howto-icon-head">.*Way 2\. The header builder of the theme.*Step 1\. Copy the shortcode.*Step 2\. Open the header builder of the theme.*Step 3\. Add an element.*Step 4\. Save the header/s', $oicon );
+		foreach ( array( 's[cart_click]', 's[cart_page_id]', 's[cart_float]', 's[cart_icon_view]', 's[cartv_side]', 's[cart_show_note]' ) as $gone ) {
 			$this->assertStringNotContainsString( $gone, $order, $gone );
 		}
 		// Appearance → Cart, in tabs: the cart (the buttons, its content), the look (first Presets: how it opens, its page); then, last, Cart icon.

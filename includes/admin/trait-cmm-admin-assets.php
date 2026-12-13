@@ -259,10 +259,6 @@ trait CMM_Admin_Assets {
 			'addDishes'      => __( 'Add dishes', 'restaurant-menu-manager' ),
 			'ownPrice'       => __( 'Own price', 'restaurant-menu-manager' ),
 			'ownPriceLabel'  => __( 'Own price in this menu', 'restaurant-menu-manager' ),
-			'menuSeason'     => __( 'Season (optional)', 'restaurant-menu-manager' ),
-			'seasonHint'     => __( 'E.g. a Christmas menu. Leave empty to show it all year.', 'restaurant-menu-manager' ),
-			'fromDate'       => __( 'From date', 'restaurant-menu-manager' ),
-			'toDate'         => __( 'To date', 'restaurant-menu-manager' ),
 			'saveMenu'       => __( 'Save menu', 'restaurant-menu-manager' ),
 			'menuNotFound'   => __( 'Menu not found.', 'restaurant-menu-manager' ),
 			/* translators: %s: menu */

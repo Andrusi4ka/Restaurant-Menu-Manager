@@ -28,22 +28,6 @@ class CMM_Quote {
 	}
 
 	/**
-	 * Is a menu active (season) on a date?
-	 *
-	 * @param array  $menu Menu.
-	 * @param string $date Y-m-d.
-	 */
-	public static function menu_in_season( $menu, $date ) {
-		if ( $menu['active_from'] && $date < $menu['active_from'] ) {
-			return false;
-		}
-		if ( $menu['active_to'] && $date > $menu['active_to'] ) {
-			return false;
-		}
-		return true;
-	}
-
-	/**
 	 * Orderable catalogue of a menu: its dishes that are shown.
 	 *
 	 * @param array $menu Menu.
@@ -134,7 +118,6 @@ class CMM_Quote {
 		$errors = array();
 		$cart   = self::normalize_cart( $raw );
 		$fixed  = 'fixed' === $menu['menu_type'];
-		$today  = cmm_now()->format( 'Y-m-d' );
 
 		if ( ! $menu['ordering'] ) {
 			$errors[] = __( 'Ordering is not enabled for this menu.', 'restaurant-menu-manager' );
@@ -151,10 +134,6 @@ class CMM_Quote {
 		} elseif ( $fixed && $menu['min_persons'] && $persons < $menu['min_persons'] ) { // Complex menus only.
 			/* translators: %d: number of persons */
 			$errors[] = sprintf( __( 'The minimum number of persons for this menu is %d.', 'restaurant-menu-manager' ), $menu['min_persons'] );
-		}
-
-		if ( ! self::menu_in_season( $menu, $today ) && ! cmm_can_manage() ) {
-			$errors[] = self::season_text( $menu );
 		}
 
 		// Lines.
@@ -280,37 +259,6 @@ class CMM_Quote {
 	public static function num( $n ) {
 		$n = (float) $n;
 		return abs( $n - round( $n ) ) < 0.001 ? (string) (int) round( $n ) : str_replace( '.', ',', rtrim( rtrim( number_format( $n, 2, '.', '' ), '0' ), '.' ) );
-	}
-
-	/**
-	 * Date as dd.mm.yyyy.
-	 *
-	 * @param string $date Y-m-d.
-	 */
-	public static function format_date( $date ) {
-		if ( ! $date ) {
-			return '';
-		}
-		$p = explode( '-', $date );
-		return count( $p ) === 3 ? $p[2] . '.' . $p[1] . '.' . $p[0] : $date;
-	}
-
-	/**
-	 * Season text for a menu.
-	 *
-	 * @param array $menu Menu.
-	 */
-	public static function season_text( $menu ) {
-		if ( $menu['active_from'] && $menu['active_to'] ) {
-			/* translators: 1: from date, 2: to date */
-			return sprintf( __( 'The menu is available from %1$s to %2$s.', 'restaurant-menu-manager' ), self::format_date( $menu['active_from'] ), self::format_date( $menu['active_to'] ) );
-		}
-		if ( $menu['active_from'] ) {
-			/* translators: %s: date */
-			return sprintf( __( 'The menu is available from %s.', 'restaurant-menu-manager' ), self::format_date( $menu['active_from'] ) );
-		}
-		/* translators: %s: date */
-		return sprintf( __( 'The menu is available until and including %s.', 'restaurant-menu-manager' ), self::format_date( $menu['active_to'] ) );
 	}
 
 	/**

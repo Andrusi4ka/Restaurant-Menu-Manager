@@ -186,11 +186,13 @@ class DeleteAllTest extends RMM_TestCase {
 		$html = ob_get_clean();
 		$this->assertStringContainsString( 'Everything has been deleted: 0 categories, 0 dishes, 0 menus.', $html );
 		$this->assertStringNotContainsString( 'The backup has been restored', $html );
+		$this->assertStringContainsString( 'data-remember="maint" data-open="reset"', $html, 'Opens on its tab.' );
+		$this->assertMatchesRegularExpression( '/id="cmm-msubpanel-reset" role="tabpanel" aria-labelledby="cmm-msub-reset" data-sub="reset">/', $html );
 
 		set_transient( 'cmm_backup_result_' . $user->ID, array( 'for' => 'delete', 'error' => 'The password is wrong. Nothing was deleted.' ), 300 );
 		ob_start();
 		$this->call( 'CMM_Admin', 'backup_section' );
 		$html = ob_get_clean();
-		$this->assertMatchesRegularExpression( '/id="cmm-delete-all">\s*<h2>[^<]+<\/h2>\s*<div class="notice notice-error inline"><p>The password is wrong/', $html );
+		$this->assertMatchesRegularExpression( '/id="cmm-delete-all">\s*<h3>[^<]+<\/h3>\s*<div class="notice notice-error inline"><p>The password is wrong/', $html );
 	}
 }

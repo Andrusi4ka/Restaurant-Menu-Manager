@@ -68,8 +68,6 @@ trait CMM_DB_Menus {
 			'min_persons'       => (int) $row['min_persons'],
 			'ordering'          => (int) $row['ordering'],
 			'wpforms_id'        => (int) $row['wpforms_id'],
-			'active_from'       => $row['active_from'] ? (string) $row['active_from'] : '',
-			'active_to'         => $row['active_to'] ? (string) $row['active_to'] : '',
 			// Only known keys: settings of removed features stay out of the way.
 			'settings'          => array_intersect_key( wp_parse_args( is_array( $settings ) ? $settings : array(), self::default_menu_settings() ), self::default_menu_settings() ),
 			'image_id'          => is_array( $settings ) && ! empty( $settings['image_id'] ) ? (int) $settings['image_id'] : 0,
@@ -169,8 +167,6 @@ trait CMM_DB_Menus {
 			'ordering'          => isset( $data['ordering'] ) && empty( $data['ordering'] ) ? 0 : 1, // On unless turned off.
 			'wpforms_id'        => absint( isset( $data['wpforms_id'] ) ? $data['wpforms_id'] : 0 ),
 			'parent_id'         => self::valid_menu_parent( isset( $data['parent_id'] ) ? $data['parent_id'] : 0, $id ),
-			'active_from'       => cmm_parse_date( isset( $data['active_from'] ) ? $data['active_from'] : '' ),
-			'active_to'         => cmm_parse_date( isset( $data['active_to'] ) ? $data['active_to'] : '' ),
 			'settings'          => wp_json_encode( self::sanitize_menu_settings( isset( $data['settings'] ) ? $data['settings'] : array() ) ),
 			'updated_at'        => self::now(),
 		);

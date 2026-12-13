@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Restaurant Menu Manager
  * Plugin URI:        https://github.com/Andrusi4ka/Restaurant-Menu-Manager
- * Description:       Restaurant, café and catering menus: dishes, categories, prices, allergens, seasonal menus, order rules and ordering through WPForms. No WooCommerce needed.
+ * Description:       Restaurant, café and catering menus: dishes, categories, prices, allergens, order rules and ordering through WPForms. No WooCommerce needed.
  * Version:           1.11.1
  * Requires at least: 6.0
  * Requires PHP:      7.4

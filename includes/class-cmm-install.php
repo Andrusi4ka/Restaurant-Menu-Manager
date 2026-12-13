@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CMM_Install {
 
-	const DB_VERSION = '1.0.4'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed; 1.0.4: the cron of the planned prices removed
+	const DB_VERSION = '1.0.5'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed; 1.0.4: the cron of the planned prices removed; 1.0.5: menus.active_from, active_to (the season) removed
 
 	/**
 	 * Activation.
@@ -133,8 +133,6 @@ class CMM_Install {
   min_persons int(11) NOT NULL DEFAULT 0,
   ordering tinyint(1) NOT NULL DEFAULT 0,
   wpforms_id bigint(20) unsigned NOT NULL DEFAULT 0,
-  active_from date NULL,
-  active_to date NULL,
   settings longtext NULL,
   sort_order int(11) NOT NULL DEFAULT 0,
   created_at datetime NULL,
@@ -183,13 +181,24 @@ class CMM_Install {
 
 	/**
 	 * Columns no longer used (dbDelta only adds): the markers of the dishes
-	 * (Popular, We recommend, New), removed in 1.0.3.
+	 * (Popular, We recommend, New), removed in 1.0.3; the season of the menus, removed in 1.0.5.
 	 */
 	public static function drop_old_columns() {
 		global $wpdb;
-		$t = $wpdb->prefix . 'cmm_dishes';
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t && $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM $t LIKE %s", 'badges' ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wpdb->query( "ALTER TABLE $t DROP COLUMN badges" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+		$old = array(
+			'dishes' => array( 'badges' ),
+			'menus'  => array( 'active_from', 'active_to' ),
+		);
+		foreach ( $old as $table => $cols ) {
+			$t = $wpdb->prefix . 'cmm_' . $table;
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) !== $t ) {
+				continue;
+			}
+			foreach ( $cols as $col ) {
+				if ( $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM $t LIKE %s", $col ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					$wpdb->query( "ALTER TABLE $t DROP COLUMN $col" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+				}
+			}
 		}
 	}
 

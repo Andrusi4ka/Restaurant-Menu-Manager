@@ -141,7 +141,6 @@ html.cmm-noscroll { overflow: hidden; }
 
 .cmm-noresults, .cmm-empty { padding: 20px; background: var(--cmm-card); border-radius: var(--cmm-radius); text-align: center; color: var(--cmm-muted); }
 .cmm-legend { font-size: .88em; color: var(--cmm-muted); margin-top: 10px; }
-.cmm-season-notice { padding: 14px 18px; background: #f7f2e9; border-radius: 10px; }
 
 .cmm-toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 18px; border-radius: 999px; z-index: 100000; font-size: 15px; transition: opacity .4s; }
 .cmm-toast.is-out { opacity: 0; pointer-events: none; }

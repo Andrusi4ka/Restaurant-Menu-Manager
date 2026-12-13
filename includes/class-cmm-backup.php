@@ -562,7 +562,7 @@ class CMM_Backup {
 				/* translators: 1: form in the backup, 2: form chosen on this website */
 				? sprintf( __( 'The order form of the backup (“%1$s”) is not on this website. The order form chosen here stays: “%2$s”.', 'restaurant-menu-manager' ), $name, $now )
 				/* translators: %s: form in the backup */
-				: sprintf( __( 'The order form of the backup (“%s”) is not on this website. Choose the order form in Settings → Ordering on the website.', 'restaurant-menu-manager' ), $name );
+				: sprintf( __( 'The order form of the backup (“%s”) is not on this website. Choose the order form in Settings → Connecting to the website.', 'restaurant-menu-manager' ), $name );
 		} else {
 			$notes[] = $current
 				/* translators: 1: page in the backup, 2: page chosen on this website */

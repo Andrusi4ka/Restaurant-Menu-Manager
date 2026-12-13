@@ -1,5 +1,5 @@
 /* Menu window (menus page): blocks in two columns like the dish window, the dishes on the right.
-   Narrow screens: name, price, dishes, season, display, ordering. */
+   Narrow screens: name, price, dishes, display, ordering. */
 .cmm-menu-form .cmm-pick { max-height: 60vh; overflow-y: auto; margin: 0 -6px 14px; padding: 0 6px; }
 .cmm-menu-form .cmm-filter-dishes { max-width: none; }
 .cmm-menu-form .cmm-pick__override { width: 150px; }
@@ -8,7 +8,6 @@
 .cmm-menu-form .cmm-box .notice { margin: 8px 0 14px; }
 @media (max-width: 960px) {
 	.cmm-menu-form .cmm-mo-1 { order: 1; } .cmm-menu-form .cmm-mo-2 { order: 2; } .cmm-menu-form .cmm-mo-3 { order: 3; }
-	.cmm-menu-form .cmm-mo-4 { order: 4; }
 	.cmm-menu-form .cmm-pick { max-height: none; }
 }
 

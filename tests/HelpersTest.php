@@ -34,13 +34,6 @@ class HelpersTest extends RMM_TestCase {
 		$this->assertSame( array(), cmm_parse_ids( null ) );
 	}
 
-	public function test_parse_date() {
-		$this->assertSame( '2026-03-01', cmm_parse_date( '2026-03-01' ) );
-		$this->assertSame( '2026-03-01', cmm_parse_date( '1.3.2026' ) );
-		$this->assertNull( cmm_parse_date( '2026-02-30' ) );
-		$this->assertNull( cmm_parse_date( 'tomorrow' ) );
-	}
-
 	public function test_money_formats() {
 		$nb = "\u{00A0}";
 		$this->assertSame( '1' . $nb . '250' . $nb . 'kr', cmm_money( 1250 ) );

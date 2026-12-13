@@ -187,7 +187,6 @@ class DBTest extends RMM_TestCase {
 				'status'      => 'published',
 				'menu_type'   => 'fixed',
 				'fixed_price' => '350',
-				'active_from' => '2026-01-01',
 				'settings'    => array(
 					'min_order_amount' => '500',
 					'discounts'        => "10=5\n20: 10\nnonsense\n30=150",
@@ -245,7 +244,7 @@ class DBTest extends RMM_TestCase {
 	public function test_website_does_not_see_features_turned_off() {
 		$img  = $this->image();
 		$id   = $this->dish( array( 'description' => 'Text', 'allergens' => 'egg', 'diets' => 'vegan', 'image_id' => $img ) );
-		$menu = $this->menu( array( 'description' => 'Menu text', 'menu_type' => 'fixed', 'active_to' => '2030-01-01', 'settings' => array( 'image_id' => $img ) ) );
+		$menu = $this->menu( array( 'description' => 'Menu text', 'menu_type' => 'fixed', 'settings' => array( 'image_id' => $img ) ) );
 		$off  = array();
 		foreach ( array_keys( cmm_features() ) as $k ) {
 			$off[ 'feat_' . $k ] = 0;
@@ -266,7 +265,6 @@ class DBTest extends RMM_TestCase {
 		$this->assertSame( 'alacarte', $m['menu_type'] );
 		$this->assertSame( 0, $m['image_id'] );
 		$this->assertSame( 0, $m['settings']['image_id'] );
-		$this->assertSame( '', $m['active_to'] );
 	}
 
 	public function test_feature_usage_and_ids() {
