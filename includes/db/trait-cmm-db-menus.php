@@ -15,7 +15,6 @@ trait CMM_DB_Menus {
 	public static function default_menu_settings() {
 		return array(
 			'image_id'          => 0, // Picture of the menu (the menus as pictures on the website).
-			'image_focus'       => '', // Its focus point (cmm_image_focus()).
 			// A complex menu put together by the customer: [ { count, price } ] – choose that many of its
 			// dishes for that price per person (see cmm_menu_choice()); empty: a set menu.
 			'choice'            => array(),
@@ -71,7 +70,6 @@ trait CMM_DB_Menus {
 			'settings'          => array_intersect_key( wp_parse_args( is_array( $settings ) ? $settings : array(), self::default_menu_settings() ), self::default_menu_settings() ),
 			'image_id'          => is_array( $settings ) && ! empty( $settings['image_id'] ) ? (int) $settings['image_id'] : 0,
 			'image_url'         => is_array( $settings ) && ! empty( $settings['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $settings['image_id'], 'medium' ) : '',
-			'image_full'        => is_array( $settings ) && ! empty( $settings['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $settings['image_id'], 'medium_large' ) : '',
 			'updated_at'        => (string) $row['updated_at'],
 			)
 		);
@@ -87,8 +85,6 @@ trait CMM_DB_Menus {
 		$out = array();
 
 		$out['image_id'] = cmm_image_id( isset( $s['image_id'] ) ? $s['image_id'] : 0 );
-
-		$out['image_focus'] = $out['image_id'] && isset( $s['image_focus'] ) ? cmm_image_focus( $s['image_focus'] ) : '';
 
 		$out['choice']   = self::sanitize_choice( isset( $s['choice'] ) ? $s['choice'] : array() );
 		return $out;

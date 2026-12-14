@@ -24,7 +24,7 @@
 				(parents ? field(T.parent, '<select name="parent_id"' + (hasKids ? ' disabled' : '') + '>' + parentOpts + '</select>', hasKids ? T.parentHasKids : '') : '') +
 			'</div>' +
 			'<div class="cmm-box">' +
-				field(T.image, focusImageHtml($.extend({ focus: c.image_focus }, c), C.picRatio && C.picRatio.category)) +
+				field(T.image, imageFieldHtml(c.image_id, c.image_url)) +
 				field(T.description, catEd.html) +
 			'</div>' +
 			'<div class="cmm-drawer__save"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(isNew ? T.create : T.save) + '</button> ' +
@@ -36,7 +36,6 @@
 		var $body = $(html);
 		openDrawer(isNew ? (parentId ? T.newSubcategoryTitle : T.newCategory) : T.editCat + ': ' + c.name, $body, true);
 		bindImageField($body);
-		bindFocus($body);
 		$body.find('[name="name"]').trigger('select');
 
 		$body.on('submit', function (e) {
@@ -46,7 +45,6 @@
 				name: $body.find('[name="name"]').val(),
 				description: editorValue(catEd.id),
 				image_id: Number($body.find('[name="image_id"]').val()) || 0,
-				image_focus: focusValue($body),
 				is_hidden: $body.find('[name="visible"]').is(':checked') ? 0 : 1
 			};
 			var $parent = $body.find('[name="parent_id"]');

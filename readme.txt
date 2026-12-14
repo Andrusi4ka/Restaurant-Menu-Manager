@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.17.0
+Stable tag: 1.17.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,9 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 The icons for the menu tabs (Settings → Appearance → Choosing a menu → Style of the menu choice tabs → Image → Icon) are Font Awesome Free icons by Fonticons, Inc. (https://fontawesome.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They are kept in assets/icons/fa-icons.json, made with tools/build-fa-icons.php.
 
 == Changelog ==
+
+= 1.17.1 =
+* The focus point of the pictures (1.17.0) is removed: the pictures of the categories and menus are always cut round their centre, as before. The sharper pictures and the names in WPBakery stay.
 
 = 1.17.0 =
 * Focus point of the picture of a category or a menu (its window, under the picture): click or drag to the part that should stay in view when the picture is cut to its proportions. The frame shows what is seen on a computer; each screen gets its own place. It is used on the picture buttons too. Not set: the centre, as before.

@@ -145,8 +145,6 @@ trait CMM_DB_Categories {
 			'description' => (string) $row['description'],
 			'image_id'    => isset( $row['image_id'] ) ? (int) $row['image_id'] : 0,
 			'image_url'   => ! empty( $row['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $row['image_id'], 'thumbnail' ) : '',
-			'image_focus' => isset( $row['image_focus'] ) ? cmm_image_focus( $row['image_focus'] ) : '',
-			'image_full'  => ! empty( $row['image_id'] ) ? (string) wp_get_attachment_image_url( (int) $row['image_id'], 'medium_large' ) : '', // Not cut: for choosing the focus point.
 			'is_hidden'   => (int) $row['is_hidden'],
 			'sort_order'  => (int) $row['sort_order'],
 		);
@@ -182,14 +180,6 @@ trait CMM_DB_Categories {
 		}
 		if ( array_key_exists( 'image_id', $data ) ) {
 			$row['image_id'] = cmm_image_id( $data['image_id'] );
-			// Another picture or none: the old one's focus point does not go with it.
-			$old = $id ? self::category( $id ) : null;
-			if ( ! $row['image_id'] || ( $old && $old['image_id'] !== $row['image_id'] ) ) {
-				$row['image_focus'] = '';
-			}
-		}
-		if ( array_key_exists( 'image_focus', $data ) && ( ! isset( $row['image_id'] ) || $row['image_id'] ) ) {
-			$row['image_focus'] = cmm_image_focus( $data['image_focus'] );
 		}
 		if ( array_key_exists( 'sort_order', $data ) ) {
 			$row['sort_order'] = (int) $data['sort_order'];

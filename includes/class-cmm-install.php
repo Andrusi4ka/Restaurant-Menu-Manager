@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CMM_Install {
 
-	const DB_VERSION = '1.0.6'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed; 1.0.4: the cron of the planned prices removed; 1.0.5: menus.active_from, active_to (the season) removed; 1.0.6: categories.image_focus
+	const DB_VERSION = '1.0.7'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed; 1.0.4: the cron of the planned prices removed; 1.0.5: menus.active_from, active_to (the season) removed; 1.0.7: categories.image_focus (1.0.6) removed
 
 	/**
 	 * Activation.
@@ -117,7 +117,6 @@ class CMM_Install {
   slug varchar(200) NOT NULL DEFAULT '',
   description text NULL,
   image_id bigint(20) unsigned NOT NULL DEFAULT 0,
-  image_focus varchar(7) NOT NULL DEFAULT '',
   is_hidden tinyint(1) NOT NULL DEFAULT 0,
   sort_order int(11) NOT NULL DEFAULT 0,
   created_at datetime NULL,
@@ -208,13 +207,14 @@ class CMM_Install {
 
 	/**
 	 * Columns no longer used (dbDelta only adds): the markers of the dishes
-	 * (Popular, We recommend, New), removed in 1.0.3; the season of the menus, removed in 1.0.5.
+	 * (Popular, We recommend, New), removed in 1.0.3; the season of the menus, removed in 1.0.5; the focus point of the pictures, removed in 1.0.7.
 	 */
 	public static function drop_old_columns() {
 		global $wpdb;
 		$old = array(
-			'dishes' => array( 'badges' ),
-			'menus'  => array( 'active_from', 'active_to' ),
+			'dishes'     => array( 'badges' ),
+			'menus'      => array( 'active_from', 'active_to' ),
+			'categories' => array( 'image_focus' ),
 		);
 		foreach ( $old as $table => $cols ) {
 			$t = $wpdb->prefix . 'cmm_' . $table;

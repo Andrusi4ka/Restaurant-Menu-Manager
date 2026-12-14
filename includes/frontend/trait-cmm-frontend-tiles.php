@@ -37,12 +37,11 @@ trait CMM_Frontend_Tiles {
 	 * @param int    $image Attachment id.
 	 * @param string $name  Name.
 	 * @param bool   $all   “All”.
-	 * @param string $focus Its focus point.
 	 * @param array  $s     Settings of the pictures (menus_…; null: none, not cut by them).
 	 * @return string
 	 */
-	protected static function tile_pic( $image, $name, $all = false, $focus = '', $s = null ) {
-		$crop = (int) $image && $s ? cmm_crop_attrs( (int) $image, 'medium_large', $focus, self::tile_ratios( cmm_menus_preset_view( cmm_menus_label_view( cmm_menus_box_view( cmm_tile_migrate( $s ) ) ) ) ) ) : array();
+	protected static function tile_pic( $image, $name, $all = false, $s = null ) {
+		$crop = (int) $image && $s ? cmm_crop_attrs( (int) $image, 'medium_large', self::tile_ratios( cmm_menus_preset_view( cmm_menus_label_view( cmm_menus_box_view( cmm_tile_migrate( $s ) ) ) ) ) ) : array();
 		$img  = (int) $image ? wp_get_attachment_image( (int) $image, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) + $crop ) : '';
 		if ( $img ) {
 			return '<span class="cmm-menutile__img">' . $img . '</span>';

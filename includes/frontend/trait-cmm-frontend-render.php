@@ -126,7 +126,6 @@ trait CMM_Frontend_Render {
 				'name'        => $menu['name'],
 				'description' => $menu['description'],
 				'image_id'    => isset( $menu['image_id'] ) ? (int) $menu['image_id'] : 0,
-				'image_focus' => isset( $menu['settings']['image_focus'] ) ? $menu['settings']['image_focus'] : '',
 				'flat'        => false,
 				'menu'        => true,
 			)

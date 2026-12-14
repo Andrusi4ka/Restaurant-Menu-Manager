@@ -214,14 +214,14 @@ trait CMM_Frontend_Tools {
 			$cid = (int) $sec['category']['id'];
 			// A button, not a “#” link (some themes scroll to every “#” link); the address of the category is in data-href.
 			$label = cmm_t( $sec['category']['name'], "category_{$cid}_name" );
-			$out  .= '<button type="button" class="cmm-chip' . ( $first ? ' is-active' : '' ) . '" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . $name( $label, $pics ? self::chip_pic( empty( $sec['category']['image_id'] ) ? 0 : cmm_image_id( (int) $sec['category']['image_id'] ), $label, false, isset( $sec['category']['image_focus'] ) ? $sec['category']['image_focus'] : '' ) : '' ) . '</button>';
+			$out  .= '<button type="button" class="cmm-chip' . ( $first ? ' is-active' : '' ) . '" data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $sec['category'] ) ) . '">' . $name( $label, $pics ? self::chip_pic( empty( $sec['category']['image_id'] ) ? 0 : cmm_image_id( (int) $sec['category']['image_id'] ), $label ) : '' ) . '</button>';
 			$first = false;
 		}
 		// The menus inside this one (“Breakfast package”): a button each, after the categories, as on the page.
 		foreach ( $subs as $sub ) {
 			$sid   = (int) $sub['id'];
 			$label = cmm_t( $sub['name'], "menu_{$sid}_name" );
-			$out  .= '<button type="button" class="cmm-chip cmm-chip--submenu' . ( $first ? ' is-active' : '' ) . '" data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '">' . $name( $label, $pics ? self::chip_pic( isset( $sub['settings']['image_id'] ) ? (int) $sub['settings']['image_id'] : 0, $label, false, isset( $sub['settings']['image_focus'] ) ? $sub['settings']['image_focus'] : '' ) : '' ) . '</button>';
+			$out  .= '<button type="button" class="cmm-chip cmm-chip--submenu' . ( $first ? ' is-active' : '' ) . '" data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '">' . $name( $label, $pics ? self::chip_pic( isset( $sub['settings']['image_id'] ) ? (int) $sub['settings']['image_id'] : 0, $label ) : '' ) . '</button>';
 			$first = false;
 		}
 		return $out . '</nav>';
@@ -235,13 +235,10 @@ trait CMM_Frontend_Tools {
 	 * @param int    $image Attachment id.
 	 * @param string $name  Name.
 	 * @param bool   $all   “All”.
-	 * @param string $focus Its focus point: the file is then the whole picture, not the thumbnail WordPress has cut in the middle.
 	 * @return string
 	 */
-	protected static function chip_pic( $image, $name, $all = false, $focus = '' ) {
-		$size = '' === cmm_image_focus( $focus ) ? 'thumbnail' : 'medium';
-		$crop = $image && 'medium' === $size ? cmm_crop_attrs( $image, $size, $focus, array_fill_keys( array( 'd', 't', 'm' ), array( 1, 1 ) ) ) : array();
-		$img  = $image ? wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) + $crop ) : '';
+	protected static function chip_pic( $image, $name, $all = false ) {
+		$img = $image ? wp_get_attachment_image( $image, 'thumbnail', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
 		if ( $img ) {
 			return '<span class="cmm-chip__img" aria-hidden="true">' . $img . '</span>';
 		}
@@ -301,7 +298,7 @@ trait CMM_Frontend_Tools {
 			}
 			$total += $n;
 			$name   = cmm_t( $cat['name'], "category_{$cid}_name" );
-			$tiles .= self::tile( ' data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '"', $name, self::tile_pic( empty( $cat['image_id'] ) ? 0 : cmm_image_id( (int) $cat['image_id'] ), $name, false, isset( $cat['image_focus'] ) ? $cat['image_focus'] : '', $s ), $n, $first, $s );
+			$tiles .= self::tile( ' data-cat="' . esc_attr( $cid ) . '" data-href="#' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '"', $name, self::tile_pic( empty( $cat['image_id'] ) ? 0 : cmm_image_id( (int) $cat['image_id'] ), $name, false, $s ), $n, $first, $s );
 			$first  = false;
 		}
 		foreach ( $subs as $sub ) {
@@ -309,7 +306,7 @@ trait CMM_Frontend_Tools {
 			$n      = count( CMM_Quote::catalogue( $sub ) );
 			$total += $n;
 			$name   = cmm_t( $sub['name'], "menu_{$sid}_name" );
-			$tiles .= self::tile( ' data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '"', $name, self::tile_pic( isset( $sub['settings']['image_id'] ) ? $sub['settings']['image_id'] : 0, $name, false, isset( $sub['settings']['image_focus'] ) ? $sub['settings']['image_focus'] : '', $s ), $n, $first, $s );
+			$tiles .= self::tile( ' data-cat="menu-' . esc_attr( $sid ) . '" data-href="#meny-' . esc_attr( $sid ) . '"', $name, self::tile_pic( isset( $sub['settings']['image_id'] ) ? $sub['settings']['image_id'] : 0, $name, false, $s ), $n, $first, $s );
 			$first  = false;
 		}
 		if ( ! $anchor ) {

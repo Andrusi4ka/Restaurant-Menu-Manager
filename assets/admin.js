@@ -715,83 +715,6 @@
 			'<input type="hidden" name="image_id" value="' + (Number(imageId) || 0) + '">' +
 			'</div>';
 	}
-	/**
-	 * A picture with its focus point (category and menu window): under the tile
-	 * the whole picture, where a click or a drag sets the point that stays in
-	 * view; the frame is the part seen on the website on a computer.
-	 * x: the category or menu; ratio: [ width, height ] of its picture.
-	 */
-	function focusImageHtml(x, ratio) {
-		return '<div class="cmm-focusfield">' + imageFieldHtml(x.image_id || 0, x.image_url || '') +
-			'<div class="cmm-focus" data-ratio="' + esc((ratio || [16, 9]).join('/')) + '"' + (x.image_full ? '' : ' hidden') + '>' +
-				'<span class="cmm-focus__label">' + esc(T.focus) + '</span>' +
-				'<div class="cmm-focus__pic" tabindex="0" role="application" aria-label="' + esc(T.focusKeys) + '">' +
-					'<img src="' + esc(x.image_full || '') + '" alt="" draggable="false"><span class="cmm-focus__frame" aria-hidden="true"></span><span class="cmm-focus__dot" aria-hidden="true"></span></div>' +
-				'<p class="cmm-hint">' + esc(T.focusHint) + '</p>' +
-				'<button type="button" class="cmm-btn" data-focus-reset>' + esc(T.focusReset) + '</button>' +
-				'<input type="hidden" name="image_focus" value="' + esc(x.focus || '') + '">' +
-			'</div></div>';
-	}
-	/** The focus point as saved: “30 40”, '' = the centre. */
-	function focusValue($form) {
-		return String($form.find('[name="image_focus"]').val() || '');
-	}
-	function bindFocus($body) {
-		$body.find('.cmm-focus').each(function () {
-			var $f = $(this), $pic = $f.find('.cmm-focus__pic'), $in = $f.find('input'), img = $f.find('img')[0];
-			var ratio = $f.attr('data-ratio').split('/');
-			var get = function () {
-				var p = String($in.val() || '50 50').split(' ');
-				return [Number(p[0]), Number(p[1])];
-			};
-			// As cmm_focus_position(): the point in the middle of the frame, as near as the edge allows.
-			var edge = function (point, part) { return Math.max(0, Math.min(100 - part, point - part / 2)); };
-			var draw = function () {
-				var p = get();
-				$f.find('.cmm-focus__dot').css({ left: p[0] + '%', top: p[1] + '%' });
-				if (!img.naturalWidth) { return; }
-				var part = (ratio[0] / ratio[1]) / (img.naturalWidth / img.naturalHeight);
-				var w = Math.min(1, part) * 100, h = Math.min(1, 1 / part) * 100;
-				$f.find('.cmm-focus__frame').css({ width: w + '%', height: h + '%', left: edge(p[0], w) + '%', top: edge(p[1], h) + '%' });
-				$f.find('[data-focus-reset]').prop('disabled', !$in.val());
-			};
-			var put = function (x, y) {
-				var c = function (n) { return Math.max(0, Math.min(100, Math.round(n))); };
-				var v = c(x) + ' ' + c(y);
-				$in.val(v === '50 50' ? '' : v).trigger('change');
-				draw();
-			};
-			var at = function (e) {
-				var r = $pic[0].getBoundingClientRect();
-				put((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
-			};
-			var drag = false;
-			$pic[0].addEventListener('pointerdown', function (e) {
-				if (e.button) { return; }
-				drag = true;
-				if ($pic[0].setPointerCapture) { try { $pic[0].setPointerCapture(e.pointerId); } catch (err) { /* The pointer is gone. */ } }
-				at(e);
-			});
-			$pic[0].addEventListener('pointermove', function (e) { if (drag) { at(e); } });
-			['pointerup', 'pointercancel'].forEach(function (n) { $pic[0].addEventListener(n, function () { drag = false; }); });
-			$pic.on('keydown', function (e) {
-				var d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
-				if (!d) { return; }
-				e.preventDefault();
-				var p = get();
-				put(p[0] + d[0], p[1] + d[1]);
-			});
-			$f.on('click', '[data-focus-reset]', function () { put(50, 50); });
-			// Another picture (bindImageField()): from the centre again; none: hidden.
-			$f.on('cmm:picture', function (e, url) {
-				$f.prop('hidden', !url);
-				img.src = url || '';
-				put(50, 50);
-			});
-			img.addEventListener('load', draw);
-			draw();
-		});
-	}
 	/** Price field with the currency from the settings inside it (before or after, as in Settings → Prices). */
 	function moneyInput(name, value, label) {
 		var unit = '<span class="cmm-money__unit" aria-hidden="true">' + esc(C.currency) + '</span>';
@@ -859,12 +782,11 @@
 	function bindImageField($body) {
 		$body.on('click', '[data-img]', function () {
 			var $f = $(this).closest('.cmm-image-field');
-			var set = function (id, url, full) {
+			var set = function (id, url) {
 				$f.find('input').val(id);
 				$f.find('.cmm-image-preview').html(url ? '<img src="' + esc(url) + '" alt="">' : '');
 				$f.toggleClass('has-image', !!url);
 				$f.find('.cmm-tile__btn').attr('aria-label', url ? T.changeImage : T.addPhoto);
-				$f.siblings('.cmm-focus').trigger('cmm:picture', [full || url]);
 			};
 			if ($(this).attr('data-img') === 'remove') {
 				set(0, '');
@@ -874,7 +796,7 @@
 			chooseImage(function (att) {
 				var sizes = att.sizes || {};
 				var url = sizes.medium ? sizes.medium.url : (sizes.thumbnail ? sizes.thumbnail.url : att.url);
-				set(att.id, url, sizes.large ? sizes.large.url : att.url);
+				set(att.id, url);
 			});
 		});
 	}
@@ -998,7 +920,7 @@
 				(parents ? field(T.parent, '<select name="parent_id"' + (hasKids ? ' disabled' : '') + '>' + parentOpts + '</select>', hasKids ? T.parentHasKids : '') : '') +
 			'</div>' +
 			'<div class="cmm-box">' +
-				field(T.image, focusImageHtml($.extend({ focus: c.image_focus }, c), C.picRatio && C.picRatio.category)) +
+				field(T.image, imageFieldHtml(c.image_id, c.image_url)) +
 				field(T.description, catEd.html) +
 			'</div>' +
 			'<div class="cmm-drawer__save"><button type="submit" class="cmm-btn cmm-btn--primary cmm-btn--big">' + esc(isNew ? T.create : T.save) + '</button> ' +
@@ -1010,7 +932,6 @@
 		var $body = $(html);
 		openDrawer(isNew ? (parentId ? T.newSubcategoryTitle : T.newCategory) : T.editCat + ': ' + c.name, $body, true);
 		bindImageField($body);
-		bindFocus($body);
 		$body.find('[name="name"]').trigger('select');
 
 		$body.on('submit', function (e) {
@@ -1020,7 +941,6 @@
 				name: $body.find('[name="name"]').val(),
 				description: editorValue(catEd.id),
 				image_id: Number($body.find('[name="image_id"]').val()) || 0,
-				image_focus: focusValue($body),
 				is_hidden: $body.find('[name="visible"]').is(':checked') ? 0 : 1
 			};
 			var $parent = $body.find('[name="parent_id"]');
@@ -1272,7 +1192,7 @@
 				field(T.menuName, '<input type="text" name="name" class="cmm-input-big" value="' + esc(m.name) + '" placeholder="' + esc(T.menuExample) + '" required>') +
 				feat('menu_nested', menuParentField(m)) +
 				// Shown when the menus are pictures on the website (Settings → Appearance).
-				feat('menu_image', field(T.menuImage, focusImageHtml($.extend({ focus: m.settings && m.settings.image_focus }, m), C.picRatio && C.picRatio.menu))) +
+				feat('menu_image', field(T.menuImage, imageFieldHtml(m.image_id || 0, m.image_url || ''))) +
 				feat('menu_desc', field(need('menu_desc') ? T.menuIntroReq : T.menuIntro, ed.html))) +
 			// “Complex menu”: one set of dishes for a price per person (the dishes are
 			// one list on the website, without categories or own prices). Off: every
@@ -1314,7 +1234,6 @@
 		openDrawer(isNew ? T.newMenu : sprintf(T.editMenu, m.name), $body, 'wide');
 		bindMenuDishPicker($form);
 		bindImageField($form);
-		bindFocus($form);
 		var menuFields = function () {
 			return [
 				['menu_desc', $form.find('#' + ed.id), T.menuIntroReq],
@@ -1381,7 +1300,6 @@
 				name: val('name'),
 				description: editorValue(ed.id),
 				image_id: Number($form.find('[name="image_id"]').val()) || 0,
-				image_focus: focusValue($form),
 				published: $form.find('[name="visible"]').is(':checked') ? 1 : 0,
 				parent_id: Number(val('parent_id')) || 0,
 				menu_type: $form.find('[name="complex"]').is(':checked') ? 'fixed' : 'alacarte',

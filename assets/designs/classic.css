@@ -1152,11 +1152,6 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm--add-link .cmm-btn.cmm-add.is-added:not(.cmm-add--plus) { color: var(--cmm-add-ok, #2e7d32); border-bottom-color: transparent; }
 .cmm--add-link .cmm-btn.cmm-add.is-added:not(.cmm-add--plus)::after { content: none; }
 
-
-/* The focus point of a picture of a category or menu (its window → Focus point): cmm_crop_attrs() gives the place on each screen. */
-.cmm-cat__img img, .cmm-menu-img img, .cmm-menutile__img img, .cmm-chip__img img { object-position: var(--cmm-fp-d, 50% 50%); }
-@media (max-width: 1024px) { .cmm-cat__img img, .cmm-menu-img img, .cmm-menutile__img img, .cmm-chip__img img { object-position: var(--cmm-fp-t, 50% 50%); } }
-@media (max-width: 600px) { .cmm-cat__img img, .cmm-menu-img img, .cmm-menutile__img img, .cmm-chip__img img { object-position: var(--cmm-fp-m, 50% 50%); } }
 /* The look of the cart (Ordering on the website → Look of the cart): only what is set, the rest as above. */
 .cmm { --cmm-cv-is: var(--cmm-cv-is-d); --cmm-cv-ir: var(--cmm-cv-ir-d); --cmm-cv-w: var(--cmm-cv-w-d); --cmm-cv-m: var(--cmm-cv-m-d); --cmm-cv-bw: var(--cmm-cv-bw-d); --cmm-cv-p: var(--cmm-cv-p-d); --cmm-cv-r: var(--cmm-cv-r-d); }
 @media (max-width: 1024px) { .cmm { --cmm-cv-is: var(--cmm-cv-is-t); --cmm-cv-ir: var(--cmm-cv-ir-t); --cmm-cv-w: var(--cmm-cv-w-t); --cmm-cv-m: var(--cmm-cv-m-t); --cmm-cv-bw: var(--cmm-cv-bw-t); --cmm-cv-p: var(--cmm-cv-p-t); --cmm-cv-r: var(--cmm-cv-r-t); } }
