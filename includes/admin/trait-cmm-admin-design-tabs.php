@@ -27,8 +27,10 @@ trait CMM_Admin_Design_Tabs {
 		$colors = cmm_tab_colors( array_merge( $v, array_fill_keys( array( 'tabs_bg', 'tabs_color', 'tabs_bcolor', 'tabs_bg_hover', 'tabs_color_hover', 'tabs_bcolor_hover', 'tabs_bg_active', 'tabs_color_active', 'tabs_bcolor_active' ), '' ) ), false );
 		self::tabs_presets_card( $card, $p, $v, $hide, $look );
 		self::tabs_place_card( $card, $p, $hide, $s, $look );
-		self::tabs_content_card( $p, $card, $hide, $s, $colors );
-		self::tabs_style_card( $v, $s, $p, $look, $card, $hide, $colors );
+		self::tabs_content_card( $p, $card, $hide, $s, $colors, $v, $look );
+		if ( 'tabs' !== $p ) {
+			self::tabs_style_card( $v, $s, $p, $look, $card, $hide, $colors ); // The menu tabs': in their Style card, its tab Block.
+		}
 	}
 
 	/**
@@ -107,15 +109,17 @@ trait CMM_Admin_Design_Tabs {
 	 * @param string $hide   ' hidden' while the menus are chosen with pictures, else ''.
 	 * @param array  $s      Settings.
 	 * @param array  $colors cmm_tab_colors(): the colours of each state.
+	 * @param array  $v      The settings of these buttons (the tabs', or their own: cmm_chips_view()).
+	 * @param array  $look   cmm_tab_style(): the look chosen.
 	 */
-	protected static function tabs_content_card( $p, $card, $hide, $s, $colors ) {
+	protected static function tabs_content_card( $p, $card, $hide, $s, $colors, $v = array(), $look = array() ) {
 		?>
 		<?php
 		// As the other parts (Dish cards, Categories, Menu, Search): the content in one card, its parts in tabs, the small
 		// picture of each menu (category), then the text of its name. The filter buttons: their text only (no picture).
 		$menus  = 'tabs' === $p;
 		$filt   = 'filt' === $p;
-		$ctitle = $menus ? __( 'Content of the menu tabs', 'restaurant-menu-manager' ) : ( $filt ? __( 'Content of the filter buttons', 'restaurant-menu-manager' ) : __( 'Content of the category tabs', 'restaurant-menu-manager' ) );
+		$ctitle = $menus ? __( 'Style of the menu choice tabs', 'restaurant-menu-manager' ) : ( $filt ? __( 'Content of the filter buttons', 'restaurant-menu-manager' ) : __( 'Content of the category tabs', 'restaurant-menu-manager' ) );
 		$tid    = $menus ? 't' : ( $filt ? 'fl' : 'ch' ); // Own ids: the cards are on the same page.
 		$pk     = $menus ? 'menunav_' : 'cat_chip_'; // The picture's size and shape.
 		$tip    = $menus ? __( 'What the menu tabs show and how: the small picture of each menu and the text of its name, each in its tab.', 'restaurant-menu-manager' ) : __( 'What the category tabs show and how: the small picture of each category and the text of its name, each in its tab.', 'restaurant-menu-manager' );
@@ -123,6 +127,12 @@ trait CMM_Admin_Design_Tabs {
 			'img'  => __( 'Photo', 'restaurant-menu-manager' ),
 			'typo' => __( 'Text', 'restaurant-menu-manager' ),
 		);
+		if ( $menus ) {
+			// As Menu → Style of the menu: first the Block – the tab itself (its own switch, the frame, colours in each state, shadow).
+			$tabs_c        = array( 'block' => __( 'Block', 'restaurant-menu-manager' ) ) + $tabs_c;
+			$tabs_c['img'] = __( 'Image', 'restaurant-menu-manager' ); // The menu picture or an icon.
+			$tip    = __( 'How the menu tabs look, each in its tab: the block of each tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name.', 'restaurant-menu-manager' );
+		}
 		if ( $filt ) {
 			$tip = __( 'What the filter buttons show and how: the text of each diet or allergen (its icon: Icons, above).', 'restaurant-menu-manager' );
 			unset( $tabs_c['img'] );
@@ -131,8 +141,13 @@ trait CMM_Admin_Design_Tabs {
 		<div class="cmm-card <?php echo esc_attr( $card ); ?> cmm-tabscontent"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<h3 class="cmm-label-row"><?php echo esc_html( $ctitle ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<?php self::subtabs( $tabs_c, $ctitle, $menus ? 'menutabs' : ( $filt ? 'filttabs' : 'cattabs' ), 'cmm-' . $tid . 'tab-%s', 'cmm-' . $tid . 'sub-%s' ); ?>
+			<?php if ( $menus ) : ?>
+			<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-block" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-block">
+				<?php self::tabs_style_card( $v, $s, $p, $look, $card, $hide, $colors ); ?>
+			</div>
+			<?php endif; ?>
 			<?php if ( ! $filt ) : ?>
-			<?php self::tabs_tab_img( $tid, $menus, $s, $card, $hide, $pk ); ?>
+			<?php $menus ? self::tabs_tab_image( $tid, $s, $card, $hide, $colors ) : self::tabs_tab_img( $tid, $menus, $s, $card, $hide, $pk ); ?>
 			<?php endif; ?>
 			<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-typo" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-typo"<?php echo $filt ? '' : ' hidden'; ?>>
 				<?php self::tabs_text_card( $card, $p, $hide, $s, $colors ); // The menu tabs' Text card in their content card, the buttons' on its own. ?>
@@ -182,6 +197,90 @@ trait CMM_Admin_Design_Tabs {
 	}
 
 	/**
+	 * Style of the menu choice tabs → Image: on each screen (the switch by the title), the picture of each menu or one
+	 * icon for every tab (a Font Awesome Free icon of the set, chosen in a window: admin-cart.js); at the left or the
+	 * right of the name, its size, corners and padding on each screen, its background (the icon: its colour too) in
+	 * each state.
+	 *
+	 * @param string $tid    The prefix of the ids of the tabs.
+	 * @param array  $s      Settings.
+	 * @param string $card   The id of the card.
+	 * @param string $hide   ' hidden' while the menus are chosen with pictures, else ''.
+	 * @param array  $colors cmm_tab_colors(): the colours of each state.
+	 */
+	protected static function tabs_tab_image( $tid, $s, $card, $hide, $colors ) {
+		$on   = 'chips' === $s['menus_nav'] ? array( 'd' => true, 't' => true, 'm' => true ) : cmm_dev_bools( $s['menunav_pics'] );
+		$kind = 'icon' === $s['tabimg_kind'] ? 'icon' : 'photo';
+		$svg  = '' !== (string) $s['tabicon'] ? cmm_tabicon_path( $s['tabicon_svg'] ) : null;
+		$half = (string) max( 10, (int) round( (int) cmm_dev_values( $s['menunav_img'] )['d'] / 2 ) ); // Round: half the size.
+		$tip  = __( 'On each screen (the switch by the title): the picture of each menu (Menus → a menu → Picture; none: only its name) or one icon on every tab, from the Font Awesome Free icons (CC BY 4.0). At the left or the right of the name; its size, corners and padding on each screen (empty on a tablet or phone: as on the larger screen); its background in each state (empty: as now), the icon its colour too (empty: the colour of the name).', 'restaurant-menu-manager' );
+		$for  = static function ( $k ) use ( $kind ) {
+			return 'class="cmm-tabimg-for" data-kind="' . esc_attr( $k ) . '"' . ( $k === $kind ? '' : ' hidden' );
+		};
+		?>
+		<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-img" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-img" hidden>
+			<div class="cmm-card <?php echo esc_attr( $card ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+				<h3 class="cmm-label-row cmm-dmc-head">
+					<span>
+					<?php foreach ( self::devices() as $dev => $meta ) : ?>
+						<label class="cmm-boxswitch cmm-dev-input cmm-tp-on" data-dev="<?php echo esc_attr( $dev ); ?>"<?php echo 'd' === $dev ? '' : ' hidden'; ?>><input type="hidden" name="s[menunav_pics][<?php echo esc_attr( $dev ); ?>]" value="0"><input type="checkbox" class="cmm-tp-show" name="s[menunav_pics][<?php echo esc_attr( $dev ); ?>]" value="1" aria-label="<?php echo esc_attr( __( 'Image', 'restaurant-menu-manager' ) . ' – ' . $meta[0] ); ?>" <?php checked( $on[ $dev ] ); ?>> <?php esc_html_e( 'Image', 'restaurant-menu-manager' ); ?></label>
+					<?php endforeach; ?>
+					<span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span>
+					</span>
+					<span class="cmm-card__states"><?php self::state_switch(); ?><?php self::device_switch(); ?></span>
+				</h3>
+				<div class="cmm-tp-more"<?php echo $on['d'] ? '' : ' hidden'; ?>>
+				<div class="cmm-sizegrid cmm-sizegrid--4">
+					<p class="cmm-field"><label for="cmm-tabimg-kind"><?php esc_html_e( 'Kind', 'restaurant-menu-manager' ); ?></label>
+						<select id="cmm-tabimg-kind" class="cmm-tabimg-kind" name="s[tabimg_kind]">
+							<option value="photo" <?php selected( 'photo', $kind ); ?>><?php esc_html_e( 'Menu picture', 'restaurant-menu-manager' ); ?></option>
+							<option value="icon" <?php selected( 'icon', $kind ); ?>><?php esc_html_e( 'Icon', 'restaurant-menu-manager' ); ?></option>
+						</select>
+					</p>
+					<div <?php echo $for( 'icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $for. ?>>
+						<div class="cmm-field cmm-iconpick" data-src="<?php echo esc_url( CMM_URL . 'assets/icons/fa-icons.json' ); ?>" data-search="<?php esc_attr_e( 'Search icons', 'restaurant-menu-manager' ); ?>" data-solid="<?php esc_attr_e( 'Solid', 'restaurant-menu-manager' ); ?>" data-regular="<?php esc_attr_e( 'Regular', 'restaurant-menu-manager' ); ?>" data-close="<?php esc_attr_e( 'Close', 'restaurant-menu-manager' ); ?>" data-none="<?php esc_attr_e( 'No icons found.', 'restaurant-menu-manager' ); ?>">
+							<div class="cmm-resp__head"><span><?php esc_html_e( 'Icon', 'restaurant-menu-manager' ); ?></span></div>
+							<input type="hidden" class="cmm-iconpick__value" name="s[tabicon]" value="<?php echo esc_attr( $svg ? (string) $s['tabicon'] : '' ); ?>">
+							<div class="cmm-iconpick__row">
+								<button type="button" class="cmm-iconpick__now" aria-label="<?php esc_attr_e( 'Choose an icon', 'restaurant-menu-manager' ); ?>"><?php echo $svg ? '<svg viewBox="0 0 ' . (int) $svg[0] . ' ' . (int) $svg[1] . '" aria-hidden="true"><path d="' . esc_attr( $svg[2] ) . '"/></svg>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- numbers and an escaped path. ?></button>
+								<button type="button" class="cmm-btn cmm-btn--primary cmm-iconpick__choose"><?php esc_html_e( 'Choose an icon', 'restaurant-menu-manager' ); ?></button>
+								<button type="button" class="button-link cmm-iconpick__remove"<?php echo $svg ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'restaurant-menu-manager' ); ?></button>
+							</div>
+						</div>
+						<?php self::device_field( 'tabicon_pos', __( 'Placement', 'restaurant-menu-manager' ), cmm_dev_values( $s['tabicon_pos'] ), array( 'choices' => array( 'left' => __( 'Left', 'restaurant-menu-manager' ), 'right' => __( 'Right', 'restaurant-menu-manager' ) ), 'labels' => true, 'chain' => '' ) ); ?>
+						<?php self::device_field( 'tabicon_size', __( 'Size', 'restaurant-menu-manager' ), cmm_dev_values( $s['tabicon_size'] ), array( 'min' => 8, 'max' => 64, 'unit' => 'px', 'chain' => '16' ) ); ?>
+						<?php self::device_field( 'tabicon_radius', 'Border-radius', cmm_dev_values( $s['tabicon_radius'] ), array( 'min' => 0, 'max' => 100, 'unit' => 'px', 'chain' => '0' ) ); ?>
+						<?php self::device_field( 'tabicon_pad', 'Padding', cmm_dev_values( $s['tabicon_pad'] ), array( 'min' => 0, 'max' => 40, 'unit' => 'px', 'chain' => '0' ) ); ?>
+						<?php foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) : // Its colour and background in each state. ?>
+							<div class="cmm-field cmm-stateonly" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+								<div class="cmm-resp__head"><span>Color</span></div>
+								<?php self::color_pick( 's[tabicon_color' . $sfx . ']', (string) $s[ 'tabicon_color' . $sfx ], $colors[ $st ]['color'], 'Color', true ); ?>
+							</div>
+							<div class="cmm-field cmm-stateonly" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+								<div class="cmm-resp__head"><span>Background-color</span></div>
+								<?php self::color_pick( 's[tabicon_bg' . $sfx . ']', (string) $s[ 'tabicon_bg' . $sfx ], 'rgba(0,0,0,0)', 'Background-color', true ); ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+					<div <?php echo $for( 'photo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $for. ?>>
+						<?php self::device_field( 'menunav_pos', __( 'Placement', 'restaurant-menu-manager' ), cmm_dev_values( $s['menunav_pos'] ), array( 'choices' => array( 'left' => __( 'Left', 'restaurant-menu-manager' ), 'right' => __( 'Right', 'restaurant-menu-manager' ) ), 'labels' => true, 'chain' => '' ) ); ?>
+						<?php self::device_field( 'menunav_img', __( 'Size', 'restaurant-menu-manager' ), cmm_dev_values( $s['menunav_img'] ), array( 'min' => 20, 'max' => 64, 'unit' => 'px', 'chain' => '32' ) ); ?>
+						<?php self::device_field( 'menunav_radius', 'Border-radius', cmm_dev_values( $s['menunav_radius'] ), array( 'min' => 0, 'max' => 100, 'unit' => 'px', 'chain' => $half ) ); ?>
+						<?php self::device_field( 'menunav_pad', 'Padding', cmm_dev_values( $s['menunav_pad'] ), array( 'min' => 0, 'max' => 40, 'unit' => 'px', 'chain' => '0' ) ); ?>
+						<?php foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) : // Its background in each state. ?>
+							<div class="cmm-field cmm-stateonly" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+								<div class="cmm-resp__head"><span>Background-color</span></div>
+								<?php self::color_pick( 's[menunav_bg' . $sfx . ']', (string) $s[ 'menunav_bg' . $sfx ], 'rgba(0,0,0,0)', 'Background-color', true ); ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				</div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+	/**
 	 * Content of the tab buttons → Photo: the small picture of each menu (category) on each screen.
 	 *
 	 * @param string $tid   The prefix of the ids (the cards are on the same page).
@@ -193,7 +292,7 @@ trait CMM_Admin_Design_Tabs {
 	 */
 	protected static function tabs_tab_img( $tid, $menus, $s, $card, $hide, $pk ) {
 		?>
-		<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-img" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-img">
+		<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-img" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-img"<?php echo $menus ? ' hidden' : ''; ?>>
 			<?php
 			// As Menu → Photo: the switch on each screen by the title (the screen icons at the right); its settings
 			// while it is on the screen chosen (admin-cart.js: syncTp()).
@@ -244,8 +343,14 @@ trait CMM_Admin_Design_Tabs {
 		$bd_off = cmm_box_has( $s[ $p . '_border' ], $look['border'] ) ? '' : ' is-off'; // admin-cart.js: borderLook().
 		?>
 		<div class="cmm-card <?php echo esc_attr( $card ); ?>" data-p="<?php echo esc_attr( $p ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
+			<?php if ( 'tabs' === $p ) : ?>
+			<?php // The menu tabs: in their Style card's tab Block – no switch (on when set); its title with the tip, the states at the right. ?>
+			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
+			<div class="cmm-boxset__more">
+			<?php else : ?>
 			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[<?php echo esc_attr( $p ); ?>_box]" value="1" <?php checked( $box_on ); ?>> <?php echo esc_html( 'tabs' === $p ? __( 'Style of the menu choice tabs', 'restaurant-menu-manager' ) : ( 'filt' === $p ? __( 'Style of the filter buttons', 'restaurant-menu-manager' ) : __( 'Style of the category choice tabs', 'restaurant-menu-manager' ) ) ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
+			<?php endif; ?>
 				<?php self::frame_field( $s, $p ); ?>
 				<div class="cmm-boxset__border">
 					<?php // The tab's background in each state (empty: the look's, greyed). ?>

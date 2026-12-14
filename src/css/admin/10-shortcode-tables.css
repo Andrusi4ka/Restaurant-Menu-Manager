@@ -216,7 +216,7 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 @media (max-width: 960px) { .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-textrow, .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-type, .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-price { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
 /* A tab that can't be chosen now (the label's number of dishes not shown). */
 .cmm-subtabs__tab:disabled, .cmm-subtabs__tab:disabled:hover { opacity: .45; cursor: not-allowed; background: none; color: #50575e; }
-.cmm-fxcontent .cmm-card, .cmm-catcontent .cmm-card, .cmm-menucontent .cmm-card, .cmm-searchcontent .cmm-card, .cmm-tabscontent .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.cmm-fxcontent .cmm-card, .cmm-catcontent .cmm-card, .cmm-menucontent .cmm-card, .cmm-searchcontent .cmm-card, .cmm-tabscontent .cmm-card, .cmm-tilelabel .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
 .cmm-fxm-head { margin: 20px 0 12px !important; font-size: 15px !important; }
 
 /* Dish cards → Content of the cards → Button: the switches one under another with the same gap (their own

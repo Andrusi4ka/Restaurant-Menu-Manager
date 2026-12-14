@@ -209,6 +209,9 @@ body.cmm-preview-page > :not(.cmm-preview__wrap):not([class*="cmm"]):not(script)
 .cmm-pv-part--dishes .cmm-header, .cmm-pv-part--dishes .cmm-tools, .cmm-pv-part--dishes .cmm-cat ~ .cmm-cat,
 .cmm-pv-part--fixed .cmm-tools,
 .cmm-pv-part--menu .cmm-tools, .cmm-pv-part--menu .cmm-body { display: none !important; }
+/* Menu → Photo at the side: the dishes beside the photo too (their first category), so the columns show. */
+.cmm-pv-part--menu .cmm-msplit__main .cmm-body { display: block !important; }
+.cmm-pv-part--menu .cmm-msplit__main .cmm-cat ~ .cmm-cat { display: none !important; }
 .cmm-pv-header { display: flex; align-items: center; gap: 28px; margin: 0 0 32px; padding: 16px 24px; border-radius: 10px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); font: 600 18px/1.3 sans-serif; color: #1d2327; }
 .cmm-pv-header__nav { display: flex; gap: 18px; margin-left: auto; }
 .cmm-pv-header__nav span { width: 64px; height: 10px; border-radius: 5px; background: #dcdcde; }

@@ -7,7 +7,7 @@
 
 class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 
-	public function test_own_box_of_the_menu_pictures_only_when_switched_on() {
+	public function test_own_box_of_the_menu_pictures_when_set() {
 		$this->menu( array( 'name' => 'Lunch' ), array( $this->ids['cake'] => null ) );
 		$pad = array( 'd' => array( 7, 7, 7, 7 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
 		// Not chosen yet: on when something is not the standard (sites from before keep their look).
@@ -16,19 +16,80 @@ class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 		$html = $this->sc( '[cmm_menus]' );
 		$this->assertStringContainsString( '7px 7px 7px 7px', $html );
 		$this->assertStringContainsString( '#ff0000', $html );
-		// Off: the standard ones; the ones set are kept.
+		// No switch any more: one saved off before is not taken – what is set is used.
 		$this->settings( array( 'menus_box' => 0 ) );
 		$html = $this->sc( '[cmm_menus]' );
-		$this->assertStringNotContainsString( '7px 7px 7px 7px', $html );
-		$this->assertStringNotContainsString( '#ff0000', $html );
-		$this->assertStringContainsString( '--cmm-tile-bw-d:0px 0px 0px 0px;', $html, 'Off: the standard – no frame…' );
-		$this->assertStringContainsString( '--cmm-tile-afw-d:0px 0px 0px 0px;', $html, '…not on the chosen one either (its name shows it).' );
-		$this->assertSame( 7, (int) cmm_settings()['menus_padding']['d'][0] );
-		// Nothing changed and not chosen: off. Saving: on or off, the categories' own too.
+		$this->assertStringContainsString( '7px 7px 7px 7px', $html );
+		$this->assertStringContainsString( '#ff0000', $html );
+		// Nothing of its own: the standard – no frame, not on the chosen one either (its name shows it).
+		$none = array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
+		$this->settings( array( 'menus_padding' => $none, 'menus_border_color' => '' ) );
+		$html = $this->sc( '[cmm_menus]' );
+		$this->assertStringContainsString( '--cmm-tile-bw-d:0px 0px 0px 0px;', $html );
+		$this->assertStringContainsString( '--cmm-tile-afw-d:0px 0px 0px 0px;', $html );
 		$this->assertFalse( cmm_menus_box_on( array( 'menus_box' => '' ) + cmm_default_settings() ) );
-		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'menus_box' => '1' ) )['menus_box'] );
-		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['menus_box'] );
+		// The categories' own pictures keep their switch: off, the ones set are not taken.
+		$this->assertFalse( cmm_menus_box_on( array( 'menus_box' => 0, 'menus_of' => 'cats', 'menus_padding' => $pad ) + cmm_default_settings() ) );
+		$this->assertTrue( cmm_menus_box_on( array( 'menus_box' => 0, 'menus_padding' => $pad ) + cmm_default_settings() ) );
+		// Saving: the menu pictures no switch; the categories' own on or off.
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'menus_box' => '1' ) )['menus_box'] );
+		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'cats_box' => '1' ) )['cats_box'] );
+		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['cats_box'] );
 		$this->assertArrayHasKey( 'cats_box', cmm_default_settings() );
+	}
+
+	public function test_icon_on_the_menu_tabs() {
+		$this->menu( array( 'name' => 'Lunch' ), array( $this->ids['cake'] => null ) );
+		$this->menu( array( 'name' => 'Dinner' ), array( $this->ids['cake'] => null ) );
+		// None: the tabs as before.
+		$this->settings( array( 'menus_nav' => 'tabs' ) );
+		$html = $this->sc( '[cmm_menu]' );
+		$this->assertStringNotContainsString( 'cmm-tabicon', $html );
+		$this->assertStringNotContainsString( 'has-tabicon', $html );
+		// One icon on every tab, “All” too, before the name (the CSS puts it at the left or the right).
+		$svg = cmm_fa_icon( 's:utensils' );
+		$this->settings(
+			array(
+				'tabimg_kind'         => 'icon',
+				'menunav_pics'        => array( 'd' => 1, 't' => 1, 'm' => 0 ),
+				'tabicon'             => 's:utensils',
+				'tabicon_svg'         => $svg,
+				'tabicon_pos'         => array( 'd' => 'left', 't' => '', 'm' => 'right' ),
+				'tabicon_size'        => array( 'd' => '20', 't' => '', 'm' => '14' ),
+				'tabicon_radius'      => array( 'd' => '50', 't' => '', 'm' => '' ),
+				'tabicon_pad'         => array( 'd' => '4', 't' => '', 'm' => '' ),
+				'tabicon_color'       => '#112233',
+				'tabicon_bg_active'   => '#ffffff',
+			)
+		);
+		$html = $this->sc( '[cmm_menu]' );
+		$nav  = substr( $html, strpos( $html, '<nav class="cmm-nav cmm-nav--menus' ) );
+		$nav  = substr( $nav, 0, strpos( $nav, '</nav>' ) );
+		$this->assertStringContainsString( 'has-tabicon cmm-nav--noicon-m', $nav, 'Not on the phone (Image off there).' );
+		$this->assertStringNotContainsString( 'cmm-chip__img', $nav, 'The icon instead of the menu pictures.' );
+		$one = '<span class="cmm-tabicon" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="' . esc_attr( $svg[2] ) . '"/></svg></span>';
+		$this->assertSame( substr_count( $nav, '<button' ), substr_count( $nav, $one ), 'On every tab.' );
+		$this->assertStringContainsString( 'data-menu-filter="" aria-pressed="true">' . $one . 'All</button>', $nav );
+		$this->assertStringContainsString( '--cmm-ti-o-d:-1;--cmm-ti-s-d:20px;--cmm-ti-r-d:50px;--cmm-ti-p-d:4px;--cmm-ti-o-m:1;--cmm-ti-s-m:14px;--cmm-ti-c:#112233;--cmm-ti-abg:#ffffff;', $nav );
+		// The category tabs: no icon.
+		$this->assertSame( substr_count( $html, 'cmm-tabicon' ), substr_count( $nav, 'cmm-tabicon' ) );
+		// Image off on every screen, or the menu picture chosen: no icon.
+		$this->settings( array( 'menunav_pics' => array( 'd' => 0, 't' => 0, 'm' => 0 ) ) );
+		$this->assertStringNotContainsString( 'cmm-tabicon', $this->sc( '[cmm_menu]' ) );
+		$this->settings( array( 'menunav_pics' => array( 'd' => 1, 't' => 1, 'm' => 1 ), 'tabimg_kind' => 'photo' ) );
+		$html = $this->sc( '[cmm_menu]' );
+		$this->assertStringNotContainsString( 'cmm-tabicon', $html );
+		$this->assertStringContainsString( 'cmm-chip__img', $html );
+		$this->settings( array( 'tabimg_kind' => 'icon' ) );
+		// A path that is not an icon's: none.
+		$this->settings( array( 'tabicon_svg' => array( 10, 10, '"><script>' ) ) );
+		$this->assertStringNotContainsString( 'cmm-tabicon', $this->sc( '[cmm_menu]' ) );
+		// The design: at the left or the right, its look on each screen and in each state.
+		$css = file_get_contents( dirname( __DIR__ ) . '/assets/designs/classic.css' );
+		$this->assertStringContainsString( '.cmm-tabicon { order: var(--cmm-ti-o);', $css );
+		$this->assertStringContainsString( '.cmm-chip.is-active .cmm-tabicon { color: var(--cmm-ti-ac, var(--cmm-ti-c, currentColor)); background: var(--cmm-ti-abg, var(--cmm-ti-bg, transparent)); }', $css );
+		$this->assertStringContainsString( '--cmm-ti-o: var(--cmm-ti-o-m, var(--cmm-ti-o-t, var(--cmm-ti-o-d, -1)));', $css );
+		$this->settings( array( 'tabicon' => '', 'tabicon_svg' => array() ) );
 	}
 
 	public function test_gap_of_the_menu_pictures_empty_is_the_standard() {
@@ -163,12 +224,32 @@ class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 
 		$all = $this->sc( '[cmm_menu]' );
 		// The tabs as they are, with a small picture before the name; its size and shape on each screen first in the style; round, 32 px.
-		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-nav--menus [^"]*cmm-nav--pics cmm-nav--pics-dev" style="--cmm-chip-img-d:32px;--cmm-chip-r-d:50%;--cmm-chip-img-t:32px;--cmm-chip-r-t:50%;--cmm-chip-img-m:32px;--cmm-chip-r-m:50%;--cmm-tab-/', $all );
+		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-nav--menus [^"]*cmm-nav--pics cmm-nav--pics-dev" style="--cmm-chip-img-d:32px;--cmm-chip-r-d:50%;--cmm-chip-img-t:32px;--cmm-chip-r-t:50%;--cmm-chip-img-m:32px;--cmm-chip-r-m:50%;--cmm-tp-o-d:-1;--cmm-tab-/', $all );
 		$this->assertStringNotContainsString( 'cmm-menutile', $all );
 		// “All”: four small squares; the menu with a picture: it; a menu without one: only its name.
 		$this->assertMatchesRegularExpression( '/data-menu-filter="" aria-pressed="true"><span class="cmm-chip__img is-all" aria-hidden="true"><svg/', $all );
 		$this->assertMatchesRegularExpression( '/data-menu-filter="' . $lunch . '" aria-pressed="false"><span class="cmm-chip__img" aria-hidden="true"><img [^>]*alt=""[^>]*><\/span><span class="cmm-chip__name">Lunch<\/span><\/button>/', $all );
 		$this->assertMatchesRegularExpression( '/data-menu-filter="' . $this->ids['fixed'] . '" aria-pressed="false"><span class="cmm-chip__name">Banquet<\/span><\/button>/', $all );
+		// Image → Menu picture: at the right on a phone, padding, its own corners over the shape, a background in each state.
+		$this->settings(
+			array(
+				'menunav_pos'       => array( 'd' => 'left', 't' => '', 'm' => 'right' ),
+				'menunav_pad'       => array( 'd' => '3', 't' => '', 'm' => '' ),
+				'menunav_radius'    => array( 'd' => '', 't' => '6', 'm' => '' ),
+				'menunav_bg'        => '#eeeeee',
+				'menunav_bg_active' => '#ffffff',
+			)
+		);
+		$all = $this->sc( '[cmm_menu]' );
+		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-nav--menus [^"]*cmm-nav--pics-dev has-tpbg" style="[^"]*--cmm-tp-o-d:-1;--cmm-tp-p-d:3px;--cmm-tp-o-m:1;--cmm-chip-r-t:6px;--cmm-chip-r-m:6px;--cmm-tp-bg:#eeeeee;--cmm-tp-abg:#ffffff;/', $all );
+		$css = file_get_contents( dirname( __DIR__ ) . '/assets/designs/classic.css' );
+		$this->assertStringContainsString( '.cmm-nav--menus.cmm-nav--pics-dev .cmm-chip__img { order: var(--cmm-tp-o); box-sizing: content-box; padding: var(--cmm-tp-p); }', $css );
+		$this->assertStringContainsString( '.cmm-nav--menus.has-tpbg .cmm-chip.is-active .cmm-chip__img { background: var(--cmm-tp-abg, var(--cmm-tp-bg, transparent)); }', $css );
+		// Saving: the kind, the place, the numbers, the colours.
+		$out = CMM_Admin::sanitize_settings( array( 'tabimg_kind' => 'x', 'menunav_pos' => array( 'd' => 'up', 't' => 'right' ), 'menunav_radius' => array( 'd' => '500' ), 'menunav_pad' => array( 'm' => '7' ), 'menunav_bg_hover' => 'red;}' ) );
+		$this->assertSame( array( 'photo', array( 'd' => 'left', 't' => 'right', 'm' => '' ), 100, 7, '' ), array( $out['tabimg_kind'], $out['menunav_pos'], $out['menunav_radius']['d'], $out['menunav_pad']['m'], $out['menunav_bg_hover'] ) );
+		$this->assertSame( 'icon', CMM_Admin::sanitize_settings( array( 'tabimg_kind' => 'icon' ) )['tabimg_kind'] );
+		$this->settings( array( 'menunav_pos' => array( 'd' => 'left', 't' => '', 'm' => '' ), 'menunav_pad' => array( 'd' => '', 't' => '', 'm' => '' ), 'menunav_radius' => array( 'd' => '', 't' => '', 'm' => '' ), 'menunav_bg' => '', 'menunav_bg_active' => '' ) );
 
 		// Size (20–64) and shape as set, on each screen; empty: as the larger screen. A saved number (before): the computer's.
 		$this->settings( array( 'menunav_img' => array( 'd' => 99, 't' => '', 'm' => 24 ), 'menunav_shape' => array( 'd' => 'rounded', 't' => 'round', 'm' => '' ) ) );
@@ -221,24 +302,26 @@ class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 		$this->assertStringContainsString( '--cmm-tab-abg:#654321;', $html );
 		$this->assertTrue( cmm_tabs_box_on( array( 'tabs_box' => '', 'tabs_shadow' => 1 ) + cmm_default_settings() ) );
 		$this->assertFalse( cmm_tabs_box_on( array( 'tabs_box' => '' ) + cmm_default_settings() ) );
-		// On, with a shadow: the shadow on the tabs.
+		// With a shadow: the shadow on the tabs.
 		$this->settings( array( 'tabs_box' => 1, 'tabs_shadow' => 1, 'tabs_shadow_color' => '#00ff00' ) );
 		$this->assertMatchesRegularExpression( '/--cmm-tab-sh:[^;]*#00ff00/', $this->sc( '[cmm_menu]' ) );
-		// Off: the look's background and no shadow (the ones set kept for later).
+		// No switch any more: one saved off before is not taken – what is set is used.
 		$this->settings( array( 'tabs_box' => 0 ) );
 		$html = $this->sc( '[cmm_menu]' );
-		$this->assertStringNotContainsString( '#123456', $html );
-		$this->assertStringNotContainsString( '#654321', $html );
+		$this->assertStringContainsString( '--cmm-tab-bg:#123456;', $html );
+		$this->assertMatchesRegularExpression( '/--cmm-tab-sh:[^;]*#00ff00/', $html );
+		// Nothing of its own: the look's background and no shadow.
+		$this->settings( array( 'tabs_bg' => '', 'tabs_bg_active' => '', 'tabs_shadow' => 0 ) );
+		$html = $this->sc( '[cmm_menu]' );
 		$this->assertStringContainsString( '--cmm-tab-abg:var(--cmm-accent);', $html );
 		$this->assertStringContainsString( '--cmm-tab-sh:none;', $html );
-		$this->assertSame( '#123456', cmm_settings()['tabs_bg'] );
 		// The category buttons' own look: as before, their background whatever their switch.
 		$c = cmm_chips_view( array_merge( cmm_settings(), array( 'chips_box' => 0, 'chips_bg' => '#abcdef' ) ) );
 		$this->assertFalse( cmm_tabs_box_on( $c ) );
 		$this->assertSame( '#abcdef', cmm_tab_colors( $c )['normal']['bg'] );
 	}
 
-	public function test_own_box_of_the_tabs_only_when_switched_on() {
+	public function test_own_box_of_the_tabs_when_set() {
 		$pad = array( 'd' => array( 20, 30, 20, 30 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
 		// Not chosen yet (sites from before): on, as a number is set.
 		$this->settings( array( 'menus_nav' => 'tabs', 'tabs_style' => 'pill', 'tabs_padding' => $pad, 'tabs_radius_unit' => array( '%', '%', '%', '%' ), 'tabs_border_style' => 'dashed', 'tabs_bcolor' => '#ff0000' ) );
@@ -247,19 +330,23 @@ class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 		$this->assertStringContainsString( '--cmm-tab-p-d:20px 30px 20px 30px;', $html );
 		$this->assertStringContainsString( '--cmm-tab-bs:dashed;', $html );
 		$this->assertStringContainsString( '--cmm-tab-bc:#ff0000;', $html );
-		// Off: the look's numbers in px, the ones set kept for later.
+		// No switch any more: one saved off before is not taken.
 		$this->settings( array( 'tabs_box' => 0 ) );
+		$this->assertStringContainsString( '--cmm-tab-p-d:20px 30px 20px 30px;', $this->sc( '[cmm_menu]' ) );
+		// Nothing of its own: the look's numbers in px.
+		$none = array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
+		$this->settings( array( 'tabs_padding' => $none, 'tabs_border_style' => '', 'tabs_bcolor' => '' ) );
 		$html = $this->sc( '[cmm_menu]' );
 		$this->assertStringContainsString( '--cmm-tab-p-d:6px 16px 6px 16px;', $html );
 		$this->assertStringContainsString( '--cmm-tab-r-d:100px 100px 100px 100px;', $html );
 		$this->assertStringNotContainsString( '--cmm-tab-bs:', $html );
 		$this->assertStringNotContainsString( '#ff0000', $html, "The border colour: the look's too." );
-		$this->assertSame( 20, (int) cmm_settings()['tabs_padding']['d'][0] );
 		// Nothing set and not chosen: off; the category buttons' own look has its own switch.
 		$this->assertFalse( cmm_box_on( array( 'tabs_box' => '' ) + cmm_default_settings() ) );
 		$this->assertTrue( cmm_box_on( array( 'chips_box' => 1 ) + cmm_default_settings(), 'chips' ) );
-		// Saving: on or off.
-		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'tabs_box' => '1' ) )['tabs_box'] );
+		// Saving: the menu tabs no switch; the category tabs on or off.
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'tabs_box' => '1' ) )['tabs_box'] );
+		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'chips_box' => '1' ) )['chips_box'] );
 		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['filt_box'] );
 	}
 

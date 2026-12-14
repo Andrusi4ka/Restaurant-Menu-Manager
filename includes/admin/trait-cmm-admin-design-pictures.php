@@ -48,7 +48,9 @@ trait CMM_Admin_Design_Pictures {
 		self::picture_place_card( $s );
 		self::picture_content_card( $s, $for_cats, $mpreset, $tile_raw );
 		self::picture_all_card( $s, $for_cats );
-		self::picture_style_card( $s, $for_cats );
+		if ( $for_cats ) {
+			self::picture_style_card( $s, $for_cats ); // The menu pictures': in their Style card, its tab Block.
+		}
 	}
 
 	/**
@@ -135,12 +137,27 @@ trait CMM_Admin_Design_Pictures {
 				'name'  => __( 'Name', 'restaurant-menu-manager' ),
 				'count' => __( 'Number of dishes', 'restaurant-menu-manager' ),
 			);
+			if ( ! $for_cats ) {
+				// As Choosing a menu → tabs: first the Block – each picture itself (no switch, the frame, colours in each state, shadow).
+				$parts = array( 'style' => __( 'Block', 'restaurant-menu-manager' ) ) + $parts;
+			}
 			$s      = cmm_menus_label_view( $s ); // The name's and the number's own Text-align (the caption's from before), no letter-spacing.
 			$tip    = __( 'What the pictures show and how, each in its tab: the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
 			?>
-			<?php $ctitle = $for_cats ? __( 'Content of the category choice pictures', 'restaurant-menu-manager' ) : __( 'Content of the menu choice pictures', 'restaurant-menu-manager' ); // As the Style card under it. ?>
+			<?php
+			if ( ! $for_cats ) {
+				$tip = __( 'How the menu choice pictures look, each in its tab: the block of each picture (the space round it and inside, its frame, corners, the caption background, border and shadow in each state; empty: as the preset), the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
+			}
+			$ctitle = $for_cats ? __( 'Content of the category choice pictures', 'restaurant-menu-manager' ) : __( 'Style of the menu choice pictures', 'restaurant-menu-manager' ); // The categories': as the Style card under it.
+			?>
 			<h3 class="cmm-label-row"><?php echo esc_html( $ctitle ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<?php self::subtabs( $parts, $ctitle, $lbl, $lbl . '-%s-tab', $lbl . '-%s' ); ?>
+
+			<?php if ( ! $for_cats ) : ?>
+			<div role="tabpanel" id="<?php echo esc_attr( $lbl ); ?>-style" aria-labelledby="<?php echo esc_attr( $lbl ); ?>-style-tab">
+				<?php self::picture_style_card( $s, false, true ); ?>
+			</div>
+			<?php endif; ?>
 
 			<?php self::picture_tab_photo( $lbl, $s, $mpreset ); ?>
 
@@ -197,7 +214,7 @@ trait CMM_Admin_Design_Pictures {
 	protected static function picture_tab_block( $lbl, $s, $mpreset, $tile_raw ) {
 		?>
 		<?php // The caption block: where the name and the number stand (across, and up or down), its background, (the corners of the boxes: in the tabs of the name and the number). ?>
-		<div role="tabpanel" id="<?php echo esc_attr( $lbl ); ?>-block" aria-labelledby="<?php echo esc_attr( $lbl ); ?>-block-tab">
+		<div role="tabpanel" id="<?php echo esc_attr( $lbl ); ?>-block" aria-labelledby="<?php echo esc_attr( $lbl ); ?>-block-tab"<?php echo 'cmm-menus-lbl' === $lbl ? ' hidden' : ''; ?>>
 			<div class="cmm-sizegrid cmm-sizegrid--4">
 				<?php
 				// As the dish cards' Arrangement: Placement (Default: under the picture), the Kind of the overlay greyed under the
@@ -330,8 +347,9 @@ trait CMM_Admin_Design_Pictures {
 	 *
 	 * @param array $s        Settings.
 	 * @param bool  $for_cats The category pictures' copy.
+	 * @param bool  $in_tab   The menu pictures': in their Style card's tab Block – no switch (on when set), the title Block.
 	 */
-	protected static function picture_style_card( $s, $for_cats ) {
+	protected static function picture_style_card( $s, $for_cats, $in_tab = false ) {
 		?>
 		<?php
 		// As the other styles: the switch by the title, the frame, border-style and border-color in each state (normal greyed
@@ -343,8 +361,13 @@ trait CMM_Admin_Design_Pictures {
 		$bd_off = cmm_box_has( cmm_menus_preset_view( $s )['menus_border'] ) ? '' : ' is-off'; // admin-cart.js: borderLook() (its own border, else the preset's).
 		?>
 		<div class="cmm-card cmm-menus-allimg"<?php echo 'images' === $s['menus_nav'] ? '' : ' hidden'; ?>>
+			<?php if ( $in_tab ) : ?>
+			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
+			<div class="cmm-boxset__more">
+			<?php else : ?>
 			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[menus_box]" value="1" <?php checked( $box_on ); ?>> <?php echo esc_html( $for_cats ? __( 'Style of the category choice pictures', 'restaurant-menu-manager' ) : __( 'Style of the menu choice pictures', 'restaurant-menu-manager' ) ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
+			<?php endif; ?>
 				<?php self::frame_field( $s ); ?>
 				<div class="cmm-boxset__border">
 					<?php foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) : // The caption's background (empty: the card's colour). ?>

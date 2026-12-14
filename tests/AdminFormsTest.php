@@ -170,9 +170,9 @@ class AdminFormsTest extends RMM_Admin_TestCase {
 		$html = $this->out( array( "CMM_Admin", "page_settings" ) );
 		$menu = substr( $html, strpos( $html, "id=\"cmm-subpanel-menu\"" ) );
 		$menu = substr( $menu, 0, strpos( $menu, "id=\"cmm-subpanel-search\"" ) );
-		// As the categories: Content of the menu, its photo, name and description in tabs inside it.
-		$this->assertMatchesRegularExpression( "#^id=\"cmm-subpanel-menu\"[^>]*>\s*<div class=\"cmm-card cmm-menucontent\">\s*<h3 class=\"cmm-label-row\">Content of the menu <span class=\"cmm-tip\"#", $menu );
-		foreach ( array( "img" => "", "title" => " hidden", "desc" => " hidden" ) as $k => $h ) {
+		// As the categories: Style of the menu (its title from before: Content of the menu), its block, photo, name and description in tabs inside it.
+		$this->assertMatchesRegularExpression( "#^id=\"cmm-subpanel-menu\"[^>]*>\s*<div class=\"cmm-card cmm-menupreset\">.*?</fieldset>\s*</div>\s*<div class=\"cmm-card cmm-menucontent\">\s*<h3 class=\"cmm-label-row\">Style of the menu <span class=\"cmm-tip\"#s", $menu );
+		foreach ( array( "block" => "", "img" => " hidden", "title" => " hidden", "desc" => " hidden" ) as $k => $h ) {
 			$this->assertStringContainsString( "<div id=\"cmm-msub-" . $k . "\" role=\"tabpanel\" aria-labelledby=\"cmm-mtab-" . $k . "\"" . $h . ">", $menu );
 			$this->assertStringContainsString( "aria-controls=\"cmm-msub-" . $k . "\"", $menu );
 		}

@@ -11,11 +11,17 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$menu = substr( $html, strpos( $html, 'id="cmm-subpanel-menu"' ) );
 		$menu = substr( $menu, 0, strpos( $menu, 'id="cmm-subpanel-search"' ) );
-		// After Content of the menu, as the Style of a category: its switch, the box, the colours, the shadow.
+		// In Style of the menu, its first tab Block (as the pictures' Caption block): no switch – the box, the colours, the shadow, always shown.
 		$box = substr( $menu, strpos( $menu, '<div class="cmm-card cmm-menubox">' ) );
+		$box = substr( $box, 0, strpos( $box, '<div id="cmm-msub-img"' ) );
+		$this->assertMatchesRegularExpression( '#<div id="cmm-msub-block" role="tabpanel" aria-labelledby="cmm-mtab-block">\s*<div class="cmm-card cmm-menubox">#', $menu );
+		$this->assertStringContainsString( 'aria-controls="cmm-msub-block"', $menu );
+		$this->assertLessThan( strpos( $menu, 'cmm-mtab-img' ), strpos( $menu, 'cmm-mtab-block' ) );
 		$this->assertGreaterThan( strpos( $menu, 'cmm-menucontent' ), strpos( $menu, 'cmm-menubox' ) );
-		$this->assertMatchesRegularExpression( '#^<div class="cmm-card cmm-menubox">\s*<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s\[menubox_box\]" value="0"><input type="checkbox" class="cmm-box-on" name="s\[menubox_box\]" value="1" > Style of the menu</label>#', $box );
-		$this->assertStringContainsString( '<div class="cmm-boxset__more" hidden>', $box );
+		$this->assertMatchesRegularExpression( '#^<div class="cmm-card cmm-menubox">\s*<div class="cmm-boxset__more">#', $box );
+		$this->assertStringNotContainsString( 'menubox_box', $menu );
+		$this->assertStringNotContainsString( 'cmm-box-on', $box );
+		$this->assertStringNotContainsString( 'Content of the menu <span', $menu );
 		$this->assertStringContainsString( 'data-prefix="menubox"', $box );
 		$this->assertMatchesRegularExpression( '#name="s\[menubox_margin\]\[d\]\[2\]"[^>]*placeholder="18"#', $box, 'As now: 18px under it, greyed.' );
 		$at = array();
@@ -27,11 +33,10 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertSame( $sorted, $at );
 		$this->assertNotContains( false, $at );
 		$this->assertSame( 2, substr_count( $box, 'cmm-bdep is-off' ) );
-		$this->assertSame( 0, substr_count( $box, '<div' ) - substr_count( $box, '</div>' ), 'The card closed at the end of the panel (its </div> after the slice start counted).' );
+		$this->assertSame( -1, substr_count( $box, '<div' ) - substr_count( $box, '</div>' ), 'The card closed, then its tab (opened before the slice).' );
 		// Saved as the block of a category.
 		$_POST                = array(
 			's' => array(
-				'menubox_box'          => '1',
 				'menubox_padding'      => array( 'd' => array( '5000', '', '', '' ) ),
 				'menubox_padding_link' => '1',
 				'menubox_bg'           => '#fafafa',
@@ -44,8 +49,132 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
 		$s = get_option( 'cmm_settings' );
 		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['menubox_padding']['d'] ) );
-		$this->assertSame( array( 1, '#fafafa', 'dashed', '', 1 ), array( $s['menubox_box'], $s['menubox_bg'], $s['menubox_bs'], $s['menubox_border_color'], $s['menubox_shadow'] ) );
-		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['menubox_box'] );
+		$this->assertSame( array( '', '#fafafa', 'dashed', '', 1 ), array( $s['menubox_box'], $s['menubox_bg'], $s['menubox_bs'], $s['menubox_border_color'], $s['menubox_shadow'] ) );
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'menubox_box' => '0' ) )['menubox_box'], 'No switch: not saved.' );
+		$this->assertTrue( cmm_menustyle_on( $s ) );
+	}
+
+	public function test_presets_of_the_menu() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$menu = substr( $html, strpos( $html, 'id="cmm-subpanel-menu"' ) );
+		$menu = substr( $menu, 0, strpos( $menu, 'id="cmm-subpanel-search"' ) );
+		// First in the tab: Presets – Classic (the menu as it looks: photo, name, description, dishes), chosen; Photo at the side.
+		$card = substr( $menu, strpos( $menu, '<div class="cmm-card cmm-menupreset">' ) );
+		$card = substr( $card, 0, strpos( $card, 'cmm-menuside' ) );
+		$this->assertLessThan( strpos( $menu, 'cmm-menucontent' ), strpos( $menu, 'cmm-menupreset' ) );
+		$this->assertStringContainsString( '<h3 class="cmm-label-row">Presets <span class="cmm-tip"', $card );
+		$this->assertSame( 3, substr_count( $card, 'class="cmm-tilepick__item"' ) );
+		$this->assertMatchesRegularExpression( '#<input type="radio" name="s\[menu_preset\]" value="top" >\s*<span class="cmm-menudemo cmm-menudemo--top" aria-hidden="true">.*?<span class="cmm-tilepick__label">Name above the photo</span>#s', $card );
+		$this->assertMatchesRegularExpression( '#<input type="radio" name="s\[menu_preset\]" value="side" >\s*<span class="cmm-menudemo cmm-menudemo--side" aria-hidden="true">#', $card );
+		// Its side: in Style of the menu → Photo, Arrangement last after Over the top edge, a list (Left / Right), only with
+		// Photo at the side (admin-cart.js: .cmm-tile-only).
+		$this->assertStringNotContainsString( 's[menu_side]', $card );
+		$this->assertMatchesRegularExpression( '#</fieldset>\s*</div>\s*<div class="cmm-card cmm-menucontent">#', $menu, 'No card of its own.' );
+		$this->assertMatchesRegularExpression( '#name="s\[menuimg_lift\]\[m\]".*?<p class="cmm-field cmm-tile-only cmm-menuside" data-tile="s\[menu_preset\]" data-layouts="\[&quot;side&quot;,&quot;top&quot;\]" hidden><label for="cmm-menu-side" class="cmm-label-row">Arrangement <span class="cmm-tip"[^>]*><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label>\s*<select id="cmm-menu-side" name="s\[menu_side\]">\s*<option value="left"\s+selected=\'selected\'>Left</option>\s*<option value="right" >Right</option>\s*</select>\s*</p>\s*</div>#s', $menu );
+		$photo = substr( $menu, strpos( $menu, 'id="cmm-msub-img"' ) );
+		$this->assertStringNotContainsString( 's[menuimg_box]', $menu, 'The photo\'s style: no switch, no title.' );
+		$this->assertMatchesRegularExpression( '#<div class="cmm-ci-box">\s*<div class="cmm-boxset__more">#', $photo );
+		$this->assertStringContainsString( 'cmm-menuside', substr( $photo, 0, strpos( $photo, 'id="cmm-msub-title"' ) ) );
+		$this->assertMatchesRegularExpression( '#id="cmm-menuimg-ratio-w"[^>]*placeholder="16"#', $menu, 'Classic: 16 : 9 greyed.' );
+		$this->settings( array( 'menu_preset' => 'side', 'menu_side' => 'right' ) );
+		$side = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( 'class="cmm-menudemo cmm-menudemo--side cmm-menudemo--right"', $side );
+		$this->assertMatchesRegularExpression( '#data-layouts="\[&quot;side&quot;,&quot;top&quot;\]">#', $side, 'Shown with Photo at the side.' );
+		$this->assertMatchesRegularExpression( '#<option value="right"\s+selected=\'selected\'>Right</option>#', $side );
+		$this->assertMatchesRegularExpression( '#id="cmm-menuimg-ratio-w"[^>]*placeholder="4"#', $side, 'At the side: upright, 4 : 5 greyed.' );
+		// Name above the photo: its tile turned with Right too, Arrangement shown, upright greyed.
+		$this->settings( array( 'menu_preset' => 'top' ) );
+		$top = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( 'class="cmm-menudemo cmm-menudemo--top cmm-menudemo--right"', $top );
+		$this->assertMatchesRegularExpression( '#data-layouts="\[&quot;side&quot;,&quot;top&quot;\]">#', $top );
+		$this->assertMatchesRegularExpression( '#id="cmm-menuimg-ratio-w"[^>]*placeholder="4"#', $top );
+		$this->assertSame( 'top', CMM_Admin::sanitize_settings( array( 'menu_preset' => 'top' ) )['menu_preset'] );
+		$this->settings( array( 'menu_preset' => 'classic', 'menu_side' => 'left' ) );
+		$this->assertSame( 'right', CMM_Admin::sanitize_settings( array( 'menu_side' => 'right' ) )['menu_side'] );
+		$this->assertSame( 'left', CMM_Admin::sanitize_settings( array( 'menu_side' => 'top' ) )['menu_side'] );
+		$this->assertSame( 'side', CMM_Admin::sanitize_settings( array( 'menu_preset' => 'side' ) )['menu_preset'] );
+		$this->assertMatchesRegularExpression( '#<input type="radio" name="s\[menu_preset\]" value="classic"  checked=\'checked\'>\s*<span class="cmm-menudemo cmm-menudemo--classic" aria-hidden="true"><b></b><em></em><s></s><i>(<u></u>){4}</i></span>\s*<span class="cmm-tilepick__label">Classic</span>#', $card );
+		// Style of the menu → Photo: Over the top edge, as a category's photo, after its proportions; saved 0–999 px.
+		$this->assertMatchesRegularExpression( '#cmm-menuimg-ratio-w.*?Over the top edge.*?name="s\[menuimg_lift\]\[d\]"#s', $menu );
+		$this->assertSame( array( 'd' => '999', 't' => '', 'm' => '40' ), CMM_Admin::sanitize_settings( array( 'menuimg_lift' => array( 'd' => '5000', 't' => 'x', 'm' => '40' ) ) )['menuimg_lift'] );
+		// Saved: only a preset that exists.
+		$this->assertSame( 'classic', CMM_Admin::sanitize_settings( array( 'menu_preset' => 'classic' ) )['menu_preset'] );
+		$this->assertSame( 'classic', CMM_Admin::sanitize_settings( array( 'menu_preset' => 'nope' ) )['menu_preset'] );
+		$this->assertSame( 'classic', cmm_settings()['menu_preset'] );
+	}
+
+	public function test_icon_of_the_menu_tabs() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$sp   = substr( $html, strpos( $html, 'id="cmm-subpanel-menus"' ) );
+		$sp   = substr( $sp, 0, strpos( $sp, 'id="cmm-subpanel-menu"' ) );
+		// Style of the menu choice tabs: Block, Image (the menu picture or an icon), Text – no tab of its own for the icon.
+		$at = -1;
+		foreach ( array( 'id="cmm-ttab-block"', 'id="cmm-ttab-img"', 'data-sub="img">Image</button>', 'id="cmm-ttab-typo"', 'id="cmm-tsub-img" role="tabpanel" aria-labelledby="cmm-ttab-img" hidden>', 'id="cmm-tsub-typo"' ) as $needle ) {
+			$pos = strpos( $sp, $needle );
+			$this->assertGreaterThan( $at, (int) $pos, $needle );
+			$at = (int) $pos;
+		}
+		$this->assertStringNotContainsString( 'cmm-ttab-icon', $sp );
+		$img = substr( $sp, strpos( $sp, 'id="cmm-tsub-img"' ) );
+		$img = substr( $img, 0, strpos( $img, 'id="cmm-tsub-typo"' ) );
+		// Its switch on each screen by the title, the states and the screens; Kind (Menu picture by default) – the fields of the kind chosen.
+		$this->assertMatchesRegularExpression( '#class="cmm-tp-show" name="s\[menunav_pics\]\[d\]" value="1" aria-label="Image – [^"]+"\s*> Image</label>#', $img );
+		$this->assertMatchesRegularExpression( '#<span class="cmm-card__states">\s*<span class="cmm-states".*?</span>\s*<span class="cmm-devices"#s', $img );
+		$this->assertMatchesRegularExpression( '#<select id="cmm-tabimg-kind" class="cmm-tabimg-kind" name="s\[tabimg_kind\]">\s*<option value="photo"\s+selected=\'selected\'>Menu picture</option>\s*<option value="icon" >Icon</option>#', $img );
+		$this->assertStringContainsString( '<div class="cmm-tabimg-for" data-kind="icon" hidden>', $img );
+		$this->assertStringContainsString( '<div class="cmm-tabimg-for" data-kind="photo">', $img );
+		// The menu picture: as the icon's, without choosing an icon and its colour.
+		$photo = substr( $img, strpos( $img, 'data-kind="photo"' ) );
+		$at    = -1;
+		foreach ( array( 'name="s[menunav_pos][d]"', 'name="s[menunav_img][d]"', 'name="s[menunav_radius][d]"', 'name="s[menunav_pad][d]"', 'name="s[menunav_bg]"', 'name="s[menunav_bg_hover]"', 'name="s[menunav_bg_active]"' ) as $needle ) {
+			$pos = strpos( $photo, $needle );
+			$this->assertGreaterThan( $at, (int) $pos, $needle );
+			$at = (int) $pos;
+		}
+		$this->assertStringNotContainsString( 'menunav_shape', $img, 'Its corners: Border-radius (empty: round).' );
+		$this->assertMatchesRegularExpression( '#name="s\[menunav_radius\]\[d\]"[^>]*placeholder="16"#', $photo, 'Round: half of 32.' );
+		$this->assertStringNotContainsString( 'iconpick', $photo );
+		$this->assertStringNotContainsString( 'Color</span>', $photo );
+		$icon = substr( $img, strpos( $img, 'data-kind="icon"' ) );
+		$icon = substr( $icon, 0, strpos( $icon, 'data-kind="photo"' ) );
+		// The icon: the picker (none yet), Placement, Size, Border-radius, Padding on each screen; Color and Background-color in each state.
+		$this->assertMatchesRegularExpression( '#<div class="cmm-field cmm-iconpick" data-src="[^"]*/assets/icons/fa-icons\.json" data-search="Search icons" data-solid="Solid" data-regular="Regular" data-close="Close" data-none="No icons found\.">#', $icon );
+		$this->assertStringContainsString( '<input type="hidden" class="cmm-iconpick__value" name="s[tabicon]" value="">', $icon );
+		$this->assertMatchesRegularExpression( '#<button type="button" class="button-link cmm-iconpick__remove" hidden>Remove</button>#', $icon );
+		$at = -1;
+		foreach ( array( 'cmm-iconpick', 'name="s[tabicon_pos][d]"', 'name="s[tabicon_size][d]"', 'name="s[tabicon_radius][d]"', 'name="s[tabicon_pad][d]"', 'name="s[tabicon_color]"', 'name="s[tabicon_bg]"', 'name="s[tabicon_color_hover]"', 'name="s[tabicon_bg_active]"' ) as $needle ) {
+			$pos = strpos( $icon, $needle );
+			$this->assertGreaterThan( $at, (int) $pos, $needle );
+			$at = (int) $pos;
+		}
+		$this->assertMatchesRegularExpression( '#name="s\[tabicon_size\]\[d\]"[^>]*placeholder="16"#', $icon );
+		// The category and filter buttons: no icon.
+		$this->assertSame( 1, substr_count( $html, 'name="s[tabicon]"' ) );
+		$this->assertArrayNotHasKey( 'chips_icon', cmm_default_settings() );
+		// Saving: an icon of the set, its path kept; an unknown one: none; the numbers and colours clean.
+		$out = CMM_Admin::sanitize_settings( array( 'tabicon' => 's:utensils', 'tabicon_pos' => array( 'd' => 'right', 't' => 'x', 'm' => 'left' ), 'tabicon_size' => array( 'd' => '500', 't' => '', 'm' => '12' ), 'tabicon_color_hover' => 'red;}', 'tabicon_bg' => '#ffeecc' ) );
+		$this->assertSame( 's:utensils', $out['tabicon'] );
+		$this->assertSame( array( 512, 512 ), array_slice( $out['tabicon_svg'], 0, 2 ) );
+		$this->assertMatchesRegularExpression( '/^M[0-9A-Za-z .,\-]+$/', $out['tabicon_svg'][2] );
+		$this->assertSame( array( 'd' => 'right', 't' => '', 'm' => 'left' ), $out['tabicon_pos'] );
+		$this->assertSame( array( 'd' => 64, 't' => '', 'm' => 12 ), $out['tabicon_size'] );
+		$this->assertSame( array( '', '#ffeecc' ), array( $out['tabicon_color_hover'], $out['tabicon_bg'] ) );
+		$this->assertNotNull( cmm_fa_icon( 'r:heart' ) );
+		foreach ( array( 's:no-such-icon', 'x:utensils', '<svg>', 'r:utensils-' ) as $bad ) {
+			$out = CMM_Admin::sanitize_settings( array( 'tabicon' => $bad ) );
+			$this->assertSame( array( '', array() ), array( $out['tabicon'], $out['tabicon_svg'] ), $bad );
+		}
+		$this->assertNull( cmm_tabicon_path( array( 10, 10, 'M0 0"/><script>' ) ) );
+		// Chosen: the picker shows it, Remove shown.
+		$this->settings( array( 'tabicon' => 's:utensils', 'tabicon_svg' => cmm_fa_icon( 's:utensils' ) ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertStringContainsString( 'name="s[tabicon]" value="s:utensils">', $html );
+		$this->assertMatchesRegularExpression( '#<button type="button" class="cmm-iconpick__now" aria-label="Choose an icon"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M#', $html );
+		$this->assertStringContainsString( '<button type="button" class="button-link cmm-iconpick__remove">Remove</button>', $html );
+		$this->settings( array( 'tabicon' => '', 'tabicon_svg' => array() ) );
+		// The set: in the plugin, made by tools/build-fa-icons.php.
+		$set = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/assets/icons/fa-icons.json' ), true );
+		$this->assertGreaterThan( 1000, count( $set['icons'] ) );
 	}
 
 	public function test_style_of_the_search() {
@@ -216,12 +345,20 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertSame( 5, substr_count( $html, 'name="s[chips_style]"' ) );
 		$this->assertSame( 5, substr_count( $html, 'name="s[filt_style]"' ) );
 		$this->assertSame( count( cmm_tab_styles( 'filt' ) ), count( cmm_tab_styles() ) );
-		// As Dish cards: Arrangement, its fields 4 in a row; then Content of the menu tabs, Photo and Typography in tabs.
+		// As Dish cards: Arrangement, its fields 4 in a row; then Style of the menu choice tabs (as Menu → Style of the menu): Block (the tab's own style card), Photo and Text in tabs.
 		$this->assertStringContainsString( 'Arrangement <span', $sp );
 		$this->assertStringNotContainsString( '>Alignment <span', $sp );
 		$before = substr( $sp, 0, strpos( $sp, 'name="s[tabs_align][d]"' ) );
 		$this->assertStringStartsWith( '<div class="cmm-sizegrid cmm-sizegrid--4">', substr( $before, strrpos( $before, '<div class="cmm-sizegrid' ) ) );
-		$order = array( 'Presets <span', 'Arrangement <span', 'Content of the menu tabs <span', 'id="cmm-ttab-img"', 'id="cmm-ttab-typo"', 'id="cmm-tsub-img"', 'name="s[menunav_pics][d]"', 'name="s[menunav_img][d]"', 'id="cmm-tsub-typo"', 'name="s[tabs_font]"', 'name="s[tabs_font_size][d]"', 'name="s[tabs_box]"' );
+		$order = array( 'Presets <span', 'Arrangement <span', 'Style of the menu choice tabs <span', 'id="cmm-ttab-block"', 'id="cmm-ttab-img"', 'id="cmm-ttab-typo"', 'id="cmm-tsub-block" role="tabpanel" aria-labelledby="cmm-ttab-block">', 'cmm-blockstates', 'name="s[tabs_margin][d][0]"', 'name="s[tabs_shadow_x]"', 'id="cmm-tsub-img" role="tabpanel" aria-labelledby="cmm-ttab-img" hidden>', 'name="s[menunav_pics][d]"', 'name="s[menunav_img][d]"', 'id="cmm-tsub-typo"', 'name="s[tabs_font]"', 'name="s[tabs_font_size][d]"', 'cmm-menus-allimg' );
+		$this->assertStringNotContainsString( 'Content of the menu tabs', $sp );
+		// Block: no switch (on when set) – its title with a tip, the states, the fields always shown.
+		$this->assertStringNotContainsString( 'name="s[tabs_box]"', $sp );
+		$this->assertMatchesRegularExpression( '#<h3 class="cmm-label-row cmm-blockstates">Block <span class="cmm-tip" tabindex="0" role="note" aria-label="The icons choose the screen[^"]*"[^>]*><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states">\s*<span class="cmm-states"#', $sp );
+		$this->assertMatchesRegularExpression( '#cmm-blockstates.*?</h3>\s*<div class="cmm-boxset__more">#s', $sp );
+		$this->assertSame( 1, substr_count( $sp, 'Style of the menu choice tabs <span' ), 'Its title once: the card\'s.' );
+		$this->assertStringContainsString( 'name="s[chips_box]"', $html, 'The category tabs and the filter buttons keep their switch.' );
+		$this->assertStringContainsString( 'name="s[filt_box]"', $html );
 		$at = -1;
 		foreach ( $order as $needle ) {
 			$pos = strpos( $sp, $needle );
@@ -242,8 +379,8 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertStringContainsString( '<h3 class="cmm-label-row cmm-dmc-head">', $photo );
 		$this->assertStringContainsString( 'cmm-devices', $photo );
 		$this->assertStringContainsString( '<div class="cmm-tp-more" hidden>', $photo );
-		$this->assertStringNotContainsString( '> Image</label>', $photo );
-		$this->assertMatchesRegularExpression( '/class="cmm-tp-show" name="s\[menunav_pics\]\[d\]" value="1" aria-label="Photo – [^"]+"\s*> Photo<\/label>/', $photo );
+		$this->assertStringNotContainsString( '> Photo</label>', $photo );
+		$this->assertMatchesRegularExpression( '/class="cmm-tp-show" name="s\[menunav_pics\]\[d\]" value="1" aria-label="Image – [^"]+"\s*> Image<\/label>/', $photo );
 		// Style of the menu tabs, as the other styles: the switch, the frame, Background-color, Border-style, Border-color
 		// (greyed without a border), the shadow inside; no Background-color in Typography; no separate shadow card.
 		$st = substr( $sp, strpos( $sp, 'Style of the menu choice tabs' ) );
@@ -256,7 +393,7 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 			$at = (int) $pos;
 		}
 		$typo = substr( $sp, strpos( $sp, 'id="cmm-tsub-typo"' ) );
-		$typo = substr( $typo, 0, strpos( $typo, 'Style of the menu choice tabs' ) );
+		$typo = substr( $typo, 0, strpos( $typo, 'cmm-menus-allimg' ) );
 		// Its tab: Text; inside, as Menu → Name: one grid 4 in a row, Font-family first, Color (each state) last.
 		$this->assertStringContainsString( 'data-sub="typo">Text</button>', $sp );
 		$this->assertStringNotContainsString( 'cmm-typorow', $typo );
@@ -328,8 +465,9 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		foreach ( array( 'Layout of the pictures', 'Size and shape', 'Margin, border, padding &amp; radius', '>Label <span', 'name="s[menus_shade_on]"' ) as $gone ) {
 			$this->assertStringNotContainsString( $gone, $pics, $gone );
 		}
-		// The order: Presets, Arrangement (no aspect-ratio), Content of the menu choice pictures (the caption block first; Photo: aspect-ratio, the photo's corners, zoom), Picture for “All”, the style last.
-		$order = array( '<h3>Presets</h3>', '<h3>Arrangement</h3>', 'name="s[menus_row][d]"', 'name="s[menus_gap][d]"', 'Content of the menu choice pictures <span', 'id="cmm-menus-lbl-block-tab"', 'id="cmm-menus-lbl-photo-tab"', 'id="cmm-menus-lbl-name-tab"', 'id="cmm-menus-lbl-count-tab"', 'id="cmm-menus-lbl-photo"', 'name="s[menus_ratio_w][d]"', 'name="s[menus_img_radius][d]"', 'name="s[menus_zoom]"', 'id="cmm-menus-lbl-block"', '<h3 class="cmm-label-row">Picture for “All”', 'name="s[menus_all_img]"', 'name="s[menus_box]"', 'Style of the menu choice pictures', 'name="s[menus_margin][d][0]"', 'name="s[menus_border_style]"', 'name="s[menus_border_color]"', 'class="cmm-mi-shadow"', 'name="s[menus_shadow_x]"' );
+		// The order: Presets, Arrangement (no aspect-ratio), Style of the menu choice pictures (as the tabs': the Block first –
+		// the style of each picture, no switch –, then the caption block; Photo: aspect-ratio, the photo's corners, zoom), Picture for “All”.
+		$order = array( '<h3>Presets</h3>', '<h3>Arrangement</h3>', 'name="s[menus_row][d]"', 'name="s[menus_gap][d]"', 'Style of the menu choice pictures <span', 'id="cmm-menus-lbl-style-tab"', 'id="cmm-menus-lbl-block-tab"', 'id="cmm-menus-lbl-photo-tab"', 'id="cmm-menus-lbl-name-tab"', 'id="cmm-menus-lbl-count-tab"', 'id="cmm-menus-lbl-style" aria-labelledby="cmm-menus-lbl-style-tab">', '<h3 class="cmm-label-row cmm-blockstates">Block <span class="cmm-tip"', 'name="s[menus_margin][d][0]"', 'name="s[menus_border_style]"', 'name="s[menus_border_color]"', 'class="cmm-mi-shadow"', 'name="s[menus_shadow_x]"', 'id="cmm-menus-lbl-photo"', 'name="s[menus_ratio_w][d]"', 'name="s[menus_img_radius][d]"', 'name="s[menus_zoom]"', 'id="cmm-menus-lbl-block"', '<h3 class="cmm-label-row">Picture for “All”', 'name="s[menus_all_img]"' );
 		$at    = -1;
 		foreach ( $order as $needle ) {
 			$pos = strpos( $pics, $needle );
@@ -338,6 +476,11 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		}
 		$this->assertSame( 1, substr_count( $pics, 'name="s[menus_ratio_w][d]"' ) );
 		$this->assertSame( 1, substr_count( $pics, 'name="s[menus_shadow_x]"' ) );
+		// No switch, the style's own title gone (the card's is the Style now); its fields always shown.
+		$this->assertStringNotContainsString( 'name="s[menus_box]"', $pics );
+		$this->assertStringNotContainsString( 'Content of the menu choice pictures', $pics );
+		$this->assertSame( 1, substr_count( $pics, 'Style of the menu choice pictures <span' ) );
+		$this->assertMatchesRegularExpression( '#cmm-blockstates.*?</h3>\s*<div class="cmm-boxset__more">#s', $pics );
 		// Zoom on hover: in Content → Photo; the picture for “All”: its own card, before the style.
 		$this->assertSame( 2, substr_count( $pics, 'name="s[menus_zoom]"' ), 'The hidden 0 and the checkbox.' );
 		$this->assertSame( 1, substr_count( $pics, 'name="s[menus_all_img]"' ) );
@@ -346,12 +489,13 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$ph = substr( $ph, 0, strpos( $ph, 'id="cmm-menus-lbl-block"' ) );
 		$this->assertMatchesRegularExpression( '/<\/div>\s*<label class="cmm-choice"><input type="hidden" name="s\[menus_zoom\]"/', $ph );
 		$this->assertStringNotContainsString( 'menus_all_img', $ph );
-		// The caption block first: its tab chosen, its panel shown; the photo's hidden.
-		$this->assertMatchesRegularExpression( '/id="cmm-menus-lbl-block-tab" aria-controls="cmm-menus-lbl-block" aria-selected="true"/', $pics );
-		$this->assertStringContainsString( 'id="cmm-menus-lbl-block" aria-labelledby="cmm-menus-lbl-block-tab">', $pics );
+		// The Block first: its tab chosen, its panel shown; the caption block's and the photo's hidden.
+		$this->assertMatchesRegularExpression( '/id="cmm-menus-lbl-style-tab" aria-controls="cmm-menus-lbl-style" aria-selected="true"/', $pics );
+		$this->assertStringContainsString( 'id="cmm-menus-lbl-block" aria-labelledby="cmm-menus-lbl-block-tab" hidden>', $pics );
 		$this->assertStringContainsString( 'id="cmm-menus-lbl-photo" aria-labelledby="cmm-menus-lbl-photo-tab" hidden>', $pics );
 		// The style: border-style and border-color in each state's wrapper, normal greyed without a border (none by default).
-		$st = substr( $pics, strpos( $pics, 'Style of the menu choice pictures' ) );
+		$st = substr( $pics, strpos( $pics, 'id="cmm-menus-lbl-style"' ) );
+		$st = substr( $st, 0, strpos( $st, 'id="cmm-menus-lbl-photo"' ) );
 		$this->assertStringContainsString( '<p class="cmm-field cmm-bdep is-off"><label for="cmm-menus-border-style">Border-style</label>', $st );
 		$this->assertMatchesRegularExpression( '/<div class="cmm-stateonly" data-state="hover" hidden>\s*<p class="cmm-field"><label for="cmm-menus-border-style-hover">/', $st );
 		$this->assertMatchesRegularExpression( '/<div class="cmm-stateonly" data-state="normal">\s*<div class="cmm-field cmm-bdep is-off">\s*<span class="cmm-boxset__label"><label>Border-color<\/label><\/span>/', $st );
@@ -400,7 +544,7 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertStringNotContainsString( 'menus_cap_align', $block, 'Text-align: the name\'s and the number\'s own.' );
 		$this->assertStringNotContainsString( 'menus_cap_bg', $block );
 		// The name and the number: as the other texts, 4 in a row; Text-align before Color; no Letter-spacing.
-		foreach ( array( 'name' => 'cmm-menus-lbl-count"', 'count' => 'Style of the menu choice pictures' ) as $k => $end ) {
+		foreach ( array( 'name' => 'cmm-menus-lbl-count"', 'count' => 'Picture for “All”' ) as $k => $end ) {
 			$tab = substr( $pics, strpos( $pics, 'id="cmm-menus-lbl-' . $k . '"' ) );
 			$tab = substr( $tab, 0, strpos( $tab, $end ) );
 			$this->assertStringContainsString( 'class="cmm-sizegrid cmm-sizegrid--4 cmm-typo__grid', $tab, $k );
@@ -440,7 +584,7 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$cn = substr( $html, strpos( $html, '<div id="cmm-cats-own"' ) );
 		$cn = substr( $cn, 0, strpos( $cn, 'id="cmm-subpanel-cats"' ) );
 		$this->assertSame( 5, substr_count( $cn, 'class="cmm-menus-preset" name="s[cats_preset]"' ) );
-		$this->assertStringContainsString( '>Content of the menu choice pictures <span', $html );
+		$this->assertStringContainsString( '>Style of the menu choice pictures <span', $html );
 		$this->assertStringNotContainsString( '>Content <span', $html );
 		$at = -1;
 		foreach ( array( 'Presets</h3>', 'Arrangement</h3>', '>Content of the category choice pictures <span', 'aria-label="Content of the category choice pictures"', 'id="cmm-cats-lbl-block-tab"', 'id="cmm-cats-lbl-photo-tab"', 'name="s[cats_ratio_w][d]"', 'name="s[cats_img_radius][d]"', 'name="s[cats_zoom]"', 'name="s[cats_tile]"', 'name="s[cats_shade]"', 'name="s[cats_name_align][d]"', 'name="s[cats_tile_count]"', 'name="s[cats_count_align][d]"', '<h3 class="cmm-label-row">Picture for “All”', 'name="s[cats_all_img]"', 'name="s[cats_box]"', 'Style of the category choice pictures', 'name="s[cats_cap_bg]"', 'name="s[cats_border_style]"', 'name="s[cats_border_color]"', 'class="cmm-mi-shadow"', 'name="s[cats_shadow]"' ) as $needle ) {

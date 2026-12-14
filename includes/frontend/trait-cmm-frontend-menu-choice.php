@@ -285,11 +285,25 @@ trait CMM_Frontend_Menu_Choice {
 	protected static function group_section( $m, $children, $atts, $inner ) {
 		$mid  = (int) $m['id'];
 		$out  = '<section class="cmm-multi__menu" id="meny-' . esc_attr( $mid ) . '" data-menu-id="' . esc_attr( $mid ) . '">';
-		$out .= self::menu_img( $m, cmm_settings() );
-		if ( 'no' !== $atts['title'] ) {
-			// As the heading of one menu (Appearance → Menu → Heading): off on a screen, only for screen readers there.
-			$t_off = cmm_dev_off( cmm_settings()['menutitle_show'] );
-			$out  .= '<h2 class="cmm-multi__title' . esc_attr( 3 === count( $t_off ) ? ' cmm-sr' : cmm_dev_classes( $t_off, 'cmm-sr' ) ) . '">' . esc_html( cmm_t( $m['name'], "menu_{$mid}_name" ) ) . '</h2>';
+		$img  = self::menu_img( $m, cmm_settings() );
+		// Menu → Presets → Photo at the side (as one menu's, render()): the photo a column of its own, its heading, dishes
+		// and the menus inside it in the other; one column on the screens without the photo.
+		$side  = '' !== $img ? cmm_menu_side( cmm_settings() ) : '';
+		$above = '' !== $side && cmm_menu_head_above( cmm_settings() ); // Name above the photo: its heading and description first.
+		if ( $above ) {
+			$out  .= self::group_heading( $m, $atts );
+			$intro = self::group_intro( $m, $atts );
+			$out  .= $intro;
+			$inner = array_merge( $inner, '' !== $intro ? array( 'intro' => 'no' ) : array() );
+		}
+		if ( '' !== $side ) {
+			$off  = array_keys( cmm_dev_bools( cmm_settings()['menuimg_show'] ), false, true );
+			$out .= '<div class="cmm-msplit cmm-msplit--' . esc_attr( $side . cmm_dev_classes( $off, 'cmm-msplit--no' ) ) . '"><div class="cmm-msplit__img">' . $img . '</div><div class="cmm-msplit__main">';
+		} else {
+			$out .= $img;
+		}
+		if ( ! $above ) {
+			$out .= self::group_heading( $m, $atts );
 		}
 		$out .= self::render( $m, array_merge( $inner, array( 'has_children' => $children ? 'yes' : 'no' ) ), false );
 		foreach ( $children as $c ) {
@@ -299,6 +313,38 @@ trait CMM_Frontend_Menu_Choice {
 				self::render( $c, $inner, false ) .
 				'</div>';
 		}
-		return $out . '</section>';
+		return $out . ( '' !== $side ? '</div></div>' : '' ) . '</section>';
+	}
+
+	/**
+	 * The heading of one menu of the group: as the heading of one menu (Appearance → Menu → Name) – off on a screen,
+	 * only for screen readers there; title="no": none.
+	 *
+	 * @param array $m    Menu.
+	 * @param array $atts Shortcode attributes.
+	 * @return string
+	 */
+	protected static function group_heading( $m, $atts ) {
+		if ( 'no' === $atts['title'] ) {
+			return '';
+		}
+		$mid   = (int) $m['id'];
+		$t_off = cmm_dev_off( cmm_settings()['menutitle_show'] );
+		return '<h2 class="cmm-multi__title' . esc_attr( 3 === count( $t_off ) ? ' cmm-sr' : cmm_dev_classes( $t_off, 'cmm-sr' ) ) . '">' . esc_html( cmm_t( $m['name'], "menu_{$mid}_name" ) ) . '</h2>';
+	}
+
+	/**
+	 * The description of one menu of the group over its columns (Name above the photo), as in its header; '' for none.
+	 *
+	 * @param array $m    Menu.
+	 * @param array $atts Shortcode attributes.
+	 * @return string
+	 */
+	protected static function group_intro( $m, $atts ) {
+		if ( empty( $m['description'] ) || 'no' === self::att( $atts, 'intro' ) || 'fixed' === $m['menu_type'] && 'category' === cmm_fx_layout( cmm_settings() ) ) {
+			return '';
+		}
+		$mid = (int) $m['id'];
+		return '<div class="cmm-intro' . esc_attr( cmm_dev_classes( cmm_dev_off( cmm_settings()['menudesc_show'] ) ) ) . '">' . wp_kses_post( wpautop( cmm_t( $m['description'], "menu_{$mid}_description" ) ) ) . '</div>';
 	}
 }

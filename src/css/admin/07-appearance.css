@@ -214,3 +214,4 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 /* The colour swatch of the frame as high as the fields. */
 .cmm-borderlook .cmm-color-pick__swatch { height: 40px; }
 
+h3.cmm-blockstates { font-size: 15px; } /* Choosing a menu → Style → Block: its title (no switch), as the other titles inside a tab. */

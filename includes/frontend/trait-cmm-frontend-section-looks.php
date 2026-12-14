@@ -439,6 +439,13 @@ trait CMM_Frontend_Section_Looks {
 			$s = self::pic_box_off( $s, 'menuimg', 'menuimg_bc' );
 		}
 		$vars = array_merge( $vars, self::pic_frame_vars( $s, 'menuimg', 'mi', cmm_menuimg_look( $s ), cmm_dev_aligns( $s['menuimg_align'] ) ) );
+		// Over the top edge of the block (as a category's photo): its margin at the top less that.
+		$lift = cmm_dev_chain( cmm_dev_values( $s['menuimg_lift'] ), '0' );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$top = explode( ' ', (string) $vars[ '--cmm-mi-m-' . $dev ] )[0];
+			$up  = max( 0, min( cmm_box_max(), (int) $lift[ $dev ] ) );
+			$vars[ '--cmm-mi-mt-' . $dev ] = $up ? 'calc(' . $top . ' - ' . $up . 'px)' : $top;
+		}
 		$vars['--cmm-mi-bs'] = in_array( $s['menuimg_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? $s['menuimg_bs'] : '';
 		$vars['--cmm-mi-bc'] = cmm_sanitize_color( $s['menuimg_bc'] );
 		$vars['--cmm-mi-sh'] = empty( $s['menuimg_shadow'] ) ? '' : cmm_shadow_css( $s, 'menuimg', array() )['normal'];

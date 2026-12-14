@@ -129,15 +129,18 @@ function cmm_tab_colors( $s, $css = true ) {
 }
 
 /**
- * Style of the menu tabs (Appearance → Choosing a menu): its switch. Not
- * chosen yet: on when a number, a border style, a background or the shadow is
- * set, so what was set before stays. The category tabs (cmm_chips_view(), tabs_of chips): the same. The filter
- * buttons' own look (tabs_of filt): the same.
+ * Style of the tabs on? The menu tabs (Appearance → Choosing a menu → Style of the menu choice tabs → Block): no
+ * switch – on when a number, a border style, a background or the shadow is set (a switch saved before is not
+ * taken). The category tabs (cmm_chips_view(), tabs_of chips) and the filter buttons' own look (tabs_of filt):
+ * their switch; not chosen yet, the same.
  *
  * @param array $s Settings (or a cmm_chips_view()).
  * @return bool
  */
 function cmm_tabs_box_on( $s ) {
+	if ( empty( $s['tabs_of'] ) ) {
+		$s['tabs_box'] = ''; // The menu tabs: no switch.
+	}
 	return cmm_box_on( $s, 'tabs', array( 'tabs_bg', 'tabs_bg_hover', 'tabs_bg_active', 'tabs_shadow' ) );
 }
 
@@ -211,4 +214,59 @@ function cmm_search_look() {
 		'padding' => array( 12, 16, 12, 16 ),
 		'radius'  => array( 100, 100, 100, 100 ),
 	);
+}
+
+/**
+ * A Font Awesome Free icon of the set the plugin carries (assets/icons/fa-icons.json, tools/build-fa-icons.php;
+ * the icons CC BY 4.0, Fonticons, Inc.): 's:name' (solid) or 'r:name' (regular) => [ width, height, path ], or
+ * null. The set is read only here (on saving), not on the website.
+ *
+ * @param string $key 's:name' | 'r:name'.
+ * @return array|null
+ */
+function cmm_fa_icon( $key ) {
+	static $all = null;
+	if ( ! is_string( $key ) || ! preg_match( '/^([sr]):([a-z0-9-]+)$/', $key, $m ) ) {
+		return null;
+	}
+	if ( null === $all ) {
+		$all  = array();
+		$file = CMM_DIR . 'assets/icons/fa-icons.json';
+		$json = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a file of the plugin.
+		foreach ( (array) ( isset( $json['icons'] ) ? $json['icons'] : array() ) as $one ) {
+			$all[ $one['n'] ] = $one;
+		}
+	}
+	return isset( $all[ $m[2] ][ $m[1] ] ) ? cmm_tabicon_path( $all[ $m[2] ][ $m[1] ] ) : null;
+}
+
+/**
+ * An icon's [ width, height, path ] as it may be drawn (numbers and the letters of a path only), or null.
+ *
+ * @param mixed $svg [ width, height, path ].
+ * @return array|null
+ */
+function cmm_tabicon_path( $svg ) {
+	if ( ! is_array( $svg ) || 3 !== count( $svg ) ) {
+		return null;
+	}
+	$svg = array_values( $svg );
+	$w   = (int) $svg[0];
+	$h   = (int) $svg[1];
+	$d   = (string) $svg[2];
+	return $w > 0 && $h > 0 && '' !== $d && preg_match( '/^[0-9A-Za-z .,\-]+$/', $d ) ? array( $w, $h, $d ) : null;
+}
+
+/**
+ * The icon of the menu tabs (Choosing a menu → Style of the menu choice tabs → Icon) as markup, or '' for none.
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function cmm_tabicon_html( $s ) {
+	$svg = '' !== (string) $s['tabicon'] ? cmm_tabicon_path( $s['tabicon_svg'] ) : null;
+	if ( ! $svg ) {
+		return '';
+	}
+	return '<span class="cmm-tabicon" aria-hidden="true"><svg viewBox="0 0 ' . (int) $svg[0] . ' ' . (int) $svg[1] . '" focusable="false"><path d="' . esc_attr( $svg[2] ) . '"/></svg></span>';
 }

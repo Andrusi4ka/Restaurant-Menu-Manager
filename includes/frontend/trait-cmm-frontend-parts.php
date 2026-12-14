@@ -138,7 +138,13 @@ trait CMM_Frontend_Parts {
 	 * @return string
 	 */
 	protected static function menu_tabs( $top, $jump = false, $pics = false, $off = array() ) {
-		$s     = cmm_settings();
+		$s = cmm_settings();
+		// Style of the menu choice tabs → Image → Icon: one icon instead of the menu pictures, on the same screens.
+		$icon = '';
+		if ( 'icon' === $s['tabimg_kind'] ) {
+			$icon = $pics ? cmm_tabicon_html( $s ) : '';
+			$pics = false;
+		}
 		$cls   = self::tabs_classes() . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' . cmm_dev_classes( $off, 'cmm-nav--nopics' ) : '' );
 		$style = '';
 		if ( $pics ) {
@@ -148,10 +154,18 @@ trait CMM_Frontend_Parts {
 			foreach ( array( 'd', 't', 'm' ) as $dev ) {
 				$style .= '--cmm-chip-img-' . $dev . ':' . max( 20, min( 64, (int) $img[ $dev ] ) ) . 'px;--cmm-chip-r-' . $dev . ':' . ( 'rounded' === $shape[ $dev ] ? '22%' : '50%' ) . ';';
 			}
+			// Image → the menu picture: its place, its own corners (else the shape), padding, background in each state.
+			$style .= self::tabpic_vars( $s );
+			$cls   .= '' !== cmm_sanitize_color( $s['menunav_bg'] ) . cmm_sanitize_color( $s['menunav_bg_hover'] ) . cmm_sanitize_color( $s['menunav_bg_active'] ) ? ' has-tpbg' : '';
 		}
 		$style .= self::tabs_vars();
-		$name  = static function ( $text, $pic ) use ( $pics ) {
-			return $pics ? $pic . '<span class="cmm-chip__name">' . esc_html( $text ) . '</span>' : esc_html( $text );
+		// The icon: on every tab (before the name; CSS puts it at the left or the right), not on the screens without it.
+		if ( '' !== $icon ) {
+			$cls   .= ' has-tabicon' . cmm_dev_classes( $off, 'cmm-nav--noicon' );
+			$style .= self::tabicon_vars( $s );
+		}
+		$name = static function ( $text, $pic ) use ( $pics, $icon ) {
+			return $icon . ( $pics ? $pic . '<span class="cmm-chip__name">' . esc_html( $text ) . '</span>' : esc_html( $text ) );
 		};
 		$out = '<nav class="cmm-nav cmm-nav--menus ' . esc_attr( $cls ) . '" style="' . esc_attr( $style ) . '" aria-label="' . esc_attr__( 'Menus', 'restaurant-menu-manager' ) . '">' . ( $jump ? '' : '<button type="button" class="cmm-chip is-active" data-menu-filter="" aria-pressed="true">' . $name( __( 'All', 'restaurant-menu-manager' ), $pics ? self::chip_pic( 0, '', true ) : '' ) . '</button>' );
 		foreach ( $top as $m ) {
@@ -162,6 +176,58 @@ trait CMM_Frontend_Parts {
 			$out .= '<button type="button" class="cmm-chip"' . ( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"' ) . '>' . $name( $label, $pic ) . '</button>';
 		}
 		return $out . '</nav>';
+	}
+
+	/**
+	 * The menu picture of the menu tabs (Image → Menu picture) as CSS variables: its side, padding and own corners on
+	 * each screen (an empty tablet or phone: the larger screen's, in the CSS), its background in each state.
+	 *
+	 * @param array $s Settings.
+	 * @return string
+	 */
+	protected static function tabpic_vars( $s ) {
+		$css = '';
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$pos  = cmm_dev_values( $s['menunav_pos'] )[ $dev ];
+			$css .= in_array( $pos, array( 'left', 'right' ), true ) ? '--cmm-tp-o-' . $dev . ':' . ( 'right' === $pos ? '1' : '-1' ) . ';' : '';
+			$pad  = cmm_dev_values( $s['menunav_pad'] )[ $dev ];
+			$css .= is_numeric( $pad ) ? '--cmm-tp-p-' . $dev . ':' . max( 0, min( 40, (int) $pad ) ) . 'px;' : '';
+		}
+		// Its own corners over the shape's (an empty tablet / phone: the larger screen's own, else the shape).
+		foreach ( cmm_dev_chain( cmm_dev_values( $s['menunav_radius'] ), '' ) as $dev => $r ) {
+			$css .= is_numeric( $r ) ? '--cmm-chip-r-' . $dev . ':' . max( 0, min( 100, (int) $r ) ) . 'px;' : '';
+		}
+		foreach ( array( '' => '', '_hover' => 'h', '_active' => 'a' ) as $sfx => $st ) {
+			$c    = cmm_sanitize_color( $s[ 'menunav_bg' . $sfx ] );
+			$css .= '' !== $c ? '--cmm-tp-' . $st . 'bg:' . $c . ';' : '';
+		}
+		return $css;
+	}
+
+	/**
+	 * The icon of the menu tabs as CSS variables: its side, size, corners and padding on each screen (an empty tablet
+	 * or phone: the larger screen's, in the CSS), its colour and background in each state.
+	 *
+	 * @param array $s Settings.
+	 * @return string
+	 */
+	protected static function tabicon_vars( $s ) {
+		$css = '';
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$pos = cmm_dev_values( $s['tabicon_pos'] )[ $dev ];
+			$css .= in_array( $pos, array( 'left', 'right' ), true ) ? '--cmm-ti-o-' . $dev . ':' . ( 'right' === $pos ? '1' : '-1' ) . ';' : '';
+			foreach ( array( 'size' => 's', 'radius' => 'r', 'pad' => 'p' ) as $k => $v ) {
+				$n    = cmm_dev_values( $s[ 'tabicon_' . $k ] )[ $dev ];
+				$css .= is_numeric( $n ) ? '--cmm-ti-' . $v . '-' . $dev . ':' . max( 0, min( 100, (int) $n ) ) . 'px;' : '';
+			}
+		}
+		foreach ( array( 'color' => 'c', 'bg' => 'bg' ) as $k => $v ) {
+			foreach ( array( '' => '', '_hover' => 'h', '_active' => 'a' ) as $sfx => $st ) {
+				$c    = cmm_sanitize_color( $s[ 'tabicon_' . $k . $sfx ] );
+				$css .= '' !== $c ? '--cmm-ti-' . $st . $v . ':' . $c . ';' : '';
+			}
+		}
+		return $css;
 	}
 
 	/**

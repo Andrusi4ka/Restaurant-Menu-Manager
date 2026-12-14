@@ -276,3 +276,57 @@
 		}
 		$('#cmm-cat-sticky, #cmm-menu-sticky').on('change', function () { syncStick(this); }).each(function () { syncStick(this); });
 
+		// Menu → Presets → Photo at the side: its tile turned with Left / Right.
+		$('[name="s[menu_side]"]').on('change', function () {
+			$('.cmm-menudemo--side, .cmm-menudemo--top').toggleClass('cmm-menudemo--right', this.value === 'right');
+		});
+		// Style of the menu choice tabs → Icon: the window of the Font Awesome Free icons (loaded when first opened),
+		// a search and solid / regular; a click chooses it (s[tabicon] = 's:name'), Remove: none.
+		$('.cmm-iconpick').each(function () {
+			var $f = $(this), $val = $f.find('.cmm-iconpick__value'), icons = null, dlg = null;
+			var L = { search: $f.data('search'), solid: $f.data('solid'), regular: $f.data('regular'), close: $f.data('close'), none: $f.data('none') };
+			function svgOf(one) {
+				return '<svg viewBox="0 0 ' + one[0] + ' ' + one[1] + '" aria-hidden="true"><path d="' + one[2] + '"/></svg>';
+			}
+			function choose(key, one) {
+				$val.val(key).trigger('change');
+				$f.find('.cmm-iconpick__now').html(one ? svgOf(one) : '');
+				$f.find('.cmm-iconpick__remove').prop('hidden', !key);
+			}
+			function draw() {
+				var q = String($(dlg).find('input[type="search"]').val() || '').toLowerCase().trim(), st = $(dlg).find('select').val(), out = [], now = $val.val();
+				(icons || []).forEach(function (ic) {
+					if (!ic[st]) { return; }
+					if (q && (ic.n + ' ' + ic.l + ' ' + (ic.t || '')).toLowerCase().indexOf(q) === -1) { return; }
+					var key = st + ':' + ic.n;
+					out.push('<button type="button" data-key="' + key + '" title="' + ic.l.replace(/"/g, '&quot;') + '"' + (key === now ? ' class="is-on"' : '') + '>' + svgOf(ic[st]) + '<span>' + ic.n + '</span></button>');
+				});
+				$(dlg).find('.cmm-icondlg__grid').html(out.length ? out.join('') : '<p class="cmm-icondlg__empty">' + (L.none || 'No icons found.') + '</p>');
+			}
+			function open() {
+				if (!dlg) {
+					dlg = $('<dialog class="cmm-icondlg"><div class="cmm-icondlg__head"><input type="search" placeholder="' + (L.search || 'Search icons') + '"><select><option value="s">' + (L.solid || 'Solid') + '</option><option value="r">' + (L.regular || 'Regular') + '</option></select><button type="button" class="button cmm-icondlg__close">' + (L.close || 'Close') + '</button></div><div class="cmm-icondlg__grid"></div></dialog>').appendTo(document.body)[0];
+					$(dlg).on('input change', 'input, select', draw);
+					$(dlg).on('click', '.cmm-icondlg__close', function () { dlg.close(); });
+					$(dlg).on('click', '.cmm-icondlg__grid button', function () {
+						var key = $(this).data('key'), parts = String(key).split(':'), one = null;
+						(icons || []).some(function (ic) { if (ic.n === parts[1]) { one = ic[parts[0]]; return true; } return false; });
+						choose(key, one);
+						dlg.close();
+					});
+				}
+				var now = String($val.val() || '');
+				$(dlg).find('select').val(now.indexOf('r:') === 0 ? 'r' : 's');
+				dlg.showModal();
+				if (icons) { draw(); return; }
+				$(dlg).find('.cmm-icondlg__grid').html('<p class="cmm-icondlg__empty">…</p>');
+				$.getJSON($f.data('src')).done(function (data) { icons = data.icons || []; draw(); });
+			}
+			$f.on('click', '.cmm-iconpick__now, .cmm-iconpick__choose', open);
+			$f.on('click', '.cmm-iconpick__remove', function () { choose('', null); });
+		});
+		// Style of the menu choice tabs → Image: the fields of the kind chosen (the menu picture or the icon).
+		$('.cmm-tabimg-kind').on('change', function () {
+			var k = this.value;
+			$(this).closest('.cmm-tp-more').find('.cmm-tabimg-for').each(function () { this.hidden = $(this).data('kind') !== k; });
+		});

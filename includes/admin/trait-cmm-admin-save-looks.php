@@ -92,7 +92,7 @@ trait CMM_Admin_Save_Looks {
 	 * @return array
 	 */
 	protected static function menubox_save( $in ) {
-		$out = array( 'menubox_box' => empty( $in['menubox_box'] ) ? 0 : 1 );
+		$out = array( 'menubox_box' => '' ); // No switch any more: on when something of its own is set (cmm_menustyle_on()).
 		self::save_frame( $in, 'menubox', $out );
 		$out['menubox_bg']           = cmm_sanitize_color( isset( $in['menubox_bg'] ) ? $in['menubox_bg'] : '' );
 		$out['menubox_border_color'] = cmm_sanitize_color( isset( $in['menubox_border_color'] ) ? $in['menubox_border_color'] : '' );

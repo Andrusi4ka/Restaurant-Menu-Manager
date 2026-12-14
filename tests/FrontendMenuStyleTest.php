@@ -57,6 +57,12 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 		$this->assertStringContainsString( '--cmm-mi-bw-d:0px 0px 0px 0px;', $html );
 		$this->assertStringContainsString( '--cmm-mi-r-d:10px 10px 10px 10px;', $html );
 		$this->assertStringNotContainsString( '--cmm-mi-sh', $html, 'No shadow by default.' );
+		$this->assertStringContainsString( '--cmm-mi-mt-d:0px;--cmm-mi-mt-t:0px;--cmm-mi-mt-m:0px;', $html, 'Not over the edge: its margin at the top.' );
+		// Over the top edge of the block of the menu, as a category's photo: its margin at the top less that (an empty tablet: the computer's).
+		$this->settings( array( 'menuimg_lift' => array( 'd' => '60', 't' => '', 'm' => '20' ) ) );
+		$lift = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertStringContainsString( '--cmm-mi-mt-d:calc(0px - 60px);--cmm-mi-mt-t:calc(0px - 60px);--cmm-mi-mt-m:calc(0px - 20px);', $lift );
+		$this->settings( array( 'menuimg_lift' => array( 'd' => '', 't' => '', 'm' => '' ) ) );
 		// Style of the photo, as a category's: its box on each screen, the border's style and colour, its place by the margin's sides, the shadow.
 		$b = static function ( $d ) { return array( 'd' => array_fill( 0, 4, $d ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ); };
 		$this->settings( array( 'menuimg_box' => 1, 'menuimg_border' => $b( '2' ), 'menuimg_padding' => $b( '4' ), 'menuimg_radius' => $b( '12' ), 'menuimg_margin' => array( 'd' => array( '', '', '24', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ), 'menuimg_align' => array( 'd' => 'center', 't' => '', 'm' => '' ), 'menuimg_bs' => 'dashed', 'menuimg_bc' => '#abcdef', 'menuimg_shadow' => 1, 'menuimg_shadow_y' => 6, 'menuimg_shadow_blur' => 20, 'menuimg_shadow_color' => '#000000' ) );
@@ -67,12 +73,11 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 		$this->assertStringContainsString( '--cmm-mi-r-d:12px 12px 12px 12px;', $html );
 		$this->assertStringContainsString( '--cmm-mi-ri-d:8px 8px 8px 8px;', $html, 'The picture\'s corners: less the padding.' );
 		$this->assertStringContainsString( '--cmm-mi-bs:dashed;--cmm-mi-bc:#abcdef;--cmm-mi-sh:0px 6px 20px 0px #000000;', $html );
-		// Off: as now, no shadow (the values kept).
+		// No switch any more: one saved off before is not taken – what is set is used.
 		$this->settings( array( 'menuimg_box' => 0 ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
-		$this->assertStringContainsString( '--cmm-mi-bw-d:0px 0px 0px 0px;', $html );
-		$this->assertStringNotContainsString( '--cmm-mi-sh', $html );
-		$this->assertSame( '2', cmm_settings()['menuimg_border']['d'][0] );
+		$this->assertStringContainsString( '--cmm-mi-bw-d:2px 2px 2px 2px;', $html );
+		$this->assertStringContainsString( '--cmm-mi-sh:0px 6px 20px 0px #000000;', $html );
 		// From before (corners, space, the frame on some screens, one width): into the box, the same look.
 		$old = cmm_catimg_migrate( array( 'menuimg_radius' => array( 'd' => '0', 't' => '', 'm' => '' ), 'menuimg_space' => array( 'd' => '24', 't' => '', 'm' => '8' ), 'menuimg_border_on' => array( 'd' => 1, 't' => '', 'm' => 0 ), 'menuimg_bw' => array( 'd' => '2', 't' => '', 'm' => '' ) ) );
 		$this->assertSame( array( '0', '0', '0', '0' ), $old['menuimg_radius']['d'] );
@@ -89,7 +94,7 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 		$this->assertSame( array( '', '', '', '' ), cmm_catimg_migrate( array( 'menuimg_bw' => array( 'd' => '', 't' => '', 'm' => '' ) ) )['menuimg_border']['d'] );
 		// Saved now: as a category's box.
 		$r = CMM_Admin::sanitize_settings( array( 'menuimg_box' => '1', 'menuimg_border' => $b( '3' ), 'menuimg_border_link' => 1 ) );
-		$this->assertSame( array( 1, array( 3, 3, 3, 3 ) ), array( $r['menuimg_box'], $r['menuimg_border']['d'] ) );
+		$this->assertSame( array( '', array( 3, 3, 3, 3 ) ), array( $r['menuimg_box'], $r['menuimg_border']['d'] ), 'No switch: not saved.' );
 		$this->assertArrayNotHasKey( 'menuimg_space', $r );
 		// A menu without a picture: none.
 		$plain = $this->menu( array( 'name' => 'Plain' ), array( $this->ids['cake'] => null ) );
@@ -97,6 +102,53 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 		$s = CMM_Admin::sanitize_settings( array( 'menuimg_show' => array( 'd' => '1', 't' => '0', 'm' => '' ), 'menuimg_ratio_w' => array( 'd' => '3' ), 'menuimg_ratio_h' => array( 'd' => '' ) ) );
 		$this->assertSame( array( 'd' => 1, 't' => 0, 'm' => 0 ), $s['menuimg_show'] );
 		$this->assertSame( '', $s['menuimg_ratio_w']['d'], 'Both numbers or neither.' );
+	}
+
+	public function test_menu_with_its_photo_at_the_side() {
+		$m = $this->menu( array( 'name' => 'Dinner', 'description' => 'For the evening.', 'settings' => array( 'image_id' => $this->ids['img'] ) ), array( $this->ids['cake'] => null ) );
+		$this->settings( array( 'menuimg_show' => array( 'd' => 1, 't' => 1, 'm' => 0 ) ) );
+		// Classic: the photo in the header, no columns.
+		$this->assertStringNotContainsString( 'cmm-msplit', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->assertSame( '', cmm_menu_side( cmm_settings() ) );
+		// Photo at the side: the photo a column of its own, the header (no photo), the tools and the dishes in the other;
+		// one column on the screens without the photo.
+		$this->settings( array( 'menu_preset' => 'side' ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertMatchesRegularExpression( '#<div class="cmm-msplit cmm-msplit--left cmm-msplit--no-m"><div class="cmm-msplit__img"><div class="cmm-menu-img cmm-hide-m"><img [^>]+></div></div><div class="cmm-msplit__main"><header class="cmm-header"><h2 class="cmm-title#', $html );
+		$this->assertSame( 1, substr_count( $html, 'cmm-menu-img' ) );
+		$main = substr( $html, strpos( $html, 'cmm-msplit__main' ) );
+		$this->assertStringContainsString( '<article class="cmm-dish"', $main, 'The dishes in the other column.' );
+		$this->settings( array( 'menu_side' => 'right' ) );
+		$this->assertStringContainsString( '<div class="cmm-msplit cmm-msplit--right cmm-msplit--no-m">', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// The menus together ([cmm_menu] without an id): each menu's photo at the side of its heading and dishes too.
+		$m2   = $this->menu( array( 'name' => 'Lunch' ), array( $this->ids['cake'] => null ) );
+		$all  = $this->sc( '[cmm_menu]' );
+		$this->assertMatchesRegularExpression( '#<section class="cmm-multi__menu" id="meny-' . $m . '" data-menu-id="' . $m . '"><div class="cmm-msplit cmm-msplit--right cmm-msplit--no-m"><div class="cmm-msplit__img"><div class="cmm-menu-img cmm-hide-m"><img [^>]+></div></div><div class="cmm-msplit__main"><h2 class="cmm-multi__title">Dinner</h2>#', $all );
+		$this->assertMatchesRegularExpression( '#<section class="cmm-multi__menu" id="meny-' . $m2 . '" data-menu-id="' . $m2 . '"><h2 class="cmm-multi__title">Lunch</h2>#', $all, 'A menu without a photo: as Classic.' );
+		// Name above the photo: the header (its name and description, no photo) over the columns – the photo, the tools and dishes.
+		$this->settings( array( 'menu_preset' => 'top', 'menu_side' => 'left' ) );
+		$this->assertTrue( cmm_menu_head_above( cmm_settings() ) );
+		$this->assertSame( 'left', cmm_menu_side( cmm_settings() ) );
+		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
+		$this->assertMatchesRegularExpression( '#<header class="cmm-header"><h2 class="cmm-title">Dinner</h2><div class="cmm-intro"><p>For the evening.</p>\s*</div></header><div class="cmm-msplit cmm-msplit--left cmm-msplit--no-m"><div class="cmm-msplit__img"><div class="cmm-menu-img cmm-hide-m"><img [^>]+></div></div><div class="cmm-msplit__main"><div class="cmm-tools#', $html );
+		$this->assertSame( 1, substr_count( $html, '<header class="cmm-header">' ) );
+		// The menus together: the heading and the description over the columns, not again inside.
+		$all = $this->sc( '[cmm_menu]' );
+		$this->assertMatchesRegularExpression( '#<section class="cmm-multi__menu" id="meny-' . $m . '" data-menu-id="' . $m . '"><h2 class="cmm-multi__title">Dinner</h2><div class="cmm-intro"><p>For the evening.</p>\s*</div><div class="cmm-msplit cmm-msplit--left cmm-msplit--no-m"><div class="cmm-msplit__img">#', $all );
+		$sec = substr( $all, strpos( $all, 'id="meny-' . $m . '"' ) );
+		$sec = substr( $sec, 0, strpos( $sec, '</section>' ) );
+		$this->assertSame( 1, substr_count( $sec, 'For the evening.' ) );
+		$this->assertMatchesRegularExpression( '#<section class="cmm-multi__menu" id="meny-' . $m2 . '" data-menu-id="' . $m2 . '"><h2 class="cmm-multi__title">Lunch</h2>#', $all, 'Without a photo: as Classic.' );
+		// No photo (off on every screen): as Classic.
+		$this->settings( array( 'menuimg_show' => array( 'd' => 0, 't' => 0, 'm' => 0 ) ) );
+		$this->assertStringNotContainsString( 'cmm-msplit', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// The design: two columns, the side turned, a phone one under the other, upright unless set.
+		$css = file_get_contents( dirname( __DIR__ ) . '/assets/designs/classic.css' );
+		$this->assertStringContainsString( '.cmm-msplit { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);', $css );
+		$this->assertStringContainsString( '.cmm-msplit--right > .cmm-msplit__img { order: 2; }', $css );
+		$this->assertStringContainsString( '--cmm-mi-ratio: var(--cmm-mi-ratio-d, 4 / 5);', $css );
+		$this->assertMatchesRegularExpression( '#@media \(max-width: 600px\) \{ \.cmm-msplit \{ display: block;#', $css );
+		$this->settings( array( 'menu_preset' => 'classic', 'menu_side' => 'left', 'menuimg_show' => array( 'd' => 0, 't' => 0, 'm' => 0 ) ) );
 	}
 
 	public function test_style_of_a_category_switch() {
@@ -131,10 +183,9 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 			$this->assertStringContainsString( $part, $vars, $part );
 		}
 		$this->assertStringNotContainsString( '--cmm-mh-bc:', $vars, 'No colour of its own: the line colour (CSS).' );
-		// Off: as now, the values kept.
+		// No switch any more: one saved off before is not taken – what is set is used.
 		$this->settings( array( 'menubox_box' => 0 ) );
-		$this->assertStringNotContainsString( '--cmm-mh-', CMM_Frontend::style_vars() );
-		$this->assertSame( '#f5f0e8', cmm_settings()['menubox_bg'] );
+		$this->assertStringContainsString( '--cmm-mh-bg:#f5f0e8;', CMM_Frontend::style_vars() );
 		// The design takes them on the head of the menu.
 		$css = file_get_contents( dirname( __DIR__ ) . '/assets/designs/classic.css' );
 		$this->assertStringContainsString( '.cmm .cmm-header { box-sizing: border-box; margin: var(--cmm-mh-m); padding: var(--cmm-mh-p);', $css );
@@ -176,9 +227,9 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 		$html = $this->sc( '[cmm_menus]' );
 		$this->assertStringContainsString( '--cmm-tile-bw-d:1px 1px 1px 1px;', $html );
 		$this->assertStringContainsString( '--cmm-tile-r-d:0px 0px 0px 0px;', $html );
-		// Its style off: the preset's frame (the values set kept).
+		// Its own frame (no switch): over the preset's.
 		$this->settings( array( 'menus_box' => 0, 'menus_border' => array( 'd' => array( 5, 5, 5, 5 ) ) ) );
-		$this->assertStringContainsString( '--cmm-tile-bw-d:1px 1px 1px 1px;', $this->sc( '[cmm_menus]' ) );
+		$this->assertStringContainsString( '--cmm-tile-bw-d:5px 5px 5px 5px;', $this->sc( '[cmm_menus]' ) );
 		// Saving: the preset, the empty numbers stay empty (the preset's), an unknown preset: the name under the picture.
 		$out = CMM_Admin::sanitize_settings( array( 'menus_preset' => 'polaroid', 'menus_padding' => array( 'd' => array( '', '', '', '' ) ), 'menus_border_color' => '' ) );
 		$this->assertSame( array( 'polaroid', array( '', '', '', '' ), '' ), array( $out['menus_preset'], $out['menus_padding']['d'], $out['menus_border_color'] ) );
@@ -206,18 +257,13 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 		$html = $this->sc( '[cmm_menus]' );
 		$this->assertStringContainsString( '--cmm-tile-imr-d:12px;--cmm-tile-imr-t:12px;--cmm-tile-imr-m:4px;', $html );
 		$this->assertStringContainsString( 'has-imr', $html );
-		// The style: off, the standard frame and the standard shadow (the ones set kept); not chosen, an own shadow counts as on.
-		$this->settings( array( 'menus_box' => '', 'menus_shadow' => 0 ) );
+		// The style (no switch): an own shadow off counts as set – no shadow, a switch saved off before not taken.
+		$this->settings( array( 'menus_box' => 0, 'menus_shadow' => 0 ) );
 		$this->assertTrue( cmm_menus_box_on( cmm_settings() ) );
 		$this->assertStringContainsString( '--cmm-tile-sh:none;', $this->sc( '[cmm_menus]' ) );
-		$this->settings( array( 'menus_box' => 0 ) );
-		$this->assertStringNotContainsString( '--cmm-tile-sh:none;', $this->sc( '[cmm_menus]' ), 'Off: the standard shadow.' );
-		$this->assertSame( 0, (int) cmm_settings()['menus_shadow'] );
 		$this->assertFalse( cmm_menus_box_on( array( 'menus_box' => '' ) + cmm_default_settings() ) );
-		// The caption's background: in the style (off: none; not chosen, one set counts as on).
+		// The caption's background: in the style, used when set.
 		$this->settings( array( 'menus_box' => 0, 'menus_cap_bg' => '#f3e3c3' ) );
-		$this->assertStringNotContainsString( '--cmm-tn-cpbg:', $this->sc( '[cmm_menus]' ) );
-		$this->settings( array( 'menus_box' => 1 ) );
 		$this->assertStringContainsString( '--cmm-tn-cpbg:#f3e3c3;', $this->sc( '[cmm_menus]' ) );
 		$this->assertTrue( cmm_menus_box_on( array( 'menus_box' => '', 'menus_cap_bg' => '#f3e3c3' ) + cmm_default_settings() ) );
 		// The name and the number: their own alignment (the name centred, the number right on a phone); no letter-spacing.

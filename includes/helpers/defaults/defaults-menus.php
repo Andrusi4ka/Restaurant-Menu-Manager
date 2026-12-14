@@ -22,7 +22,15 @@ function cmm_defaults_menus() {
 		'menunav_offset'    => array( 'd' => '', 't' => '', 'm' => '' ), // Its space at the top on each screen; empty: the categories' (cat_offset).
 		'menunav_pics'      => array( 'd' => 0, 't' => 0, 'm' => 0 ),
 		'menunav_img'       => array( 'd' => 32, 't' => '', 'm' => '' ),      // chips: the picture, px (20–64), each screen.
-		'menunav_shape'     => array( 'd' => 'round', 't' => '', 'm' => '' ), // chips: round | rounded, each screen.
+		'menunav_shape'     => array( 'd' => 'round', 't' => '', 'm' => '' ), // chips: round | rounded, each screen (the corners when Border-radius is empty).
+		// Style of the menu choice tabs → Image: the picture of the menu or one icon (tabicon…) on the screens of menunav_pics.
+		'tabimg_kind'       => 'photo', // photo | icon.
+		'menunav_pos'       => array( 'd' => 'left', 't' => '', 'm' => '' ), // The menu picture at the left | right of the name.
+		'menunav_radius'    => array( 'd' => '', 't' => '', 'm' => '' ),     // px ('' = the shape: round).
+		'menunav_pad'       => array( 'd' => '', 't' => '', 'm' => '' ),     // px round the picture ('' = 0).
+		'menunav_bg'        => '', // Its background in each state ('' = as now).
+		'menunav_bg_hover'  => '',
+		'menunav_bg_active' => '',
 		'menus_all_img'     => 0, // Picture of “All” when the menus are pictures (0 = small squares).
 		'menus_preset'      => 'below', // The menu pictures' preset (cmm_menus_presets()): its values greyed in the fields left empty.
 		'menus_tile'        => '', // The menu pictures' Placement: '' (Default: under the picture) | below | bottom (on the picture). The category pictures: their layout (cmm_menu_tile_layouts()).
@@ -168,6 +176,20 @@ function cmm_defaults_menus() {
 		'tabs_bg_active'     => '',
 		'tabs_color_active'  => '',
 		'tabs_bcolor_active' => '',
+		// The icon of the menu tabs (Choosing a menu → Style of the menu choice tabs → Icon): one for every tab,
+		// a Font Awesome Free icon ('' = none; 's:name' solid, 'r:name' regular), its path kept when saved.
+		'tabicon'            => '',
+		'tabicon_svg'        => array(), // [ width, height, path ] of the icon chosen (cmm_fa_icon()).
+		'tabicon_pos'        => array( 'd' => 'left', 't' => '', 'm' => '' ), // left | right of the name.
+		'tabicon_size'       => array( 'd' => '', 't' => '', 'm' => '' ),     // px ('' = 16).
+		'tabicon_radius'     => array( 'd' => '', 't' => '', 'm' => '' ),     // px ('' = 0).
+		'tabicon_pad'        => array( 'd' => '', 't' => '', 'm' => '' ),     // px round it ('' = 0).
+		'tabicon_color'        => '', // '' = the colour of the tab's text.
+		'tabicon_color_hover'  => '',
+		'tabicon_color_active' => '',
+		'tabicon_bg'           => '', // '' = none.
+		'tabicon_bg_hover'     => '',
+		'tabicon_bg_active'    => '',
 		// Shadow of the tabs, as the pictures' (off by default).
 		'tabs_shadow'               => 0,
 		'tabs_shadow_x'             => 0,

@@ -73,7 +73,20 @@ trait CMM_Frontend_Render {
 			return isset( $fixed_html[ $p ] ) ? $fixed_html[ $p ] : '';
 		};
 		$fx_head = $fxcat ? '' : $fx_in( 'top' );
-		self::render_header( $menu, $atts, $fxcat, $s, $fx_head, $mid );
+		// Menu → Presets → Photo at the side: its photo in a column of its own, the rest in the other (a menu without a
+		// photo, or with it off on every screen: as Classic).
+		$side_img = self::menu_side_img( $menu, $atts, $fxcat, $s );
+		$above    = '' !== $side_img && cmm_menu_head_above( $s ); // Name above the photo: the header over the columns.
+		if ( $above ) {
+			self::render_header( $menu, $atts, $fxcat, $s, $fx_head, $mid, true );
+		}
+		if ( '' !== $side_img ) {
+			$off = array_keys( cmm_dev_bools( $s['menuimg_show'] ), false, true ); // The screens without it: one column there.
+			echo '<div class="cmm-msplit cmm-msplit--' . esc_attr( cmm_menu_side( $s ) . cmm_dev_classes( $off, 'cmm-msplit--no' ) ) . '"><div class="cmm-msplit__img">' . $side_img . '</div><div class="cmm-msplit__main">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in menu_img().
+		}
+		if ( ! $above ) {
+			self::render_header( $menu, $atts, $fxcat, $s, $fx_head, $mid, '' !== $side_img );
+		}
 
 		self::render_tools( $atts, $uid, $sections, $fixed, $s, $mid );
 
@@ -89,7 +102,7 @@ trait CMM_Frontend_Render {
 		self::render_body( $sections, $menu, $atts, $o );
 
 		// The price and “Add the menu” under the dishes, or sticking to the bottom of the screen while the menu is in view.
-		echo ( $fxcat ? '' : $fx_in( 'bottom' ) ) . $fx_in( 'sticky' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
+		echo ( $fxcat ? '' : $fx_in( 'bottom' ) ) . ( '' !== $side_img ? '</div></div>' : '' ) . $fx_in( 'sticky' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 
 		if ( 'no' !== self::att( $atts, 'schema' ) ) {
 			echo '<script type="application/ld+json">' . wp_json_encode( self::json_ld( $menu, $sections, $fixed ) ) . '</script>';
@@ -268,6 +281,23 @@ trait CMM_Frontend_Render {
 	}
 
 	/**
+	 * Menu → Presets → Photo at the side: the photo of the menu for its column, or '' (another preset, no photo, a
+	 * complex menu as a category, menu_img="no").
+	 *
+	 * @param array $menu  Menu.
+	 * @param array $atts  Shortcode attributes.
+	 * @param bool  $fxcat A complex menu as a category.
+	 * @param array $s     Settings.
+	 * @return string
+	 */
+	protected static function menu_side_img( $menu, $atts, $fxcat, $s ) {
+		if ( '' === cmm_menu_side( $s ) || $fxcat || 'no' === self::att( $atts, 'menu_img' ) ) {
+			return '';
+		}
+		return self::menu_img( $menu, $s );
+	}
+
+	/**
 	 * The header of the menu: its picture, name (with its ornament), description, the price block on top,
 	 * the print link.
 	 *
@@ -277,11 +307,12 @@ trait CMM_Frontend_Render {
 	 * @param array  $s       Settings.
 	 * @param string $fx_head A complex menu's price block in the header ('' = none).
 	 * @param int    $mid     Menu id.
+	 * @param bool   $no_img  Its photo at the side (menu_side_img()): not in the header.
 	 */
-	protected static function render_header( $menu, $atts, $fxcat, $s, $fx_head, $mid ) {
+	protected static function render_header( $menu, $atts, $fxcat, $s, $fx_head, $mid, $no_img = false ) {
 		$intro    = $menu['description'] && 'no' !== self::att( $atts, 'intro' );
 		$intro    = $intro && ! $fxcat;
-		$menu_img = $fxcat || 'no' === self::att( $atts, 'menu_img' ) ? '' : self::menu_img( $menu, $s );
+		$menu_img = $fxcat || $no_img || 'no' === self::att( $atts, 'menu_img' ) ? '' : self::menu_img( $menu, $s );
 		if ( ( 'no' !== $atts['title'] && ! $fxcat ) || $intro || $menu_img || '' !== $fx_head || 'yes' === $atts['print'] ) {
 			echo '<header class="cmm-header">';
 			echo $menu_img; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in menu_img().

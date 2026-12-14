@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.12.0
+Stable tag: 1.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,7 +39,17 @@ New versions are published as GitHub releases and show up under Plugins like any
 
 Deleting the plugin (Plugins → Delete) removes all its data: dishes, categories, menus, prices, settings and the "Menu manager" role. Orders already sent stay in WPForms → Entries.
 
+== Credits ==
+
+The icons for the menu tabs (Settings → Appearance → Choosing a menu → Style of the menu choice tabs → Image → Icon) are Font Awesome Free icons by Fonticons, Inc. (https://fontawesome.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They are kept in assets/icons/fa-icons.json, made with tools/build-fa-icons.php.
+
 == Changelog ==
+
+= 1.13.0 =
+* Appearance → Menu: presets with small pictures – Classic, Photo at the side (the menu's photo in a column of its own, at the left or the right of the dishes) and Name above the photo (the name and the description over the two columns); on a phone one under the other. They work for one menu and for all the menus together.
+* Appearance → Menu: Style of the menu in tabs – Block, Photo, Name, Description; the block and the photo without a switch (what is set is used, empty: as now). The photo can stand over the top edge of the block, as a category's.
+* Appearance → Choosing a menu: Style of the menu choice tabs and Style of the menu choice pictures in tabs, their style in the tab Block without a switch.
+* Menu tabs: Image – the picture of each menu or one icon on every tab (Font Awesome Free icons, chosen in a window with a search), at the left or the right of the name, its size, corners and padding on each screen, its background (the icon its colour too) in each state.
 
 = 1.12.0 =
 * Settings → Appearance reworked: a live preview, one design for every part (Basics, buttons, search, choosing a menu or a category, categories, dish cards with presets for the grid and the list, the dish window, the complex menu, the cart and its icon), and each setting on the computer, the tablet and the phone.

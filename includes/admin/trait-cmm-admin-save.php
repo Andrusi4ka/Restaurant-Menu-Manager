@@ -31,6 +31,7 @@ trait CMM_Admin_Save {
 		self::save_basics( $in, $out );
 		self::save_menu_choice( $in, $out );
 		self::save_tab_looks( $in, $out );
+		self::save_tab_icon( $in, $out );
 		self::save_categories( $in, $out );
 		self::save_buttons( $in, $out );
 		self::save_card_extras( $in, $out );
@@ -183,6 +184,7 @@ trait CMM_Admin_Save {
 			return $out;
 		};
 		$out = array_merge( $out, $pictures( $in ) );
+		$out['menus_box'] = ''; // The menu pictures: no switch (cmm_menus_box_on()); the categories' own keep theirs.
 		$cin = array();
 		foreach ( cmm_picture_keys() as $k ) {
 			$c = 'cats_' . substr( $k, 6 );
@@ -192,6 +194,43 @@ trait CMM_Admin_Save {
 		}
 		foreach ( $pictures( $cin ) as $k => $v ) {
 			$out[ 'cats_' . substr( $k, 6 ) ] = $v;
+		}
+	}
+
+	/**
+	 * Saving the settings: the icon of the menu tabs (tabicon…; Style of the menu choice tabs → Icon).
+	 *
+	 * @param array $in  Sent settings.
+	 * @param array $out Clean settings (changed).
+	 */
+	protected static function save_tab_icon( $in, &$out ) {
+		// The icon chosen, if it is in the set: its path kept (the website does not read the set).
+		$key                = isset( $in['tabicon'] ) && is_string( $in['tabicon'] ) ? trim( $in['tabicon'] ) : '';
+		$svg                = '' !== $key ? cmm_fa_icon( $key ) : null;
+		$out['tabicon']     = $svg ? $key : '';
+		$out['tabicon_svg'] = $svg ? $svg : array();
+		// The kind (Image: the menu picture or the icon), and the menu picture's own place, corners, padding, background.
+		$out['tabimg_kind'] = isset( $in['tabimg_kind'] ) && 'icon' === $in['tabimg_kind'] ? 'icon' : 'photo';
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$pos                            = isset( $in['menunav_pos'][ $dev ] ) && is_scalar( $in['menunav_pos'][ $dev ] ) ? (string) $in['menunav_pos'][ $dev ] : '';
+			$out['menunav_pos'][ $dev ]     = in_array( $pos, array( 'left', 'right' ), true ) ? $pos : ( 'd' === $dev ? 'left' : '' );
+			$out['menunav_radius'][ $dev ]  = self::num_in( isset( $in['menunav_radius'][ $dev ] ) ? $in['menunav_radius'][ $dev ] : '', 0, 100 );
+			$out['menunav_pad'][ $dev ]     = self::num_in( isset( $in['menunav_pad'][ $dev ] ) ? $in['menunav_pad'][ $dev ] : '', 0, 40 );
+		}
+		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+			$out[ 'menunav_bg' . $sfx ] = cmm_sanitize_color( isset( $in[ 'menunav_bg' . $sfx ] ) ? $in[ 'menunav_bg' . $sfx ] : '' );
+		}
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$pos                          = isset( $in['tabicon_pos'][ $dev ] ) && is_scalar( $in['tabicon_pos'][ $dev ] ) ? (string) $in['tabicon_pos'][ $dev ] : '';
+			$out['tabicon_pos'][ $dev ]   = in_array( $pos, array( 'left', 'right' ), true ) ? $pos : ( 'd' === $dev ? 'left' : '' );
+			$out['tabicon_size'][ $dev ]  = self::num_in( isset( $in['tabicon_size'][ $dev ] ) ? $in['tabicon_size'][ $dev ] : '', 8, 64 );
+			$out['tabicon_radius'][ $dev ] = self::num_in( isset( $in['tabicon_radius'][ $dev ] ) ? $in['tabicon_radius'][ $dev ] : '', 0, 100 );
+			$out['tabicon_pad'][ $dev ]   = self::num_in( isset( $in['tabicon_pad'][ $dev ] ) ? $in['tabicon_pad'][ $dev ] : '', 0, 40 );
+		}
+		foreach ( array( 'color', 'bg' ) as $k ) {
+			foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+				$out[ 'tabicon_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ 'tabicon_' . $k . $sfx ] ) ? $in[ 'tabicon_' . $k . $sfx ] : '' );
+			}
 		}
 	}
 
@@ -226,7 +265,7 @@ trait CMM_Admin_Save {
 				$out[$tp . '_line'][ $dev ]      = self::num_in( isset( $in[$tp . '_line'][ $dev ] ) ? $in[$tp . '_line'][ $dev ] : '', 0.8, 3, true );
 			}
 			self::save_frame( $in, $tp, $out );
-			$out[ $tp . '_box' ]        = empty( $in[ $tp . '_box' ] ) ? 0 : 1;
+			$out[ $tp . '_box' ]        = 'tabs' === $tp ? '' : ( empty( $in[ $tp . '_box' ] ) ? 0 : 1 ); // The menu tabs: no switch (cmm_tabs_box_on()).
 			$out[ $tp . '_font' ]       = self::one_of( $in, $tp . '_font', array( 'main', 'heading' ) );
 			$out[$tp . '_border_style'] = self::one_of( $in, $tp . '_border_style', array( 'dashed', 'dotted', 'double' ) );
 			foreach ( array( '', '_hover', '_active' ) as $sfx ) {

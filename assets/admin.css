@@ -834,6 +834,7 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 /* The colour swatch of the frame as high as the fields. */
 .cmm-borderlook .cmm-color-pick__swatch { height: 40px; }
 
+h3.cmm-blockstates { font-size: 15px; } /* Choosing a menu → Style → Block: its title (no switch), as the other titles inside a tab. */
 /* Menu tabs (Settings → Appearance → Choosing a menu): the looks drawn small, a grid of 4, the numbers and selects as wide as the grid. */
 .cmm-sizegrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; }
 .cmm-admin .cmm-sizegrid > .cmm-field > input[type="number"], .cmm-admin .cmm-sizegrid > .cmm-contents > .cmm-field > input[type="number"] { box-sizing: border-box; width: 100%; max-width: none; min-height: 42px; }
@@ -1051,6 +1052,53 @@ h3.cmm-label-row .cmm-card__states { display: inline-flex; margin-left: auto; fo
 @media (max-width: 782px) { .cmm-icons__list { grid-template-columns: minmax(0, 1fr); } }
 .cmm-iconrow .cmm-tile__icon .dashicons, .cmm-orn-pic .cmm-tile__icon .dashicons { width: 20px; height: 20px; font-size: 20px; }
 
+/* Menu → Presets: a menu in small (its round photo in the middle, the name and the description, then its dishes in a list of two columns). */
+.cmm-menudemo { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; height: 100px; padding: 6px 8px; box-sizing: border-box; overflow: hidden; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
+.cmm-menudemo > b { flex: none; align-self: center; width: 20px; height: 20px; border-radius: 50%; background: #c3c4c7; }
+.cmm-menudemo > em { flex: none; width: 34%; height: 5px; margin-top: 2px; border-radius: 2px; background: #50575e; }
+.cmm-menudemo > s { flex: none; width: 58%; height: 3px; border-radius: 2px; background: #a7aaad; text-decoration: none; }
+.cmm-menudemo > i { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px 6px; align-self: stretch; margin-top: 3px; }
+.cmm-menudemo u { display: block; border-radius: 3px; text-decoration: none; background-color: #f0f0f1; background-image: linear-gradient(#c3c4c7, #c3c4c7), linear-gradient(#50575e, #50575e), linear-gradient(var(--cmm-a, #2271b1), var(--cmm-a, #2271b1)); background-position: 3px center, 18px 4px, calc(100% - 4px) 4px; background-size: 11px 11px, 35% 3px, 18% 3px; background-repeat: no-repeat; }
+.cmm-menudemo--side { display: grid; grid-template-columns: 34% minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 4px 8px; align-items: start; }
+.cmm-menudemo--side > b { grid-row: 1 / 4; width: auto; height: 100%; border-radius: 3px; align-self: stretch; }
+.cmm-menudemo--side > em, .cmm-menudemo--side > s, .cmm-menudemo--side > i { grid-column: 2; }
+.cmm-menudemo--side > em { width: 50%; }
+.cmm-menudemo--side > s { width: 80%; }
+.cmm-menudemo--side > i { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 3px; margin-top: 2px; height: 100%; }
+.cmm-menudemo--side u { background-position: 3px center, 14px center, calc(100% - 4px) center; background-size: 7px 7px, 40% 3px, 18% 3px; }
+.cmm-menudemo--right { grid-template-columns: minmax(0, 1fr) 34%; }
+.cmm-menudemo--right > b { grid-column: 2; }
+.cmm-menudemo--right > em, .cmm-menudemo--right > s, .cmm-menudemo--right > i { grid-column: 1; }
+.cmm-menuside .cmm-choice { display: inline-flex; margin-right: 18px; }
+.cmm-menudemo--top { display: grid; grid-template-columns: 34% minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 4px 8px; align-items: start; }
+.cmm-menudemo--top > em, .cmm-menudemo--top > s { grid-column: 1 / -1; }
+.cmm-menudemo--top > em { width: 34%; }
+.cmm-menudemo--top > s { width: 55%; }
+.cmm-menudemo--top > b { grid-row: 3; grid-column: 1; width: auto; height: 100%; margin-top: 3px; border-radius: 3px; align-self: stretch; }
+.cmm-menudemo--top > i { grid-row: 3; grid-column: 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 3px; margin-top: 3px; height: 100%; }
+.cmm-menudemo--top u { background-position: 3px center, 14px center, calc(100% - 4px) center; background-size: 7px 7px, 40% 3px, 18% 3px; }
+.cmm-menudemo--top.cmm-menudemo--right { grid-template-columns: minmax(0, 1fr) 34%; }
+.cmm-menudemo--top.cmm-menudemo--right > b { grid-column: 2; }
+.cmm-menudemo--top.cmm-menudemo--right > i { grid-column: 1; }
+/* Choosing a menu → Style of the menu choice tabs → Icon: the icon chosen, Choose, Remove; the window of the icons. */
+.cmm-iconpick__row { display: flex; align-items: center; gap: 8px; height: 32px; } /* As high as the lists beside it. */
+.cmm-iconpick .cmm-btn { min-height: 0; height: 32px; padding: 0 14px; font-size: 14px; }
+.cmm-iconpick__now { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px dashed #c3c4c7; border-radius: 4px; background: #fff; color: #1d2327; cursor: pointer; }
+.cmm-iconpick__now:has(svg) { border-style: solid; }
+.cmm-iconpick__now svg, .cmm-icondlg__grid svg { width: 18px; height: 18px; fill: currentColor; }
+.cmm-iconpick__remove.button-link { color: var(--cmm-bad, #d63638); }
+.cmm-icondlg { width: min(760px, 92vw); max-height: 80vh; padding: 0; border: 0; border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .3); }
+.cmm-icondlg::backdrop { background: rgba(0, 0, 0, .45); }
+.cmm-icondlg__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #dcdcde; background: #fff; }
+.cmm-icondlg__head input[type="search"] { flex: 1; min-width: 0; }
+.cmm-icondlg__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; padding: 14px 16px; }
+.cmm-icondlg__grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 6px; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; color: #1d2327; font-size: 10px; line-height: 1.2; cursor: pointer; overflow: hidden; }
+.cmm-icondlg__grid button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #646970; }
+.cmm-icondlg__grid button:hover, .cmm-icondlg__grid button:focus-visible { border-color: var(--cmm-a, #2271b1); color: var(--cmm-a, #2271b1); }
+.cmm-icondlg__grid button.is-on { border-color: var(--cmm-a, #2271b1); box-shadow: inset 0 0 0 1px var(--cmm-a, #2271b1); }
+.cmm-icondlg__empty { padding: 24px 16px; color: #646970; }
+.cmm-tabimg-for { display: contents; } /* Image: the fields of the kind chosen, in the grid as the others. */
+.cmm-tabimg-for[hidden] { display: none; }
 /* Settings → General → Dish features / Menu features: a switch per feature with what it is and how much it is in use. */
 .cmm-feature { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f0f1; cursor: pointer; }
 .cmm-feature input { margin-top: 3px; transform: scale(1.25); }
@@ -1389,7 +1437,7 @@ body .cmm-admin .cmm-settings h3 label { font-size: inherit; }
 @media (max-width: 960px) { .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-textrow, .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-type, .cmm-panel[data-panel="design"] .cmm-typogrid.cmm-dmc-price { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
 /* A tab that can't be chosen now (the label's number of dishes not shown). */
 .cmm-subtabs__tab:disabled, .cmm-subtabs__tab:disabled:hover { opacity: .45; cursor: not-allowed; background: none; color: #50575e; }
-.cmm-fxcontent .cmm-card, .cmm-catcontent .cmm-card, .cmm-menucontent .cmm-card, .cmm-searchcontent .cmm-card, .cmm-tabscontent .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.cmm-fxcontent .cmm-card, .cmm-catcontent .cmm-card, .cmm-menucontent .cmm-card, .cmm-searchcontent .cmm-card, .cmm-tabscontent .cmm-card, .cmm-tilelabel .cmm-card { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
 .cmm-fxm-head { margin: 20px 0 12px !important; font-size: 15px !important; }
 
 /* Dish cards → Content of the cards → Button: the switches one under another with the same gap (their own

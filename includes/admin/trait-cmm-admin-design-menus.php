@@ -53,41 +53,75 @@ trait CMM_Admin_Design_Menus {
 	 */
 	protected static function menuhead_cards( $s ) {
 		$tabs = array(
+			'block' => __( 'Block', 'restaurant-menu-manager' ),
 			'img'   => __( 'Photo', 'restaurant-menu-manager' ),
 			'title' => __( 'Name', 'restaurant-menu-manager' ),
 			'desc'  => __( 'Description', 'restaurant-menu-manager' ),
 		);
-		$tip  = __( 'What each menu shows above its dishes and how: its photo, its name and its description, each in its tab, on each screen.', 'restaurant-menu-manager' );
+		$tip  = __( 'How each menu looks above its dishes, each in its tab, on each screen: the block round its photo, name and description (the space around it – empty: 18px under it –, a frame, the space inside, the corners, a background and a shadow; empty: as now), then the photo, the name and the description. Empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
 		?>
+		<?php self::menu_preset_card( $s ); ?>
 		<?php // As the categories': the content in one card, its parts in tabs (top to bottom as on the page). ?>
 		<div class="cmm-card cmm-menucontent">
-		<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the menu', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-		<?php self::subtabs( $tabs, __( 'Content of the menu', 'restaurant-menu-manager' ), 'menuhead', 'cmm-mtab-%s', 'cmm-msub-%s' ); ?>
+		<h3 class="cmm-label-row"><?php esc_html_e( 'Style of the menu', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+		<?php self::subtabs( $tabs, __( 'Style of the menu', 'restaurant-menu-manager' ), 'menuhead', 'cmm-mtab-%s', 'cmm-msub-%s' ); ?>
+		<?php // As the pictures' Caption block: first, the block round the photo, the name and the description (Style of the menu). ?>
+		<div id="cmm-msub-block" role="tabpanel" aria-labelledby="cmm-mtab-block">
+			<?php self::menuhead_box_card( $s ); ?>
+		</div>
+
 		<?php self::menuhead_tab_img( $s ); ?>
 
 		<?php self::menuhead_tab_title( $s ); ?>
 
 		<?php self::menuhead_tab_desc( $s ); ?>
 		</div>
-		<?php self::menuhead_box_card( $s ); ?>
 		<?php
 	}
 
 	/**
-	 * Content of the menu → Photo: on each screen, its size, proportions, place and box.
+	 * Menu → Presets: how a menu looks, each a small picture (its photo, name, description and dishes).
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function menu_preset_card( $s ) {
+		$now = isset( cmm_menu_presets()[ $s['menu_preset'] ] ) ? $s['menu_preset'] : 'classic';
+		$tip = __( 'The look a menu starts from: its photo, its name, its description and its dishes. Photo at the side: the photo in a column of its own, at the left or the right, the name, the description and the dishes in the other. Name above the photo: the name and the description over the two columns. On a phone one under the other. The photo shows while it is on (Style of the menu → Photo). The settings below change it.', 'restaurant-menu-manager' );
+		$side = 'right' === $s['menu_side'] ? 'right' : 'left';
+		?>
+		<div class="cmm-card cmm-menupreset">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Presets', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
+				<legend class="screen-reader-text"><?php esc_html_e( 'Presets', 'restaurant-menu-manager' ); ?></legend>
+				<div class="cmm-tilepick__list">
+					<?php foreach ( cmm_menu_presets() as $k => $label ) : ?>
+						<label class="cmm-tilepick__item">
+							<input type="radio" name="s[menu_preset]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $now ); ?>>
+							<span class="cmm-menudemo cmm-menudemo--<?php echo esc_attr( $k . ( 'classic' !== $k && 'right' === $side ? ' cmm-menudemo--right' : '' ) ); ?>" aria-hidden="true"><b></b><em></em><s></s><i><u></u><u></u><u></u><u></u></i></span>
+							<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Style of the menu → Photo: on each screen, its size, proportions, place and box.
 	 *
 	 * @param array $s Settings.
 	 */
 	protected static function menuhead_tab_img( $s ) {
 		?>
-		<div id="cmm-msub-img" role="tabpanel" aria-labelledby="cmm-mtab-img">
+		<div id="cmm-msub-img" role="tabpanel" aria-labelledby="cmm-mtab-img" hidden>
 			<?php
 			// The photo of the menu over its name: its switch in the title (each screen, off by default), then its size,
 			// place, proportions (16 : 9 unless set), corners and the space under it.
 			$tip   = __( 'The picture of each menu (Menus → the menu → Picture) over its name, on each screen (the icons at the right choose the screen). A menu without a picture: none. Aspect-ratio: empty, 16 : 9; the picture is cut to it.', 'restaurant-menu-manager' );
 			$mi_on = cmm_dev_bools( cmm_dev_chain( $s['menuimg_show'], '0' ) );
 			$pairs = cmm_dev_pairs( $s['menuimg_ratio_w'], $s['menuimg_ratio_h'] );
-			$prev  = array( 16, 9 );
+			$prev  = '' !== cmm_menu_side( $s ) ? array( 4, 5 ) : array( 16, 9 ); // Empty: the preset's (at the side: upright).
 			?>
 			<div class="cmm-card cmm-catimg">
 				<h3 class="cmm-label-row cmm-dmc-head">
@@ -109,17 +143,28 @@ trait CMM_Admin_Design_Menus {
 								<?php self::ratio_inputs( 'menuimg_ratio', 'cmm-menuimg-ratio-w', $pairs, $prev, true ); ?>
 							</div>
 						</div>
+						<?php // As a category's photo: up over the top edge of the block of the menu (Style of the menu). ?>
+						<?php self::device_field( 'menuimg_lift', __( 'Over the top edge', 'restaurant-menu-manager' ), cmm_dev_values( $s['menuimg_lift'] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '0', 'tip' => __( 'The photo goes this far up, over the top edge of the block of the menu (Style of the menu: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the photo. Give the block a margin at the top as big, so the photo does not cover what is above.', 'restaurant-menu-manager' ) ) ); ?>
+						<?php
+						// Photo at the side (Presets): where the photo stands in the block, at the left or the right of the dishes
+						// (admin-cart.js: .cmm-tile-only shows it with the preset, the tile turned).
+						$side   = 'right' === $s['menu_side'] ? 'right' : 'left';
+						$tip_sd = __( 'Photo at the side, Name above the photo: the photo in its column at the left or the right of the dishes. On a phone the photo stands over them.', 'restaurant-menu-manager' );
+						?>
+						<p class="cmm-field cmm-tile-only cmm-menuside" data-tile="s[menu_preset]" data-layouts="<?php echo esc_attr( wp_json_encode( array( 'side', 'top' ) ) ); ?>"<?php echo '' !== cmm_menu_side( $s ) ? '' : ' hidden'; ?>><label for="cmm-menu-side" class="cmm-label-row"><?php esc_html_e( 'Arrangement', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_sd ); ?>" data-tip="<?php echo esc_attr( $tip_sd ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label>
+							<select id="cmm-menu-side" name="s[menu_side]">
+								<option value="left" <?php selected( 'left', $side ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
+								<option value="right" <?php selected( 'right', $side ); ?>><?php esc_html_e( 'Right', 'restaurant-menu-manager' ); ?></option>
+							</select>
+						</p>
 					</div>
 					<?php
-					// Its margin, border, padding & radius, as a category's photo: the switch by the title; off, as now (the
-					// ones set are kept). The box on each screen, then the border's style and colour, its shadow inside.
-					$box_on = cmm_menuimg_box_on( $s );
-					$bd_on  = cmm_box_has( $s['menuimg_border'] ); // admin-cart.js: borderLook().
-					$tip    = __( 'The box of the photo on each screen (the icons choose the screen): Margin round it (Bottom: the space to the name), Border, Padding – the space between the border and the picture, a frame inside – and the corners. Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. Off: as now.', 'restaurant-menu-manager' );
+					// Its margin, border, padding & radius: no switch, no title – what is set is used, empty: as now. The box on
+					// each screen, then the border's style and colour, its shadow inside.
+					$bd_on = cmm_box_has( $s['menuimg_border'] ); // admin-cart.js: borderLook().
 					?>
 					<div class="cmm-ci-box">
-						<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s[menuimg_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[menuimg_box]" value="1" <?php checked( $box_on ); ?>> <?php esc_html_e( 'Style of the photo', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-						<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
+						<div class="cmm-boxset__more">
 							<?php self::frame_field( $s, 'menuimg' ); ?>
 							<div class="cmm-boxset__border">
 								<p class="cmm-field cmm-bdep<?php echo $bd_on ? '' : ' is-off'; ?>"><label for="cmm-menuimg-bs">Border-style</label>
@@ -145,7 +190,7 @@ trait CMM_Admin_Design_Menus {
 	}
 
 	/**
-	 * Content of the menu → Name: on each screen, its type, place, colour and ornament.
+	 * Style of the menu → Name: on each screen, its type, place, colour and ornament.
 	 *
 	 * @param array $s Settings.
 	 */
@@ -193,7 +238,7 @@ trait CMM_Admin_Design_Menus {
 	}
 
 	/**
-	 * Content of the menu → Description: on each screen, its type, width, place and colour.
+	 * Style of the menu → Description: on each screen, its type, width, place and colour.
 	 *
 	 * @param array $s Settings.
 	 */
@@ -249,16 +294,13 @@ trait CMM_Admin_Design_Menus {
 	protected static function menuhead_box_card( $s ) {
 		?>
 		<?php
-		// Style of the menu: the block of its head (photo, name, description), as the Style of a category – its switch
-		// by the title; off: as now (the values set are kept). The box, then Background-color → Border-style →
-		// Border-color (greyed while there is no border: admin-cart.js borderLook()), then its shadow.
-		$st_on = cmm_menustyle_on( $s );
+		// Style of the menu → Block: the block of its head (photo, name, description), no switch – what is set is used,
+		// empty: as now. The box, then Background-color → Border-style → Border-color (greyed while there is no border:
+		// admin-cart.js borderLook()), then its shadow.
 		$bd_on = cmm_box_has( $s['menubox_border'] );
-		$tip   = __( 'The block of the head of each menu – its photo, name and description together: the space around it (Margin: empty, 18px under it), a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen. Off: as now.', 'restaurant-menu-manager' );
 		?>
 		<div class="cmm-card cmm-menubox">
-			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s[menubox_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[menubox_box]" value="1" <?php checked( $st_on ); ?>> <?php esc_html_e( 'Style of the menu', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<div class="cmm-boxset__more"<?php echo $st_on ? '' : ' hidden'; ?>>
+			<div class="cmm-boxset__more">
 				<?php self::frame_field( $s, 'menubox' ); ?>
 				<div class="cmm-boxset__border">
 					<div class="cmm-field">

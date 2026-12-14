@@ -75,12 +75,15 @@ function cmm_defaults_categories() {
 		'cattitle_ornament_color' => '',   // '' = the main colour.
 		'catimg_lift'          => array( 'd' => '', 't' => '', 'm' => '' ), // The picture over the top edge of the block, px.
 		// Appearance → Menu: the photo, the name and the description of a menu (its header), as the category's.
+		'menu_preset'          => 'classic', // See cmm_menu_presets().
+		'menu_side'            => 'left',    // Photo at the side: the photo's column, left | right (cmm_menu_side()).
 		'menuimg_show'         => array( 'd' => 0, 't' => 0, 'm' => 0 ),    // Over the name, each screen; off by default.
 		'menuimg_width'        => array( 'd' => '', 't' => '', 'm' => '' ),  // '' = the whole column.
 		'menuimg_width_unit'   => 'px',
 		'menuimg_align'        => array( 'd' => '', 't' => '', 'm' => '' ),  // left | center | right.
 		'menuimg_ratio_w'      => array( 'd' => '', 't' => '', 'm' => '' ),  // width : height on each screen ('' = 16 : 9 / the larger screen's).
 		'menuimg_ratio_h'      => array( 'd' => '', 't' => '', 'm' => '' ),
+		'menuimg_lift'         => array( 'd' => '', 't' => '', 'm' => '' ), // The photo over the top edge of the block of the menu, px.
 		// Style of the photo (as a category's): its switch ('' = not chosen: on when set), margin, border, padding,
 		// corners on each screen ('' on the computer: as now, cmm_menuimg_look(); a tablet / phone: the larger screen's).
 		'menuimg_box'          => '',

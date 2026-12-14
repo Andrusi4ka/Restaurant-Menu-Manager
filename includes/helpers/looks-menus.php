@@ -9,14 +9,53 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The Style of the photo of a menu (Menu → Content of the menu → Photo): its switch; not chosen yet, on when
- * its box or its shadow is set.
+ * The presets of a menu (Appearance → Menu → Presets): key => label. Classic: its photo, name, description,
+ * then its dishes; Photo at the side: the photo in a column of its own, the rest in the other (menu_side);
+ * Name above the photo: the name and the description over the two columns (the photo, the dishes).
+ *
+ * @return array
+ */
+function cmm_menu_presets() {
+	return array(
+		'classic' => __( 'Classic', 'restaurant-menu-manager' ),
+		'side'    => __( 'Photo at the side', 'restaurant-menu-manager' ),
+		'top'     => __( 'Name above the photo', 'restaurant-menu-manager' ),
+	);
+}
+
+/**
+ * The photo of a menu at the side (Menu → Presets → Photo at the side, Name above the photo)? Its side: left |
+ * right; else ''.
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function cmm_menu_side( $s ) {
+	if ( ! isset( $s['menu_preset'] ) || ! in_array( $s['menu_preset'], array( 'side', 'top' ), true ) ) {
+		return '';
+	}
+	return isset( $s['menu_side'] ) && 'right' === $s['menu_side'] ? 'right' : 'left';
+}
+
+/**
+ * The name and the description of a menu over its two columns (Menu → Presets → Name above the photo)?
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_menu_head_above( $s ) {
+	return isset( $s['menu_preset'] ) && 'top' === $s['menu_preset'];
+}
+
+/**
+ * The style of the photo of a menu (Menu → Style of the menu → Photo) on? No switch: on when its box or its
+ * shadow is set (a switch saved before is not taken).
  *
  * @param array $s Settings.
  * @return bool
  */
 function cmm_menuimg_box_on( $s ) {
-	return cmm_box_on( $s, 'menuimg', array( 'menuimg_shadow' ) );
+	return cmm_box_on( array( 'menuimg_box' => '' ) + $s, 'menuimg', array( 'menuimg_shadow' ) );
 }
 
 /**
@@ -94,7 +133,9 @@ function cmm_menus_box_keys() {
  * @return bool
  */
 function cmm_menus_box_on( $s ) {
-	$on = isset( $s['menus_box'] ) ? (string) $s['menus_box'] : '';
+	// The menu pictures (Choosing a menu → Style of the menu choice pictures → Block): no switch – on when set
+	// (a switch saved before is not taken). The categories' own pictures (menus_of cats): their switch.
+	$on = isset( $s['menus_box'] ) && isset( $s['menus_of'] ) && 'cats' === $s['menus_of'] ? (string) $s['menus_box'] : '';
 	if ( '' !== $on ) {
 		return '1' === $on;
 	}
@@ -306,11 +347,12 @@ function cmm_menubox_look() {
 }
 
 /**
- * Style of the menu (Appearance → Menu) on? Its switch; not chosen yet: on when something of its own is set.
+ * Style of the menu (Appearance → Menu → Style of the menu → Block) on? No switch: on when something of its own
+ * is set (a switch saved before is not taken).
  *
  * @param array $s Settings.
  * @return bool
  */
 function cmm_menustyle_on( $s ) {
-	return cmm_box_on( $s, 'menubox', array( 'menubox_bs', 'menubox_bg', 'menubox_border_color', 'menubox_shadow' ) );
+	return cmm_box_on( array( 'menubox_box' => '' ) + $s, 'menubox', array( 'menubox_bs', 'menubox_bg', 'menubox_border_color', 'menubox_shadow' ) );
 }

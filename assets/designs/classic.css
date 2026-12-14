@@ -47,10 +47,11 @@
 @media (max-width: 1024px) { .cmm { --cmm-mt-ta: var(--cmm-mt-ta-t, var(--cmm-mt-ta-d, start)); --cmm-mt-mb: var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .3em)); --cmm-md-ml: var(--cmm-md-ml-t, var(--cmm-md-ml-d, 0)); --cmm-md-mr: var(--cmm-md-mr-t, var(--cmm-md-mr-d, 0)); --cmm-md-ta: var(--cmm-md-ta-t, var(--cmm-md-ta-d, start)); --cmm-md-mb: var(--cmm-md-mb-t, var(--cmm-md-mb-d, 0)); } }
 @media (max-width: 600px) { .cmm { --cmm-mt-ta: var(--cmm-mt-ta-m, var(--cmm-mt-ta-t, var(--cmm-mt-ta-d, start))); --cmm-mt-mb: var(--cmm-mt-mb-m, var(--cmm-mt-mb-t, var(--cmm-mt-mb-d, .3em))); --cmm-md-ml: var(--cmm-md-ml-m, var(--cmm-md-ml-t, var(--cmm-md-ml-d, 0))); --cmm-md-mr: var(--cmm-md-mr-m, var(--cmm-md-mr-t, var(--cmm-md-mr-d, 0))); --cmm-md-ta: var(--cmm-md-ta-m, var(--cmm-md-ta-t, var(--cmm-md-ta-d, start))); --cmm-md-mb: var(--cmm-md-mb-m, var(--cmm-md-mb-t, var(--cmm-md-mb-d, 0))); } }
 /* The photo of a menu over its name (Appearance → Menu → Photo): 16 : 9 unless set, the corners of Basics, 16px under it. */
-.cmm { --cmm-mi-w: var(--cmm-mi-w-d, 100%); --cmm-mi-ratio: var(--cmm-mi-ratio-d, 16 / 9); --cmm-mi-m: var(--cmm-mi-m-d, 0 0 16px); --cmm-mi-bw: var(--cmm-mi-bw-d, 0px); --cmm-mi-p: var(--cmm-mi-p-d, 0px); --cmm-mi-r: var(--cmm-mi-r-d, var(--cmm-radius)); --cmm-mi-ri: var(--cmm-mi-ri-d, var(--cmm-radius)); }
-@media (max-width: 1024px) { .cmm { --cmm-mi-w: var(--cmm-mi-w-t, var(--cmm-mi-w-d, 100%)); --cmm-mi-ratio: var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9)); --cmm-mi-m: var(--cmm-mi-m-t, var(--cmm-mi-m-d, 0 0 16px)); --cmm-mi-bw: var(--cmm-mi-bw-t, var(--cmm-mi-bw-d, 0px)); --cmm-mi-p: var(--cmm-mi-p-t, var(--cmm-mi-p-d, 0px)); --cmm-mi-r: var(--cmm-mi-r-t, var(--cmm-mi-r-d, var(--cmm-radius))); --cmm-mi-ri: var(--cmm-mi-ri-t, var(--cmm-mi-ri-d, var(--cmm-radius))); } }
-@media (max-width: 600px) { .cmm { --cmm-mi-w: var(--cmm-mi-w-m, var(--cmm-mi-w-t, var(--cmm-mi-w-d, 100%))); --cmm-mi-ratio: var(--cmm-mi-ratio-m, var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9))); --cmm-mi-m: var(--cmm-mi-m-m, var(--cmm-mi-m-t, var(--cmm-mi-m-d, 0 0 16px))); --cmm-mi-bw: var(--cmm-mi-bw-m, var(--cmm-mi-bw-t, var(--cmm-mi-bw-d, 0px))); --cmm-mi-p: var(--cmm-mi-p-m, var(--cmm-mi-p-t, var(--cmm-mi-p-d, 0px))); --cmm-mi-r: var(--cmm-mi-r-m, var(--cmm-mi-r-t, var(--cmm-mi-r-d, var(--cmm-radius)))); --cmm-mi-ri: var(--cmm-mi-ri-m, var(--cmm-mi-ri-t, var(--cmm-mi-ri-d, var(--cmm-radius)))); } }
+.cmm { --cmm-mi-mt: var(--cmm-mi-mt-d, 0px); --cmm-mi-w: var(--cmm-mi-w-d, 100%); --cmm-mi-ratio: var(--cmm-mi-ratio-d, 16 / 9); --cmm-mi-m: var(--cmm-mi-m-d, 0 0 16px); --cmm-mi-bw: var(--cmm-mi-bw-d, 0px); --cmm-mi-p: var(--cmm-mi-p-d, 0px); --cmm-mi-r: var(--cmm-mi-r-d, var(--cmm-radius)); --cmm-mi-ri: var(--cmm-mi-ri-d, var(--cmm-radius)); }
+@media (max-width: 1024px) { .cmm { --cmm-mi-mt: var(--cmm-mi-mt-t, var(--cmm-mi-mt-d, 0px)); --cmm-mi-w: var(--cmm-mi-w-t, var(--cmm-mi-w-d, 100%)); --cmm-mi-ratio: var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9)); --cmm-mi-m: var(--cmm-mi-m-t, var(--cmm-mi-m-d, 0 0 16px)); --cmm-mi-bw: var(--cmm-mi-bw-t, var(--cmm-mi-bw-d, 0px)); --cmm-mi-p: var(--cmm-mi-p-t, var(--cmm-mi-p-d, 0px)); --cmm-mi-r: var(--cmm-mi-r-t, var(--cmm-mi-r-d, var(--cmm-radius))); --cmm-mi-ri: var(--cmm-mi-ri-t, var(--cmm-mi-ri-d, var(--cmm-radius))); } }
+@media (max-width: 600px) { .cmm { --cmm-mi-mt: var(--cmm-mi-mt-m, var(--cmm-mi-mt-t, var(--cmm-mi-mt-d, 0px))); --cmm-mi-w: var(--cmm-mi-w-m, var(--cmm-mi-w-t, var(--cmm-mi-w-d, 100%))); --cmm-mi-ratio: var(--cmm-mi-ratio-m, var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9))); --cmm-mi-m: var(--cmm-mi-m-m, var(--cmm-mi-m-t, var(--cmm-mi-m-d, 0 0 16px))); --cmm-mi-bw: var(--cmm-mi-bw-m, var(--cmm-mi-bw-t, var(--cmm-mi-bw-d, 0px))); --cmm-mi-p: var(--cmm-mi-p-m, var(--cmm-mi-p-t, var(--cmm-mi-p-d, 0px))); --cmm-mi-r: var(--cmm-mi-r-m, var(--cmm-mi-r-t, var(--cmm-mi-r-d, var(--cmm-radius)))); --cmm-mi-ri: var(--cmm-mi-ri-m, var(--cmm-mi-ri-t, var(--cmm-mi-ri-d, var(--cmm-radius)))); } }
 .cmm-menu-img { box-sizing: border-box; width: var(--cmm-mi-w); max-width: 100%; margin: var(--cmm-mi-m); padding: var(--cmm-mi-p); overflow: hidden; border: 0 var(--cmm-mi-bs, solid) var(--cmm-mi-bc, var(--cmm-line)); border-width: var(--cmm-mi-bw); border-radius: var(--cmm-mi-r); box-shadow: var(--cmm-mi-sh, none); }
+.cmm-menu-img { position: relative; z-index: 1; margin-top: var(--cmm-mi-mt); } /* Over the top edge of the block of the menu (as a category's photo). */
 .cmm-menu-img img { display: block; width: 100%; height: auto; aspect-ratio: var(--cmm-mi-ratio); object-fit: cover; border-radius: var(--cmm-mi-ri); }
 .cmm-title { font-size: 1.9em; margin: 0 0 var(--cmm-mt-mb); text-align: var(--cmm-mt-ta); color: var(--cmm-mt-c, inherit); }
 .cmm-intro { color: var(--cmm-md-c, var(--cmm-muted)); max-width: 70ch; margin-left: var(--cmm-md-ml); margin-right: var(--cmm-md-mr); margin-bottom: var(--cmm-md-mb); text-align: var(--cmm-md-ta); }
@@ -137,6 +138,15 @@
 .cmm-showall[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(-135deg); }
 .cmm-showall:hover, .cmm-showall:focus-visible { border-color: var(--cmm-accent); }
 
+/* Menu → Presets → Photo at the side: the photo in a column of its own (left or right), the name, the description and the dishes in the other; the photo stays in view while they scroll; upright unless its proportions are set; on a phone one under the other. */
+.cmm-msplit { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; align-items: start; --cmm-mi-ratio: var(--cmm-mi-ratio-d, 4 / 5); }
+.cmm-msplit--right { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.cmm-msplit--right > .cmm-msplit__img { order: 2; }
+.cmm-msplit__img { position: sticky; top: 24px; }
+@media (min-width: 1025px) { .cmm-msplit--no-d { display: block; } }
+@media (max-width: 1024px) { .cmm-msplit { gap: 24px; --cmm-mi-ratio: var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 4 / 5)); } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-msplit--no-t { display: block; } }
+@media (max-width: 600px) { .cmm-msplit { display: block; --cmm-mi-ratio: var(--cmm-mi-ratio-m, var(--cmm-mi-ratio-t, var(--cmm-mi-ratio-d, 16 / 9))); } .cmm-msplit__img { position: static; } }
 /* A click on a dish opens it in a window (Settings → Appearance). */
 .cmm--dish-modal .cmm-dish { cursor: pointer; }
 .cmm--dish-modal .cmm-dish:hover { box-shadow: 0 2px 14px rgba(0, 0, 0, .09); }
@@ -932,6 +942,27 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-tabs.cmm-tabs--segmented { width: var(--cmm-tab-sw, fit-content); max-width: 100%; margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); padding: 4px; background: var(--cmm-card); border-radius: calc(var(--cmm-radius) * .8 + 4px); }
 .cmm-tabs.cmm-tabs--segmented .cmm-chip { min-height: 36px; }
 
+/* Choosing a menu → Style of the menu choice tabs → Icon: one icon on every menu tab, at the left (order -1) or the right of the name; its size, corners and padding on each screen; its colour (empty: the name's) and background in each state. */
+.cmm-nav--menus.has-tabicon { --cmm-ti-o: var(--cmm-ti-o-d, -1); --cmm-ti-s: var(--cmm-ti-s-d, 16px); --cmm-ti-r: var(--cmm-ti-r-d, 0px); --cmm-ti-p: var(--cmm-ti-p-d, 0px); }
+@media (max-width: 1024px) { .cmm-nav--menus.has-tabicon { --cmm-ti-o: var(--cmm-ti-o-t, var(--cmm-ti-o-d, -1)); --cmm-ti-s: var(--cmm-ti-s-t, var(--cmm-ti-s-d, 16px)); --cmm-ti-r: var(--cmm-ti-r-t, var(--cmm-ti-r-d, 0px)); --cmm-ti-p: var(--cmm-ti-p-t, var(--cmm-ti-p-d, 0px)); } }
+@media (max-width: 600px) { .cmm-nav--menus.has-tabicon { --cmm-ti-o: var(--cmm-ti-o-m, var(--cmm-ti-o-t, var(--cmm-ti-o-d, -1))); --cmm-ti-s: var(--cmm-ti-s-m, var(--cmm-ti-s-t, var(--cmm-ti-s-d, 16px))); --cmm-ti-r: var(--cmm-ti-r-m, var(--cmm-ti-r-t, var(--cmm-ti-r-d, 0px))); --cmm-ti-p: var(--cmm-ti-p-m, var(--cmm-ti-p-t, var(--cmm-ti-p-d, 0px))); } }
+.cmm-nav--menus.has-tabicon .cmm-chip { gap: .5em; }
+.cmm-tabicon { order: var(--cmm-ti-o); display: inline-flex; flex: none; align-items: center; justify-content: center; padding: var(--cmm-ti-p); border-radius: var(--cmm-ti-r); background: var(--cmm-ti-bg, transparent); color: var(--cmm-ti-c, currentColor); line-height: 0; transition: color .2s, background-color .2s; }
+.cmm-tabicon svg { display: block; width: var(--cmm-ti-s); height: var(--cmm-ti-s); fill: currentColor; }
+.cmm-chip:hover .cmm-tabicon { color: var(--cmm-ti-hc, var(--cmm-ti-c, currentColor)); background: var(--cmm-ti-hbg, var(--cmm-ti-bg, transparent)); }
+.cmm-chip.is-active .cmm-tabicon { color: var(--cmm-ti-ac, var(--cmm-ti-c, currentColor)); background: var(--cmm-ti-abg, var(--cmm-ti-bg, transparent)); }
+/* Image → Icon off on a screen (the switch by the title): none there. */
+@media (min-width: 1025px) { .cmm-nav--noicon-d .cmm-tabicon { display: none; } }
+@media (min-width: 601px) and (max-width: 1024px) { .cmm-nav--noicon-t .cmm-tabicon { display: none; } }
+@media (max-width: 600px) { .cmm-nav--noicon-m .cmm-tabicon { display: none; } }
+/* Image → Menu picture: at the left (order -1) or the right of the name, padding round it (its size: the picture's), its own background in each state. */
+.cmm-nav--menus.cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-d, -1); --cmm-tp-p: var(--cmm-tp-p-d, 0px); }
+@media (max-width: 1024px) { .cmm-nav--menus.cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-t, var(--cmm-tp-o-d, -1)); --cmm-tp-p: var(--cmm-tp-p-t, var(--cmm-tp-p-d, 0px)); } }
+@media (max-width: 600px) { .cmm-nav--menus.cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-m, var(--cmm-tp-o-t, var(--cmm-tp-o-d, -1))); --cmm-tp-p: var(--cmm-tp-p-m, var(--cmm-tp-p-t, var(--cmm-tp-p-d, 0px))); } }
+.cmm-nav--menus.cmm-nav--pics-dev .cmm-chip__img { order: var(--cmm-tp-o); box-sizing: content-box; padding: var(--cmm-tp-p); }
+.cmm-nav--menus.has-tpbg .cmm-chip__img { background: var(--cmm-tp-bg, transparent); }
+.cmm-nav--menus.has-tpbg .cmm-chip:hover .cmm-chip__img { background: var(--cmm-tp-hbg, var(--cmm-tp-bg, transparent)); }
+.cmm-nav--menus.has-tpbg .cmm-chip.is-active .cmm-chip__img { background: var(--cmm-tp-abg, var(--cmm-tp-bg, transparent)); }
 /* Parts of a menu as shortcodes of their own ([cmm_search], [cmm_categories], [cmm_filters], [cmm_menus], [cmm_menu_price]):
    no background of their own, a space under them; categories one under another for a sidebar. */
 .cmm.cmm-part { background: transparent; margin-bottom: 18px; }

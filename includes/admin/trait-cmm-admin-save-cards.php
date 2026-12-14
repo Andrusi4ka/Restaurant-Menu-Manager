@@ -232,11 +232,16 @@ trait CMM_Admin_Save_Cards {
 			$out['menuimg_ratio_w'][ $dev ] = $ok ? (string) min( 50, absint( $riw[ $dev ] ) ) : '';
 			$out['menuimg_ratio_h'][ $dev ] = $ok ? (string) min( 50, absint( $rih[ $dev ] ) ) : '';
 		}
+		foreach ( cmm_dev_values( isset( $in['menuimg_lift'] ) ? $in['menuimg_lift'] : array() ) as $dev => $one ) {
+			$out['menuimg_lift'][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 999, (int) $one ) ) : '';
+		}
 		foreach ( cmm_dev_values( isset( $in['menuimg_align'] ) ? $in['menuimg_align'] : array() ) as $dev => $one ) {
 			$out['menuimg_align'][ $dev ] = in_array( $one, array( 'left', 'center', 'right' ), true ) ? $one : '';
 		}
-		// Style of the photo: the switch ('' = not chosen yet, e.g. a backup from before: on when set), each box on each screen.
-		$out['menuimg_box'] = isset( $in['menuimg_box'] ) && '' !== (string) $in['menuimg_box'] ? ( empty( $in['menuimg_box'] ) ? 0 : 1 ) : '';
+		$out['menu_preset'] = isset( $in['menu_preset'] ) && isset( cmm_menu_presets()[ $in['menu_preset'] ] ) ? $in['menu_preset'] : 'classic';
+		$out['menu_side']   = isset( $in['menu_side'] ) && 'right' === $in['menu_side'] ? 'right' : 'left';
+		// Style of the photo: no switch any more (on when set: cmm_menuimg_box_on()), each box on each screen.
+		$out['menuimg_box'] = '';
 		self::save_frame( $in, 'menuimg', $out );
 		$out['menuimg_shadow'] = empty( $in['menuimg_shadow'] ) ? 0 : 1;
 		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 4 ), 'blur' => array( 0, 100, 16 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
