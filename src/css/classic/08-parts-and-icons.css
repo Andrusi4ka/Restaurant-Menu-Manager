@@ -89,7 +89,13 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm.cmm-compactbar--tabs, .cmm.cmm-compactbar--tabs.is-shown { transform: none; transition: none; }
 /* The tabs' own block (Style of the menu choice tabs → Block): no space of the page over and under it there; with a background it is the bar itself. */
 .cmm-compactbar--tabs .cmm-tabs.has-tabsbox { margin-top: 0; margin-bottom: 0; }
-.cmm.cmm-compactbar--tabs:has(.has-tabsbox-bg) { padding: 0; background: none; box-shadow: none; }
+/* Its state “fixed”: every value is set (its own, else normal's). In the whole menu the tabs share the bar with the search: there only its colours and shadow, its size stays (the dishes do not jump). */
+.cmm-compactbar--tabs .cmm-tabs.has-tabsfix { --cmm-tb-m: var(--cmm-tf-m-d); --cmm-tb-bw: var(--cmm-tf-bw-d); --cmm-tb-p: var(--cmm-tf-p-d); --cmm-tb-r: var(--cmm-tf-r-d); box-sizing: border-box; margin: var(--cmm-tb-m); padding: var(--cmm-tb-p); border-width: var(--cmm-tb-bw); border-radius: var(--cmm-tb-r); border-style: var(--cmm-tf-bs, solid); border-color: var(--cmm-tf-bc, var(--cmm-line)); background: var(--cmm-tf-bg, none); box-shadow: var(--cmm-tf-sh, none); }
+@media (max-width: 1024px) { .cmm-compactbar--tabs .cmm-tabs.has-tabsfix { --cmm-tb-m: var(--cmm-tf-m-t); --cmm-tb-bw: var(--cmm-tf-bw-t); --cmm-tb-p: var(--cmm-tf-p-t); --cmm-tb-r: var(--cmm-tf-r-t); } }
+@media (max-width: 600px) { .cmm-compactbar--tabs .cmm-tabs.has-tabsfix { --cmm-tb-m: var(--cmm-tf-m-m); --cmm-tb-bw: var(--cmm-tf-bw-m); --cmm-tb-p: var(--cmm-tf-p-m); --cmm-tb-r: var(--cmm-tf-r-m); } }
+.cmm-compactbar--tabs .cmm-tabs.has-tabsfix.cmm-tabsfix--auto { margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); }
+.cmm-tools.is-pinned .cmm-tabs.has-tabsfix { border-style: var(--cmm-tf-bs, solid); border-color: var(--cmm-tf-bc, var(--cmm-line)); background: var(--cmm-tf-bg, none); box-shadow: var(--cmm-tf-sh, none); }
+.cmm.cmm-compactbar--tabs:has(.has-tabsbox-bg, .has-tabsfix-bg) { padding: 0; background: none; box-shadow: none; }
 .cmm.cmm-part--sticky.is-pinned:has(> .has-tabsbox-bg) { background: none; }
 @media print { .cmm.cmm-compactbar { display: none; } }
 .is-stuck .cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }

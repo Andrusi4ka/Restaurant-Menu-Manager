@@ -143,7 +143,7 @@ trait CMM_Admin_Design_Tabs {
 			<?php self::subtabs( $tabs_c, $ctitle, $menus ? 'menutabs' : ( $filt ? 'filttabs' : 'cattabs' ), 'cmm-' . $tid . 'tab-%s', 'cmm-' . $tid . 'sub-%s' ); ?>
 			<?php if ( $menus ) : ?>
 			<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-block" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-block">
-				<?php self::block_card( $s, 'tabsbox', 'segmented' === $look['key'] ? (string) $s['card_color'] : 'rgba(0,0,0,0)' ); ?>
+				<?php self::block_card( $s, 'tabsbox', 'segmented' === $look['key'] ? (string) $s['card_color'] : 'rgba(0,0,0,0)', 'tabsfix' ); ?>
 			</div>
 			<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-one" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-one" hidden>
 				<?php self::tabs_style_card( $v, $s, $p, $look, $card, $hide, $colors ); ?>

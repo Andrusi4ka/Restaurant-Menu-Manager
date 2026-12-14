@@ -103,14 +103,16 @@ trait CMM_Frontend_Menu_Choice {
 
 	/**
 	 * The block round all the menu tabs (Style of the menu choice tabs → Block): margin, border, padding and corners
-	 * on each screen, background, border colour, shadow. Nothing set: none.
+	 * on each screen, background, border colour, shadow; then the same while it stays at the top (tabsfix_look()).
+	 * Nothing set: none.
 	 *
 	 * @param array $s Settings.
 	 * @return array [ classes, CSS variables ].
 	 */
 	protected static function tabsbox_look( $s ) {
+		$fix = self::tabsfix_look( $s );
 		if ( ! cmm_tabsbox_on( $s ) ) {
-			return array( '', '' );
+			return $fix;
 		}
 		$key = cmm_tab_style( $s )['key'];
 		$cls = ' has-tabsbox';
@@ -143,6 +145,54 @@ trait CMM_Frontend_Menu_Choice {
 			$sh[] = (int) $s['tabsbox_shadow_x'] . 'px ' . (int) $s['tabsbox_shadow_y'] . 'px ' . max( 0, (int) $s['tabsbox_shadow_blur'] ) . 'px ' . (int) $s['tabsbox_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'tabsbox' );
 		}
 		$css .= $sh ? '--cmm-tb-sh:' . implode( ', ', $sh ) . ';' : '';
+		return array( $cls . $fix[0], $css . $fix[1] );
+	}
+
+	/**
+	 * The block round the menu tabs while it stays at the top (its state “fixed”), every value set: its own, else the
+	 * normal state's. Nothing of its own: none.
+	 *
+	 * @param array $s Settings.
+	 * @return array [ classes, CSS variables ].
+	 */
+	protected static function tabsfix_look( $s ) {
+		if ( ! cmm_tabsfix_on( $s ) ) {
+			return array( '', '' );
+		}
+		$key   = cmm_tab_style( $s )['key'];
+		$cls   = ' has-tabsfix';
+		$css   = '';
+		$names = cmm_box_groups();
+		foreach ( cmm_tabsfix_box( $s ) as $g => $devs ) {
+			foreach ( $devs as $dev => $parts ) {
+				$css .= '--cmm-tf-' . $names[ $g ] . '-' . $dev . ':' . implode( ' ', array_map( 'implode', $parts ) ) . ';';
+			}
+		}
+		if ( 'segmented' === $key ) {
+			$sides = '';
+			foreach ( array( 'tabsbox_margin', 'tabsfix_margin' ) as $k ) {
+				foreach ( cmm_box_value( $s[ $k ], cmm_box_max() ) as $m ) {
+					$sides .= $m[1] . $m[3];
+				}
+			}
+			$cls .= '' === $sides ? ' cmm-tabsfix--auto' : '';
+		}
+		$bg = cmm_sanitize_color( $s['tabsfix_bg'] );
+		$bg = $bg ? $bg : cmm_sanitize_color( $s['tabsbox_bg'] );
+		if ( $bg ) {
+			$cls .= ' has-tabsfix-bg';
+			$css .= '--cmm-tf-bg:' . $bg . ';';
+		} elseif ( 'segmented' === $key ) {
+			$css .= '--cmm-tf-bg:var(--cmm-card);';
+		}
+		$bc   = cmm_sanitize_color( $s['tabsfix_border_color'] );
+		$bc   = $bc ? $bc : cmm_sanitize_color( $s['tabsbox_border_color'] );
+		$css .= $bc ? '--cmm-tf-bc:' . $bc . ';' : '';
+		$bs   = '' !== (string) $s['tabsfix_bs'] ? $s['tabsfix_bs'] : $s['tabsbox_bs'];
+		$css .= in_array( $bs, array( 'dashed', 'dotted', 'double' ), true ) ? '--cmm-tf-bs:' . $bs . ';' : '';
+		$sh   = cmm_shadow_css( $s, 'tabsbox', array( 'fixed' ) )['fixed'];
+		$sh   = array_filter( array( 'underline' === $key ? 'inset 0 -1px 0 var(--cmm-line)' : '', 'none' === $sh ? '' : $sh ) );
+		$css .= $sh ? '--cmm-tf-sh:' . implode( ', ', $sh ) . ';' : '';
 		return array( $cls, $css );
 	}
 

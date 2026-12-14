@@ -822,7 +822,7 @@ msgid "Delete"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:221
-#: includes/admin/trait-cmm-admin-fields-box.php:237
+#: includes/admin/trait-cmm-admin-fields-box.php:253
 msgid "None"
 msgstr ""
 
@@ -1836,7 +1836,7 @@ msgid "Distance from the edge"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:285
-#: includes/admin/trait-cmm-admin-fields-box.php:356
+#: includes/admin/trait-cmm-admin-fields-box.php:372
 msgid "Line thickness"
 msgstr ""
 
@@ -1845,7 +1845,7 @@ msgid "Inner line: colour"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:295
-#: includes/admin/trait-cmm-admin-design-menus.php:334
+#: includes/admin/trait-cmm-admin-design-menus.php:332
 msgid "The shadow of the block; off by default."
 msgstr ""
 
@@ -1956,7 +1956,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-pictures.php:227
 #: includes/admin/trait-cmm-admin-design-tabs.php:253
 #: includes/admin/trait-cmm-admin-design-tabs.php:269
-#: includes/admin/trait-cmm-admin-fields-box.php:324
+#: includes/admin/trait-cmm-admin-fields-box.php:340
 msgid "Placement"
 msgstr ""
 
@@ -1986,8 +1986,8 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-complex.php:261
 #: includes/admin/trait-cmm-admin-design-dish-content.php:260
 #: includes/admin/trait-cmm-admin-design-dish-window.php:348
-#: includes/admin/trait-cmm-admin-fields-box.php:273
-#: includes/admin/trait-cmm-admin-fields-box.php:290
+#: includes/admin/trait-cmm-admin-fields-box.php:289
+#: includes/admin/trait-cmm-admin-fields-box.php:306
 msgid "Width"
 msgstr ""
 
@@ -2006,7 +2006,7 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:172
 #: includes/admin/trait-cmm-admin-design-dish-content.php:85
-#: includes/admin/trait-cmm-admin-fields-box.php:351
+#: includes/admin/trait-cmm-admin-fields-box.php:367
 #: includes/admin/trait-cmm-admin-shortcodes.php:81
 #: includes/admin/trait-cmm-admin-shortcodes.php:514
 #: includes/helpers/features.php:88
@@ -2468,7 +2468,7 @@ msgid "No icon"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-filters.php:98
-#: includes/admin/trait-cmm-admin-fields-box.php:352
+#: includes/admin/trait-cmm-admin-fields-box.php:368
 msgid "Remove picture"
 msgstr ""
 
@@ -2599,6 +2599,7 @@ msgid "A click on a menu"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-menus.php:58
+#: includes/admin/trait-cmm-admin-design-menus.php:318
 #: includes/admin/trait-cmm-admin-design-pictures.php:142
 #: includes/admin/trait-cmm-admin-design-pictures.php:365
 #: includes/admin/trait-cmm-admin-design-tabs.php:132
@@ -2636,6 +2637,16 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-menus.php:250
 msgid "The description of each menu (Menus → the menu → Description) under its name, on each screen (the icons at the right choose the screen). On a single page: intro=\"no\" in the shortcode leaves it out."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-menus.php:317
+msgid "normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour); what is empty there is as in normal, only the space over and under it is 0."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-menus.php:361
+#: includes/admin/trait-cmm-admin-design-pictures.php:387
+#: includes/admin/trait-cmm-admin-fields-box.php:251
+msgid "As normal"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-pictures.php:110
@@ -2719,11 +2730,6 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-pictures.php:368
 msgid "Style of the category choice pictures"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:387
-#: includes/admin/trait-cmm-admin-fields-box.php:235
-msgid "As normal"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-pictures.php:405
@@ -2910,95 +2916,95 @@ msgstr ""
 msgid "Set the four together"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:236
+#: includes/admin/trait-cmm-admin-fields-box.php:252
 msgid "Own"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:273
+#: includes/admin/trait-cmm-admin-fields-box.php:289
 msgid "Height"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:290
+#: includes/admin/trait-cmm-admin-fields-box.php:306
 msgid "Empty: the whole column. In % of the column or in px; never wider than the column."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:310
+#: includes/admin/trait-cmm-admin-fields-box.php:326
 msgid "Over the name or under it: its number between two lines (◆ N° 01 ◆), a diamond between them (◆), just a line or your own picture (a flourish, a leaf…)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:320
+#: includes/admin/trait-cmm-admin-fields-box.php:336
 msgid "Ornament"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:326
+#: includes/admin/trait-cmm-admin-fields-box.php:342
 msgid "Above the name"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:327
+#: includes/admin/trait-cmm-admin-fields-box.php:343
 msgid "Below the name"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:331
+#: includes/admin/trait-cmm-admin-fields-box.php:347
 msgid "Kind of ornament"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:334
+#: includes/admin/trait-cmm-admin-fields-box.php:350
 msgid "Number between lines (◆ N° 01 ◆)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:336
+#: includes/admin/trait-cmm-admin-fields-box.php:352
 msgid "Diamond between lines (◆)"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:337
+#: includes/admin/trait-cmm-admin-fields-box.php:353
 msgid "Just a line"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:338
+#: includes/admin/trait-cmm-admin-fields-box.php:354
 msgid "Own picture between lines"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:341
+#: includes/admin/trait-cmm-admin-fields-box.php:357
 msgid "As the name"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:344
+#: includes/admin/trait-cmm-admin-fields-box.php:360
 msgid "Before the number"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:347
+#: includes/admin/trait-cmm-admin-fields-box.php:363
 msgid "Number size"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:355
+#: includes/admin/trait-cmm-admin-fields-box.php:371
 msgid "Line length"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:355
+#: includes/admin/trait-cmm-admin-fields-box.php:371
 msgid "Each of the two lines (just a line: the line). 0: no lines. Empty: 150 px, on a phone 48 px."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:356
+#: includes/admin/trait-cmm-admin-fields-box.php:372
 msgid "A double line needs at least 3 px."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:358
+#: includes/admin/trait-cmm-admin-fields-box.php:374
 msgid "Line style"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:365
+#: includes/admin/trait-cmm-admin-fields-box.php:381
 msgid "Line opacity"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:367
+#: includes/admin/trait-cmm-admin-fields-box.php:383
 msgid "Diamond size"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:371
+#: includes/admin/trait-cmm-admin-fields-box.php:387
 msgid "Colour of the ornament"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-fields-box.php:374
+#: includes/admin/trait-cmm-admin-fields-box.php:390
 msgid "Picture height"
 msgstr ""
 
@@ -4023,7 +4029,7 @@ msgstr ""
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:317
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:367
 #: includes/frontend/trait-cmm-frontend-render.php:204
 msgid "No dishes match the search or filter."
 msgstr ""

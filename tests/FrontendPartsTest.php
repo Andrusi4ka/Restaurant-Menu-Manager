@@ -60,6 +60,25 @@ class FrontendPartsTest extends RMM_Frontend_TestCase {
 		$this->assertStringNotContainsString( 'has-tabsbox', $this->sc( '[cmm_categories menu="' . $this->ids['menu'] . '"]' ) );
 	}
 
+	public function test_the_block_of_the_menu_tabs_at_the_top() {
+		$b    = $this->menu( array( 'name' => 'Lunch' ) );
+		$code = '[cmm_menus menus="' . $this->ids['menu'] . ',' . $b . '" view="tabs"]';
+		$this->settings( array( 'tabsbox_bg' => '#faf6ef', 'tabsbox_shadow' => 1 ) );
+		$this->assertStringNotContainsString( 'has-tabsfix', $this->sc( $code ), 'Nothing of its own: as normal.' );
+		$this->settings( array( 'tabsfix_padding' => array( 'd' => array( '5', '5', '5', '5' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ), 'tabsbox_shadow_mode_fixed' => 'none' ) );
+		$html = $this->sc( $code );
+		$this->assertStringContainsString( 'has-tabsfix has-tabsfix-bg', $html );
+		$this->assertStringContainsString( '--cmm-tf-p-d:5px 5px 5px 5px;', $html );
+		$this->assertStringContainsString( '--cmm-tf-bg:#faf6ef;', $html, 'The background of normal.' );
+		$this->assertStringNotContainsString( '--cmm-tf-sh:', $html );
+		$this->assertStringContainsString( '--cmm-tb-sh:0px 8px', $html );
+		// Only at the top: in its place as before.
+		$this->settings( array( 'tabsbox_bg' => '', 'tabsbox_shadow' => 0, 'tabsfix_bg' => '#ffffff' ) );
+		$html = $this->sc( $code );
+		$this->assertStringNotContainsString( 'has-tabsbox', $html );
+		$this->assertStringContainsString( '--cmm-tf-bg:#ffffff;', $html );
+	}
+
 	public function test_the_names_the_page_stops_at() {
 		$m = $this->ids['menu'];
 		$this->assertStringContainsString( ' cmm-of-menu-' . $m, $this->sc( "[cmm_menu_info menu=\"$m\" show=\"name\"]" ) );

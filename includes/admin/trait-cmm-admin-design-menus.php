@@ -303,17 +303,52 @@ trait CMM_Admin_Design_Menus {
 	}
 
 	/**
-	 * The card of a block: its box on each screen, background, border, shadow (no states, no switch).
+	 * The card of a block: its box on each screen, background, border, shadow (no switch).
 	 *
-	 * @param array  $s  Settings.
-	 * @param string $p  Prefix of the keys: menubox (the head of a menu) | tabsbox (round all the menu tabs).
-	 * @param string $bg The background while it is empty.
+	 * @param array  $s     Settings.
+	 * @param string $p     Prefix of the keys: menubox (the head of a menu) | tabsbox (round all the menu tabs).
+	 * @param string $bg    The background while it is empty.
+	 * @param string $fixed Prefix of its state “fixed” (at the top while scrolling), '' = no states.
 	 */
-	protected static function block_card( $s, $p, $bg = 'rgba(0,0,0,0)' ) {
-		$bd_on = cmm_box_has( $s[ $p . '_border' ] );
+	protected static function block_card( $s, $p, $bg = 'rgba(0,0,0,0)', $fixed = '' ) {
 		?>
 		<div class="cmm-card cmm-<?php echo esc_attr( $p ); ?>">
+			<?php if ( $fixed ) : ?>
+				<?php $tip = __( 'normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour); what is empty there is as in normal, only the space over and under it is 0.', 'restaurant-menu-manager' ); ?>
+				<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'fixed' ), $p ); ?></span></h3>
+			<?php endif; ?>
 			<div class="cmm-boxset__more">
+				<?php if ( $fixed ) : ?>
+				<div class="cmm-stateonly" data-state="normal" data-group="<?php echo esc_attr( $p ); ?>">
+					<?php self::block_fields( $s, $p, $bg, cmm_line_color( $s ) ); ?>
+				</div>
+				<div class="cmm-stateonly" data-state="fixed" data-group="<?php echo esc_attr( $p ); ?>" data-normal="<?php echo esc_attr( $p ); ?>" hidden>
+					<?php self::block_fields( $s, $fixed, $s[ $p . '_bg' ] ? (string) $s[ $p . '_bg' ] : $bg, $s[ $p . '_border_color' ] ? (string) $s[ $p . '_border_color' ] : cmm_line_color( $s ), true ); ?>
+				</div>
+				<?php else : ?>
+					<?php self::block_fields( $s, $p, $bg, cmm_line_color( $s ) ); ?>
+				<?php endif; ?>
+				<div class="cmm-mi-shadow">
+					<?php self::shadow_fields( $s, $p, $fixed ? array( 'fixed' ) : array(), $p, array( 'tip' => __( 'The shadow of the block; off by default.', 'restaurant-menu-manager' ), 'switch' => false ) ); ?>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The fields of a block: its box on each screen, then Background-color → Border-style → Border-color
+	 * (greyed while there is no border: admin-cart.js borderLook()).
+	 *
+	 * @param array  $s     Settings.
+	 * @param string $p     Prefix of the keys.
+	 * @param string $bg    The background while it is empty.
+	 * @param string $bc    The border colour while it is empty.
+	 * @param bool   $state A state of the block: an empty border-style is “As normal”.
+	 */
+	protected static function block_fields( $s, $p, $bg, $bc, $state = false ) {
+		$bd_on = cmm_box_has( $s[ $p . '_border' ] ) || ( $state && cmm_box_has( $s['tabsbox_border'] ) );
+		?>
 				<?php self::frame_field( $s, $p ); ?>
 				<div class="cmm-boxset__border">
 					<div class="cmm-field">
@@ -322,19 +357,17 @@ trait CMM_Admin_Design_Menus {
 					</div>
 					<p class="cmm-field cmm-bdep<?php echo $bd_on ? '' : ' is-off'; ?>"><label for="cmm-<?php echo esc_attr( $p ); ?>-bs">Border-style</label>
 						<select id="cmm-<?php echo esc_attr( $p ); ?>-bs" name="s[<?php echo esc_attr( $p ); ?>_bs]"<?php echo $bd_on ? '' : ' tabindex="-1"'; ?>>
-							<?php self::border_style_options( $s[ $p . '_bs' ] ); ?>
+							<?php if ( $state ) : ?>
+							<option value="" <?php selected( '', (string) $s[ $p . '_bs' ] ); ?>><?php esc_html_e( 'As normal', 'restaurant-menu-manager' ); ?></option>
+							<?php endif; ?>
+							<?php self::border_style_options( $s[ $p . '_bs' ], $state ? '' : 'solid' ); ?>
 						</select>
 					</p>
 					<div class="cmm-field cmm-bdep<?php echo $bd_on ? '' : ' is-off'; ?>">
 						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Border-color' ); ?></label></span>
-						<?php self::color_pick( 's[' . $p . '_border_color]', (string) $s[ $p . '_border_color' ], cmm_line_color( $s ), 'border-color', true ); ?>
+						<?php self::color_pick( 's[' . $p . '_border_color]', (string) $s[ $p . '_border_color' ], $bc, 'border-color', true ); ?>
 					</div>
 				</div>
-				<div class="cmm-mi-shadow">
-					<?php self::shadow_fields( $s, $p, array(), $p, array( 'tip' => __( 'The shadow of the block; off by default.', 'restaurant-menu-manager' ), 'switch' => false ) ); ?>
-				</div>
-			</div>
-		</div>
 		<?php
 	}
 }

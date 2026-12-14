@@ -103,6 +103,31 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertSame( 'classic', cmm_settings()['menu_preset'] );
 	}
 
+	public function test_the_block_at_the_top_takes_what_is_empty_from_normal() {
+		$none = array( '', '', '', '' );
+		$s    = CMM_Admin::sanitize_settings(
+			array(
+				'tabsbox_margin'            => array( 'd' => array( '30', '5', '30', '5' ) ),
+				'tabsbox_padding'           => array( 'd' => array( '20', '20', '20', '20' ), 'm' => array( '8', '8', '8', '8' ) ),
+				'tabsbox_padding_unit'      => array( '%', '%', '%', '%' ),
+				'tabsfix_padding'           => array( 'd' => $none, 't' => array( '6', '', '', '' ) ),
+				'tabsfix_bs'                => 'wavy',
+				'tabsbox_shadow_mode_fixed' => 'own',
+				'tabsbox_shadow_y_fixed'    => '99',
+			)
+		);
+		$this->assertSame( array( '', 'own', '50', '' ), array( $s['tabsfix_bs'], $s['tabsbox_shadow_mode_fixed'], (string) $s['tabsbox_shadow_y_fixed'], (string) $s['tabsbox_shadow_x_fixed'] ) );
+		$box = cmm_tabsfix_box( $s );
+		// Empty on the computer: normal's with its unit; its own from the tablet on; the other sides normal's of that screen.
+		$this->assertEquals( array( 20, '%' ), $box['padding']['d'][0] );
+		$this->assertEquals( array( 6, 'px' ), $box['padding']['t'][0] );
+		$this->assertEquals( array( 6, 'px' ), $box['padding']['m'][0] );
+		$this->assertEquals( array( 8, '%' ), $box['padding']['m'][1] );
+		// The space over and under it is not taken over.
+		$this->assertEquals( array( array( 0, 'px' ), array( 5, 'px' ), array( 0, 'px' ), array( 5, 'px' ) ), $box['margin']['d'] );
+		$this->assertFalse( cmm_tabsfix_on( cmm_default_settings() ) );
+	}
+
 	public function test_the_block_round_the_menu_tabs_is_saved() {
 		$side = array( '10', '20', '10', '20' );
 		$s    = CMM_Admin::sanitize_settings(
@@ -372,7 +397,7 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertStringNotContainsString( '>Alignment <span', $sp );
 		$before = substr( $sp, 0, strpos( $sp, 'name="s[tabs_align][d]"' ) );
 		$this->assertStringStartsWith( '<div class="cmm-sizegrid cmm-sizegrid--4">', substr( $before, strrpos( $before, '<div class="cmm-sizegrid' ) ) );
-		$order = array( 'Presets <span', 'Arrangement <span', 'Style of the menu choice tabs <span', 'id="cmm-ttab-block"', 'id="cmm-ttab-one"', 'id="cmm-ttab-img"', 'id="cmm-ttab-typo"', 'id="cmm-tsub-block" role="tabpanel" aria-labelledby="cmm-ttab-block">', 'name="s[tabsbox_margin][d][0]"', 'name="s[tabsbox_bg]"', 'name="s[tabsbox_bs]"', 'name="s[tabsbox_border_color]"', 'name="s[tabsbox_shadow_x]"', 'id="cmm-tsub-one" role="tabpanel" aria-labelledby="cmm-ttab-one" hidden>', 'cmm-blockstates', 'name="s[tabs_margin][d][0]"', 'name="s[tabs_shadow_x]"', 'id="cmm-tsub-img" role="tabpanel" aria-labelledby="cmm-ttab-img" hidden>', 'name="s[menunav_pics][d]"', 'name="s[menunav_img][d]"', 'id="cmm-tsub-typo"', 'name="s[tabs_font]"', 'name="s[tabs_font_size][d]"', 'cmm-menus-allimg' );
+		$order = array( 'Presets <span', 'Arrangement <span', 'Style of the menu choice tabs <span', 'id="cmm-ttab-block"', 'id="cmm-ttab-one"', 'id="cmm-ttab-img"', 'id="cmm-ttab-typo"', 'id="cmm-tsub-block" role="tabpanel" aria-labelledby="cmm-ttab-block">', 'name="s[tabsbox_margin][d][0]"', 'name="s[tabsbox_bg]"', 'name="s[tabsbox_bs]"', 'name="s[tabsbox_border_color]"', 'data-state="fixed" data-group="tabsbox" data-normal="tabsbox" hidden>', 'name="s[tabsfix_margin][d][0]"', 'name="s[tabsfix_bg]"', 'name="s[tabsfix_bs]"', 'name="s[tabsbox_shadow_x]"', 'name="s[tabsbox_shadow_mode_fixed]"', 'id="cmm-tsub-one" role="tabpanel" aria-labelledby="cmm-ttab-one" hidden>', 'cmm-blockstates">One tab', 'name="s[tabs_margin][d][0]"', 'name="s[tabs_shadow_x]"', 'id="cmm-tsub-img" role="tabpanel" aria-labelledby="cmm-ttab-img" hidden>', 'name="s[menunav_pics][d]"', 'name="s[menunav_img][d]"', 'id="cmm-tsub-typo"', 'name="s[tabs_font]"', 'name="s[tabs_font_size][d]"', 'cmm-menus-allimg' );
 		$this->assertStringNotContainsString( 'Content of the menu tabs', $sp );
 		// One tab: no switch (on when set) – its title with a tip, the states, the fields always shown.
 		$this->assertStringNotContainsString( 'name="s[tabs_box]"', $sp );

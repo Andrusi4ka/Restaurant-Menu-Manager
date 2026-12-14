@@ -252,7 +252,7 @@ trait CMM_Admin_Save_Cards {
 		$out['menuimg_shadow_color'] = $misc ? $misc : 'rgba(0,0,0,0.15)';
 		$out['menuimg_bs'] = self::one_of( $in, 'menuimg_bs', array( 'dashed', 'dotted', 'double' ) );
 		$out['menuimg_bc'] = cmm_sanitize_color( isset( $in['menuimg_bc'] ) ? $in['menuimg_bc'] : '' );
-		$out = array_merge( $out, self::menubox_save( $in ), self::menubox_save( $in, 'tabsbox' ) );
+		$out = array_merge( $out, self::menubox_save( $in ), self::menubox_save( $in, 'tabsbox' ), self::tabsfix_save( $in ) );
 		foreach ( array( 'menutitle_space', 'menudesc_space' ) as $k ) {
 			foreach ( cmm_dev_values( isset( $in[ $k ] ) ? $in[ $k ] : array() ) as $dev => $one ) {
 				$out[ $k ][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 200, (int) $one ) ) : '';

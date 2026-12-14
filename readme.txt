@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,9 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 The icons for the menu tabs (Settings → Appearance → Choosing a menu → Style of the menu choice tabs → Image → Icon) are Font Awesome Free icons by Fonticons, Inc. (https://fontawesome.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They are kept in assets/icons/fa-icons.json, made with tools/build-fa-icons.php.
 
 == Changelog ==
+
+= 1.16.0 =
+* Appearance → Choosing a menu → Style of the menu choice tabs → Block: two states – normal (in its place on the page) and fixed (while it stays at the top as the page scrolls) – each with its margin, border, padding and corners on each screen, background, border and shadow. What is empty in fixed is as in normal, shown greyed; nothing set there: as before.
 
 = 1.15.0 =
 * Appearance → Choosing a menu → Style of the menu choice tabs: the tab Block is now the block round all the tabs – margin, border, padding and corners on each screen, background, border and shadow. With a background it is also the bar that stays at the top while scrolling. Empty: as before.

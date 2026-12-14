@@ -825,7 +825,7 @@ msgid "Delete"
 msgstr "Видалити"
 
 #: includes/admin/trait-cmm-admin-assets.php:221
-#: includes/admin/trait-cmm-admin-fields-box.php:237
+#: includes/admin/trait-cmm-admin-fields-box.php:253
 msgid "None"
 msgstr "Немає"
 
@@ -1839,7 +1839,7 @@ msgid "Distance from the edge"
 msgstr "Відстань від краю"
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:285
-#: includes/admin/trait-cmm-admin-fields-box.php:356
+#: includes/admin/trait-cmm-admin-fields-box.php:372
 msgid "Line thickness"
 msgstr "Товщина ліній"
 
@@ -1848,7 +1848,7 @@ msgid "Inner line: colour"
 msgstr "Внутрішня лінія: колір"
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:295
-#: includes/admin/trait-cmm-admin-design-menus.php:334
+#: includes/admin/trait-cmm-admin-design-menus.php:332
 msgid "The shadow of the block; off by default."
 msgstr "Тінь блоку; за замовчуванням вимкнена."
 
@@ -1959,7 +1959,7 @@ msgstr "Внизу екрана (sticky)"
 #: includes/admin/trait-cmm-admin-design-pictures.php:227
 #: includes/admin/trait-cmm-admin-design-tabs.php:253
 #: includes/admin/trait-cmm-admin-design-tabs.php:269
-#: includes/admin/trait-cmm-admin-fields-box.php:324
+#: includes/admin/trait-cmm-admin-fields-box.php:340
 msgid "Placement"
 msgstr "Розміщення"
 
@@ -1989,8 +1989,8 @@ msgstr "Додати меню"
 #: includes/admin/trait-cmm-admin-design-complex.php:261
 #: includes/admin/trait-cmm-admin-design-dish-content.php:260
 #: includes/admin/trait-cmm-admin-design-dish-window.php:348
-#: includes/admin/trait-cmm-admin-fields-box.php:273
-#: includes/admin/trait-cmm-admin-fields-box.php:290
+#: includes/admin/trait-cmm-admin-fields-box.php:289
+#: includes/admin/trait-cmm-admin-fields-box.php:306
 msgid "Width"
 msgstr "Ширина"
 
@@ -2009,7 +2009,7 @@ msgstr "Контурна"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:172
 #: includes/admin/trait-cmm-admin-design-dish-content.php:85
-#: includes/admin/trait-cmm-admin-fields-box.php:351
+#: includes/admin/trait-cmm-admin-fields-box.php:367
 #: includes/admin/trait-cmm-admin-shortcodes.php:81
 #: includes/admin/trait-cmm-admin-shortcodes.php:514
 #: includes/helpers/features.php:88
@@ -2472,7 +2472,7 @@ msgid "No icon"
 msgstr "Без іконки"
 
 #: includes/admin/trait-cmm-admin-design-filters.php:98
-#: includes/admin/trait-cmm-admin-fields-box.php:352
+#: includes/admin/trait-cmm-admin-fields-box.php:368
 msgid "Remove picture"
 msgstr "Прибрати зображення"
 
@@ -2603,6 +2603,7 @@ msgid "A click on a menu"
 msgstr "Клік по меню"
 
 #: includes/admin/trait-cmm-admin-design-menus.php:58
+#: includes/admin/trait-cmm-admin-design-menus.php:318
 #: includes/admin/trait-cmm-admin-design-pictures.php:142
 #: includes/admin/trait-cmm-admin-design-pictures.php:365
 #: includes/admin/trait-cmm-admin-design-tabs.php:132
@@ -2641,6 +2642,16 @@ msgstr "Назва кожного меню над його стравами, д�
 #: includes/admin/trait-cmm-admin-design-menus.php:250
 msgid "The description of each menu (Menus → the menu → Description) under its name, on each screen (the icons at the right choose the screen). On a single page: intro=\"no\" in the shortcode leaves it out."
 msgstr "Опис кожного меню (Меню → меню → Опис) під його назвою, для кожного екрана (значки праворуч вибирають екран). На окремій сторінці intro=\"no\" у шорткоді його прибирає."
+
+#: includes/admin/trait-cmm-admin-design-menus.php:317
+msgid "normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour); what is empty there is as in normal, only the space over and under it is 0."
+msgstr "normal: на своєму місці сторінки. fixed: коли блок зафіксований угорі під час прокрутки (Поведінка); порожнє там береться з normal, лише відступи над і під блоком дорівнюють 0."
+
+#: includes/admin/trait-cmm-admin-design-menus.php:361
+#: includes/admin/trait-cmm-admin-design-pictures.php:387
+#: includes/admin/trait-cmm-admin-fields-box.php:251
+msgid "As normal"
+msgstr "Як звичайно"
 
 #: includes/admin/trait-cmm-admin-design-pictures.php:110
 msgid "A grid: the pictures in rows of the number of Columns. One row: all in one row, the visitor scrolls it sideways (Columns: how many show at a time). Empty on a tablet or phone: as on the larger screen."
@@ -2724,11 +2735,6 @@ msgstr "hover і active: рамка малюється поверх зображ
 #: includes/admin/trait-cmm-admin-design-pictures.php:368
 msgid "Style of the category choice pictures"
 msgstr "Стиль зображення вибору категорії"
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:387
-#: includes/admin/trait-cmm-admin-fields-box.php:235
-msgid "As normal"
-msgstr "Як звичайно"
 
 #: includes/admin/trait-cmm-admin-design-pictures.php:405
 #: includes/admin/trait-cmm-admin-design-tabs.php:383
@@ -2914,95 +2920,95 @@ msgstr "Екран"
 msgid "Set the four together"
 msgstr "Налаштувати всі чотири разом"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:236
+#: includes/admin/trait-cmm-admin-fields-box.php:252
 msgid "Own"
 msgstr "Власний"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:273
+#: includes/admin/trait-cmm-admin-fields-box.php:289
 msgid "Height"
 msgstr "Висота"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:290
+#: includes/admin/trait-cmm-admin-fields-box.php:306
 msgid "Empty: the whole column. In % of the column or in px; never wider than the column."
 msgstr "Порожньо: на всю колонку. У % від колонки або в px; ніколи не ширше за колонку."
 
-#: includes/admin/trait-cmm-admin-fields-box.php:310
+#: includes/admin/trait-cmm-admin-fields-box.php:326
 msgid "Over the name or under it: its number between two lines (◆ N° 01 ◆), a diamond between them (◆), just a line or your own picture (a flourish, a leaf…)."
 msgstr "Над назвою або під нею: її номер між двома лініями (◆ N° 01 ◆), ромб між ними (◆), просто лінія або ваша картинка (завиток, листочок…)."
 
-#: includes/admin/trait-cmm-admin-fields-box.php:320
+#: includes/admin/trait-cmm-admin-fields-box.php:336
 msgid "Ornament"
 msgstr "Орнамент"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:326
+#: includes/admin/trait-cmm-admin-fields-box.php:342
 msgid "Above the name"
 msgstr "Над назвою"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:327
+#: includes/admin/trait-cmm-admin-fields-box.php:343
 msgid "Below the name"
 msgstr "Під назвою"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:331
+#: includes/admin/trait-cmm-admin-fields-box.php:347
 msgid "Kind of ornament"
 msgstr "Вид орнаменту"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:334
+#: includes/admin/trait-cmm-admin-fields-box.php:350
 msgid "Number between lines (◆ N° 01 ◆)"
 msgstr "Номер між лініями (◆ N° 01 ◆)"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:336
+#: includes/admin/trait-cmm-admin-fields-box.php:352
 msgid "Diamond between lines (◆)"
 msgstr "Ромб між лініями (◆)"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:337
+#: includes/admin/trait-cmm-admin-fields-box.php:353
 msgid "Just a line"
 msgstr "Просто лінія"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:338
+#: includes/admin/trait-cmm-admin-fields-box.php:354
 msgid "Own picture between lines"
 msgstr "Своя картинка між лініями"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:341
+#: includes/admin/trait-cmm-admin-fields-box.php:357
 msgid "As the name"
 msgstr "Як назва"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:344
+#: includes/admin/trait-cmm-admin-fields-box.php:360
 msgid "Before the number"
 msgstr "Перед номером"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:347
+#: includes/admin/trait-cmm-admin-fields-box.php:363
 msgid "Number size"
 msgstr "Розмір номера"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:355
+#: includes/admin/trait-cmm-admin-fields-box.php:371
 msgid "Line length"
 msgstr "Довжина ліній"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:355
+#: includes/admin/trait-cmm-admin-fields-box.php:371
 msgid "Each of the two lines (just a line: the line). 0: no lines. Empty: 150 px, on a phone 48 px."
 msgstr "Кожної з двох ліній (для «Просто лінія» – цієї лінії). 0 – без ліній. Порожньо: 150 px, на телефоні 48 px."
 
-#: includes/admin/trait-cmm-admin-fields-box.php:356
+#: includes/admin/trait-cmm-admin-fields-box.php:372
 msgid "A double line needs at least 3 px."
 msgstr "Для подвійної лінії потрібно щонайменше 3 px."
 
-#: includes/admin/trait-cmm-admin-fields-box.php:358
+#: includes/admin/trait-cmm-admin-fields-box.php:374
 msgid "Line style"
 msgstr "Стиль ліній"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:365
+#: includes/admin/trait-cmm-admin-fields-box.php:381
 msgid "Line opacity"
 msgstr "Непрозорість ліній"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:367
+#: includes/admin/trait-cmm-admin-fields-box.php:383
 msgid "Diamond size"
 msgstr "Розмір ромба"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:371
+#: includes/admin/trait-cmm-admin-fields-box.php:387
 msgid "Colour of the ornament"
 msgstr "Колір орнаменту"
 
-#: includes/admin/trait-cmm-admin-fields-box.php:374
+#: includes/admin/trait-cmm-admin-fields-box.php:390
 msgid "Picture height"
 msgstr "Висота картинки"
 
@@ -4029,7 +4035,7 @@ msgstr "вкажіть категорію: [cmm_category id=\"…\"]."
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr "Зараз на сайті не показано жодного меню. Увімкніть «Показувати на сайті» в меню."
 
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:317
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:367
 #: includes/frontend/trait-cmm-frontend-render.php:204
 msgid "No dishes match the search or filter."
 msgstr "Немає страв, що відповідають пошуку чи фільтру."

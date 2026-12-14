@@ -376,6 +376,52 @@ function cmm_tabsbox_on( $s ) {
 }
 
 /**
+ * Anything set for the block round the menu tabs while it stays at the top (its state “fixed”)?
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_tabsfix_on( $s ) {
+	return cmm_box_on( array( 'tabsfix_box' => '' ) + $s, 'tabsfix', array( 'tabsfix_bs', 'tabsfix_bg', 'tabsfix_border_color', 'tabsbox_shadow_mode_fixed' ) );
+}
+
+/**
+ * The box of the block round the menu tabs while it stays at the top, on each screen: its own number (an empty
+ * tablet / phone: the larger screen's own), else the normal state's of that screen with its unit. The space over
+ * and under it is not taken over: there it would only move the block away from its place.
+ *
+ * @param array $s   Settings.
+ * @param bool  $own Its own numbers too (false: only what an empty field takes).
+ * @return array group => 'd' | 't' | 'm' => 4 of [ number, unit ].
+ */
+function cmm_tabsfix_box( $s, $own = true ) {
+	$out  = array();
+	$look = cmm_tabsbox_look( $s );
+	foreach ( array_keys( cmm_box_groups() ) as $g ) {
+		$max   = 'radius' === $g ? cmm_radius_max() : cmm_box_max();
+		$units = array();
+		foreach ( array( 'tabsbox', 'tabsfix' ) as $p ) {
+			$units[ $p ] = 'border' === $g ? array_fill( 0, 4, 'px' ) : cmm_box_units( $s[ $p . '_' . $g . '_unit' ] );
+		}
+		$mine = cmm_box_clamp( cmm_box_value( $s[ 'tabsfix_' . $g ], $max ), $units['tabsfix'], 50 );
+		$prev = array( '', '', '', '' );
+		foreach ( cmm_look_box( $s, 'tabsbox', $g, $look ) as $dev => $nums ) {
+			foreach ( $nums as $i => $n ) {
+				$prev[ $i ] = '' !== $mine[ $dev ][ $i ] ? $mine[ $dev ][ $i ] : $prev[ $i ];
+				if ( $own && '' !== $prev[ $i ] ) {
+					$out[ $g ][ $dev ][ $i ] = array( $prev[ $i ], $units['tabsfix'][ $i ] );
+				} elseif ( 'margin' === $g && 0 === $i % 2 ) {
+					$out[ $g ][ $dev ][ $i ] = array( 0, 'px' );
+				} else {
+					$out[ $g ][ $dev ][ $i ] = array( $n, $units['tabsbox'][ $i ] );
+				}
+			}
+		}
+	}
+	return $out;
+}
+
+/**
  * Style of the menu (Appearance → Menu → Style of the menu → Block) on? No switch: on when something of its own
  * is set (a switch saved before is not taken).
  *

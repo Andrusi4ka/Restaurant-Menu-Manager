@@ -1233,7 +1233,8 @@
 	function tabsToCopy(part) {
 		var boxes = groupBoxes(part);
 		var last = boxes[boxes.length - 1];
-		if (!last || part.parentElement.contains(last)) { return; }
+		// With a look of its own at the top (Block → fixed): always the copy, so the page does not move when it changes.
+		if (!last || (part.parentElement.contains(last) && !$('.has-tabsfix', part))) { return; }
 		part.classList.remove('cmm-part--sticky');
 		part.classList.add('cmm-part--sticktabs');
 	}

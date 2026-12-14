@@ -109,6 +109,27 @@ trait CMM_Admin_Save_Looks {
 	}
 
 	/**
+	 * The block round the menu tabs while it stays at the top (its state “fixed”), made safe; empty: as normal.
+	 *
+	 * @param array $in Sent settings.
+	 * @return array
+	 */
+	protected static function tabsfix_save( $in ) {
+		$out = array();
+		self::save_frame( $in, 'tabsfix', $out );
+		foreach ( array( 'tabsfix_bg', 'tabsfix_border_color', 'tabsbox_shadow_color_fixed' ) as $k ) {
+			$out[ $k ] = cmm_sanitize_color( isset( $in[ $k ] ) ? $in[ $k ] : '' );
+		}
+		$out['tabsfix_bs']                = self::one_of( $in, 'tabsfix_bs', array( 'solid', 'dashed', 'dotted', 'double' ) );
+		$out['tabsbox_shadow_mode_fixed'] = self::one_of( $in, 'tabsbox_shadow_mode_fixed', array( 'own', 'none' ) );
+		foreach ( array( 'x' => array( -50, 50 ), 'y' => array( -50, 50 ), 'blur' => array( 0, 100 ), 'spread' => array( -30, 30 ) ) as $k => $lim ) {
+			$k         = 'tabsbox_shadow_' . $k . '_fixed';
+			$out[ $k ] = self::num_in( isset( $in[ $k ] ) ? $in[ $k ] : '', $lim[0], $lim[1] );
+		}
+		return $out;
+	}
+
+	/**
 	 * The picture, name, description and block of a category from the settings
 	 * form, made safe (Appearance → Categories) – or the same settings of a
 	 * complex menu shown as a category (prefix “fx”, Appearance → Complex menu).

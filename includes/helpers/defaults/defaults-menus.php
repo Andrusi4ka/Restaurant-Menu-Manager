@@ -199,6 +199,27 @@ function cmm_defaults_menus() {
 		'tabsbox_shadow_blur'   => 20,
 		'tabsbox_shadow_spread' => 0,
 		'tabsbox_shadow_color'  => 'rgba(0,0,0,0.15)',
+		// The same block while it stays at the top (its state “fixed”); empty: as normal (cmm_tabsfix_box()).
+		'tabsfix_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabsfix_margin_link'   => 0,
+		'tabsfix_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabsfix_border_link'   => 1,
+		'tabsfix_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabsfix_padding_link'  => 1,
+		'tabsfix_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabsfix_radius_link'   => 1,
+		'tabsfix_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'tabsfix_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'tabsfix_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'tabsfix_bg'            => '',
+		'tabsfix_border_color'  => '',
+		'tabsfix_bs'            => '', // '' (as normal) | solid | dashed | dotted | double.
+		'tabsbox_shadow_mode_fixed'   => '', // '' (as normal) | own | none.
+		'tabsbox_shadow_x_fixed'      => '',
+		'tabsbox_shadow_y_fixed'      => '',
+		'tabsbox_shadow_blur_fixed'   => '',
+		'tabsbox_shadow_spread_fixed' => '',
+		'tabsbox_shadow_color_fixed'  => '',
 		// The icon of the menu tabs (Choosing a menu → Style of the menu choice tabs → Icon): one for every tab,
 		// a Font Awesome Free icon ('' = none; 's:name' solid, 'r:name' regular), its path kept when saved.
 		'tabicon'            => '',

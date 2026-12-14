@@ -131,6 +131,39 @@
 		});
 	}
 
+	// A block with a state “fixed” (the menu tabs' block at the top): what is empty there is as in normal – its
+	// numbers with their units and its colours, greyed, as they are now (the space over and under it: 0).
+	function syncFixed() {
+		$('.cmm-stateonly[data-normal]').each(function () {
+			var $card = $(this).closest('.cmm-card');
+			var $n = $card.find('.cmm-boxfield[data-prefix="' + $(this).data('normal') + '"]');
+			var $f = $(this).find('.cmm-boxfield');
+			GROUPS.forEach(function (g) {
+				[0, 1, 2, 3].forEach(function (part) {
+					var none = g === 'margin' && part % 2 === 0;
+					var own = false;
+					DEVS.forEach(function (dev) {
+						var $i = boxInput($f, g, part, dev);
+						var v = none ? 0 : boxValue($n, g, part, dev);
+						own = own || $i.val() !== '';
+						if (dev === 'd') { $i.attr('placeholder', String(v)); } else { $i.data('look', v); }
+					});
+					if (own || none || g === 'border') { return; }
+					var unit = $n.find('.cmm-bm__uval[data-group="' + g + '"][data-part="' + part + '"]').val();
+					var $u = $f.find('.cmm-bm__uval[data-group="' + g + '"][data-part="' + part + '"]').val(unit);
+					$u.closest('.cmm-bm__part').find('.cmm-bm__uswitch button').each(function () { $(this).attr('aria-pressed', $(this).data('unit') === unit ? 'true' : 'false'); });
+				});
+			});
+			var $from = $n.nextAll('.cmm-boxset__border').find('.cmm-color-pick');
+			$(this).find('.cmm-color-pick').each(function (i) {
+				var $p = $from.eq(i);
+				var col = $p.find('.cmm-color-pick__value').val() || $p.attr('data-default');
+				$(this).attr('data-default', col);
+				if (!$(this).find('.cmm-color-pick__value').val()) { $(this).find('.cmm-color-pick__chip').css('background-color', col); }
+			});
+		});
+	}
+
 	// What shows: the inputs of the screen and the state chosen (margin and
 	// padding: normal's, greyed in hover / active), the fields of the state.
 	function showFields() {
@@ -149,6 +182,7 @@
 			this.hidden = !($(this).data('dev') === curDev && stateOk);
 		});
 		$('.cmm-stateonly').each(function () { this.hidden = $(this).data('state') !== stateOf($(this).data('group')); });
+		syncFixed();
 		borderLook();
 		$('.cmm-boxfield').each(function () { syncBox($(this)); });
 	}
