@@ -85,7 +85,13 @@ trait CMM_REST_Menus {
 		$old      = $id ? CMM_DB::menu( $id ) : null;
 		$settings = $old ? $old['settings'] : CMM_DB::default_menu_settings();
 		if ( isset( $p['image_id'] ) ) {
+			if ( absint( $p['image_id'] ) !== (int) $settings['image_id'] ) {
+				$settings['image_focus'] = ''; // Another picture: not the old one's focus point.
+			}
 			$settings['image_id'] = absint( $p['image_id'] );
+		}
+		if ( isset( $p['image_focus'] ) ) {
+			$settings['image_focus'] = cmm_image_focus( $p['image_focus'] );
 		}
 		// A complex menu put together by the customer: its numbers of dishes and prices; the price per
 		// person of the menu is then the lowest of them (shown where one price is shown).

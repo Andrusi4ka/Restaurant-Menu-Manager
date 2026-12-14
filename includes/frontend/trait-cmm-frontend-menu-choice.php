@@ -51,7 +51,7 @@ trait CMM_Frontend_Menu_Choice {
 			$name   = cmm_t( $m['name'], "menu_{$m['id']}_name" );
 			$n      = count( CMM_Quote::catalogue( $m ) ); // Dishes shown now.
 			$total += $n;
-			$tiles .= self::tile( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"', $name, self::tile_pic( isset( $m['settings']['image_id'] ) ? $m['settings']['image_id'] : 0, $name ), $n, false, $s );
+			$tiles .= self::tile( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"', $name, self::tile_pic( isset( $m['settings']['image_id'] ) ? $m['settings']['image_id'] : 0, $name, false, isset( $m['settings']['image_focus'] ) ? $m['settings']['image_focus'] : '', $s ), $n, false, $s );
 		}
 		// “All”: own picture (Settings → Appearance) or four small squares.
 		$all = $jump ? '' : self::tile( ' data-menu-filter="" aria-pressed="true"', __( 'All', 'restaurant-menu-manager' ), self::tile_pic( $s['menus_all_img'], '', true ), $total, true, $s );

@@ -154,6 +154,19 @@ class FrontendCartTest extends RMM_Frontend_TestCase {
 		$this->assertSame( 'catalog_commerce', rmm_vc_mapped()['base'] );
 	}
 
+	public function test_wpbakery_names_under_the_shortcodes() {
+		wp_register_script( 'vc-backend-min-js', 'https://example.org/vc.js', array(), '1', true );
+		$hidden = $this->category( array( 'name' => 'Secret', 'is_hidden' => 1 ) );
+		$draft  = $this->menu( array( 'name' => 'Draft & co', 'status' => 'draft' ) );
+		CMM_WPBakery::names_assets();
+		$this->assertTrue( wp_script_is( 'cmm-admin-wpbakery' ) );
+		$data = wp_scripts()->get_data( 'cmm-admin-wpbakery', 'data' );
+		$this->assertSame( 1, preg_match( '/CMM_WPB = (\{.*\});/', $data, $m ) );
+		$d = json_decode( $m[1], true );
+		$this->assertSame( array( 'Draft & co', 0 ), $d['menus'][ $draft ] );
+		$this->assertSame( array( 'Secret', 0 ), $d['cats'][ $hidden ] );
+	}
+
 	public function test_texts_of_the_owner_are_shown_on_the_website() {
 		$key = CMM_Texts::key( 'Your order' );
 		CMM_Texts::save( array( $key => ' Basket <b>x</b> ', 'unknown' => 'x', CMM_Texts::key( 'Add' ) => '' ) );

@@ -193,7 +193,7 @@ trait CMM_Frontend_Info {
 				return '';
 			}
 			// On its own: the category's name as its text.
-			$html = '<div class="cmm-cat__img">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
+			$html = '<div class="cmm-cat__img">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) + self::cat_crop( $cat, 'large' ) ) . '</div>';
 			$show = 'image';
 		}
 		return self::part_open( 'category', $atts, 'cmm-part--category-' . $show . ( 'name' === $show ? ' cmm-of-cat-' . $id : '' ) ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above (cmm_rich_html(): wp_kses_post).

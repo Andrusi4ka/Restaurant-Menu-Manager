@@ -119,6 +119,16 @@
 .cmm-tile.has-image .cmm-tile__btn:hover .cmm-tile__change, .cmm-tile.has-image .cmm-tile__btn:focus-visible .cmm-tile__change { opacity: 1; }
 .cmm-tile.has-image .cmm-tile__remove { display: flex; align-items: center; justify-content: center; }
 
+/* Focus point (category and menu window): the whole picture, what is seen of it on the website in the frame, the point to drag */
+.cmm-focus { margin-top: 14px; }
+.cmm-focus[hidden] { display: none; }
+.cmm-focus__label { font-weight: 600; }
+.cmm-focus__pic { position: relative; display: block; width: fit-content; max-width: 100%; margin: 6px 0; overflow: hidden; border-radius: 6px; background: #1d2327; cursor: crosshair; touch-action: none; user-select: none; }
+.cmm-focus__pic:focus-visible { outline: 3px solid #72aee6; outline-offset: 2px; }
+.cmm-focus__pic img { display: block; max-width: 100%; max-height: 240px; width: auto; height: auto; pointer-events: none; }
+.cmm-focus__frame { position: absolute; box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 0 0 2000px rgba(0,0,0,.5); pointer-events: none; }
+.cmm-focus__dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: var(--cmm-a); box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 1px 4px rgba(0,0,0,.5); pointer-events: none; }
+
 /* On/off switch (checkbox with role="switch") in the plugin's blue */
 .cmm-switch { display: inline-flex; align-items: center; gap: 12px; margin: 18px 0 6px; font-size: 16px; font-weight: 600; cursor: pointer; user-select: none; }
 .cmm-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }

@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CMM_Install {
 
-	const DB_VERSION = '1.0.5'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed; 1.0.4: the cron of the planned prices removed; 1.0.5: menus.active_from, active_to (the season) removed
+	const DB_VERSION = '1.0.6'; // 1.0.1: categories.image_id; 1.0.2: menus.parent_id; 1.0.3: dishes.badges removed; 1.0.4: the cron of the planned prices removed; 1.0.5: menus.active_from, active_to (the season) removed; 1.0.6: categories.image_focus
 
 	/**
 	 * Activation.
@@ -117,6 +117,7 @@ class CMM_Install {
   slug varchar(200) NOT NULL DEFAULT '',
   description text NULL,
   image_id bigint(20) unsigned NOT NULL DEFAULT 0,
+  image_focus varchar(7) NOT NULL DEFAULT '',
   is_hidden tinyint(1) NOT NULL DEFAULT 0,
   sort_order int(11) NOT NULL DEFAULT 0,
   created_at datetime NULL,

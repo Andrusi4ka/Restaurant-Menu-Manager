@@ -380,6 +380,9 @@ trait CMM_Backup_Restore {
 			$old             = absint( $row['image_id'] );
 			$row['image_id'] = isset( $map[ $old ] ) ? $map[ $old ] : 0;
 		}
+		if ( array_key_exists( 'image_focus', $row ) ) {
+			$row['image_focus'] = cmm_image_focus( $row['image_focus'] );
+		}
 		return $row;
 	}
 }

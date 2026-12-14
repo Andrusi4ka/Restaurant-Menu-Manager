@@ -20,7 +20,7 @@
 				field(T.menuName, '<input type="text" name="name" class="cmm-input-big" value="' + esc(m.name) + '" placeholder="' + esc(T.menuExample) + '" required>') +
 				feat('menu_nested', menuParentField(m)) +
 				// Shown when the menus are pictures on the website (Settings → Appearance).
-				feat('menu_image', field(T.menuImage, imageFieldHtml(m.image_id || 0, m.image_url || ''))) +
+				feat('menu_image', field(T.menuImage, focusImageHtml($.extend({ focus: m.settings && m.settings.image_focus }, m), C.picRatio && C.picRatio.menu))) +
 				feat('menu_desc', field(need('menu_desc') ? T.menuIntroReq : T.menuIntro, ed.html))) +
 			// “Complex menu”: one set of dishes for a price per person (the dishes are
 			// one list on the website, without categories or own prices). Off: every
@@ -62,6 +62,7 @@
 		openDrawer(isNew ? T.newMenu : sprintf(T.editMenu, m.name), $body, 'wide');
 		bindMenuDishPicker($form);
 		bindImageField($form);
+		bindFocus($form);
 		var menuFields = function () {
 			return [
 				['menu_desc', $form.find('#' + ed.id), T.menuIntroReq],
@@ -128,6 +129,7 @@
 				name: val('name'),
 				description: editorValue(ed.id),
 				image_id: Number($form.find('[name="image_id"]').val()) || 0,
+				image_focus: focusValue($form),
 				published: $form.find('[name="visible"]').is(':checked') ? 1 : 0,
 				parent_id: Number(val('parent_id')) || 0,
 				menu_type: $form.find('[name="complex"]').is(':checked') ? 'fixed' : 'alacarte',

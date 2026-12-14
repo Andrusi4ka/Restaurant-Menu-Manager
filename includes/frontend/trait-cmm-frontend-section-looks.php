@@ -24,8 +24,26 @@ trait CMM_Frontend_Section_Looks {
 		$image = $images && ! empty( $cat['image_id'] ) ? cmm_image_id( $cat['image_id'] ) : 0;
 		if ( $image ) {
 			// Decorative: the category name follows as the heading.
-			echo '<div class="cmm-cat__img' . esc_attr( $cls ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>';
+			echo '<div class="cmm-cat__img' . esc_attr( $cls ) . '">' . wp_get_attachment_image( $image, $size, false, array( 'loading' => 'lazy', 'alt' => '' ) + self::cat_crop( $cat, $size, $s ) ) . '</div>';
 		}
+	}
+
+	/**
+	 * How the picture of a category is cut to its proportions: its focus point and files (cmm_crop_attrs()).
+	 *
+	 * @param array  $cat  Category.
+	 * @param string $size Image size.
+	 * @param array  $s    Settings for its proportions (null: the saved ones).
+	 * @return array
+	 */
+	protected static function cat_crop( $cat, $size, $s = null ) {
+		$s = null === $s ? cmm_settings() : $s;
+		return cmm_crop_attrs(
+			(int) $cat['image_id'],
+			$size,
+			isset( $cat['image_focus'] ) ? $cat['image_focus'] : '',
+			cmm_ratio_chain( cmm_dev_pairs( $s['catimg_ratio_w'], $s['catimg_ratio_h'] ), array_fill_keys( array( 'd', 't', 'm' ), array( 16, 9 ) ) )
+		);
 	}
 
 	/**
@@ -386,7 +404,8 @@ trait CMM_Frontend_Section_Looks {
 		if ( ! $id || ! array_filter( $on ) ) {
 			return '';
 		}
-		$img = wp_get_attachment_image( $id, 'large', false, array( 'alt' => '', 'loading' => 'lazy' ) );
+		$crop = cmm_crop_attrs( $id, 'large', isset( $menu['settings']['image_focus'] ) ? $menu['settings']['image_focus'] : '', cmm_menuimg_ratios( $s ) );
+		$img  = wp_get_attachment_image( $id, 'large', false, array( 'alt' => '', 'loading' => 'lazy' ) + $crop );
 		if ( ! $img ) {
 			return '';
 		}

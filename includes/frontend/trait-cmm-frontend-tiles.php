@@ -37,10 +37,13 @@ trait CMM_Frontend_Tiles {
 	 * @param int    $image Attachment id.
 	 * @param string $name  Name.
 	 * @param bool   $all   “All”.
+	 * @param string $focus Its focus point.
+	 * @param array  $s     Settings of the pictures (menus_…; null: none, not cut by them).
 	 * @return string
 	 */
-	protected static function tile_pic( $image, $name, $all = false ) {
-		$img = (int) $image ? wp_get_attachment_image( (int) $image, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) ) : '';
+	protected static function tile_pic( $image, $name, $all = false, $focus = '', $s = null ) {
+		$crop = (int) $image && $s ? cmm_crop_attrs( (int) $image, 'medium_large', $focus, self::tile_ratios( cmm_menus_preset_view( cmm_menus_label_view( cmm_menus_box_view( cmm_tile_migrate( $s ) ) ) ) ) ) : array();
+		$img  = (int) $image ? wp_get_attachment_image( (int) $image, 'medium_large', false, array( 'loading' => 'lazy', 'alt' => '' ) + $crop ) : '';
 		if ( $img ) {
 			return '<span class="cmm-menutile__img">' . $img . '</span>';
 		}
@@ -48,6 +51,17 @@ trait CMM_Frontend_Tiles {
 			return '<span class="cmm-menutile__img is-all" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span>';
 		}
 		return '<span class="cmm-menutile__img is-empty" aria-hidden="true"><span class="cmm-menutile__letter">' . esc_html( mb_strtoupper( mb_substr( trim( $name ), 0, 1 ) ) ) . '</span></span>';
+	}
+
+	/**
+	 * The proportions of the picture buttons: own on each screen, else the
+	 * larger screen's, the computer the preset's.
+	 *
+	 * @param array $s Settings as tiles_nav() reads them.
+	 * @return array 'd' | 't' | 'm' => [ width, height ].
+	 */
+	protected static function tile_ratios( $s ) {
+		return cmm_ratio_chain( cmm_tile_ratio_pairs( $s ), array_fill_keys( array( 'd', 't', 'm' ), cmm_menus_preset( $s )['ratio'] ) );
 	}
 
 	/**
@@ -81,11 +95,8 @@ trait CMM_Frontend_Tiles {
 			$vars .= '--cmm-cols-' . $dev . ':' . max( 1, min( 6, (int) ( isset( $cols[ $dev ] ) ? $cols[ $dev ] : 3 ) ) ) . ';--cmm-gap-' . $dev . ':' . max( 0, min( 60, (int) $gap[ $dev ] ) ) . 'px;';
 		}
 		// Shape: own ratio on each screen (else the larger screen's, the computer the preset's), corners, frame.
-		$pairs = cmm_tile_ratio_pairs( $s );
-		$prev  = cmm_menus_preset( $s )['ratio'];
-		foreach ( $pairs as $dev => $pair ) {
-			$prev  = '' !== $pair[0] ? $pair : $prev;
-			$vars .= '--cmm-tile-ratio-' . $dev . ':' . $prev[0] . ' / ' . $prev[1] . ';';
+		foreach ( self::tile_ratios( $s ) as $dev => $pair ) {
+			$vars .= '--cmm-tile-ratio-' . $dev . ':' . $pair[0] . ' / ' . $pair[1] . ';';
 		}
 		$vars .= self::tile_box_vars( $s );
 		list( $more, $state_classes ) = self::tile_state_vars( $s );

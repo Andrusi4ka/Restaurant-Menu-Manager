@@ -162,6 +162,12 @@ trait CMM_Admin_Assets {
 				'feat'       => array_map( 'cmm_feature', array_combine( array_keys( cmm_features() ), array_keys( cmm_features() ) ) ),
 				// Settings → General → Dish fields / Menu fields: must be filled in (checked again by the server).
 				'req'        => array_map( 'cmm_required', array_combine( cmm_required_keys(), cmm_required_keys() ) ),
+				// The proportions of the pictures on a computer: the frame at the focus point.
+				'picRatio'   => array(
+					'category' => cmm_ratio_chain( cmm_dev_pairs( $s['catimg_ratio_w'], $s['catimg_ratio_h'] ), array_fill_keys( array( 'd', 't', 'm' ), array( 16, 9 ) ) )['d'],
+					// The photo over the menu's name when it is on, else the menus as pictures.
+					'menu'     => cmm_dev_bools( $s['menuimg_show'] )['d'] ? cmm_menuimg_ratios( $s )['d'] : cmm_ratio_chain( cmm_tile_ratio_pairs( $s ), array_fill_keys( array( 'd', 't', 'm' ), cmm_menus_preset( $s )['ratio'] ) )['d'],
+				),
 				'page'       => $page,
 				'previewUrl' => add_query_arg( 'cmm_preview', '__ID__', home_url( '/' ) ),
 				'menusUrl'   => admin_url( 'admin.php?page=cmm-menus' ),
@@ -247,6 +253,10 @@ trait CMM_Admin_Assets {
 			'removeImage'    => __( 'Remove image', 'restaurant-menu-manager' ),
 			'addPhoto'       => __( 'Add photo', 'restaurant-menu-manager' ),
 			'changeImage'    => __( 'Change photo', 'restaurant-menu-manager' ),
+			'focus'          => __( 'Focus point', 'restaurant-menu-manager' ),
+			'focusHint'      => __( 'Click or drag to the part of the picture that should stay in view. The bright frame is what is seen on the website on a computer.', 'restaurant-menu-manager' ),
+			'focusKeys'      => __( 'Focus point of the picture: move it with the arrow keys', 'restaurant-menu-manager' ),
+			'focusReset'     => __( 'Back to the centre', 'restaurant-menu-manager' ),
 			'showOnSite'     => __( 'Show on the website', 'restaurant-menu-manager' ),
 			'preview'        => __( 'Preview menu', 'restaurant-menu-manager' ),
 			/* translators: %s: category name. */

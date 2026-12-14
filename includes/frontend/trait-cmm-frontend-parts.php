@@ -175,7 +175,7 @@ trait CMM_Frontend_Parts {
 		foreach ( $top as $m ) {
 			$label = cmm_t( $m['name'], "menu_{$m['id']}_name" );
 			$image = $pics && ! empty( $m['settings']['image_id'] ) ? cmm_image_id( (int) $m['settings']['image_id'] ) : 0;
-			$pic   = $image ? self::chip_pic( $image, $label ) : '';
+			$pic   = $image ? self::chip_pic( $image, $label, false, isset( $m['settings']['image_focus'] ) ? $m['settings']['image_focus'] : '' ) : '';
 			// A button, not a “#” link: some themes (e.g. TheFox) scroll the page to every “#” link clicked.
 			$out .= '<button type="button" class="cmm-chip"' . ( $jump ? ' data-menu-jump="' . esc_attr( $m['id'] ) . '"' : ' data-menu-filter="' . esc_attr( $m['id'] ) . '" aria-pressed="false"' ) . '>' . $name( $label, $pic ) . '</button>';
 		}

@@ -12,7 +12,7 @@ msgstr ""
 msgid "Open menu management"
 msgstr "Åpne menyadministrasjon"
 
-#: includes/class-cmm-admin.php:105 includes/class-cmm-wpbakery.php:40
+#: includes/class-cmm-admin.php:105 includes/class-cmm-wpbakery.php:102
 msgid "Menu Manager"
 msgstr "Cateringmeny"
 
@@ -142,7 +142,7 @@ msgid "dish"
 msgstr "rett"
 
 #: includes/class-cmm-cart.php:137
-#: includes/admin/trait-cmm-admin-assets.php:254
+#: includes/admin/trait-cmm-admin-assets.php:264
 msgid "dishes"
 msgstr "retter"
 
@@ -151,7 +151,7 @@ msgid "This dish is no longer available."
 msgstr "Denne retten er ikke lenger tilgjengelig."
 
 #: includes/class-cmm-cart.php:139 includes/class-cmm-prices.php:212
-#: includes/class-cmm-wpbakery.php:48
+#: includes/class-cmm-wpbakery.php:110
 #: includes/admin/trait-cmm-admin-design-basics.php:24
 #: includes/admin/trait-cmm-admin-shortcodes.php:68
 #: includes/admin/trait-cmm-admin-shortcodes.php:497
@@ -167,7 +167,7 @@ msgid "Only you as an administrator see this"
 msgstr "Bare du som administrator ser dette"
 
 #: includes/class-cmm-frontend.php:106
-#: includes/admin/trait-cmm-admin-assets.php:222
+#: includes/admin/trait-cmm-admin-assets.php:228
 #: includes/admin/trait-cmm-admin-design-tabs.php:244
 #: includes/admin/trait-cmm-admin-fields.php:194
 #: includes/admin/trait-cmm-admin-pages.php:197
@@ -185,7 +185,7 @@ msgid "This file is not an image in an allowed format (JPG, PNG, GIF, WebP or AV
 msgstr "Denne filen er ikke et bilde i et tillatt format (JPG, PNG, GIF, WebP eller AVIF)."
 
 #: includes/class-cmm-import-export.php:30 includes/class-cmm-prices.php:205
-#: includes/admin/trait-cmm-admin-assets.php:237
+#: includes/admin/trait-cmm-admin-assets.php:243
 #: includes/admin/trait-cmm-admin-shortcodes.php:497
 #: includes/admin/trait-cmm-admin-shortcodes.php:559
 #: includes/helpers/features.php:142 includes/helpers/format.php:202
@@ -193,12 +193,12 @@ msgid "Category"
 msgstr "Kategori"
 
 #: includes/class-cmm-import-export.php:31
-#: includes/admin/trait-cmm-admin-assets.php:193
+#: includes/admin/trait-cmm-admin-assets.php:199
 msgid "Subcategory"
 msgstr "Underkategori"
 
 #: includes/class-cmm-import-export.php:32
-#: includes/admin/trait-cmm-admin-assets.php:236
+#: includes/admin/trait-cmm-admin-assets.php:242
 #: includes/admin/trait-cmm-admin-design-categories.php:98
 #: includes/admin/trait-cmm-admin-design-complex.php:84
 #: includes/admin/trait-cmm-admin-design-dish-content.php:28
@@ -213,8 +213,8 @@ msgid "Name"
 msgstr "Navn"
 
 #: includes/class-cmm-import-export.php:33
-#: includes/admin/trait-cmm-admin-assets.php:205
-#: includes/admin/trait-cmm-admin-assets.php:241
+#: includes/admin/trait-cmm-admin-assets.php:211
+#: includes/admin/trait-cmm-admin-assets.php:247
 #: includes/admin/trait-cmm-admin-design-categories.php:99
 #: includes/admin/trait-cmm-admin-design-complex.php:200
 #: includes/admin/trait-cmm-admin-design-dish-content.php:187
@@ -229,7 +229,7 @@ msgid "Description"
 msgstr "Beskrivelse"
 
 #: includes/class-cmm-import-export.php:34
-#: includes/admin/trait-cmm-admin-assets.php:242
+#: includes/admin/trait-cmm-admin-assets.php:248
 #: includes/admin/trait-cmm-admin-design-complex.php:212
 #: includes/admin/trait-cmm-admin-design-dish-content.php:198
 #: includes/admin/trait-cmm-admin-design-dish-window.php:294
@@ -240,7 +240,7 @@ msgstr "Ingredienser"
 
 #: includes/class-cmm-import-export.php:35
 #: includes/admin/trait-cmm-admin-assets.php:113
-#: includes/admin/trait-cmm-admin-assets.php:243
+#: includes/admin/trait-cmm-admin-assets.php:249
 #: includes/admin/trait-cmm-admin-design-complex.php:133
 #: includes/admin/trait-cmm-admin-design-dish-content.php:29
 #: includes/admin/trait-cmm-admin-design-dish-window.php:47
@@ -256,7 +256,7 @@ msgid "Price unit"
 msgstr "Prisenhet"
 
 #: includes/class-cmm-import-export.php:37
-#: includes/admin/trait-cmm-admin-assets.php:208
+#: includes/admin/trait-cmm-admin-assets.php:214
 #: includes/admin/trait-cmm-admin-design-complex.php:214
 #: includes/admin/trait-cmm-admin-design-dish-content.php:201
 #: includes/admin/trait-cmm-admin-design-dish-window.php:297
@@ -268,13 +268,13 @@ msgid "Allergens"
 msgstr "Allergener"
 
 #: includes/class-cmm-import-export.php:38
-#: includes/admin/trait-cmm-admin-assets.php:214
+#: includes/admin/trait-cmm-admin-assets.php:220
 #: includes/admin/trait-cmm-admin-pages.php:480
 msgid "Labels"
 msgstr "Merking"
 
 #: includes/class-cmm-import-export.php:39
-#: includes/admin/trait-cmm-admin-assets.php:218
+#: includes/admin/trait-cmm-admin-assets.php:224
 #: includes/admin/trait-cmm-admin-pages.php:481
 msgid "Hidden"
 msgstr "Skjult"
@@ -329,13 +329,13 @@ msgstr "Skriv inn hvor mye."
 #: includes/admin/trait-cmm-admin-pages.php:384
 #: includes/admin/trait-cmm-admin-shortcodes.php:29
 #: includes/frontend/trait-cmm-frontend-tools.php:208
-#: includes/frontend/trait-cmm-frontend-tools.php:315
+#: includes/frontend/trait-cmm-frontend-tools.php:318
 #: includes/helpers/features.php:23
 msgid "Categories"
 msgstr "Kategorier"
 
 #: includes/class-cmm-prices.php:195 includes/class-cmm-prices.php:214
-#: includes/admin/trait-cmm-admin-assets.php:187
+#: includes/admin/trait-cmm-admin-assets.php:193
 #: includes/admin/trait-cmm-admin-pages.php:380
 msgid "All dishes"
 msgstr "Alle retter"
@@ -411,14 +411,14 @@ msgid "Dish not found."
 msgstr "Fant ikke retten."
 
 #: includes/class-cmm-rest.php:151
-#: includes/admin/trait-cmm-admin-assets.php:286
+#: includes/admin/trait-cmm-admin-assets.php:296
 #: includes/frontend/trait-cmm-frontend-print.php:23
 #: includes/frontend/trait-cmm-frontend-print.php:39
 msgid "Menu not found."
 msgstr "Fant ikke menyen."
 
 #: includes/class-cmm-rest.php:201
-#: includes/admin/trait-cmm-admin-assets.php:266
+#: includes/admin/trait-cmm-admin-assets.php:276
 msgid "Fill in: %s"
 msgstr "Fyll inn: %s"
 
@@ -430,7 +430,7 @@ msgstr "Bestilling er ikke satt opp ennå. Ta gjerne kontakt med oss direkte."
 msgid "Too many orders were started from your connection. Please wait a few minutes and try again."
 msgstr "For mange bestillinger ble startet fra tilkoblingen din. Vent noen minutter og prøv igjen."
 
-#: includes/class-cmm-texts.php:46
+#: includes/class-cmm-texts.php:46 includes/class-cmm-wpbakery.php:66
 #: includes/admin/trait-cmm-admin-design-basics.php:32
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:105
 #: includes/admin/trait-cmm-admin-shortcodes.php:31
@@ -441,7 +441,7 @@ msgstr "For mange bestillinger ble startet fra tilkoblingen din. Vent noen minut
 msgid "Cart"
 msgstr "Handlekurv"
 
-#: includes/class-cmm-texts.php:47
+#: includes/class-cmm-texts.php:47 includes/class-cmm-wpbakery.php:52
 #: includes/admin/trait-cmm-admin-shortcodes.php:30
 #: includes/helpers/features.php:22 includes/helpers/features.php:136
 msgid "Dishes"
@@ -451,73 +451,176 @@ msgstr "Retter"
 msgid "Menu, search and filters"
 msgstr "Meny, søk og filtre"
 
-#: includes/class-cmm-wpbakery.php:28
+#: includes/class-cmm-wpbakery.php:51
+msgid "Menu buttons"
+msgstr "Menyknapper"
+
+#: includes/class-cmm-wpbakery.php:53 includes/helpers/features.php:21
+msgid "Whole menu"
+msgstr "Hele menyen"
+
+#: includes/class-cmm-wpbakery.php:54
+msgid "Price of the menu"
+msgstr "Prisen på menyen"
+
+#: includes/class-cmm-wpbakery.php:55
+#: includes/admin/trait-cmm-admin-shortcodes.php:78
+msgid "Category buttons"
+msgstr "Kategoriknapper"
+
+#: includes/class-cmm-wpbakery.php:56
+msgid "Picture of the menu"
+msgstr "Bildet av menyen"
+
+#: includes/class-cmm-wpbakery.php:57
+#: includes/admin/trait-cmm-admin-design-cat-look.php:137
+#: includes/admin/trait-cmm-admin-design-complex.php:47
+#: includes/admin/trait-cmm-admin-design-menus.php:212
+#: includes/helpers/fonts.php:178
+msgid "Name of the menu"
+msgstr "Navnet på menyen"
+
+#: includes/class-cmm-wpbakery.php:58
+#: includes/admin/trait-cmm-admin-design-cat-look.php:192
+#: includes/admin/trait-cmm-admin-design-complex.php:48
+#: includes/admin/trait-cmm-admin-design-menus.php:260
+#: includes/helpers/fonts.php:179
+msgid "Description of the menu"
+msgstr "Beskrivelse av menyen"
+
+#: includes/class-cmm-wpbakery.php:59
+msgid "Picture of the category"
+msgstr "Bildet av kategorien"
+
+#: includes/class-cmm-wpbakery.php:60
+msgid "Name of the category"
+msgstr "Navnet på kategorien"
+
+#: includes/class-cmm-wpbakery.php:61
+msgid "Description of the category"
+msgstr "Beskrivelsen av kategorien"
+
+#: includes/class-cmm-wpbakery.php:62
+#: includes/admin/trait-cmm-admin-shortcodes.php:572
+#: includes/admin/trait-cmm-admin-shortcodes.php:581
+msgid "Dish card"
+msgstr "Rettkort"
+
+#: includes/class-cmm-wpbakery.php:63
+msgid "Part of a dish"
+msgstr "Del av en rett"
+
+#: includes/class-cmm-wpbakery.php:64
+msgid "Dish search"
+msgstr "Søk etter retter"
+
+#: includes/class-cmm-wpbakery.php:65
+msgid "Dish filters"
+msgstr "Filtre for retter"
+
+#: includes/class-cmm-wpbakery.php:67
+#: includes/admin/trait-cmm-admin-connect.php:21
+#: includes/admin/trait-cmm-admin-connect.php:204
+#: includes/admin/trait-cmm-admin-design-basics.php:33
+#: includes/admin/trait-cmm-admin-shortcodes.php:202
+msgid "Cart icon"
+msgstr "Handlekurvikon"
+
+#: includes/class-cmm-wpbakery.php:68
+msgid "Cart button"
+msgstr "Handlekurvknapp"
+
+#: includes/class-cmm-wpbakery.php:69
+msgid "all menus on the website"
+msgstr "alle menyene på nettstedet"
+
+#: includes/class-cmm-wpbakery.php:71
+msgid "there is no menu %s"
+msgstr "menyen %s finnes ikke"
+
+#: includes/class-cmm-wpbakery.php:73
+msgid "there is no category %s"
+msgstr "kategorien %s finnes ikke"
+
+#: includes/class-cmm-wpbakery.php:75
+msgid "there is no dish %s"
+msgstr "retten %s finnes ikke"
+
+#: includes/class-cmm-wpbakery.php:76
+msgid "no number given"
+msgstr "nummer mangler"
+
+#: includes/class-cmm-wpbakery.php:77
+msgid "not shown on the website"
+msgstr "vises ikke på nettstedet"
+
+#: includes/class-cmm-wpbakery.php:90
 #: includes/admin/trait-cmm-admin-shortcodes.php:103
 msgid "All menus shown on the website"
 msgstr "Alle menyer som vises på nettsiden"
 
-#: includes/class-cmm-wpbakery.php:33
+#: includes/class-cmm-wpbakery.php:95
 #: includes/admin/trait-cmm-admin-design-basics.php:327
 msgid "Show"
 msgstr "Vis"
 
-#: includes/class-cmm-wpbakery.php:34
+#: includes/class-cmm-wpbakery.php:96
 msgid "Hide"
 msgstr "Skjul"
 
-#: includes/class-cmm-wpbakery.php:36
+#: includes/class-cmm-wpbakery.php:98
 msgid "More options"
 msgstr "Flere valg"
 
-#: includes/class-cmm-wpbakery.php:42
+#: includes/class-cmm-wpbakery.php:104
 msgid "Your menus with dishes and prices"
 msgstr "Menyene dine med retter og priser"
 
-#: includes/class-cmm-wpbakery.php:43
+#: includes/class-cmm-wpbakery.php:105
 msgid "Content"
 msgstr "Innhold"
 
-#: includes/class-cmm-wpbakery.php:51
+#: includes/class-cmm-wpbakery.php:113
 msgid "With “All menus”, the café owner decides which menus are shown (“Show on the website” in each menu)."
 msgstr "Med «Alle menyer» bestemmer kafeeieren selv hvilke menyer som vises («Vis på nettsiden» i hver meny)."
 
-#: includes/class-cmm-wpbakery.php:56
+#: includes/class-cmm-wpbakery.php:118
 msgid "Layout"
 msgstr "Oppsett"
 
-#: includes/class-cmm-wpbakery.php:59 includes/class-cmm-wpbakery.php:70
-#: includes/class-cmm-wpbakery.php:79
+#: includes/class-cmm-wpbakery.php:121 includes/class-cmm-wpbakery.php:132
+#: includes/class-cmm-wpbakery.php:141
 msgid "Default (from settings)"
 msgstr "Standard (fra innstillingene)"
 
-#: includes/class-cmm-wpbakery.php:60
+#: includes/class-cmm-wpbakery.php:122
 msgid "List"
 msgstr "Liste"
 
-#: includes/class-cmm-wpbakery.php:61
+#: includes/class-cmm-wpbakery.php:123
 msgid "Cards with images"
 msgstr "Kort med bilder"
 
-#: includes/class-cmm-wpbakery.php:62 includes/helpers/looks-dishes.php:190
+#: includes/class-cmm-wpbakery.php:124 includes/helpers/looks-dishes.php:190
 #: includes/helpers/looks-dishes.php:288
 msgid "Compact"
 msgstr "Kompakt"
 
-#: includes/class-cmm-wpbakery.php:67
+#: includes/class-cmm-wpbakery.php:129
 #: includes/admin/trait-cmm-admin-design-basics.php:120
 #: includes/admin/trait-cmm-admin-design-categories.php:72
 msgid "Images"
 msgstr "Bilder"
 
-#: includes/class-cmm-wpbakery.php:71
+#: includes/class-cmm-wpbakery.php:133
 msgid "Show images"
 msgstr "Vis bilder"
 
-#: includes/class-cmm-wpbakery.php:72
+#: includes/class-cmm-wpbakery.php:134
 msgid "Do not show images"
 msgstr "Ikke vis bilder"
 
-#: includes/class-cmm-wpbakery.php:77
+#: includes/class-cmm-wpbakery.php:139
 #: includes/admin/trait-cmm-admin-design-basics.php:25
 #: includes/admin/trait-cmm-admin-design-filters.php:116
 #: includes/admin/trait-cmm-admin-pages.php:36
@@ -528,19 +631,19 @@ msgstr "Ikke vis bilder"
 msgid "Search"
 msgstr "Søk"
 
-#: includes/class-cmm-wpbakery.php:84
+#: includes/class-cmm-wpbakery.php:146
 msgid "Filters (diet, allergens)"
 msgstr "Filtre (kosthold, allergener)"
 
-#: includes/class-cmm-wpbakery.php:91
+#: includes/class-cmm-wpbakery.php:153
 msgid "Category menu"
 msgstr "Kategorimeny"
 
-#: includes/class-cmm-wpbakery.php:98
+#: includes/class-cmm-wpbakery.php:160
 msgid "Ordering (where it is on)"
 msgstr "Bestilling (der den er slått på)"
 
-#: includes/class-cmm-wpbakery.php:105
+#: includes/class-cmm-wpbakery.php:167
 msgid "Print / PDF link"
 msgstr "Lenke «Skriv ut / PDF»"
 
@@ -570,13 +673,13 @@ msgid "Choose a picture"
 msgstr "Velg et bilde"
 
 #: includes/admin/trait-cmm-admin-assets.php:55
-#: includes/admin/trait-cmm-admin-assets.php:248
+#: includes/admin/trait-cmm-admin-assets.php:254
 #: includes/admin/trait-cmm-admin-fields.php:416
 msgid "Add photo"
 msgstr "Legg til bilde"
 
 #: includes/admin/trait-cmm-admin-assets.php:56
-#: includes/admin/trait-cmm-admin-assets.php:249
+#: includes/admin/trait-cmm-admin-assets.php:255
 #: includes/admin/trait-cmm-admin-fields.php:417
 msgid "Change photo"
 msgstr "Endre bilde"
@@ -594,7 +697,7 @@ msgid "Colour"
 msgstr "Farge"
 
 #: includes/admin/trait-cmm-admin-assets.php:74
-#: includes/admin/trait-cmm-admin-assets.php:224
+#: includes/admin/trait-cmm-admin-assets.php:230
 msgid "Cancel"
 msgstr "Avbryt"
 
@@ -640,8 +743,8 @@ msgid "New price"
 msgstr "Ny pris"
 
 #: includes/admin/trait-cmm-admin-assets.php:114
-#: includes/admin/trait-cmm-admin-assets.php:207
-#: includes/admin/trait-cmm-admin-assets.php:244
+#: includes/admin/trait-cmm-admin-assets.php:213
+#: includes/admin/trait-cmm-admin-assets.php:250
 msgid "Price applies to"
 msgstr "Prisen gjelder"
 
@@ -649,7 +752,7 @@ msgstr "Prisen gjelder"
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:57
 #: includes/frontend/trait-cmm-frontend-parts.php:174
 #: includes/frontend/trait-cmm-frontend-tools.php:210
-#: includes/frontend/trait-cmm-frontend-tools.php:313
+#: includes/frontend/trait-cmm-frontend-tools.php:316
 msgid "All"
 msgstr "Alle"
 
@@ -711,326 +814,342 @@ msgstr "Annet"
 msgid "Price on request"
 msgstr "Pris på forespørsel"
 
-#: includes/admin/trait-cmm-admin-assets.php:188
+#: includes/admin/trait-cmm-admin-assets.php:194
 msgid "No category"
 msgstr "Uten kategori"
 
-#: includes/admin/trait-cmm-admin-assets.php:189
+#: includes/admin/trait-cmm-admin-assets.php:195
 #: includes/admin/trait-cmm-admin-pages.php:43
-#: includes/db/trait-cmm-db-categories.php:194
+#: includes/db/trait-cmm-db-categories.php:204
 msgid "New category"
 msgstr "Ny kategori"
 
-#: includes/admin/trait-cmm-admin-assets.php:190
+#: includes/admin/trait-cmm-admin-assets.php:196
 msgid "New subcategory"
 msgstr "Ny underkategori"
 
-#: includes/admin/trait-cmm-admin-assets.php:191
+#: includes/admin/trait-cmm-admin-assets.php:197
 msgid "Create"
 msgstr "Opprett"
 
-#: includes/admin/trait-cmm-admin-assets.php:192
+#: includes/admin/trait-cmm-admin-assets.php:198
 msgid "E.g. Coffee"
 msgstr "F.eks. Kaffe"
 
-#: includes/admin/trait-cmm-admin-assets.php:194
+#: includes/admin/trait-cmm-admin-assets.php:200
 #: includes/admin/trait-cmm-admin-pages.php:178
 msgid "Edit"
 msgstr "Rediger"
 
-#: includes/admin/trait-cmm-admin-assets.php:195
+#: includes/admin/trait-cmm-admin-assets.php:201
 #: includes/admin/trait-cmm-admin-pages.php:31
 #: includes/db/trait-cmm-db-dishes.php:125
 msgid "New dish"
 msgstr "Ny rett"
 
-#: includes/admin/trait-cmm-admin-assets.php:196
+#: includes/admin/trait-cmm-admin-assets.php:202
 msgid "E.g. Cappuccino"
 msgstr "F.eks. Cappuccino"
 
-#: includes/admin/trait-cmm-admin-assets.php:197
+#: includes/admin/trait-cmm-admin-assets.php:203
 msgid "Diet"
 msgstr "Kosthold"
 
-#: includes/admin/trait-cmm-admin-assets.php:198
+#: includes/admin/trait-cmm-admin-assets.php:204
 msgid "E.g. espresso, milk foam"
 msgstr "F.eks. espresso, melkeskum"
 
-#: includes/admin/trait-cmm-admin-assets.php:199
+#: includes/admin/trait-cmm-admin-assets.php:205
 msgid "Saving…"
 msgstr "Lagrer…"
 
-#: includes/admin/trait-cmm-admin-assets.php:200
+#: includes/admin/trait-cmm-admin-assets.php:206
 msgid "All changes are saved"
 msgstr "Alle endringer er lagret"
 
-#: includes/admin/trait-cmm-admin-assets.php:201
+#: includes/admin/trait-cmm-admin-assets.php:207
 msgid "Could not save. Check your internet connection and try again."
 msgstr "Kunne ikke lagre. Sjekk internettforbindelsen og prøv igjen."
 
-#: includes/admin/trait-cmm-admin-assets.php:202
+#: includes/admin/trait-cmm-admin-assets.php:208
 msgid "Move"
 msgstr "Flytt"
 
-#: includes/admin/trait-cmm-admin-assets.php:203
-#: includes/admin/trait-cmm-admin-assets.php:245
+#: includes/admin/trait-cmm-admin-assets.php:209
+#: includes/admin/trait-cmm-admin-assets.php:251
 #: includes/admin/trait-cmm-admin-design-tabs.php:133
 #: includes/admin/trait-cmm-admin-design-tabs.php:229
 msgid "Image"
 msgstr "Bilde"
 
-#: includes/admin/trait-cmm-admin-assets.php:204 includes/helpers/fonts.php:174
+#: includes/admin/trait-cmm-admin-assets.php:210 includes/helpers/fonts.php:174
 msgid "Dish name"
 msgstr "Navn på retten"
 
-#: includes/admin/trait-cmm-admin-assets.php:206
+#: includes/admin/trait-cmm-admin-assets.php:212
 msgid "Price (kr)"
 msgstr "Pris (kr)"
 
-#: includes/admin/trait-cmm-admin-assets.php:210
+#: includes/admin/trait-cmm-admin-assets.php:216
 msgid "Read on Lovdata"
 msgstr "Les på Lovdata"
 
-#: includes/admin/trait-cmm-admin-assets.php:211
+#: includes/admin/trait-cmm-admin-assets.php:217
 msgid "(opens in a new tab)"
 msgstr "(åpnes i en ny fane)"
 
-#: includes/admin/trait-cmm-admin-assets.php:212
+#: includes/admin/trait-cmm-admin-assets.php:218
 msgid "Picture of the menu (when the menus are shown as pictures)"
 msgstr "Bilde av menyen (når menyene vises som bilder)"
 
-#: includes/admin/trait-cmm-admin-assets.php:213
+#: includes/admin/trait-cmm-admin-assets.php:219
 msgid "The 14 allergens required by EU Regulation 1169/2011."
 msgstr "De 14 allergenene som kreves etter EU-forordning 1169/2011."
 
-#: includes/admin/trait-cmm-admin-assets.php:215
-#: includes/admin/trait-cmm-admin-assets.php:217
+#: includes/admin/trait-cmm-admin-assets.php:221
+#: includes/admin/trait-cmm-admin-assets.php:223
 msgid "Visible"
 msgstr "Vises"
 
-#: includes/admin/trait-cmm-admin-assets.php:216
+#: includes/admin/trait-cmm-admin-assets.php:222
 msgid "Actions"
 msgstr "Handlinger"
 
-#: includes/admin/trait-cmm-admin-assets.php:219
+#: includes/admin/trait-cmm-admin-assets.php:225
 #: includes/admin/trait-cmm-admin-pages.php:177
 msgid "Clone"
 msgstr "Klon"
 
-#: includes/admin/trait-cmm-admin-assets.php:220
+#: includes/admin/trait-cmm-admin-assets.php:226
 #: includes/admin/trait-cmm-admin-pages.php:180
 msgid "Delete"
 msgstr "Slett"
 
-#: includes/admin/trait-cmm-admin-assets.php:221
+#: includes/admin/trait-cmm-admin-assets.php:227
 #: includes/admin/trait-cmm-admin-fields-box.php:253
 msgid "None"
 msgstr "Ingen"
 
-#: includes/admin/trait-cmm-admin-assets.php:223
+#: includes/admin/trait-cmm-admin-assets.php:229
 msgid "Save"
 msgstr "Lagre"
 
-#: includes/admin/trait-cmm-admin-assets.php:226
+#: includes/admin/trait-cmm-admin-assets.php:232
 msgid "Delete “%s”? This cannot be undone. You can hide the dish instead."
 msgstr "Slette «%s»? Dette kan ikke angres. Du kan skjule retten i stedet."
 
-#: includes/admin/trait-cmm-admin-assets.php:228
+#: includes/admin/trait-cmm-admin-assets.php:234
 msgid "Delete the category “%s”? The dishes in it are not deleted, they move up one level."
 msgstr "Vil du slette kategorien «%s»? Rettene i kategorien blir ikke slettet, de flyttes opp ett nivå."
 
-#: includes/admin/trait-cmm-admin-assets.php:229
+#: includes/admin/trait-cmm-admin-assets.php:235
 msgid "No dishes here yet. Click “+ New dish” to add one."
 msgstr "Ingen retter her ennå. Trykk «+ Ny rett» for å legge til."
 
-#: includes/admin/trait-cmm-admin-assets.php:230
+#: includes/admin/trait-cmm-admin-assets.php:236
 msgid "No dishes match your search."
 msgstr "Fant ingen retter som passer til søket."
 
-#: includes/admin/trait-cmm-admin-assets.php:232
+#: includes/admin/trait-cmm-admin-assets.php:238
 msgid "Search results for “%s”"
 msgstr "Søkeresultat for «%s»"
 
-#: includes/admin/trait-cmm-admin-assets.php:233
+#: includes/admin/trait-cmm-admin-assets.php:239
 msgid "Drag ⠿ to change the order, or onto a category on the left to move the dish."
 msgstr "Dra ⠿ for å endre rekkefølgen, eller til en kategori til venstre for å flytte retten."
 
-#: includes/admin/trait-cmm-admin-assets.php:234
+#: includes/admin/trait-cmm-admin-assets.php:240
 msgid "Edit dish"
 msgstr "Rediger rett"
 
-#: includes/admin/trait-cmm-admin-assets.php:235
+#: includes/admin/trait-cmm-admin-assets.php:241
 #: includes/admin/trait-cmm-admin-pages.php:48
 msgid "Edit category"
 msgstr "Rediger kategori"
 
-#: includes/admin/trait-cmm-admin-assets.php:238
+#: includes/admin/trait-cmm-admin-assets.php:244
 msgid "Place inside another category"
 msgstr "Plasser i en annen kategori"
 
-#: includes/admin/trait-cmm-admin-assets.php:239
+#: includes/admin/trait-cmm-admin-assets.php:245
 msgid "— No, this is a main category —"
 msgstr "— Nei, dette er en hovedkategori —"
 
-#: includes/admin/trait-cmm-admin-assets.php:240
+#: includes/admin/trait-cmm-admin-assets.php:246
 msgid "A category with subcategories stays a main category."
 msgstr "En kategori med underkategorier forblir en hovedkategori."
 
-#: includes/admin/trait-cmm-admin-assets.php:246
+#: includes/admin/trait-cmm-admin-assets.php:252
 msgid "Choose image"
 msgstr "Velg bilde"
 
-#: includes/admin/trait-cmm-admin-assets.php:247
+#: includes/admin/trait-cmm-admin-assets.php:253
 #: includes/admin/trait-cmm-admin-design-pictures.php:339
 msgid "Remove image"
 msgstr "Fjern bilde"
 
-#: includes/admin/trait-cmm-admin-assets.php:250
+#: includes/admin/trait-cmm-admin-assets.php:256
+msgid "Focus point"
+msgstr "Fokuspunkt"
+
+#: includes/admin/trait-cmm-admin-assets.php:257
+msgid "Click or drag to the part of the picture that should stay in view. The bright frame is what is seen on the website on a computer."
+msgstr "Klikk eller dra til den delen av bildet som skal være synlig. Den lyse rammen er det som vises på nettstedet på en datamaskin."
+
+#: includes/admin/trait-cmm-admin-assets.php:258
+msgid "Focus point of the picture: move it with the arrow keys"
+msgstr "Fokuspunktet i bildet: flytt det med piltastene"
+
+#: includes/admin/trait-cmm-admin-assets.php:259
+msgid "Back to the centre"
+msgstr "Tilbake til midten"
+
+#: includes/admin/trait-cmm-admin-assets.php:260
 msgid "Show on the website"
 msgstr "Vis på nettsiden"
 
-#: includes/admin/trait-cmm-admin-assets.php:251
+#: includes/admin/trait-cmm-admin-assets.php:261
 msgid "Preview menu"
 msgstr "Forhåndsvis meny"
 
-#: includes/admin/trait-cmm-admin-assets.php:253
+#: includes/admin/trait-cmm-admin-assets.php:263
 msgid "The dish has been moved to “%s”."
 msgstr "Retten er flyttet til «%s»."
 
-#: includes/admin/trait-cmm-admin-assets.php:255
+#: includes/admin/trait-cmm-admin-assets.php:265
 msgid "hidden"
 msgstr "skjult"
 
-#: includes/admin/trait-cmm-admin-assets.php:257
+#: includes/admin/trait-cmm-admin-assets.php:267
 #: includes/admin/trait-cmm-admin-pages.php:90
 #: includes/admin/trait-cmm-admin-pages.php:112
-#: includes/db/trait-cmm-db-menus.php:150
+#: includes/db/trait-cmm-db-menus.php:154
 msgid "New menu"
 msgstr "Ny meny"
 
-#: includes/admin/trait-cmm-admin-assets.php:259
+#: includes/admin/trait-cmm-admin-assets.php:269
 msgid "Edit menu: %s"
 msgstr "Rediger meny: %s"
 
-#: includes/admin/trait-cmm-admin-assets.php:260
+#: includes/admin/trait-cmm-admin-assets.php:270
 msgid "When it is off, the menu is not shown on the website."
 msgstr "Når den er av, vises ikke menyen på nettsiden."
 
-#: includes/admin/trait-cmm-admin-assets.php:261
+#: includes/admin/trait-cmm-admin-assets.php:271
 msgid "Menu name"
 msgstr "Navn på menyen"
 
-#: includes/admin/trait-cmm-admin-assets.php:262
+#: includes/admin/trait-cmm-admin-assets.php:272
 msgid "E.g. Confirmation menu"
 msgstr "F.eks. Konfirmasjonsmeny"
 
-#: includes/admin/trait-cmm-admin-assets.php:263
+#: includes/admin/trait-cmm-admin-assets.php:273
 msgid "Short text shown above the menu (optional)"
 msgstr "Kort tekst som vises over menyen (valgfritt)"
 
-#: includes/admin/trait-cmm-admin-assets.php:264
+#: includes/admin/trait-cmm-admin-assets.php:274
 msgid "Short text shown above the menu"
 msgstr "Kort tekst over menyen"
 
-#: includes/admin/trait-cmm-admin-assets.php:267
+#: includes/admin/trait-cmm-admin-assets.php:277
 msgid "Show inside the menu"
 msgstr "Vis inne i menyen"
 
-#: includes/admin/trait-cmm-admin-assets.php:268
+#: includes/admin/trait-cmm-admin-assets.php:278
 msgid "— No, a menu of its own —"
 msgstr "— Nei, en egen meny —"
 
-#: includes/admin/trait-cmm-admin-assets.php:269
+#: includes/admin/trait-cmm-admin-assets.php:279
 msgid "E.g. complex breakfasts inside the menu “Breakfasts”: they are shown under its own dishes."
 msgstr "F.eks. faste frokostmenyer inne i menyen «Frokost»: de vises under dens egne retter."
 
-#: includes/admin/trait-cmm-admin-assets.php:270
+#: includes/admin/trait-cmm-admin-assets.php:280
 msgid "Other menus are shown inside this menu, so it stays a menu of its own."
 msgstr "Andre menyer vises inne i denne menyen, så den forblir en egen meny."
 
-#: includes/admin/trait-cmm-admin-assets.php:271
+#: includes/admin/trait-cmm-admin-assets.php:281
 msgid "Other menus are shown inside this menu, so it cannot be a complex menu."
 msgstr "Andre menyer vises inne i denne menyen, så den kan ikke være en fast meny."
 
-#: includes/admin/trait-cmm-admin-assets.php:272
+#: includes/admin/trait-cmm-admin-assets.php:282
 #: includes/admin/trait-cmm-admin-design-basics.php:31
 #: includes/admin/trait-cmm-admin-shortcodes.php:88
 msgid "Complex menu"
 msgstr "Fast meny"
 
-#: includes/admin/trait-cmm-admin-assets.php:273
+#: includes/admin/trait-cmm-admin-assets.php:283
 msgid "One set of dishes for a price per person. On the website the dishes are one list, without categories and own prices."
 msgstr "Et sett med retter til pris per person. På nettsiden vises rettene som én liste, uten kategorier og egne priser."
 
-#: includes/admin/trait-cmm-admin-assets.php:274
+#: includes/admin/trait-cmm-admin-assets.php:284
 #: includes/helpers/features.php:200
 msgid "Price per person"
 msgstr "Pris per person"
 
-#: includes/admin/trait-cmm-admin-assets.php:275
+#: includes/admin/trait-cmm-admin-assets.php:285
 msgid "Minimum number of persons (0 = no limit)"
 msgstr "Minimum antall personer (0 = ingen grense)"
 
-#: includes/admin/trait-cmm-admin-assets.php:276
+#: includes/admin/trait-cmm-admin-assets.php:286
 msgid "Choice of dishes"
 msgstr "Valg av retter"
 
-#: includes/admin/trait-cmm-admin-assets.php:277
+#: includes/admin/trait-cmm-admin-assets.php:287
 msgid "Empty: a set menu (all its dishes). For a menu the customer puts together: one line per number of dishes with its price per person, e.g. “7 = 440”. The customer then chooses that many of the dishes of the menu; the price per person above is the lowest of them."
 msgstr "Tomt: en fast meny (alle rettene). For en meny kunden setter sammen selv: én linje per antall retter med prisen per person, f.eks. «7 = 440». Kunden velger da så mange av rettene i menyen; prisen per person over er den laveste av dem."
 
-#: includes/admin/trait-cmm-admin-assets.php:278
+#: includes/admin/trait-cmm-admin-assets.php:288
 msgid "Which dishes are included?"
 msgstr "Hvilke retter er med?"
 
-#: includes/admin/trait-cmm-admin-assets.php:279
+#: includes/admin/trait-cmm-admin-assets.php:289
 msgid "Tick the dishes. An own price applies in this menu only."
 msgstr "Kryss av rettene. En egen pris gjelder bare i denne menyen."
 
-#: includes/admin/trait-cmm-admin-assets.php:280
+#: includes/admin/trait-cmm-admin-assets.php:290
 msgid "Find dish…"
 msgstr "Finn rett…"
 
-#: includes/admin/trait-cmm-admin-assets.php:281
+#: includes/admin/trait-cmm-admin-assets.php:291
 #: includes/admin/trait-cmm-admin-pages.php:115
 #: includes/admin/trait-cmm-admin-shortcodes.php:602
 msgid "You have no dishes yet."
 msgstr "Du har ingen retter ennå."
 
-#: includes/admin/trait-cmm-admin-assets.php:282
+#: includes/admin/trait-cmm-admin-assets.php:292
 msgid "Add dishes"
 msgstr "Legg til retter"
 
-#: includes/admin/trait-cmm-admin-assets.php:283
+#: includes/admin/trait-cmm-admin-assets.php:293
 msgid "Own price"
 msgstr "Egen pris"
 
-#: includes/admin/trait-cmm-admin-assets.php:284
+#: includes/admin/trait-cmm-admin-assets.php:294
 msgid "Own price in this menu"
 msgstr "Egen pris i denne menyen"
 
-#: includes/admin/trait-cmm-admin-assets.php:285
+#: includes/admin/trait-cmm-admin-assets.php:295
 msgid "Save menu"
 msgstr "Lagre menyen"
 
-#: includes/admin/trait-cmm-admin-assets.php:288
+#: includes/admin/trait-cmm-admin-assets.php:298
 #: includes/admin/trait-cmm-admin-pages.php:180
 msgid "Delete the menu “%s”? The dishes are not deleted."
 msgstr "Vil du slette menyen «%s»? Rettene blir ikke slettet."
 
-#: includes/admin/trait-cmm-admin-assets.php:289
+#: includes/admin/trait-cmm-admin-assets.php:299
 msgid "Export to Excel"
 msgstr "Eksporter til Excel"
 
-#: includes/admin/trait-cmm-admin-assets.php:290
+#: includes/admin/trait-cmm-admin-assets.php:300
 msgid "Import from Excel"
 msgstr "Importer fra Excel"
 
-#: includes/admin/trait-cmm-admin-assets.php:291
+#: includes/admin/trait-cmm-admin-assets.php:301
 msgid "Save the changes first"
 msgstr "Lagre endringene først"
 
-#: includes/admin/trait-cmm-admin-assets.php:292
+#: includes/admin/trait-cmm-admin-assets.php:302
 msgid "The changes in the menu are not saved and will be lost. Continue?"
 msgstr "Endringene i menyen er ikke lagret og går tapt. Fortsette?"
 
@@ -1039,13 +1158,6 @@ msgstr "Endringene i menyen er ikke lagret og går tapt. Fortsette?"
 #: includes/admin/trait-cmm-admin-connect.php:52
 msgid "Order form"
 msgstr "Bestillingsskjema"
-
-#: includes/admin/trait-cmm-admin-connect.php:21
-#: includes/admin/trait-cmm-admin-connect.php:204
-#: includes/admin/trait-cmm-admin-design-basics.php:33
-#: includes/admin/trait-cmm-admin-shortcodes.php:202
-msgid "Cart icon"
-msgstr "Handlekurvikon"
 
 #: includes/admin/trait-cmm-admin-connect.php:24
 #: includes/admin/trait-cmm-admin-settings.php:20
@@ -1773,13 +1885,6 @@ msgid "The name of each category (and of its sub-categories), on each screen (em
 msgstr "Navnet på hver kategori (og underkategoriene), på hver skjerm (tomt på nettbrett eller mobil: som på den større skjermen). Av: bare for skjermlesere og søkemotorer, så siden beholder overskriftene sine. På én side: heading=\"no\" i kortkoden."
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:137
-#: includes/admin/trait-cmm-admin-design-complex.php:47
-#: includes/admin/trait-cmm-admin-design-menus.php:212
-#: includes/helpers/fonts.php:178
-msgid "Name of the menu"
-msgstr "Navnet på menyen"
-
-#: includes/admin/trait-cmm-admin-design-cat-look.php:137
 #: includes/helpers/fonts.php:181
 msgid "Category name"
 msgstr "Kategorinavn"
@@ -1791,13 +1896,6 @@ msgstr "Beskrivelsen av menyen (Menyer → menyen → Beskrivelse) under navnet,
 #: includes/admin/trait-cmm-admin-design-cat-look.php:185
 msgid "Under the name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_desc=\"yes\" or cat_desc=\"no\" in the shortcode. [cmm_category id=\"…\" show=\"description\"] shows it in either case."
 msgstr "Under navnet på hver kategori (og underkategoriene), på hver skjerm (tomt på nettbrett eller mobil: som på den større skjermen). På én side kan det endres med cat_desc=\"yes\" eller cat_desc=\"no\" i kortkoden. [cmm_category id=\"…\" show=\"description\"] viser den uansett."
-
-#: includes/admin/trait-cmm-admin-design-cat-look.php:192
-#: includes/admin/trait-cmm-admin-design-complex.php:48
-#: includes/admin/trait-cmm-admin-design-menus.php:260
-#: includes/helpers/fonts.php:179
-msgid "Description of the menu"
-msgstr "Beskrivelse av menyen"
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:192
 #: includes/helpers/fonts.php:182
@@ -2000,7 +2098,7 @@ msgid "Look"
 msgstr "Utseende"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:147
-#: includes/helpers/looks-menus.php:236
+#: includes/helpers/looks-menus.php:248
 #: includes/helpers/looks-tabs-search.php:74
 msgid "Outline"
 msgstr "Omriss"
@@ -2415,7 +2513,7 @@ msgstr "Diettknapper"
 
 #: includes/admin/trait-cmm-admin-design-filters.php:24
 #: includes/admin/trait-cmm-admin-design-filters.php:29
-#: includes/frontend/trait-cmm-frontend-tools.php:354
+#: includes/frontend/trait-cmm-frontend-tools.php:357
 msgid "Allergy filter"
 msgstr "Allergifilter"
 
@@ -3600,10 +3698,6 @@ msgstr "Søk i menyene"
 msgid "What it shows"
 msgstr "Hva den viser"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:78
-msgid "Category buttons"
-msgstr "Kategoriknapper"
-
 #: includes/admin/trait-cmm-admin-shortcodes.php:96
 #: includes/admin/trait-cmm-admin-shortcodes.php:165
 #: includes/admin/trait-cmm-admin-shortcodes.php:361
@@ -3791,11 +3885,6 @@ msgstr "Kortkoder for rettene"
 msgid "Search the dishes"
 msgstr "Søk i rettene"
 
-#: includes/admin/trait-cmm-admin-shortcodes.php:572
-#: includes/admin/trait-cmm-admin-shortcodes.php:581
-msgid "Dish card"
-msgstr "Rettkort"
-
 #: includes/admin/trait-cmm-admin-shortcodes.php:577
 msgid "Button “Add”"
 msgstr "Knappen «Legg til»"
@@ -3935,7 +4024,7 @@ msgid "Back to the cart"
 msgstr "Tilbake til handlekurven"
 
 #: includes/db/trait-cmm-db-dishes.php:207
-#: includes/db/trait-cmm-db-menus.php:245
+#: includes/db/trait-cmm-db-menus.php:249
 msgid "%s (copy)"
 msgstr "%s (kopi)"
 
@@ -4031,7 +4120,7 @@ msgid "No menu is shown on the website now. Turn on “Show on the website” in
 msgstr "Ingen meny vises på nettsiden nå. Slå på «Vis på nettsiden» i en meny."
 
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:367
-#: includes/frontend/trait-cmm-frontend-render.php:204
+#: includes/frontend/trait-cmm-frontend-render.php:205
 msgid "No dishes match the search or filter."
 msgstr "Ingen retter passer til søket eller filteret."
 
@@ -4064,7 +4153,7 @@ msgid "Preview:"
 msgstr "Forhåndsvisning:"
 
 #: includes/frontend/trait-cmm-frontend-print.php:85
-#: includes/frontend/trait-cmm-frontend-render.php:334
+#: includes/frontend/trait-cmm-frontend-render.php:335
 msgid "Print / save as PDF"
 msgstr "Skriv ut / lagre som PDF"
 
@@ -4080,27 +4169,27 @@ msgstr "Neste rett"
 msgid "The link has been copied"
 msgstr "Lenken er kopiert"
 
-#: includes/frontend/trait-cmm-frontend-render.php:146
+#: includes/frontend/trait-cmm-frontend-render.php:147
 msgid "Show all dishes (%d)"
 msgstr "Vis alle retter (%d)"
 
-#: includes/frontend/trait-cmm-frontend-render.php:147
+#: includes/frontend/trait-cmm-frontend-render.php:148
 msgid "Show fewer dishes"
 msgstr "Vis færre retter"
 
-#: includes/frontend/trait-cmm-frontend-render.php:161
+#: includes/frontend/trait-cmm-frontend-render.php:162
 msgid "Preview – only you as an administrator can see this menu now (draft)."
 msgstr "Forhåndsvisning – bare du som administrator ser denne menyen nå (kladd)."
 
-#: includes/frontend/trait-cmm-frontend-render.php:164
+#: includes/frontend/trait-cmm-frontend-render.php:165
 msgid "Ordering is on, but the order form is not set up yet."
 msgstr "Bestilling er slått på, men bestillingsskjemaet er ikke satt opp ennå."
 
-#: includes/frontend/trait-cmm-frontend-render.php:199
+#: includes/frontend/trait-cmm-frontend-render.php:200
 msgid "The menu has no dishes yet."
 msgstr "Menyen har ingen retter ennå."
 
-#: includes/frontend/trait-cmm-frontend-render.php:208
+#: includes/frontend/trait-cmm-frontend-render.php:209
 msgid "Do you have allergies? Let us know in the order and we will help you."
 msgstr "Har du allergier? Gi oss beskjed i bestillingen, så hjelper vi deg."
 
@@ -4120,12 +4209,12 @@ msgstr "Tøm søket"
 msgid "Dishes found:"
 msgstr "Retter funnet:"
 
-#: includes/frontend/trait-cmm-frontend-tools.php:350
-#: includes/frontend/trait-cmm-frontend-tools.php:354
+#: includes/frontend/trait-cmm-frontend-tools.php:353
+#: includes/frontend/trait-cmm-frontend-tools.php:357
 msgid "Hide dishes that contain:"
 msgstr "Skjul retter som inneholder:"
 
-#: includes/frontend/trait-cmm-frontend-tools.php:358
+#: includes/frontend/trait-cmm-frontend-tools.php:361
 msgid "Clear filters"
 msgstr "Nullstill filtre"
 
@@ -4210,10 +4299,6 @@ msgstr "Overskrift 4"
 #: includes/helpers/core.php:178
 msgid "Heading 5"
 msgstr "Overskrift 5"
-
-#: includes/helpers/features.php:21
-msgid "Whole menu"
-msgstr "Hele menyen"
 
 #: includes/helpers/features.php:21
 msgid "Name, search, categories, filters and dishes together. Without menu: all menus shown on the website."
@@ -4639,7 +4724,7 @@ msgid "Restaurant menu"
 msgstr "Restaurantmeny"
 
 #: includes/helpers/looks-menu-tiles.php:20
-#: includes/helpers/looks-menus.php:208
+#: includes/helpers/looks-menus.php:220
 msgid "Name under the picture"
 msgstr "Navnet under bildet"
 
@@ -4648,7 +4733,7 @@ msgid "Name above the picture"
 msgstr "Navnet over bildet"
 
 #: includes/helpers/looks-menu-tiles.php:22
-#: includes/helpers/looks-menus.php:215
+#: includes/helpers/looks-menus.php:227
 msgid "Name on the picture"
 msgstr "Navn på bildet"
 
@@ -4692,11 +4777,11 @@ msgstr "Eget (bredde : høyde)"
 msgid "Name above the photo"
 msgstr "Navn over bildet"
 
-#: includes/helpers/looks-menus.php:222
+#: includes/helpers/looks-menus.php:234
 msgid "Darkened picture"
 msgstr "Mørklagt bilde"
 
-#: includes/helpers/looks-menus.php:229
+#: includes/helpers/looks-menus.php:241
 msgid "Polaroid"
 msgstr "Polaroid"
 

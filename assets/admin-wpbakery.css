@@ -1,0 +1,6 @@
+/* WPBakery's backend editor: what each shortcode of the plugin shows (admin-wpbakery.js). */
+.cmm-wpb-names { margin: 8px 0 2px; }
+.cmm-wpb-names__one { display: block; margin-top: 4px; padding: 5px 9px; border-left: 3px solid #2271b1; border-radius: 3px; background: #f0f6fc; color: #1d2327; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.cmm-wpb-names__one b { font-weight: 600; }
+.cmm-wpb-names__one.is-wrong { border-left-color: #b32d2e; background: #fcf0f1; }
+.cmm-wpb-names__one em { color: #8a2424; font-style: normal; }

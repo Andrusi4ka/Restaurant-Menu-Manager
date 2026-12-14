@@ -38,6 +38,18 @@ function cmm_menu_side( $s ) {
 }
 
 /**
+ * The proportions of the photo of a menu on each screen: set (Menu → Photo), else 16 : 9 – at the side
+ * upright, 4 : 5, but on a phone (as .cmm-msplit in the CSS).
+ *
+ * @param array $s Settings.
+ * @return array 'd' | 't' | 'm' => [ width, height ].
+ */
+function cmm_menuimg_ratios( $s ) {
+	$std = '' === cmm_menu_side( $s ) ? array( 16, 9 ) : array( 4, 5 );
+	return cmm_ratio_chain( cmm_dev_pairs( $s['menuimg_ratio_w'], $s['menuimg_ratio_h'] ), array( 'd' => $std, 't' => $std, 'm' => array( 16, 9 ) ) );
+}
+
+/**
  * The name and the description of a menu over its two columns (Menu → Presets → Name above the photo)?
  *
  * @param array $s Settings.
