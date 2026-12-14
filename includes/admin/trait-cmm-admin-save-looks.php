@@ -88,22 +88,23 @@ trait CMM_Admin_Save_Looks {
 	 * Style of the menu (Appearance → Menu) from the settings form, made safe: its switch, the box of its head on
 	 * each screen, background, border, shadow (as the block of a category).
 	 *
-	 * @param array $in Sent settings.
+	 * @param array  $in Sent settings.
+	 * @param string $p  Prefix of the keys: menubox, or tabsbox (the block round all the menu tabs: the same settings).
 	 * @return array
 	 */
-	protected static function menubox_save( $in ) {
-		$out = array( 'menubox_box' => '' ); // No switch any more: on when something of its own is set (cmm_menustyle_on()).
-		self::save_frame( $in, 'menubox', $out );
-		$out['menubox_bg']           = cmm_sanitize_color( isset( $in['menubox_bg'] ) ? $in['menubox_bg'] : '' );
-		$out['menubox_border_color'] = cmm_sanitize_color( isset( $in['menubox_border_color'] ) ? $in['menubox_border_color'] : '' );
-		$out['menubox_bs']           = self::one_of( $in, 'menubox_bs', array( 'dashed', 'dotted', 'double' ) );
-		$out['menubox_shadow']       = empty( $in['menubox_shadow'] ) ? 0 : 1;
+	protected static function menubox_save( $in, $p = 'menubox' ) {
+		$out = array( $p . '_box' => '' ); // No switch any more: on when something of its own is set (cmm_menustyle_on()).
+		self::save_frame( $in, $p, $out );
+		$out[ $p . '_bg' ]           = cmm_sanitize_color( isset( $in[ $p . '_bg' ] ) ? $in[ $p . '_bg' ] : '' );
+		$out[ $p . '_border_color' ] = cmm_sanitize_color( isset( $in[ $p . '_border_color' ] ) ? $in[ $p . '_border_color' ] : '' );
+		$out[ $p . '_bs' ]           = self::one_of( $in, $p . '_bs', array( 'dashed', 'dotted', 'double' ) );
+		$out[ $p . '_shadow' ]       = empty( $in[ $p . '_shadow' ] ) ? 0 : 1;
 		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 8 ), 'blur' => array( 0, 100, 20 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
-			$v                              = isset( $in[ 'menubox_shadow_' . $k ] ) ? $in[ 'menubox_shadow_' . $k ] : '';
-			$out[ 'menubox_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+			$v                              = isset( $in[ $p . '_shadow_' . $k ] ) ? $in[ $p . '_shadow_' . $k ] : '';
+			$out[ $p . '_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
 		}
-		$sc                          = cmm_sanitize_color( isset( $in['menubox_shadow_color'] ) ? $in['menubox_shadow_color'] : '' );
-		$out['menubox_shadow_color'] = $sc ? $sc : 'rgba(0,0,0,0.15)';
+		$sc                          = cmm_sanitize_color( isset( $in[ $p . '_shadow_color' ] ) ? $in[ $p . '_shadow_color' ] : '' );
+		$out[ $p . '_shadow_color' ] = $sc ? $sc : 'rgba(0,0,0,0.15)';
 		return $out;
 	}
 

@@ -721,7 +721,7 @@
 			// Once the pictures would show only under it (it covers what is left of them), while the dishes go on below it.
 			var under = top + bar.offsetHeight;
 			var up = tabs
-				? nav.getBoundingClientRect().top <= top + (parseFloat(getComputedStyle(bar).paddingTop) || 0)
+				? nav.getBoundingClientRect().top <= copy.getBoundingClientRect().top
 				: nav.getBoundingClientRect().bottom < under + 8;
 			var show = up && (!box || box.getBoundingClientRect().bottom > under);
 			if (show !== bar.classList.contains('is-shown')) {

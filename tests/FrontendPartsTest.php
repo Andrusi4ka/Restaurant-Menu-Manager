@@ -34,6 +34,32 @@ class FrontendPartsTest extends RMM_Frontend_TestCase {
 		$this->assertArrayHasKey( 'cmm_dish_info', cmm_shortcodes() );
 	}
 
+	public function test_the_block_round_the_menu_tabs() {
+		$b    = $this->menu( array( 'name' => 'Lunch' ) );
+		$code = '[cmm_menus menus="' . $this->ids['menu'] . ',' . $b . '" view="tabs"]';
+		$this->assertStringNotContainsString( 'has-tabsbox', $this->sc( $code ), 'Nothing set: as before.' );
+		$box = array( 'd' => array( '10', '20', '10', '20' ), 't' => array( '', '', '', '' ), 'm' => array( '4', '4', '4', '4' ) );
+		$this->settings( array( 'tabsbox_padding' => $box ) );
+		$html = $this->sc( $code );
+		$this->assertStringContainsString( 'has-tabsbox', $html );
+		$this->assertStringNotContainsString( 'has-tabsbox-bg', $html );
+		$this->assertStringContainsString( '--cmm-tb-p-d:10px 20px 10px 20px;--cmm-tb-p-t:10px 20px 10px 20px;--cmm-tb-p-m:4px 4px 4px 4px;', $html );
+		$this->settings( array( 'tabsbox_bg' => '#faf6ef', 'tabsbox_shadow' => 1 ) );
+		$html = $this->sc( $code );
+		$this->assertStringContainsString( 'has-tabsbox-bg', $html );
+		$this->assertStringContainsString( '--cmm-tb-bg:#faf6ef;', $html );
+		$this->assertStringContainsString( '--cmm-tb-sh:0px 8px 20px 0px rgba(0,0,0,0.15);', $html );
+		// Segmented: its own place, unless a side margin is set; Underlined: its line stays.
+		$this->settings( array( 'tabs_style' => 'segmented' ) );
+		$this->assertStringContainsString( 'cmm-tabsbox--auto', $this->sc( $code ) );
+		$this->settings( array( 'tabsbox_margin' => $box ) );
+		$this->assertStringNotContainsString( 'cmm-tabsbox--auto', $this->sc( $code ) );
+		$this->settings( array( 'tabs_style' => 'underline' ) );
+		$this->assertStringContainsString( '--cmm-tb-sh:inset 0 -1px 0 var(--cmm-line), 0px 8px', $this->sc( $code ) );
+		// Only the menu tabs: not the category buttons.
+		$this->assertStringNotContainsString( 'has-tabsbox', $this->sc( '[cmm_categories menu="' . $this->ids['menu'] . '"]' ) );
+	}
+
 	public function test_the_names_the_page_stops_at() {
 		$m = $this->ids['menu'];
 		$this->assertStringContainsString( ' cmm-of-menu-' . $m, $this->sc( "[cmm_menu_info menu=\"$m\" show=\"name\"]" ) );

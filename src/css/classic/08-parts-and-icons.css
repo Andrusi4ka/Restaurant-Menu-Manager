@@ -87,6 +87,10 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm.cmm-compactbar.is-shown { visibility: visible; opacity: 1; transform: none; transition: opacity .2s, transform .2s; }
 /* The copy of the menu tabs: at once in their place, no fade. */
 .cmm.cmm-compactbar--tabs, .cmm.cmm-compactbar--tabs.is-shown { transform: none; transition: none; }
+/* The tabs' own block (Style of the menu choice tabs → Block): no space of the page over and under it there; with a background it is the bar itself. */
+.cmm-compactbar--tabs .cmm-tabs.has-tabsbox { margin-top: 0; margin-bottom: 0; }
+.cmm.cmm-compactbar--tabs:has(.has-tabsbox-bg) { padding: 0; background: none; box-shadow: none; }
+.cmm.cmm-part--sticky.is-pinned:has(> .has-tabsbox-bg) { background: none; }
 @media print { .cmm.cmm-compactbar { display: none; } }
 .is-stuck .cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }
 .is-stuck .cmm-menutiles .cmm-chip.cmm-menutile { flex: none; flex-direction: row; align-items: center; margin: 0; padding: 3px 14px 3px 3px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; box-shadow: none; }

@@ -347,6 +347,35 @@ function cmm_menubox_look() {
 }
 
 /**
+ * The block round all the menu tabs as the design draws it (empty settings: these): no frame; Segmented: its
+ * soft box.
+ *
+ * @param array $s Settings.
+ * @return array
+ */
+function cmm_tabsbox_look( $s ) {
+	$key = cmm_tab_style( $s )['key'];
+	$seg = 'segmented' === $key;
+	return array(
+		'margin'  => array( 0, 0, 0, 0 ),
+		'border'  => array( 0, 0, 0, 0 ),
+		'padding' => $seg ? array( 4, 4, 4, 4 ) : array( 0, 0, 'underline' === $key ? 0 : 2, 0 ), // 2: for the scrollbar.
+		'radius'  => array_fill( 0, 4, $seg ? (int) round( (int) $s['radius'] * .8 + 4 ) : 0 ),
+	);
+}
+
+/**
+ * The block round all the menu tabs (Choosing a menu → Style of the menu choice tabs → Block) on? No switch: on
+ * when something of its own is set.
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_tabsbox_on( $s ) {
+	return cmm_box_on( array( 'tabsbox_box' => '' ) + $s, 'tabsbox', array( 'tabsbox_bs', 'tabsbox_bg', 'tabsbox_border_color', 'tabsbox_shadow' ) );
+}
+
+/**
  * Style of the menu (Appearance → Menu → Style of the menu → Block) on? No switch: on when something of its own
  * is set (a switch saved before is not taken).
  *

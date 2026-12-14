@@ -102,6 +102,51 @@ trait CMM_Frontend_Menu_Choice {
 	}
 
 	/**
+	 * The block round all the menu tabs (Style of the menu choice tabs → Block): margin, border, padding and corners
+	 * on each screen, background, border colour, shadow. Nothing set: none.
+	 *
+	 * @param array $s Settings.
+	 * @return array [ classes, CSS variables ].
+	 */
+	protected static function tabsbox_look( $s ) {
+		if ( ! cmm_tabsbox_on( $s ) ) {
+			return array( '', '' );
+		}
+		$key = cmm_tab_style( $s )['key'];
+		$cls = ' has-tabsbox';
+		$css = '';
+		foreach ( cmm_box_css( $s, 'tabsbox', cmm_tabsbox_look( $s ) ) as $v => $devs ) {
+			foreach ( $devs as $dev => $one ) {
+				$css .= '--cmm-tb-' . $v . '-' . $dev . ':' . $one . ';';
+			}
+		}
+		// Segmented stands by its left and right margins (Arrangement → Justify-content) while none of its own is set.
+		if ( 'segmented' === $key ) {
+			$sides = '';
+			foreach ( cmm_box_value( $s['tabsbox_margin'], cmm_box_max() ) as $m ) {
+				$sides .= $m[1] . $m[3];
+			}
+			$cls .= '' === $sides ? ' cmm-tabsbox--auto' : '';
+		}
+		$bg = cmm_sanitize_color( $s['tabsbox_bg'] );
+		if ( $bg ) {
+			$cls .= ' has-tabsbox-bg'; // Also the bar that stays at the top.
+			$css .= '--cmm-tb-bg:' . $bg . ';';
+		} elseif ( 'segmented' === $key ) {
+			$css .= '--cmm-tb-bg:var(--cmm-card);';
+		}
+		$bc   = cmm_sanitize_color( $s['tabsbox_border_color'] );
+		$css .= $bc ? '--cmm-tb-bc:' . $bc . ';' : '';
+		$css .= in_array( $s['tabsbox_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? '--cmm-tb-bs:' . $s['tabsbox_bs'] . ';' : '';
+		$sh   = 'underline' === $key ? array( 'inset 0 -1px 0 var(--cmm-line)' ) : array(); // The look's line under the row stays.
+		if ( ! empty( $s['tabsbox_shadow'] ) ) {
+			$sh[] = (int) $s['tabsbox_shadow_x'] . 'px ' . (int) $s['tabsbox_shadow_y'] . 'px ' . max( 0, (int) $s['tabsbox_shadow_blur'] ) . 'px ' . (int) $s['tabsbox_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'tabsbox' );
+		}
+		$css .= $sh ? '--cmm-tb-sh:' . implode( ', ', $sh ) . ';' : '';
+		return array( $cls, $css );
+	}
+
+	/**
 	 * The menu tabs on each screen: the gap (empty: the larger screen's, the look's), margin, border, padding and corners.
 	 *
 	 * @param array $s    Settings.

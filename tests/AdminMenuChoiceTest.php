@@ -103,6 +103,28 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertSame( 'classic', cmm_settings()['menu_preset'] );
 	}
 
+	public function test_the_block_round_the_menu_tabs_is_saved() {
+		$side = array( '10', '20', '10', '20' );
+		$s    = CMM_Admin::sanitize_settings(
+			array(
+				'tabsbox_padding'      => array( 'd' => $side, 't' => array( '', '', '', '' ), 'm' => array( 'x', '5', '-3', '' ) ),
+				'tabsbox_radius_unit'  => array( '%', 'px', 'em', 'px' ),
+				'tabsbox_bg'           => '#faf6ef',
+				'tabsbox_border_color' => 'red;}',
+				'tabsbox_bs'           => 'dotted',
+				'tabsbox_shadow'       => '1',
+				'tabsbox_shadow_blur'  => '900',
+			)
+		);
+		$this->assertSame( $side, array_map( 'strval', $s['tabsbox_padding']['d'] ) );
+		$this->assertSame( array( '#faf6ef', '', 'dotted', 1, 100, 8 ), array( $s['tabsbox_bg'], $s['tabsbox_border_color'], $s['tabsbox_bs'], $s['tabsbox_shadow'], $s['tabsbox_shadow_blur'], $s['tabsbox_shadow_y'] ) );
+		$this->assertSame( 'px', $s['tabsbox_radius_unit'][2] );
+		$this->assertTrue( cmm_tabsbox_on( $s ) );
+		// The menu's own block is another one.
+		$this->assertSame( '', $s['menubox_bg'] );
+		$this->assertFalse( cmm_tabsbox_on( cmm_default_settings() ) );
+	}
+
 	public function test_icon_of_the_menu_tabs() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		$sp   = substr( $html, strpos( $html, 'id="cmm-subpanel-menus"' ) );
@@ -350,11 +372,11 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertStringNotContainsString( '>Alignment <span', $sp );
 		$before = substr( $sp, 0, strpos( $sp, 'name="s[tabs_align][d]"' ) );
 		$this->assertStringStartsWith( '<div class="cmm-sizegrid cmm-sizegrid--4">', substr( $before, strrpos( $before, '<div class="cmm-sizegrid' ) ) );
-		$order = array( 'Presets <span', 'Arrangement <span', 'Style of the menu choice tabs <span', 'id="cmm-ttab-block"', 'id="cmm-ttab-img"', 'id="cmm-ttab-typo"', 'id="cmm-tsub-block" role="tabpanel" aria-labelledby="cmm-ttab-block">', 'cmm-blockstates', 'name="s[tabs_margin][d][0]"', 'name="s[tabs_shadow_x]"', 'id="cmm-tsub-img" role="tabpanel" aria-labelledby="cmm-ttab-img" hidden>', 'name="s[menunav_pics][d]"', 'name="s[menunav_img][d]"', 'id="cmm-tsub-typo"', 'name="s[tabs_font]"', 'name="s[tabs_font_size][d]"', 'cmm-menus-allimg' );
+		$order = array( 'Presets <span', 'Arrangement <span', 'Style of the menu choice tabs <span', 'id="cmm-ttab-block"', 'id="cmm-ttab-one"', 'id="cmm-ttab-img"', 'id="cmm-ttab-typo"', 'id="cmm-tsub-block" role="tabpanel" aria-labelledby="cmm-ttab-block">', 'name="s[tabsbox_margin][d][0]"', 'name="s[tabsbox_bg]"', 'name="s[tabsbox_bs]"', 'name="s[tabsbox_border_color]"', 'name="s[tabsbox_shadow_x]"', 'id="cmm-tsub-one" role="tabpanel" aria-labelledby="cmm-ttab-one" hidden>', 'cmm-blockstates', 'name="s[tabs_margin][d][0]"', 'name="s[tabs_shadow_x]"', 'id="cmm-tsub-img" role="tabpanel" aria-labelledby="cmm-ttab-img" hidden>', 'name="s[menunav_pics][d]"', 'name="s[menunav_img][d]"', 'id="cmm-tsub-typo"', 'name="s[tabs_font]"', 'name="s[tabs_font_size][d]"', 'cmm-menus-allimg' );
 		$this->assertStringNotContainsString( 'Content of the menu tabs', $sp );
-		// Block: no switch (on when set) – its title with a tip, the states, the fields always shown.
+		// One tab: no switch (on when set) – its title with a tip, the states, the fields always shown.
 		$this->assertStringNotContainsString( 'name="s[tabs_box]"', $sp );
-		$this->assertMatchesRegularExpression( '#<h3 class="cmm-label-row cmm-blockstates">Block <span class="cmm-tip" tabindex="0" role="note" aria-label="The icons choose the screen[^"]*"[^>]*><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states">\s*<span class="cmm-states"#', $sp );
+		$this->assertMatchesRegularExpression( '#<h3 class="cmm-label-row cmm-blockstates">One tab <span class="cmm-tip" tabindex="0" role="note" aria-label="The icons choose the screen[^"]*"[^>]*><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states">\s*<span class="cmm-states"#', $sp );
 		$this->assertMatchesRegularExpression( '#cmm-blockstates.*?</h3>\s*<div class="cmm-boxset__more">#s', $sp );
 		$this->assertSame( 1, substr_count( $sp, 'Style of the menu choice tabs <span' ), 'Its title once: the card\'s.' );
 		$this->assertStringContainsString( 'name="s[chips_box]"', $html, 'The category tabs and the filter buttons keep their switch.' );
@@ -383,7 +405,7 @@ class AdminMenuChoiceTest extends RMM_Admin_TestCase {
 		$this->assertMatchesRegularExpression( '/class="cmm-tp-show" name="s\[menunav_pics\]\[d\]" value="1" aria-label="Image – [^"]+"\s*> Image<\/label>/', $photo );
 		// Style of the menu tabs, as the other styles: the switch, the frame, Background-color, Border-style, Border-color
 		// (greyed without a border), the shadow inside; no Background-color in Typography; no separate shadow card.
-		$st = substr( $sp, strpos( $sp, 'Style of the menu choice tabs' ) );
+		$st = substr( $sp, strpos( $sp, 'id="cmm-tsub-one"' ) ); // One tab.
 		$st = substr( $st, 0, strpos( $st, 'cmm-menus-allimg' ) );
 		$this->assertStringNotContainsString( 'Margin, border, padding &amp; radius', substr( $sp, 0, strpos( $sp, 'cmm-menus-allimg' ) ) );
 		$at = -1;

@@ -213,6 +213,11 @@
 /* Segmented: the tabs in one soft box, as large as they are, placed by its margins (stretch: the whole row). */
 .cmm-tabs.cmm-tabs--segmented { width: var(--cmm-tab-sw, fit-content); max-width: 100%; margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); padding: 4px; background: var(--cmm-card); border-radius: calc(var(--cmm-radius) * .8 + 4px); }
 .cmm-tabs.cmm-tabs--segmented .cmm-chip { min-height: 36px; }
+/* Style of the menu choice tabs → Block: the block round all the tabs, on each screen (every number is set, the look's where empty). */
+.cmm-tabs.has-tabsbox { --cmm-tb-m: var(--cmm-tb-m-d); --cmm-tb-bw: var(--cmm-tb-bw-d); --cmm-tb-p: var(--cmm-tb-p-d); --cmm-tb-r: var(--cmm-tb-r-d); box-sizing: border-box; margin: var(--cmm-tb-m); padding: var(--cmm-tb-p); border: 0 var(--cmm-tb-bs, solid) var(--cmm-tb-bc, var(--cmm-line)); border-width: var(--cmm-tb-bw); border-radius: var(--cmm-tb-r); background: var(--cmm-tb-bg, none); box-shadow: var(--cmm-tb-sh, none); }
+@media (max-width: 1024px) { .cmm-tabs.has-tabsbox { --cmm-tb-m: var(--cmm-tb-m-t); --cmm-tb-bw: var(--cmm-tb-bw-t); --cmm-tb-p: var(--cmm-tb-p-t); --cmm-tb-r: var(--cmm-tb-r-t); } }
+@media (max-width: 600px) { .cmm-tabs.has-tabsbox { --cmm-tb-m: var(--cmm-tb-m-m); --cmm-tb-bw: var(--cmm-tb-bw-m); --cmm-tb-p: var(--cmm-tb-p-m); --cmm-tb-r: var(--cmm-tb-r-m); } }
+.cmm-tabs.has-tabsbox.cmm-tabsbox--auto { margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); }
 
 /* Choosing a menu → Style of the menu choice tabs → Icon: one icon on every menu tab, at the left (order -1) or the right of the name; its size, corners and padding on each screen; its colour (empty: the name's) and background in each state. */
 .cmm-nav--menus.has-tabicon { --cmm-ti-o: var(--cmm-ti-o-d, -1); --cmm-ti-s: var(--cmm-ti-s-d, 16px); --cmm-ti-r: var(--cmm-ti-r-d, 0px); --cmm-ti-p: var(--cmm-ti-p-d, 0px); }

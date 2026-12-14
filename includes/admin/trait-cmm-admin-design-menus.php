@@ -299,28 +299,39 @@ trait CMM_Admin_Design_Menus {
 		// Style of the menu → Block: the block of its head (photo, name, description), no switch – what is set is used,
 		// empty: as now. The box, then Background-color → Border-style → Border-color (greyed while there is no border:
 		// admin-cart.js borderLook()), then its shadow.
-		$bd_on = cmm_box_has( $s['menubox_border'] );
+		self::block_card( $s, 'menubox' );
+	}
+
+	/**
+	 * The card of a block: its box on each screen, background, border, shadow (no states, no switch).
+	 *
+	 * @param array  $s  Settings.
+	 * @param string $p  Prefix of the keys: menubox (the head of a menu) | tabsbox (round all the menu tabs).
+	 * @param string $bg The background while it is empty.
+	 */
+	protected static function block_card( $s, $p, $bg = 'rgba(0,0,0,0)' ) {
+		$bd_on = cmm_box_has( $s[ $p . '_border' ] );
 		?>
-		<div class="cmm-card cmm-menubox">
+		<div class="cmm-card cmm-<?php echo esc_attr( $p ); ?>">
 			<div class="cmm-boxset__more">
-				<?php self::frame_field( $s, 'menubox' ); ?>
+				<?php self::frame_field( $s, $p ); ?>
 				<div class="cmm-boxset__border">
 					<div class="cmm-field">
 						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Background-color' ); ?></label></span>
-						<?php self::color_pick( 's[menubox_bg]', (string) $s['menubox_bg'], 'rgba(0,0,0,0)', 'background-color', true ); ?>
+						<?php self::color_pick( 's[' . $p . '_bg]', (string) $s[ $p . '_bg' ], $bg, 'background-color', true ); ?>
 					</div>
-					<p class="cmm-field cmm-bdep<?php echo $bd_on ? '' : ' is-off'; ?>"><label for="cmm-menubox-bs">Border-style</label>
-						<select id="cmm-menubox-bs" name="s[menubox_bs]"<?php echo $bd_on ? '' : ' tabindex="-1"'; ?>>
-							<?php self::border_style_options( $s['menubox_bs'] ); ?>
+					<p class="cmm-field cmm-bdep<?php echo $bd_on ? '' : ' is-off'; ?>"><label for="cmm-<?php echo esc_attr( $p ); ?>-bs">Border-style</label>
+						<select id="cmm-<?php echo esc_attr( $p ); ?>-bs" name="s[<?php echo esc_attr( $p ); ?>_bs]"<?php echo $bd_on ? '' : ' tabindex="-1"'; ?>>
+							<?php self::border_style_options( $s[ $p . '_bs' ] ); ?>
 						</select>
 					</p>
 					<div class="cmm-field cmm-bdep<?php echo $bd_on ? '' : ' is-off'; ?>">
 						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Border-color' ); ?></label></span>
-						<?php self::color_pick( 's[menubox_border_color]', (string) $s['menubox_border_color'], cmm_line_color( $s ), 'border-color', true ); ?>
+						<?php self::color_pick( 's[' . $p . '_border_color]', (string) $s[ $p . '_border_color' ], cmm_line_color( $s ), 'border-color', true ); ?>
 					</div>
 				</div>
 				<div class="cmm-mi-shadow">
-					<?php self::shadow_fields( $s, 'menubox', array(), 'menubox', array( 'tip' => __( 'The shadow of the block; off by default.', 'restaurant-menu-manager' ), 'switch' => false ) ); ?>
+					<?php self::shadow_fields( $s, $p, array(), $p, array( 'tip' => __( 'The shadow of the block; off by default.', 'restaurant-menu-manager' ), 'switch' => false ) ); ?>
 				</div>
 			</div>
 		</div>

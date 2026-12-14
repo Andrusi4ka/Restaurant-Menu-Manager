@@ -177,6 +177,28 @@ function cmm_defaults_menus() {
 		'tabs_bg_active'     => '',
 		'tabs_color_active'  => '',
 		'tabs_bcolor_active' => '',
+		// The block round all the tabs (Choosing a menu → Style of the menu choice tabs → Block): on when something is set (cmm_tabsbox_on()).
+		'tabsbox_box'           => '',
+		'tabsbox_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabsbox_margin_link'   => 0,
+		'tabsbox_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabsbox_border_link'   => 1,
+		'tabsbox_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabsbox_padding_link'  => 1,
+		'tabsbox_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'tabsbox_radius_link'   => 1,
+		'tabsbox_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'tabsbox_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'tabsbox_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'tabsbox_bg'            => '', // '' = none (Segmented: its own).
+		'tabsbox_border_color'  => '', // '' = the colour of the lines.
+		'tabsbox_bs'            => '', // '' (solid) | dashed | dotted | double.
+		'tabsbox_shadow'        => 0,
+		'tabsbox_shadow_x'      => 0,
+		'tabsbox_shadow_y'      => 8,
+		'tabsbox_shadow_blur'   => 20,
+		'tabsbox_shadow_spread' => 0,
+		'tabsbox_shadow_color'  => 'rgba(0,0,0,0.15)',
 		// The icon of the menu tabs (Choosing a menu → Style of the menu choice tabs → Icon): one for every tab,
 		// a Font Awesome Free icon ('' = none; 's:name' solid, 'r:name' regular), its path kept when saved.
 		'tabicon'            => '',

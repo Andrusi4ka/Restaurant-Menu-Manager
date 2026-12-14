@@ -27,7 +27,7 @@ msgstr "Страви та категорії"
 #: includes/admin/trait-cmm-admin-shortcodes.php:28
 #: includes/admin/trait-cmm-admin-shortcodes.php:559
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:58
-#: includes/frontend/trait-cmm-frontend-parts.php:170
+#: includes/frontend/trait-cmm-frontend-parts.php:174
 msgid "Menus"
 msgstr "Меню"
 
@@ -113,7 +113,7 @@ msgid "Open the cart"
 msgstr "Відкрити кошик"
 
 #: includes/class-cmm-cart.php:130
-#: includes/admin/trait-cmm-admin-design-tabs.php:247
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
 msgid "Remove"
 msgstr "Прибрати"
 
@@ -168,7 +168,7 @@ msgstr "Це бачите лише ви як адміністратор"
 
 #: includes/class-cmm-frontend.php:106
 #: includes/admin/trait-cmm-admin-assets.php:222
-#: includes/admin/trait-cmm-admin-design-tabs.php:241
+#: includes/admin/trait-cmm-admin-design-tabs.php:244
 #: includes/admin/trait-cmm-admin-fields.php:194
 #: includes/admin/trait-cmm-admin-pages.php:197
 #: includes/cart/trait-cmm-cart-panel.php:99
@@ -649,7 +649,7 @@ msgstr "Ціна стосується"
 
 #: includes/admin/trait-cmm-admin-assets.php:115
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:57
-#: includes/frontend/trait-cmm-frontend-parts.php:170
+#: includes/frontend/trait-cmm-frontend-parts.php:174
 #: includes/frontend/trait-cmm-frontend-tools.php:210
 #: includes/frontend/trait-cmm-frontend-tools.php:313
 msgid "All"
@@ -777,7 +777,7 @@ msgstr "Перемістити"
 #: includes/admin/trait-cmm-admin-assets.php:203
 #: includes/admin/trait-cmm-admin-assets.php:245
 #: includes/admin/trait-cmm-admin-design-tabs.php:133
-#: includes/admin/trait-cmm-admin-design-tabs.php:226
+#: includes/admin/trait-cmm-admin-design-tabs.php:229
 msgid "Image"
 msgstr "Зображення"
 
@@ -1360,7 +1360,7 @@ msgstr "Шрифти з позначкою «Google» завантажуютьс
 #: includes/admin/trait-cmm-admin-design-basics.php:186
 #: includes/admin/trait-cmm-admin-design-basics.php:255
 #: includes/admin/trait-cmm-admin-design-filters.php:221
-#: includes/admin/trait-cmm-admin-design-tabs.php:179
+#: includes/admin/trait-cmm-admin-design-tabs.php:182
 #: includes/admin/trait-cmm-admin-fields.php:271
 #: includes/admin/trait-cmm-admin-fields.php:313
 msgid "Main font"
@@ -1369,7 +1369,7 @@ msgstr "Основний шрифт"
 #: includes/admin/trait-cmm-admin-design-basics.php:187
 #: includes/admin/trait-cmm-admin-design-basics.php:256
 #: includes/admin/trait-cmm-admin-design-filters.php:222
-#: includes/admin/trait-cmm-admin-design-tabs.php:180
+#: includes/admin/trait-cmm-admin-design-tabs.php:183
 #: includes/admin/trait-cmm-admin-fields.php:272
 #: includes/admin/trait-cmm-admin-fields.php:314
 msgid "Headings font"
@@ -1474,8 +1474,8 @@ msgstr "Що показує іконка кошика: іконку, текст 
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:33
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:82
 #: includes/admin/trait-cmm-admin-design-filters.php:260
-#: includes/admin/trait-cmm-admin-design-tabs.php:237
-#: includes/admin/trait-cmm-admin-design-tabs.php:242
+#: includes/admin/trait-cmm-admin-design-tabs.php:240
+#: includes/admin/trait-cmm-admin-design-tabs.php:245
 #: includes/cart/trait-cmm-cart-icon.php:19
 msgid "Icon"
 msgstr "Іконка"
@@ -1492,7 +1492,7 @@ msgstr "Іконка"
 #: includes/admin/trait-cmm-admin-design-filters.php:214
 #: includes/admin/trait-cmm-admin-design-filters.php:261
 #: includes/admin/trait-cmm-admin-design-tabs.php:128
-#: includes/admin/trait-cmm-admin-design-tabs.php:172
+#: includes/admin/trait-cmm-admin-design-tabs.php:175
 msgid "Text"
 msgstr "Текст"
 
@@ -1630,8 +1630,8 @@ msgstr "Бік панелі"
 #: includes/admin/trait-cmm-admin-design-dish-content.php:89
 #: includes/admin/trait-cmm-admin-design-dish-content.php:126
 #: includes/admin/trait-cmm-admin-design-menus.php:159
-#: includes/admin/trait-cmm-admin-design-tabs.php:250
-#: includes/admin/trait-cmm-admin-design-tabs.php:266
+#: includes/admin/trait-cmm-admin-design-tabs.php:253
+#: includes/admin/trait-cmm-admin-design-tabs.php:269
 #: includes/admin/trait-cmm-admin-fields-box.php:22
 #: includes/admin/trait-cmm-admin-fields.php:259
 msgid "Right"
@@ -1643,8 +1643,8 @@ msgstr "Справа"
 #: includes/admin/trait-cmm-admin-design-complex.php:175
 #: includes/admin/trait-cmm-admin-design-dish-content.php:88
 #: includes/admin/trait-cmm-admin-design-menus.php:158
-#: includes/admin/trait-cmm-admin-design-tabs.php:250
-#: includes/admin/trait-cmm-admin-design-tabs.php:266
+#: includes/admin/trait-cmm-admin-design-tabs.php:253
+#: includes/admin/trait-cmm-admin-design-tabs.php:269
 #: includes/admin/trait-cmm-admin-fields-box.php:22
 #: includes/admin/trait-cmm-admin-fields.php:257
 msgid "Left"
@@ -1733,7 +1733,7 @@ msgstr "Зображення кожної категорії над її стр�
 #: includes/admin/trait-cmm-admin-design-menus.php:132
 #: includes/admin/trait-cmm-admin-design-pictures.php:136
 #: includes/admin/trait-cmm-admin-design-tabs.php:127
-#: includes/admin/trait-cmm-admin-design-tabs.php:306
+#: includes/admin/trait-cmm-admin-design-tabs.php:309
 #: includes/admin/trait-cmm-admin-shortcodes.php:573
 #: includes/helpers/features.php:83
 msgid "Photo"
@@ -1848,7 +1848,7 @@ msgid "Inner line: colour"
 msgstr "Внутрішня лінія: колір"
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:295
-#: includes/admin/trait-cmm-admin-design-menus.php:323
+#: includes/admin/trait-cmm-admin-design-menus.php:334
 msgid "The shadow of the block; off by default."
 msgstr "Тінь блоку; за замовчуванням вимкнена."
 
@@ -1957,8 +1957,8 @@ msgstr "Внизу екрана (sticky)"
 #: includes/admin/trait-cmm-admin-design-dishes.php:178
 #: includes/admin/trait-cmm-admin-design-filters.php:265
 #: includes/admin/trait-cmm-admin-design-pictures.php:227
-#: includes/admin/trait-cmm-admin-design-tabs.php:250
-#: includes/admin/trait-cmm-admin-design-tabs.php:266
+#: includes/admin/trait-cmm-admin-design-tabs.php:253
+#: includes/admin/trait-cmm-admin-design-tabs.php:269
 #: includes/admin/trait-cmm-admin-fields-box.php:324
 msgid "Placement"
 msgstr "Розміщення"
@@ -2341,7 +2341,7 @@ msgstr "На фото"
 
 #: includes/admin/trait-cmm-admin-design-dishes.php:186
 #: includes/admin/trait-cmm-admin-design-pictures.php:234
-#: includes/admin/trait-cmm-admin-design-tabs.php:234
+#: includes/admin/trait-cmm-admin-design-tabs.php:237
 msgid "Kind"
 msgstr "Вид"
 
@@ -2606,7 +2606,6 @@ msgstr "Клік по меню"
 #: includes/admin/trait-cmm-admin-design-pictures.php:142
 #: includes/admin/trait-cmm-admin-design-pictures.php:365
 #: includes/admin/trait-cmm-admin-design-tabs.php:132
-#: includes/admin/trait-cmm-admin-design-tabs.php:348
 msgid "Block"
 msgstr "Блок"
 
@@ -2732,7 +2731,7 @@ msgid "As normal"
 msgstr "Як звичайно"
 
 #: includes/admin/trait-cmm-admin-design-pictures.php:405
-#: includes/admin/trait-cmm-admin-design-tabs.php:380
+#: includes/admin/trait-cmm-admin-design-tabs.php:383
 msgid "hover and active: each has its own switch. On: a shadow in that state (empty numbers: as normal); off: no shadow."
 msgstr "hover і active: у кожного свій перемикач. Увімкнено — тінь у цьому стані (порожні числа: як у normal); вимкнено — без тіні."
 
@@ -2745,7 +2744,7 @@ msgid "Where the tabs stand in their row and the space between them. Too many ta
 msgstr "Де стоять вкладки в рядку і відстань між ними. Забагато вкладок для одного рядка: вони прокручуються вбік (nowrap) або переходять на інші рядки (wrap). Порожній gap: як у вигляді (сіре число)."
 
 #: includes/admin/trait-cmm-admin-design-tabs.php:122
-#: includes/admin/trait-cmm-admin-design-tabs.php:351
+#: includes/admin/trait-cmm-admin-design-tabs.php:354
 msgid "Style of the menu choice tabs"
 msgstr "Стиль вкладок вибору меню"
 
@@ -2765,93 +2764,98 @@ msgstr "Що показують вкладки меню і як: маленьк�
 msgid "What the category tabs show and how: the small picture of each category and the text of its name, each in its tab."
 msgstr "Що показують вкладки категорій і як: маленьку картинку кожної категорії і текст її назви, кожне у своїй вкладці."
 
+#: includes/admin/trait-cmm-admin-design-tabs.php:132
+#: includes/admin/trait-cmm-admin-design-tabs.php:351
+msgid "One tab"
+msgstr "Одна вкладка"
+
 #: includes/admin/trait-cmm-admin-design-tabs.php:134
-msgid "How the menu tabs look, each in its tab: the block of each tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name."
-msgstr "Як виглядають вкладки меню, кожне у своїй вкладці: блок кожної вкладки (рамка, фон, межа й тінь у кожному стані; порожньо: як у пресеті), маленьке фото кожного меню та текст його назви."
+msgid "How the menu tabs look, each in its tab: the block round all the tabs (its space, background, border and shadow; with a background it is also the bar that stays at the top), one tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name."
+msgstr "Вигляд вкладок меню, кожна частина у своїй вкладці: блок навколо всіх вкладок (відступи, фон, рамка й тінь; з фоном це також панель, що лишається вгорі), одна вкладка (рамка, фон, межа й тінь у кожному стані; порожньо: як у пресеті), маленьке зображення кожного меню і текст назви."
 
 #: includes/admin/trait-cmm-admin-design-tabs.php:137
 msgid "What the filter buttons show and how: the text of each diet or allergen (its icon: Icons, above)."
 msgstr "Що показують кнопки фільтрів і як: текст кожної дієти чи алергену (його іконка: Іконки, вище)."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:171
+#: includes/admin/trait-cmm-admin-design-tabs.php:174
 msgid "Empty: as now (font-size 0.92 of the text, font-weight 600)."
 msgstr "Порожньо: як зараз (font-size 0.92 від тексту, font-weight 600)."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:171
+#: includes/admin/trait-cmm-admin-design-tabs.php:174
 msgid "Font-family: the main font or the headings font (Basics → Fonts). Color: as the look when empty, in each state."
 msgstr "Font-family: основний шрифт або шрифт заголовків (Основа → Шрифти). Color: порожньо — як у вигляді, у кожному стані."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:216
+#: includes/admin/trait-cmm-admin-design-tabs.php:219
 msgid "On each screen (the switch by the title): the picture of each menu (Menus → a menu → Picture; none: only its name) or one icon on every tab, from the Font Awesome Free icons (CC BY 4.0). At the left or the right of the name; its size, corners and padding on each screen (empty on a tablet or phone: as on the larger screen); its background in each state (empty: as now), the icon its colour too (empty: the colour of the name)."
 msgstr "На кожному екрані (перемикач біля заголовка): зображення кожного меню (Меню → меню → Зображення; немає: лише назва) або одна іконка на кожній вкладці, з безкоштовних іконок Font Awesome (CC BY 4.0). Ліворуч або праворуч від назви; розмір, кути й padding на кожному екрані (порожньо на планшеті чи телефоні: як на більшому екрані); фон у кожному стані (порожньо: як зараз), а для іконки ще й колір (порожньо: колір назви)."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:236
+#: includes/admin/trait-cmm-admin-design-tabs.php:239
 msgid "Menu picture"
 msgstr "Зображення меню"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:241
+#: includes/admin/trait-cmm-admin-design-tabs.php:244
 msgid "Search icons"
 msgstr "Пошук іконок"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:241
+#: includes/admin/trait-cmm-admin-design-tabs.php:244
 msgid "Solid"
 msgstr "Суцільні"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:241
+#: includes/admin/trait-cmm-admin-design-tabs.php:244
 msgid "Regular"
 msgstr "Контурні"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:241
+#: includes/admin/trait-cmm-admin-design-tabs.php:244
 msgid "No icons found."
 msgstr "Іконок не знайдено."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:245
-#: includes/admin/trait-cmm-admin-design-tabs.php:246
+#: includes/admin/trait-cmm-admin-design-tabs.php:248
+#: includes/admin/trait-cmm-admin-design-tabs.php:249
 msgid "Choose an icon"
 msgstr "Вибрати іконку"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:251
-#: includes/admin/trait-cmm-admin-design-tabs.php:267
+#: includes/admin/trait-cmm-admin-design-tabs.php:254
+#: includes/admin/trait-cmm-admin-design-tabs.php:270
 msgid "Size"
 msgstr "Розмір"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:302
+#: includes/admin/trait-cmm-admin-design-tabs.php:305
 msgid "The small picture of each menu (Menus → a menu → Picture); a menu without one shows only its name. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr "Маленьке зображення кожного меню (Меню → меню → Зображення); меню без нього показує лише назву. На кожному екрані; порожньо на планшеті чи телефоні: як на більшому екрані."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:302
+#: includes/admin/trait-cmm-admin-design-tabs.php:305
 msgid "The small picture of each category (Dishes and categories → a category → Image); a category without one shows only its name. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr "Маленьке зображення кожної категорії (Страви та категорії → категорія → Зображення); категорія без нього показує лише назву. Для кожного екрана; порожньо на планшеті чи телефоні — як на більшому екрані."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:314
+#: includes/admin/trait-cmm-admin-design-tabs.php:317
 msgid "Size of the picture (px)"
 msgstr "Розмір фото (px)"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:315
+#: includes/admin/trait-cmm-admin-design-tabs.php:318
 msgid "Shape of the picture"
 msgstr "Форма фото"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:315
+#: includes/admin/trait-cmm-admin-design-tabs.php:318
 msgid "Round"
 msgstr "Кругле"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:315
+#: includes/admin/trait-cmm-admin-design-tabs.php:318
 msgid "Rounded square"
 msgstr "Заокруглений квадрат"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:340
+#: includes/admin/trait-cmm-admin-design-tabs.php:343
 msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state."
 msgstr "Іконки вибирають екран: комп’ютер, планшет (до 1024 px), телефон (до 600 px). Порожньо на комп’ютері: як у стилі (сіре число); на планшеті чи телефоні: як на більшому екрані. Однаково в усіх станах."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:341
+#: includes/admin/trait-cmm-admin-design-tabs.php:344
 msgid "padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval."
 msgstr "padding: простір навколо назви, він робить вкладку більшою. Кути в %: 50% дає коло або овал."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:351
+#: includes/admin/trait-cmm-admin-design-tabs.php:354
 msgid "Style of the filter buttons"
 msgstr "Стиль кнопок фільтрів"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:351
+#: includes/admin/trait-cmm-admin-design-tabs.php:354
 msgid "Style of the category choice tabs"
 msgstr "Стиль вкладок вибору категорії"
 
@@ -4009,7 +4013,7 @@ msgid "give the dish: [cmm_dish_info id=\"…\"]."
 msgstr "вкажіть страву: [cmm_dish_info id=\"…\"]."
 
 #: includes/frontend/trait-cmm-frontend-info.php:40
-#: includes/frontend/trait-cmm-frontend-parts.php:294
+#: includes/frontend/trait-cmm-frontend-parts.php:298
 msgid "the dish is in no menu shown on the website."
 msgstr "страва не входить у жодне меню, показане на сайті."
 
@@ -4025,32 +4029,32 @@ msgstr "вкажіть категорію: [cmm_category id=\"…\"]."
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr "Зараз на сайті не показано жодного меню. Увімкніть «Показувати на сайті» в меню."
 
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:272
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:317
 #: includes/frontend/trait-cmm-frontend-render.php:204
 msgid "No dishes match the search or filter."
 msgstr "Немає страв, що відповідають пошуку чи фільтру."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:289
+#: includes/frontend/trait-cmm-frontend-parts.php:293
 msgid "give the dish: [cmm_dish id=\"…\"]."
 msgstr "вкажіть страву: [cmm_dish id=\"…\"]."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:320
+#: includes/frontend/trait-cmm-frontend-parts.php:324
 msgid "the filters are turned off (Settings → Appearance → Filters)."
 msgstr "фільтри вимкнено (Налаштування → Зовнішній вигляд → Фільтри)."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:335
+#: includes/frontend/trait-cmm-frontend-parts.php:339
 msgid "give a menu shown on the website: [cmm_categories menu=\"…\"]."
 msgstr "вкажіть меню, показане на сайті: [cmm_categories menu=\"…\"]."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:370
+#: includes/frontend/trait-cmm-frontend-parts.php:374
 msgid "none of the menus given is shown on the website: [cmm_menus menus=\"…\"]."
 msgstr "жодне з указаних меню не показується на сайті: [cmm_menus menus=\"…\"]."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:385
+#: includes/frontend/trait-cmm-frontend-parts.php:389
 msgid "fewer than two menus are shown on the website: nothing to choose."
 msgstr "на сайті показано менше двох меню: немає з чого вибирати."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:418
+#: includes/frontend/trait-cmm-frontend-parts.php:422
 msgid "give a complex menu (fixed price) shown on the website: [cmm_menu_price menu=\"…\"]."
 msgstr "вкажіть комплексне меню (фіксована ціна), показане на сайті: [cmm_menu_price menu=\"…\"]."
 

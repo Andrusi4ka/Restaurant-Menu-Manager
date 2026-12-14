@@ -159,6 +159,10 @@ trait CMM_Frontend_Parts {
 			$cls   .= '' !== cmm_sanitize_color( $s['menunav_bg'] ) . cmm_sanitize_color( $s['menunav_bg_hover'] ) . cmm_sanitize_color( $s['menunav_bg_active'] ) ? ' has-tpbg' : '';
 		}
 		$style .= self::tabs_vars();
+		// Style of the menu choice tabs → Block: the block round all the tabs.
+		$box    = self::tabsbox_look( $s );
+		$cls   .= $box[0];
+		$style .= $box[1];
 		// The icon: on every tab (before the name; CSS puts it at the left or the right), not on the screens without it.
 		if ( '' !== $icon ) {
 			$cls   .= ' has-tabicon' . cmm_dev_classes( $off, 'cmm-nav--noicon' );

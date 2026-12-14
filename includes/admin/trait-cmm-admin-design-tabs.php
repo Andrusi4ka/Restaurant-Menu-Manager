@@ -29,7 +29,7 @@ trait CMM_Admin_Design_Tabs {
 		self::tabs_place_card( $card, $p, $hide, $s, $look );
 		self::tabs_content_card( $p, $card, $hide, $s, $colors, $v, $look );
 		if ( 'tabs' !== $p ) {
-			self::tabs_style_card( $v, $s, $p, $look, $card, $hide, $colors ); // The menu tabs': in their Style card, its tab Block.
+			self::tabs_style_card( $v, $s, $p, $look, $card, $hide, $colors ); // The menu tabs': in their Style card, its tab One tab.
 		}
 	}
 
@@ -128,10 +128,10 @@ trait CMM_Admin_Design_Tabs {
 			'typo' => __( 'Text', 'restaurant-menu-manager' ),
 		);
 		if ( $menus ) {
-			// As Menu → Style of the menu: first the Block – the tab itself (its own switch, the frame, colours in each state, shadow).
-			$tabs_c        = array( 'block' => __( 'Block', 'restaurant-menu-manager' ) ) + $tabs_c;
+			// As Menu → Style of the menu: first the Block – round all the tabs; then One tab (the frame, colours in each state, shadow).
+			$tabs_c        = array( 'block' => __( 'Block', 'restaurant-menu-manager' ), 'one' => __( 'One tab', 'restaurant-menu-manager' ) ) + $tabs_c;
 			$tabs_c['img'] = __( 'Image', 'restaurant-menu-manager' ); // The menu picture or an icon.
-			$tip    = __( 'How the menu tabs look, each in its tab: the block of each tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name.', 'restaurant-menu-manager' );
+			$tip    = __( 'How the menu tabs look, each in its tab: the block round all the tabs (its space, background, border and shadow; with a background it is also the bar that stays at the top), one tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name.', 'restaurant-menu-manager' );
 		}
 		if ( $filt ) {
 			$tip = __( 'What the filter buttons show and how: the text of each diet or allergen (its icon: Icons, above).', 'restaurant-menu-manager' );
@@ -143,6 +143,9 @@ trait CMM_Admin_Design_Tabs {
 			<?php self::subtabs( $tabs_c, $ctitle, $menus ? 'menutabs' : ( $filt ? 'filttabs' : 'cattabs' ), 'cmm-' . $tid . 'tab-%s', 'cmm-' . $tid . 'sub-%s' ); ?>
 			<?php if ( $menus ) : ?>
 			<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-block" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-block">
+				<?php self::block_card( $s, 'tabsbox', 'segmented' === $look['key'] ? (string) $s['card_color'] : 'rgba(0,0,0,0)' ); ?>
+			</div>
+			<div id="cmm-<?php echo esc_attr( $tid ); ?>sub-one" role="tabpanel" aria-labelledby="cmm-<?php echo esc_attr( $tid ); ?>tab-one" hidden>
 				<?php self::tabs_style_card( $v, $s, $p, $look, $card, $hide, $colors ); ?>
 			</div>
 			<?php endif; ?>
@@ -344,8 +347,8 @@ trait CMM_Admin_Design_Tabs {
 		?>
 		<div class="cmm-card <?php echo esc_attr( $card ); ?>" data-p="<?php echo esc_attr( $p ); ?>"<?php echo $hide; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php if ( 'tabs' === $p ) : ?>
-			<?php // The menu tabs: in their Style card's tab Block – no switch (on when set); its title with the tip, the states at the right. ?>
-			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
+			<?php // The menu tabs: in their Style card's tab One tab – no switch (on when set); its title with the tip, the states at the right. ?>
+			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'One tab', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<div class="cmm-boxset__more">
 			<?php else : ?>
 			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[<?php echo esc_attr( $p ); ?>_box]" value="1" <?php checked( $box_on ); ?>> <?php echo esc_html( 'tabs' === $p ? __( 'Style of the menu choice tabs', 'restaurant-menu-manager' ) : ( 'filt' === $p ? __( 'Style of the filter buttons', 'restaurant-menu-manager' ) : __( 'Style of the category choice tabs', 'restaurant-menu-manager' ) ) ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
