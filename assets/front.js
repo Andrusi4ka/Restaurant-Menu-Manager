@@ -563,8 +563,46 @@
 		return limit;
 	}
 
-	function scrollUnder(el, limit) {
-		window.scrollTo({ top: window.pageYOffset + el.getBoundingClientRect().top - limit - 8, behavior: 'smooth' });
+	// chip: its space after scrolling (gapOf()).
+	function scrollUnder(el, limit, chip) {
+		window.scrollTo({ top: pageTop(el) - limit - gapOf(chip), behavior: 'smooth' });
+	}
+
+	// Its place on the page without the effects that move it for a moment (page builders: rows that slide in
+	// when they come on the screen, e.g. WPBakery “fadeInUp”).
+	function pageTop(el) {
+		var y = 0;
+		for (var n = el; n; n = n.offsetParent) { y += n.offsetTop + (n === el ? 0 : n.clientTop); }
+		return y;
+	}
+
+	// Behaviour → Space after scrolling, of the menus or of the categories (nothing set: 8 px).
+	function gapOf(chip) {
+		var nav = chip.closest('.cmm-nav');
+		var px = parseFloat(getComputedStyle(chip).getPropertyValue(nav && nav.classList.contains('cmm-nav--menus') ? '--cmm-mgap' : '--cmm-gap'));
+		return isNaN(px) ? 8 : px;
+	}
+
+	// Where a menu or category begins on the page: its name put over the dishes with a shortcode of its own
+	// ([cmm_menu_info show="name"], [cmm_category show="name"]), between the dish block before and this one;
+	// none: the part itself. A menu: its name or the first category's, the first of them.
+	function headOf(el) {
+		var outer = el.closest('.cmm-multi') || el.closest('.cmm[data-menu]');
+		if (!outer || $('.cmm-header', outer)) { return el; }
+		var first = $$('.cmm-cat', outer).filter(function (c) { return c.offsetParent !== null; })[0];
+		if (el !== outer && first && el !== first && !el.contains(first)) { return el; } // Further down in its block.
+		var names = [];
+		if (!el.classList.contains('cmm-cat')) {
+			names.push('.cmm-of-menu-' + (el.getAttribute('data-menu-id') || el.getAttribute('data-menu')));
+		}
+		if (first) { names.push('.cmm-of-cat-' + first.getAttribute('data-cat')); }
+		if (!names.length) { return el; }
+		var before = function (a, b) { return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); };
+		var prev = $$('.cmm[data-menu], .cmm-multi').filter(function (b) { return before(b, outer) && !b.contains(outer); }).pop();
+		var top = el.getBoundingClientRect().top;
+		return $$(names.join(',')).filter(function (n) {
+			return before(n, outer) && (!prev || before(prev, n)) && n.offsetParent !== null && n.getBoundingClientRect().top <= top;
+		})[0] || el;
 	}
 
 	// The allergy filter's button: its list opens and closes under the row of buttons (the button stays where it is).
@@ -598,19 +636,19 @@
 		if (!b) { return; }
 		e.preventDefault();
 		var to = jumpTarget(b);
-		if (to) { scrollUnder(to, jumpLimit(b, to)); }
+		if (to) { scrollUnder(headOf(to), jumpLimit(b, to), b); }
 	});
 	// While scrolling, the button of the menu on the screen lights up (as a table of contents; first: the first).
 	function setupJumpSpy(nav) {
 		var chips = $$('.cmm-chip[data-menu-jump]', nav);
-		if (!chips.length) { return; }
+		if (!chips.length || nav.closest('.cmm-compactbar')) { return; } // The copy at the top follows the page's.
 		var ticking = false;
 		function update() {
 			ticking = false;
 			var lit = chips[0];
 			chips.forEach(function (c) {
 				var to = jumpTarget(c);
-				if (to && to.getBoundingClientRect().top <= jumpLimit(c, to) + 24) { lit = c; }
+				if (to && headOf(to).getBoundingClientRect().top <= jumpLimit(c, to) + gapOf(c) + 16) { lit = c; }
 			});
 			chips.forEach(function (c) {
 				c.classList.toggle('is-active', c === lit);
@@ -632,14 +670,15 @@
 	// shown once the pictures have gone up past it while the dishes are on the
 	// screen. Its buttons click the page's; the lit one follows the page's.
 	function setupCompact(nav) {
-		var host = nav.closest('.cmm-part--sticktiles, .cmm-tools--tiles, .cmm-menustick');
+		var host = nav.closest('.cmm-part--sticktiles, .cmm-part--sticktabs, .cmm-tools--tiles, .cmm-menustick');
 		if (!host || nav.cmmCompact) { return; }
+		var tabs = host.classList.contains('cmm-part--sticktabs'); // Tabs: the copy takes over exactly where they are.
 		var root = nav.closest('.cmm');
 		// Where the dishes end: the last dish block of the group (several, e.g. a category each).
 		var boxes = host.classList.contains('cmm-part') ? groupBoxes(host) : [host.closest('.cmm-multi, .cmm[data-menu]')];
 		var box = boxes[boxes.length - 1];
 		var bar = document.createElement('div');
-		bar.className = 'cmm ' + ((root.className.match(/cmm-design-[\w-]+/) || ['cmm-design-classic'])[0]) + ' cmm-compactbar is-stuck' + (host.classList.contains('has-menutop') ? ' has-menutop' : '');
+		bar.className = 'cmm ' + ((root.className.match(/cmm-design-[\w-]+/) || ['cmm-design-classic'])[0]) + ' cmm-compactbar is-stuck' + (tabs ? ' cmm-compactbar--tabs' : '') + (host.classList.contains('has-menutop') ? ' has-menutop' : '');
 		bar.setAttribute('style', root.getAttribute('style') || '');
 		bar.setAttribute('aria-hidden', 'true'); // A copy: keyboards and screen readers use the buttons in the page.
 		var copy = nav.cloneNode(true);
@@ -654,6 +693,7 @@
 			c.setAttribute('tabindex', '-1');
 			c.addEventListener('click', function (e) {
 				e.preventDefault();
+				e.stopPropagation(); // The page's button does it (a menu's button would scroll twice).
 				orig[i].click();
 			});
 		});
@@ -680,10 +720,16 @@
 			var top = parseFloat(getComputedStyle(bar).top) || 0;
 			// Once the pictures would show only under it (it covers what is left of them), while the dishes go on below it.
 			var under = top + bar.offsetHeight;
-			var show = nav.getBoundingClientRect().bottom < under + 8 && (!box || box.getBoundingClientRect().bottom > under);
+			var up = tabs
+				? nav.getBoundingClientRect().top <= top + (parseFloat(getComputedStyle(bar).paddingTop) || 0)
+				: nav.getBoundingClientRect().bottom < under + 8;
+			var show = up && (!box || box.getBoundingClientRect().bottom > under);
 			if (show !== bar.classList.contains('is-shown')) {
 				if (show) { place(); }
 				bar.classList.toggle('is-shown', show);
+			}
+			if (tabs) { // Not seen above the copy (a space at the top) once it took over.
+				nav.style.opacity = up ? '0' : '';
 			}
 		}
 		var ticking = false;
@@ -703,9 +749,10 @@
 		if (catMode(chip) !== 'scroll') { return false; }
 		var target = shownParts(box)[0];
 		if (!target) { return true; }
+		target = headOf(target);
 		var limit = topLimit(chip, box);
 		var top = target.getBoundingClientRect().top;
-		if (top < limit || top > limit + window.innerHeight * 0.25) { scrollUnder(target, limit); }
+		if (top < limit || top > limit + window.innerHeight * 0.25) { scrollUnder(target, limit, chip); }
 		return true;
 	}
 
@@ -716,7 +763,7 @@
 		var target = el || shownParts(box)[0];
 		if (!target) { return; }
 		var limit = topLimit(chip, box);
-		if (target.getBoundingClientRect().top < limit) { scrollUnder(target, limit); }
+		if (target.getBoundingClientRect().top < limit) { scrollUnder(headOf(target), limit, chip); }
 	}
 
 	// The part of the page a button stands for: its category, or a menu inside
@@ -806,7 +853,7 @@
 		}
 		function spy() {
 			if (Date.now() < lock) { return; }
-			var limit = topLimit(chips[0], box) + 24;
+			var limit = topLimit(chips[0], box) + gapOf(chips[0]) + 16;
 			var list = chips.filter(shown);
 			var cur = null;
 			// At the end of the page the last categories can't reach the top: the one clicked,
@@ -821,7 +868,7 @@
 					list.forEach(function (chip) { if (onScreen(chip)) { cur = chip; } });
 				}
 			} else {
-				list.forEach(function (chip) { if (shown(chip).getBoundingClientRect().top <= limit) { cur = chip; } });
+				list.forEach(function (chip) { if (headOf(shown(chip)).getBoundingClientRect().top <= limit) { cur = chip; } });
 			}
 			cur = cur || list[0];
 			if (cur && !cur.classList.contains('is-active')) { mark(cur); }
@@ -843,7 +890,7 @@
 				mark(chip);
 				lock = Date.now() + 1200;
 				clearHash();
-				scrollUnder(part, topLimit(chip, box));
+				scrollUnder(headOf(part), topLimit(chip, box), chip);
 			});
 		});
 		spy();
@@ -1181,6 +1228,16 @@
 		}
 	}
 
+	// [cmm_menus] as tabs in a block of its own (page builders: WPBakery, Elementor): “sticky” holds only inside
+	// the block around them, which ends with them. Then a copy of them stays at the top instead (setupCompact()).
+	function tabsToCopy(part) {
+		var boxes = groupBoxes(part);
+		var last = boxes[boxes.length - 1];
+		if (!last || part.parentElement.contains(last)) { return; }
+		part.classList.remove('cmm-part--sticky');
+		part.classList.add('cmm-part--sticktabs');
+	}
+
 	// The bar staying at the top (the search, the tabs): solid only while it is there and the page scrolls under it
 	// (is-pinned); in its own place it is as the page (no band of another colour). A mark of 1 px just before it
 	// shows where its own place is.
@@ -1203,13 +1260,14 @@
 	}
 
 	function boot() {
+		$$('.cmm-part--menus.cmm-part--sticky').forEach(tabsToCopy);
 		$$('.cmm-part--sticky').forEach(freeSticky);
 		$$('.cmm-tools, .cmm.cmm-part--sticky').forEach(pinWatch);
 		$$('.cmm-multi').forEach(setupMulti);
 		$$('.cmm[data-menu]').forEach(init);
 		$$('.cmm-cattiles').forEach(setupCompact);
 		// The menu pictures staying at the top (Choosing a menu → Behaviour): a small copy of them too.
-		$$('.cmm-part--sticktiles .cmm-nav--menus.cmm-menutiles, .cmm-menustick .cmm-nav--menus').forEach(setupCompact);
+		$$('.cmm-part--sticktiles .cmm-nav--menus.cmm-menutiles, .cmm-part--sticktabs .cmm-nav--menus, .cmm-menustick .cmm-nav--menus').forEach(setupCompact);
 		$$('.cmm-nav--menus').forEach(setupJumpSpy);
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }

@@ -227,7 +227,7 @@ class AdminBasicsTest extends RMM_Admin_TestCase {
 		// Staying at the top a switch; under it one row: the click, then the space at the top (greyed while it does not stay).
 		$this->assertMatchesRegularExpression( '#<div class="cmm-switchcol">\s*<label[^>]*>.*?id="cmm-cat-sticky".*?</label>\s*</div>\s*<div class="cmm-sizegrid cmm-sizegrid--4">\s*<p class="cmm-field">.*?name="s\[cat_mode\]".*?</p>\s*<div class="cmm-dcc-dep cmm-stick-dep(?: is-off)?">\s*<div class="cmm-field cmm-resp#s', $how );
 		$this->assertStringNotContainsString( 'cmm-row', $how );
-		$this->assertSame( 1, substr_count( $how, 'class="cmm-devices"' ) );
+		$this->assertSame( 2, substr_count( $how, 'class="cmm-devices"' ), 'The space at the top and the space after scrolling.' );
 		$this->assertStringContainsString( 'name="s[cat_mode]"', $how );
 		$this->assertStringContainsString( 'name="s[cat_offset][d]"', $how );
 		$this->assertStringNotContainsString( 's[cat_view]', $how );

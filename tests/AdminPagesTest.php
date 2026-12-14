@@ -29,6 +29,37 @@ class AdminPagesTest extends RMM_Admin_TestCase {
 		$this->assertSame( 0, substr_count( $rest, 'class="cmm-sc-jump" data-target="cmm-sc-sec-cart"' ), 'No links to them from the cart or the cart icon.' );
 	}
 
+	public function test_why_a_category_has_no_shortcode_of_dishes() {
+		$loose  = $this->category( array( 'name' => 'Loose' ) );
+		$set    = $this->category( array( 'name' => 'Only in a set' ) );
+		$hidden = $this->category( array( 'name' => 'Off', 'is_hidden' => 1 ) );
+		$this->dish( array( 'name' => 'Bread', 'category_id' => $loose ) );
+		$this->dish( array( 'name' => 'Ham', 'category_id' => $hidden ) );
+		$cake = $this->dish( array( 'name' => 'Cake', 'category_id' => $set ) );
+		$this->menu( array( 'name' => 'Set', 'menu_type' => 'fixed', 'fixed_price' => 300 ), array( $cake => null ) );
+
+		$menus = CMM_DB::menus();
+		list( $rows, $in_menus ) = $this->call( 'CMM_Admin', 'sc_cat_rows', array( $menus ) );
+		$why = array();
+		foreach ( $this->call( 'CMM_Admin', 'sc_cat_rest', array( $rows, CMM_DB::dishes(), $in_menus ) ) as $r ) {
+			$why[ (int) $r[0]['id'] ] = $r[4];
+		}
+		$this->assertStringStartsWith( 'In no menu', $why[ $loose ] );
+		$this->assertStringStartsWith( 'Only in a complex menu', $why[ $set ] );
+		$this->assertStringStartsWith( 'Hidden', $why[ $hidden ] );
+	}
+
+	public function test_several_menus_on_one_page() {
+		$a = $this->menu( array( 'name' => 'Breakfast' ) );
+		$this->assertStringNotContainsString( 'id="cmm-sc-several"', $this->out( array( 'CMM_Admin', 'page_settings' ) ), 'One menu: nothing to choose.' );
+		$b    = $this->menu( array( 'name' => 'Lunch' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertSame( 1, preg_match( '/id="cmm-sc-several">(.*?)<\/table>/s', $html, $m ) );
+		$this->assertStringContainsString( 'data-copy="[cmm_menus]"', $m[1] );
+		$this->assertMatchesRegularExpression( '/data-copy="\[cmm_menus menus=&quot;(' . $a . ',' . $b . '|' . $b . ',' . $a . ')&quot;\]"/', $m[1] );
+		$this->assertStringContainsString( '<code>[cmm_menus menus="…"]</code>', $html, 'In the Reference.' );
+	}
+
 	public function test_the_shortcodes_of_the_categories_and_dishes() {
 		$top    = $this->category( array( 'name' => 'Mains', 'image_id' => $this->image() ) );
 		$sub    = $this->category( array( 'name' => 'Fish', 'parent_id' => $top ) );
@@ -52,7 +83,10 @@ class AdminPagesTest extends RMM_Admin_TestCase {
 		$this->assertStringContainsString( 'data-copy="[cmm_category id=&quot;' . $top . '&quot;]"', $cats[1] );
 		$this->assertStringNotContainsString( 'data-copy="[cmm_category id=&quot;' . $sub . '&quot;]"', $cats[1] );
 		$this->assertStringContainsString( 'data-copy="[cmm_category id=&quot;' . $sub . '&quot; show=&quot;name&quot;]"', $cats[1] );
-		$this->assertStringNotContainsString( 'Nothing here', $cats[1] );
+		// In no menu: listed after the others with what is missing, its name to copy, no shortcode of dishes.
+		$this->assertMatchesRegularExpression( '/<span>Nothing here<\/span><\/span><\/td>\s*<td>–<\/td>\s*<td class="cmm-sc-num">0<\/td>.*?<span class="cmm-hint">No dishes to show/s', $cats[1] );
+		$this->assertStringContainsString( 'data-copy="[cmm_category id=&quot;' . $empty . '&quot; show=&quot;name&quot;]"', $cats[1] );
+		$this->assertStringNotContainsString( 'category=&quot;' . $empty . '&quot;', $cats[1] );
 		$this->assertMatchesRegularExpression( '/<span class="cmm-sc-pairs__what">Only the dishes<\/span><span class="cmm-sc-pairs__code"><span class="cmm-sc">.*?heading=&quot;no&quot;/', $cats[1] );
 		// Only the dishes of the category: no heading, picture or description; the description only with one.
 		$this->assertStringContainsString( 'data-copy="[cmm_dishes menu=&quot;' . $menu . '&quot; category=&quot;' . $top . '&quot; heading=&quot;no&quot; cat_image=&quot;no&quot; cat_desc=&quot;no&quot;]"', $cats[1] );

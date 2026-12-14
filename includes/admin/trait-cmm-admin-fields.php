@@ -314,7 +314,7 @@ trait CMM_Admin_Fields {
 					<option value="heading" <?php selected( 'heading', (string) $s[ $k . 'font' ] ); ?>><?php esc_html_e( 'Headings font', 'restaurant-menu-manager' ); ?></option>
 				</select>
 			</div>
-			<?php self::device_field( $k . 'size', 'Font-size', $s[ $k . 'size' ], array( 'min' => 8, 'max' => 80, 'unit' => 'px', 'chain' => '' ) + $looks( 'size' ) ); ?>
+			<?php self::device_field( $k . 'size', 'Font-size', $s[ $k . 'size' ], array( 'min' => 8, 'max' => cmm_type_size_max( $el ), 'unit' => 'px', 'chain' => '' ) + $looks( 'size' ) ); ?>
 			<?php self::device_field( $k . 'weight', 'Font-weight', $s[ $k . 'weight' ], array( 'choices' => self::css_choices( 'font-weight' ), 'labels' => true, 'chain' => '' ) ); ?>
 			<?php self::device_field( $k . 'transform', 'Text-transform', $s[ $k . 'transform' ], array( 'choices' => self::css_choices( 'text-transform' ), 'labels' => true, 'chain' => '' ) ); ?>
 			<?php self::device_field( $k . 'style', 'Font-style', $s[ $k . 'style' ], array( 'choices' => self::css_choices( 'font-style' ), 'labels' => true, 'chain' => '' ) ); ?>

@@ -26,6 +26,7 @@ function cmm_defaults_categories() {
 		'cat_mode'             => 'filter',
 		'cat_sticky'           => 1, // The search, buttons and filters of the whole menu and [cmm_categories] stay at the top while scrolling.
 		'cat_offset'           => array( 'd' => '', 't' => '', 'm' => '' ), // Per screen (cmm_cat_offsets()).
+		'cat_gap'              => array( 'd' => '', 't' => '', 'm' => '' ), // After a click that scrolls: the space over the category (cmm_scroll_gaps()).
 		// The category buttons as buttons or pictures (pictures: the cats_… settings, as the menu pictures'),
 		// the pictures in a grid or in one row scrolling sideways (per screen), and the photo above each
 		// category left out when it is on the button already.

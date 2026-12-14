@@ -24,8 +24,46 @@
 		return limit;
 	}
 
-	function scrollUnder(el, limit) {
-		window.scrollTo({ top: window.pageYOffset + el.getBoundingClientRect().top - limit - 8, behavior: 'smooth' });
+	// chip: its space after scrolling (gapOf()).
+	function scrollUnder(el, limit, chip) {
+		window.scrollTo({ top: pageTop(el) - limit - gapOf(chip), behavior: 'smooth' });
+	}
+
+	// Its place on the page without the effects that move it for a moment (page builders: rows that slide in
+	// when they come on the screen, e.g. WPBakery “fadeInUp”).
+	function pageTop(el) {
+		var y = 0;
+		for (var n = el; n; n = n.offsetParent) { y += n.offsetTop + (n === el ? 0 : n.clientTop); }
+		return y;
+	}
+
+	// Behaviour → Space after scrolling, of the menus or of the categories (nothing set: 8 px).
+	function gapOf(chip) {
+		var nav = chip.closest('.cmm-nav');
+		var px = parseFloat(getComputedStyle(chip).getPropertyValue(nav && nav.classList.contains('cmm-nav--menus') ? '--cmm-mgap' : '--cmm-gap'));
+		return isNaN(px) ? 8 : px;
+	}
+
+	// Where a menu or category begins on the page: its name put over the dishes with a shortcode of its own
+	// ([cmm_menu_info show="name"], [cmm_category show="name"]), between the dish block before and this one;
+	// none: the part itself. A menu: its name or the first category's, the first of them.
+	function headOf(el) {
+		var outer = el.closest('.cmm-multi') || el.closest('.cmm[data-menu]');
+		if (!outer || $('.cmm-header', outer)) { return el; }
+		var first = $$('.cmm-cat', outer).filter(function (c) { return c.offsetParent !== null; })[0];
+		if (el !== outer && first && el !== first && !el.contains(first)) { return el; } // Further down in its block.
+		var names = [];
+		if (!el.classList.contains('cmm-cat')) {
+			names.push('.cmm-of-menu-' + (el.getAttribute('data-menu-id') || el.getAttribute('data-menu')));
+		}
+		if (first) { names.push('.cmm-of-cat-' + first.getAttribute('data-cat')); }
+		if (!names.length) { return el; }
+		var before = function (a, b) { return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); };
+		var prev = $$('.cmm[data-menu], .cmm-multi').filter(function (b) { return before(b, outer) && !b.contains(outer); }).pop();
+		var top = el.getBoundingClientRect().top;
+		return $$(names.join(',')).filter(function (n) {
+			return before(n, outer) && (!prev || before(prev, n)) && n.offsetParent !== null && n.getBoundingClientRect().top <= top;
+		})[0] || el;
 	}
 
 	// The allergy filter's button: its list opens and closes under the row of buttons (the button stays where it is).
@@ -59,19 +97,19 @@
 		if (!b) { return; }
 		e.preventDefault();
 		var to = jumpTarget(b);
-		if (to) { scrollUnder(to, jumpLimit(b, to)); }
+		if (to) { scrollUnder(headOf(to), jumpLimit(b, to), b); }
 	});
 	// While scrolling, the button of the menu on the screen lights up (as a table of contents; first: the first).
 	function setupJumpSpy(nav) {
 		var chips = $$('.cmm-chip[data-menu-jump]', nav);
-		if (!chips.length) { return; }
+		if (!chips.length || nav.closest('.cmm-compactbar')) { return; } // The copy at the top follows the page's.
 		var ticking = false;
 		function update() {
 			ticking = false;
 			var lit = chips[0];
 			chips.forEach(function (c) {
 				var to = jumpTarget(c);
-				if (to && to.getBoundingClientRect().top <= jumpLimit(c, to) + 24) { lit = c; }
+				if (to && headOf(to).getBoundingClientRect().top <= jumpLimit(c, to) + gapOf(c) + 16) { lit = c; }
 			});
 			chips.forEach(function (c) {
 				c.classList.toggle('is-active', c === lit);
@@ -93,14 +131,15 @@
 	// shown once the pictures have gone up past it while the dishes are on the
 	// screen. Its buttons click the page's; the lit one follows the page's.
 	function setupCompact(nav) {
-		var host = nav.closest('.cmm-part--sticktiles, .cmm-tools--tiles, .cmm-menustick');
+		var host = nav.closest('.cmm-part--sticktiles, .cmm-part--sticktabs, .cmm-tools--tiles, .cmm-menustick');
 		if (!host || nav.cmmCompact) { return; }
+		var tabs = host.classList.contains('cmm-part--sticktabs'); // Tabs: the copy takes over exactly where they are.
 		var root = nav.closest('.cmm');
 		// Where the dishes end: the last dish block of the group (several, e.g. a category each).
 		var boxes = host.classList.contains('cmm-part') ? groupBoxes(host) : [host.closest('.cmm-multi, .cmm[data-menu]')];
 		var box = boxes[boxes.length - 1];
 		var bar = document.createElement('div');
-		bar.className = 'cmm ' + ((root.className.match(/cmm-design-[\w-]+/) || ['cmm-design-classic'])[0]) + ' cmm-compactbar is-stuck' + (host.classList.contains('has-menutop') ? ' has-menutop' : '');
+		bar.className = 'cmm ' + ((root.className.match(/cmm-design-[\w-]+/) || ['cmm-design-classic'])[0]) + ' cmm-compactbar is-stuck' + (tabs ? ' cmm-compactbar--tabs' : '') + (host.classList.contains('has-menutop') ? ' has-menutop' : '');
 		bar.setAttribute('style', root.getAttribute('style') || '');
 		bar.setAttribute('aria-hidden', 'true'); // A copy: keyboards and screen readers use the buttons in the page.
 		var copy = nav.cloneNode(true);
@@ -115,6 +154,7 @@
 			c.setAttribute('tabindex', '-1');
 			c.addEventListener('click', function (e) {
 				e.preventDefault();
+				e.stopPropagation(); // The page's button does it (a menu's button would scroll twice).
 				orig[i].click();
 			});
 		});
@@ -141,10 +181,16 @@
 			var top = parseFloat(getComputedStyle(bar).top) || 0;
 			// Once the pictures would show only under it (it covers what is left of them), while the dishes go on below it.
 			var under = top + bar.offsetHeight;
-			var show = nav.getBoundingClientRect().bottom < under + 8 && (!box || box.getBoundingClientRect().bottom > under);
+			var up = tabs
+				? nav.getBoundingClientRect().top <= top + (parseFloat(getComputedStyle(bar).paddingTop) || 0)
+				: nav.getBoundingClientRect().bottom < under + 8;
+			var show = up && (!box || box.getBoundingClientRect().bottom > under);
 			if (show !== bar.classList.contains('is-shown')) {
 				if (show) { place(); }
 				bar.classList.toggle('is-shown', show);
+			}
+			if (tabs) { // Not seen above the copy (a space at the top) once it took over.
+				nav.style.opacity = up ? '0' : '';
 			}
 		}
 		var ticking = false;

@@ -4,9 +4,10 @@
 		if (catMode(chip) !== 'scroll') { return false; }
 		var target = shownParts(box)[0];
 		if (!target) { return true; }
+		target = headOf(target);
 		var limit = topLimit(chip, box);
 		var top = target.getBoundingClientRect().top;
-		if (top < limit || top > limit + window.innerHeight * 0.25) { scrollUnder(target, limit); }
+		if (top < limit || top > limit + window.innerHeight * 0.25) { scrollUnder(target, limit, chip); }
 		return true;
 	}
 
@@ -17,7 +18,7 @@
 		var target = el || shownParts(box)[0];
 		if (!target) { return; }
 		var limit = topLimit(chip, box);
-		if (target.getBoundingClientRect().top < limit) { scrollUnder(target, limit); }
+		if (target.getBoundingClientRect().top < limit) { scrollUnder(headOf(target), limit, chip); }
 	}
 
 	// The part of the page a button stands for: its category, or a menu inside
@@ -107,7 +108,7 @@
 		}
 		function spy() {
 			if (Date.now() < lock) { return; }
-			var limit = topLimit(chips[0], box) + 24;
+			var limit = topLimit(chips[0], box) + gapOf(chips[0]) + 16;
 			var list = chips.filter(shown);
 			var cur = null;
 			// At the end of the page the last categories can't reach the top: the one clicked,
@@ -122,7 +123,7 @@
 					list.forEach(function (chip) { if (onScreen(chip)) { cur = chip; } });
 				}
 			} else {
-				list.forEach(function (chip) { if (shown(chip).getBoundingClientRect().top <= limit) { cur = chip; } });
+				list.forEach(function (chip) { if (headOf(shown(chip)).getBoundingClientRect().top <= limit) { cur = chip; } });
 			}
 			cur = cur || list[0];
 			if (cur && !cur.classList.contains('is-active')) { mark(cur); }
@@ -144,7 +145,7 @@
 				mark(chip);
 				lock = Date.now() + 1200;
 				clearHash();
-				scrollUnder(part, topLimit(chip, box));
+				scrollUnder(headOf(part), topLimit(chip, box), chip);
 			});
 		});
 		spy();

@@ -7,6 +7,33 @@
 
 class AdminSaveTest extends RMM_Admin_TestCase {
 
+	public function test_the_names_can_be_larger_than_the_texts() {
+		$in = array();
+		foreach ( array( 'cat', 'menutitle', 'fxcat', 'name', 'desc' ) as $el ) {
+			$in[ 'type_' . $el . '_size' ] = array( 'd' => '120', 't' => '999', 'm' => '2' );
+		}
+		$s = CMM_Admin::sanitize_settings( $in );
+		foreach ( array( 'cat', 'menutitle', 'fxcat' ) as $el ) {
+			$this->assertSame( array( 'd' => '120', 't' => '200', 'm' => '8' ), $s[ 'type_' . $el . '_size' ], $el );
+		}
+		foreach ( array( 'name', 'desc' ) as $el ) {
+			$this->assertSame( array( 'd' => '80', 't' => '80', 'm' => '8' ), $s[ 'type_' . $el . '_size' ], $el );
+		}
+		$this->assertMatchesRegularExpression( '/\.cmm \.cmm-cat__title\{[^}]*font-size:120px/', cmm_type_css( $s ) );
+	}
+
+	public function test_space_after_scrolling() {
+		$s = CMM_Admin::sanitize_settings( array( 'menunav_gap' => array( 'd' => '40', 't' => '', 'm' => '999' ), 'cat_gap' => array( 'd' => 'x', 't' => '0', 'm' => '' ) ) );
+		$this->assertSame( array( 'd' => '40', 't' => '', 'm' => '300' ), $s['menunav_gap'] );
+		$this->assertSame( array( 'd' => '', 't' => '0', 'm' => '' ), $s['cat_gap'] );
+		$this->assertSame( array( 'd' => 40, 't' => 40, 'm' => 300 ), cmm_scroll_gaps( 'menunav_gap', $s ) );
+		$this->assertSame( array( 'd' => 8, 't' => 0, 'm' => 0 ), cmm_scroll_gaps( 'cat_gap', $s ) );
+		// Nothing set: no variables (the 8 px of the design).
+		$this->assertStringNotContainsString( '-gap-d:', str_replace( '--cmm-tab-gap-d:', '', CMM_Frontend::style_vars() ) );
+		$this->settings( array( 'menunav_gap' => $s['menunav_gap'] ) );
+		$this->assertStringContainsString( '--cmm-mgap-d:40px;--cmm-mgap-t:40px;--cmm-mgap-m:300px;', CMM_Frontend::style_vars() );
+	}
+
 	public function test_saving_settings_sanitizes_everything() {
 		$_POST['s'] = array(
 			'accent_color'       => 'red;}',

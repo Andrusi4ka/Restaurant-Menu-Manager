@@ -34,6 +34,51 @@ class FrontendPartsTest extends RMM_Frontend_TestCase {
 		$this->assertArrayHasKey( 'cmm_dish_info', cmm_shortcodes() );
 	}
 
+	public function test_the_names_the_page_stops_at() {
+		$m = $this->ids['menu'];
+		$this->assertStringContainsString( ' cmm-of-menu-' . $m, $this->sc( "[cmm_menu_info menu=\"$m\" show=\"name\"]" ) );
+		$this->assertStringNotContainsString( 'cmm-of-menu-', $this->sc( "[cmm_menu_info menu=\"$m\"]" ), 'Only the name.' );
+		$c = $this->category( array( 'name' => 'Cakes' ) );
+		$this->assertStringContainsString( ' cmm-of-cat-' . $c, $this->sc( "[cmm_category id=\"$c\" show=\"name\"]" ) );
+	}
+
+	public function test_the_menu_choice_with_ids_stays_at_the_top() {
+		$a    = $this->ids['menu'];
+		$b    = $this->menu( array( 'name' => 'Lunch' ) );
+		$code = "[cmm_menus menus=\"$a,$b\" view=\"tabs\"]";
+		$this->settings( array( 'menunav_sticky' => 0 ) );
+		$this->assertStringNotContainsString( 'cmm-part--sticky', $this->sc( $code ) );
+		$this->settings( array( 'menunav_sticky' => 1, 'menunav_offset' => array( 'd' => '60', 't' => '', 'm' => '' ) ) );
+		$this->assertStringContainsString( 'cmm-part--sticky has-menutop', $this->sc( $code ) );
+		$this->assertStringContainsString( 'cmm-part--sticktiles has-menutop', $this->sc( str_replace( 'tabs', 'images', $code ) ) );
+	}
+
+	public function test_notes_about_shortcodes_that_do_not_fit_together() {
+		$a     = $this->ids['menu'];
+		$b     = $this->menu( array( 'name' => 'Lunch' ), array( $this->ids['cod'] => null ) );
+		$hints = function ( $page ) {
+			$this->set_static( 'CMM_Frontend', 'hint_choices', array() );
+			$this->set_static( 'CMM_Frontend', 'hint_blocks', array() );
+			$this->sc( $page );
+			return $this->call( 'CMM_Frontend', 'page_hints' );
+		};
+		$this->settings( array( 'menunav_mode' => 'filter' ) );
+		// Fit together: nothing to say.
+		$this->assertSame( array(), $hints( '[cmm_menus][cmm_dishes]' ) );
+		$this->assertSame( array(), $hints( '[cmm_dishes][cmm_menus]' ) );
+		$this->assertSame( array(), $hints( "[cmm_menus menus=\"$a,$b\"][cmm_dishes menu=\"$a\"][cmm_dishes menu=\"$b\"]" ) );
+		$this->assertSame( array(), $hints( "[cmm_dishes menu=\"$a\"]" ) );
+		// Only the buttons; filter with separate blocks; a button without its dishes.
+		$this->assertStringContainsString( '[cmm_dishes] on the same page', $hints( '[cmm_menus]' )[0] );
+		$this->assertStringContainsString( "[cmm_menus menus=\"$a\"]", $hints( "[cmm_menus][cmm_dishes menu=\"$a\"]" )[0] );
+		$one = $hints( "[cmm_menus menus=\"$a,$b\"][cmm_dishes menu=\"$a\"]" );
+		$this->assertCount( 1, $one );
+		$this->assertStringContainsString( "Lunch ($b)", $one[0] );
+		// A menu that is not there: the menus with their ids for an administrator, nothing for visitors.
+		$this->assertStringContainsString( "Lunch ($b)", $this->sc_admin( '[cmm_dishes menu="999999"]' ) );
+		$this->assertSame( '', $this->sc( '[cmm_dishes menu="999999"]' ) );
+	}
+
 	public function test_one_thing_of_a_menu() {
 		$m = $this->ids['menu'];
 		// The picture (as the default), the name, the description – each on its own.

@@ -19,6 +19,7 @@ trait CMM_Admin_Design_Menus {
 		$tip_mode   = __( 'Filter: only the chosen menu is shown (“All” shows them all again). Scroll to the menu: every menu stays, the page goes to the chosen one and its button lights up while scrolling. [cmm_menus menus="…"] always scrolls.', 'restaurant-menu-manager' );
 		$tip_sticky = __( 'The menu choice stays at the top of the screen while the dishes are scrolled; as pictures, a small copy of them. In the whole menu ([cmm_menu]) the menu tabs share one block with the search and the filters: it stays at the top when this or Choosing a category → Behaviour is on. Off: it scrolls with the page.', 'restaurant-menu-manager' );
 		$tip_offset = __( 'The height of the theme’s header when it stays at the top of the screen, so it does not cover the menu choice. Empty: as Choosing a category → Space at the top. Set, it is also the space of the block shared with the category buttons.', 'restaurant-menu-manager' );
+		$tip_gap    = __( 'Where the page stops after a click that scrolls: this far under what stays at the top. The name of the menu or category is shown when it stands over the dishes. The buttons themselves do not move. Empty: 8 px.', 'restaurant-menu-manager' );
 		$cat        = cmm_cat_offsets( $s );
 		?>
 		<div class="cmm-card cmm-catset cmm-menuset">
@@ -39,6 +40,7 @@ trait CMM_Admin_Design_Menus {
 				<div class="cmm-dcc-dep cmm-stick-dep<?php echo $stick_off ? ' is-off' : ''; ?>">
 					<?php self::device_field( 'menunav_offset', __( 'Space at the top', 'restaurant-menu-manager' ), cmm_dev_values( $s['menunav_offset'] ), array( 'min' => 0, 'max' => 300, 'unit' => 'px', 'chain' => (string) $cat['d'], 'tip' => $tip_offset ) ); ?>
 				</div>
+				<?php self::device_field( 'menunav_gap', __( 'Space after scrolling', 'restaurant-menu-manager' ), cmm_dev_values( $s['menunav_gap'] ), array( 'min' => 0, 'max' => 300, 'unit' => 'px', 'chain' => '8', 'tip' => $tip_gap ) ); ?>
 			</div>
 		</div>
 		<?php

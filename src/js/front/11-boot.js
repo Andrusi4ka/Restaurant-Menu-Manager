@@ -10,6 +10,16 @@
 		}
 	}
 
+	// [cmm_menus] as tabs in a block of its own (page builders: WPBakery, Elementor): “sticky” holds only inside
+	// the block around them, which ends with them. Then a copy of them stays at the top instead (setupCompact()).
+	function tabsToCopy(part) {
+		var boxes = groupBoxes(part);
+		var last = boxes[boxes.length - 1];
+		if (!last || part.parentElement.contains(last)) { return; }
+		part.classList.remove('cmm-part--sticky');
+		part.classList.add('cmm-part--sticktabs');
+	}
+
 	// The bar staying at the top (the search, the tabs): solid only while it is there and the page scrolls under it
 	// (is-pinned); in its own place it is as the page (no band of another colour). A mark of 1 px just before it
 	// shows where its own place is.
@@ -32,13 +42,14 @@
 	}
 
 	function boot() {
+		$$('.cmm-part--menus.cmm-part--sticky').forEach(tabsToCopy);
 		$$('.cmm-part--sticky').forEach(freeSticky);
 		$$('.cmm-tools, .cmm.cmm-part--sticky').forEach(pinWatch);
 		$$('.cmm-multi').forEach(setupMulti);
 		$$('.cmm[data-menu]').forEach(init);
 		$$('.cmm-cattiles').forEach(setupCompact);
 		// The menu pictures staying at the top (Choosing a menu → Behaviour): a small copy of them too.
-		$$('.cmm-part--sticktiles .cmm-nav--menus.cmm-menutiles, .cmm-menustick .cmm-nav--menus').forEach(setupCompact);
+		$$('.cmm-part--sticktiles .cmm-nav--menus.cmm-menutiles, .cmm-part--sticktabs .cmm-nav--menus, .cmm-menustick .cmm-nav--menus').forEach(setupCompact);
 		$$('.cmm-nav--menus').forEach(setupJumpSpy);
 	}
 	if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); } else { boot(); }

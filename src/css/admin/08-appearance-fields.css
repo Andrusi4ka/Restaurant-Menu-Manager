@@ -33,6 +33,8 @@
 .cmm-typo__set { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #f0f6fc; color: #2271b1; font-size: 12px; font-weight: 500; }
 @container (max-width: 900px) { .cmm-sizegrid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; } }
 @media (max-width: 960px) { .cmm-sizegrid--4 { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
+/* Behaviour (choosing a menu / a category): three fields, wide enough for a label with its screen icons. */
+.cmm-sizegrid--4:has(> .cmm-stick-dep) { grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); }
 .cmm-menus-tabs .cmm-tilepick, .cmm-chips-card .cmm-tilepick { margin-bottom: 18px; }
 .cmm-tabdemo { display: flex; align-items: center; justify-content: center; gap: 4px; height: 56px; padding: 0 8px; overflow: hidden; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
 .cmm-tabdemo > span { flex: 1 1 0; min-width: 0; max-width: 34px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border: 1px solid #c3c4c7; border-radius: 99px; background: #fff; }

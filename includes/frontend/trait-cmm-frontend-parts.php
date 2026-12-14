@@ -332,7 +332,7 @@ trait CMM_Frontend_Parts {
 		$atts = (array) $atts;
 		$menu = self::part_menu( self::att( $atts, 'menu' ) ? self::att( $atts, 'menu' ) : self::att( $atts, 'id' ) );
 		if ( ! $menu ) {
-			return self::part_notice( __( 'give a menu shown on the website: [cmm_categories menu="…"].', 'restaurant-menu-manager' ) );
+			return self::part_notice( __( 'give a menu shown on the website: [cmm_categories menu="…"].', 'restaurant-menu-manager' ) . self::menus_now() );
 		}
 		if ( 'fixed' === $menu['menu_type'] ) {
 			return ''; // A complex menu: one list, no categories to choose.
@@ -370,7 +370,8 @@ trait CMM_Frontend_Parts {
 				return self::part_notice( __( 'none of the menus given is shown on the website: [cmm_menus menus="…"].', 'restaurant-menu-manager' ) );
 			}
 			$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'chips', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
-			return self::part_open( 'menus', $atts ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true, cmm_menu_pics( $view ), cmm_menu_pics_off( $view ) ) ) . '</div>';
+			self::hint_choice( $atts, $top, true );
+			return self::part_open( 'menus', $atts, self::menus_stick_class( 'images' === $view ) ) . ( 'images' === $view ? self::menu_tiles( $top, true ) : self::menu_tabs( $top, true, cmm_menu_pics( $view ), cmm_menu_pics_off( $view ) ) ) . '</div>';
 		}
 		$top  = array_values(
 			array_filter(
@@ -385,6 +386,7 @@ trait CMM_Frontend_Parts {
 		}
 		$view = in_array( self::att( $atts, 'view' ), array( 'tabs', 'chips', 'images' ), true ) ? self::att( $atts, 'view' ) : cmm_settings()['menus_nav'];
 		$jump = 'anchor' === cmm_menu_mode(); // Choosing a menu → Behaviour: scroll to the menu (all stay), no “All”.
+		self::hint_choice( $atts, $top, $jump );
 		return self::part_open( 'menus', $atts, self::menus_stick_class( 'images' === $view ) ) . ( 'images' === $view ? self::menu_tiles( $top, $jump ) : self::menu_tabs( $top, $jump, cmm_menu_pics( $view ), cmm_menu_pics_off( $view ) ) ) . '</div>';
 	}
 

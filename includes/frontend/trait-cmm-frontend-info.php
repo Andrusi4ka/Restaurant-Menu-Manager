@@ -133,7 +133,7 @@ trait CMM_Frontend_Info {
 		$atts = (array) $atts;
 		$menu = self::part_menu( self::att( $atts, 'menu' ) );
 		if ( ! $menu ) {
-			return self::part_notice( __( 'give a menu shown on the website: [cmm_menu_info menu="…"].', 'restaurant-menu-manager' ) );
+			return self::part_notice( __( 'give a menu shown on the website: [cmm_menu_info menu="…"].', 'restaurant-menu-manager' ) . self::menus_now() );
 		}
 		$mid  = (int) $menu['id'];
 		$name = cmm_t( $menu['name'], "menu_{$mid}_name" );
@@ -154,7 +154,7 @@ trait CMM_Frontend_Info {
 			$html = '<div class="cmm-menu__img">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
 			$show = 'image';
 		}
-		return self::part_open( 'menu-info', $atts, 'cmm-part--menu-info-' . $show ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		return self::part_open( 'menu-info', $atts, 'cmm-part--menu-info-' . $show . ( 'name' === $show ? ' cmm-of-menu-' . $mid : '' ) ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 	}
 
 	/**
@@ -196,7 +196,7 @@ trait CMM_Frontend_Info {
 			$html = '<div class="cmm-cat__img">' . wp_get_attachment_image( $image, 'large', false, array( 'loading' => 'lazy', 'alt' => $name ) ) . '</div>';
 			$show = 'image';
 		}
-		return self::part_open( 'category', $atts, 'cmm-part--category-' . $show ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above (cmm_rich_html(): wp_kses_post).
+		return self::part_open( 'category', $atts, 'cmm-part--category-' . $show . ( 'name' === $show ? ' cmm-of-cat-' . $id : '' ) ) . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above (cmm_rich_html(): wp_kses_post).
 	}
 
 	/**

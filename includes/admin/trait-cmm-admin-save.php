@@ -132,7 +132,7 @@ trait CMM_Admin_Save {
 					continue;
 				}
 				foreach ( cmm_dev_values( isset( $in[ $key ] ) ? $in[ $key ] : '' ) as $dev => $one ) {
-					$out[ $key ][ $dev ] = cmm_type_value( $prop, $one );
+					$out[ $key ][ $dev ] = cmm_type_value( $prop, $one, $el );
 				}
 			}
 		}
@@ -311,6 +311,13 @@ trait CMM_Admin_Save {
 		$out['menunav_offset'] = array();
 		foreach ( cmm_dev_values( isset( $in['menunav_offset'] ) ? $in['menunav_offset'] : '' ) as $dev => $one ) {
 			$out['menunav_offset'][ $dev ] = '' === $one || ! is_numeric( $one ) ? '' : (string) min( 300, absint( $one ) );
+		}
+		// Where the page stops after a click that scrolls, for the menus and the categories.
+		foreach ( array( 'menunav_gap', 'cat_gap' ) as $k ) {
+			$out[ $k ] = array();
+			foreach ( cmm_dev_values( isset( $in[ $k ] ) ? $in[ $k ] : '' ) as $dev => $one ) {
+				$out[ $k ][ $dev ] = '' === $one || ! is_numeric( $one ) ? '' : (string) min( 300, absint( $one ) );
+			}
 		}
 		// As buttons or pictures, a grid or one row
 		// on each screen ('' on a tablet / phone: as the larger screen), the photo above each category.

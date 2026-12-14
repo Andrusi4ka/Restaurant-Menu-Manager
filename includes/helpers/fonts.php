@@ -251,13 +251,25 @@ function cmm_type_defaults() {
 }
 
 /**
+ * The largest font size of a text, px: the headings (the name of a menu, a category, a complex menu) can be
+ * as large as a page's title, the other texts up to 80.
+ *
+ * @param string $el Element of cmm_type_elements().
+ * @return int
+ */
+function cmm_type_size_max( $el ) {
+	return in_array( $el, array( 'menutitle', 'cat', 'fxcat' ), true ) ? 200 : 80;
+}
+
+/**
  * One typography value made safe for CSS ('' = not set).
  *
  * @param string $prop  Prop of cmm_type_props().
  * @param string $value Saved value.
+ * @param string $el    Element of cmm_type_elements() (its largest size).
  * @return string
  */
-function cmm_type_value( $prop, $value ) {
+function cmm_type_value( $prop, $value, $el = '' ) {
 	$value   = trim( (string) $value );
 	$choices = cmm_type_choices();
 	if ( '' === $value ) {
@@ -270,7 +282,7 @@ function cmm_type_value( $prop, $value ) {
 		return '';
 	}
 	if ( 'size' === $prop ) {
-		return (string) max( 8, min( 80, (int) round( (float) $value ) ) );
+		return (string) max( 8, min( cmm_type_size_max( $el ), (int) round( (float) $value ) ) );
 	}
 	return (string) max( 0.8, min( 3, round( (float) $value, 2 ) ) ); // line.
 }
@@ -323,7 +335,7 @@ function cmm_type_css( $s = null ) {
 				continue;
 			}
 			foreach ( cmm_dev_values( $raw ) as $dev => $one ) {
-				$v = cmm_type_value( $prop, $one );
+				$v = cmm_type_value( $prop, $one, $el );
 				if ( '' !== $v ) {
 					$decl[ $dev ] .= $p[0] . ':' . $v . ( 'size' === $prop ? 'px' : '' ) . ';';
 					if ( 'line' === $prop ) {

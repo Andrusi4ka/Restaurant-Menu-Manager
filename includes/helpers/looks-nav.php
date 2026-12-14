@@ -330,6 +330,27 @@ function cmm_cat_offsets( $s = null ) {
 }
 
 /**
+ * Where the page stops after a click that scrolls: the space between what stays at the top and the menu or
+ * category, on each screen (an empty tablet / phone: the larger screen's; the computer: 8).
+ *
+ * @param string     $key menunav_gap | cat_gap.
+ * @param array|null $s   Settings (null: the saved ones).
+ * @return array d | t | m => px, or [] (nothing set: the 8 px of the design).
+ */
+function cmm_scroll_gaps( $key, $s = null ) {
+	$s   = null === $s ? cmm_settings() : $s;
+	$own = cmm_dev_values( isset( $s[ $key ] ) ? $s[ $key ] : '' );
+	if ( ! array_filter( $own, 'is_numeric' ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( cmm_dev_chain( $own, '8' ) as $dev => $one ) {
+		$out[ $dev ] = is_numeric( $one ) ? max( 0, min( 300, (int) $one ) ) : 8;
+	}
+	return $out;
+}
+
+/**
  * What a click on a menu can do (Settings → Appearance → Choosing a menu → Behaviour).
  *
  * @return array key => label.

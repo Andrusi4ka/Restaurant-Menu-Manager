@@ -20,6 +20,7 @@ require_once __DIR__ . '/frontend/trait-cmm-frontend-section-looks.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-info.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-dishes.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-print.php';
+require_once __DIR__ . '/frontend/trait-cmm-frontend-hints.php';
 
 class CMM_Frontend {
 
@@ -35,6 +36,7 @@ class CMM_Frontend {
 	use CMM_Frontend_Info;
 	use CMM_Frontend_Dishes;
 	use CMM_Frontend_Print;
+	use CMM_Frontend_Hints;
 
 	/**
 	 * Menus rendered on this request (for one-time inline data).
@@ -95,6 +97,10 @@ class CMM_Frontend {
 	public static function admin_popups() {
 		if ( is_admin() || ! cmm_can_manage() ) {
 			return;
+		}
+		// Shortcodes of this page that do not fit together: as pop-ups with the others.
+		foreach ( self::page_hints() as $hint ) {
+			echo '<p class="cmm-admin-notice">Restaurant Menu Manager: ' . esc_html( $hint ) . '</p>';
 		}
 		$label = __( 'Only you as an administrator see this', 'restaurant-menu-manager' );
 		$close = __( 'Close', 'restaurant-menu-manager' );
@@ -233,6 +239,12 @@ class CMM_Frontend {
 		foreach ( cmm_menu_offsets( $s ) as $dev => $px ) {
 			$vars[ '--cmm-mtop-' . $dev ] = $px . 'px';
 		}
+		// Where the page stops after a click that scrolls: --cmm-mgap-… (menus), --cmm-gap-… (categories).
+		foreach ( array( 'mgap' => 'menunav_gap', 'gap' => 'cat_gap' ) as $v => $k ) {
+			foreach ( cmm_scroll_gaps( $k, $s ) as $dev => $px ) {
+				$vars[ '--cmm-' . $v . '-' . $dev ] = $px . 'px';
+			}
+		}
 		// The icons of the diets and allergens on each screen (the design's CSS takes the screen's as --cmm-ico).
 		foreach ( cmm_dev_chain( cmm_dev_values( $s['icon_size'] ), '18' ) as $dev => $px ) {
 			$vars[ '--cmm-ico-' . $dev ] = max( 10, min( 48, (int) $px ) ) . 'px';
@@ -305,12 +317,13 @@ class CMM_Frontend {
 
 		// No id: every menu that is shown on the website (owner: “Show on the website”).
 		if ( ! absint( $atts['id'] ) ) {
+			self::hint_block( $atts, self::visible_menus(), true );
 			return self::render_all( $atts );
 		}
 
 		$menu = CMM_DB::menu( $atts['id'] );
 		if ( ! $menu ) {
-			return cmm_can_manage() ? '<p class="cmm-admin-notice">' . esc_html__( 'Restaurant Menu Manager: menu not found. Check the id in the shortcode.', 'restaurant-menu-manager' ) . '</p>' : '';
+			return cmm_can_manage() ? '<p class="cmm-admin-notice">' . esc_html__( 'Restaurant Menu Manager: menu not found. Check the id in the shortcode.', 'restaurant-menu-manager' ) . esc_html( self::menus_now() ) . '</p>' : '';
 		}
 		$preview = cmm_can_manage();
 
@@ -323,6 +336,7 @@ class CMM_Frontend {
 		// can have a block of its own, [cmm_dishes menu="…"], which its category button finds).
 		$some     = '' !== self::att( $atts, 'category' ) || '' !== self::att( $atts, 'dish' ) || '' !== self::att( $atts, 'limit' );
 		$children = $some ? array() : self::sub_menus( $menu );
+		self::hint_block( $atts, array_merge( array( $menu ), $children ) );
 		if ( $children ) {
 			return self::render_group( array( $menu ), array( (int) $menu['id'] => $children ), $atts );
 		}

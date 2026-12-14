@@ -21,6 +21,7 @@ trait CMM_Admin_Design_Categories {
 		<?php
 		$tip_sticky = __( 'The category buttons stay at the top of the screen while the dishes are scrolled; as pictures, a small copy of them. In the whole menu ([cmm_menu]) they share one block with the menu tabs, the search and the filters: it stays at the top when this or Choosing a menu → Behaviour is on. Off: they scroll with the page. For [cmm_categories]: put it in the same element as the dishes (e.g. one WPBakery element), or the buttons stop at the end of their own block.', 'restaurant-menu-manager' );
 		$tip_mode   = __( 'Filter: only the dishes of the chosen category are shown (“All” shows them all again). Scroll to the category: every category stays, the page goes to the chosen one and the button of the category on the screen lights up while scrolling – like a table of contents. A search or a diet or allergy filter hides dishes in every case.', 'restaurant-menu-manager' );
+		$tip_gap    = __( 'Where the page stops after a click that scrolls: this far under what stays at the top. The name of the menu or category is shown when it stands over the dishes. The buttons themselves do not move. Empty: 8 px.', 'restaurant-menu-manager' );
 		$tip_offset = __( 'The height of the theme’s header when it stays at the top of the screen, so it does not cover the buttons or the dishes. 0 = no space. The block shared with the menu tabs takes Choosing a menu → Space at the top instead, when that is set and the menu choice stays at the top.', 'restaurant-menu-manager' );
 		?>
 		<div class="cmm-card cmm-catset">
@@ -41,6 +42,7 @@ trait CMM_Admin_Design_Categories {
 				<div class="cmm-dcc-dep cmm-stick-dep<?php echo $stick_off ? ' is-off' : ''; ?>">
 					<?php self::device_field( 'cat_offset', __( 'Space at the top', 'restaurant-menu-manager' ), cmm_dev_values( $s['cat_offset'] ), array( 'min' => 0, 'max' => 300, 'unit' => 'px', 'chain' => '0', 'tip' => $tip_offset ) ); ?>
 				</div>
+				<?php self::device_field( 'cat_gap', __( 'Space after scrolling', 'restaurant-menu-manager' ), cmm_dev_values( $s['cat_gap'] ), array( 'min' => 0, 'max' => 300, 'unit' => 'px', 'chain' => '8', 'tip' => $tip_gap ) ); ?>
 			</div>
 		</div>
 

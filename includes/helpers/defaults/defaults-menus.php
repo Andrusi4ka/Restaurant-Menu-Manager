@@ -20,6 +20,7 @@ function cmm_defaults_menus() {
 		'menunav_mode'      => 'filter', // Choosing a menu → Behaviour, a click on a menu: filter (only the chosen one) | anchor (scroll to it, all stay).
 		'menunav_sticky'    => 0,        // The menu choice stays at the top while scrolling (pictures: a small copy of them).
 		'menunav_offset'    => array( 'd' => '', 't' => '', 'm' => '' ), // Its space at the top on each screen; empty: the categories' (cat_offset).
+		'menunav_gap'       => array( 'd' => '', 't' => '', 'm' => '' ), // After a click that scrolls: the space over the menu (cmm_scroll_gaps()).
 		'menunav_pics'      => array( 'd' => 0, 't' => 0, 'm' => 0 ),
 		'menunav_img'       => array( 'd' => 32, 't' => '', 'm' => '' ),      // chips: the picture, px (20–64), each screen.
 		'menunav_shape'     => array( 'd' => 'round', 't' => '', 'm' => '' ), // chips: round | rounded, each screen (the corners when Border-radius is empty).

@@ -7,6 +7,10 @@
 .cmm { --cmm-top: var(--cmm-top-d, 0px); }
 @media (max-width: 1024px) { .cmm { --cmm-top: var(--cmm-top-t, 0px); } }
 @media (max-width: 600px) { .cmm { --cmm-top: var(--cmm-top-m, 0px); } }
+/* Where the page stops after a click that scrolls (Behaviour → Space after scrolling): menus, categories; front.js. */
+.cmm { --cmm-mgap: var(--cmm-mgap-d, 8px); --cmm-gap: var(--cmm-gap-d, 8px); }
+@media (max-width: 1024px) { .cmm { --cmm-mgap: var(--cmm-mgap-t, 8px); --cmm-gap: var(--cmm-gap-t, 8px); } }
+@media (max-width: 600px) { .cmm { --cmm-mgap: var(--cmm-mgap-m, 8px); --cmm-gap: var(--cmm-gap-m, 8px); } }
 /* The menu choice staying at the top (Choosing a menu → Behaviour) with its own space above (empty: the categories'). */
 .cmm.has-menutop, .cmm .has-menutop { --cmm-top: var(--cmm-mtop-d, var(--cmm-top-d, 0px)); }
 @media (max-width: 1024px) { .cmm.has-menutop, .cmm .has-menutop { --cmm-top: var(--cmm-mtop-t, var(--cmm-top-t, 0px)); } }
@@ -81,6 +85,8 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 .cmm-tools.cmm-tools--tiles, .cmm-tools.cmm-tools--static { position: static; } /* Not staying at the top: Choosing a category → Behaviour. */
 .cmm.cmm-compactbar { position: fixed; top: var(--cmm-top, 0); left: 0; z-index: 90; margin: 0; padding: 8px 0; background: var(--cmm-bg, #fff); box-shadow: 0 8px 14px -12px rgba(0, 0, 0, .3); visibility: hidden; opacity: 0; transform: translateY(-10px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
 .cmm.cmm-compactbar.is-shown { visibility: visible; opacity: 1; transform: none; transition: opacity .2s, transform .2s; }
+/* The copy of the menu tabs: at once in their place, no fade. */
+.cmm.cmm-compactbar--tabs, .cmm.cmm-compactbar--tabs.is-shown { transform: none; transition: none; }
 @media print { .cmm.cmm-compactbar { display: none; } }
 .is-stuck .cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }
 .is-stuck .cmm-menutiles .cmm-chip.cmm-menutile { flex: none; flex-direction: row; align-items: center; margin: 0; padding: 3px 14px 3px 3px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; box-shadow: none; }

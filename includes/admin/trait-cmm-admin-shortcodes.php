@@ -89,14 +89,25 @@ trait CMM_Admin_Shortcodes {
 								<?php echo self::sc_pairs( $chip, $pairs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_pairs(). ?>
 							</tr>
 						<?php endforeach; ?>
+						<?php
+						$all = array( $codes['cmm_menu'][0] => '[cmm_menu]', $codes['cmm_dishes'][0] => '[cmm_dishes]' );
+						$ids = self::sc_shown_ids( $menus );
+						if ( count( $ids ) > 1 ) {
+							$all[ __( 'Buttons that scroll', 'restaurant-menu-manager' ) ] = array(
+								'<div style="width:100%">' . $chip( '', '[cmm_menus menus="' . implode( ',', $ids ) . '"]' ) .
+								'<span class="cmm-hint" style="display:block;margin-top:6px">' . esc_html__( 'For a page where each menu has a block of its own, [cmm_dishes menu="…"]: a button goes down to its menu. Keep only the ids of the menus on that page.', 'restaurant-menu-manager' ) . '</span></div>',
+							);
+						}
+						?>
 						<tr class="cmm-sc-all">
 							<td class="cmm-sc-name"><?php esc_html_e( 'All menus', 'restaurant-menu-manager' ); ?><span class="cmm-hint"><?php esc_html_e( 'All menus shown on the website', 'restaurant-menu-manager' ); ?></span></td>
-							<?php echo self::sc_pairs( $chip, array( $codes['cmm_menu'][0] => '[cmm_menu]', $codes['cmm_dishes'][0] => '[cmm_dishes]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_pairs(). ?>
+							<?php echo self::sc_pairs( $chip, $all ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_pairs(). ?>
 						</tr>
 					</tbody>
 				</table>
 				</div>
 				<?php self::sc_pager( 'cmm-sc-menus' ); ?>
+				<?php self::sc_several( $menus ); ?>
 				<p class="cmm-hint">
 					<?php
 					echo wp_kses(
@@ -119,6 +130,55 @@ trait CMM_Admin_Shortcodes {
 				<p class="cmm-hint"><?php esc_html_e( 'You have no menus yet.', 'restaurant-menu-manager' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=cmm-menus' ) ); ?>"><?php esc_html_e( 'Create a menu', 'restaurant-menu-manager' ); ?></a></p>
 			<?php endif; ?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * The ids of the menus shown on the website (not the ones inside another menu).
+	 *
+	 * @param array $menus CMM_DB::menus().
+	 * @return array
+	 */
+	protected static function sc_shown_ids( $menus ) {
+		$ids = array();
+		foreach ( $menus as $m ) {
+			if ( 'published' === $m['status'] && ! $m['parent_id'] ) {
+				$ids[] = (int) $m['id'];
+			}
+		}
+		return $ids;
+	}
+
+	/**
+	 * Several menus on one page: the two ways that work, each with the shortcode of its buttons ready to copy
+	 * (the menus shown on the website with their ids). Fewer than two: nothing to choose.
+	 *
+	 * @param array $menus CMM_DB::menus().
+	 */
+	protected static function sc_several( $menus ) {
+		$ids = self::sc_shown_ids( $menus );
+		if ( count( $ids ) < 2 ) {
+			return;
+		}
+		$ways = array(
+			array( __( 'Buttons that filter', 'restaurant-menu-manager' ), __( 'For a page with all menus in one block, [cmm_dishes]: a button shows only its menu.', 'restaurant-menu-manager' ), '[cmm_menus]' ),
+			array( __( 'Buttons that scroll', 'restaurant-menu-manager' ), __( 'For a page where each menu has a block of its own, [cmm_dishes menu="…"]: a button goes down to its menu. Keep only the ids of the menus on that page.', 'restaurant-menu-manager' ), '[cmm_menus menus="' . implode( ',', $ids ) . '"]' ),
+		);
+		?>
+		<h3 style="margin-top:28px"><?php esc_html_e( 'Several menus on one page', 'restaurant-menu-manager' ); ?></h3>
+		<p><?php esc_html_e( 'Choose one of the two ways. Mixed – [cmm_menus] without ids and a block for each menu – the buttons do not work as expected.', 'restaurant-menu-manager' ); ?></p>
+		<div class="cmm-sc-box"><table class="cmm-sc-table cmm-sc-grid cmm-sc-list" id="cmm-sc-several"><colgroup><col><col class="cmm-sc-col-code"></colgroup>
+			<thead><tr><th><?php esc_html_e( 'What it shows', 'restaurant-menu-manager' ); ?></th><th><?php esc_html_e( 'Shortcodes', 'restaurant-menu-manager' ); ?></th></tr></thead>
+			<tbody>
+				<?php foreach ( $ways as $way ) : ?>
+					<tr>
+						<td><strong><?php echo esc_html( $way[0] ); ?></strong><span class="cmm-hint" style="display:block"><?php echo esc_html( $way[1] ); ?></span></td>
+						<td class="cmm-sc-list__code"><?php echo self::sc_chip( $way[2] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_chip(). ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table></div>
+		<p class="cmm-hint"><?php esc_html_e( 'The id belongs to the menu: a menu deleted and created again gets a new one, and the shortcodes with the old id show nothing.', 'restaurant-menu-manager' ); ?></p>
 		<?php
 	}
 
@@ -296,6 +356,13 @@ trait CMM_Admin_Shortcodes {
 								<?php endif; ?>
 							</td>
 						</tr>
+						<?php if ( 'cmm_menus' === $tag ) : // The same shortcode with ids: scrolls instead of filtering. ?>
+							<tr>
+								<td class="cmm-sc-ref__code"><strong><?php esc_html_e( 'Buttons that scroll', 'restaurant-menu-manager' ); ?></strong><code>[cmm_menus menus="…"]</code></td>
+								<td><?php esc_html_e( 'For a page where each menu has a block of its own, [cmm_dishes menu="…"]: a button goes down to its menu. Keep only the ids of the menus on that page.', 'restaurant-menu-manager' ); ?></td>
+								<td class="cmm-sc-ref__opts"><span class="cmm-sc-none">–</span></td>
+							</tr>
+						<?php endif; ?>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
@@ -308,9 +375,9 @@ trait CMM_Admin_Shortcodes {
 
 	/**
 	 * Settings → Shortcodes: a category of a menu and one dish,
-	 * each with its shortcode ready to copy – only what is on the website
-	 * (a category in a menu where it has dishes, a dish with the menus it is
-	 * in), with a search over each table.
+	 * each with its shortcode ready to copy (a category in each menu where it
+	 * has dishes, the others after them with what is missing; a dish with the
+	 * menus it is in), with a search over each table.
 	 *
 	 * @param array    $menus  CMM_DB::menus().
 	 * @param array    $dishes CMM_DB::dishes().
@@ -322,6 +389,7 @@ trait CMM_Admin_Shortcodes {
 			$cats[ (int) $c['id'] ] = $c;
 		}
 		list( $rows, $in_menus ) = self::sc_cat_rows( $menus );
+		$rows                   = array_merge( $rows, self::sc_cat_rest( $rows, $dishes, $in_menus ) );
 		$find                   = __( 'Search', 'restaurant-menu-manager' );
 		self::sc_cats_card( $rows, $find, $cats, $chip );
 		self::sc_dishes_card( $dishes, $find, $in_menus, $cats, $chip );
@@ -364,9 +432,51 @@ trait CMM_Admin_Shortcodes {
 	}
 
 	/**
+	 * The categories without a row in sc_cat_rows() (no menu shows them as a category), with the reason:
+	 * their dishes can't be shown by a shortcode yet, their name, picture and description can.
+	 *
+	 * @param array $rows     sc_cat_rows().
+	 * @param array $dishes   CMM_DB::dishes().
+	 * @param array $in_menus Dish id => names of the menus it is in.
+	 * @return array Rows: category, null (no menu), dishes, is a sub-category, reason.
+	 */
+	protected static function sc_cat_rest( $rows, $dishes, $in_menus ) {
+		$done = array();
+		foreach ( $rows as $r ) {
+			$done[ (int) $r[0]['id'] ] = true;
+		}
+		$rest = array();
+		foreach ( CMM_DB::category_tree() as $c ) {
+			$cid = (int) $c['id'];
+			if ( isset( $done[ $cid ] ) ) {
+				continue;
+			}
+			$n    = 0;
+			$used = false; // A dish of it is in a menu: then only in complex ones (else it had a row).
+			foreach ( $dishes as $d ) {
+				if ( (int) $d['category_id'] === $cid && empty( $d['is_hidden'] ) ) {
+					++$n;
+					$used = $used || isset( $in_menus[ (int) $d['id'] ] );
+				}
+			}
+			if ( ! empty( $c['is_hidden'] ) ) {
+				$why = __( 'Hidden: not shown on the website', 'restaurant-menu-manager' );
+			} elseif ( ! $n ) {
+				$why = __( 'No dishes to show: add dishes to the category first', 'restaurant-menu-manager' );
+			} elseif ( $used ) {
+				$why = __( 'Only in a complex menu: its dishes are one list, without categories', 'restaurant-menu-manager' );
+			} else {
+				$why = __( 'In no menu: add its dishes to a menu first', 'restaurant-menu-manager' );
+			}
+			$rest[] = array( $c, null, $n, $c['depth'] > 0, $why );
+		}
+		return $rest;
+	}
+
+	/**
 	 * The tab "Categories": a row of shortcodes for each category of each menu.
 	 *
-	 * @param array    $rows sc_cat_rows(): category, menu, dishes, is a sub-category.
+	 * @param array    $rows sc_cat_rows() and sc_cat_rest(): category, menu (null: none), dishes, is a sub-category, reason.
 	 * @param string   $find The placeholder of the search.
 	 * @param array    $cats Category id => category.
 	 * @param callable $chip A shortcode to click and copy (shortcode_help()).
@@ -392,11 +502,14 @@ trait CMM_Admin_Shortcodes {
 						$image = isset( $cats[ $cid ]['image_id'] ) ? (int) $cats[ $cid ]['image_id'] : 0;
 						$thumb = $image ? wp_get_attachment_image( $image, array( 40, 40 ), false, array( 'class' => 'cmm-sc-thumb', 'alt' => '' ) ) : '';
 						$desc  = isset( $cats[ $cid ]['description'] ) && '' !== trim( (string) $cats[ $cid ]['description'] );
-						$block = '[cmm_dishes menu="' . (int) $r[1]['id'] . '" category="' . $cid . '"';
+						$block = $r[1] ? '[cmm_dishes menu="' . (int) $r[1]['id'] . '" category="' . $cid . '"' : '';
 						// The whole category (picture, name, description and dishes, as set), only its dishes, then its own parts.
-						$pairs = array(
+						// In no menu: the reason instead of the first two.
+						$pairs = $r[1] ? array(
 							__( 'Whole category', 'restaurant-menu-manager' ) => $block . ']',
 							__( 'Only the dishes', 'restaurant-menu-manager' ) => $block . ' heading="no" cat_image="no" cat_desc="no"]',
+						) : array( __( 'Whole category', 'restaurant-menu-manager' ) => array( '<span class="cmm-hint">' . esc_html( $r[4] ) . '</span>' ) );
+						$pairs += array(
 							__( 'Name', 'restaurant-menu-manager' )        => '[cmm_category id="' . $cid . '" show="name"]',
 							__( 'Picture', 'restaurant-menu-manager' )     => $image ? '[cmm_category id="' . $cid . '"]' : null,
 							__( 'Description', 'restaurant-menu-manager' ) => $desc ? '[cmm_category id="' . $cid . '" show="description"]' : null,
@@ -404,7 +517,7 @@ trait CMM_Admin_Shortcodes {
 						?>
 						<tr<?php echo $r[3] ? ' class="is-sub"' : ''; ?>>
 							<td class="cmm-sc-name"><span class="cmm-sc-name__in"><?php echo $thumb ? $thumb : '<span class="cmm-sc-thumb is-empty" aria-hidden="true"></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image(). ?><span><?php echo esc_html( $r[0]['name'] ); ?></span></span></td>
-							<td><?php echo esc_html( $r[1]['name'] ); ?></td>
+							<td><?php echo esc_html( $r[1] ? $r[1]['name'] : '–' ); ?></td>
 							<td class="cmm-sc-num"><?php echo (int) $r[2]; ?></td>
 							<?php echo self::sc_pairs( $chip, $pairs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in sc_pairs(). ?>
 						</tr>

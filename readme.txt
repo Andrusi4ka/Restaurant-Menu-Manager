@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.13.0
+Stable tag: 1.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,13 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 The icons for the menu tabs (Settings → Appearance → Choosing a menu → Style of the menu choice tabs → Image → Icon) are Font Awesome Free icons by Fonticons, Inc. (https://fontawesome.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They are kept in assets/icons/fa-icons.json, made with tools/build-fa-icons.php.
 
 == Changelog ==
+
+= 1.14.0 =
+* The menu choice stays at the top while scrolling also with [cmm_menus menus="…"], and as tabs in a block of its own (WPBakery, Elementor): a copy of the tabs stays there while the dishes are on the screen.
+* Choosing a menu and Choosing a category → Behaviour: Space after scrolling – where the page stops after a click that scrolls, on each screen; the buttons do not move. The page stops at the name of the menu or category when it stands over the dishes with its own shortcode ([cmm_menu_info show="name"], [cmm_category show="name"]), so the name is seen.
+* Shortcodes that do not fit together on a page (menu buttons without dishes, buttons that filter while each menu has a block of its own, a menu that does not exist): an administrator gets a note with the shortcode to use and the ids of the menus. Visitors see nothing of it.
+* Settings → Shortcodes: “Several menus on one page” – buttons that filter or buttons that scroll, also in the Reference; the categories that are in no menu are listed too, with what is missing.
+* The names of the menus, the categories and the complex menu can be up to 200 px (80 before).
 
 = 1.13.0 =
 * Appearance → Menu: presets with small pictures – Classic, Photo at the side (the menu's photo in a column of its own, at the left or the right of the dishes) and Name above the photo (the name and the description over the two columns); on a phone one under the other. They work for one menu and for all the menus together.
