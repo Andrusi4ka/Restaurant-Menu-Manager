@@ -293,4 +293,43 @@ class DBTest extends RMM_TestCase {
 		$this->assertNull( $wpdb->get_var( "SHOW COLUMNS FROM $t LIKE 'badges'" ), 'An old table loses it.' );
 		CMM_Install::drop_old_columns(); // Again: nothing to do, no error.
 		$this->assertSame( '', $wpdb->last_error );
-	}}
+	}
+
+	public function test_rows_read_once_and_forgotten_after_a_change() {
+		global $wpdb;
+		$id = CMM_DB::create_dish( array( 'name' => 'Bread' ) );
+		CMM_DB::dishes();
+		$before = $wpdb->num_queries;
+		CMM_DB::dishes();
+		CMM_DB::dishes_by_id();
+		$this->assertSame( $before, $wpdb->num_queries, 'read once' );
+
+		CMM_DB::update_dish( $id, array( 'name' => 'Rye bread' ) );
+		$this->assertSame( 'Rye bread', CMM_DB::dishes()[0]['name'] );
+		$this->assertSame( 'Rye bread', CMM_DB::dish( $id )['name'] );
+
+		// A change straight to the table, not through the plugin.
+		$wpdb->update( CMM_DB::t( 'dishes' ), array( 'name' => 'Oat bread' ), array( 'id' => $id ) );
+		$this->assertSame( 'Oat bread', CMM_DB::dish( $id )['name'] );
+
+		CMM_DB::delete_dish( $id );
+		$this->assertSame( array(), CMM_DB::dishes() );
+		$this->assertNull( CMM_DB::dish( $id ) );
+	}
+
+	public function test_settings_read_again_after_saving() {
+		$s = cmm_settings();
+		$s['currency'] = 'XYZ';
+		update_option( 'cmm_settings', $s );
+		$this->assertSame( 'XYZ', cmm_setting( 'currency' ) );
+		add_filter( 'pre_option_cmm_settings', static function () use ( $s ) {
+			$s['currency'] = 'ABC';
+			return $s;
+		} );
+		$this->assertSame( 'ABC', cmm_setting( 'currency' ) );
+		remove_all_filters( 'pre_option_cmm_settings' );
+		$this->assertSame( 'XYZ', cmm_setting( 'currency' ) );
+		delete_option( 'cmm_settings' );
+		$this->assertSame( cmm_default_settings()['currency'], cmm_setting( 'currency' ) );
+	}
+}

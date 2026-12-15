@@ -13,8 +13,7 @@ trait CMM_DB_Dishes {
 	 * All dishes.
 	 */
 	public static function dishes() {
-		global $wpdb;
-		$rows = $wpdb->get_results( 'SELECT * FROM ' . self::t( 'dishes' ) . ' ORDER BY sort_order ASC, id ASC', ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$rows = self::rows( 'SELECT * FROM ' . self::t( 'dishes' ) . ' ORDER BY sort_order ASC, id ASC' );
 		return array_map( array( __CLASS__, 'prepare_dish' ), $rows ? $rows : array() );
 	}
 
@@ -40,7 +39,7 @@ trait CMM_DB_Dishes {
 	 */
 	public static function dish( $id ) {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'dishes' ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$row = self::rows( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'dishes' ) . ' WHERE id = %d', $id ), true ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		return $row ? self::prepare_dish( $row ) : null;
 	}
 
@@ -256,9 +255,8 @@ trait CMM_DB_Dishes {
 	 * Map dish_id => [menu ids].
 	 */
 	public static function all_dish_menus() {
-		global $wpdb;
 		$out = array();
-		foreach ( (array) $wpdb->get_results( 'SELECT menu_id, dish_id FROM ' . self::t( 'menu_items' ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		foreach ( (array) self::rows( 'SELECT menu_id, dish_id FROM ' . self::t( 'menu_items' ) ) as $r ) {
 			$out[ (int) $r['dish_id'] ][] = (int) $r['menu_id'];
 		}
 		return $out;
@@ -308,9 +306,8 @@ trait CMM_DB_Dishes {
 	 * Map menu_id => [ dish_id => own price or null ] for all menus.
 	 */
 	public static function all_menu_items() {
-		global $wpdb;
 		$out = array();
-		foreach ( (array) $wpdb->get_results( 'SELECT menu_id, dish_id, price_override FROM ' . self::t( 'menu_items' ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		foreach ( (array) self::rows( 'SELECT menu_id, dish_id, price_override FROM ' . self::t( 'menu_items' ) ) as $r ) {
 			$out[ (int) $r['menu_id'] ][ (int) $r['dish_id'] ] = null === $r['price_override'] ? null : (float) $r['price_override'];
 		}
 		return $out;

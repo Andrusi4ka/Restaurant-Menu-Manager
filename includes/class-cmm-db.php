@@ -37,6 +37,50 @@ class CMM_DB {
 	public static $swap = array();
 
 	/**
+	 * Rows read in this request: query => rows (see rows()).
+	 *
+	 * @var array
+	 */
+	private static $memo = array();
+
+	/**
+	 * The rows of a SELECT, read once per request: a page with many parts asks
+	 * for the same categories, dishes and menus again and again. Forgotten as
+	 * soon as anything else goes to the database (forget()).
+	 *
+	 * @param string $sql SELECT, prepared.
+	 * @param bool   $one Only the first row (get_row()).
+	 * @return array|null
+	 */
+	public static function rows( $sql, $one = false ) {
+		global $wpdb;
+		// Added again after the hooks were put back (as the tests do): what was read before is not trusted.
+		if ( false === has_filter( 'query', array( __CLASS__, 'forget' ) ) ) {
+			self::$memo = array();
+			add_filter( 'query', array( __CLASS__, 'forget' ) );
+		}
+		$key = ( $one ? '1:' : '*:' ) . $sql;
+		if ( ! array_key_exists( $key, self::$memo ) ) {
+			self::$memo[ $key ] = $one ? $wpdb->get_row( $sql, ARRAY_A ) : $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared by the caller.
+		}
+		return self::$memo[ $key ];
+	}
+
+	/**
+	 * Filter "query": anything but a SELECT (a change, a new table, a rollback)
+	 * – the rows read before are forgotten.
+	 *
+	 * @param string $query The query.
+	 * @return string
+	 */
+	public static function forget( $query ) {
+		if ( self::$memo && ! preg_match( '/^\s*SELECT\b/i', (string) $query ) ) {
+			self::$memo = array();
+		}
+		return $query;
+	}
+
+	/**
 	 * All ids of a table.
 	 *
 	 * @param string $name Short table name.

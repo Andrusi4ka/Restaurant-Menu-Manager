@@ -25,8 +25,7 @@ trait CMM_DB_Menus {
 	 * All menus.
 	 */
 	public static function menus() {
-		global $wpdb;
-		$rows = $wpdb->get_results( 'SELECT * FROM ' . self::t( 'menus' ) . ' ORDER BY sort_order ASC, name ASC', ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$rows = self::rows( 'SELECT * FROM ' . self::t( 'menus' ) . ' ORDER BY sort_order ASC, name ASC' );
 		return array_map( array( __CLASS__, 'prepare_menu' ), $rows ? $rows : array() );
 	}
 
@@ -38,9 +37,9 @@ trait CMM_DB_Menus {
 	public static function menu( $id ) {
 		global $wpdb;
 		if ( is_numeric( $id ) ) {
-			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'menus' ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$row = self::rows( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'menus' ) . ' WHERE id = %d', $id ), true ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		} else {
-			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'menus' ) . ' WHERE slug = %s', sanitize_title( $id ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$row = self::rows( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'menus' ) . ' WHERE slug = %s', sanitize_title( $id ) ), true ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		}
 		return $row ? self::prepare_menu( $row ) : null;
 	}
@@ -257,7 +256,7 @@ trait CMM_DB_Menus {
 	public static function menu_items( $menu_id ) {
 		global $wpdb;
 		$out = array();
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT dish_id, price_override FROM ' . self::t( 'menu_items' ) . ' WHERE menu_id = %d', $menu_id ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		foreach ( (array) self::rows( $wpdb->prepare( 'SELECT dish_id, price_override FROM ' . self::t( 'menu_items' ) . ' WHERE menu_id = %d', $menu_id ) ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 			$out[ (int) $r['dish_id'] ] = null === $r['price_override'] ? null : (float) $r['price_override'];
 		}
 		return $out;

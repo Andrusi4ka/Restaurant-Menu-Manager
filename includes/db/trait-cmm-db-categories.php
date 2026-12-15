@@ -13,8 +13,7 @@ trait CMM_DB_Categories {
 	 * All categories, ordered (parents first by sort order).
 	 */
 	public static function categories() {
-		global $wpdb;
-		$rows = $wpdb->get_results( 'SELECT * FROM ' . self::t( 'categories' ) . ' ORDER BY sort_order ASC, id ASC', ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$rows = self::rows( 'SELECT * FROM ' . self::t( 'categories' ) . ' ORDER BY sort_order ASC, id ASC' );
 		return array_map( array( __CLASS__, 'prepare_category' ), $rows ? $rows : array() );
 	}
 
@@ -57,7 +56,7 @@ trait CMM_DB_Categories {
 	 */
 	public static function category( $id ) {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'categories' ) . ' WHERE id = %d', $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$row = self::rows( $wpdb->prepare( 'SELECT * FROM ' . self::t( 'categories' ) . ' WHERE id = %d', $id ), true ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		return $row ? self::prepare_category( $row ) : null;
 	}
 

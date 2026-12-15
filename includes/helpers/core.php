@@ -54,9 +54,17 @@ function cmm_settings() {
 	static $saved_was    = null;
 	static $defaults_was = null;
 	static $merged       = null;
+	static $key_was      = null;
+	$defaults = cmm_default_settings();
+	// Unchanged since last time: get_option() would unserialize the whole option again (for every dish).
+	// Not when a filter gives the settings (the preview).
+	$key = cmm_settings_unfiltered() ? get_current_blog_id() . ':' . cmm_settings_changed() : null;
+	if ( null !== $merged && null !== $key && $key === $key_was && $defaults === $defaults_was ) {
+		return $merged;
+	}
+	$key_was  = $key;
 	$saved    = get_option( 'cmm_settings', array() );
 	$saved    = is_array( $saved ) ? $saved : array();
-	$defaults = cmm_default_settings();
 	// The same saved settings and defaults as last time: the same result.
 	if ( null === $merged || $saved !== $saved_was || $defaults !== $defaults_was ) {
 		$saved_was    = $saved;
@@ -75,6 +83,44 @@ function cmm_settings() {
 	}
 	return $merged;
 }
+
+/**
+ * How many times the saved settings changed in this request.
+ *
+ * @param bool $bump Count one more change.
+ * @return int
+ */
+function cmm_settings_changed( $bump = false ) {
+	static $n = 0;
+	if ( $bump ) {
+		++$n;
+	}
+	return $n;
+}
+
+/**
+ * The settings come from the database as saved, no filter in between.
+ *
+ * @return bool
+ */
+function cmm_settings_unfiltered() {
+	foreach ( array( 'pre_option_cmm_settings', 'pre_option', 'option_cmm_settings', 'default_option_cmm_settings' ) as $hook ) {
+		if ( has_filter( $hook ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+foreach ( array( 'add_option_cmm_settings', 'update_option_cmm_settings', 'delete_option_cmm_settings' ) as $cmm_hook ) {
+	add_action(
+		$cmm_hook,
+		static function () {
+			cmm_settings_changed( true );
+		}
+	);
+}
+unset( $cmm_hook );
 
 /**
  * Single setting.
