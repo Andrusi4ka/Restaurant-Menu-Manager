@@ -306,7 +306,8 @@ class CMM_WPBakery {
 							__( 'Filters', 'restaurant-menu-manager' )            => 'filters',
 							__( 'Dishes', 'restaurant-menu-manager' )             => 'dishes',
 						),
-						'std'         => 'image,name,description,search,catnav,filters,dishes',
+						'std'         => 'image,name,description,search,catnav,filters,dishes', // WPBakery before 9.2.
+						'settings'    => array( 'default' => 'image,name,description,search,catnav,filters,dishes' ), // WPBakery 9.2+: 'std' alone is deprecated.
 						'description' => __( 'All: the whole menu. Without the dishes: the parts chosen one under the other.', 'restaurant-menu-manager' ),
 						'admin_label' => true,
 					),
@@ -359,7 +360,8 @@ class CMM_WPBakery {
 							__( 'Description', 'restaurant-menu-manager' ) => 'description',
 							__( 'Dishes', 'restaurant-menu-manager' )      => 'dishes',
 						),
-						'std'         => 'image,name,description,dishes',
+						'std'         => 'image,name,description,dishes', // WPBakery before 9.2.
+						'settings'    => array( 'default' => 'image,name,description,dishes' ), // WPBakery 9.2+: 'std' alone is deprecated.
 						'admin_label' => true,
 					),
 					array(
@@ -406,7 +408,8 @@ class CMM_WPBakery {
 							__( 'Dishes', 'restaurant-menu-manager' )             => 'dishes',
 							__( 'Price and ordering', 'restaurant-menu-manager' ) => 'price',
 						),
-						'std'         => 'image,name,description,dishes,price',
+						'std'         => 'image,name,description,dishes,price', // WPBakery before 9.2.
+						'settings'    => array( 'default' => 'image,name,description,dishes,price' ), // WPBakery 9.2+: 'std' alone is deprecated.
 						'admin_label' => true,
 					),
 					$order,

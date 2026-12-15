@@ -319,7 +319,9 @@ trait CMM_Admin_Fields_Box {
 		// The ornament over the name: its switch (as the shadow's), then its kind (a number, a diamond or its own picture), its text and
 		// colour, then the lines, the diamond, the number and the picture on each screen; off: none (the ones set are kept).
 		// The fields of one kind only while it is chosen (admin-cart.js).
-		$orn_on   = '' === (string) $s[ $pre . '_orn_on' ] ? '' !== (string) $s[ $pre . '_ornament' ] : ! empty( $s[ $pre . '_orn_on' ] );
+		// As on the website (render_ornament()): no kind chosen = none, even while the switch is on (a backup from
+		// before the switch: e.g. fxcattitle_orn_on is on by default, its kind saved '' by 1.12) – not “number” saved.
+		$orn_on   = in_array( $s[ $pre . '_ornament' ], array( 'number', 'diamond', 'line', 'image' ), true ) && ( '' === (string) $s[ $pre . '_orn_on' ] || ! empty( $s[ $pre . '_orn_on' ] ) );
 		$orn_kind = in_array( $s[ $pre . '_ornament' ], array( 'diamond', 'line', 'image' ), true ) ? $s[ $pre . '_ornament' ] : ( $number ? 'number' : 'diamond' );
 		$orn_img  = (int) $s[ $pre . '_orn_img' ];
 		$orn_url  = $orn_img ? wp_get_attachment_image_url( $orn_img, 'medium' ) : '';

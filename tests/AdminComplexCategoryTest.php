@@ -116,6 +116,20 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		$this->assertSame( 'diamond', CMM_Admin::sanitize_settings( array( 'cattitle_ornament' => 'diamond' ) )['cattitle_ornament'] );
 	}
 
+	/**
+	 * A backup from 1.12 (catecom.no): the complex menu's ornament saved '' (none), its switch not saved yet (on by default).
+	 * The website shows none, so the page shows the switch off – saving the page unchanged must not add “number”.
+	 */
+	public function test_ornament_without_a_kind_from_a_backup_stays_off() {
+		update_option( 'cmm_settings', array( 'fxcattitle_ornament' => '' ) );
+		$this->assertSame( array( 1, '' ), array( cmm_settings()['fxcattitle_orn_on'], cmm_settings()['fxcattitle_ornament'] ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '#name="s\[fxcattitle_orn_on\]" value="1" > Ornament#', $html, 'Off, as on the website.' );
+		update_option( 'cmm_settings', array( 'fxcattitle_ornament' => 'line' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '#name="s\[fxcattitle_orn_on\]" value="1"  checked=\'checked\'> Ornament#', $html, 'A kind chosen: on.' );
+	}
+
 	public function test_picture_of_a_category_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
 		foreach ( array( 'catimg_show', 'catimg_ratio_w', 'catimg_ratio_h', 'catimg_lift', 'catdesc_show' ) as $k ) {
