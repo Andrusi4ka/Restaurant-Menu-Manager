@@ -165,6 +165,13 @@ class FrontendCartTest extends RMM_Frontend_TestCase {
 		$d = json_decode( $m[1], true );
 		$this->assertSame( array( 'Draft & co', 0 ), $d['menus'][ $draft ] );
 		$this->assertSame( array( 'Secret', 0 ), $d['cats'][ $hidden ] );
+		// The elements' show="name,dishes": the names of their parts.
+		$this->assertSame( array( 'image', 'name', 'description', 'search', 'catnav', 'filters', 'dishes', 'price' ), array_keys( $d['i18n']['parts'] ) );
+		$this->assertSame( array( 'Category', 'Complex menu' ), array( $d['i18n']['category'], $d['i18n']['complex'] ) );
+		$js = file_get_contents( CMM_DIR . 'assets/admin-wpbakery.js' );
+		foreach ( array( 'cmm_complex:', 'shown(a, MENU)', "l.indexOf('dishes') !== -1" ) as $part ) {
+			$this->assertStringContainsString( $part, $js, $part );
+		}
 	}
 
 	public function test_texts_of_the_owner_are_shown_on_the_website() {

@@ -50,13 +50,36 @@
 		return parts;
 	}
 	function info(a, texts) { return texts[a.show] || texts.image; }
+	/** The parts of show="name,dishes" (the elements), the known ones; [] without a list. */
+	function shown(a, known) {
+		var given = String(a.show || '').toLowerCase().split(',').map(function (s) {
+			s = s.trim();
+			return s === 'photo' || s === 'picture' ? 'image' : s;
+		});
+		// In the order they are shown on the page.
+		return known.filter(function (k) { return given.indexOf(k) !== -1; });
+	}
+	/** “Category (name, dishes)”. */
+	function titled(what, list) {
+		return what + ' (' + list.map(function (k) { return String(T.parts[k] || k).toLocaleLowerCase(); }).join(', ') + ')';
+	}
 
 	// Shortcode => [ what it is, its parts ].
 	var whole = function (a) { return [T.menu, withPart(a, menu(a.id || a.menu, all))]; };
+	var MENU = ['image', 'name', 'description', 'search', 'catnav', 'filters', 'dishes'];
+	var COMPLEX = ['image', 'name', 'description', 'dishes', 'price'];
 	var kinds = {
 		catalog_commerce: whole,
 		catering_menu: whole,
-		cmm_menu: whole,
+		cmm_menu: function (a) {
+			// The element Menu: the parts chosen (none: as before, the whole menu).
+			var l = shown(a, MENU);
+			return l.length ? [titled(T.menuParts, l), withPart(a, menu(a.id || a.menu, all))] : whole(a);
+		},
+		cmm_complex: function (a) {
+			var l = shown(a, COMPLEX);
+			return [titled(T.complex, l.length ? l : COMPLEX), [menu(a.id || a.menu, none)]];
+		},
 		cmm_dishes: function (a) { return [T.dishes, withPart(a, menu(a.menu || a.id, all))]; },
 		cmm_menus: function (a) { return [T.menus, [menu(a.menus, all)]]; },
 		cmm_categories: function (a) { return [T.categories, [menu(a.menu || a.id, none)]]; },
@@ -65,7 +88,13 @@
 			return [info(a, { image: T.menuImage, name: T.menuName, description: T.menuDesc }), [menu(a.menu, none)]];
 		},
 		cmm_category: function (a) {
-			var c = names(D.cats, a.id, T.noCat);
+			var c = names(D.cats, a.id, T.noCat), l = shown(a, ['image', 'name', 'description', 'dishes']);
+			// The element Category: several parts or its dishes – what of it, then the category and, with the dishes, its menu.
+			if (l.length > 1 || l.indexOf('dishes') !== -1) {
+				var parts = [c.length ? c : none];
+				if (l.indexOf('dishes') !== -1) { parts.push(menu(a.menu, none)); }
+				return [titled(T.category, l), parts];
+			}
 			return [info(a, { image: T.catImage, name: T.catName, description: T.catDesc }), [c.length ? c : none]];
 		},
 		cmm_dish: function (a) { var d = names(D.dishes, a.id, T.noDish); return [T.dish, [d.length ? d : none]]; },

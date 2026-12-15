@@ -178,6 +178,11 @@ trait CMM_Frontend_Info {
 		if ( ! empty( $cat['is_hidden'] ) && ! cmm_can_manage() ) {
 			return '';
 		}
+		// The element Category: several parts (show="image,name") or its dishes – together.
+		$parts = self::show_list( $atts, array( 'image', 'name', 'description', 'dishes' ) );
+		if ( count( $parts ) > 1 || in_array( 'dishes', $parts, true ) ) {
+			return self::category_element( $atts, $cat );
+		}
 		$name = cmm_t( $cat['name'], "category_{$id}_name" );
 		$show = self::att( $atts, 'show' );
 		if ( 'name' === $show ) {

@@ -38,7 +38,8 @@ trait CMM_Frontend_Parts {
 		wp_enqueue_script( 'cmm-front' );
 		$atts['group'] = self::att( $atts, 'group' );
 		$class .= 'link' === cmm_settings()['add_view'] ? ' cmm--add-link' : '';
-		return '<div class="cmm cmm-part cmm-part--' . esc_attr( $kind ) . ' cmm-design-' . esc_attr( cmm_design() ) . ( $class ? ' ' . esc_attr( trim( $class ) ) : '' ) . '"' . self::group_attr( $atts ) . ' style="' . esc_attr( self::style_vars() ) . '">';
+		$class  = trim( $class . ' ' . self::el_class( $atts ) ); // Its own CSS class (el_class="…", the elements' field).
+		return '<div class="cmm cmm-part cmm-part--' . esc_attr( $kind ) . ' cmm-design-' . esc_attr( cmm_design() ) . ( '' !== $class ? ' ' . esc_attr( $class ) : '' ) . '"' . self::group_attr( $atts ) . ' style="' . esc_attr( self::style_vars() ) . '">';
 	}
 
 	/**
@@ -250,7 +251,10 @@ trait CMM_Frontend_Parts {
 		if ( ! isset( $atts['id'] ) && isset( $atts['menu'] ) ) {
 			$atts['id'] = $atts['menu'];
 		}
-		return self::shortcode( $atts );
+		if ( '' !== self::att( $atts, 'show' ) ) {
+			return self::menu_element( $atts ); // The element Menu: only the parts chosen.
+		}
+		return self::el_wrap( self::shortcode( $atts ), $atts );
 	}
 
 	/**
@@ -266,7 +270,7 @@ trait CMM_Frontend_Parts {
 	public static function shortcode_dishes( $atts ) {
 		$atts  = (array) $atts;
 		$given = array_intersect_key( $atts, array_flip( array( 'layout', 'images', 'order', 'price', 'category', 'dish', 'limit', 'title', 'intro', 'legend', 'schema', 'print', 'heading', 'cat_image', 'cat_desc', 'more' ) ) );
-		return self::shortcode(
+		return self::el_wrap( self::shortcode(
 			array_merge(
 				array(
 					'id'      => isset( $atts['menu'] ) ? $atts['menu'] : ( isset( $atts['id'] ) ? $atts['id'] : '' ),
@@ -281,7 +285,7 @@ trait CMM_Frontend_Parts {
 				),
 				$given
 			)
-		);
+		), $atts );
 	}
 
 	/**

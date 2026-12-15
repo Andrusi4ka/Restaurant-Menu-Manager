@@ -21,6 +21,7 @@ require_once __DIR__ . '/frontend/trait-cmm-frontend-info.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-dishes.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-print.php';
 require_once __DIR__ . '/frontend/trait-cmm-frontend-hints.php';
+require_once __DIR__ . '/frontend/trait-cmm-frontend-elements.php';
 
 class CMM_Frontend {
 
@@ -37,6 +38,7 @@ class CMM_Frontend {
 	use CMM_Frontend_Dishes;
 	use CMM_Frontend_Print;
 	use CMM_Frontend_Hints;
+	use CMM_Frontend_Elements;
 
 	/**
 	 * Menus rendered on this request (for one-time inline data).
@@ -79,6 +81,7 @@ class CMM_Frontend {
 		add_shortcode( 'cmm_menu_price', array( __CLASS__, 'shortcode_menu_price' ) );
 		add_shortcode( 'cmm_category', array( __CLASS__, 'shortcode_category' ) );
 		add_shortcode( 'cmm_menu_info', array( __CLASS__, 'shortcode_menu_info' ) );
+		add_shortcode( 'cmm_complex', array( __CLASS__, 'shortcode_complex' ) ); // The element Complex menu (CMM_WPBakery).
 		add_shortcode( 'cmm_dish_info', array( __CLASS__, 'shortcode_dish_info' ) );
 		// Late: the menu's stylesheet after the theme's, so a theme's rule as strong as the menu's
 		// (e.g. one for every button) does not change the menu's look.
@@ -307,6 +310,7 @@ class CMM_Frontend {
 				'cat_image' => '',    // The picture above each category: '' = as the settings, yes, no.
 				'cat_desc'  => '',    // The description of each category: '' = as the settings, yes, no.
 				'more'      => '',    // Long categories: '' = as the settings, a number of dishes first, or no (all).
+				'menu_img'  => '',    // The menu's photo over its name: no = none (the elements: show="…" without image).
 			),
 			$atts,
 			'catalog_commerce'
