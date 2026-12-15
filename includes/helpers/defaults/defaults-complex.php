@@ -15,6 +15,8 @@ defined( 'ABSPATH' ) || exit;
 function cmm_defaults_complex() {
 	return array(
 		// Complex menus (fixed price; Settings → Appearance → Complex menu). Empty: as now.
+		'fx_preset'         => 'classic', // How a complex menu looks (Complex menu → Presets): as the menus' (cmm_menu_presets()).
+		'fx_side'           => 'left',    // Photo at the side: the photo's column, left | right (cmm_fx_side()).
 		'fx_place'          => array( 'd' => 'bottom', 't' => '', 'm' => '' ), // The price and “Add the menu” on each screen: top | bottom (in the sheet) | sticky (at the bottom of the screen); empty: as the larger screen.
 		'fx_show_images'    => 1,
 		'fx_show_desc'      => 1,

@@ -18,13 +18,11 @@ trait CMM_Admin_Design_Complex {
 	protected static function fx_cards( $s ) {
 		$layout = cmm_fx_layout( $s ); // One look: a block with its picture, name and description.
 		?>
+		<?php self::menu_preset_card( $s, 'fx' ); // As Menu and Categories: Classic (the sheet, as before), Photo at the side, Name above the photo. ?>
+
 		<?php self::fx_menu_card( $layout, $s ); ?>
 
 		<?php self::fx_dishes_card( $s ); ?>
-
-		<div class="cmm-fx-cat"<?php echo 'category' === $layout ? '' : ' hidden'; ?>>
-			<?php self::catlook_cards( $s, 'fx', array( 'box' ) ); ?>
-		</div>
 
 		<?php
 	}
@@ -42,25 +40,27 @@ trait CMM_Admin_Design_Complex {
 		// The content of the menu itself, in tabs: its photo, name and description, then the price and “Add the menu”.
 		$tip    = __( 'A complex menu (Menus → the menu → Complex) is ordered as a whole and shown as one block: its photo, name and description over its dishes. Price and ordering: the price per person and “Add the menu” – above the dishes, under them, or sticking to the bottom of the screen while the menu is in view; persons: − N + by the button, the menu goes into the cart for that many (without it: for the persons of the cart).', 'restaurant-menu-manager' );
 		$is_cat = 'category' === $layout;
+		// As Menu → Style of the menu: first the Block (the sheet itself), then its photo, name, description and price.
 		$tabs   = array(
+			'block' => __( 'Block', 'restaurant-menu-manager' ),
 			'img'   => __( 'Photo', 'restaurant-menu-manager' ),
 			'title' => __( 'Name of the menu', 'restaurant-menu-manager' ),
 			'desc'  => __( 'Description of the menu', 'restaurant-menu-manager' ),
 			'price' => __( 'Price and ordering', 'restaurant-menu-manager' ),
 		);
-		$open   = $is_cat ? 'img' : 'price';
+		$open   = $is_cat ? 'block' : 'price';
 		?>
 		<div class="cmm-card cmm-fxcontent">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the complex menu', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Content of the complex menu', 'restaurant-menu-manager' ); ?>" data-remember="cmm-fxm">
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Style of the complex menu', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-subtabs" role="tablist" aria-label="<?php esc_attr_e( 'Style of the complex menu', 'restaurant-menu-manager' ); ?>" data-remember="cmm-fxm">
 				<?php foreach ( $tabs as $key => $label ) : ?>
 					<?php $cat_tab = 'price' !== $key; ?>
 					<button type="button" role="tab" class="cmm-subtabs__tab<?php echo $cat_tab ? ' cmm-fxm-cattab' : ''; ?>" id="cmm-fxm-<?php echo esc_attr( $key ); ?>-tab" data-sub="<?php echo esc_attr( $key ); ?>" aria-controls="cmm-fxm-<?php echo esc_attr( $key ); ?>" aria-selected="<?php echo $open === $key ? 'true' : 'false'; ?>" tabindex="<?php echo $open === $key ? '0' : '-1'; ?>"<?php disabled( $cat_tab && ! $is_cat ); ?>><?php echo esc_html( $label ); ?></button>
 				<?php endforeach; ?>
 			</div>
-			<?php foreach ( array( 'img', 'title', 'desc' ) as $key ) : ?>
+			<?php foreach ( array( 'block' => 'box', 'img' => 'img', 'title' => 'title', 'desc' => 'desc' ) as $key => $part ) : ?>
 				<div role="tabpanel" id="cmm-fxm-<?php echo esc_attr( $key ); ?>" aria-labelledby="cmm-fxm-<?php echo esc_attr( $key ); ?>-tab"<?php echo $open === $key ? '' : ' hidden'; ?>>
-					<?php self::catlook_cards( $s, 'fx', array( $key ) ); ?>
+					<?php self::catlook_cards( $s, 'fx', array( $part ) ); ?>
 				</div>
 			<?php endforeach; ?>
 			<?php self::fx_tab_price( $open, $s ); ?>
@@ -79,7 +79,9 @@ trait CMM_Admin_Design_Complex {
 		<?php
 		// What the dishes of a complex menu show and their type, in tabs (as Content of the cards): Photo, Name, Text. Their fonts: Default = as the dish cards (their own rules for the layout); a value set wins.
 		$tip  = __( 'What the dishes of a complex menu show (their own settings, not the dish cards’). Compact shows the names only. Empty: as the dish cards (their own sizes and line heights greyed, else their preset’s); a value of its own overrides them.', 'restaurant-menu-manager' );
+		// As Dish cards → Style of the dish card: first the Block (each dish's own card; empty: as the dish cards').
 		$tabs = array(
+			'block' => __( 'Block', 'restaurant-menu-manager' ),
 			'photo' => __( 'Photo', 'restaurant-menu-manager' ),
 			'name'  => __( 'Name', 'restaurant-menu-manager' ),
 			'text'  => __( 'Text', 'restaurant-menu-manager' ),
@@ -88,8 +90,11 @@ trait CMM_Admin_Design_Complex {
 		$dtyp = cmm_dish_type_preset( $s ); // As the dish cards (their own numbers greyed, else their preset's).
 		?>
 		<div class="cmm-card cmm-dishcontent cmm-tilelabel cmm-dmcontent">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the dishes', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<?php self::subtabs( $tabs, __( 'Content of the dishes', 'restaurant-menu-manager' ), 'cmm-fxc', 'cmm-fxc-%s-tab', 'cmm-fxc-%s' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Style of the dish cards', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php self::subtabs( $tabs, __( 'Style of the dish cards', 'restaurant-menu-manager' ), 'cmm-fxc', 'cmm-fxc-%s-tab', 'cmm-fxc-%s' ); ?>
+			<div role="tabpanel" id="cmm-fxc-block" aria-labelledby="cmm-fxc-block-tab">
+				<?php self::dish_box_card( false, $s, 'fxd' ); ?>
+			</div>
 			<?php self::fx_tab_photo( $s ); ?>
 			<div role="tabpanel" id="cmm-fxc-name" aria-labelledby="cmm-fxc-name-tab" hidden>
 				<?php self::type_grid( $s, 'fxname', self::color_more( $s, 'type_fxname_color', '' !== (string) $s['type_name_color'] ? (string) $s['type_name_color'] : (string) $s['text_color'] ), array( 'size' => self::look_values( $s['type_name_size'], $dtyp['name']['size'] ), 'line' => self::look_values( $s['type_name_line'], $dtyp['name']['line'] ) ) ); ?>
@@ -159,7 +164,7 @@ trait CMM_Admin_Design_Complex {
 	 */
 	protected static function fx_tab_photo( $s ) {
 		?>
-		<div role="tabpanel" id="cmm-fxc-photo" aria-labelledby="cmm-fxc-photo-tab">
+		<div role="tabpanel" id="cmm-fxc-photo" aria-labelledby="cmm-fxc-photo-tab" hidden>
 			<label class="cmm-choice"><input type="hidden" name="s[fx_show_images]" value="0"><input type="checkbox" id="cmm-fx-show-images" name="s[fx_show_images]" value="1" <?php checked( ! empty( $s['fx_show_images'] ) ); ?>> <?php esc_html_e( 'Show the photo', 'restaurant-menu-manager' ); ?></label>
 			<?php
 			// As the dish cards' photo in a list (its dishes are rows): its place and size, then the corners; each empty:

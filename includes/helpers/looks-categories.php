@@ -46,15 +46,17 @@ function cmm_catimg_ratios( $s ) {
 /**
  * The switches of the Style of a category and of its photo from before (catbox_box, catimg_box): gone, as the
  * menu's – on when something is set. Switched off: what was set there was not shown, so it is not taken now
- * either. A complex menu's own (fxcat…) keep theirs.
+ * either. A complex menu's own (fxcat…): the same.
  *
  * @param array $saved Saved settings.
  * @return array
  */
 function cmm_catlook_box_migrate( $saved ) {
 	$keys = array(
-		'catbox' => '/^catbox_(margin|border|padding|radius|bg|bs|shadow|inner)/',
-		'catimg' => '/^catimg_(margin|border|padding|radius|bs|shadow)/',
+		'catbox'   => '/^catbox_(margin|border|padding|radius|bg|bs|shadow|inner)/',
+		'catimg'   => '/^catimg_(margin|border|padding|radius|bs|shadow)/',
+		'fxcatbox' => '/^fxcatbox_(margin|border|padding|radius|bg|bs|shadow|inner)/',
+		'fxcatimg' => '/^fxcatimg_(margin|border|padding|radius|bs|shadow)/',
 	);
 	foreach ( $keys as $p => $re ) {
 		if ( ! isset( $saved[ $p . '_box' ] ) || '' === (string) $saved[ $p . '_box' ] ) {

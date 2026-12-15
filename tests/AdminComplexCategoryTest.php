@@ -9,8 +9,20 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 
 	public function test_complex_menu_settings_in_the_new_look() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		// Preset, its box behind a switch, the content of the dishes in tabs with their fonts (Default).
-		foreach ( array( 'name="s[fxcatbox_box]"', 'id="cmm-fxc-name-tab"', 'name="s[type_fxname_size][d]"', 'name="s[type_fxprice_weight][d]"', 'name="s[type_fxdesc_line][d]"' ) as $part ) {
+		// Style of the complex menu (Block first, no switch), Style of the dish cards in tabs (Block first) with their fonts (Default).
+		$this->assertStringNotContainsString( 'name="s[fxcatbox_box]"', $html );
+		$this->assertStringNotContainsString( 'Content of the complex menu', $html );
+		$this->assertStringNotContainsString( 'Content of the dishes', $html );
+		$fx = substr( $html, strpos( $html, 'id="cmm-subpanel-fixed"' ) );
+		$fx = substr( $fx, 0, strpos( $fx, 'id="cmm-subpanel-cart"' ) );
+		$at = -1;
+		foreach ( array( 'cmm-fxpreset', '>Style of the complex menu <span', 'id="cmm-fxm-block-tab"', 'id="cmm-fxm-img-tab"', 'id="cmm-fxm-price-tab"', '<div role="tabpanel" id="cmm-fxm-block" aria-labelledby="cmm-fxm-block-tab">', '<div class="cmm-card cmm-catbox">', 'name="s[fxcatbox_margin][d][0]"', 'name="s[fxcatbox_shadow]"', 'id="cmm-fxm-img" aria-labelledby="cmm-fxm-img-tab" hidden>', '>Style of the dish cards <span', 'id="cmm-fxc-block-tab"', 'id="cmm-fxc-photo-tab"', '<div role="tabpanel" id="cmm-fxc-block" aria-labelledby="cmm-fxc-block-tab">', '<div class="cmm-card cmm-dishbox" data-p="fxd">', 'cmm-blockstates">Block', 'name="s[fxd_margin][d][0]"', 'name="s[fxd_bg]"', 'name="s[fxd_bg_hover]"', 'name="s[fxd_border_style]"', 'name="s[fxd_bcolor_hover]"', 'name="s[fxd_shadow]"', '<div role="tabpanel" id="cmm-fxc-photo" aria-labelledby="cmm-fxc-photo-tab" hidden>' ) as $part ) {
+			$pos = strpos( $fx, $part );
+			$this->assertGreaterThan( $at, (int) $pos, $part );
+			$at = (int) $pos;
+		}
+		$this->assertSame( 1, substr_count( $fx, '<div class="cmm-card cmm-catbox">' ), 'The sheet\'s block only in its tab.' );
+		foreach ( array( 'id="cmm-fxc-name-tab"', 'name="s[type_fxname_size][d]"', 'name="s[type_fxprice_weight][d]"', 'name="s[type_fxdesc_line][d]"' ) as $part ) {
 			$this->assertStringContainsString( $part, $html, $part );
 		}
 		$this->assertMatchesRegularExpression( '/name="s\[type_fxname_weight\]\[d\]".*?<option value=""[^>]*>Default/s', $html );
@@ -83,7 +95,7 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		foreach ( array( 'fxcatimg_show', 'fxcattitle_show', 'fxcatdesc_show', 'fxcatimg_lift', 'fxcattitle_orn_len' ) as $k ) {
 			$this->assertStringContainsString( 'name="s[' . $k . '][d]"', $html, $k );
 		}
-		foreach ( array( 'fxcatbox_box', 'fxcatbox_inner_on', 'fxcatbox_bg', 'fxcatbox_shadow', 'type_fxcat_font', 'type_fxcatdesc_font' ) as $k ) {
+		foreach ( array( 'fxcatbox_inner_on', 'fxcatbox_bg', 'fxcatbox_shadow', 'type_fxcat_font', 'type_fxcatdesc_font' ) as $k ) {
 			$this->assertStringContainsString( 'name="s[' . $k . ']"', $html, $k );
 		}
 		// The ornament over the menu's name: as the categories', without their number.
@@ -116,7 +128,7 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		$this->assertStringContainsString( '<div class="cmm-ci-more">', $html );
 		// Its style: no switch (on when set), as a menu's photo; a complex menu keeps its own.
 		$this->assertStringNotContainsString( 'name="s[catimg_box]"', $html );
-		$this->assertStringContainsString( 'name="s[fxcatimg_box]"', $html );
+		$this->assertStringNotContainsString( 'name="s[fxcatimg_box]"', $html, 'Nor the complex menu\'s.' );
 		// As the other styles: its border's style and colour greyed with no border, its shadow inside.
 		$ci = substr( $html, strpos( $html, 'id="cmm-csub-img"' ) );
 		$ci = substr( $ci, strpos( $ci, '<div class="cmm-ci-box">' ) );
@@ -294,7 +306,7 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		// As Appearance → Menu: Presets, then Style of a category – its tabs Block (first), Photo, Name, Description.
 		$this->assertStringNotContainsString( 'Content of a category', $html );
 		$this->assertStringNotContainsString( 'name="s[catbox_box]"', $html, 'No switch: on when set, as the menu\'s.' );
-		$this->assertStringContainsString( 'name="s[fxcatbox_box]"', $html, 'The complex menu keeps its own.' );
+		$this->assertStringNotContainsString( 'name="s[fxcatbox_box]"', $html, 'Nor the complex menu\'s.' );
 		$cats = substr( $html, strpos( $html, 'id="cmm-subpanel-cats"' ) );
 		$cats = substr( $cats, 0, strpos( $cats, 'id="cmm-subpanel-filters"' ) );
 		$this->assertMatchesRegularExpression( '#^id="cmm-subpanel-cats"[^>]*>\s*<div class="cmm-card cmm-catpreset">\s*<h3 class="cmm-label-row">Presets <span class="cmm-tip"#', $cats );
@@ -340,7 +352,24 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		$this->assertSame( array( '', '', 'side', 'right' ), array( $s['catbox_box'], $s['catimg_box'], $s['cat_preset'], $s['cat_side'] ) );
 		$this->assertTrue( cmm_catstyle_on( cmm_settings() ) );
 		$out = CMM_Admin::sanitize_settings( array( 'catbox_box' => '1', 'cat_preset' => 'x', 'cat_side' => 'up', 'fxcatbox_box' => '1' ) );
-		$this->assertSame( array( '', 'classic', 'left', 1 ), array( $out['catbox_box'], $out['cat_preset'], $out['cat_side'], $out['fxcatbox_box'] ) );
+		$this->assertSame( array( '', 'classic', 'left', '' ), array( $out['catbox_box'], $out['cat_preset'], $out['cat_side'], $out['fxcatbox_box'] ) );
+	}
+
+	public function test_presets_of_the_complex_menu() {
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$fx   = substr( $html, strpos( $html, 'id="cmm-subpanel-fixed"' ) );
+		$fx   = substr( $fx, 0, strpos( $fx, 'id="cmm-subpanel-cart"' ) );
+		// As Menu and Categories: Presets first – Classic (the sheet, as before), Photo at the side, Name above the photo.
+		$this->assertMatchesRegularExpression( '#^id="cmm-subpanel-fixed"[^>]*>\s*<div class="cmm-card cmm-fxpreset">\s*<h3 class="cmm-label-row">Presets <span#', $fx );
+		foreach ( array( 'classic"  checked', 'side"', 'top"' ) as $v ) {
+			$this->assertStringContainsString( 'name="s[fx_preset]" value="' . $v, $fx );
+		}
+		// The side of the photo in its Photo tab, shown with the presets at the side.
+		$this->assertMatchesRegularExpression( '#class="cmm-field cmm-tile-only cmm-menuside" data-tile="s\[fx_preset\]"[^>]* hidden>.*?<select id="cmm-fx-side" name="s\[fx_side\]">#s', $fx );
+		$this->settings( array( 'fx_preset' => 'side' ) );
+		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
+		$this->assertMatchesRegularExpression( '#data-tile="s\[fx_preset\]" data-layouts="[^"]*"><label for="cmm-fx-side"#', $html );
+		$this->assertStringContainsString( 'name="s[cat_side]"', $html, 'The categories keep their own.' );
 	}
 
 	public function test_place_of_the_dots_and_unsaved_changes() {

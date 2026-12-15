@@ -217,6 +217,59 @@ class FrontendCategoryTest extends RMM_Frontend_TestCase {
 		$this->assertMatchesRegularExpression( '/class="cmm-chip cmm-chip--submenu is-active" data-cat="menu-\d+"/', $this->sc( "[cmm_categories menu=\"$solo\"]" ) );
 	}
 
+	public function test_presets_of_a_complex_menu_as_the_menus() {
+		$fx  = $this->menu( array( 'name' => 'Feast', 'menu_type' => 'fixed', 'fixed_price' => 500, 'description' => '<p>For all</p>', 'settings' => array( 'image_id' => $this->ids['img'] ) ), array( $this->ids['soup'] => null ) );
+		$out = function () use ( $fx ) {
+			return $this->sc( '[cmm_menu id="' . $fx . '"]' );
+		};
+		// Classic: the sheet as before, its photo up over its top edge – no columns.
+		$this->assertStringNotContainsString( 'cmm-csplit', $out() );
+		$this->assertStringContainsString( '--cmm-ci-mt-d:', CMM_Frontend::style_vars( cmm_fxcat_settings( cmm_settings() ) ) );
+		// Photo at the side: the photo in its column, the name, the description, the dishes and the price in the other.
+		$this->settings( array( 'fx_preset' => 'side', 'fx_side' => 'right' ) );
+		$html = $out();
+		$this->assertMatchesRegularExpression( '#<div class="cmm-msplit cmm-csplit cmm-msplit--right"><div class="cmm-msplit__img"><div class="cmm-cat__img[^"]*"><img [^>]+></div></div><div class="cmm-msplit__main">.*?Feast</h3>#s', $html );
+		$this->assertSame( substr_count( $html, '<div' ), substr_count( $html, '</div>' ) );
+		// Its look's numbers: upright (a phone 16 : 9), not over the top edge, no room over the sheet for it.
+		$look = cmm_fxcat_look( cmm_settings() );
+		$this->assertSame( array( array( 4, 5 ), array( 16, 9 ), 0, 36 ), array( $look['catimg_ratio']['d'], $look['catimg_ratio']['m'], $look['catimg_lift']['d'], $look['catbox']['margin']['d'][0] ) );
+		// Name above the photo: the name and the description over the columns.
+		$this->settings( array( 'fx_preset' => 'top' ) );
+		$this->assertMatchesRegularExpression( '#Feast</h3><div class="cmm-cat__desc[^"]*"><p>For all</p>\s*</div><div class="cmm-msplit cmm-csplit#', $out() );
+		// The categories' presets do not reach it, nor its theirs.
+		$this->settings( array( 'fx_preset' => 'classic', 'cat_preset' => 'side' ) );
+		$this->assertStringNotContainsString( 'cmm-csplit', $out() );
+		// Saving: the look and the side made safe.
+		$r = CMM_Admin::sanitize_settings( array( 'fx_preset' => 'x', 'fx_side' => 'up' ) );
+		$this->assertSame( array( 'classic', 'left' ), array( $r['fx_preset'], $r['fx_side'] ) );
+	}
+
+	public function test_block_of_a_complex_menus_dishes() {
+		$fx  = $this->ids['fixed'];
+		$out = function () use ( $fx ) {
+			return $this->sc( '[cmm_menu id="' . $fx . '"]' );
+		};
+		// Nothing of its own: the dishes as the dish cards (their own Block reaches them).
+		$this->settings( array( 'dish_bg' => '#aaaaaa' ) );
+		$this->assertStringContainsString( '#aaaaaa', $out() );
+		$this->assertFalse( cmm_fxd_on( cmm_settings() ) );
+		// Its own Block (Complex menu → Style of the dish cards → Block): in the place of the dish cards'; the other menus keep theirs.
+		$this->settings( array( 'fxd_bg' => '#bbbbbb', 'fxd_padding' => array( 'd' => array( 9, 9, 9, 9 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ) ) );
+		$this->assertTrue( cmm_fxd_on( cmm_settings() ) );
+		$html = $out();
+		$this->assertStringContainsString( '#bbbbbb', $html );
+		$this->assertStringNotContainsString( '#aaaaaa', $html );
+		$this->assertStringContainsString( '9px 9px 9px 9px', $html );
+		$menu = $this->sc( '[cmm_menu id="' . $this->ids['menu'] . '"]' );
+		$this->assertStringContainsString( '#aaaaaa', $menu );
+		$this->assertStringNotContainsString( '#bbbbbb', $menu );
+		// Saving: made safe, no switch.
+		$r = CMM_Admin::sanitize_settings( array( 'fxd_bg' => 'red;}', 'fxd_border_style' => 'dotted', 'fxd_box' => '0', 'fxd_shadow' => '1' ) );
+		$this->assertSame( array( '', 'dotted', '', 1 ), array( $r['fxd_bg'], $r['fxd_border_style'], $r['fxd_box'], $r['fxd_shadow'] ) );
+		// The complex menu's sheet: no switch either; one saved off before – what was set then is not taken.
+		$this->assertSame( array( 'fxcatbox_box' => '', 'fxcatimg_box' => '' ), cmm_catlook_box_migrate( array( 'fxcatbox_box' => 0, 'fxcatbox_bg' => '#ffffff', 'fxcatimg_box' => 0, 'fxcatimg_radius' => array() ) ) );
+	}
+
 	public function test_presets_of_a_category_as_the_menus() {
 		$m    = $this->ids['menu'];
 		$top  = $this->ids['top'];

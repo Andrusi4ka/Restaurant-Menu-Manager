@@ -276,10 +276,11 @@ trait CMM_Admin_Design_Dishes {
 	 * Dish cards → Style of the dish card → Block: the box, its border and colours in each state, the shadow. No
 	 * switch: on when set (cmm_dish_box_migrate()), as the other styles.
 	 *
-	 * @param bool  $lines A list look in lines (no box of their own).
-	 * @param array $s     Settings.
+	 * @param bool   $lines A list look in lines (no box of their own).
+	 * @param array  $s     Settings.
+	 * @param string $p     dish (the dish cards) | fxd (a complex menu's dishes: their own, empty: the preset's).
 	 */
-	protected static function dish_box_card( $lines, $s ) {
+	protected static function dish_box_card( $lines, $s, $p = 'dish' ) {
 		?>
 		<?php
 		// The card's box, and under it (as the other boxes) its border style and its colours: normal and hover (the states
@@ -290,27 +291,27 @@ trait CMM_Admin_Design_Dishes {
 			'bcolor' => cmm_line_color( $s ),
 		);
 		?>
-		<?php $bd_off = cmm_box_has( $s['dish_border'], cmm_dish_looks( $s )[ self::dish_look_key( $s ) ]['border'] ) ? '' : ' is-off'; // admin-cart.js: borderLook(). ?>
-		<div class="cmm-card cmm-dishbox">
-			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'hover' ), 'dish' ); ?></span></h3>
+		<?php $bd_off = cmm_box_has( $s[ $p . '_border' ], cmm_dish_looks( $s )[ self::dish_look_key( $s ) ]['border'] ) ? '' : ' is-off'; // admin-cart.js: borderLook(). ?>
+		<div class="cmm-card cmm-dishbox" data-p="<?php echo esc_attr( $p ); ?>">
+			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'hover' ), $p ); ?></span></h3>
 			<div class="cmm-boxset__more">
-			<?php self::frame_field( $s, 'dish' ); ?>
+			<?php self::frame_field( $s, $p ); ?>
 			<?php // As the other styles: the background, then the border's style and colour; the colours in each state (normal, hover). ?>
 			<div class="cmm-boxset__border">
 				<?php foreach ( array( 'bg' => 'Background-color', 'bcolor' => 'Border-color' ) as $k => $label ) : ?>
 					<?php if ( 'bcolor' === $k ) : ?>
-						<p class="cmm-field cmm-bdep<?php echo esc_attr( $bd_off ); ?>"><label for="cmm-dish-border-style">Border-style</label>
-							<select id="cmm-dish-border-style" name="s[dish_border_style]"<?php echo $bd_off ? ' tabindex="-1"' : ''; ?>>
-								<?php self::border_style_options( $s['dish_border_style'] ); ?>
+						<p class="cmm-field cmm-bdep<?php echo esc_attr( $bd_off ); ?>"><label for="cmm-<?php echo esc_attr( $p ); ?>-border-style">Border-style</label>
+							<select id="cmm-<?php echo esc_attr( $p ); ?>-border-style" name="s[<?php echo esc_attr( $p ); ?>_border_style]"<?php echo $bd_off ? ' tabindex="-1"' : ''; ?>>
+								<?php self::border_style_options( $s[ $p . '_border_style' ] ); ?>
 							</select>
 						</p>
 					<?php endif; ?>
 					<?php foreach ( array( 'normal' => '', 'hover' => '_hover' ) as $st => $sfx ) : ?>
-						<?php $shown = 'normal' === $st || '' === (string) $s[ 'dish_' . $k ] ? $now[ $k ] : (string) $s[ 'dish_' . $k ]; ?>
-						<div class="cmm-stateonly" data-group="dish" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
+						<?php $shown = 'normal' === $st || '' === (string) $s[ $p . '_' . $k ] ? $now[ $k ] : (string) $s[ $p . '_' . $k ]; ?>
+						<div class="cmm-stateonly" data-group="<?php echo esc_attr( $p ); ?>" data-state="<?php echo esc_attr( $st ); ?>"<?php echo 'normal' === $st ? '' : ' hidden'; ?>>
 							<div class="cmm-field<?php echo 'bcolor' === $k ? ' cmm-bdep' . esc_attr( $bd_off ) : ''; ?>">
 								<span class="cmm-boxset__label"><label><?php echo esc_html( $label ); ?></label></span>
-								<?php self::color_pick( 's[dish_' . $k . $sfx . ']', (string) $s[ 'dish_' . $k . $sfx ], $shown, $label, true ); ?>
+								<?php self::color_pick( 's[' . $p . '_' . $k . $sfx . ']', (string) $s[ $p . '_' . $k . $sfx ], $shown, $label, true ); ?>
 							</div>
 						</div>
 					<?php endforeach; ?>
@@ -318,7 +319,7 @@ trait CMM_Admin_Design_Dishes {
 			</div>
 			<div class="cmm-mi-shadow">
 				<?php $tip = __( 'Off: as now. hover: its own switch. On: a shadow on hover (empty numbers: as normal); off: no shadow.', 'restaurant-menu-manager' ); ?>
-				<?php self::shadow_fields( $s, 'dish', array( 'hover' ), 'dish', array( 'tip' => $tip, 'switch' => array( array( 'normal', 'hover' ), 'dish' ) ) ); ?>
+				<?php self::shadow_fields( $s, $p, array( 'hover' ), $p, array( 'tip' => $tip, 'switch' => array( array( 'normal', 'hover' ), $p ) ) ); ?>
 			</div>
 			</div>
 		</div>

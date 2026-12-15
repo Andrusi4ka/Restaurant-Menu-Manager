@@ -156,12 +156,11 @@ trait CMM_Admin_Save_Looks {
 			$out[ $k ] = $pick( $k, array( '0', '1' ), '1' );
 		}
 		// Style of the complex menu: its switch; of a category: none (on when set, as a menu's).
-		$out[ $p . 'catbox_box' ] = '' === $p ? '' : ( empty( $in[ $p . 'catbox_box' ] ) ? 0 : 1 );
-		if ( '' === $p ) {
-			// Categories → Presets (as a menu's): the look, the side of the photo.
-			$out['cat_preset'] = isset( $in['cat_preset'] ) && isset( cmm_menu_presets()[ $in['cat_preset'] ] ) ? $in['cat_preset'] : 'classic';
-			$out['cat_side']   = isset( $in['cat_side'] ) && 'right' === $in['cat_side'] ? 'right' : 'left';
-		}
+		$out[ $p . 'catbox_box' ] = ''; // No switch any more (a category's, a complex menu's): on when set.
+		// Categories / Complex menu → Presets (as a menu's): the look, the side of the photo.
+		$sp                     = '' === $p ? 'cat' : 'fx';
+		$out[ $sp . '_preset' ] = isset( $in[ $sp . '_preset' ] ) && isset( cmm_menu_presets()[ $in[ $sp . '_preset' ] ] ) ? $in[ $sp . '_preset' ] : 'classic';
+		$out[ $sp . '_side' ]   = isset( $in[ $sp . '_side' ] ) && 'right' === $in[ $sp . '_side' ] ? 'right' : 'left';
 		// The picture of a category: shown above the dishes or not, proportions, its box on each screen (empty: as now), the border's colour, a shadow.
 		$show = cmm_dev_values( isset( $in[ $p . 'catimg_show' ] ) ? $in[ $p . 'catimg_show' ] : array() );
 		foreach ( $show as $dev => $one ) {
@@ -174,7 +173,7 @@ trait CMM_Admin_Save_Looks {
 			$out[ $p . 'catimg_ratio_h' ][ $dev ] = (string) $pair[1];
 		}
 		// Margin, border, padding & radius: the switch ('' = not chosen yet, e.g. a backup from before: on when set), each box on each screen.
-		$out[ $p . 'catimg_box' ] = '' !== $p && isset( $in[ $p . 'catimg_box' ] ) && '' !== (string) $in[ $p . 'catimg_box' ] ? ( empty( $in[ $p . 'catimg_box' ] ) ? 0 : 1 ) : ''; // A category's: no switch any more.
+		$out[ $p . 'catimg_box' ] = ''; // No switch any more: on when set.
 		self::save_frame( $in, $p . 'catimg', $out );
 		$out[ $p . 'catimg_bs' ] = self::one_of( $in, $p . 'catimg_bs', array( 'dashed', 'dotted', 'double' ) );
 		foreach ( array( $p . 'catimg_align', $p . 'cattitle_align', $p . 'catdesc_align', $p . 'catdesc_text' ) as $k ) {

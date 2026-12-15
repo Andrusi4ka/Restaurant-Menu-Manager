@@ -288,11 +288,6 @@
 			$(this).closest('.cmm-card').find('.cmm-boxset__more').prop('hidden', !this.checked);
 		});
 
-		// Basics → Buttons: the frame only for Custom.
-		$('.cmm-btnframe-pick').on('change', function () {
-			$(this).closest('.cmm-btnset').find('.cmm-btnframe').prop('hidden', this.value !== 'custom');
-		});
-
 		// Shadow (the menu pictures, the tabs): its fields only when it is on.
 		$('.cmm-shadow-on').on('change', function () {
 			var $set = $(this).closest('.cmm-shadowset');
@@ -826,8 +821,8 @@
 		$('#cmm-dm-on').on('change', function () { syncDm(this); }).each(function () { syncDm(this); });
 
 		// Menu → Presets → Photo at the side: its tile turned with Left / Right.
-		$('[name="s[menu_side]"], [name="s[cat_side]"]').on('change', function () {
-			var card = this.name === 's[cat_side]' ? '.cmm-catpreset' : '.cmm-menupreset';
+		$('[name="s[menu_side]"], [name="s[cat_side]"], [name="s[fx_side]"]').on('change', function () {
+			var card = '.cmm-' + this.name.slice(2, -6) + 'preset'; // s[cat_side] → .cmm-catpreset.
 			$(card + ' .cmm-menudemo--side, ' + card + ' .cmm-menudemo--top').toggleClass('cmm-menudemo--right', this.value === 'right');
 		});
 		// Style of the menu choice tabs → Icon: the window of the Font Awesome Free icons (loaded when first opened),

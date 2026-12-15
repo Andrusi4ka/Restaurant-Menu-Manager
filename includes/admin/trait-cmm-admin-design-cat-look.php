@@ -81,33 +81,28 @@ trait CMM_Admin_Design_Cat_Look {
 					</div>
 					<?php // Its place: up over the top edge of the block (the space under it: Margin below). ?>
 					<?php self::device_field( $p . 'catimg_lift', __( 'Over the top edge', 'restaurant-menu-manager' ), cmm_dev_values( $s[ $p . 'catimg_lift' ] ), array( 'min' => 0, 'max' => 999, 'unit' => 'px', 'chain' => '0', 'tip' => __( 'The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above.', 'restaurant-menu-manager' ) ) + ( $fx ? array( 'looks' => $fxl['catimg_lift'] ) : array() ) ); ?>
-					<?php if ( ! $fx ) : ?>
+					<?php $sp = $fx ? 'fx' : 'cat'; // A category's or a complex menu's presets. ?>
 					<?php
 					// Photo at the side (Presets): where the photo stands, at the left or the right of the dishes (admin-cart.js:
 					// .cmm-tile-only shows it with the preset, the tile turned) – as a menu's.
-					$side   = 'right' === $s['cat_side'] ? 'right' : 'left';
+					$side   = 'right' === $s[ $sp . '_side' ] ? 'right' : 'left';
 					$tip_sd = __( 'Photo at the side, Name above the photo: the photo in its column at the left or the right of the dishes. On a phone the photo stands over them.', 'restaurant-menu-manager' );
 					?>
-					<p class="cmm-field cmm-tile-only cmm-menuside" data-tile="s[cat_preset]" data-layouts="<?php echo esc_attr( wp_json_encode( array( 'side', 'top' ) ) ); ?>"<?php echo '' !== cmm_cat_side( $s ) ? '' : ' hidden'; ?>><label for="cmm-cat-side" class="cmm-label-row"><?php esc_html_e( 'Arrangement', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_sd ); ?>" data-tip="<?php echo esc_attr( $tip_sd ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label>
-						<select id="cmm-cat-side" name="s[cat_side]">
+					<p class="cmm-field cmm-tile-only cmm-menuside" data-tile="s[<?php echo esc_attr( $sp ); ?>_preset]" data-layouts="<?php echo esc_attr( wp_json_encode( array( 'side', 'top' ) ) ); ?>"<?php echo '' !== ( $fx ? cmm_fx_side( $s ) : cmm_cat_side( $s ) ) ? '' : ' hidden'; ?>><label for="cmm-<?php echo esc_attr( $sp ); ?>-side" class="cmm-label-row"><?php esc_html_e( 'Arrangement', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_sd ); ?>" data-tip="<?php echo esc_attr( $tip_sd ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></label>
+						<select id="cmm-<?php echo esc_attr( $sp ); ?>-side" name="s[<?php echo esc_attr( $sp ); ?>_side]">
 							<option value="left" <?php selected( 'left', $side ); ?>><?php esc_html_e( 'Left', 'restaurant-menu-manager' ); ?></option>
 							<option value="right" <?php selected( 'right', $side ); ?>><?php esc_html_e( 'Right', 'restaurant-menu-manager' ); ?></option>
 						</select>
 					</p>
-					<?php endif; ?>
 				</div>
 				<?php
-				// Its margin, border, padding & radius: the switch by the title (as the menu pictures'); off, as now (the
-				// ones set are kept). The box on each screen, then the border's style and colour.
-				$box_on = cmm_catimg_box_on( $s, $p );
+				// Its margin, border, padding & radius: no switch – what is set is used. The box on each screen, then the
+				// border's style and colour.
 				$bd_on  = cmm_box_has( $s[ $p . 'catimg_border' ] ); // admin-cart.js: borderLook().
 				$tip    = __( 'The box of the photo on each screen (the icons choose the screen): Margin round it (Bottom: the space to the name), Border, Padding – the space between the border and the picture, a frame inside – and the corners. Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. Off: as now.', 'restaurant-menu-manager' );
 				?>
 				<div class="cmm-ci-box">
-					<?php if ( $fx ) : // A complex menu: its switch; a category: none (on when set), as a menu's photo. ?>
-					<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s[<?php echo esc_attr( $p ); ?>catimg_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[<?php echo esc_attr( $p ); ?>catimg_box]" value="1" <?php checked( $box_on ); ?>> <?php esc_html_e( 'Style of the photo', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-					<?php endif; ?>
-					<div class="cmm-boxset__more"<?php echo $box_on || ! $fx ? '' : ' hidden'; ?>>
+					<div class="cmm-boxset__more">
 						<?php self::frame_field( $s, $p . 'catimg' ); ?>
 						<div class="cmm-boxset__border">
 							<p class="cmm-field cmm-bdep<?php echo $bd_on ? '' : ' is-off'; ?>"><label for="cmm-<?php echo esc_attr( $p ); ?>catimg-bs">Border-style</label>
@@ -255,16 +250,8 @@ trait CMM_Admin_Design_Cat_Look {
 		<?php
 		$tip_box = $fx ? __( 'The block of the complex menu – its picture, name, description, dishes and price together: the space around it, a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ) : __( 'The block of each category – its picture, name, description and dishes together: the space around it (Margin: the space between the categories, empty: 36px under each), a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen. Sub-categories are inside it.', 'restaurant-menu-manager' );
 		?>
-		<?php
-		// Its switch by the title (as the other styles); off: the preset's block for a complex menu, the design's for a
-		// category (the values set are kept for later).
-		$st_on = $fx ? cmm_fxstyle_on( $s ) : cmm_catstyle_on( $s );
-		?>
 			<div class="cmm-card cmm-catbox">
-					<?php if ( $fx ) : // A complex menu: its switch; a category: in the tab Block of its Style, none (on when set), as a menu's. ?>
-					<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s[<?php echo esc_attr( $p ); ?>catbox_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[<?php echo esc_attr( $p ); ?>catbox_box]" value="1" <?php checked( $st_on ); ?>> <?php esc_html_e( 'Style of the complex menu', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_box ); ?>" data-tip="<?php echo esc_attr( $tip_box ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-					<?php endif; ?>
-					<div class="cmm-boxset__more"<?php echo $st_on || ! $fx ? '' : ' hidden'; ?>>
+					<div class="cmm-boxset__more">
 				<?php self::frame_field( $s, $p . 'catbox' ); ?>
 				<?php
 				// Under the editor: the background, then the border's style and colour – greyed while the editor has no

@@ -207,15 +207,17 @@
 .cmm-iconrow__name { flex: 1 1 auto; min-width: 0; font-weight: 600; }
 .cmm-iconrow select { flex: none; width: 180px; }
 .cmm-iconrow__pic { flex: none; }
-.cmm-settings .cmm-iconrow .cmm-tilepicker, .cmm-settings .cmm-orn-pic .cmm-tilepicker { margin: 0; }
+.cmm-settings .cmm-iconrow .cmm-tilepicker, .cmm-settings .cmm-orn-pic .cmm-tilepicker, .cmm-settings .cmm-btnpic .cmm-tilepicker { margin: 0; }
 .cmm-iconrow .cmm-tile, .cmm-orn-pic .cmm-tile { width: 42px; height: 42px; }
-.cmm-iconrow .cmm-tile__label, .cmm-iconrow .cmm-tile__change, .cmm-iconrow .cmm-tile__plus, .cmm-orn-pic .cmm-tile__label, .cmm-orn-pic .cmm-tile__change, .cmm-orn-pic .cmm-tile__plus { display: none !important; }
-.cmm-iconrow .cmm-tile .cmm-image-preview img, .cmm-orn-pic .cmm-tile .cmm-image-preview img { object-fit: contain; padding: 4px; box-sizing: border-box; background: #fff; }
+.cmm-btnpic .cmm-tile { width: 32px; height: 32px; } /* Basics → Buttons → Image → Own picture: as high as the list beside it. */
+.cmm-btnpic .cmm-tile__btn { border-width: 1px; border-radius: 6px; }
+.cmm-iconrow .cmm-tile__label, .cmm-iconrow .cmm-tile__change, .cmm-iconrow .cmm-tile__plus, .cmm-orn-pic .cmm-tile__label, .cmm-orn-pic .cmm-tile__change, .cmm-orn-pic .cmm-tile__plus, .cmm-btnpic .cmm-tile__label, .cmm-btnpic .cmm-tile__change, .cmm-btnpic .cmm-tile__plus { display: none !important; }
+.cmm-iconrow .cmm-tile .cmm-image-preview img, .cmm-orn-pic .cmm-tile .cmm-image-preview img, .cmm-btnpic .cmm-tile .cmm-image-preview img { object-fit: contain; padding: 4px; box-sizing: border-box; background: #fff; }
 /* The small remove button: centred on the corner, the cross in its middle. */
-.cmm-iconrow .cmm-tile__remove, .cmm-orn-pic .cmm-tile__remove { box-sizing: border-box; width: 20px; height: 20px; top: -9px; right: -9px; border-width: 1.5px; }
-.cmm-iconrow .cmm-tile__remove .dashicons, .cmm-orn-pic .cmm-tile__remove .dashicons { width: 14px; height: 14px; font-size: 14px; line-height: 14px; }
+.cmm-iconrow .cmm-tile__remove, .cmm-orn-pic .cmm-tile__remove, .cmm-btnpic .cmm-tile__remove { box-sizing: border-box; width: 20px; height: 20px; top: -9px; right: -9px; border-width: 1.5px; }
+.cmm-iconrow .cmm-tile__remove .dashicons, .cmm-orn-pic .cmm-tile__remove .dashicons, .cmm-btnpic .cmm-tile__remove .dashicons { width: 14px; height: 14px; font-size: 14px; line-height: 14px; }
 @media (max-width: 782px) { .cmm-icons__list { grid-template-columns: minmax(0, 1fr); } }
-.cmm-iconrow .cmm-tile__icon .dashicons, .cmm-orn-pic .cmm-tile__icon .dashicons { width: 20px; height: 20px; font-size: 20px; }
+.cmm-iconrow .cmm-tile__icon .dashicons, .cmm-orn-pic .cmm-tile__icon .dashicons, .cmm-btnpic .cmm-tile__icon .dashicons { width: 20px; height: 20px; font-size: 20px; }
 
 /* Menu → Presets: a menu in small (its round photo in the middle, the name and the description, then its dishes in a list of two columns). */
 .cmm-menudemo { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; height: 100px; padding: 6px 8px; box-sizing: border-box; overflow: hidden; border: 1px solid #dcdcde; border-radius: 4px; background: #fff; }
@@ -247,6 +249,8 @@
 .cmm-menudemo--top.cmm-menudemo--right > i { grid-column: 1; }
 /* Choosing a menu → Style of the menu choice tabs → Icon: the icon chosen, Choose, Remove; the window of the icons. */
 .cmm-iconpick__row { display: flex; align-items: center; gap: 8px; height: 32px; } /* As high as the lists beside it. */
+/* Two columns (a narrow card, by the preview): the icon, its buttons and “Remove” a row of their own, not cut. */
+@container (max-width: 900px) { .cmm-sizegrid--4 > .cmm-iconpick, .cmm-sizegrid--4 > .cmm-tabimg-for > .cmm-iconpick { grid-column: 1 / -1; } }
 .cmm-iconpick .cmm-btn { min-height: 0; height: 32px; padding: 0 14px; font-size: 14px; }
 .cmm-iconpick__now { box-sizing: border-box; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px dashed #c3c4c7; border-radius: 4px; background: #fff; color: #1d2327; cursor: pointer; }
 .cmm-iconpick__now:has(svg) { border-style: solid; }
@@ -264,3 +268,6 @@
 .cmm-icondlg__empty { padding: 24px 16px; color: #646970; }
 .cmm-tabimg-for { display: contents; } /* Image: the fields of the kind chosen, in the grid as the others. */
 .cmm-tabimg-for[hidden] { display: none; }
+
+/* Basics → Buttons: the title Style of the button under the text of the button, with space above. */
+.cmm-card.cmm-btnset > h3.cmm-blockstates { margin-top: 28px; }

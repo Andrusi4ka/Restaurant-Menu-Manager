@@ -64,6 +64,14 @@ function cmm_build_default_settings() {
 	$d['dm_add_added_text'] = '';
 	// The buttons (Settings → Appearance → Basics → Buttons): all empty = as the design.
 	$d += cmm_button_defaults();
+	// A complex menu's dishes: their own Block (Complex menu → Style of the dish cards → Block), the same settings as
+	// the dish cards' (dish_…); nothing set: as the dish cards (cmm_fx_dish_settings()).
+	foreach ( $d as $k => $v ) {
+		if ( preg_match( '/^dish_(margin|border|padding|radius|bg|bcolor|shadow)/', $k ) ) {
+			$d[ 'fxd_' . substr( $k, 5 ) ] = $v;
+		}
+	}
+	$d['fxd_box'] = '';
 	// Required fields: none.
 	foreach ( cmm_required_keys() as $k ) {
 		$d[ 'req_' . $k ] = 0;

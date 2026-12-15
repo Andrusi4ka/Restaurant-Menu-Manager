@@ -154,12 +154,9 @@ class FrontendPartsTest extends RMM_Frontend_TestCase {
 				'btn2_letter'    => array( 'd' => '0.5', 't' => '', 'm' => '' ),
 			)
 		);
-		// The frame Default (Basics → Buttons → Style of …): as the design, its numbers kept; the rest as set.
+		// The frame as set (no choice Default / Custom any more), the rest as set.
 		$vars = CMM_Frontend::style_vars();
-		$this->assertStringNotContainsString( '--cmm-b2-r-', $vars );
 		$this->assertStringContainsString( '--cmm-b2-ls-d:0.5px;', $vars );
-		$this->settings( array( 'btn2_frame' => 'custom' ) );
-		$vars = CMM_Frontend::style_vars();
 		foreach ( array( '--cmm-b1-bg:#ff0000;', '--cmm-b1-bg-h:#aa0000;', '--cmm-b1-filter:none;', '--cmm-b1-fs-d:18px;', '--cmm-b1-fs-t:18px;', '--cmm-b1-fs-m:14px;', '--cmm-b1-tt-m:uppercase;', '--cmm-b2-r-m:4px 4px 4px 4px;', '--cmm-b2-sh:0px 4px 12px 0px rgba(0,0,0,0.15);', '--cmm-b1-ff:var(--cmm-heading-font, inherit);', '--cmm-b2-ls-d:0.5px;' ) as $v ) {
 			$this->assertStringContainsString( $v, $vars, $v );
 		}
@@ -167,6 +164,32 @@ class FrontendPartsTest extends RMM_Frontend_TestCase {
 		$this->assertStringNotContainsString( '--cmm-b2-p-', $vars, 'The padding not set: as the design.' );
 		$this->assertStringNotContainsString( '--cmm-b1-ls', $vars );
 		$this->assertStringNotContainsString( '--cmm-b2-filter', $vars );
+		$this->assertStringNotContainsString( '--cmm-b1i-', $vars, 'No icon: none.' );
+		// Image: an icon by the text of the main buttons, in each state its colour (empty: the text's), on each screen.
+		$this->settings( CMM_Admin::sanitize_settings( array_merge( cmm_settings(), array( 'btn1_icon' => 's:utensils', 'btn1_icon_on' => array( 'd' => '1', 't' => '', 'm' => '0' ), 'btn1_icon_pos' => array( 'd' => 'right', 't' => '', 'm' => '' ), 'btn1_icon_size' => array( 'd' => '20', 't' => '', 'm' => '' ), 'btn1_icon_color_hover' => '#00ff00', 'btn1_icon_bg' => '#111111' ) ) ) );
+		$vars = CMM_Frontend::style_vars();
+		foreach ( array( '--cmm-b1i-dsp-d:block;', '--cmm-b1i-dsp-t:block;', '--cmm-b1i-dsp-m:none;', '--cmm-b1i-o-d:2;', '--cmm-b1i-s-d:20px;', '--cmm-b1i-bg:#111111;' ) as $v ) {
+			$this->assertStringContainsString( $v, $vars, $v );
+		}
+		$this->assertMatchesRegularExpression( '/--cmm-b1i-u:url\("data:image\/svg\+xml,%3Csvg[^"]*fill%3D%22%23ffffff%22/', $vars, 'Normal: the colour of the text (the main button: white).' );
+		$this->assertMatchesRegularExpression( '/--cmm-b1i-uh:url\("data:image\/svg\+xml,[^"]*fill%3D%22%2300ff00%22/', $vars );
+		$this->assertStringNotContainsString( '--cmm-b2i-', $vars );
+		$css = file_get_contents( CMM_DIR . 'assets/designs/classic.css' );
+		$this->assertStringContainsString( '.cmm .cmm-btn--primary:not(.cmm-add--plus)::before { content: ""; display: var(--cmm-b1i-dsp);', $css );
+		$this->assertStringContainsString( '.cmm .cmm-btn:not(.cmm-btn--primary):not(.cmm-btn--ghost)::before { content: ""; display: var(--cmm-b2i-dsp);', $css );
+		// Kind → Own picture: the picture (its own colours) whole in the box, the same in every state.
+		$pic = $this->ids['img'];
+		$this->settings( CMM_Admin::sanitize_settings( array_merge( cmm_settings(), array( 'btn1_icon_kind' => 'image', 'btn1_icon_img' => $pic ) ) ) );
+		$vars = CMM_Frontend::style_vars();
+		$this->assertStringContainsString( '--cmm-b1i-u:url("' . wp_get_attachment_image_url( $pic, 'thumbnail' ) . '");', $vars );
+		$this->assertStringContainsString( '--cmm-b1i-bs:contain;', $vars );
+		$this->assertStringNotContainsString( 'data:image/svg', $vars );
+		$this->assertStringContainsString( '--cmm-b1i-bg:#111111;', $vars, 'Its background stays.' );
+		// Not a picture: no own picture kept; no picture chosen: nothing drawn.
+		$this->assertSame( 0, CMM_Admin::sanitize_settings( array( 'btn1_icon_img' => 999999 ) )['btn1_icon_img'] );
+		$this->settings( array( 'btn1_icon_img' => 0 ) );
+		$this->assertStringNotContainsString( '--cmm-b1i-u', CMM_Frontend::style_vars() );
+		$this->assertStringContainsString( 'var(--cmm-b1i-bs, var(--cmm-b1i-s) var(--cmm-b1i-s))', $css );
 	}
 
 	public function test_list_in_two_columns_by_default() {

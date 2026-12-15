@@ -37,7 +37,27 @@ function cmm_fx_dish_settings( $s ) {
 	}
 	$s['grid_ratio_w'] = $w;
 	$s['grid_ratio_h'] = $h;
+	// Their own Block (fxd_…), when something of it is set: in the place of the dish cards' (dish_…).
+	if ( cmm_fxd_on( $s ) ) {
+		foreach ( $s as $k => $v ) {
+			if ( 0 === strpos( $k, 'fxd_' ) && 'fxd_box' !== $k ) {
+				$s[ 'dish_' . substr( $k, 4 ) ] = $v;
+			}
+		}
+		$s['dish_box'] = '';
+	}
 	return $s;
+}
+
+/**
+ * The Block of a complex menu's dishes (Complex menu → Style of the dish cards → Block) set? No switch: on when
+ * something of its own is set (as the dish cards' own, cmm_dish_box_on()).
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_fxd_on( $s ) {
+	return cmm_box_on( array( 'fxd_box' => '' ) + $s, 'fxd', array( 'fxd_bg', 'fxd_bcolor', 'fxd_bg_hover', 'fxd_bcolor_hover', 'fxd_shadow', 'fxd_shadow_mode_hover' ) );
 }
 
 /**
@@ -115,6 +135,24 @@ function cmm_fxcat_look( $s ) {
 	$dev = static function ( $d, $t, $m ) {
 		return array( 'd' => $d, 't' => $t, 'm' => $m );
 	};
+	if ( '' !== cmm_fx_side( $s ) ) {
+		// Photo at the side, Name above the photo: the photo in its column, as wide as it, upright (on a phone 16 : 9),
+		// not up over the top edge; so no room over the sheet for it.
+		return array(
+			'catimg_width' => $dev( '', '', '' ),
+			'catimg_ratio' => $dev( array( 4, 5 ), array( 4, 5 ), array( 16, 9 ) ),
+			'catimg_lift'  => $dev( 0, 0, 0 ),
+			'cat_size'     => $dev( 70, 70, 40 ),
+			'catbox_inner' => 14,
+			'catbox_bg'    => (string) $s['card_color'],
+			'catbox'       => array(
+				'margin'  => $dev( array( 36, 15, 36, 15 ), array( 36, 15, 36, 15 ), array( 24, 15, 36, 15 ) ),
+				'border'  => $dev( array( 0, 0, 0, 0 ), array( 0, 0, 0, 0 ), array( 0, 0, 0, 0 ) ),
+				'padding' => $dev( array( 48, 48, 48, 48 ), array( 40, 40, 40, 40 ), array( 20, 0, 20, 0 ) ),
+				'radius'  => $dev( array( 25, 25, 25, 25 ), array( 25, 25, 25, 25 ), array( 25, 25, 25, 25 ) ),
+			),
+		);
+	}
 	return array(
 		'catimg_width' => $dev( 330, 330, 220 ),
 		'catimg_ratio' => $dev( array( 1, 1 ), array( 1, 1 ), array( 1, 1 ) ),
@@ -129,6 +167,31 @@ function cmm_fxcat_look( $s ) {
 			'radius'  => $dev( array( 25, 25, 25, 25 ), array( 25, 25, 25, 25 ), array( 25, 25, 25, 25 ) ),
 		),
 	);
+}
+
+/**
+ * The photo of a complex menu at the side (Complex menu → Presets → Photo at the side, Name above the photo, as the
+ * menus' and the categories')? Its side: left | right; else ''.
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function cmm_fx_side( $s ) {
+	if ( ! isset( $s['fx_preset'] ) || ! in_array( $s['fx_preset'], array( 'side', 'top' ), true ) ) {
+		return '';
+	}
+	return isset( $s['fx_side'] ) && 'right' === $s['fx_side'] ? 'right' : 'left';
+}
+
+/**
+ * The name and the description of a complex menu over its two columns (Complex menu → Presets → Name above the
+ * photo)?
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_fx_head_above( $s ) {
+	return '' !== cmm_fx_side( $s ) && 'top' === $s['fx_preset'];
 }
 
 /**

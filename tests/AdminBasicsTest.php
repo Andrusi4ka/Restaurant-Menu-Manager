@@ -22,12 +22,28 @@ class AdminBasicsTest extends RMM_Admin_TestCase {
 			$this->assertStringNotContainsString( $gone, $base, $gone );
 		}
 		$this->assertSame( 2, substr_count( $base, 'cmm-bm cmm-bm--nomargin' ) );
-		// Under the text: the style (Default / Custom); the frame only for Custom, the colours and the shadow always.
-		$this->assertMatchesRegularExpression( '/name="s\[btn1_height\]\[d\]".*?<label for="cmm-btn1-frame">Style of the main button<\/label>\s*<select id="cmm-btn1-frame" class="cmm-btnframe-pick" name="s\[btn1_frame\]">\s*<option value=""\s+selected=\'selected\'>Default<\/option>\s*<option value="custom" >Custom<\/option>\s*<\/select>\s*<\/p>\s*<\/div>\s*<div class="cmm-btnframe" hidden>\s*<div class="cmm-field cmm-resp cmm-boxfield" data-prefix="btn1"/s', $base );
-		$this->assertStringContainsString( '<label for="cmm-btn2-frame">Style of other buttons</label>', $base );
-		$this->settings( array( 'btn1_frame' => 'custom' ) );
-		$this->assertStringContainsString( '<div class="cmm-btnframe">', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
-		$this->settings( array( 'btn1_frame' => '' ) );
+		// Two tabs: Style of the button (the frame always, its empty numbers greyed – no Default / Custom) and Image.
+		$this->assertStringNotContainsString( 'cmm-btnframe-pick', $base );
+		$this->assertStringNotContainsString( 'name="s[btn1_frame]"', $base );
+		$this->assertSame( 2, substr_count( $base, '<div class="cmm-btnframe">' ) );
+		foreach ( array( 'btn1', 'btn2' ) as $p ) {
+			$this->assertMatchesRegularExpression( '#data-remember="cmm-' . $p . 'tabs">\s*<button[^>]+id="cmm-' . $p . 'tab-style"[^>]*>Style of the button</button>\s*<button[^>]+id="cmm-' . $p . 'tab-img"[^>]*>Image</button>#', $base );
+			$img = substr( $base, strpos( $base, 'id="cmm-' . $p . 'sub-img"' ) );
+			$img = substr( $img, 0, strpos( $img, '</h3>' ) + 2000 );
+			foreach ( array( 's[' . $p . '_icon_on][d]', 's[' . $p . '_icon]', 's[' . $p . '_icon_pos][d]', 's[' . $p . '_icon_size][d]', 's[' . $p . '_icon_radius][d]', 's[' . $p . '_icon_pad][d]', 's[' . $p . '_icon_color]', 's[' . $p . '_icon_bg_active]' ) as $name ) {
+				$this->assertStringContainsString( 'name="' . $name . '"', substr( $base, strpos( $base, 'id="cmm-' . $p . 'sub-img"' ) ), $name );
+			}
+			$this->assertStringContainsString( 'data-group="' . $p . 'i"', $img, 'Its own states.' );
+			$sub = substr( $base, strpos( $base, 'id="cmm-' . $p . 'sub-img"' ) );
+			$this->assertMatchesRegularExpression( '#name="s\\[' . $p . '_icon_kind\\]">\\s*<option value="icon"\\s+selected=\'selected\'>Icon</option>\\s*<option value="image" >Own picture</option>#', $sub );
+			$this->assertMatchesRegularExpression( '#class="cmm-tabimg-for" data-kind="image" hidden>\\s*<div class="cmm-field cmm-btnpic">.*?name="s\\[' . $p . '_icon_img\\]"#s', $sub, 'Own picture: the media library, shown with its kind.' );
+			$this->assertMatchesRegularExpression( '#class="cmm-tabimg-for" data-kind="icon">\\s*<div class="cmm-field cmm-stateonly"[^>]*>\\s*<div class="cmm-resp__head"><span>Color</span>#', $sub, 'Color only for the icon.' );
+		}
+		$this->assertLessThan( strpos( $base, 'id="cmm-btn1sub-img"' ), strpos( $base, 'name="s[btn1_shadow]"' ), 'The shadow in the style.' );
+		// Its text above the tabs (the font, size, weight, case, letter-spacing, the least height); the frame in Style of the button.
+		$this->assertLessThan( strpos( $base, 'id="cmm-btn1tab-style"' ), strpos( $base, 'name="s[btn1_height][d]"' ) );
+		$this->assertLessThan( strpos( $base, 'id="cmm-btn1sub-style"' ), strpos( $base, 'name="s[btn1_font]"' ) );
+		$this->assertGreaterThan( strpos( $base, 'id="cmm-btn1sub-style"' ), strpos( $base, 'data-prefix="btn1"' ) );
 		$this->assertMatchesRegularExpression( '/<label for="cmm-btn1-font">Font-family<\/label>.*?name="s\[btn1_size\]\[d\]".*?name="s\[btn1_weight\]\[d\]".*?name="s\[btn1_transform\]\[d\]".*?name="s\[btn1_letter\]\[d\]".*?name="s\[btn1_height\]\[d\]".*?data-prefix="btn1"/s', $base, 'The text in a row of four, then Letter-spacing and Min-height, then the frame.' );
 		$this->assertMatchesRegularExpression( '/name="s\[btn1_padding\]\[d\]\[1\]"[^>]*placeholder="18"/', $base, 'The design’s padding greyed.' );
 
@@ -66,7 +82,19 @@ class AdminBasicsTest extends RMM_Admin_TestCase {
 		$this->assertSame( array( 'heading', '' ), array( $s['btn1_font'], $s['btn2_font'] ) );
 		$this->assertSame( array( 'd' => '1.25', 't' => '10', 'm' => '' ), $s['btn1_letter'] );
 		$this->assertArrayNotHasKey( 'btn1_pad_y', $s );
-		$this->assertSame( array( 'custom', '' ), array( $s['btn1_frame'], $s['btn2_frame'] ) );
+		$this->assertSame( array( 'custom', 'custom' ), array( $s['btn1_frame'], $s['btn2_frame'] ), 'No choice any more: the frame set is used.' );
+		// Image: the icon if it is in the set, made safe.
+		$r = CMM_Admin::sanitize_settings( array( 'btn1_icon' => 's:utensils', 'btn1_icon_on' => array( 'd' => '1', 't' => '', 'm' => '0' ), 'btn1_icon_pos' => array( 'd' => 'right', 't' => 'x', 'm' => '' ), 'btn1_icon_size' => array( 'd' => '500', 't' => '', 'm' => '' ), 'btn1_icon_color_hover' => 'red;}', 'btn2_icon' => 's:nothing-such' ) );
+		$this->assertSame( 's:utensils', $r['btn1_icon'] );
+		$this->assertCount( 3, $r['btn1_icon_svg'] );
+		$this->assertSame( array( 'd' => 1, 't' => '', 'm' => 0 ), $r['btn1_icon_on'] );
+		$this->assertSame( array( 'd' => 'right', 't' => '', 'm' => '' ), $r['btn1_icon_pos'] );
+		$this->assertSame( '64', (string) $r['btn1_icon_size']['d'] );
+		$this->assertSame( array( '', '', array() ), array( $r['btn1_icon_color_hover'], $r['btn2_icon'], $r['btn2_icon_svg'] ) );
+		// The choice Default from before: its numbers were not shown – not taken now either.
+		$old = cmm_button_migrate( array( 'btn2_frame' => '', 'btn2_radius' => array( 'd' => array( 9, 9, 9, 9 ) ), 'btn1_frame' => 'custom', 'btn1_radius' => array( 'd' => array( 3, 3, 3, 3 ) ) ) );
+		$this->assertArrayNotHasKey( 'btn2_radius', $old );
+		$this->assertSame( array( 'custom', 'custom', array( 'd' => array( 3, 3, 3, 3 ) ) ), array( $old['btn1_frame'], $old['btn2_frame'], $old['btn1_radius'] ) );
 		$this->assertSame( array( 1, 100 ), array( $s['btn2_shadow'], $s['btn2_shadow_blur'] ) );
 	}
 

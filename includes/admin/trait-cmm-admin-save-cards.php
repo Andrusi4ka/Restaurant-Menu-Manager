@@ -57,26 +57,28 @@ trait CMM_Admin_Save_Cards {
 		// '' = Default: the list preset's.
 		$out['list_img_pos'] = self::one_of( $in, 'list_img_pos', array( 'left', 'right' ) );
 		$out['list_price']   = self::one_of( $in, 'list_price', array( 'right', 'name' ) );
-		self::save_frame( $in, 'dish', $out );
-		$out['dish_box']          = ''; // No switch any more: on when set (cmm_dish_box_on()).
+		foreach ( array( 'dish', 'fxd' ) as $bp ) { // The dish cards' Block; a complex menu's dishes' own (fxd_…), the same.
+			self::save_frame( $in, $bp, $out );
+			$out[ $bp . '_box' ]          = ''; // No switch any more: on when set (cmm_dish_box_on()).
+			$out[ $bp . '_border_style' ] = self::one_of( $in, $bp . '_border_style', array( 'dashed', 'dotted', 'double' ) );
+			foreach ( array( 'bg', 'bcolor', 'bg_hover', 'bcolor_hover' ) as $k ) {
+				$out[ $bp . '_' . $k ] = cmm_sanitize_color( isset( $in[ $bp . '_' . $k ] ) ? $in[ $bp . '_' . $k ] : '' );
+			}
+			$out[ $bp . '_shadow' ] = empty( $in[ $bp . '_shadow' ] ) ? 0 : 1;
+			foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 4 ), 'blur' => array( 0, 100, 14 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
+				$v                          = isset( $in[ $bp . '_shadow_' . $k ] ) ? $in[ $bp . '_shadow_' . $k ] : '';
+				$out[ $bp . '_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
+				$out[ $bp . '_shadow_' . $k . '_hover' ] = self::num_in( isset( $in[ $bp . '_shadow_' . $k . '_hover' ] ) ? $in[ $bp . '_shadow_' . $k . '_hover' ] : '', $lim[0], $lim[1] );
+				$out[ $bp . '_shadow_' . $k . '_active' ] = '';
+			}
+			$dsc                       = cmm_sanitize_color( isset( $in[ $bp . '_shadow_color' ] ) ? $in[ $bp . '_shadow_color' ] : '' );
+			$out[ $bp . '_shadow_color' ]  = $dsc ? $dsc : 'rgba(0,0,0,0.08)';
+			$out[ $bp . '_shadow_mode_hover' ]  = self::one_of( $in, $bp . '_shadow_mode_hover', array( 'own', 'none' ) );
+			$out[ $bp . '_shadow_color_hover' ] = cmm_sanitize_color( isset( $in[ $bp . '_shadow_color_hover' ] ) ? $in[ $bp . '_shadow_color_hover' ] : '' );
+			$out[ $bp . '_shadow_mode_active' ]  = '';
+			$out[ $bp . '_shadow_color_active' ] = '';
+		}
 		$out['fx_box']            = empty( $in['fx_box'] ) ? 0 : 1; // The complex menu's box switch.
-		$out['dish_border_style'] = self::one_of( $in, 'dish_border_style', array( 'dashed', 'dotted', 'double' ) );
-		foreach ( array( 'bg', 'bcolor', 'bg_hover', 'bcolor_hover' ) as $k ) {
-			$out[ 'dish_' . $k ] = cmm_sanitize_color( isset( $in[ 'dish_' . $k ] ) ? $in[ 'dish_' . $k ] : '' );
-		}
-		$out['dish_shadow'] = empty( $in['dish_shadow'] ) ? 0 : 1;
-		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 4 ), 'blur' => array( 0, 100, 14 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
-			$v                          = isset( $in[ 'dish_shadow_' . $k ] ) ? $in[ 'dish_shadow_' . $k ] : '';
-			$out[ 'dish_shadow_' . $k ] = is_numeric( $v ) ? max( $lim[0], min( $lim[1], (int) $v ) ) : $lim[2];
-			$out[ 'dish_shadow_' . $k . '_hover' ] = self::num_in( isset( $in[ 'dish_shadow_' . $k . '_hover' ] ) ? $in[ 'dish_shadow_' . $k . '_hover' ] : '', $lim[0], $lim[1] );
-			$out[ 'dish_shadow_' . $k . '_active' ] = '';
-		}
-		$dsc                       = cmm_sanitize_color( isset( $in['dish_shadow_color'] ) ? $in['dish_shadow_color'] : '' );
-		$out['dish_shadow_color']  = $dsc ? $dsc : 'rgba(0,0,0,0.08)';
-		$out['dish_shadow_mode_hover']  = self::one_of( $in, 'dish_shadow_mode_hover', array( 'own', 'none' ) );
-		$out['dish_shadow_color_hover'] = cmm_sanitize_color( isset( $in['dish_shadow_color_hover'] ) ? $in['dish_shadow_color_hover'] : '' );
-		$out['dish_shadow_mode_active']  = '';
-		$out['dish_shadow_color_active'] = '';
 	}
 
 	/**

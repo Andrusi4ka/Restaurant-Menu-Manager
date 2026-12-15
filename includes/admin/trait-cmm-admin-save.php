@@ -371,7 +371,30 @@ trait CMM_Admin_Save {
 					}
 				}
 			}
-			$out[ $bp . '_frame' ] = isset( $in[ $bp . '_frame' ] ) && 'custom' === $in[ $bp . '_frame' ] ? 'custom' : '';
+			$out[ $bp . '_frame' ] = 'custom'; // No choice Default / Custom any more: the frame set is used.
+			// Image: the icon by the text (as the menu tabs' Image → Icon), if it is in the set.
+			$key                       = isset( $in[ $bp . '_icon' ] ) && is_string( $in[ $bp . '_icon' ] ) ? trim( $in[ $bp . '_icon' ] ) : '';
+			$svg                       = '' !== $key ? cmm_fa_icon( $key ) : null;
+			$out[ $bp . '_icon' ]      = $svg ? $key : '';
+			$out[ $bp . '_icon_svg' ]  = $svg ? $svg : array();
+			$out[ $bp . '_icon_kind' ] = isset( $in[ $bp . '_icon_kind' ] ) && 'image' === $in[ $bp . '_icon_kind' ] ? 'image' : 'icon';
+			$pic                       = absint( isset( $in[ $bp . '_icon_img' ] ) ? $in[ $bp . '_icon_img' ] : 0 );
+			$out[ $bp . '_icon_img' ]  = $pic && wp_attachment_is_image( $pic ) ? $pic : 0;
+			foreach ( cmm_dev_values( isset( $in[ $bp . '_icon_on' ] ) ? $in[ $bp . '_icon_on' ] : array() ) as $dev => $one ) {
+				$out[ $bp . '_icon_on' ][ $dev ] = '' === (string) $one ? ( 'd' === $dev ? 0 : '' ) : ( empty( $one ) ? 0 : 1 );
+			}
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$pos                                = isset( $in[ $bp . '_icon_pos' ][ $dev ] ) && is_scalar( $in[ $bp . '_icon_pos' ][ $dev ] ) ? (string) $in[ $bp . '_icon_pos' ][ $dev ] : '';
+				$out[ $bp . '_icon_pos' ][ $dev ]    = in_array( $pos, array( 'left', 'right' ), true ) ? $pos : ( 'd' === $dev ? 'left' : '' );
+				$out[ $bp . '_icon_size' ][ $dev ]   = self::num_in( isset( $in[ $bp . '_icon_size' ][ $dev ] ) ? $in[ $bp . '_icon_size' ][ $dev ] : '', 8, 64 );
+				$out[ $bp . '_icon_radius' ][ $dev ] = self::num_in( isset( $in[ $bp . '_icon_radius' ][ $dev ] ) ? $in[ $bp . '_icon_radius' ][ $dev ] : '', 0, 100 );
+				$out[ $bp . '_icon_pad' ][ $dev ]    = self::num_in( isset( $in[ $bp . '_icon_pad' ][ $dev ] ) ? $in[ $bp . '_icon_pad' ][ $dev ] : '', 0, 40 );
+			}
+			foreach ( array( 'color', 'bg' ) as $k ) {
+				foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+					$out[ $bp . '_icon_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ $bp . '_icon_' . $k . $sfx ] ) ? $in[ $bp . '_icon_' . $k . $sfx ] : '' );
+				}
+			}
 			$out[ $bp . '_font' ] = self::one_of( $in, $bp . '_font', array( 'main', 'heading' ) );
 			// The frame (as the cart's): the sides px, the space and the corners px or % (at most 50).
 			self::save_frame( $in, $bp, $out, array( 'border', 'padding', 'radius' ) );

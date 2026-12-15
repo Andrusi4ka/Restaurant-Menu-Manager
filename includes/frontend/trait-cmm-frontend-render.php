@@ -429,8 +429,10 @@ trait CMM_Frontend_Render {
 			$img = (string) ob_get_clean();
 			// Categories → Presets → Photo at the side (as a menu's): the photo in a column of its own, the rest in the
 			// other; Name above the photo: the name and the description over the two. No photo: as Classic.
-			$split = '' !== $img && ! $as_menu && empty( $o['fxcat'] ) ? cmm_cat_side( $o['sc'] ) : '';
-			$above = '' !== $split && cmm_cat_head_above( $o['sc'] );
+			// A complex menu as a category: its own presets (Complex menu → Presets).
+			$fxm   = $as_menu && ! empty( $o['fxcat'] );
+			$split = '' === $img ? '' : ( $fxm ? cmm_fx_side( $o['sc'] ) : ( ! $as_menu && empty( $o['fxcat'] ) ? cmm_cat_side( $o['sc'] ) : '' ) );
+			$above = '' !== $split && ( $fxm ? cmm_fx_head_above( $o['sc'] ) : cmm_cat_head_above( $o['sc'] ) );
 			$open  = '' === $split ? '' : '<div class="cmm-msplit cmm-csplit cmm-msplit--' . esc_attr( $split . cmm_dev_classes( array_keys( cmm_dev_bools( cmm_dev_chain( $o['sc']['catimg_show'], '1' ) ), false, true ), 'cmm-msplit--no' ) ) . '"><div class="cmm-msplit__img">' . $img . '</div><div class="cmm-msplit__main">';
 			echo '' === $split ? $img : ( $above ? '' : $open ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in category_image() and above.
 			// The ornament over the name or under it (Categories → Name → Ornament → Place).

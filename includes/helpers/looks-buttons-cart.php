@@ -99,6 +99,14 @@ function cmm_button_migrate( $saved ) {
 				}
 			}
 		}
+		// No choice Default / Custom any more: the frame set is used. Default chosen before: its numbers were not shown,
+		// so they are not taken now either.
+		if ( isset( $saved[ $p . '_frame' ] ) && 'custom' !== $saved[ $p . '_frame' ] ) {
+			foreach ( array( 'border', 'padding', 'radius' ) as $g ) {
+				unset( $saved[ $p . '_' . $g ], $saved[ $p . '_' . $g . '_unit' ], $saved[ $p . '_' . $g . '_link' ] );
+			}
+		}
+		$saved[ $p . '_frame' ] = 'custom';
 	}
 	return $saved;
 }
@@ -120,7 +128,21 @@ function cmm_button_defaults() {
 			$d[ $p . '_' . $k ] = array( 'd' => '', 't' => '', 'm' => '' );
 		}
 		$d[ $p . '_font' ]  = ''; // '' (as now) | main | heading.
-		$d[ $p . '_frame' ] = ''; // The frame: '' (Default: the design's; what is set kept) | custom.
+		$d[ $p . '_frame' ] = 'custom'; // From before (the choice Default / Custom): the frame set is used now (cmm_button_migrate()).
+		// Image: one icon by the text (as the menu tabs' Image → Icon), on the screens of _icon_on.
+		$d[ $p . '_icon_on' ]  = array( 'd' => 0, 't' => '', 'm' => '' );
+		$d[ $p . '_icon_kind' ] = 'icon'; // icon | image (an own picture: _icon_img).
+		$d[ $p . '_icon_img' ]  = 0;
+		$d[ $p . '_icon' ]     = ''; // A Font Awesome Free icon ('s:name' / 'r:name'), its path kept (_icon_svg).
+		$d[ $p . '_icon_svg' ] = array();
+		$d[ $p . '_icon_pos' ] = array( 'd' => 'left', 't' => '', 'm' => '' );
+		foreach ( array( 'size', 'radius', 'pad' ) as $k ) {
+			$d[ $p . '_icon_' . $k ] = array( 'd' => '', 't' => '', 'm' => '' ); // px ('' = 16 / 0 / 0).
+		}
+		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+			$d[ $p . '_icon_color' . $sfx ] = ''; // '' = the colour of the text.
+			$d[ $p . '_icon_bg' . $sfx ]    = ''; // '' = none.
+		}
 		// The frame (cmm_button_look()): its sides, the space in it, the corners; on each screen, px (the space and the corners also %).
 		foreach ( array( 'border' => 1, 'padding' => 0, 'radius' => 1 ) as $g => $link ) {
 			$d[ $p . '_' . $g ]           = array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) );
@@ -182,10 +204,10 @@ function cmm_button_vars( $s ) {
 		if ( isset( $s[ $p . '_font' ] ) && in_array( $s[ $p . '_font' ], array( 'main', 'heading' ), true ) ) {
 			$vars[ '--cmm-' . $v . '-ff' ] = 'var(' . ( 'heading' === $s[ $p . '_font' ] ? '--cmm-heading-font' : '--cmm-font' ) . ', inherit)';
 		}
-		// The frame (Custom): only the groups set, on each screen the four (the empty ones: the design's, the larger screen's).
+		// The frame: only the groups set, on each screen the four (the empty ones: the design's, the larger screen's).
 		foreach ( array( 'border' => 'bw', 'padding' => 'p', 'radius' => 'r' ) as $g => $css ) {
 			$k = $p . '_' . $g;
-			if ( ! isset( $s[ $p . '_frame' ] ) || 'custom' !== $s[ $p . '_frame' ] || ! isset( $s[ $k ] ) || '' === implode( '', array_map( 'implode', cmm_box_value( $s[ $k ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
+			if ( ! isset( $s[ $k ] ) || '' === implode( '', array_map( 'implode', cmm_box_value( $s[ $k ], 'radius' === $g ? cmm_radius_max() : cmm_box_max() ) ) ) ) {
 				continue;
 			}
 			$units = 'border' === $g ? array_fill( 0, 4, 'px' ) : cmm_box_units( isset( $s[ $k . '_unit' ] ) ? $s[ $k . '_unit' ] : 'px' );
@@ -199,6 +221,83 @@ function cmm_button_vars( $s ) {
 		}
 		if ( ! empty( $s[ $p . '_shadow' ] ) ) {
 			$vars[ '--cmm-' . $v . '-sh' ] = (int) $s[ $p . '_shadow_x' ] . 'px ' . (int) $s[ $p . '_shadow_y' ] . 'px ' . max( 0, (int) $s[ $p . '_shadow_blur' ] ) . 'px ' . (int) $s[ $p . '_shadow_spread' ] . 'px ' . cmm_shadow_color( $s, $p );
+		}
+	}
+	return $vars + cmm_button_icon_vars( $s );
+}
+
+/**
+ * The colour of the text of a kind of buttons in each state (Basics → Buttons; empty: the design's).
+ *
+ * @param array  $s Settings.
+ * @param string $p btn1 | btn2.
+ * @return array normal | hover | active => colour.
+ */
+function cmm_button_text_colors( $s, $p ) {
+	$std  = 'btn1' === $p ? '#ffffff' : ( cmm_sanitize_color( isset( $s['accent_color'] ) ? $s['accent_color'] : '' ) ? cmm_sanitize_color( $s['accent_color'] ) : '#b5651d' );
+	$out  = array();
+	$prev = $std;
+	foreach ( array( 'normal' => '', 'hover' => '_hover', 'active' => '_active' ) as $st => $sfx ) {
+		$c          = cmm_sanitize_color( isset( $s[ $p . '_color' . $sfx ] ) ? $s[ $p . '_color' . $sfx ] : '' );
+		$prev       = $c ? $c : $prev;
+		$out[ $st ] = $prev;
+	}
+	return $out;
+}
+
+/**
+ * Basics → Buttons → Image: the icon of each kind of buttons as CSS variables (the design's CSS draws it before or
+ * after the text, --cmm-b1i-… / --cmm-b2i-…): the icon in each state as a picture in its colour (the text's when
+ * empty), on each screen shown or not, its side, size, corners and padding; its background in each state. No icon,
+ * or off on every screen: none.
+ *
+ * @param array $s Settings.
+ * @return array CSS variable => value.
+ */
+function cmm_button_icon_vars( $s ) {
+	$vars = array();
+	foreach ( array( 'btn1' => 'b1i', 'btn2' => 'b2i' ) as $p => $v ) {
+		$own = isset( $s[ $p . '_icon_kind' ] ) && 'image' === $s[ $p . '_icon_kind' ];
+		$svg = ! $own && isset( $s[ $p . '_icon' ] ) && '' !== (string) $s[ $p . '_icon' ] ? cmm_tabicon_path( $s[ $p . '_icon_svg' ] ) : null;
+		$pic = $own && ! empty( $s[ $p . '_icon_img' ] ) ? (string) wp_get_attachment_image_url( (int) $s[ $p . '_icon_img' ], 'thumbnail' ) : '';
+		$on  = cmm_dev_bools( isset( $s[ $p . '_icon_on' ] ) ? $s[ $p . '_icon_on' ] : 0 );
+		if ( ( ! $svg && '' === $pic ) || ! in_array( true, $on, true ) ) {
+			continue;
+		}
+		$txt  = cmm_button_text_colors( $s, $p );
+		if ( '' !== $pic ) {
+			// An own picture: the same in every state, whole in the box of its size (its own colours).
+			$vars[ '--cmm-' . $v . '-u' ]  = 'url("' . esc_url_raw( $pic ) . '")';
+			$vars[ '--cmm-' . $v . '-bs' ] = 'contain';
+			$svg                           = null;
+		}
+		$ownc = cmm_sanitize_color( isset( $s[ $p . '_icon_color' ] ) ? $s[ $p . '_icon_color' ] : '' );
+		foreach ( array( 'normal' => array( '', '' ), 'hover' => array( '_hover', 'h' ), 'active' => array( '_active', 'a' ) ) as $st => $one ) {
+			// Its colour: its own in that state, else its own normal one, else the colour of the text in that state.
+			$c    = cmm_sanitize_color( isset( $s[ $p . '_icon_color' . $one[0] ] ) ? $s[ $p . '_icon_color' . $one[0] ] : '' );
+			$fill = $c ? $c : ( $ownc ? $ownc : $txt[ $st ] );
+			if ( $svg ) {
+				$vars[ '--cmm-' . $v . '-u' . $one[1] ] = 'url("data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . (int) $svg[0] . ' ' . (int) $svg[1] . '"><path fill="' . $fill . '" d="' . $svg[2] . '"/></svg>' ) . '")';
+			}
+			$bg = cmm_sanitize_color( isset( $s[ $p . '_icon_bg' . $one[0] ] ) ? $s[ $p . '_icon_bg' . $one[0] ] : '' );
+			if ( $bg ) {
+				$vars[ '--cmm-' . $v . '-bg' . $one[1] ] = $bg;
+			}
+		}
+		foreach ( $on as $dev => $yes ) {
+			$vars[ '--cmm-' . $v . '-dsp-' . $dev ] = $yes ? 'block' : 'none';
+		}
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$pos = cmm_dev_values( isset( $s[ $p . '_icon_pos' ] ) ? $s[ $p . '_icon_pos' ] : '' )[ $dev ];
+			if ( in_array( $pos, array( 'left', 'right' ), true ) ) {
+				$vars[ '--cmm-' . $v . '-o-' . $dev ] = 'right' === $pos ? '2' : '-1';
+			}
+			foreach ( array( 'size' => array( 's', 8, 64 ), 'radius' => array( 'r', 0, 100 ), 'pad' => array( 'p', 0, 40 ) ) as $k => $lim ) {
+				$n = cmm_dev_values( isset( $s[ $p . '_icon_' . $k ] ) ? $s[ $p . '_icon_' . $k ] : '' )[ $dev ];
+				if ( is_numeric( $n ) ) {
+					$vars[ '--cmm-' . $v . '-' . $lim[0] . '-' . $dev ] = max( $lim[1], min( $lim[2], (int) $n ) ) . 'px';
+				}
+			}
 		}
 	}
 	return $vars;
