@@ -138,9 +138,7 @@ function cmm_tab_colors( $s, $css = true ) {
  * @return bool
  */
 function cmm_tabs_box_on( $s ) {
-	if ( empty( $s['tabs_of'] ) ) {
-		$s['tabs_box'] = ''; // The menu tabs: no switch.
-	}
+	$s['tabs_box'] = ''; // The menu and category tabs, the filter buttons: no switch (cmm_chips_box_migrate()).
 	return cmm_box_on( $s, 'tabs', array( 'tabs_bg', 'tabs_bg_hover', 'tabs_bg_active', 'tabs_shadow' ) );
 }
 
@@ -171,18 +169,16 @@ function cmm_search_btn_devs( $s ) {
 }
 
 /**
- * Style of the search (Appearance → Search) on? Its switch; not chosen yet: on when its box or background is
- * set or its shadow is not the standard one (both are in the same card).
+ * Style of the search (Appearance → Search → Style of the search → Block) on? No switch: on when its box or
+ * background is set or its shadow is not the standard one.
  *
  * @param array $s Settings.
  * @return bool
  */
 function cmm_search_box_on( $s ) {
-	if ( cmm_box_on( $s, 'search', array( 'search_bg', 'search_bg_focus' ) ) ) { // Its background is in it too.
+	// No switch any more (cmm_search_box_migrate()): on when set – its box, its background, its own shadow.
+	if ( cmm_box_on( array( 'search_box' => '' ) + $s, 'search', array( 'search_bg', 'search_bg_focus' ) ) ) {
 		return true;
-	}
-	if ( isset( $s['search_box'] ) && '' !== (string) $s['search_box'] ) {
-		return false; // Chosen off.
 	}
 	$d = cmm_default_settings();
 	foreach ( cmm_search_shadow_keys() as $k ) {
@@ -259,12 +255,14 @@ function cmm_tabicon_path( $svg ) {
 
 /**
  * The icon of the menu tabs (Choosing a menu → Style of the menu choice tabs → Icon) as markup, or '' for none.
+ * The category tabs' (chipicon): the same.
  *
- * @param array $s Settings.
+ * @param array  $s Settings.
+ * @param string $p Prefix of the keys: tabicon | chipicon.
  * @return string
  */
-function cmm_tabicon_html( $s ) {
-	$svg = '' !== (string) $s['tabicon'] ? cmm_tabicon_path( $s['tabicon_svg'] ) : null;
+function cmm_tabicon_html( $s, $p = 'tabicon' ) {
+	$svg = '' !== (string) $s[ $p ] ? cmm_tabicon_path( $s[ $p . '_svg' ] ) : null;
 	if ( ! $svg ) {
 		return '';
 	}

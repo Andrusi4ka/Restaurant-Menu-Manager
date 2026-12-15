@@ -43,7 +43,7 @@ class FrontendDishWindowTest extends RMM_Frontend_TestCase {
 		$this->assertStringContainsString( '--cmm-dm-bs:dashed;', $html );
 		$this->assertStringContainsString( '#ff0000', $html );
 		$this->assertStringContainsString( ' 55px ', $html, 'Its shadow (in Style of the dish window).' );
-		// Off: the window as now (the numbers kept), its border colour and shadow too.
+		// A switch saved off before (no switch any more): the window as now – what was set then is not taken.
 		$this->settings( array( 'dm_box' => 0 ) );
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringContainsString( '--cmm-dm-p-d:28px 32px 32px 32px;', $html, 'Its padding: the preset’s.' );
@@ -62,8 +62,10 @@ class FrontendDishWindowTest extends RMM_Frontend_TestCase {
 		$this->assertStringNotContainsString( '#ff0000', $html );
 		$this->assertStringNotContainsString( ' 55px ', $html );
 		$this->assertStringContainsString( '--cmm-dm-sh:' . cmm_shadow_css( cmm_default_settings(), 'dm', array() )['normal'] . ';', $html, 'The standard shadow.' );
-		$this->assertSame( $pad, cmm_settings()['dm_padding'] );
-		$this->assertSame( array( 1, 0 ), array( CMM_Admin::sanitize_settings( array( 'dm_box' => '1' ) )['dm_box'], CMM_Admin::sanitize_settings( array() )['dm_box'] ) );
+		$this->assertSame( '', cmm_settings()['dm_box'] );
+		$this->assertSame( array( '', '' ), array( CMM_Admin::sanitize_settings( array( 'dm_box' => '1' ) )['dm_box'], CMM_Admin::sanitize_settings( array() )['dm_box'] ) );
+		$this->assertSame( array( 'dm_box' => '', 'dm_layout' => 'side' ), cmm_dm_box_migrate( array( 'dm_box' => 0, 'dm_padding' => $pad, 'dm_bg' => '#ffffff', 'dm_shadow' => 0, 'dm_layout' => 'side' ) ) );
+		$this->assertSame( array( 'dm_box' => '', 'dm_bg' => '#ffffff', 'dm_bg_x' => 1 ), cmm_dm_box_migrate( array( 'dm_box' => 1, 'dm_bg' => '#ffffff', 'dm_bg_x' => 1 ) ) );
 	}
 
 	public function test_dish_window_diets_and_no_arrows() {
@@ -199,23 +201,31 @@ class FrontendDishWindowTest extends RMM_Frontend_TestCase {
 
 	public function test_dish_window_background_is_in_its_style() {
 		$m = $this->ids['menu'];
-		// The background with the style's switch: set, not chosen yet – on; switched off – the window as now.
+		// The background in its style, no switch: set – on; a switch saved off before – what was set then is not taken.
 		$this->settings( array( 'dish_click' => 'modal', 'dm_box' => '', 'dm_bg' => '#123456' ) );
 		$this->assertStringContainsString( '#123456', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->settings( array( 'dm_box' => 0 ) );
 		$this->assertStringNotContainsString( '#123456', $this->sc( "[cmm_menu id=\"$m\"]" ) );
-		$this->settings( array( 'dm_box' => 1 ) );
+		$this->settings( array( 'dm_box' => 1, 'dm_bg' => '#123456' ) );
 		$this->assertStringContainsString( '#123456', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// “×”: on by default; off – no button (closed by a click beside the window or Esc).
+		$this->assertStringNotContainsString( 'no-dm-close', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$this->settings( array( 'dm_close_btn' => 0 ) );
+		$this->assertMatchesRegularExpression( '/data-dm-class="[^"]*no-dm-close/', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		$css = file_get_contents( CMM_DIR . 'assets/designs/classic.css' );
+		$this->assertStringContainsString( '.cmm-dmodal.no-dm-close .cmm-dmodal__close { display: none; }', $css );
+		$this->assertStringContainsString( "no-dm-close') === -1 ?", file_get_contents( CMM_DIR . 'assets/front.js' ), 'No “×”: the window itself gets the focus.' );
 	}
 
 	public function test_dish_card_shadow_is_in_its_style() {
 		$m = $this->ids['menu'];
-		// Not chosen yet: on with a shadow; switched off: the cards as now (no shadow of their own).
+		// No switch: on with a shadow; a switch saved off before – what was set then is not taken; saved on: kept.
 		$this->settings( array( 'dish_box' => '', 'dish_shadow' => 1 ) );
 		$this->assertStringContainsString( 'has-dish-sh', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->settings( array( 'dish_box' => 0 ) );
 		$this->assertStringNotContainsString( 'has-dish-sh', $this->sc( "[cmm_menu id=\"$m\"]" ) );
-		$this->settings( array( 'dish_box' => 1 ) );
+		$this->assertSame( array( '', 0 ), array( cmm_settings()['dish_box'], cmm_settings()['dish_shadow'] ) );
+		$this->settings( array( 'dish_box' => 1, 'dish_shadow' => 1 ) );
 		$this->assertStringContainsString( 'has-dish-sh', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->settings( array( 'dish_box' => '', 'dish_shadow' => 0 ) );
 		// A border on some screen: its own number, else the greyed one it takes (the preset's), the larger screen's.

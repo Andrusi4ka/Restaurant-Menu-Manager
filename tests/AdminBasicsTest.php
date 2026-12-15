@@ -75,8 +75,12 @@ class AdminBasicsTest extends RMM_Admin_TestCase {
 		// Basics → Colours: the lines' colour; the borders' greyed colour is it.
 		$this->assertStringContainsString( 'name="s[line_color]"', $html );
 		$this->assertStringContainsString( 'name="s[add_added_color]"', $html );
-		// The dish window: “×” as the cart's (its size, background, colour).
-		$this->assertMatchesRegularExpression( '/name="s\[dm_blur\]".*?name="s\[dm_close_size\]"[^>]*placeholder="38".*?name="s\[dm_close_bg\]".*?name="s\[dm_close_color\]"/s', $html );
+		// The dish window: “×” only its switch, in Style of the dish window → Button (its size and colours as now).
+		$this->assertStringNotContainsString( 'name="s[dm_close_size]"', $html );
+		$this->assertStringNotContainsString( 'name="s[dm_close_bg]"', $html );
+		$btn = substr( $html, strpos( $html, 'id="cmm-dmc-button"' ) );
+		$this->assertMatchesRegularExpression( '/^id="cmm-dmc-button"[^>]*>.*?name="s\[dm_qty\]".*?name="s\[dm_close_btn\]" value="1"\s+checked/s', $btn );
+		$this->assertSame( array( 0, 1 ), array( CMM_Admin::sanitize_settings( array() )['dm_close_btn'], CMM_Admin::sanitize_settings( array( 'dm_close_btn' => '1' ) )['dm_close_btn'] ) );
 		$this->settings( array( 'line_color' => '#123456' ) );
 		$this->assertStringContainsString( '#123456', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
 		$this->assertSame( '#123456', cmm_line_color() );
@@ -114,30 +118,29 @@ class AdminBasicsTest extends RMM_Admin_TestCase {
 		$this->assertStringNotContainsString( 'cmm-typo__sub', substr( $fonts, 0, strpos( $fonts, 'id="cmm-subpanel-buttons"' ) ) );
 		// The content of the cards in tabs, as the dish window's: each part its switch and its look.
 		$cards = $panel( 'cmm-subpanel-dishes', 'cmm-subpanel-window' );
-		// Behaviour (as Choosing a category's): the click opening the window, the card rising under the mouse (each view).
+		// Behaviour (as Choosing a category's): the card rising under the mouse (each view), the first dishes; the click
+		// opening the window: Dish window → Behaviour.
 		$behave = substr( $cards, strpos( $cards, '<h3>Behaviour</h3>' ) );
 		$behave = substr( $behave, 0, strpos( $behave, '</div>' . "\n\n" ) ?: strlen( $behave ) );
-		foreach ( array( 's[dish_click]', 's[grid_lift]', 's[list_lift]' ) as $name ) {
+		foreach ( array( 's[grid_lift]', 's[list_lift]' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $behave, $name );
 		}
-		$this->assertStringNotContainsString( 'name="s[dish_click]"', $panel( 'cmm-subpanel-window', 'cmm-subpanel-fixed' ) );
+		$this->assertStringNotContainsString( 'name="s[dish_click]"', $cards );
+		$window = $panel( 'cmm-subpanel-window', 'cmm-subpanel-fixed' );
+		$this->assertMatchesRegularExpression( '#^id="cmm-subpanel-window"[^>]*>\s*<div class="cmm-card cmm-dmset">\s*<h3>Behaviour</h3>\s*<label class="cmm-choice cmm-label-row"><input type="hidden" name="s\[dish_click\]" value="expand"><input type="checkbox" id="cmm-dm-on" name="s\[dish_click\]" value="modal"#', $window, 'Behaviour first in the Dish window.' );
 		// The switches one under the other, then a row of four with how many dishes at first (greyed while off).
-		$this->assertMatchesRegularExpression( '#<div class="cmm-switchcol">\s*<label[^>]*>.*?s\[dish_click\].*?s\[grid_lift\].*?s\[list_lift\].*?s\[more_on\].*?</label>\s*</div>\s*<div class="cmm-sizegrid cmm-sizegrid--4">\s*<div id="cmm-more-count" class="cmm-dcc-dep is-off">#s', $cards );
+		$this->assertMatchesRegularExpression( '#<div class="cmm-switchcol">\s*<label[^>]*>.*?s\[grid_lift\].*?s\[list_lift\].*?s\[more_on\].*?</label>\s*</div>\s*<div class="cmm-sizegrid cmm-sizegrid--4">\s*<div id="cmm-more-count" class="cmm-dcc-dep is-off">#s', $cards );
 		$this->assertStringNotContainsString( 'morerow', $cards );
 		// Allergens and the look of the diets and allergens in one row, in the cards and the window (one setting, two places).
 		$this->assertMatchesRegularExpression( '#name="s\[show_allergens\]"[^\n]*</label>\s*<p class="cmm-field cmm-allergens-more">.*?name="s\[icon_cards\]"#s', $cards );
-		$this->assertMatchesRegularExpression( '#name="s\[dm_show_allergens\]"[^\n]*</label>\s*<p class="cmm-field cmm-dm-allergens-more">.*?name="s\[icon_cards\]"#s', $panel( 'cmm-subpanel-window', 'cmm-subpanel-fixed' ) );
+		$this->assertMatchesRegularExpression( '#name="s\[dm_show_allergens\]"[^\n]*</label>\s*<p class="cmm-field cmm-dm-allergens-more">.*?name="s\[icon_cards\]"#s', $window );
 		$this->assertLessThan( strpos( $cards, 'cmm-dishview' ), strpos( $cards, '<h3>Behaviour</h3>' ), 'Behaviour first.' );
-		$this->assertStringContainsString( '<div class="cmm-card cmm-catset">', $behave === '' ? '' : substr( $cards, 0, strpos( $cards, '<h3>Behaviour</h3>' ) ) );
-		// The Dish window tab: off while a click does not open the window (it follows the switch).
-		// On by default: a click opens the window.
-		$this->assertStringContainsString( 'data-sub="window" data-shown-by="s[dish_click]">', $html );
+		// The Dish window tab: always open – its switch is in it (the rest of its settings shown with it, admin-cart.js).
 		$this->settings( array( 'dish_click' => 'expand' ) );
 		$off = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$this->assertMatchesRegularExpression( '#data-sub="window" data-shown-by="s\[dish_click\]" disabled=\'disabled\'>#', $off );
+		$this->assertStringNotContainsString( 'data-shown-by="s[dish_click]"', $off );
+		$this->assertMatchesRegularExpression( '#data-sub="window">#', $off );
 		$this->settings( array( 'dish_click' => 'modal' ) );
-		$on = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		$this->assertStringContainsString( 'data-sub="window" data-shown-by="s[dish_click]">', $on );
 		// The card's colours (normal and hover) under its box, in one row with the border style; no card of their own.
 		$box = substr( $cards, strpos( $cards, 'cmm-dishbox' ) );
 		$box = substr( $box, strpos( $box, 'class="cmm-boxset__border"' ) );
@@ -178,7 +181,7 @@ class AdminBasicsTest extends RMM_Admin_TestCase {
 		$this->assertMatchesRegularExpression( '#name="s\[cattitle_show\]\[m\]" value="1" aria-label="[^"]+"  checked#', $title );
 		// The description: the same – its switch in the card title, then all its fields in one grid.
 		$desc = substr( $html, strpos( $html, 'id="cmm-csub-desc"' ) );
-		$desc = substr( $desc, 0, strpos( $desc, '<div class="cmm-card cmm-catbox">' ) );
+		$desc = substr( $desc, 0, strpos( $desc, 'id="cmm-subpanel-filters"' ) );
 		$this->assertMatchesRegularExpression( '#<label class="cmm-boxswitch cmm-dev-input cmm-cd-on" data-dev="d"><input type="hidden" name="s\[catdesc_show\]\[d\]" value="0"><input type="checkbox" class="cmm-cd-show" name="s\[catdesc_show\]\[d\]" value="1" aria-label="Description of a category – [^"]+"  checked=\'checked\'> Description of a category</label>#', $desc );
 		$this->assertStringContainsString( '<div class="cmm-cd-more">', $desc );
 		$this->assertSame( 1, substr_count( $desc, 'cmm-typo__grid' ), 'All its fields in one grid.' );

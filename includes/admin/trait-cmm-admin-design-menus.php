@@ -82,23 +82,25 @@ trait CMM_Admin_Design_Menus {
 	}
 
 	/**
-	 * Menu → Presets: how a menu looks, each a small picture (its photo, name, description and dishes).
+	 * Menu → Presets: how a menu looks, each a small picture (its photo, name, description and dishes). Categories →
+	 * Presets: the same for a category (cat_preset, cat_side).
 	 *
-	 * @param array $s Settings.
+	 * @param array  $s Settings.
+	 * @param string $p menu | cat.
 	 */
-	protected static function menu_preset_card( $s ) {
-		$now = isset( cmm_menu_presets()[ $s['menu_preset'] ] ) ? $s['menu_preset'] : 'classic';
-		$tip = __( 'The look a menu starts from: its photo, its name, its description and its dishes. Photo at the side: the photo in a column of its own, at the left or the right, the name, the description and the dishes in the other. Name above the photo: the name and the description over the two columns. On a phone one under the other. The photo shows while it is on (Style of the menu → Photo). The settings below change it.', 'restaurant-menu-manager' );
-		$side = 'right' === $s['menu_side'] ? 'right' : 'left';
+	protected static function menu_preset_card( $s, $p = 'menu' ) {
+		$now = isset( cmm_menu_presets()[ $s[ $p . '_preset' ] ] ) ? $s[ $p . '_preset' ] : 'classic';
+		$tip = 'menu' === $p ? __( 'The look a menu starts from: its photo, its name, its description and its dishes. Photo at the side: the photo in a column of its own, at the left or the right, the name, the description and the dishes in the other. Name above the photo: the name and the description over the two columns. On a phone one under the other. The photo shows while it is on (Style of the menu → Photo). The settings below change it.', 'restaurant-menu-manager' ) : __( 'The look a category starts from: its photo, its name, its description and its dishes. Photo at the side: the photo in a column of its own, at the left or the right, the name, the description and the dishes in the other. Name above the photo: the name and the description over the two columns. On a phone one under the other. The photo shows while it is on (Style of a category → Photo). The settings below change it.', 'restaurant-menu-manager' );
+		$side = 'right' === $s[ $p . '_side' ] ? 'right' : 'left';
 		?>
-		<div class="cmm-card cmm-menupreset">
+		<div class="cmm-card cmm-<?php echo esc_attr( $p ); ?>preset">
 			<h3 class="cmm-label-row"><?php esc_html_e( 'Presets', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
 			<fieldset class="cmm-field cmm-tilepick cmm-gridstyles">
 				<legend class="screen-reader-text"><?php esc_html_e( 'Presets', 'restaurant-menu-manager' ); ?></legend>
 				<div class="cmm-tilepick__list">
 					<?php foreach ( cmm_menu_presets() as $k => $label ) : ?>
 						<label class="cmm-tilepick__item">
-							<input type="radio" name="s[menu_preset]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $now ); ?>>
+							<input type="radio" name="s[<?php echo esc_attr( $p ); ?>_preset]" value="<?php echo esc_attr( $k ); ?>" <?php checked( $k, $now ); ?>>
 							<span class="cmm-menudemo cmm-menudemo--<?php echo esc_attr( $k . ( 'classic' !== $k && 'right' === $side ? ' cmm-menudemo--right' : '' ) ); ?>" aria-hidden="true"><b></b><em></em><s></s><i><u></u><u></u><u></u><u></u></i></span>
 							<span class="cmm-tilepick__label"><?php echo esc_html( $label ); ?></span>
 						</label>
@@ -306,15 +308,18 @@ trait CMM_Admin_Design_Menus {
 	 * The card of a block: its box on each screen, background, border, shadow (no switch).
 	 *
 	 * @param array  $s     Settings.
-	 * @param string $p     Prefix of the keys: menubox (the head of a menu) | tabsbox (round all the menu tabs).
+	 * @param string $p     Prefix of the keys: menubox (the head of a menu) | tabsbox (round all the menu tabs) |
+	 *                      chipsbox (round all the category tabs).
 	 * @param string $bg    The background while it is empty.
-	 * @param string $fixed Prefix of its state “fixed” (at the top while scrolling), '' = no states.
+	 * @param string $fixed Prefix of its state “fixed” (at the top while scrolling), '' = no states. The category
+	 *                      tabs' (chipsfix): only its colours, border style and shadow (they stay at the top themselves).
 	 */
 	protected static function block_card( $s, $p, $bg = 'rgba(0,0,0,0)', $fixed = '' ) {
+		$frame = ! in_array( $fixed, array( 'chipsfix', 'filtfix' ), true ); // The category tabs, the filter buttons: no box of their own at the top.
 		?>
 		<div class="cmm-card cmm-<?php echo esc_attr( $p ); ?>">
 			<?php if ( $fixed ) : ?>
-				<?php $tip = __( 'normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour); what is empty there is as in normal, only the space over and under it is 0.', 'restaurant-menu-manager' ); ?>
+				<?php $tip = $frame ? __( 'normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour); what is empty there is as in normal, only the space over and under it is 0.', 'restaurant-menu-manager' ) : __( 'normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour): its background, border and shadow, its size as in normal; what is empty there is as in normal.', 'restaurant-menu-manager' ); ?>
 				<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'fixed' ), $p ); ?></span></h3>
 			<?php endif; ?>
 			<div class="cmm-boxset__more">
@@ -323,7 +328,7 @@ trait CMM_Admin_Design_Menus {
 					<?php self::block_fields( $s, $p, $bg, cmm_line_color( $s ) ); ?>
 				</div>
 				<div class="cmm-stateonly" data-state="fixed" data-group="<?php echo esc_attr( $p ); ?>" data-normal="<?php echo esc_attr( $p ); ?>" hidden>
-					<?php self::block_fields( $s, $fixed, $s[ $p . '_bg' ] ? (string) $s[ $p . '_bg' ] : $bg, $s[ $p . '_border_color' ] ? (string) $s[ $p . '_border_color' ] : cmm_line_color( $s ), true ); ?>
+					<?php self::block_fields( $s, $fixed, $s[ $p . '_bg' ] ? (string) $s[ $p . '_bg' ] : $bg, $s[ $p . '_border_color' ] ? (string) $s[ $p . '_border_color' ] : cmm_line_color( $s ), $p, $frame ); ?>
 				</div>
 				<?php else : ?>
 					<?php self::block_fields( $s, $p, $bg, cmm_line_color( $s ) ); ?>
@@ -344,12 +349,16 @@ trait CMM_Admin_Design_Menus {
 	 * @param string $p     Prefix of the keys.
 	 * @param string $bg    The background while it is empty.
 	 * @param string $bc    The border colour while it is empty.
-	 * @param bool   $state A state of the block: an empty border-style is “As normal”.
+	 * @param string $state In a state of the block: the prefix of the block (its normal state); an empty
+	 *                      border-style is “As normal” there. '' = the block itself.
+	 * @param bool   $frame With its box (margin, border, padding, corners).
 	 */
-	protected static function block_fields( $s, $p, $bg, $bc, $state = false ) {
-		$bd_on = cmm_box_has( $s[ $p . '_border' ] ) || ( $state && cmm_box_has( $s['tabsbox_border'] ) );
+	protected static function block_fields( $s, $p, $bg, $bc, $state = '', $frame = true ) {
+		$bd_on = ( isset( $s[ $p . '_border' ] ) && cmm_box_has( $s[ $p . '_border' ] ) ) || ( $state && cmm_box_has( $s[ $state . '_border' ] ) );
 		?>
+				<?php if ( $frame ) : ?>
 				<?php self::frame_field( $s, $p ); ?>
+				<?php endif; ?>
 				<div class="cmm-boxset__border">
 					<div class="cmm-field">
 						<span class="cmm-boxset__label"><label><?php echo esc_html( 'Background-color' ); ?></label></span>

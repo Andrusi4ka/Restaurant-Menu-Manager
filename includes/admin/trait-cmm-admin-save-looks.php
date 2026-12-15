@@ -110,20 +110,25 @@ trait CMM_Admin_Save_Looks {
 
 	/**
 	 * The block round the menu tabs while it stays at the top (its state “fixed”), made safe; empty: as normal.
+	 * The category tabs' (chipsfix): the same, without a box of its own.
 	 *
-	 * @param array $in Sent settings.
+	 * @param array  $in Sent settings.
+	 * @param string $f  Prefix of the state: tabsfix | chipsfix.
+	 * @param string $p  Prefix of the block: tabsbox | chipsbox.
 	 * @return array
 	 */
-	protected static function tabsfix_save( $in ) {
+	protected static function tabsfix_save( $in, $f = 'tabsfix', $p = 'tabsbox' ) {
 		$out = array();
-		self::save_frame( $in, 'tabsfix', $out );
-		foreach ( array( 'tabsfix_bg', 'tabsfix_border_color', 'tabsbox_shadow_color_fixed' ) as $k ) {
+		if ( 'tabsfix' === $f ) {
+			self::save_frame( $in, $f, $out );
+		}
+		foreach ( array( $f . '_bg', $f . '_border_color', $p . '_shadow_color_fixed' ) as $k ) {
 			$out[ $k ] = cmm_sanitize_color( isset( $in[ $k ] ) ? $in[ $k ] : '' );
 		}
-		$out['tabsfix_bs']                = self::one_of( $in, 'tabsfix_bs', array( 'solid', 'dashed', 'dotted', 'double' ) );
-		$out['tabsbox_shadow_mode_fixed'] = self::one_of( $in, 'tabsbox_shadow_mode_fixed', array( 'own', 'none' ) );
+		$out[ $f . '_bs' ]                = self::one_of( $in, $f . '_bs', array( 'solid', 'dashed', 'dotted', 'double' ) );
+		$out[ $p . '_shadow_mode_fixed' ] = self::one_of( $in, $p . '_shadow_mode_fixed', array( 'own', 'none' ) );
 		foreach ( array( 'x' => array( -50, 50 ), 'y' => array( -50, 50 ), 'blur' => array( 0, 100 ), 'spread' => array( -30, 30 ) ) as $k => $lim ) {
-			$k         = 'tabsbox_shadow_' . $k . '_fixed';
+			$k         = $p . '_shadow_' . $k . '_fixed';
 			$out[ $k ] = self::num_in( isset( $in[ $k ] ) ? $in[ $k ] : '', $lim[0], $lim[1] );
 		}
 		return $out;
@@ -150,8 +155,13 @@ trait CMM_Admin_Save_Looks {
 		foreach ( array( $p . 'cattitle_show', $p . 'catdesc_show' ) as $k ) {
 			$out[ $k ] = $pick( $k, array( '0', '1' ), '1' );
 		}
-		// Style of a category / of the complex menu: its switch.
-		$out[ $p . 'catbox_box' ] = empty( $in[ $p . 'catbox_box' ] ) ? 0 : 1;
+		// Style of the complex menu: its switch; of a category: none (on when set, as a menu's).
+		$out[ $p . 'catbox_box' ] = '' === $p ? '' : ( empty( $in[ $p . 'catbox_box' ] ) ? 0 : 1 );
+		if ( '' === $p ) {
+			// Categories → Presets (as a menu's): the look, the side of the photo.
+			$out['cat_preset'] = isset( $in['cat_preset'] ) && isset( cmm_menu_presets()[ $in['cat_preset'] ] ) ? $in['cat_preset'] : 'classic';
+			$out['cat_side']   = isset( $in['cat_side'] ) && 'right' === $in['cat_side'] ? 'right' : 'left';
+		}
 		// The picture of a category: shown above the dishes or not, proportions, its box on each screen (empty: as now), the border's colour, a shadow.
 		$show = cmm_dev_values( isset( $in[ $p . 'catimg_show' ] ) ? $in[ $p . 'catimg_show' ] : array() );
 		foreach ( $show as $dev => $one ) {
@@ -164,7 +174,7 @@ trait CMM_Admin_Save_Looks {
 			$out[ $p . 'catimg_ratio_h' ][ $dev ] = (string) $pair[1];
 		}
 		// Margin, border, padding & radius: the switch ('' = not chosen yet, e.g. a backup from before: on when set), each box on each screen.
-		$out[ $p . 'catimg_box' ] = isset( $in[ $p . 'catimg_box' ] ) && '' !== (string) $in[ $p . 'catimg_box' ] ? ( empty( $in[ $p . 'catimg_box' ] ) ? 0 : 1 ) : '';
+		$out[ $p . 'catimg_box' ] = '' !== $p && isset( $in[ $p . 'catimg_box' ] ) && '' !== (string) $in[ $p . 'catimg_box' ] ? ( empty( $in[ $p . 'catimg_box' ] ) ? 0 : 1 ) : ''; // A category's: no switch any more.
 		self::save_frame( $in, $p . 'catimg', $out );
 		$out[ $p . 'catimg_bs' ] = self::one_of( $in, $p . 'catimg_bs', array( 'dashed', 'dotted', 'double' ) );
 		foreach ( array( $p . 'catimg_align', $p . 'cattitle_align', $p . 'catdesc_align', $p . 'catdesc_text' ) as $k ) {

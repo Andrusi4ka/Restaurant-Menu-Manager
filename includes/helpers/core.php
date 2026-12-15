@@ -77,6 +77,7 @@ function cmm_settings() {
 		}
 		$saved        = cmm_menus_preset_migrate( cmm_menus_preset_migrate( $saved ), 'cats_' );
 		$saved        = cmm_button_migrate( $saved ); // The buttons' frame from before: its box of four.
+		$saved        = cmm_dm_box_migrate( cmm_dish_box_migrate( cmm_search_box_migrate( cmm_catlook_box_migrate( cmm_cats_box_migrate( cmm_chips_box_migrate( $saved ) ) ) ) ) ); // The category tabs', pictures' and the Style of a category: no switch any more.
 		$saved        = cmm_grid_migrate( cmm_catimg_migrate( cmm_dm_migrate( cmm_cat_view_migrate( $saved ) ) ) ); // The look of the categories chosen as before; the dish window “Text only”.
 		$merged       = cmm_tile_migrate( cmm_tile_migrate( wp_parse_args( $saved, $defaults ) ), 'cats_' ); // The pictures' layouts from before.
 		$merged       = cmm_filt_migrate( $merged ); // The filter buttons as the category buttons from before.

@@ -237,7 +237,11 @@ class AdminSaveTest extends RMM_Admin_TestCase {
 		$box = substr( $html, strpos( $html, '<div class="cmm-card cmm-dishbox">' ) );
 		$box = substr( $box, 0, strpos( $box, '<div class="cmm-card', 10 ) );
 		$at  = array();
-		foreach ( array( 'Style of the dish card', 'name="s[dish_border][d][0]"', 'name="s[dish_bg]"', 'name="s[dish_bg_hover]"', '<p class="cmm-field cmm-bdep is-off"><label for="cmm-dish-border-style">', '<div class="cmm-field cmm-bdep is-off">', 'name="s[dish_bcolor]"', 'name="s[dish_bcolor_hover]"', 'name="s[dish_shadow]"' ) as $part ) {
+		// In the tab Block of the Style of the dish card (first), no switch: on when set.
+		$this->assertStringNotContainsString( 'name="s[dish_box]"', $html );
+		$this->assertMatchesRegularExpression( '#<h3 class="cmm-label-row">Style of the dish card <span.*?id="cmm-dcc-block-tab".*?<div role="tabpanel" id="cmm-dcc-block" aria-labelledby="cmm-dcc-block-tab">\s*<div class="cmm-card cmm-dishbox">#s', $html );
+		$this->assertStringContainsString( '<div role="tabpanel" id="cmm-dcc-photo" aria-labelledby="cmm-dcc-photo-tab" hidden>', $html );
+		foreach ( array( 'cmm-blockstates">Block', 'name="s[dish_border][d][0]"', 'name="s[dish_bg]"', 'name="s[dish_bg_hover]"', '<p class="cmm-field cmm-bdep is-off"><label for="cmm-dish-border-style">', '<div class="cmm-field cmm-bdep is-off">', 'name="s[dish_bcolor]"', 'name="s[dish_bcolor_hover]"', 'name="s[dish_shadow]"' ) as $part ) {
 			$this->assertNotFalse( strpos( $box, $part ), $part );
 			$at[] = strpos( $box, $part );
 		}

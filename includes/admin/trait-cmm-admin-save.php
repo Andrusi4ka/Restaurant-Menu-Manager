@@ -184,7 +184,7 @@ trait CMM_Admin_Save {
 			return $out;
 		};
 		$out = array_merge( $out, $pictures( $in ) );
-		$out['menus_box'] = ''; // The menu pictures: no switch (cmm_menus_box_on()); the categories' own keep theirs.
+		$out['menus_box'] = ''; // The menu pictures: no switch (cmm_menus_box_on()).
 		$cin = array();
 		foreach ( cmm_picture_keys() as $k ) {
 			$c = 'cats_' . substr( $k, 6 );
@@ -195,6 +195,7 @@ trait CMM_Admin_Save {
 		foreach ( $pictures( $cin ) as $k => $v ) {
 			$out[ 'cats_' . substr( $k, 6 ) ] = $v;
 		}
+		$out['cats_box'] = ''; // The category pictures: no switch either.
 	}
 
 	/**
@@ -204,32 +205,36 @@ trait CMM_Admin_Save {
 	 * @param array $out Clean settings (changed).
 	 */
 	protected static function save_tab_icon( $in, &$out ) {
-		// The icon chosen, if it is in the set: its path kept (the website does not read the set).
-		$key                = isset( $in['tabicon'] ) && is_string( $in['tabicon'] ) ? trim( $in['tabicon'] ) : '';
-		$svg                = '' !== $key ? cmm_fa_icon( $key ) : null;
-		$out['tabicon']     = $svg ? $key : '';
-		$out['tabicon_svg'] = $svg ? $svg : array();
-		// The kind (Image: the menu picture or the icon), and the menu picture's own place, corners, padding, background.
-		$out['tabimg_kind'] = isset( $in['tabimg_kind'] ) && 'icon' === $in['tabimg_kind'] ? 'icon' : 'photo';
-		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$pos                            = isset( $in['menunav_pos'][ $dev ] ) && is_scalar( $in['menunav_pos'][ $dev ] ) ? (string) $in['menunav_pos'][ $dev ] : '';
-			$out['menunav_pos'][ $dev ]     = in_array( $pos, array( 'left', 'right' ), true ) ? $pos : ( 'd' === $dev ? 'left' : '' );
-			$out['menunav_radius'][ $dev ]  = self::num_in( isset( $in['menunav_radius'][ $dev ] ) ? $in['menunav_radius'][ $dev ] : '', 0, 100 );
-			$out['menunav_pad'][ $dev ]     = self::num_in( isset( $in['menunav_pad'][ $dev ] ) ? $in['menunav_pad'][ $dev ] : '', 0, 40 );
-		}
-		foreach ( array( '', '_hover', '_active' ) as $sfx ) {
-			$out[ 'menunav_bg' . $sfx ] = cmm_sanitize_color( isset( $in[ 'menunav_bg' . $sfx ] ) ? $in[ 'menunav_bg' . $sfx ] : '' );
-		}
-		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$pos                          = isset( $in['tabicon_pos'][ $dev ] ) && is_scalar( $in['tabicon_pos'][ $dev ] ) ? (string) $in['tabicon_pos'][ $dev ] : '';
-			$out['tabicon_pos'][ $dev ]   = in_array( $pos, array( 'left', 'right' ), true ) ? $pos : ( 'd' === $dev ? 'left' : '' );
-			$out['tabicon_size'][ $dev ]  = self::num_in( isset( $in['tabicon_size'][ $dev ] ) ? $in['tabicon_size'][ $dev ] : '', 8, 64 );
-			$out['tabicon_radius'][ $dev ] = self::num_in( isset( $in['tabicon_radius'][ $dev ] ) ? $in['tabicon_radius'][ $dev ] : '', 0, 100 );
-			$out['tabicon_pad'][ $dev ]   = self::num_in( isset( $in['tabicon_pad'][ $dev ] ) ? $in['tabicon_pad'][ $dev ] : '', 0, 40 );
-		}
-		foreach ( array( 'color', 'bg' ) as $k ) {
+		// The menu tabs (tabicon…, menunav_…), the category tabs' own look (chipicon…, catnav_…): the same settings.
+		foreach ( array( array( 'tabicon', 'tabimg_kind', 'menunav_' ), array( 'chipicon', 'chipimg_kind', 'catnav_' ) ) as $one ) {
+			list( $ic, $kind, $pic ) = $one;
+			// The icon chosen, if it is in the set: its path kept (the website does not read the set).
+			$key                 = isset( $in[ $ic ] ) && is_string( $in[ $ic ] ) ? trim( $in[ $ic ] ) : '';
+			$svg                 = '' !== $key ? cmm_fa_icon( $key ) : null;
+			$out[ $ic ]          = $svg ? $key : '';
+			$out[ $ic . '_svg' ] = $svg ? $svg : array();
+			// The kind (Image: the picture or the icon), and the picture's own place, corners, padding, background.
+			$out[ $kind ] = isset( $in[ $kind ] ) && 'icon' === $in[ $kind ] ? 'icon' : 'photo';
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$pos                           = isset( $in[ $pic . 'pos' ][ $dev ] ) && is_scalar( $in[ $pic . 'pos' ][ $dev ] ) ? (string) $in[ $pic . 'pos' ][ $dev ] : '';
+				$out[ $pic . 'pos' ][ $dev ]    = in_array( $pos, array( 'left', 'right' ), true ) ? $pos : ( 'd' === $dev ? 'left' : '' );
+				$out[ $pic . 'radius' ][ $dev ] = self::num_in( isset( $in[ $pic . 'radius' ][ $dev ] ) ? $in[ $pic . 'radius' ][ $dev ] : '', 0, 100 );
+				$out[ $pic . 'pad' ][ $dev ]    = self::num_in( isset( $in[ $pic . 'pad' ][ $dev ] ) ? $in[ $pic . 'pad' ][ $dev ] : '', 0, 40 );
+			}
 			foreach ( array( '', '_hover', '_active' ) as $sfx ) {
-				$out[ 'tabicon_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ 'tabicon_' . $k . $sfx ] ) ? $in[ 'tabicon_' . $k . $sfx ] : '' );
+				$out[ $pic . 'bg' . $sfx ] = cmm_sanitize_color( isset( $in[ $pic . 'bg' . $sfx ] ) ? $in[ $pic . 'bg' . $sfx ] : '' );
+			}
+			foreach ( array( 'd', 't', 'm' ) as $dev ) {
+				$pos                              = isset( $in[ $ic . '_pos' ][ $dev ] ) && is_scalar( $in[ $ic . '_pos' ][ $dev ] ) ? (string) $in[ $ic . '_pos' ][ $dev ] : '';
+				$out[ $ic . '_pos' ][ $dev ]      = in_array( $pos, array( 'left', 'right' ), true ) ? $pos : ( 'd' === $dev ? 'left' : '' );
+				$out[ $ic . '_size' ][ $dev ]     = self::num_in( isset( $in[ $ic . '_size' ][ $dev ] ) ? $in[ $ic . '_size' ][ $dev ] : '', 8, 64 );
+				$out[ $ic . '_radius' ][ $dev ]   = self::num_in( isset( $in[ $ic . '_radius' ][ $dev ] ) ? $in[ $ic . '_radius' ][ $dev ] : '', 0, 100 );
+				$out[ $ic . '_pad' ][ $dev ]      = self::num_in( isset( $in[ $ic . '_pad' ][ $dev ] ) ? $in[ $ic . '_pad' ][ $dev ] : '', 0, 40 );
+			}
+			foreach ( array( 'color', 'bg' ) as $k ) {
+				foreach ( array( '', '_hover', '_active' ) as $sfx ) {
+					$out[ $ic . '_' . $k . $sfx ] = cmm_sanitize_color( isset( $in[ $ic . '_' . $k . $sfx ] ) ? $in[ $ic . '_' . $k . $sfx ] : '' );
+				}
 			}
 		}
 	}
@@ -265,7 +270,7 @@ trait CMM_Admin_Save {
 				$out[$tp . '_line'][ $dev ]      = self::num_in( isset( $in[$tp . '_line'][ $dev ] ) ? $in[$tp . '_line'][ $dev ] : '', 0.8, 3, true );
 			}
 			self::save_frame( $in, $tp, $out );
-			$out[ $tp . '_box' ]        = 'tabs' === $tp ? '' : ( empty( $in[ $tp . '_box' ] ) ? 0 : 1 ); // The menu tabs: no switch (cmm_tabs_box_on()).
+			$out[ $tp . '_box' ]        = ''; // The menu and category tabs, the filter buttons: no switch (cmm_tabs_box_on()).
 			$out[ $tp . '_font' ]       = self::one_of( $in, $tp . '_font', array( 'main', 'heading' ) );
 			$out[$tp . '_border_style'] = self::one_of( $in, $tp . '_border_style', array( 'dashed', 'dotted', 'double' ) );
 			foreach ( array( '', '_hover', '_active' ) as $sfx ) {
@@ -470,7 +475,7 @@ trait CMM_Admin_Save {
 		$out['search_shadow_color']       = $ssc ? $ssc : 'rgba(0,0,0,0.1)';
 		$out['search_shadow_mode_focus']  = self::one_of( $in, 'search_shadow_mode_focus', array( 'own', 'none' ) );
 		$out['search_shadow_color_focus'] = cmm_sanitize_color( isset( $in['search_shadow_color_focus'] ) ? $in['search_shadow_color_focus'] : '' );
-		$out['search_box']   = empty( $in['search_box'] ) ? 0 : 1;
+		$out['search_box']   = ''; // No switch any more: on when set (cmm_search_box_on()), as the other styles.
 		$fs                  = cmm_dev_values( isset( $in['search_font_size'] ) ? $in['search_font_size'] : '' );
 		foreach ( $fs as $dev => $v ) { // The text in the field, px (10–40) or ''.
 			$out['search_font_size'][ $dev ] = is_numeric( $v ) ? max( 10, min( 40, (int) $v ) ) : '';

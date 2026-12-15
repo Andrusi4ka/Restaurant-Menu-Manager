@@ -104,20 +104,24 @@ trait CMM_Frontend_Menu_Choice {
 	/**
 	 * The block round all the menu tabs (Style of the menu choice tabs → Block): margin, border, padding and corners
 	 * on each screen, background, border colour, shadow; then the same while it stays at the top (tabsfix_look()).
-	 * Nothing set: none.
+	 * Nothing set: none. The category tabs' block (chipsbox, chipsfix): the same.
 	 *
-	 * @param array $s Settings.
+	 * @param array  $s Settings.
+	 * @param string $p Prefix of the block's keys: tabsbox | chipsbox.
+	 * @param string $f Prefix of its state “fixed”: tabsfix | chipsfix.
+	 * @param array  $t The settings of the tabs (their look; cmm_chips_view() for the category tabs), null: $s.
 	 * @return array [ classes, CSS variables ].
 	 */
-	protected static function tabsbox_look( $s ) {
-		$fix = self::tabsfix_look( $s );
-		if ( ! cmm_tabsbox_on( $s ) ) {
+	protected static function tabsbox_look( $s, $p = 'tabsbox', $f = 'tabsfix', $t = null ) {
+		$t   = $t ? $t : $s;
+		$fix = self::tabsfix_look( $s, $p, $f, $t );
+		if ( ! cmm_tabsbox_on( $s, $p ) ) {
 			return $fix;
 		}
-		$key = cmm_tab_style( $s )['key'];
+		$key = cmm_tab_style( $t )['key'];
 		$cls = ' has-tabsbox';
 		$css = '';
-		foreach ( cmm_box_css( $s, 'tabsbox', cmm_tabsbox_look( $s ) ) as $v => $devs ) {
+		foreach ( cmm_box_css( $s, $p, cmm_tabsbox_look( $t ) ) as $v => $devs ) {
 			foreach ( $devs as $dev => $one ) {
 				$css .= '--cmm-tb-' . $v . '-' . $dev . ':' . $one . ';';
 			}
@@ -125,24 +129,24 @@ trait CMM_Frontend_Menu_Choice {
 		// Segmented stands by its left and right margins (Arrangement → Justify-content) while none of its own is set.
 		if ( 'segmented' === $key ) {
 			$sides = '';
-			foreach ( cmm_box_value( $s['tabsbox_margin'], cmm_box_max() ) as $m ) {
+			foreach ( cmm_box_value( $s[ $p . '_margin' ], cmm_box_max() ) as $m ) {
 				$sides .= $m[1] . $m[3];
 			}
 			$cls .= '' === $sides ? ' cmm-tabsbox--auto' : '';
 		}
-		$bg = cmm_sanitize_color( $s['tabsbox_bg'] );
+		$bg = cmm_sanitize_color( $s[ $p . '_bg' ] );
 		if ( $bg ) {
 			$cls .= ' has-tabsbox-bg'; // Also the bar that stays at the top.
 			$css .= '--cmm-tb-bg:' . $bg . ';';
 		} elseif ( 'segmented' === $key ) {
 			$css .= '--cmm-tb-bg:var(--cmm-card);';
 		}
-		$bc   = cmm_sanitize_color( $s['tabsbox_border_color'] );
+		$bc   = cmm_sanitize_color( $s[ $p . '_border_color' ] );
 		$css .= $bc ? '--cmm-tb-bc:' . $bc . ';' : '';
-		$css .= in_array( $s['tabsbox_bs'], array( 'dashed', 'dotted', 'double' ), true ) ? '--cmm-tb-bs:' . $s['tabsbox_bs'] . ';' : '';
+		$css .= in_array( $s[ $p . '_bs' ], array( 'dashed', 'dotted', 'double' ), true ) ? '--cmm-tb-bs:' . $s[ $p . '_bs' ] . ';' : '';
 		$sh   = 'underline' === $key ? array( 'inset 0 -1px 0 var(--cmm-line)' ) : array(); // The look's line under the row stays.
-		if ( ! empty( $s['tabsbox_shadow'] ) ) {
-			$sh[] = (int) $s['tabsbox_shadow_x'] . 'px ' . (int) $s['tabsbox_shadow_y'] . 'px ' . max( 0, (int) $s['tabsbox_shadow_blur'] ) . 'px ' . (int) $s['tabsbox_shadow_spread'] . 'px ' . cmm_shadow_color( $s, 'tabsbox' );
+		if ( ! empty( $s[ $p . '_shadow' ] ) ) {
+			$sh[] = (int) $s[ $p . '_shadow_x' ] . 'px ' . (int) $s[ $p . '_shadow_y' ] . 'px ' . max( 0, (int) $s[ $p . '_shadow_blur' ] ) . 'px ' . (int) $s[ $p . '_shadow_spread' ] . 'px ' . cmm_shadow_color( $s, $p );
 		}
 		$css .= $sh ? '--cmm-tb-sh:' . implode( ', ', $sh ) . ';' : '';
 		return array( $cls . $fix[0], $css . $fix[1] );
@@ -150,25 +154,30 @@ trait CMM_Frontend_Menu_Choice {
 
 	/**
 	 * The block round the menu tabs while it stays at the top (its state “fixed”), every value set: its own, else the
-	 * normal state's. Nothing of its own: none.
+	 * normal state's. Nothing of its own: none. The category tabs' (chipsfix): only its colours, border style and
+	 * shadow – they stay at the top themselves, a size of their own would move the dishes under them.
 	 *
-	 * @param array $s Settings.
+	 * @param array  $s Settings.
+	 * @param string $p Prefix of the block's keys: tabsbox | chipsbox.
+	 * @param string $f Prefix of the state's keys: tabsfix | chipsfix.
+	 * @param array  $t The settings of the tabs (their look), null: $s.
 	 * @return array [ classes, CSS variables ].
 	 */
-	protected static function tabsfix_look( $s ) {
-		if ( ! cmm_tabsfix_on( $s ) ) {
+	protected static function tabsfix_look( $s, $p = 'tabsbox', $f = 'tabsfix', $t = null ) {
+		if ( ! cmm_tabsfix_on( $s, $f, $p ) ) {
 			return array( '', '' );
 		}
-		$key   = cmm_tab_style( $s )['key'];
+		$t     = $t ? $t : $s;
+		$key   = cmm_tab_style( $t )['key'];
 		$cls   = ' has-tabsfix';
 		$css   = '';
 		$names = cmm_box_groups();
-		foreach ( cmm_tabsfix_box( $s ) as $g => $devs ) {
+		foreach ( 'tabsfix' === $f ? cmm_tabsfix_box( $s ) : array() as $g => $devs ) {
 			foreach ( $devs as $dev => $parts ) {
 				$css .= '--cmm-tf-' . $names[ $g ] . '-' . $dev . ':' . implode( ' ', array_map( 'implode', $parts ) ) . ';';
 			}
 		}
-		if ( 'segmented' === $key ) {
+		if ( 'segmented' === $key && 'tabsfix' === $f ) {
 			$sides = '';
 			foreach ( array( 'tabsbox_margin', 'tabsfix_margin' ) as $k ) {
 				foreach ( cmm_box_value( $s[ $k ], cmm_box_max() ) as $m ) {
@@ -177,20 +186,20 @@ trait CMM_Frontend_Menu_Choice {
 			}
 			$cls .= '' === $sides ? ' cmm-tabsfix--auto' : '';
 		}
-		$bg = cmm_sanitize_color( $s['tabsfix_bg'] );
-		$bg = $bg ? $bg : cmm_sanitize_color( $s['tabsbox_bg'] );
+		$bg = cmm_sanitize_color( $s[ $f . '_bg' ] );
+		$bg = $bg ? $bg : cmm_sanitize_color( $s[ $p . '_bg' ] );
 		if ( $bg ) {
 			$cls .= ' has-tabsfix-bg';
 			$css .= '--cmm-tf-bg:' . $bg . ';';
 		} elseif ( 'segmented' === $key ) {
 			$css .= '--cmm-tf-bg:var(--cmm-card);';
 		}
-		$bc   = cmm_sanitize_color( $s['tabsfix_border_color'] );
-		$bc   = $bc ? $bc : cmm_sanitize_color( $s['tabsbox_border_color'] );
+		$bc   = cmm_sanitize_color( $s[ $f . '_border_color' ] );
+		$bc   = $bc ? $bc : cmm_sanitize_color( $s[ $p . '_border_color' ] );
 		$css .= $bc ? '--cmm-tf-bc:' . $bc . ';' : '';
-		$bs   = '' !== (string) $s['tabsfix_bs'] ? $s['tabsfix_bs'] : $s['tabsbox_bs'];
+		$bs   = '' !== (string) $s[ $f . '_bs' ] ? $s[ $f . '_bs' ] : $s[ $p . '_bs' ];
 		$css .= in_array( $bs, array( 'dashed', 'dotted', 'double' ), true ) ? '--cmm-tf-bs:' . $bs . ';' : '';
-		$sh   = cmm_shadow_css( $s, 'tabsbox', array( 'fixed' ) )['fixed'];
+		$sh   = cmm_shadow_css( $s, $p, array( 'fixed' ) )['fixed'];
 		$sh   = array_filter( array( 'underline' === $key ? 'inset 0 -1px 0 var(--cmm-line)' : '', 'none' === $sh ? '' : $sh ) );
 		$css .= $sh ? '--cmm-tf-sh:' . implode( ', ', $sh ) . ';' : '';
 		return array( $cls, $css );

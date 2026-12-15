@@ -93,21 +93,26 @@ trait CMM_Admin_Design_Categories {
 	 * @param array $s Settings.
 	 */
 	protected static function cats_cards( $s ) {
-		$tabs     = array(
+		// As Appearance → Menu: the presets, then the Style in one card, its parts in tabs – first the Block round the
+		// photo, the name, the description and the dishes, then the photo, the name and the description.
+		$tabs = array(
+			'block' => __( 'Block', 'restaurant-menu-manager' ),
 			'img'   => __( 'Photo', 'restaurant-menu-manager' ),
 			'title' => __( 'Name', 'restaurant-menu-manager' ),
 			'desc'  => __( 'Description', 'restaurant-menu-manager' ),
 		);
-		$tip      = __( 'What each category shows above its dishes and how: its photo, its name and its description, each in its tab, on each screen.', 'restaurant-menu-manager' );
+		$tip  = __( 'How each category looks above its dishes, each in its tab, on each screen: the block round its photo, name, description and dishes (the space around it, a frame, the space inside, the corners, a background, an inner line and a shadow; empty: as now), then the photo, the name and the description. Empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
 		?>
-		<?php // As the dish cards' and the dish window's: the content in one card, its parts in tabs (top to bottom as on the page); then the Style of a category. ?>
+		<?php self::menu_preset_card( $s, 'cat' ); ?>
 		<div class="cmm-card cmm-catcontent">
-		<h3 class="cmm-label-row"><?php esc_html_e( 'Content of a category', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-		<?php self::subtabs( $tabs, __( 'Content of a category', 'restaurant-menu-manager' ), 'cats', 'cmm-ctab-%s', 'cmm-csub-%s' ); ?>
+		<h3 class="cmm-label-row"><?php esc_html_e( 'Style of a category', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+		<?php self::subtabs( $tabs, __( 'Style of a category', 'restaurant-menu-manager' ), 'cats', 'cmm-ctab-%s', 'cmm-csub-%s' ); ?>
+		<div id="cmm-csub-block" role="tabpanel" aria-labelledby="cmm-ctab-block">
+			<?php self::catlook_cards( $s, '', array( 'box' ) ); ?>
+		</div>
 
 		<?php self::catlook_cards( $s, '', array( 'img', 'title', 'desc' ) ); ?>
 		</div>
-		<?php self::catlook_cards( $s, '', array( 'box' ) ); ?>
 		<?php
 	}
 }

@@ -112,7 +112,7 @@ msgid "Open the cart"
 msgstr ""
 
 #: includes/class-cmm-cart.php:130
-#: includes/admin/trait-cmm-admin-design-tabs.php:250
+#: includes/admin/trait-cmm-admin-design-tabs.php:256
 msgid "Remove"
 msgstr ""
 
@@ -167,7 +167,7 @@ msgstr ""
 
 #: includes/class-cmm-frontend.php:106
 #: includes/admin/trait-cmm-admin-assets.php:222
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
 #: includes/admin/trait-cmm-admin-fields.php:194
 #: includes/admin/trait-cmm-admin-pages.php:197
 #: includes/cart/trait-cmm-cart-panel.php:99
@@ -198,12 +198,12 @@ msgstr ""
 
 #: includes/class-cmm-import-export.php:32
 #: includes/admin/trait-cmm-admin-assets.php:236
-#: includes/admin/trait-cmm-admin-design-categories.php:98
+#: includes/admin/trait-cmm-admin-design-categories.php:101
 #: includes/admin/trait-cmm-admin-design-complex.php:84
-#: includes/admin/trait-cmm-admin-design-dish-content.php:28
-#: includes/admin/trait-cmm-admin-design-dish-window.php:46
+#: includes/admin/trait-cmm-admin-design-dish-content.php:30
+#: includes/admin/trait-cmm-admin-design-dish-window.php:58
 #: includes/admin/trait-cmm-admin-design-menus.php:60
-#: includes/admin/trait-cmm-admin-design-pictures.php:137
+#: includes/admin/trait-cmm-admin-design-pictures.php:134
 #: includes/admin/trait-cmm-admin-shortcodes.php:80
 #: includes/admin/trait-cmm-admin-shortcodes.php:513
 #: includes/admin/trait-cmm-admin-shortcodes.php:574
@@ -214,10 +214,10 @@ msgstr ""
 #: includes/class-cmm-import-export.php:33
 #: includes/admin/trait-cmm-admin-assets.php:205
 #: includes/admin/trait-cmm-admin-assets.php:241
-#: includes/admin/trait-cmm-admin-design-categories.php:99
+#: includes/admin/trait-cmm-admin-design-categories.php:102
 #: includes/admin/trait-cmm-admin-design-complex.php:200
-#: includes/admin/trait-cmm-admin-design-dish-content.php:187
-#: includes/admin/trait-cmm-admin-design-dish-window.php:293
+#: includes/admin/trait-cmm-admin-design-dish-content.php:193
+#: includes/admin/trait-cmm-admin-design-dish-window.php:297
 #: includes/admin/trait-cmm-admin-design-menus.php:61
 #: includes/admin/trait-cmm-admin-shortcodes.php:82
 #: includes/admin/trait-cmm-admin-shortcodes.php:515
@@ -230,8 +230,8 @@ msgstr ""
 #: includes/class-cmm-import-export.php:34
 #: includes/admin/trait-cmm-admin-assets.php:242
 #: includes/admin/trait-cmm-admin-design-complex.php:212
-#: includes/admin/trait-cmm-admin-design-dish-content.php:198
-#: includes/admin/trait-cmm-admin-design-dish-window.php:294
+#: includes/admin/trait-cmm-admin-design-dish-content.php:204
+#: includes/admin/trait-cmm-admin-design-dish-window.php:298
 #: includes/admin/trait-cmm-admin-shortcodes.php:578
 #: includes/helpers/features.php:84 includes/helpers/format.php:200
 msgid "Ingredients"
@@ -241,8 +241,8 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-assets.php:113
 #: includes/admin/trait-cmm-admin-assets.php:243
 #: includes/admin/trait-cmm-admin-design-complex.php:133
-#: includes/admin/trait-cmm-admin-design-dish-content.php:29
-#: includes/admin/trait-cmm-admin-design-dish-window.php:47
+#: includes/admin/trait-cmm-admin-design-dish-content.php:31
+#: includes/admin/trait-cmm-admin-design-dish-window.php:59
 #: includes/admin/trait-cmm-admin-shortcodes.php:576
 #: includes/helpers/features.php:24 includes/helpers/features.php:143
 #: includes/helpers/fonts.php:176
@@ -257,8 +257,8 @@ msgstr ""
 #: includes/class-cmm-import-export.php:37
 #: includes/admin/trait-cmm-admin-assets.php:208
 #: includes/admin/trait-cmm-admin-design-complex.php:214
-#: includes/admin/trait-cmm-admin-design-dish-content.php:201
-#: includes/admin/trait-cmm-admin-design-dish-window.php:297
+#: includes/admin/trait-cmm-admin-design-dish-content.php:207
+#: includes/admin/trait-cmm-admin-design-dish-window.php:301
 #: includes/admin/trait-cmm-admin-design-filters.php:77
 #: includes/admin/trait-cmm-admin-pages.php:479
 #: includes/admin/trait-cmm-admin-shortcodes.php:579
@@ -327,8 +327,8 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-pages.php:41
 #: includes/admin/trait-cmm-admin-pages.php:384
 #: includes/admin/trait-cmm-admin-shortcodes.php:29
-#: includes/frontend/trait-cmm-frontend-tools.php:208
-#: includes/frontend/trait-cmm-frontend-tools.php:315
+#: includes/frontend/trait-cmm-frontend-tools.php:230
+#: includes/frontend/trait-cmm-frontend-tools.php:337
 #: includes/helpers/features.php:23
 msgid "Categories"
 msgstr ""
@@ -472,17 +472,17 @@ msgid "Picture of the menu"
 msgstr ""
 
 #: includes/class-cmm-wpbakery.php:57
-#: includes/admin/trait-cmm-admin-design-cat-look.php:137
+#: includes/admin/trait-cmm-admin-design-cat-look.php:153
 #: includes/admin/trait-cmm-admin-design-complex.php:47
-#: includes/admin/trait-cmm-admin-design-menus.php:212
+#: includes/admin/trait-cmm-admin-design-menus.php:214
 #: includes/helpers/fonts.php:178
 msgid "Name of the menu"
 msgstr ""
 
 #: includes/class-cmm-wpbakery.php:58
-#: includes/admin/trait-cmm-admin-design-cat-look.php:192
+#: includes/admin/trait-cmm-admin-design-cat-look.php:208
 #: includes/admin/trait-cmm-admin-design-complex.php:48
-#: includes/admin/trait-cmm-admin-design-menus.php:260
+#: includes/admin/trait-cmm-admin-design-menus.php:262
 #: includes/helpers/fonts.php:179
 msgid "Description of the menu"
 msgstr ""
@@ -600,8 +600,8 @@ msgstr ""
 msgid "Cards with images"
 msgstr ""
 
-#: includes/class-cmm-wpbakery.php:124 includes/helpers/looks-dishes.php:190
-#: includes/helpers/looks-dishes.php:288
+#: includes/class-cmm-wpbakery.php:124 includes/helpers/looks-dishes.php:191
+#: includes/helpers/looks-dishes.php:289
 msgid "Compact"
 msgstr ""
 
@@ -750,8 +750,8 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-assets.php:115
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:57
 #: includes/frontend/trait-cmm-frontend-parts.php:174
-#: includes/frontend/trait-cmm-frontend-tools.php:210
-#: includes/frontend/trait-cmm-frontend-tools.php:313
+#: includes/frontend/trait-cmm-frontend-tools.php:232
+#: includes/frontend/trait-cmm-frontend-tools.php:335
 msgid "All"
 msgstr ""
 
@@ -819,7 +819,7 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:189
 #: includes/admin/trait-cmm-admin-pages.php:43
-#: includes/db/trait-cmm-db-categories.php:194
+#: includes/db/trait-cmm-db-categories.php:193
 msgid "New category"
 msgstr ""
 
@@ -842,7 +842,7 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:195
 #: includes/admin/trait-cmm-admin-pages.php:31
-#: includes/db/trait-cmm-db-dishes.php:125
+#: includes/db/trait-cmm-db-dishes.php:124
 msgid "New dish"
 msgstr ""
 
@@ -876,8 +876,8 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:203
 #: includes/admin/trait-cmm-admin-assets.php:245
-#: includes/admin/trait-cmm-admin-design-tabs.php:133
-#: includes/admin/trait-cmm-admin-design-tabs.php:229
+#: includes/admin/trait-cmm-admin-design-tabs.php:129
+#: includes/admin/trait-cmm-admin-design-tabs.php:230
 msgid "Image"
 msgstr ""
 
@@ -983,7 +983,7 @@ msgid "Choose image"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-assets.php:247
-#: includes/admin/trait-cmm-admin-design-pictures.php:339
+#: includes/admin/trait-cmm-admin-design-pictures.php:334
 msgid "Remove image"
 msgstr ""
 
@@ -1006,7 +1006,7 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-assets.php:257
 #: includes/admin/trait-cmm-admin-pages.php:90
 #: includes/admin/trait-cmm-admin-pages.php:112
-#: includes/db/trait-cmm-db-menus.php:150
+#: includes/db/trait-cmm-db-menus.php:149
 msgid "New menu"
 msgstr ""
 
@@ -1452,8 +1452,8 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-basics.php:186
 #: includes/admin/trait-cmm-admin-design-basics.php:255
-#: includes/admin/trait-cmm-admin-design-filters.php:221
-#: includes/admin/trait-cmm-admin-design-tabs.php:182
+#: includes/admin/trait-cmm-admin-design-filters.php:224
+#: includes/admin/trait-cmm-admin-design-tabs.php:176
 #: includes/admin/trait-cmm-admin-fields.php:271
 #: includes/admin/trait-cmm-admin-fields.php:313
 msgid "Main font"
@@ -1461,8 +1461,8 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-basics.php:187
 #: includes/admin/trait-cmm-admin-design-basics.php:256
-#: includes/admin/trait-cmm-admin-design-filters.php:222
-#: includes/admin/trait-cmm-admin-design-tabs.php:183
+#: includes/admin/trait-cmm-admin-design-filters.php:225
+#: includes/admin/trait-cmm-admin-design-tabs.php:177
 #: includes/admin/trait-cmm-admin-fields.php:272
 #: includes/admin/trait-cmm-admin-fields.php:314
 msgid "Headings font"
@@ -1524,7 +1524,7 @@ msgid "Main"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-basics.php:317
-#: includes/cart/trait-cmm-cart-panel.php:125
+#: includes/cart/trait-cmm-cart-panel.php:127
 msgid "More"
 msgstr ""
 
@@ -1566,9 +1566,9 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:33
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:82
-#: includes/admin/trait-cmm-admin-design-filters.php:260
-#: includes/admin/trait-cmm-admin-design-tabs.php:240
-#: includes/admin/trait-cmm-admin-design-tabs.php:245
+#: includes/admin/trait-cmm-admin-design-filters.php:263
+#: includes/admin/trait-cmm-admin-design-tabs.php:246
+#: includes/admin/trait-cmm-admin-design-tabs.php:251
 #: includes/cart/trait-cmm-cart-icon.php:19
 msgid "Icon"
 msgstr ""
@@ -1577,24 +1577,24 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:83
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:104
 #: includes/admin/trait-cmm-admin-design-complex.php:85
-#: includes/admin/trait-cmm-admin-design-dish-content.php:30
-#: includes/admin/trait-cmm-admin-design-dish-content.php:268
-#: includes/admin/trait-cmm-admin-design-dish-window.php:48
-#: includes/admin/trait-cmm-admin-design-dish-window.php:349
-#: includes/admin/trait-cmm-admin-design-filters.php:128
-#: includes/admin/trait-cmm-admin-design-filters.php:214
-#: includes/admin/trait-cmm-admin-design-filters.php:261
-#: includes/admin/trait-cmm-admin-design-tabs.php:128
-#: includes/admin/trait-cmm-admin-design-tabs.php:175
+#: includes/admin/trait-cmm-admin-design-dish-content.php:32
+#: includes/admin/trait-cmm-admin-design-dish-content.php:274
+#: includes/admin/trait-cmm-admin-design-dish-window.php:60
+#: includes/admin/trait-cmm-admin-design-dish-window.php:354
+#: includes/admin/trait-cmm-admin-design-filters.php:130
+#: includes/admin/trait-cmm-admin-design-filters.php:217
+#: includes/admin/trait-cmm-admin-design-filters.php:264
+#: includes/admin/trait-cmm-admin-design-tabs.php:124
+#: includes/admin/trait-cmm-admin-design-tabs.php:169
 msgid "Text"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:35
 #: includes/admin/trait-cmm-admin-design-complex.php:218
-#: includes/admin/trait-cmm-admin-design-dish-content.php:204
-#: includes/admin/trait-cmm-admin-design-dish-window.php:300
+#: includes/admin/trait-cmm-admin-design-dish-content.php:210
+#: includes/admin/trait-cmm-admin-design-dish-window.php:304
 #: includes/admin/trait-cmm-admin-design-filters.php:53
-#: includes/admin/trait-cmm-admin-design-filters.php:262
+#: includes/admin/trait-cmm-admin-design-filters.php:265
 #: includes/cart/trait-cmm-cart-icon.php:21
 msgid "Icon and text"
 msgstr ""
@@ -1603,18 +1603,18 @@ msgstr ""
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:41
 #: includes/admin/trait-cmm-admin-design-cart.php:68
 #: includes/admin/trait-cmm-admin-design-cart.php:70
-#: includes/admin/trait-cmm-admin-design-dish-window.php:82
-#: includes/admin/trait-cmm-admin-design-dish-window.php:84
-#: includes/admin/trait-cmm-admin-design-dishes.php:129
-#: includes/admin/trait-cmm-admin-design-dishes.php:138
-#: includes/admin/trait-cmm-admin-design-dishes.php:225
-#: includes/admin/trait-cmm-admin-design-dishes.php:227
-#: includes/admin/trait-cmm-admin-design-menus.php:95
+#: includes/admin/trait-cmm-admin-design-dish-window.php:96
+#: includes/admin/trait-cmm-admin-design-dish-window.php:98
+#: includes/admin/trait-cmm-admin-design-dishes.php:125
+#: includes/admin/trait-cmm-admin-design-dishes.php:134
+#: includes/admin/trait-cmm-admin-design-dishes.php:221
+#: includes/admin/trait-cmm-admin-design-dishes.php:223
 #: includes/admin/trait-cmm-admin-design-menus.php:97
-#: includes/admin/trait-cmm-admin-design-pictures.php:82
-#: includes/admin/trait-cmm-admin-design-pictures.php:84
-#: includes/admin/trait-cmm-admin-design-tabs.php:63
-#: includes/admin/trait-cmm-admin-design-tabs.php:65
+#: includes/admin/trait-cmm-admin-design-menus.php:99
+#: includes/admin/trait-cmm-admin-design-pictures.php:79
+#: includes/admin/trait-cmm-admin-design-pictures.php:81
+#: includes/admin/trait-cmm-admin-design-tabs.php:60
+#: includes/admin/trait-cmm-admin-design-tabs.php:62
 msgid "Presets"
 msgstr ""
 
@@ -1649,8 +1649,9 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cart.php:43
 #: includes/admin/trait-cmm-admin-design-categories.php:29
-#: includes/admin/trait-cmm-admin-design-dishes.php:69
-#: includes/admin/trait-cmm-admin-design-filters.php:152
+#: includes/admin/trait-cmm-admin-design-dish-window.php:42
+#: includes/admin/trait-cmm-admin-design-dishes.php:66
+#: includes/admin/trait-cmm-admin-design-filters.php:155
 #: includes/admin/trait-cmm-admin-design-menus.php:27
 msgid "Behaviour"
 msgstr ""
@@ -1703,13 +1704,14 @@ msgid "Where and how wide the cart opens, and the page behind it. Side: of the p
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cart.php:117
-#: includes/admin/trait-cmm-admin-design-dish-window.php:115
-#: includes/admin/trait-cmm-admin-design-dishes.php:174
-#: includes/admin/trait-cmm-admin-design-dishes.php:253
-#: includes/admin/trait-cmm-admin-design-filters.php:183
-#: includes/admin/trait-cmm-admin-design-menus.php:156
-#: includes/admin/trait-cmm-admin-design-pictures.php:108
-#: includes/admin/trait-cmm-admin-design-tabs.php:94
+#: includes/admin/trait-cmm-admin-design-cat-look.php:91
+#: includes/admin/trait-cmm-admin-design-dish-window.php:129
+#: includes/admin/trait-cmm-admin-design-dishes.php:170
+#: includes/admin/trait-cmm-admin-design-dishes.php:249
+#: includes/admin/trait-cmm-admin-design-filters.php:186
+#: includes/admin/trait-cmm-admin-design-menus.php:158
+#: includes/admin/trait-cmm-admin-design-pictures.php:105
+#: includes/admin/trait-cmm-admin-design-tabs.php:91
 msgid "Arrangement"
 msgstr ""
 
@@ -1718,26 +1720,28 @@ msgid "Side of the panel"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cart.php:123
+#: includes/admin/trait-cmm-admin-design-cat-look.php:94
 #: includes/admin/trait-cmm-admin-design-complex.php:121
 #: includes/admin/trait-cmm-admin-design-complex.php:176
-#: includes/admin/trait-cmm-admin-design-dish-content.php:89
-#: includes/admin/trait-cmm-admin-design-dish-content.php:126
-#: includes/admin/trait-cmm-admin-design-menus.php:159
-#: includes/admin/trait-cmm-admin-design-tabs.php:253
-#: includes/admin/trait-cmm-admin-design-tabs.php:269
+#: includes/admin/trait-cmm-admin-design-dish-content.php:95
+#: includes/admin/trait-cmm-admin-design-dish-content.php:132
+#: includes/admin/trait-cmm-admin-design-menus.php:161
+#: includes/admin/trait-cmm-admin-design-tabs.php:259
+#: includes/admin/trait-cmm-admin-design-tabs.php:275
 #: includes/admin/trait-cmm-admin-fields-box.php:22
 #: includes/admin/trait-cmm-admin-fields.php:259
 msgid "Right"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cart.php:124
-#: includes/admin/trait-cmm-admin-design-cart.php:278
+#: includes/admin/trait-cmm-admin-design-cart.php:281
+#: includes/admin/trait-cmm-admin-design-cat-look.php:93
 #: includes/admin/trait-cmm-admin-design-complex.php:119
 #: includes/admin/trait-cmm-admin-design-complex.php:175
-#: includes/admin/trait-cmm-admin-design-dish-content.php:88
-#: includes/admin/trait-cmm-admin-design-menus.php:158
-#: includes/admin/trait-cmm-admin-design-tabs.php:253
-#: includes/admin/trait-cmm-admin-design-tabs.php:269
+#: includes/admin/trait-cmm-admin-design-dish-content.php:94
+#: includes/admin/trait-cmm-admin-design-menus.php:160
+#: includes/admin/trait-cmm-admin-design-tabs.php:259
+#: includes/admin/trait-cmm-admin-design-tabs.php:275
 #: includes/admin/trait-cmm-admin-fields-box.php:22
 #: includes/admin/trait-cmm-admin-fields.php:257
 msgid "Left"
@@ -1756,7 +1760,7 @@ msgid "Empty: as now. The panel at the side or the window in the middle (Presets
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cart.php:171
-#: includes/admin/trait-cmm-admin-design-cart.php:182
+#: includes/admin/trait-cmm-admin-design-cart.php:183
 msgid "Look of the cart"
 msgstr ""
 
@@ -1781,31 +1785,90 @@ msgstr ""
 msgid "Total and bottom"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cart.php:234
+#: includes/admin/trait-cmm-admin-design-cart.php:180
+#: includes/admin/trait-cmm-admin-design-complex.php:86
+#: includes/admin/trait-cmm-admin-design-complex.php:137
+#: includes/admin/trait-cmm-admin-design-dish-content.php:33
+#: includes/admin/trait-cmm-admin-design-dish-content.php:270
+#: includes/admin/trait-cmm-admin-design-dish-window.php:61
+msgid "Button"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:237
 msgid "Line between the dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cart.php:279
+#: includes/admin/trait-cmm-admin-design-cart.php:282
 #: includes/admin/trait-cmm-admin-design-complex.php:120
 #: includes/admin/trait-cmm-admin-fields.php:258
 msgid "Centre"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cart.php:306
+#: includes/admin/trait-cmm-admin-design-cart.php:309
 #: includes/admin/trait-cmm-admin-design-complex.php:163
-#: includes/admin/trait-cmm-admin-design-dish-content.php:62
-#: includes/admin/trait-cmm-admin-design-dish-window.php:163
+#: includes/admin/trait-cmm-admin-design-dish-content.php:68
+#: includes/admin/trait-cmm-admin-design-dish-window.php:167
 msgid "Show the photo"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cart.php:313
+#: includes/admin/trait-cmm-admin-design-cart.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:179
-#: includes/admin/trait-cmm-admin-design-dish-content.php:92
+#: includes/admin/trait-cmm-admin-design-dish-content.php:98
 msgid "Picture size"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cart.php:401
+#: includes/admin/trait-cmm-admin-design-cart.php:404
 msgid "Line over the total"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:430
+msgid "“Continue to order” under the total: the main or the second button (their look: Basics → Buttons), full width or as wide as its text. Its text: Settings → Texts. On the website it shows only when an order form is set up (Settings → Connecting to the website); the preview shows it always."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:433
+msgid "Button “Continue to order”"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:435
+msgid "The order form is not set up yet: on the website the cart has no “Continue to order” until it is (Settings → Connecting to the website)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:438
+#: includes/admin/trait-cmm-admin-design-complex.php:144
+#: includes/admin/trait-cmm-admin-design-complex.php:262
+#: includes/admin/trait-cmm-admin-design-dish-content.php:268
+#: includes/admin/trait-cmm-admin-design-filters.php:261
+msgid "Look"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:440
+#: includes/admin/trait-cmm-admin-design-complex.php:265
+#: includes/helpers/looks-buttons-cart.php:20
+msgid "Main button"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:441
+#: includes/admin/trait-cmm-admin-design-complex.php:266
+msgid "Second button"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:444
+#: includes/admin/trait-cmm-admin-design-complex.php:143
+#: includes/admin/trait-cmm-admin-design-complex.php:261
+#: includes/admin/trait-cmm-admin-design-dish-content.php:266
+#: includes/admin/trait-cmm-admin-design-dish-window.php:353
+#: includes/admin/trait-cmm-admin-fields-box.php:289
+#: includes/admin/trait-cmm-admin-fields-box.php:306
+msgid "Width"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:444
+#: includes/helpers/looks-buttons-cart.php:218
+msgid "Full width"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cart.php:444
+msgid "As wide as its text"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:52
@@ -1817,28 +1880,27 @@ msgid "The picture of each category above its dishes, on each screen (the icons 
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:66
-#: includes/admin/trait-cmm-admin-design-categories.php:97
+#: includes/admin/trait-cmm-admin-design-categories.php:100
 #: includes/admin/trait-cmm-admin-design-complex.php:46
 #: includes/admin/trait-cmm-admin-design-complex.php:83
-#: includes/admin/trait-cmm-admin-design-dish-content.php:27
-#: includes/admin/trait-cmm-admin-design-dish-window.php:45
+#: includes/admin/trait-cmm-admin-design-dish-content.php:29
+#: includes/admin/trait-cmm-admin-design-dish-window.php:57
 #: includes/admin/trait-cmm-admin-design-menus.php:59
-#: includes/admin/trait-cmm-admin-design-menus.php:132
-#: includes/admin/trait-cmm-admin-design-pictures.php:136
-#: includes/admin/trait-cmm-admin-design-tabs.php:127
-#: includes/admin/trait-cmm-admin-design-tabs.php:309
+#: includes/admin/trait-cmm-admin-design-menus.php:134
+#: includes/admin/trait-cmm-admin-design-pictures.php:133
+#: includes/admin/trait-cmm-admin-design-tabs.php:123
 #: includes/admin/trait-cmm-admin-shortcodes.php:573
 #: includes/helpers/features.php:83
 msgid "Photo"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:75
-#: includes/admin/trait-cmm-admin-design-menus.php:141
+#: includes/admin/trait-cmm-admin-design-menus.php:143
 msgid "Alignment"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:83
-#: includes/admin/trait-cmm-admin-design-menus.php:149
+#: includes/admin/trait-cmm-admin-design-menus.php:151
 msgid "Over the top edge"
 msgstr ""
 
@@ -1846,88 +1908,89 @@ msgstr ""
 msgid "The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:90
+#: includes/admin/trait-cmm-admin-design-cat-look.php:89
+#: includes/admin/trait-cmm-admin-design-menus.php:156
+msgid "Photo at the side, Name above the photo: the photo in its column at the left or the right of the dishes. On a phone the photo stands over them."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-cat-look.php:104
 msgid "The box of the photo on each screen (the icons choose the screen): Margin round it (Bottom: the space to the name), Border, Padding – the space between the border and the picture, a frame inside – and the corners. Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. Off: as now."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:93
+#: includes/admin/trait-cmm-admin-design-cat-look.php:108
 msgid "Style of the photo"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:109
-#: includes/admin/trait-cmm-admin-design-menus.php:184
+#: includes/admin/trait-cmm-admin-design-cat-look.php:125
+#: includes/admin/trait-cmm-admin-design-menus.php:186
 msgid "The shadow of the photo; off by default."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:129
+#: includes/admin/trait-cmm-admin-design-cat-look.php:145
 msgid "The name of the complex menu in its block, on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:129
+#: includes/admin/trait-cmm-admin-design-cat-look.php:145
 msgid "The name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines, so the page keeps its headings. On a single page: heading=\"no\" in the shortcode."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:137
+#: includes/admin/trait-cmm-admin-design-cat-look.php:153
 #: includes/helpers/fonts.php:181
 msgid "Category name"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:185
+#: includes/admin/trait-cmm-admin-design-cat-look.php:201
 msgid "The description of the menu (Menus → the menu → Description) under its name, on each screen (empty on a tablet or phone: as on the larger screen)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:185
+#: includes/admin/trait-cmm-admin-design-cat-look.php:201
 msgid "Under the name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_desc=\"yes\" or cat_desc=\"no\" in the shortcode. [cmm_category id=\"…\" show=\"description\"] shows it in either case."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:192
+#: includes/admin/trait-cmm-admin-design-cat-look.php:208
 #: includes/helpers/fonts.php:182
 msgid "Description of a category"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:211
+#: includes/admin/trait-cmm-admin-design-cat-look.php:227
 msgid "Where the block of the description stands when it is narrower than the column (Width)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:240
+#: includes/admin/trait-cmm-admin-design-cat-look.php:256
 msgid "The block of the complex menu – its picture, name, description, dishes and price together: the space around it, a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:240
+#: includes/admin/trait-cmm-admin-design-cat-look.php:256
 msgid "The block of each category – its picture, name, description and dishes together: the space around it (Margin: the space between the categories, empty: 36px under each), a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen. Sub-categories are inside it."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:248
+#: includes/admin/trait-cmm-admin-design-cat-look.php:265
 msgid "Style of the complex menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:248
-msgid "Style of a category"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-cat-look.php:275
+#: includes/admin/trait-cmm-admin-design-cat-look.php:293
 msgid "A thin second frame inside the block, this far from its edge – as a sheet with a double line."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:278
+#: includes/admin/trait-cmm-admin-design-cat-look.php:296
 msgid "Inner line"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:281
+#: includes/admin/trait-cmm-admin-design-cat-look.php:299
 msgid "Distance from the edge"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:285
+#: includes/admin/trait-cmm-admin-design-cat-look.php:303
 #: includes/admin/trait-cmm-admin-fields-box.php:372
 msgid "Line thickness"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:290
+#: includes/admin/trait-cmm-admin-design-cat-look.php:308
 msgid "Inner line: colour"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:295
-#: includes/admin/trait-cmm-admin-design-menus.php:332
+#: includes/admin/trait-cmm-admin-design-cat-look.php:313
+#: includes/admin/trait-cmm-admin-design-menus.php:337
 msgid "The shadow of the block; off by default."
 msgstr ""
 
@@ -1979,13 +2042,28 @@ msgstr ""
 msgid "Repeat the menus’ design"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-categories.php:101
-msgid "What each category shows above its dishes and how: its photo, its name and its description, each in its tab, on each screen."
+#: includes/admin/trait-cmm-admin-design-categories.php:99
+#: includes/admin/trait-cmm-admin-design-dish-content.php:28
+#: includes/admin/trait-cmm-admin-design-dish-window.php:56
+#: includes/admin/trait-cmm-admin-design-dish-window.php:375
+#: includes/admin/trait-cmm-admin-design-dishes.php:295
+#: includes/admin/trait-cmm-admin-design-filters.php:129
+#: includes/admin/trait-cmm-admin-design-filters.php:294
+#: includes/admin/trait-cmm-admin-design-menus.php:58
+#: includes/admin/trait-cmm-admin-design-menus.php:323
+#: includes/admin/trait-cmm-admin-design-pictures.php:138
+#: includes/admin/trait-cmm-admin-design-pictures.php:360
+#: includes/admin/trait-cmm-admin-design-tabs.php:127
+msgid "Block"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-categories.php:105
-#: includes/admin/trait-cmm-admin-design-categories.php:106
-msgid "Content of a category"
+#: includes/admin/trait-cmm-admin-design-categories.php:104
+msgid "How each category looks above its dishes, each in its tab, on each screen: the block round its photo, name, description and dishes (the space around it, a frame, the space inside, the corners, a background, an inner line and a shadow; empty: as now), then the photo, the name and the description. Empty on a tablet or phone: as on the larger screen."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-categories.php:108
+#: includes/admin/trait-cmm-admin-design-categories.php:109
+msgid "Style of a category"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:43
@@ -2003,14 +2081,6 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:81
 msgid "What the dishes of a complex menu show (their own settings, not the dish cards’). Compact shows the names only. Empty: as the dish cards (their own sizes and line heights greyed, else their preset’s); a value of its own overrides them."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-complex.php:86
-#: includes/admin/trait-cmm-admin-design-complex.php:137
-#: includes/admin/trait-cmm-admin-design-dish-content.php:31
-#: includes/admin/trait-cmm-admin-design-dish-content.php:264
-#: includes/admin/trait-cmm-admin-design-dish-window.php:49
-msgid "Button"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:91
@@ -2031,13 +2101,13 @@ msgid "At the bottom of the screen (sticky)"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:130
-#: includes/admin/trait-cmm-admin-design-dish-content.php:114
-#: includes/admin/trait-cmm-admin-design-dish-content.php:123
-#: includes/admin/trait-cmm-admin-design-dishes.php:178
-#: includes/admin/trait-cmm-admin-design-filters.php:265
-#: includes/admin/trait-cmm-admin-design-pictures.php:227
-#: includes/admin/trait-cmm-admin-design-tabs.php:253
-#: includes/admin/trait-cmm-admin-design-tabs.php:269
+#: includes/admin/trait-cmm-admin-design-dish-content.php:120
+#: includes/admin/trait-cmm-admin-design-dish-content.php:129
+#: includes/admin/trait-cmm-admin-design-dishes.php:174
+#: includes/admin/trait-cmm-admin-design-filters.php:268
+#: includes/admin/trait-cmm-admin-design-pictures.php:222
+#: includes/admin/trait-cmm-admin-design-tabs.php:259
+#: includes/admin/trait-cmm-admin-design-tabs.php:275
 #: includes/admin/trait-cmm-admin-fields-box.php:340
 msgid "Placement"
 msgstr ""
@@ -2064,30 +2134,14 @@ msgstr ""
 msgid "Add the menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-complex.php:143
-#: includes/admin/trait-cmm-admin-design-complex.php:261
-#: includes/admin/trait-cmm-admin-design-dish-content.php:260
-#: includes/admin/trait-cmm-admin-design-dish-window.php:348
-#: includes/admin/trait-cmm-admin-fields-box.php:289
-#: includes/admin/trait-cmm-admin-fields-box.php:306
-msgid "Width"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-complex.php:144
-#: includes/admin/trait-cmm-admin-design-complex.php:262
-#: includes/admin/trait-cmm-admin-design-dish-content.php:262
-#: includes/admin/trait-cmm-admin-design-filters.php:258
-msgid "Look"
-msgstr ""
-
 #: includes/admin/trait-cmm-admin-design-complex.php:147
-#: includes/helpers/looks-menus.php:248
+#: includes/helpers/looks-menus.php:264
 #: includes/helpers/looks-tabs-search.php:74
 msgid "Outline"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:172
-#: includes/admin/trait-cmm-admin-design-dish-content.php:85
+#: includes/admin/trait-cmm-admin-design-dish-content.php:91
 #: includes/admin/trait-cmm-admin-fields-box.php:367
 #: includes/admin/trait-cmm-admin-shortcodes.php:81
 #: includes/admin/trait-cmm-admin-shortcodes.php:514
@@ -2096,45 +2150,45 @@ msgid "Picture"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:201
-#: includes/admin/trait-cmm-admin-design-dish-content.php:188
+#: includes/admin/trait-cmm-admin-design-dish-content.php:194
 msgid "Description in the card"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:206
-#: includes/admin/trait-cmm-admin-design-dish-content.php:192
+#: includes/admin/trait-cmm-admin-design-dish-content.php:198
 msgid "Shortened to %d line"
 msgid_plural "Shortened to %d lines"
 msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:208
-#: includes/admin/trait-cmm-admin-design-dish-content.php:194
+#: includes/admin/trait-cmm-admin-design-dish-content.php:200
 msgid "Whole description"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:215
-#: includes/admin/trait-cmm-admin-design-dish-content.php:202
-#: includes/admin/trait-cmm-admin-design-dish-window.php:298
+#: includes/admin/trait-cmm-admin-design-dish-content.php:208
+#: includes/admin/trait-cmm-admin-design-dish-window.php:302
 msgid "Diets and allergens on the cards"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:218
-#: includes/admin/trait-cmm-admin-design-dish-content.php:204
-#: includes/admin/trait-cmm-admin-design-dish-window.php:300
+#: includes/admin/trait-cmm-admin-design-dish-content.php:210
+#: includes/admin/trait-cmm-admin-design-dish-window.php:304
 #: includes/admin/trait-cmm-admin-design-filters.php:55
 msgid "Text only"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:218
-#: includes/admin/trait-cmm-admin-design-dish-content.php:204
-#: includes/admin/trait-cmm-admin-design-dish-window.php:300
+#: includes/admin/trait-cmm-admin-design-dish-content.php:210
+#: includes/admin/trait-cmm-admin-design-dish-window.php:304
 #: includes/admin/trait-cmm-admin-design-filters.php:54
 msgid "Icon only (the name as a tip)"
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-complex.php:224
-#: includes/admin/trait-cmm-admin-design-dish-content.php:210
-#: includes/admin/trait-cmm-admin-design-dish-window.php:306
+#: includes/admin/trait-cmm-admin-design-dish-content.php:216
+#: includes/admin/trait-cmm-admin-design-dish-window.php:310
 #: includes/admin/trait-cmm-admin-design-filters.php:76
 #: includes/admin/trait-cmm-admin-shortcodes.php:580
 #: includes/helpers/features.php:85
@@ -2171,314 +2225,287 @@ msgstr ""
 msgid "Chosen"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-complex.php:265
-#: includes/helpers/looks-buttons-cart.php:20
-msgid "Main button"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-complex.php:266
-msgid "Second button"
-msgstr ""
-
 #: includes/admin/trait-cmm-admin-design-dish-content.php:25
 msgid "What the dish cards show and how, for all menus: each part in its tab. What is off here is still in the dish window (Dish window → Content of the window). Empty: as now; on each screen, empty on a tablet or phone: as on the larger screen. The dish window takes the fonts and colours set here, unless it has its own. Photo: on a single page it can be changed with the shortcode options (Settings → Shortcodes). The look of the button: Basics → Buttons."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-dish-content.php:35
-#: includes/admin/trait-cmm-admin-design-dish-content.php:36
-msgid "Content of the cards"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:70
-msgid "The shape of the photos in the grid, width : height; the photo is cut to it (the text on the photo: the whole card). Empty: as the preset (its numbers greyed). Empty on a tablet or phone: as on the larger screen."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:111
-#: includes/admin/trait-cmm-admin-design-dish-window.php:226
-msgid "Show the price"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:116
-#: includes/admin/trait-cmm-admin-design-dish-content.php:127
-msgid "Under the name"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:117
-msgid "On the picture"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:137
-msgid "A dotted line from the name to the price, as in a restaurant menu: in a list with the price on the right. On each screen (the icons at the right choose the screen). Empty: dotted, 2px, the colour of the lines."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:143
-#: includes/admin/trait-cmm-admin-design-dish-window.php:251
-msgid "Dots between the name and the price"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:161
-#: includes/admin/trait-cmm-admin-design-dish-window.php:269
-msgid "Colour of the dots"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:233
-#: includes/admin/trait-cmm-admin-design-dish-window.php:339
-msgid "The icon of the cart on the website (Appearance → Cart icon: the standard cart or your own picture)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:234
-msgid "The round “+” takes the place of the “Add” button: then there is no quantity, no “Cart” button and no width by it (a dish without a photo shows “Add” alone)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:236
-#: includes/admin/trait-cmm-admin-design-dish-window.php:334
-msgid "Button “Add” (to the cart)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:240
-#: includes/admin/trait-cmm-admin-design-dish-content.php:243
-msgid "Round “+” on the photo instead of the “Add” button"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:246
-#: includes/admin/trait-cmm-admin-design-dish-window.php:335
-msgid "Quantity (− 1 +) by “Add”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:249
-msgid "A “Cart” button on the cards, by “Add”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:250
-#: includes/admin/trait-cmm-admin-design-dish-window.php:340
-msgid "An icon on the “Cart” button"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:256
-msgid "The “Add” of the dish cards: the main button, or a text link with an arrow in the main button’s colour (in capitals, underlined; added: “✓ Added” in green). The round + on a photo stays as it is. The texts: empty – “Add” and “Added” in the language of the website; the dish window takes them unless it has its own. Colour when added: the text of “✓ Added”; empty – the main colour on the button, green on the link."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:265
-msgid "Text with an arrow (ORDER →)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:269
-#: includes/helpers/looks-dishes.php:439
-msgid "Add"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:271
-#: includes/admin/trait-cmm-admin-design-dish-window.php:352
-msgid "Text when added"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:272
-#: includes/helpers/looks-dishes.php:439
-msgid "Added"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:276
-#: includes/admin/trait-cmm-admin-design-dish-content.php:277
-msgid "Colour when added"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:43
-msgid "What the window shows and how: each part in its tab. Empty: as the dish cards (Dish cards → Content of the cards; their size and line height greyed where they are set), else as the layout (greyed). On each screen; empty on a tablet or phone: as on the larger screen. Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). The look of the button: Basics → Buttons."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:52
-#: includes/admin/trait-cmm-admin-design-dish-window.php:53
-msgid "Content of the window"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:81
-msgid "Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:111
-msgid "Width: the most the window takes; on a narrower screen it is narrower. Empty on the computer: the layout’s (the greyed number); on a tablet or phone: as on the larger screen."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:112
-msgid "Where and how wide the window opens, and the page behind it. On a phone: from the bottom, in the middle or the whole screen. Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred. “×”: the button that closes the window; its background and colour are also those of ‹ › (the next and the previous dish). Empty: as now (the greyed value)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:119
-msgid "On a phone"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:121
-msgid "From the bottom"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:122
-msgid "In the middle"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:123
-msgid "The whole screen"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:136
-msgid "Size of “×”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:137
-#: includes/admin/trait-cmm-admin-design-dish-window.php:138
-msgid "Background of “×”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:140
-#: includes/admin/trait-cmm-admin-design-dish-window.php:141
-msgid "Colour of “×”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:246
-msgid "A dotted line from the name to the price, as in a restaurant menu. On each screen (the icons at the right choose the screen). Empty: dotted, 2px, the colour of the lines."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:338
-msgid "A “Cart” button in the dish window, by “Add”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:345
-msgid "The texts of “Add” in the dish window. Empty: as on the dish cards (Dish cards → Content of the cards → Button)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:368
-msgid "Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:370
-msgid "Style of the dish window"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:390
-msgid "The window’s shadow; on by default, as now."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:66
-msgid "Off: a click on a dish shows its whole description in the card. On: the dish opens in a window (its settings: the tab Dish window). What the cards leave out (Content of the cards) the window can still show."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:73
-msgid "A category with many dishes shows its first ones and a button “Show all dishes” for the rest. While a visitor searches or filters, every matching dish is shown. On a single page: more=\"6\" or more=\"no\" in the shortcode. Complex menus are always shown whole."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:76
-msgid "A click on a dish opens it in a window"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:78
-#: includes/admin/trait-cmm-admin-design-dishes.php:79
-msgid "The card rises a little under the mouse"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:80
-msgid "Show only the first dishes of a category, with a button for the rest"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:84
-msgid "Dishes at first"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:84
-msgid "Empty on a tablet or phone: as on the larger screen. In two or more columns an even number fills the last row."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:98
-msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → Shortcodes); that page then takes the settings of its view from here."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:101
-#: includes/admin/trait-cmm-admin-design-dishes.php:103
-msgid "Card view"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:128
-msgid "The look the cards start from: its margins, padding, radius, columns and placement show greyed in the fields below. A value of its own overrides it; Default: as the preset."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:170
-msgid "Columns Default (on a tablet or phone: Auto): as many cards as fit, each at least 250 px wide (on a phone one). Empty on a tablet or phone: as on the larger screen."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:171
-msgid "Under the photo: the name, price and text below the picture. On the photo: over the picture, in white; the overlay darkens it so the text can be read. Gradient: dark behind the text only. Whole photo: its colour and transparency in each state (empty: black, 40% normal, 50% hover)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:181
-#: includes/admin/trait-cmm-admin-design-pictures.php:230
-msgid "Under the photo"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:182
-#: includes/admin/trait-cmm-admin-design-pictures.php:231
-msgid "On the photo"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:186
-#: includes/admin/trait-cmm-admin-design-pictures.php:234
-#: includes/admin/trait-cmm-admin-design-tabs.php:237
-msgid "Kind"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:189
-#: includes/admin/trait-cmm-admin-design-pictures.php:237
-msgid "Gradient"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:190
-#: includes/admin/trait-cmm-admin-design-pictures.php:238
-msgid "Whole photo"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:191
-#: includes/admin/trait-cmm-admin-design-pictures.php:239
-msgid "No overlay"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:218
-msgid "Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Its numbers show greyed in the fields below; a value of its own overrides it, Default: as the preset."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:250
-msgid "Columns: the list in more columns. Empty or Default: as the preset (its numbers greyed); on a tablet or phone: as on the larger screen. The picture: Content of the cards → Photo."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:255
-msgid "Default: 2 on a computer and a tablet, 1 on a phone. Empty on a tablet or phone: as on the larger screen when that one is set."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:263
-msgid "Only on the screens where the list has 2 or 3 columns (Columns)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:267
-msgid "A line between the columns"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:272
-msgid "Colour of the line between the columns"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:290
-msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:290
-msgid "Empty: as now (the colour shown); hover empty: as normal."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:290
-msgid "Off: the cards as now, their colours too; what is set here is kept for later."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:299
+#: includes/admin/trait-cmm-admin-design-dish-content.php:37
+#: includes/admin/trait-cmm-admin-design-dish-content.php:38
 msgid "Style of the dish card"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-dishes.php:324
+#: includes/admin/trait-cmm-admin-design-dish-content.php:76
+msgid "The shape of the photos in the grid, width : height; the photo is cut to it (the text on the photo: the whole card). Empty: as the preset (its numbers greyed). Empty on a tablet or phone: as on the larger screen."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:117
+#: includes/admin/trait-cmm-admin-design-dish-window.php:230
+msgid "Show the price"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:122
+#: includes/admin/trait-cmm-admin-design-dish-content.php:133
+msgid "Under the name"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:123
+msgid "On the picture"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:143
+msgid "A dotted line from the name to the price, as in a restaurant menu: in a list with the price on the right. On each screen (the icons at the right choose the screen). Empty: dotted, 2px, the colour of the lines."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:149
+#: includes/admin/trait-cmm-admin-design-dish-window.php:255
+msgid "Dots between the name and the price"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:167
+#: includes/admin/trait-cmm-admin-design-dish-window.php:273
+msgid "Colour of the dots"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:239
+#: includes/admin/trait-cmm-admin-design-dish-window.php:344
+msgid "The icon of the cart on the website (Appearance → Cart icon: the standard cart or your own picture)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:240
+msgid "The round “+” takes the place of the “Add” button: then there is no quantity, no “Cart” button and no width by it (a dish without a photo shows “Add” alone)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:242
+#: includes/admin/trait-cmm-admin-design-dish-window.php:338
+msgid "Button “Add” (to the cart)"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:246
+#: includes/admin/trait-cmm-admin-design-dish-content.php:249
+msgid "Round “+” on the photo instead of the “Add” button"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:252
+#: includes/admin/trait-cmm-admin-design-dish-window.php:339
+msgid "Quantity (− 1 +) by “Add”"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:255
+msgid "A “Cart” button on the cards, by “Add”"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:256
+#: includes/admin/trait-cmm-admin-design-dish-window.php:345
+msgid "An icon on the “Cart” button"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:262
+msgid "The “Add” of the dish cards: the main button, or a text link with an arrow in the main button’s colour (in capitals, underlined; added: “✓ Added” in green). The round + on a photo stays as it is. The texts: empty – “Add” and “Added” in the language of the website; the dish window takes them unless it has its own. Colour when added: the text of “✓ Added”; empty – the main colour on the button, green on the link."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:271
+msgid "Text with an arrow (ORDER →)"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:275
+#: includes/helpers/looks-dishes.php:440
+msgid "Add"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:277
+#: includes/admin/trait-cmm-admin-design-dish-window.php:357
+msgid "Text when added"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:278
+#: includes/helpers/looks-dishes.php:440
+msgid "Added"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:282
+#: includes/admin/trait-cmm-admin-design-dish-content.php:283
+msgid "Colour when added"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:39
+msgid "Off: a click on a dish shows its whole description in the card, and the settings of the window are hidden. On: the dish opens in a window, its look below. What the cards leave out (Style of the dish card) the window can still show."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:43
+msgid "A click on a dish opens it in a window"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:53
+msgid "What the window shows and how: each part in its tab. Empty: as the dish cards (Dish cards → Content of the cards; their size and line height greyed where they are set), else as the layout (greyed). On each screen; empty on a tablet or phone: as on the larger screen. Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). The look of the button: Basics → Buttons."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:64
+#: includes/admin/trait-cmm-admin-design-dish-window.php:65
+msgid "Style of the dish window"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:95
+msgid "Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:125
+msgid "Width: the most the window takes; on a narrower screen it is narrower. Empty on the computer: the layout’s (the greyed number); on a tablet or phone: as on the larger screen."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:126
+msgid "Where and how wide the window opens, and the page behind it. On a phone: from the bottom, in the middle or the whole screen. Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred. Empty: as now (the greyed value)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:133
+msgid "On a phone"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:135
+msgid "From the bottom"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:136
+msgid "In the middle"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:137
+msgid "The whole screen"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:250
+msgid "A dotted line from the name to the price, as in a restaurant menu. On each screen (the icons at the right choose the screen). Empty: dotted, 2px, the colour of the lines."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:340
+msgid "Button “×” to close the window"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:343
+msgid "A “Cart” button in the dish window, by “Add”"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:350
+msgid "The texts of “Add” in the dish window. Empty: as on the dish cards (Dish cards → Content of the cards → Button)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:374
+msgid "Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:395
+msgid "The window’s shadow; on by default, as now."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:70
+msgid "A category with many dishes shows its first ones and a button “Show all dishes” for the rest. While a visitor searches or filters, every matching dish is shown. On a single page: more=\"6\" or more=\"no\" in the shortcode. Complex menus are always shown whole."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:74
+#: includes/admin/trait-cmm-admin-design-dishes.php:75
+msgid "The card rises a little under the mouse"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:76
+msgid "Show only the first dishes of a category, with a button for the rest"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:80
+msgid "Dishes at first"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:80
+msgid "Empty on a tablet or phone: as on the larger screen. In two or more columns an even number fills the last row."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:94
+msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → Shortcodes); that page then takes the settings of its view from here."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:97
+#: includes/admin/trait-cmm-admin-design-dishes.php:99
+msgid "Card view"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:124
+msgid "The look the cards start from: its margins, padding, radius, columns and placement show greyed in the fields below. A value of its own overrides it; Default: as the preset."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:166
+msgid "Columns Default (on a tablet or phone: Auto): as many cards as fit, each at least 250 px wide (on a phone one). Empty on a tablet or phone: as on the larger screen."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:167
+msgid "Under the photo: the name, price and text below the picture. On the photo: over the picture, in white; the overlay darkens it so the text can be read. Gradient: dark behind the text only. Whole photo: its colour and transparency in each state (empty: black, 40% normal, 50% hover)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:177
+#: includes/admin/trait-cmm-admin-design-pictures.php:225
+msgid "Under the photo"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:178
+#: includes/admin/trait-cmm-admin-design-pictures.php:226
+msgid "On the photo"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:182
+#: includes/admin/trait-cmm-admin-design-pictures.php:229
+#: includes/admin/trait-cmm-admin-design-tabs.php:243
+msgid "Kind"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:185
+#: includes/admin/trait-cmm-admin-design-pictures.php:232
+msgid "Gradient"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:186
+#: includes/admin/trait-cmm-admin-design-pictures.php:233
+msgid "Whole photo"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:187
+#: includes/admin/trait-cmm-admin-design-pictures.php:234
+msgid "No overlay"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:214
+msgid "Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Its numbers show greyed in the fields below; a value of its own overrides it, Default: as the preset."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:246
+msgid "Columns: the list in more columns. Empty or Default: as the preset (its numbers greyed); on a tablet or phone: as on the larger screen. The picture: Content of the cards → Photo."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:251
+msgid "Default: 2 on a computer and a tablet, 1 on a phone. Empty on a tablet or phone: as on the larger screen when that one is set."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:259
+msgid "Only on the screens where the list has 2 or 3 columns (Columns)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:263
+msgid "A line between the columns"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:268
+msgid "Colour of the line between the columns"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:287
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:287
+msgid "Empty: as now (the colour shown); hover empty: as normal."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:287
+msgid "Off: the cards as now, their colours too; what is set here is kept for later."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:320
 msgid "Off: as now. hover: its own switch. On: a shadow on hover (empty numbers: as normal); off: no shadow."
 msgstr ""
 
@@ -2496,7 +2523,7 @@ msgstr ""
 
 #: includes/admin/trait-cmm-admin-design-filters.php:24
 #: includes/admin/trait-cmm-admin-design-filters.php:29
-#: includes/frontend/trait-cmm-frontend-tools.php:354
+#: includes/frontend/trait-cmm-frontend-tools.php:379
 msgid "Allergy filter"
 msgstr ""
 
@@ -2558,105 +2585,101 @@ msgstr ""
 msgid "Show the search field"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-filters.php:126
-msgid "How the search looks inside: its text, and the search button by the field – each in its tab."
+#: includes/admin/trait-cmm-admin-design-filters.php:127
+msgid "How the search looks, each in its tab: the block of the field (its space, frame, corners, background, border and shadow, normal and while typing; empty: as now), its text and the search button by the field."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-filters.php:129
-#: includes/admin/trait-cmm-admin-design-filters.php:253
+#: includes/admin/trait-cmm-admin-design-filters.php:131
+#: includes/admin/trait-cmm-admin-design-filters.php:256
 msgid "Search button"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-filters.php:132
-#: includes/admin/trait-cmm-admin-design-filters.php:133
-msgid "Content of the search"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:151
-msgid "The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:154
-msgid "Look for the words in"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:160
-msgid "Where to search"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:162
-msgid "In all menus (the chosen menu is set aside while searching)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:163
-msgid "Only in the chosen menu or category"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:167
-msgid "Show how many dishes were found"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:168
-msgid "Button “×” to empty the field"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:182
-msgid "The text in the field and “Dishes found:” can be changed in Settings → Texts."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:187
-msgid "Place of the field"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:188
-msgid "Above the choice of menu and categories"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:189
-msgid "Under the choice of menu and categories"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:190
-msgid "In one row with the filters"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:191
-msgid "Over the dishes (under the filters)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:209
-msgid "Font-family: the main font or the headings font (Basics → Fonts). Empty: as now (the text of the page)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:210
-msgid "Font-size on each screen: empty on the computer, as now (the text of the page); on a tablet or phone, as on the larger screen. Under 16 px on a phone, an iPhone zooms in when the field is touched."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:211
-msgid "focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:249
-msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Its colours and font: Basics → Buttons (the main button), as “Add” in the dish cards; its size and corners: the field’s."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:267
-msgid "In the field, on the right"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:268
-msgid "Next to the field"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:287
-msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-filters.php:290
+#: includes/admin/trait-cmm-admin-design-filters.php:134
+#: includes/admin/trait-cmm-admin-design-filters.php:135
 msgid "Style of the search"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-filters.php:320
+#: includes/admin/trait-cmm-admin-design-filters.php:154
+msgid "The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:157
+msgid "Look for the words in"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:163
+msgid "Where to search"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:165
+msgid "In all menus (the chosen menu is set aside while searching)"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:166
+msgid "Only in the chosen menu or category"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:170
+msgid "Show how many dishes were found"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:171
+msgid "Button “×” to empty the field"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:185
+msgid "The text in the field and “Dishes found:” can be changed in Settings → Texts."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:190
+msgid "Place of the field"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:191
+msgid "Above the choice of menu and categories"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:192
+msgid "Under the choice of menu and categories"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:193
+msgid "In one row with the filters"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:194
+msgid "Over the dishes (under the filters)"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:212
+msgid "Font-family: the main font or the headings font (Basics → Fonts). Empty: as now (the text of the page)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:213
+msgid "Font-size on each screen: empty on the computer, as now (the text of the page); on a tablet or phone, as on the larger screen. Under 16 px on a phone, an iPhone zooms in when the field is touched."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:214
+msgid "focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:252
+msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Its colours and font: Basics → Buttons (the main button), as “Add” in the dish cards; its size and corners: the field’s."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:270
+msgid "In the field, on the right"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:271
+msgid "Next to the field"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:292
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-filters.php:324
 msgid "The shadow of the field (and of the search button, when it is shown). focus: its own switch; on, a shadow while typing (empty numbers: as normal); off, none."
 msgstr ""
 
@@ -2680,14 +2703,6 @@ msgstr ""
 msgid "A click on a menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-menus.php:58
-#: includes/admin/trait-cmm-admin-design-menus.php:318
-#: includes/admin/trait-cmm-admin-design-pictures.php:142
-#: includes/admin/trait-cmm-admin-design-pictures.php:365
-#: includes/admin/trait-cmm-admin-design-tabs.php:132
-msgid "Block"
-msgstr ""
-
 #: includes/admin/trait-cmm-admin-design-menus.php:63
 msgid "How each menu looks above its dishes, each in its tab, on each screen: the block round its photo, name and description (the space around it – empty: 18px under it –, a frame, the space inside, the corners, a background and a shadow; empty: as now), then the photo, the name and the description. Empty on a tablet or phone: as on the larger screen."
 msgstr ""
@@ -2697,250 +2712,239 @@ msgstr ""
 msgid "Style of the menu"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-menus.php:91
+#: includes/admin/trait-cmm-admin-design-menus.php:93
 msgid "The look a menu starts from: its photo, its name, its description and its dishes. Photo at the side: the photo in a column of its own, at the left or the right, the name, the description and the dishes in the other. Name above the photo: the name and the description over the two columns. On a phone one under the other. The photo shows while it is on (Style of the menu → Photo). The settings below change it."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-menus.php:123
+#: includes/admin/trait-cmm-admin-design-menus.php:93
+msgid "The look a category starts from: its photo, its name, its description and its dishes. Photo at the side: the photo in a column of its own, at the left or the right, the name, the description and the dishes in the other. Name above the photo: the name and the description over the two columns. On a phone one under the other. The photo shows while it is on (Style of a category → Photo). The settings below change it."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-menus.php:125
 msgid "The picture of each menu (Menus → the menu → Picture) over its name, on each screen (the icons at the right choose the screen). A menu without a picture: none. Aspect-ratio: empty, 16 : 9; the picture is cut to it."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-menus.php:149
+#: includes/admin/trait-cmm-admin-design-menus.php:151
 msgid "The photo goes this far up, over the top edge of the block of the menu (Style of the menu: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the photo. Give the block a margin at the top as big, so the photo does not cover what is above."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-menus.php:154
-msgid "Photo at the side, Name above the photo: the photo in its column at the left or the right of the dishes. On a phone the photo stands over them."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-menus.php:202
+#: includes/admin/trait-cmm-admin-design-menus.php:204
 msgid "The name of each menu over its dishes, on each screen (the icons at the right choose the screen). Off: only for screen readers and search engines, so the page keeps its headings. On a single page: title=\"no\" in the shortcode leaves it out."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-menus.php:250
+#: includes/admin/trait-cmm-admin-design-menus.php:252
 msgid "The description of each menu (Menus → the menu → Description) under its name, on each screen (the icons at the right choose the screen). On a single page: intro=\"no\" in the shortcode leaves it out."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-menus.php:317
+#: includes/admin/trait-cmm-admin-design-menus.php:322
 msgid "normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour); what is empty there is as in normal, only the space over and under it is 0."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-menus.php:361
-#: includes/admin/trait-cmm-admin-design-pictures.php:387
+#: includes/admin/trait-cmm-admin-design-menus.php:322
+msgid "normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour): its background, border and shadow, its size as in normal; what is empty there is as in normal."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-menus.php:370
+#: includes/admin/trait-cmm-admin-design-pictures.php:382
 #: includes/admin/trait-cmm-admin-fields-box.php:251
 msgid "As normal"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:110
+#: includes/admin/trait-cmm-admin-design-pictures.php:107
 msgid "A grid: the pictures in rows of the number of Columns. One row: all in one row, the visitor scrolls it sideways (Columns: how many show at a time). Empty on a tablet or phone: as on the larger screen."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:111
+#: includes/admin/trait-cmm-admin-design-pictures.php:108
 msgid "The pictures"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:111
+#: includes/admin/trait-cmm-admin-design-pictures.php:108
 msgid "In a grid"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:111
+#: includes/admin/trait-cmm-admin-design-pictures.php:108
 msgid "In one row"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:135
+#: includes/admin/trait-cmm-admin-design-pictures.php:132
 msgid "Caption block"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:138
+#: includes/admin/trait-cmm-admin-design-pictures.php:135
 #: includes/admin/trait-cmm-admin-shortcodes.php:497
 #: includes/cart/trait-cmm-cart-icon.php:40
 msgid "Number of dishes"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:145
+#: includes/admin/trait-cmm-admin-design-pictures.php:140
 msgid "What the pictures show and how, each in its tab: the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:149
+#: includes/admin/trait-cmm-admin-design-pictures.php:144
+msgid "How the category choice pictures look, each in its tab: the block of each picture (the space round it and inside, its frame, corners, the caption background, border and shadow in each state; empty: as the preset), the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:146
 msgid "How the menu choice pictures look, each in its tab: the block of each picture (the space round it and inside, its frame, corners, the caption background, border and shadow in each state; empty: as the preset), the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:151
-msgid "Content of the category choice pictures"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:151
-#: includes/admin/trait-cmm-admin-design-pictures.php:368
-msgid "Style of the menu choice pictures"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:201
-msgid "Zoom in on hover"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:222
-msgid "Under the photo: the name and the number of dishes below the picture. On the photo: over the picture, in white; the overlay darkens it so the text can be read. Gradient: dark behind the text only. Whole photo: its colour and transparency in each state (empty: black, 40% normal, 50% hover, as normal active). Default: under the photo; on the photo, a gradient."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:290
-msgid "Show the number of dishes"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:335
-msgid "Without a picture “All” shows small squares (“All” is not there when the buttons scroll to the category). The pictures of the categories: in each category (Categories → the category → Image); a category without one shows the first letter of its name. A menu inside the menu: its own picture."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:336
-msgid "Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:338
-msgid "Picture for “All”"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:357
-msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:358
-msgid "Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:359
-msgid "hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:368
+#: includes/admin/trait-cmm-admin-design-pictures.php:148
+#: includes/admin/trait-cmm-admin-design-pictures.php:363
 msgid "Style of the category choice pictures"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:405
-#: includes/admin/trait-cmm-admin-design-tabs.php:383
+#: includes/admin/trait-cmm-admin-design-pictures.php:148
+#: includes/admin/trait-cmm-admin-design-pictures.php:363
+msgid "Style of the menu choice pictures"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:196
+msgid "Zoom in on hover"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:217
+msgid "Under the photo: the name and the number of dishes below the picture. On the photo: over the picture, in white; the overlay darkens it so the text can be read. Gradient: dark behind the text only. Whole photo: its colour and transparency in each state (empty: black, 40% normal, 50% hover, as normal active). Default: under the photo; on the photo, a gradient."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:285
+msgid "Show the number of dishes"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:330
+msgid "Without a picture “All” shows small squares (“All” is not there when the buttons scroll to the category). The pictures of the categories: in each category (Categories → the category → Image); a category without one shows the first letter of its name. A menu inside the menu: its own picture."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:331
+msgid "Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:333
+msgid "Picture for “All”"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:352
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:353
+msgid "Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:354
+msgid "hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:400
+#: includes/admin/trait-cmm-admin-design-tabs.php:343
 msgid "hover and active: each has its own switch. On: a shadow in that state (empty numbers: as normal); off: no shadow."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:60
+#: includes/admin/trait-cmm-admin-design-tabs.php:57
 msgid "The look sets the numbers and colours that stay empty (greyed)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:93
+#: includes/admin/trait-cmm-admin-design-tabs.php:90
 msgid "Where the tabs stand in their row and the space between them. Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap). Empty gap: as the look (the greyed number)."
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:122
-#: includes/admin/trait-cmm-admin-design-tabs.php:354
+#: includes/admin/trait-cmm-admin-design-tabs.php:119
 msgid "Style of the menu choice tabs"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:122
-msgid "Content of the filter buttons"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:122
-msgid "Content of the category tabs"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:125
-msgid "What the menu tabs show and how: the small picture of each menu and the text of its name, each in its tab."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:125
-msgid "What the category tabs show and how: the small picture of each category and the text of its name, each in its tab."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:132
-#: includes/admin/trait-cmm-admin-design-tabs.php:351
-msgid "One tab"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:134
-msgid "How the menu tabs look, each in its tab: the block round all the tabs (its space, background, border and shadow; with a background it is also the bar that stays at the top), one tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:137
-msgid "What the filter buttons show and how: the text of each diet or allergen (its icon: Icons, above)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:174
-msgid "Empty: as now (font-size 0.92 of the text, font-weight 600)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:174
-msgid "Font-family: the main font or the headings font (Basics → Fonts). Color: as the look when empty, in each state."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:219
-msgid "On each screen (the switch by the title): the picture of each menu (Menus → a menu → Picture; none: only its name) or one icon on every tab, from the Font Awesome Free icons (CC BY 4.0). At the left or the right of the name; its size, corners and padding on each screen (empty on a tablet or phone: as on the larger screen); its background in each state (empty: as now), the icon its colour too (empty: the colour of the name)."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:239
-msgid "Menu picture"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
-msgid "Search icons"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
-msgid "Solid"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
-msgid "Regular"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
-msgid "No icons found."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:248
-#: includes/admin/trait-cmm-admin-design-tabs.php:249
-msgid "Choose an icon"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:254
-#: includes/admin/trait-cmm-admin-design-tabs.php:270
-msgid "Size"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:305
-msgid "The small picture of each menu (Menus → a menu → Picture); a menu without one shows only its name. On each screen; empty on a tablet or phone: as on the larger screen."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:305
-msgid "The small picture of each category (Dishes and categories → a category → Image); a category without one shows only its name. On each screen; empty on a tablet or phone: as on the larger screen."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:317
-msgid "Size of the picture (px)"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:318
-msgid "Shape of the picture"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:318
-msgid "Round"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:318
-msgid "Rounded square"
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:343
-msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:344
-msgid "padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval."
-msgstr ""
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:354
+#: includes/admin/trait-cmm-admin-design-tabs.php:119
 msgid "Style of the filter buttons"
 msgstr ""
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:354
+#: includes/admin/trait-cmm-admin-design-tabs.php:119
 msgid "Style of the category choice tabs"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:121
+msgid "What the menu tabs show and how: the small picture of each menu and the text of its name, each in its tab."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:121
+msgid "What the category tabs show and how: the small picture of each category and the text of its name, each in its tab."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:127
+#: includes/admin/trait-cmm-admin-design-tabs.php:315
+msgid "One button"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:127
+#: includes/admin/trait-cmm-admin-design-tabs.php:315
+msgid "One tab"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:130
+msgid "How the menu tabs look, each in its tab: the block round all the tabs (its space, background, border and shadow; with a background it is also the bar that stays at the top), one tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:130
+msgid "How the category tabs look, each in its tab: the block round all the tabs (its space, background, border and shadow; while it stays at the top its own colours and shadow), one tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each category or an icon and the text of its name."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:133
+msgid "How the filter buttons look, each in its tab: the block round all the buttons (its space, background, border and shadow; while it stays at the top its own colours and shadow), one button (its frame, background, border and shadow in each state; empty: as the preset) and the text of each diet or allergen (its icon: Icons, above)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:168
+msgid "Empty: as now (font-size 0.92 of the text, font-weight 600)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:168
+msgid "Font-family: the main font or the headings font (Basics → Fonts). Color: as the look when empty, in each state."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:220
+msgid "On each screen (the switch by the title): the picture of each menu (Menus → a menu → Picture; none: only its name) or one icon on every tab, from the Font Awesome Free icons (CC BY 4.0). At the left or the right of the name; its size, corners and padding on each screen (empty on a tablet or phone: as on the larger screen); its background in each state (empty: as now), the icon its colour too (empty: the colour of the name)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:220
+msgid "On each screen (the switch by the title): the picture of each category (Dishes and categories → a category → Image; none: its first letter) or one icon on every tab, from the Font Awesome Free icons (CC BY 4.0). At the left or the right of the name; its size, corners and padding on each screen (empty on a tablet or phone: as on the larger screen); its background in each state (empty: as now), the icon its colour too (empty: the colour of the name)."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:245
+msgid "Menu picture"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:245
+msgid "Category picture"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
+msgid "Search icons"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
+msgid "Solid"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
+msgid "Regular"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
+msgid "No icons found."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:254
+#: includes/admin/trait-cmm-admin-design-tabs.php:255
+msgid "Choose an icon"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:260
+#: includes/admin/trait-cmm-admin-design-tabs.php:276
+msgid "Size"
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:309
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state."
+msgstr ""
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:310
+msgid "padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval."
 msgstr ""
 
 #: includes/admin/trait-cmm-admin-fields-box.php:22
@@ -3954,7 +3958,7 @@ msgstr ""
 
 #: includes/cart/trait-cmm-cart-order.php:342
 #: includes/cart/trait-cmm-cart-order.php:378
-#: includes/cart/trait-cmm-cart-panel.php:121
+#: includes/cart/trait-cmm-cart-panel.php:123
 msgid "Number of persons"
 msgstr ""
 
@@ -3986,28 +3990,28 @@ msgstr ""
 msgid "Your order"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:123
+#: includes/cart/trait-cmm-cart-panel.php:125
 msgid "Fewer"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:130
+#: includes/cart/trait-cmm-cart-panel.php:132
 msgid "The cart is empty. Click “Add” on the dishes you want."
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:136
+#: includes/cart/trait-cmm-cart-panel.php:138
 msgid "Continue to order"
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:141
+#: includes/cart/trait-cmm-cart-panel.php:143
 msgid "Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Connecting to the website."
 msgstr ""
 
-#: includes/cart/trait-cmm-cart-panel.php:168
+#: includes/cart/trait-cmm-cart-panel.php:170
 msgid "Back to the cart"
 msgstr ""
 
-#: includes/db/trait-cmm-db-dishes.php:207
-#: includes/db/trait-cmm-db-menus.php:245
+#: includes/db/trait-cmm-db-dishes.php:206
+#: includes/db/trait-cmm-db-menus.php:244
 msgid "%s (copy)"
 msgstr ""
 
@@ -4086,7 +4090,7 @@ msgid "give the dish: [cmm_dish_info id=\"…\"]."
 msgstr ""
 
 #: includes/frontend/trait-cmm-frontend-info.php:40
-#: includes/frontend/trait-cmm-frontend-parts.php:298
+#: includes/frontend/trait-cmm-frontend-parts.php:303
 msgid "the dish is in no menu shown on the website."
 msgstr ""
 
@@ -4102,32 +4106,32 @@ msgstr ""
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:367
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:376
 #: includes/frontend/trait-cmm-frontend-render.php:204
 msgid "No dishes match the search or filter."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-parts.php:293
+#: includes/frontend/trait-cmm-frontend-parts.php:298
 msgid "give the dish: [cmm_dish id=\"…\"]."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-parts.php:324
+#: includes/frontend/trait-cmm-frontend-parts.php:329
 msgid "the filters are turned off (Settings → Appearance → Filters)."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-parts.php:339
+#: includes/frontend/trait-cmm-frontend-parts.php:344
 msgid "give a menu shown on the website: [cmm_categories menu=\"…\"]."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-parts.php:374
+#: includes/frontend/trait-cmm-frontend-parts.php:379
 msgid "none of the menus given is shown on the website: [cmm_menus menus=\"…\"]."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-parts.php:389
+#: includes/frontend/trait-cmm-frontend-parts.php:394
 msgid "fewer than two menus are shown on the website: nothing to choose."
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-parts.php:422
+#: includes/frontend/trait-cmm-frontend-parts.php:427
 msgid "give a complex menu (fixed price) shown on the website: [cmm_menu_price menu=\"…\"]."
 msgstr ""
 
@@ -4192,12 +4196,12 @@ msgstr ""
 msgid "Dishes found:"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-tools.php:350
-#: includes/frontend/trait-cmm-frontend-tools.php:354
+#: includes/frontend/trait-cmm-frontend-tools.php:375
+#: includes/frontend/trait-cmm-frontend-tools.php:379
 msgid "Hide dishes that contain:"
 msgstr ""
 
-#: includes/frontend/trait-cmm-frontend-tools.php:358
+#: includes/frontend/trait-cmm-frontend-tools.php:383
 msgid "Clear filters"
 msgstr ""
 
@@ -4254,7 +4258,7 @@ msgid "White"
 msgstr ""
 
 #: includes/helpers/core.php:23 includes/helpers/looks-dish-window.php:17
-#: includes/helpers/looks-dishes.php:127 includes/helpers/looks-dishes.php:160
+#: includes/helpers/looks-dishes.php:128 includes/helpers/looks-dishes.php:161
 #: includes/helpers/looks-menus.php:20
 msgid "Classic"
 msgstr ""
@@ -4263,23 +4267,23 @@ msgstr ""
 msgid "Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top."
 msgstr ""
 
-#: includes/helpers/core.php:175
+#: includes/helpers/core.php:222
 msgid "Insert image"
 msgstr ""
 
-#: includes/helpers/core.php:178
+#: includes/helpers/core.php:225
 msgid "Paragraph"
 msgstr ""
 
-#: includes/helpers/core.php:178
+#: includes/helpers/core.php:225
 msgid "Heading 3"
 msgstr ""
 
-#: includes/helpers/core.php:178
+#: includes/helpers/core.php:225
 msgid "Heading 4"
 msgstr ""
 
-#: includes/helpers/core.php:178
+#: includes/helpers/core.php:225
 msgid "Heading 5"
 msgstr ""
 
@@ -4677,37 +4681,33 @@ msgstr ""
 msgid "Other buttons"
 msgstr ""
 
-#: includes/helpers/looks-buttons-cart.php:218
-msgid "Full width"
-msgstr ""
-
 #: includes/helpers/looks-dish-window.php:18
 #: includes/helpers/looks-menus.php:21
 msgid "Photo at the side"
 msgstr ""
 
-#: includes/helpers/looks-dishes.php:170
+#: includes/helpers/looks-dishes.php:171
 msgid "Text over the photo"
 msgstr ""
 
-#: includes/helpers/looks-dishes.php:180
+#: includes/helpers/looks-dishes.php:181
 msgid "Minimal"
 msgstr ""
 
-#: includes/helpers/looks-dishes.php:285
+#: includes/helpers/looks-dishes.php:286
 msgid "Cards"
 msgstr ""
 
-#: includes/helpers/looks-dishes.php:286
+#: includes/helpers/looks-dishes.php:287
 msgid "Lines between the dishes"
 msgstr ""
 
-#: includes/helpers/looks-dishes.php:287
+#: includes/helpers/looks-dishes.php:288
 msgid "Restaurant menu"
 msgstr ""
 
 #: includes/helpers/looks-menu-tiles.php:20
-#: includes/helpers/looks-menus.php:220
+#: includes/helpers/looks-menus.php:236
 msgid "Name under the picture"
 msgstr ""
 
@@ -4716,7 +4716,7 @@ msgid "Name above the picture"
 msgstr ""
 
 #: includes/helpers/looks-menu-tiles.php:22
-#: includes/helpers/looks-menus.php:227
+#: includes/helpers/looks-menus.php:243
 msgid "Name on the picture"
 msgstr ""
 
@@ -4760,11 +4760,11 @@ msgstr ""
 msgid "Name above the photo"
 msgstr ""
 
-#: includes/helpers/looks-menus.php:234
+#: includes/helpers/looks-menus.php:250
 msgid "Darkened picture"
 msgstr ""
 
-#: includes/helpers/looks-menus.php:241
+#: includes/helpers/looks-menus.php:257
 msgid "Polaroid"
 msgstr ""
 
@@ -4772,23 +4772,23 @@ msgstr ""
 msgid "%1$s or %2$s"
 msgstr ""
 
-#: includes/helpers/looks-nav.php:298
+#: includes/helpers/looks-nav.php:388
 msgid "Filter: only the chosen category"
 msgstr ""
 
-#: includes/helpers/looks-nav.php:299
+#: includes/helpers/looks-nav.php:389
 msgid "Filter and scroll to the dishes"
 msgstr ""
 
-#: includes/helpers/looks-nav.php:300
+#: includes/helpers/looks-nav.php:390
 msgid "Scroll to the category (all stay)"
 msgstr ""
 
-#: includes/helpers/looks-nav.php:360
+#: includes/helpers/looks-nav.php:450
 msgid "Filter: only the chosen menu"
 msgstr ""
 
-#: includes/helpers/looks-nav.php:361
+#: includes/helpers/looks-nav.php:451
 msgid "Scroll to the menu (all stay)"
 msgstr ""
 

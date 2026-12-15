@@ -113,7 +113,7 @@ msgid "Open the cart"
 msgstr "Åpne handlekurven"
 
 #: includes/class-cmm-cart.php:130
-#: includes/admin/trait-cmm-admin-design-tabs.php:250
+#: includes/admin/trait-cmm-admin-design-tabs.php:256
 msgid "Remove"
 msgstr "Fjern"
 
@@ -168,7 +168,7 @@ msgstr "Bare du som administrator ser dette"
 
 #: includes/class-cmm-frontend.php:106
 #: includes/admin/trait-cmm-admin-assets.php:222
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
 #: includes/admin/trait-cmm-admin-fields.php:194
 #: includes/admin/trait-cmm-admin-pages.php:197
 #: includes/cart/trait-cmm-cart-panel.php:99
@@ -199,12 +199,12 @@ msgstr "Underkategori"
 
 #: includes/class-cmm-import-export.php:32
 #: includes/admin/trait-cmm-admin-assets.php:236
-#: includes/admin/trait-cmm-admin-design-categories.php:98
+#: includes/admin/trait-cmm-admin-design-categories.php:101
 #: includes/admin/trait-cmm-admin-design-complex.php:84
-#: includes/admin/trait-cmm-admin-design-dish-content.php:28
-#: includes/admin/trait-cmm-admin-design-dish-window.php:46
+#: includes/admin/trait-cmm-admin-design-dish-content.php:30
+#: includes/admin/trait-cmm-admin-design-dish-window.php:58
 #: includes/admin/trait-cmm-admin-design-menus.php:60
-#: includes/admin/trait-cmm-admin-design-pictures.php:137
+#: includes/admin/trait-cmm-admin-design-pictures.php:134
 #: includes/admin/trait-cmm-admin-shortcodes.php:80
 #: includes/admin/trait-cmm-admin-shortcodes.php:513
 #: includes/admin/trait-cmm-admin-shortcodes.php:574
@@ -215,10 +215,10 @@ msgstr "Navn"
 #: includes/class-cmm-import-export.php:33
 #: includes/admin/trait-cmm-admin-assets.php:205
 #: includes/admin/trait-cmm-admin-assets.php:241
-#: includes/admin/trait-cmm-admin-design-categories.php:99
+#: includes/admin/trait-cmm-admin-design-categories.php:102
 #: includes/admin/trait-cmm-admin-design-complex.php:200
-#: includes/admin/trait-cmm-admin-design-dish-content.php:187
-#: includes/admin/trait-cmm-admin-design-dish-window.php:293
+#: includes/admin/trait-cmm-admin-design-dish-content.php:193
+#: includes/admin/trait-cmm-admin-design-dish-window.php:297
 #: includes/admin/trait-cmm-admin-design-menus.php:61
 #: includes/admin/trait-cmm-admin-shortcodes.php:82
 #: includes/admin/trait-cmm-admin-shortcodes.php:515
@@ -231,8 +231,8 @@ msgstr "Beskrivelse"
 #: includes/class-cmm-import-export.php:34
 #: includes/admin/trait-cmm-admin-assets.php:242
 #: includes/admin/trait-cmm-admin-design-complex.php:212
-#: includes/admin/trait-cmm-admin-design-dish-content.php:198
-#: includes/admin/trait-cmm-admin-design-dish-window.php:294
+#: includes/admin/trait-cmm-admin-design-dish-content.php:204
+#: includes/admin/trait-cmm-admin-design-dish-window.php:298
 #: includes/admin/trait-cmm-admin-shortcodes.php:578
 #: includes/helpers/features.php:84 includes/helpers/format.php:200
 msgid "Ingredients"
@@ -242,8 +242,8 @@ msgstr "Ingredienser"
 #: includes/admin/trait-cmm-admin-assets.php:113
 #: includes/admin/trait-cmm-admin-assets.php:243
 #: includes/admin/trait-cmm-admin-design-complex.php:133
-#: includes/admin/trait-cmm-admin-design-dish-content.php:29
-#: includes/admin/trait-cmm-admin-design-dish-window.php:47
+#: includes/admin/trait-cmm-admin-design-dish-content.php:31
+#: includes/admin/trait-cmm-admin-design-dish-window.php:59
 #: includes/admin/trait-cmm-admin-shortcodes.php:576
 #: includes/helpers/features.php:24 includes/helpers/features.php:143
 #: includes/helpers/fonts.php:176
@@ -258,8 +258,8 @@ msgstr "Prisenhet"
 #: includes/class-cmm-import-export.php:37
 #: includes/admin/trait-cmm-admin-assets.php:208
 #: includes/admin/trait-cmm-admin-design-complex.php:214
-#: includes/admin/trait-cmm-admin-design-dish-content.php:201
-#: includes/admin/trait-cmm-admin-design-dish-window.php:297
+#: includes/admin/trait-cmm-admin-design-dish-content.php:207
+#: includes/admin/trait-cmm-admin-design-dish-window.php:301
 #: includes/admin/trait-cmm-admin-design-filters.php:77
 #: includes/admin/trait-cmm-admin-pages.php:479
 #: includes/admin/trait-cmm-admin-shortcodes.php:579
@@ -328,8 +328,8 @@ msgstr "Skriv inn hvor mye."
 #: includes/admin/trait-cmm-admin-pages.php:41
 #: includes/admin/trait-cmm-admin-pages.php:384
 #: includes/admin/trait-cmm-admin-shortcodes.php:29
-#: includes/frontend/trait-cmm-frontend-tools.php:208
-#: includes/frontend/trait-cmm-frontend-tools.php:315
+#: includes/frontend/trait-cmm-frontend-tools.php:230
+#: includes/frontend/trait-cmm-frontend-tools.php:337
 #: includes/helpers/features.php:23
 msgid "Categories"
 msgstr "Kategorier"
@@ -473,17 +473,17 @@ msgid "Picture of the menu"
 msgstr "Bildet av menyen"
 
 #: includes/class-cmm-wpbakery.php:57
-#: includes/admin/trait-cmm-admin-design-cat-look.php:137
+#: includes/admin/trait-cmm-admin-design-cat-look.php:153
 #: includes/admin/trait-cmm-admin-design-complex.php:47
-#: includes/admin/trait-cmm-admin-design-menus.php:212
+#: includes/admin/trait-cmm-admin-design-menus.php:214
 #: includes/helpers/fonts.php:178
 msgid "Name of the menu"
 msgstr "Navnet på menyen"
 
 #: includes/class-cmm-wpbakery.php:58
-#: includes/admin/trait-cmm-admin-design-cat-look.php:192
+#: includes/admin/trait-cmm-admin-design-cat-look.php:208
 #: includes/admin/trait-cmm-admin-design-complex.php:48
-#: includes/admin/trait-cmm-admin-design-menus.php:260
+#: includes/admin/trait-cmm-admin-design-menus.php:262
 #: includes/helpers/fonts.php:179
 msgid "Description of the menu"
 msgstr "Beskrivelse av menyen"
@@ -601,8 +601,8 @@ msgstr "Liste"
 msgid "Cards with images"
 msgstr "Kort med bilder"
 
-#: includes/class-cmm-wpbakery.php:124 includes/helpers/looks-dishes.php:190
-#: includes/helpers/looks-dishes.php:288
+#: includes/class-cmm-wpbakery.php:124 includes/helpers/looks-dishes.php:191
+#: includes/helpers/looks-dishes.php:289
 msgid "Compact"
 msgstr "Kompakt"
 
@@ -751,8 +751,8 @@ msgstr "Prisen gjelder"
 #: includes/admin/trait-cmm-admin-assets.php:115
 #: includes/frontend/trait-cmm-frontend-menu-choice.php:57
 #: includes/frontend/trait-cmm-frontend-parts.php:174
-#: includes/frontend/trait-cmm-frontend-tools.php:210
-#: includes/frontend/trait-cmm-frontend-tools.php:313
+#: includes/frontend/trait-cmm-frontend-tools.php:232
+#: includes/frontend/trait-cmm-frontend-tools.php:335
 msgid "All"
 msgstr "Alle"
 
@@ -820,7 +820,7 @@ msgstr "Uten kategori"
 
 #: includes/admin/trait-cmm-admin-assets.php:189
 #: includes/admin/trait-cmm-admin-pages.php:43
-#: includes/db/trait-cmm-db-categories.php:194
+#: includes/db/trait-cmm-db-categories.php:193
 msgid "New category"
 msgstr "Ny kategori"
 
@@ -843,7 +843,7 @@ msgstr "Rediger"
 
 #: includes/admin/trait-cmm-admin-assets.php:195
 #: includes/admin/trait-cmm-admin-pages.php:31
-#: includes/db/trait-cmm-db-dishes.php:125
+#: includes/db/trait-cmm-db-dishes.php:124
 msgid "New dish"
 msgstr "Ny rett"
 
@@ -877,8 +877,8 @@ msgstr "Flytt"
 
 #: includes/admin/trait-cmm-admin-assets.php:203
 #: includes/admin/trait-cmm-admin-assets.php:245
-#: includes/admin/trait-cmm-admin-design-tabs.php:133
-#: includes/admin/trait-cmm-admin-design-tabs.php:229
+#: includes/admin/trait-cmm-admin-design-tabs.php:129
+#: includes/admin/trait-cmm-admin-design-tabs.php:230
 msgid "Image"
 msgstr "Bilde"
 
@@ -984,7 +984,7 @@ msgid "Choose image"
 msgstr "Velg bilde"
 
 #: includes/admin/trait-cmm-admin-assets.php:247
-#: includes/admin/trait-cmm-admin-design-pictures.php:339
+#: includes/admin/trait-cmm-admin-design-pictures.php:334
 msgid "Remove image"
 msgstr "Fjern bilde"
 
@@ -1007,7 +1007,7 @@ msgstr "skjult"
 #: includes/admin/trait-cmm-admin-assets.php:257
 #: includes/admin/trait-cmm-admin-pages.php:90
 #: includes/admin/trait-cmm-admin-pages.php:112
-#: includes/db/trait-cmm-db-menus.php:150
+#: includes/db/trait-cmm-db-menus.php:149
 msgid "New menu"
 msgstr "Ny meny"
 
@@ -1453,8 +1453,8 @@ msgstr "Skrifter merket «Google» lastes fra Googles servere når menyen vises.
 
 #: includes/admin/trait-cmm-admin-design-basics.php:186
 #: includes/admin/trait-cmm-admin-design-basics.php:255
-#: includes/admin/trait-cmm-admin-design-filters.php:221
-#: includes/admin/trait-cmm-admin-design-tabs.php:182
+#: includes/admin/trait-cmm-admin-design-filters.php:224
+#: includes/admin/trait-cmm-admin-design-tabs.php:176
 #: includes/admin/trait-cmm-admin-fields.php:271
 #: includes/admin/trait-cmm-admin-fields.php:313
 msgid "Main font"
@@ -1462,8 +1462,8 @@ msgstr "Hovedskrift"
 
 #: includes/admin/trait-cmm-admin-design-basics.php:187
 #: includes/admin/trait-cmm-admin-design-basics.php:256
-#: includes/admin/trait-cmm-admin-design-filters.php:222
-#: includes/admin/trait-cmm-admin-design-tabs.php:183
+#: includes/admin/trait-cmm-admin-design-filters.php:225
+#: includes/admin/trait-cmm-admin-design-tabs.php:177
 #: includes/admin/trait-cmm-admin-fields.php:272
 #: includes/admin/trait-cmm-admin-fields.php:314
 msgid "Headings font"
@@ -1525,7 +1525,7 @@ msgid "Main"
 msgstr "Hoved"
 
 #: includes/admin/trait-cmm-admin-design-basics.php:317
-#: includes/cart/trait-cmm-cart-panel.php:125
+#: includes/cart/trait-cmm-cart-panel.php:127
 msgid "More"
 msgstr "Flere"
 
@@ -1567,9 +1567,9 @@ msgstr "Hva handlekurvikonet viser: ikonet, teksten (som et vanlig menypunkt) el
 
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:33
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:82
-#: includes/admin/trait-cmm-admin-design-filters.php:260
-#: includes/admin/trait-cmm-admin-design-tabs.php:240
-#: includes/admin/trait-cmm-admin-design-tabs.php:245
+#: includes/admin/trait-cmm-admin-design-filters.php:263
+#: includes/admin/trait-cmm-admin-design-tabs.php:246
+#: includes/admin/trait-cmm-admin-design-tabs.php:251
 #: includes/cart/trait-cmm-cart-icon.php:19
 msgid "Icon"
 msgstr "Ikon"
@@ -1578,24 +1578,24 @@ msgstr "Ikon"
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:83
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:104
 #: includes/admin/trait-cmm-admin-design-complex.php:85
-#: includes/admin/trait-cmm-admin-design-dish-content.php:30
-#: includes/admin/trait-cmm-admin-design-dish-content.php:268
-#: includes/admin/trait-cmm-admin-design-dish-window.php:48
-#: includes/admin/trait-cmm-admin-design-dish-window.php:349
-#: includes/admin/trait-cmm-admin-design-filters.php:128
-#: includes/admin/trait-cmm-admin-design-filters.php:214
-#: includes/admin/trait-cmm-admin-design-filters.php:261
-#: includes/admin/trait-cmm-admin-design-tabs.php:128
-#: includes/admin/trait-cmm-admin-design-tabs.php:175
+#: includes/admin/trait-cmm-admin-design-dish-content.php:32
+#: includes/admin/trait-cmm-admin-design-dish-content.php:274
+#: includes/admin/trait-cmm-admin-design-dish-window.php:60
+#: includes/admin/trait-cmm-admin-design-dish-window.php:354
+#: includes/admin/trait-cmm-admin-design-filters.php:130
+#: includes/admin/trait-cmm-admin-design-filters.php:217
+#: includes/admin/trait-cmm-admin-design-filters.php:264
+#: includes/admin/trait-cmm-admin-design-tabs.php:124
+#: includes/admin/trait-cmm-admin-design-tabs.php:169
 msgid "Text"
 msgstr "Tekst"
 
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:35
 #: includes/admin/trait-cmm-admin-design-complex.php:218
-#: includes/admin/trait-cmm-admin-design-dish-content.php:204
-#: includes/admin/trait-cmm-admin-design-dish-window.php:300
+#: includes/admin/trait-cmm-admin-design-dish-content.php:210
+#: includes/admin/trait-cmm-admin-design-dish-window.php:304
 #: includes/admin/trait-cmm-admin-design-filters.php:53
-#: includes/admin/trait-cmm-admin-design-filters.php:262
+#: includes/admin/trait-cmm-admin-design-filters.php:265
 #: includes/cart/trait-cmm-cart-icon.php:21
 msgid "Icon and text"
 msgstr "Ikon og tekst"
@@ -1604,18 +1604,18 @@ msgstr "Ikon og tekst"
 #: includes/admin/trait-cmm-admin-design-cart-icon.php:41
 #: includes/admin/trait-cmm-admin-design-cart.php:68
 #: includes/admin/trait-cmm-admin-design-cart.php:70
-#: includes/admin/trait-cmm-admin-design-dish-window.php:82
-#: includes/admin/trait-cmm-admin-design-dish-window.php:84
-#: includes/admin/trait-cmm-admin-design-dishes.php:129
-#: includes/admin/trait-cmm-admin-design-dishes.php:138
-#: includes/admin/trait-cmm-admin-design-dishes.php:225
-#: includes/admin/trait-cmm-admin-design-dishes.php:227
-#: includes/admin/trait-cmm-admin-design-menus.php:95
+#: includes/admin/trait-cmm-admin-design-dish-window.php:96
+#: includes/admin/trait-cmm-admin-design-dish-window.php:98
+#: includes/admin/trait-cmm-admin-design-dishes.php:125
+#: includes/admin/trait-cmm-admin-design-dishes.php:134
+#: includes/admin/trait-cmm-admin-design-dishes.php:221
+#: includes/admin/trait-cmm-admin-design-dishes.php:223
 #: includes/admin/trait-cmm-admin-design-menus.php:97
-#: includes/admin/trait-cmm-admin-design-pictures.php:82
-#: includes/admin/trait-cmm-admin-design-pictures.php:84
-#: includes/admin/trait-cmm-admin-design-tabs.php:63
-#: includes/admin/trait-cmm-admin-design-tabs.php:65
+#: includes/admin/trait-cmm-admin-design-menus.php:99
+#: includes/admin/trait-cmm-admin-design-pictures.php:79
+#: includes/admin/trait-cmm-admin-design-pictures.php:81
+#: includes/admin/trait-cmm-admin-design-tabs.php:60
+#: includes/admin/trait-cmm-admin-design-tabs.php:62
 msgid "Presets"
 msgstr "Forhåndsvalg"
 
@@ -1650,8 +1650,9 @@ msgstr "I tillegg til handlekurvikonet i menyen på nettsiden."
 
 #: includes/admin/trait-cmm-admin-design-cart.php:43
 #: includes/admin/trait-cmm-admin-design-categories.php:29
-#: includes/admin/trait-cmm-admin-design-dishes.php:69
-#: includes/admin/trait-cmm-admin-design-filters.php:152
+#: includes/admin/trait-cmm-admin-design-dish-window.php:42
+#: includes/admin/trait-cmm-admin-design-dishes.php:66
+#: includes/admin/trait-cmm-admin-design-filters.php:155
 #: includes/admin/trait-cmm-admin-design-menus.php:27
 msgid "Behaviour"
 msgstr "Oppførsel"
@@ -1704,13 +1705,14 @@ msgid "Where and how wide the cart opens, and the page behind it. Side: of the p
 msgstr "Hvor og hvor bred handlekurven åpnes, og siden bak den. Side: for panelet (vinduet åpnes i midten). Bakteppe: fargen over siden bak handlekurven (gjennomsiktigheten i fargen). Tomt: som nå (den grå verdien)."
 
 #: includes/admin/trait-cmm-admin-design-cart.php:117
-#: includes/admin/trait-cmm-admin-design-dish-window.php:115
-#: includes/admin/trait-cmm-admin-design-dishes.php:174
-#: includes/admin/trait-cmm-admin-design-dishes.php:253
-#: includes/admin/trait-cmm-admin-design-filters.php:183
-#: includes/admin/trait-cmm-admin-design-menus.php:156
-#: includes/admin/trait-cmm-admin-design-pictures.php:108
-#: includes/admin/trait-cmm-admin-design-tabs.php:94
+#: includes/admin/trait-cmm-admin-design-cat-look.php:91
+#: includes/admin/trait-cmm-admin-design-dish-window.php:129
+#: includes/admin/trait-cmm-admin-design-dishes.php:170
+#: includes/admin/trait-cmm-admin-design-dishes.php:249
+#: includes/admin/trait-cmm-admin-design-filters.php:186
+#: includes/admin/trait-cmm-admin-design-menus.php:158
+#: includes/admin/trait-cmm-admin-design-pictures.php:105
+#: includes/admin/trait-cmm-admin-design-tabs.php:91
 msgid "Arrangement"
 msgstr "Plassering"
 
@@ -1719,26 +1721,28 @@ msgid "Side of the panel"
 msgstr "Side for panelet"
 
 #: includes/admin/trait-cmm-admin-design-cart.php:123
+#: includes/admin/trait-cmm-admin-design-cat-look.php:94
 #: includes/admin/trait-cmm-admin-design-complex.php:121
 #: includes/admin/trait-cmm-admin-design-complex.php:176
-#: includes/admin/trait-cmm-admin-design-dish-content.php:89
-#: includes/admin/trait-cmm-admin-design-dish-content.php:126
-#: includes/admin/trait-cmm-admin-design-menus.php:159
-#: includes/admin/trait-cmm-admin-design-tabs.php:253
-#: includes/admin/trait-cmm-admin-design-tabs.php:269
+#: includes/admin/trait-cmm-admin-design-dish-content.php:95
+#: includes/admin/trait-cmm-admin-design-dish-content.php:132
+#: includes/admin/trait-cmm-admin-design-menus.php:161
+#: includes/admin/trait-cmm-admin-design-tabs.php:259
+#: includes/admin/trait-cmm-admin-design-tabs.php:275
 #: includes/admin/trait-cmm-admin-fields-box.php:22
 #: includes/admin/trait-cmm-admin-fields.php:259
 msgid "Right"
 msgstr "Høyre"
 
 #: includes/admin/trait-cmm-admin-design-cart.php:124
-#: includes/admin/trait-cmm-admin-design-cart.php:278
+#: includes/admin/trait-cmm-admin-design-cart.php:281
+#: includes/admin/trait-cmm-admin-design-cat-look.php:93
 #: includes/admin/trait-cmm-admin-design-complex.php:119
 #: includes/admin/trait-cmm-admin-design-complex.php:175
-#: includes/admin/trait-cmm-admin-design-dish-content.php:88
-#: includes/admin/trait-cmm-admin-design-menus.php:158
-#: includes/admin/trait-cmm-admin-design-tabs.php:253
-#: includes/admin/trait-cmm-admin-design-tabs.php:269
+#: includes/admin/trait-cmm-admin-design-dish-content.php:94
+#: includes/admin/trait-cmm-admin-design-menus.php:160
+#: includes/admin/trait-cmm-admin-design-tabs.php:259
+#: includes/admin/trait-cmm-admin-design-tabs.php:275
 #: includes/admin/trait-cmm-admin-fields-box.php:22
 #: includes/admin/trait-cmm-admin-fields.php:257
 msgid "Left"
@@ -1757,7 +1761,7 @@ msgid "Empty: as now. The panel at the side or the window in the middle (Presets
 msgstr "Tomt: som nå. Panelet på siden eller vinduet i midten (Forhåndsvalg); handlekurven på egen side får linjene, totalen og skriftene."
 
 #: includes/admin/trait-cmm-admin-design-cart.php:171
-#: includes/admin/trait-cmm-admin-design-cart.php:182
+#: includes/admin/trait-cmm-admin-design-cart.php:183
 msgid "Look of the cart"
 msgstr "Utseendet til handlekurven"
 
@@ -1782,32 +1786,91 @@ msgstr "Prisen på retten"
 msgid "Total and bottom"
 msgstr "Total og bunn"
 
-#: includes/admin/trait-cmm-admin-design-cart.php:234
+#: includes/admin/trait-cmm-admin-design-cart.php:180
+#: includes/admin/trait-cmm-admin-design-complex.php:86
+#: includes/admin/trait-cmm-admin-design-complex.php:137
+#: includes/admin/trait-cmm-admin-design-dish-content.php:33
+#: includes/admin/trait-cmm-admin-design-dish-content.php:270
+#: includes/admin/trait-cmm-admin-design-dish-window.php:61
+msgid "Button"
+msgstr "Knapp"
+
+#: includes/admin/trait-cmm-admin-design-cart.php:237
 msgid "Line between the dishes"
 msgstr "Linje mellom rettene"
 
-#: includes/admin/trait-cmm-admin-design-cart.php:279
+#: includes/admin/trait-cmm-admin-design-cart.php:282
 #: includes/admin/trait-cmm-admin-design-complex.php:120
 #: includes/admin/trait-cmm-admin-fields.php:258
 msgid "Centre"
 msgstr "Midtstilt"
 
-#: includes/admin/trait-cmm-admin-design-cart.php:306
+#: includes/admin/trait-cmm-admin-design-cart.php:309
 #: includes/admin/trait-cmm-admin-design-complex.php:163
-#: includes/admin/trait-cmm-admin-design-dish-content.php:62
-#: includes/admin/trait-cmm-admin-design-dish-window.php:163
+#: includes/admin/trait-cmm-admin-design-dish-content.php:68
+#: includes/admin/trait-cmm-admin-design-dish-window.php:167
 msgid "Show the photo"
 msgstr "Vis bildet"
 
-#: includes/admin/trait-cmm-admin-design-cart.php:313
+#: includes/admin/trait-cmm-admin-design-cart.php:316
 #: includes/admin/trait-cmm-admin-design-complex.php:179
-#: includes/admin/trait-cmm-admin-design-dish-content.php:92
+#: includes/admin/trait-cmm-admin-design-dish-content.php:98
 msgid "Picture size"
 msgstr "Bildestørrelse"
 
-#: includes/admin/trait-cmm-admin-design-cart.php:401
+#: includes/admin/trait-cmm-admin-design-cart.php:404
 msgid "Line over the total"
 msgstr "Linje over totalen"
+
+#: includes/admin/trait-cmm-admin-design-cart.php:430
+msgid "“Continue to order” under the total: the main or the second button (their look: Basics → Buttons), full width or as wide as its text. Its text: Settings → Texts. On the website it shows only when an order form is set up (Settings → Connecting to the website); the preview shows it always."
+msgstr "«Gå videre til bestilling» under totalen: hovedknappen eller den andre knappen (utseendet: Grunnlag → Knapper), full bredde eller så bred som teksten. Teksten: Innstillinger → Tekster. På nettstedet vises den bare når et bestillingsskjema er satt opp (Innstillinger → Tilkobling til nettstedet); forhåndsvisningen viser den alltid."
+
+#: includes/admin/trait-cmm-admin-design-cart.php:433
+msgid "Button “Continue to order”"
+msgstr "Knapp «Gå videre til bestilling»"
+
+#: includes/admin/trait-cmm-admin-design-cart.php:435
+msgid "The order form is not set up yet: on the website the cart has no “Continue to order” until it is (Settings → Connecting to the website)."
+msgstr "Bestillingsskjemaet er ikke satt opp ennå: til det er gjort, har handlekurven på nettstedet ingen «Gå videre til bestilling» (Innstillinger → Tilkobling til nettstedet)."
+
+#: includes/admin/trait-cmm-admin-design-cart.php:438
+#: includes/admin/trait-cmm-admin-design-complex.php:144
+#: includes/admin/trait-cmm-admin-design-complex.php:262
+#: includes/admin/trait-cmm-admin-design-dish-content.php:268
+#: includes/admin/trait-cmm-admin-design-filters.php:261
+msgid "Look"
+msgstr "Utseende"
+
+#: includes/admin/trait-cmm-admin-design-cart.php:440
+#: includes/admin/trait-cmm-admin-design-complex.php:265
+#: includes/helpers/looks-buttons-cart.php:20
+msgid "Main button"
+msgstr "Hovedknapp"
+
+#: includes/admin/trait-cmm-admin-design-cart.php:441
+#: includes/admin/trait-cmm-admin-design-complex.php:266
+msgid "Second button"
+msgstr "Sekundærknapp"
+
+#: includes/admin/trait-cmm-admin-design-cart.php:444
+#: includes/admin/trait-cmm-admin-design-complex.php:143
+#: includes/admin/trait-cmm-admin-design-complex.php:261
+#: includes/admin/trait-cmm-admin-design-dish-content.php:266
+#: includes/admin/trait-cmm-admin-design-dish-window.php:353
+#: includes/admin/trait-cmm-admin-fields-box.php:289
+#: includes/admin/trait-cmm-admin-fields-box.php:306
+msgid "Width"
+msgstr "Bredde"
+
+#: includes/admin/trait-cmm-admin-design-cart.php:444
+#: includes/helpers/looks-buttons-cart.php:218
+msgid "Full width"
+msgstr "Full bredde"
+
+#: includes/admin/trait-cmm-admin-design-cart.php:444
+msgid "As wide as its text"
+msgstr "Så bred som teksten"
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:52
 msgid "The picture of the menu (Menus → the menu → Picture) above its name, on each screen (the icons at the right choose the screen). Aspect-ratio: empty, 16 : 9; the picture is cut to it. Empty numbers: as the design."
@@ -1818,28 +1881,27 @@ msgid "The picture of each category above its dishes, on each screen (the icons 
 msgstr "Bildet av hver kategori over rettene, på hver skjerm (ikonene til høyre velger skjermen); på en enkelt side endres det med cat_image=\"yes\" eller cat_image=\"no\" i kortkoden. Kortkoden [cmm_category id=\"…\"] (Innstillinger → Kortkoder) viser bildet uansett, med disse innstillingene. Aspect-ratio: tomt – 16 : 9; bildet beskjæres etter det. Tomme tall: som designet."
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:66
-#: includes/admin/trait-cmm-admin-design-categories.php:97
+#: includes/admin/trait-cmm-admin-design-categories.php:100
 #: includes/admin/trait-cmm-admin-design-complex.php:46
 #: includes/admin/trait-cmm-admin-design-complex.php:83
-#: includes/admin/trait-cmm-admin-design-dish-content.php:27
-#: includes/admin/trait-cmm-admin-design-dish-window.php:45
+#: includes/admin/trait-cmm-admin-design-dish-content.php:29
+#: includes/admin/trait-cmm-admin-design-dish-window.php:57
 #: includes/admin/trait-cmm-admin-design-menus.php:59
-#: includes/admin/trait-cmm-admin-design-menus.php:132
-#: includes/admin/trait-cmm-admin-design-pictures.php:136
-#: includes/admin/trait-cmm-admin-design-tabs.php:127
-#: includes/admin/trait-cmm-admin-design-tabs.php:309
+#: includes/admin/trait-cmm-admin-design-menus.php:134
+#: includes/admin/trait-cmm-admin-design-pictures.php:133
+#: includes/admin/trait-cmm-admin-design-tabs.php:123
 #: includes/admin/trait-cmm-admin-shortcodes.php:573
 #: includes/helpers/features.php:83
 msgid "Photo"
 msgstr "Bilde"
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:75
-#: includes/admin/trait-cmm-admin-design-menus.php:141
+#: includes/admin/trait-cmm-admin-design-menus.php:143
 msgid "Alignment"
 msgstr "Justering"
 
 #: includes/admin/trait-cmm-admin-design-cat-look.php:83
-#: includes/admin/trait-cmm-admin-design-menus.php:149
+#: includes/admin/trait-cmm-admin-design-menus.php:151
 msgid "Over the top edge"
 msgstr "Over den øvre kanten"
 
@@ -1847,88 +1909,89 @@ msgstr "Over den øvre kanten"
 msgid "The picture goes this far up, over the top edge of the block of the category (Block: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the picture. Give the block a margin at the top as big, so the picture does not cover the category above."
 msgstr "Bildet går så langt opp, over den øvre kanten av kategoriblokken (Blokk: f.eks. et hvitt ark) – en rund tallerken skåret inn i arket. Vanligvis: blokkens padding øverst pluss halve bildet. Gi blokken like stor margin øverst, så bildet ikke dekker kategorien over."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:90
+#: includes/admin/trait-cmm-admin-design-cat-look.php:89
+#: includes/admin/trait-cmm-admin-design-menus.php:156
+msgid "Photo at the side, Name above the photo: the photo in its column at the left or the right of the dishes. On a phone the photo stands over them."
+msgstr "Bilde på siden, Navn over bildet: bildet i sin kolonne til venstre eller høyre for rettene. På telefon står bildet over dem."
+
+#: includes/admin/trait-cmm-admin-design-cat-look.php:104
 msgid "The box of the photo on each screen (the icons choose the screen): Margin round it (Bottom: the space to the name), Border, Padding – the space between the border and the picture, a frame inside – and the corners. Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. Off: as now."
 msgstr "Boksen til bildet på hver skjerm (ikonene velger skjermen): Margin rundt det (Bottom: avstanden til navnet), Border, Padding – avstanden mellom rammen og bildet, en ramme innvendig – og hjørnene. Tomt på datamaskinen: som nå (det grå tallet); på nettbrett eller telefon: som på den større skjermen. Av: som nå."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:93
+#: includes/admin/trait-cmm-admin-design-cat-look.php:108
 msgid "Style of the photo"
 msgstr "Stil på bildet"
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:109
-#: includes/admin/trait-cmm-admin-design-menus.php:184
+#: includes/admin/trait-cmm-admin-design-cat-look.php:125
+#: includes/admin/trait-cmm-admin-design-menus.php:186
 msgid "The shadow of the photo; off by default."
 msgstr "Skyggen til bildet; av som standard."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:129
+#: includes/admin/trait-cmm-admin-design-cat-look.php:145
 msgid "The name of the complex menu in its block, on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines."
 msgstr "Navnet på den faste menyen i blokken, på hver skjerm (tomt på nettbrett eller telefon: som på den større skjermen). Av: bare for skjermlesere og søkemotorer."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:129
+#: includes/admin/trait-cmm-admin-design-cat-look.php:145
 msgid "The name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). Off: only for screen readers and search engines, so the page keeps its headings. On a single page: heading=\"no\" in the shortcode."
 msgstr "Navnet på hver kategori (og underkategoriene), på hver skjerm (tomt på nettbrett eller mobil: som på den større skjermen). Av: bare for skjermlesere og søkemotorer, så siden beholder overskriftene sine. På én side: heading=\"no\" i kortkoden."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:137
+#: includes/admin/trait-cmm-admin-design-cat-look.php:153
 #: includes/helpers/fonts.php:181
 msgid "Category name"
 msgstr "Kategorinavn"
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:185
+#: includes/admin/trait-cmm-admin-design-cat-look.php:201
 msgid "The description of the menu (Menus → the menu → Description) under its name, on each screen (empty on a tablet or phone: as on the larger screen)."
 msgstr "Beskrivelsen av menyen (Menyer → menyen → Beskrivelse) under navnet, på hver skjerm (tomt på nettbrett eller telefon: som på den større skjermen)."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:185
+#: includes/admin/trait-cmm-admin-design-cat-look.php:201
 msgid "Under the name of each category (and of its sub-categories), on each screen (empty on a tablet or phone: as on the larger screen). On a single page it can be changed with cat_desc=\"yes\" or cat_desc=\"no\" in the shortcode. [cmm_category id=\"…\" show=\"description\"] shows it in either case."
 msgstr "Under navnet på hver kategori (og underkategoriene), på hver skjerm (tomt på nettbrett eller mobil: som på den større skjermen). På én side kan det endres med cat_desc=\"yes\" eller cat_desc=\"no\" i kortkoden. [cmm_category id=\"…\" show=\"description\"] viser den uansett."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:192
+#: includes/admin/trait-cmm-admin-design-cat-look.php:208
 #: includes/helpers/fonts.php:182
 msgid "Description of a category"
 msgstr "Beskrivelse av en kategori"
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:211
+#: includes/admin/trait-cmm-admin-design-cat-look.php:227
 msgid "Where the block of the description stands when it is narrower than the column (Width)."
 msgstr "Hvor beskrivelsesblokken står når den er smalere enn kolonnen (Bredde)."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:240
+#: includes/admin/trait-cmm-admin-design-cat-look.php:256
 msgid "The block of the complex menu – its picture, name, description, dishes and price together: the space around it, a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr "Blokken til den faste menyen – bildet, navnet, beskrivelsen, rettene og prisen samlet: avstanden rundt, en ramme, avstanden innvendig, hjørnene, en bakgrunn og en skygge. På hver skjerm; tomt på nettbrett eller telefon: som på den større skjermen."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:240
+#: includes/admin/trait-cmm-admin-design-cat-look.php:256
 msgid "The block of each category – its picture, name, description and dishes together: the space around it (Margin: the space between the categories, empty: 36px under each), a frame, the space inside, the corners, a background and a shadow. On each screen; empty on a tablet or phone: as on the larger screen. Sub-categories are inside it."
 msgstr "Blokken til hver kategori – bildet, navnet, beskrivelsen og rettene sammen: avstanden rundt (Margin: avstanden mellom kategoriene, tomt: 36px under hver), en ramme, avstanden innvendig, hjørnene, en bakgrunn og en skygge. På hver skjerm; tomt på nettbrett eller mobil: som på den større skjermen. Underkategoriene er inni den."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:248
+#: includes/admin/trait-cmm-admin-design-cat-look.php:265
 msgid "Style of the complex menu"
 msgstr "Stil på den faste menyen"
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:248
-msgid "Style of a category"
-msgstr "Stil på kategorien"
-
-#: includes/admin/trait-cmm-admin-design-cat-look.php:275
+#: includes/admin/trait-cmm-admin-design-cat-look.php:293
 msgid "A thin second frame inside the block, this far from its edge – as a sheet with a double line."
 msgstr "En tynn ekstra ramme inne i blokken, så langt fra kanten – som et ark med dobbel linje."
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:278
+#: includes/admin/trait-cmm-admin-design-cat-look.php:296
 msgid "Inner line"
 msgstr "Indre linje"
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:281
+#: includes/admin/trait-cmm-admin-design-cat-look.php:299
 msgid "Distance from the edge"
 msgstr "Avstand fra kanten"
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:285
+#: includes/admin/trait-cmm-admin-design-cat-look.php:303
 #: includes/admin/trait-cmm-admin-fields-box.php:372
 msgid "Line thickness"
 msgstr "Linjetykkelse"
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:290
+#: includes/admin/trait-cmm-admin-design-cat-look.php:308
 msgid "Inner line: colour"
 msgstr "Indre linje: farge"
 
-#: includes/admin/trait-cmm-admin-design-cat-look.php:295
-#: includes/admin/trait-cmm-admin-design-menus.php:332
+#: includes/admin/trait-cmm-admin-design-cat-look.php:313
+#: includes/admin/trait-cmm-admin-design-menus.php:337
 msgid "The shadow of the block; off by default."
 msgstr "Skyggen til blokken; av som standard."
 
@@ -1980,14 +2043,29 @@ msgstr "Vis kategoriene som"
 msgid "Repeat the menus’ design"
 msgstr "Gjenta menyenes design"
 
-#: includes/admin/trait-cmm-admin-design-categories.php:101
-msgid "What each category shows above its dishes and how: its photo, its name and its description, each in its tab, on each screen."
-msgstr "Hva hver kategori viser over rettene sine, og hvordan: bildet, navnet og beskrivelsen, hver i sin fane, på hver skjerm."
+#: includes/admin/trait-cmm-admin-design-categories.php:99
+#: includes/admin/trait-cmm-admin-design-dish-content.php:28
+#: includes/admin/trait-cmm-admin-design-dish-window.php:56
+#: includes/admin/trait-cmm-admin-design-dish-window.php:375
+#: includes/admin/trait-cmm-admin-design-dishes.php:295
+#: includes/admin/trait-cmm-admin-design-filters.php:129
+#: includes/admin/trait-cmm-admin-design-filters.php:294
+#: includes/admin/trait-cmm-admin-design-menus.php:58
+#: includes/admin/trait-cmm-admin-design-menus.php:323
+#: includes/admin/trait-cmm-admin-design-pictures.php:138
+#: includes/admin/trait-cmm-admin-design-pictures.php:360
+#: includes/admin/trait-cmm-admin-design-tabs.php:127
+msgid "Block"
+msgstr "Blokk"
 
-#: includes/admin/trait-cmm-admin-design-categories.php:105
-#: includes/admin/trait-cmm-admin-design-categories.php:106
-msgid "Content of a category"
-msgstr "Innhold i kategorien"
+#: includes/admin/trait-cmm-admin-design-categories.php:104
+msgid "How each category looks above its dishes, each in its tab, on each screen: the block round its photo, name, description and dishes (the space around it, a frame, the space inside, the corners, a background, an inner line and a shadow; empty: as now), then the photo, the name and the description. Empty on a tablet or phone: as on the larger screen."
+msgstr "Hvordan hver kategori ser ut over rettene, hver i sin fane, på hver skjerm: blokken rundt bildet, navnet, beskrivelsen og rettene (avstanden rundt, en ramme, avstanden inni, hjørnene, en bakgrunn, en indre linje og en skygge; tomt: som nå), så bildet, navnet og beskrivelsen. Tomt på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/admin/trait-cmm-admin-design-categories.php:108
+#: includes/admin/trait-cmm-admin-design-categories.php:109
+msgid "Style of a category"
+msgstr "Stil på kategorien"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:43
 msgid "A complex menu (Menus → the menu → Complex) is ordered as a whole and shown as one block: its photo, name and description over its dishes. Price and ordering: the price per person and “Add the menu” – above the dishes, under them, or sticking to the bottom of the screen while the menu is in view; persons: − N + by the button, the menu goes into the cart for that many (without it: for the persons of the cart)."
@@ -2005,14 +2083,6 @@ msgstr "Innhold i den faste menyen"
 #: includes/admin/trait-cmm-admin-design-complex.php:81
 msgid "What the dishes of a complex menu show (their own settings, not the dish cards’). Compact shows the names only. Empty: as the dish cards (their own sizes and line heights greyed, else their preset’s); a value of its own overrides them."
 msgstr "Hva rettene i en fast meny viser (egne innstillinger, ikke rettkortenes). Kompakt viser bare navnene. Tomt: som rettkortene (gråtonet: deres egne størrelser og linjehøyder, ellers forhåndsvalgets); en egen verdi overstyrer dem."
-
-#: includes/admin/trait-cmm-admin-design-complex.php:86
-#: includes/admin/trait-cmm-admin-design-complex.php:137
-#: includes/admin/trait-cmm-admin-design-dish-content.php:31
-#: includes/admin/trait-cmm-admin-design-dish-content.php:264
-#: includes/admin/trait-cmm-admin-design-dish-window.php:49
-msgid "Button"
-msgstr "Knapp"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:91
 #: includes/admin/trait-cmm-admin-design-complex.php:92
@@ -2032,13 +2102,13 @@ msgid "At the bottom of the screen (sticky)"
 msgstr "Nederst på skjermen (fast)"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:130
-#: includes/admin/trait-cmm-admin-design-dish-content.php:114
-#: includes/admin/trait-cmm-admin-design-dish-content.php:123
-#: includes/admin/trait-cmm-admin-design-dishes.php:178
-#: includes/admin/trait-cmm-admin-design-filters.php:265
-#: includes/admin/trait-cmm-admin-design-pictures.php:227
-#: includes/admin/trait-cmm-admin-design-tabs.php:253
-#: includes/admin/trait-cmm-admin-design-tabs.php:269
+#: includes/admin/trait-cmm-admin-design-dish-content.php:120
+#: includes/admin/trait-cmm-admin-design-dish-content.php:129
+#: includes/admin/trait-cmm-admin-design-dishes.php:174
+#: includes/admin/trait-cmm-admin-design-filters.php:268
+#: includes/admin/trait-cmm-admin-design-pictures.php:222
+#: includes/admin/trait-cmm-admin-design-tabs.php:259
+#: includes/admin/trait-cmm-admin-design-tabs.php:275
 #: includes/admin/trait-cmm-admin-fields-box.php:340
 msgid "Placement"
 msgstr "Plassering"
@@ -2065,30 +2135,14 @@ msgstr "Tekst på knappen"
 msgid "Add the menu"
 msgstr "Legg til menyen"
 
-#: includes/admin/trait-cmm-admin-design-complex.php:143
-#: includes/admin/trait-cmm-admin-design-complex.php:261
-#: includes/admin/trait-cmm-admin-design-dish-content.php:260
-#: includes/admin/trait-cmm-admin-design-dish-window.php:348
-#: includes/admin/trait-cmm-admin-fields-box.php:289
-#: includes/admin/trait-cmm-admin-fields-box.php:306
-msgid "Width"
-msgstr "Bredde"
-
-#: includes/admin/trait-cmm-admin-design-complex.php:144
-#: includes/admin/trait-cmm-admin-design-complex.php:262
-#: includes/admin/trait-cmm-admin-design-dish-content.php:262
-#: includes/admin/trait-cmm-admin-design-filters.php:258
-msgid "Look"
-msgstr "Utseende"
-
 #: includes/admin/trait-cmm-admin-design-complex.php:147
-#: includes/helpers/looks-menus.php:248
+#: includes/helpers/looks-menus.php:264
 #: includes/helpers/looks-tabs-search.php:74
 msgid "Outline"
 msgstr "Omriss"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:172
-#: includes/admin/trait-cmm-admin-design-dish-content.php:85
+#: includes/admin/trait-cmm-admin-design-dish-content.php:91
 #: includes/admin/trait-cmm-admin-fields-box.php:367
 #: includes/admin/trait-cmm-admin-shortcodes.php:81
 #: includes/admin/trait-cmm-admin-shortcodes.php:514
@@ -2097,45 +2151,45 @@ msgid "Picture"
 msgstr "Bilde"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:201
-#: includes/admin/trait-cmm-admin-design-dish-content.php:188
+#: includes/admin/trait-cmm-admin-design-dish-content.php:194
 msgid "Description in the card"
 msgstr "Beskrivelse i kortet"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:206
-#: includes/admin/trait-cmm-admin-design-dish-content.php:192
+#: includes/admin/trait-cmm-admin-design-dish-content.php:198
 msgid "Shortened to %d line"
 msgid_plural "Shortened to %d lines"
 msgstr[0] "Forkortet til %d linje"
 msgstr[1] "Forkortet til %d linjer"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:208
-#: includes/admin/trait-cmm-admin-design-dish-content.php:194
+#: includes/admin/trait-cmm-admin-design-dish-content.php:200
 msgid "Whole description"
 msgstr "Hele beskrivelsen"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:215
-#: includes/admin/trait-cmm-admin-design-dish-content.php:202
-#: includes/admin/trait-cmm-admin-design-dish-window.php:298
+#: includes/admin/trait-cmm-admin-design-dish-content.php:208
+#: includes/admin/trait-cmm-admin-design-dish-window.php:302
 msgid "Diets and allergens on the cards"
 msgstr "Dietter og allergener på kortene"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:218
-#: includes/admin/trait-cmm-admin-design-dish-content.php:204
-#: includes/admin/trait-cmm-admin-design-dish-window.php:300
+#: includes/admin/trait-cmm-admin-design-dish-content.php:210
+#: includes/admin/trait-cmm-admin-design-dish-window.php:304
 #: includes/admin/trait-cmm-admin-design-filters.php:55
 msgid "Text only"
 msgstr "Bare tekst"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:218
-#: includes/admin/trait-cmm-admin-design-dish-content.php:204
-#: includes/admin/trait-cmm-admin-design-dish-window.php:300
+#: includes/admin/trait-cmm-admin-design-dish-content.php:210
+#: includes/admin/trait-cmm-admin-design-dish-window.php:304
 #: includes/admin/trait-cmm-admin-design-filters.php:54
 msgid "Icon only (the name as a tip)"
 msgstr "Bare ikon (navnet som hint)"
 
 #: includes/admin/trait-cmm-admin-design-complex.php:224
-#: includes/admin/trait-cmm-admin-design-dish-content.php:210
-#: includes/admin/trait-cmm-admin-design-dish-window.php:306
+#: includes/admin/trait-cmm-admin-design-dish-content.php:216
+#: includes/admin/trait-cmm-admin-design-dish-window.php:310
 #: includes/admin/trait-cmm-admin-design-filters.php:76
 #: includes/admin/trait-cmm-admin-shortcodes.php:580
 #: includes/helpers/features.php:85
@@ -2172,314 +2226,287 @@ msgstr "Tekst når valgt"
 msgid "Chosen"
 msgstr "Valgt"
 
-#: includes/admin/trait-cmm-admin-design-complex.php:265
-#: includes/helpers/looks-buttons-cart.php:20
-msgid "Main button"
-msgstr "Hovedknapp"
-
-#: includes/admin/trait-cmm-admin-design-complex.php:266
-msgid "Second button"
-msgstr "Sekundærknapp"
-
 #: includes/admin/trait-cmm-admin-design-dish-content.php:25
 msgid "What the dish cards show and how, for all menus: each part in its tab. What is off here is still in the dish window (Dish window → Content of the window). Empty: as now; on each screen, empty on a tablet or phone: as on the larger screen. The dish window takes the fonts and colours set here, unless it has its own. Photo: on a single page it can be changed with the shortcode options (Settings → Shortcodes). The look of the button: Basics → Buttons."
 msgstr "Hva rettkortene viser og hvordan, for alle menyer: hver del i sin fane. Det som er slått av her, vises fortsatt i rettvinduet (Rettvindu → Innhold i vinduet). Tomt: som nå; for hver skjerm, tomt på nettbrett eller mobil: som på den større skjermen. Rettvinduet bruker skriftene og fargene som er satt her, med mindre det har sine egne. Bilde: på én side kan det endres med kortkodevalgene (Innstillinger → Kortkoder). Knappens utseende: Grunnlag → Knapper."
 
-#: includes/admin/trait-cmm-admin-design-dish-content.php:35
-#: includes/admin/trait-cmm-admin-design-dish-content.php:36
-msgid "Content of the cards"
-msgstr "Innhold i kortene"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:70
-msgid "The shape of the photos in the grid, width : height; the photo is cut to it (the text on the photo: the whole card). Empty: as the preset (its numbers greyed). Empty on a tablet or phone: as on the larger screen."
-msgstr "Formen på bildene i rutenettet, bredde : høyde; bildet beskjæres etter den (tekst på bildet: hele kortet). Tomt: som forhåndsvalget (tallene vises grått). Tomt på nettbrett eller telefon: som på den større skjermen."
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:111
-#: includes/admin/trait-cmm-admin-design-dish-window.php:226
-msgid "Show the price"
-msgstr "Vis prisen"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:116
-#: includes/admin/trait-cmm-admin-design-dish-content.php:127
-msgid "Under the name"
-msgstr "Under navnet"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:117
-msgid "On the picture"
-msgstr "På bildet"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:137
-msgid "A dotted line from the name to the price, as in a restaurant menu: in a list with the price on the right. On each screen (the icons at the right choose the screen). Empty: dotted, 2px, the colour of the lines."
-msgstr "En prikket linje fra navnet til prisen, som i en restaurantmeny: i en liste med prisen til høyre. For hver skjerm (ikonene til høyre velger skjermen). Tomt: dotted, 2px, fargen på linjene."
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:143
-#: includes/admin/trait-cmm-admin-design-dish-window.php:251
-msgid "Dots between the name and the price"
-msgstr "Prikker mellom navnet og prisen"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:161
-#: includes/admin/trait-cmm-admin-design-dish-window.php:269
-msgid "Colour of the dots"
-msgstr "Fargen på prikkene"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:233
-#: includes/admin/trait-cmm-admin-design-dish-window.php:339
-msgid "The icon of the cart on the website (Appearance → Cart icon: the standard cart or your own picture)."
-msgstr "Handlekurvikonet på nettstedet (Utseende → Handlekurvikon: standard handlekurv eller ditt eget bilde)."
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:234
-msgid "The round “+” takes the place of the “Add” button: then there is no quantity, no “Cart” button and no width by it (a dish without a photo shows “Add” alone)."
-msgstr "Den runde «+» tar plassen til knappen «Legg til»: da er det ingen antall, ingen «Handlekurv»-knapp og ingen bredde ved den (en rett uten bilde viser bare «Legg til»)."
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:236
-#: includes/admin/trait-cmm-admin-design-dish-window.php:334
-msgid "Button “Add” (to the cart)"
-msgstr "Knappen «Legg til» (i handlekurven)"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:240
-#: includes/admin/trait-cmm-admin-design-dish-content.php:243
-msgid "Round “+” on the photo instead of the “Add” button"
-msgstr "Rund «+» på bildet i stedet for knappen «Legg til»"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:246
-#: includes/admin/trait-cmm-admin-design-dish-window.php:335
-msgid "Quantity (− 1 +) by “Add”"
-msgstr "Antall (− 1 +) ved «Legg til»"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:249
-msgid "A “Cart” button on the cards, by “Add”"
-msgstr "En «Handlekurv»-knapp på kortene, ved «Legg til»"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:250
-#: includes/admin/trait-cmm-admin-design-dish-window.php:340
-msgid "An icon on the “Cart” button"
-msgstr "Et ikon på «Handlekurv»-knappen"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:256
-msgid "The “Add” of the dish cards: the main button, or a text link with an arrow in the main button’s colour (in capitals, underlined; added: “✓ Added” in green). The round + on a photo stays as it is. The texts: empty – “Add” and “Added” in the language of the website; the dish window takes them unless it has its own. Colour when added: the text of “✓ Added”; empty – the main colour on the button, green on the link."
-msgstr "«Legg til» på rettkortene: hovedknappen, eller en tekstlenke med pil i hovedknappens farge (med store bokstaver, understreket; lagt til: «✓ Lagt til» i grønt). Den runde + på et bilde forblir som den er. Tekstene: tomt – «Legg til» og «Lagt til» på nettstedets språk; rettvinduet bruker dem med mindre det har egne. Farge når lagt til: teksten «✓ Lagt til»; tomt – hovedfargen på knappen, grønn på lenken."
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:265
-msgid "Text with an arrow (ORDER →)"
-msgstr "Tekst med pil (BESTILL →)"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:269
-#: includes/helpers/looks-dishes.php:439
-msgid "Add"
-msgstr "Legg til"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:271
-#: includes/admin/trait-cmm-admin-design-dish-window.php:352
-msgid "Text when added"
-msgstr "Tekst når lagt til"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:272
-#: includes/helpers/looks-dishes.php:439
-msgid "Added"
-msgstr "Lagt til"
-
-#: includes/admin/trait-cmm-admin-design-dish-content.php:276
-#: includes/admin/trait-cmm-admin-design-dish-content.php:277
-msgid "Colour when added"
-msgstr "Farge når lagt til"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:43
-msgid "What the window shows and how: each part in its tab. Empty: as the dish cards (Dish cards → Content of the cards; their size and line height greyed where they are set), else as the layout (greyed). On each screen; empty on a tablet or phone: as on the larger screen. Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). The look of the button: Basics → Buttons."
-msgstr "Hva vinduet viser og hvordan: hver del i sin fane. Tomt: som rettkortene (Rettkort → Innhold i kortene; gråtonet: deres størrelse og linjehøyde der de er satt), ellers som oppsettet (gråtonet). For hver skjerm; tomt på nettbrett eller mobil: som på den større skjermen. Antall: − 1 + ved «Legg til» (ikke for retter som telles per person: de følger antall personer). Knappens utseende: Grunnlag → Knapper."
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:52
-#: includes/admin/trait-cmm-admin-design-dish-window.php:53
-msgid "Content of the window"
-msgstr "Innhold i vinduet"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:81
-msgid "Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s."
-msgstr "Bilde på siden: et bredere vindu, bildet på venstre halvdel. Sidepanel: fra høyre, hele høyden; menyen er fortsatt synlig. På telefon kommer hvert oppsett nedenfra eller fyller skjermen. Tom Width: oppsettets."
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:111
-msgid "Width: the most the window takes; on a narrower screen it is narrower. Empty on the computer: the layout’s (the greyed number); on a tablet or phone: as on the larger screen."
-msgstr "Bredde: det meste vinduet tar; på en smalere skjerm blir det smalere. Tomt på datamaskinen: oppsettets (det grå tallet); på nettbrett eller mobil: som på den større skjermen."
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:112
-msgid "Where and how wide the window opens, and the page behind it. On a phone: from the bottom, in the middle or the whole screen. Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred. “×”: the button that closes the window; its background and colour are also those of ‹ › (the next and the previous dish). Empty: as now (the greyed value)."
-msgstr "Hvor og hvor bredt vinduet åpnes, og siden bak det. På telefon: nedenfra, i midten eller hele skjermen. Bakteppe: fargen over siden bak vinduet (gjennomsiktigheten i fargen). Uskarphet: siden bak gjort uskarp. «×»: knappen som lukker vinduet; bakgrunnen og fargen gjelder også ‹ › (neste og forrige rett). Tomt: som nå (den grå verdien)."
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:119
-msgid "On a phone"
-msgstr "På telefon"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:121
-msgid "From the bottom"
-msgstr "Nedenfra"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:122
-msgid "In the middle"
-msgstr "I midten"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:123
-msgid "The whole screen"
-msgstr "Hele skjermen"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:136
-msgid "Size of “×”"
-msgstr "Størrelse på «×»"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:137
-#: includes/admin/trait-cmm-admin-design-dish-window.php:138
-msgid "Background of “×”"
-msgstr "Bakgrunn for «×»"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:140
-#: includes/admin/trait-cmm-admin-design-dish-window.php:141
-msgid "Colour of “×”"
-msgstr "Farge på «×»"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:246
-msgid "A dotted line from the name to the price, as in a restaurant menu. On each screen (the icons at the right choose the screen). Empty: dotted, 2px, the colour of the lines."
-msgstr "En prikket linje fra navnet til prisen, som i en restaurantmeny. For hver skjerm (ikonene til høyre velger skjermen). Tomt: prikket, 2px, linjefargen."
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:338
-msgid "A “Cart” button in the dish window, by “Add”"
-msgstr "En «Handlekurv»-knapp i rettvinduet, ved «Legg til»"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:345
-msgid "The texts of “Add” in the dish window. Empty: as on the dish cards (Dish cards → Content of the cards → Button)."
-msgstr "Tekstene til «Legg til» i rettvinduet. Tomt: som på rettkortene (Rettkort → Innhold i kortene → Knapp)."
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:368
-msgid "Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen."
-msgstr "Margin: fra kantene av skjermen (ikke på telefon). Border og radius: vinduets. Padding: rundt teksten. Ikonene velger skjermen; tomt på datamaskinen: som nå (det grå tallet); på nettbrett eller telefon: som på den større skjermen."
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:370
-msgid "Style of the dish window"
-msgstr "Stil på rettvinduet"
-
-#: includes/admin/trait-cmm-admin-design-dish-window.php:390
-msgid "The window’s shadow; on by default, as now."
-msgstr "Skyggen til vinduet; på som standard, som nå."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:66
-msgid "Off: a click on a dish shows its whole description in the card. On: the dish opens in a window (its settings: the tab Dish window). What the cards leave out (Content of the cards) the window can still show."
-msgstr "Av: et klikk på en rett viser hele beskrivelsen i kortet. På: retten åpnes i et vindu (innstillingene: fanen Rettvindu). Det kortene utelater (Innhold i kortene), kan vinduet likevel vise."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:73
-msgid "A category with many dishes shows its first ones and a button “Show all dishes” for the rest. While a visitor searches or filters, every matching dish is shown. On a single page: more=\"6\" or more=\"no\" in the shortcode. Complex menus are always shown whole."
-msgstr "En kategori med mange retter viser de første og en knapp «Vis alle retter» for resten. Mens en besøkende søker eller filtrerer, vises alle treff. På én side: more=\"6\" eller more=\"no\" i kortkoden. Komplette menyer vises alltid i sin helhet."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:76
-msgid "A click on a dish opens it in a window"
-msgstr "Et klikk på en rett åpner den i et vindu"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:78
-#: includes/admin/trait-cmm-admin-design-dishes.php:79
-msgid "The card rises a little under the mouse"
-msgstr "Kortet løftes litt under musen"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:80
-msgid "Show only the first dishes of a category, with a button for the rest"
-msgstr "Vis bare de første rettene i en kategori, med en knapp for resten"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:84
-msgid "Dishes at first"
-msgstr "Retter først"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:84
-msgid "Empty on a tablet or phone: as on the larger screen. In two or more columns an even number fills the last row."
-msgstr "Tomt på nettbrett eller telefon: som på den større skjermen. I to eller flere kolonner fyller et partall den siste raden."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:98
-msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → Shortcodes); that page then takes the settings of its view from here."
-msgstr "For alle menyer. På én side kan det endres med kortkodevalgene (Innstillinger → Kortkoder); den siden tar da innstillingene for sin visning herfra."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:101
-#: includes/admin/trait-cmm-admin-design-dishes.php:103
-msgid "Card view"
-msgstr "Kortvisning"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:128
-msgid "The look the cards start from: its margins, padding, radius, columns and placement show greyed in the fields below. A value of its own overrides it; Default: as the preset."
-msgstr "Utseendet kortene starter fra: marger, polstring, radius, kolonner og plassering vises grått i feltene under. En egen verdi overstyrer det; Default: som forhåndsvalget."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:170
-msgid "Columns Default (on a tablet or phone: Auto): as many cards as fit, each at least 250 px wide (on a phone one). Empty on a tablet or phone: as on the larger screen."
-msgstr "Columns Default (på nettbrett eller telefon: Auto): så mange kort som får plass, hvert minst 250 px bredt (på telefon ett). Tomt på nettbrett eller telefon: som på den større skjermen."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:171
-msgid "Under the photo: the name, price and text below the picture. On the photo: over the picture, in white; the overlay darkens it so the text can be read. Gradient: dark behind the text only. Whole photo: its colour and transparency in each state (empty: black, 40% normal, 50% hover)."
-msgstr "Under bildet: navn, pris og tekst under bildet. På bildet: over bildet, i hvitt; overlegget gjør det mørkere så teksten kan leses. Gradient: mørkt bare bak teksten. Hele bildet: fargen og gjennomsiktigheten i hver tilstand (tom: svart, 40 % normal, 50 % hover)."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:181
-#: includes/admin/trait-cmm-admin-design-pictures.php:230
-msgid "Under the photo"
-msgstr "Under bildet"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:182
-#: includes/admin/trait-cmm-admin-design-pictures.php:231
-msgid "On the photo"
-msgstr "På bildet"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:186
-#: includes/admin/trait-cmm-admin-design-pictures.php:234
-#: includes/admin/trait-cmm-admin-design-tabs.php:237
-msgid "Kind"
-msgstr "Type"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:189
-#: includes/admin/trait-cmm-admin-design-pictures.php:237
-msgid "Gradient"
-msgstr "Gradient"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:190
-#: includes/admin/trait-cmm-admin-design-pictures.php:238
-msgid "Whole photo"
-msgstr "Hele bildet"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:191
-#: includes/admin/trait-cmm-admin-design-pictures.php:239
-msgid "No overlay"
-msgstr "Uten overlegg"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:218
-msgid "Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Its numbers show greyed in the fields below; a value of its own overrides it, Default: as the preset."
-msgstr "Kort: hver rett i en myk boks. Linjer: ingen boks, en linje mellom rettene. Restaurantmeny: navn …… pris, som på en trykt meny. Kompakt: et lite bilde, tett sammen. Tallene vises grått i feltene under; en egen verdi overstyrer dem, Default: som forhåndsvalget."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:250
-msgid "Columns: the list in more columns. Empty or Default: as the preset (its numbers greyed); on a tablet or phone: as on the larger screen. The picture: Content of the cards → Photo."
-msgstr "Columns: listen i flere kolonner. Tomt eller Default: som forhåndsvalget (tallene grått); på nettbrett eller telefon: som på den større skjermen. Bildet: Innhold i kortene → Bilde."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:255
-msgid "Default: 2 on a computer and a tablet, 1 on a phone. Empty on a tablet or phone: as on the larger screen when that one is set."
-msgstr "Default: 2 på datamaskin og nettbrett, 1 på telefon. Tomt på nettbrett eller telefon: som på den større skjermen når den er satt."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:263
-msgid "Only on the screens where the list has 2 or 3 columns (Columns)."
-msgstr "Bare på skjermer der listen har 2 eller 3 kolonner (Columns)."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:267
-msgid "A line between the columns"
-msgstr "En linje mellom kolonnene"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:272
-msgid "Colour of the line between the columns"
-msgstr "Fargen på linjen mellom kolonnene"
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:290
-msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen."
-msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som nå (det grå tallet, følger visningen); på nettbrett eller telefon: som på den større skjermen."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:290
-msgid "Empty: as now (the colour shown); hover empty: as normal."
-msgstr "Tomt: som nå (fargen som vises); tom hover: som normal."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:290
-msgid "Off: the cards as now, their colours too; what is set here is kept for later."
-msgstr "Av: kortene som nå, også fargene; det som er satt her, beholdes til senere."
-
-#: includes/admin/trait-cmm-admin-design-dishes.php:299
+#: includes/admin/trait-cmm-admin-design-dish-content.php:37
+#: includes/admin/trait-cmm-admin-design-dish-content.php:38
 msgid "Style of the dish card"
 msgstr "Stil på rettkortet"
 
-#: includes/admin/trait-cmm-admin-design-dishes.php:324
+#: includes/admin/trait-cmm-admin-design-dish-content.php:76
+msgid "The shape of the photos in the grid, width : height; the photo is cut to it (the text on the photo: the whole card). Empty: as the preset (its numbers greyed). Empty on a tablet or phone: as on the larger screen."
+msgstr "Formen på bildene i rutenettet, bredde : høyde; bildet beskjæres etter den (tekst på bildet: hele kortet). Tomt: som forhåndsvalget (tallene vises grått). Tomt på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:117
+#: includes/admin/trait-cmm-admin-design-dish-window.php:230
+msgid "Show the price"
+msgstr "Vis prisen"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:122
+#: includes/admin/trait-cmm-admin-design-dish-content.php:133
+msgid "Under the name"
+msgstr "Under navnet"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:123
+msgid "On the picture"
+msgstr "På bildet"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:143
+msgid "A dotted line from the name to the price, as in a restaurant menu: in a list with the price on the right. On each screen (the icons at the right choose the screen). Empty: dotted, 2px, the colour of the lines."
+msgstr "En prikket linje fra navnet til prisen, som i en restaurantmeny: i en liste med prisen til høyre. For hver skjerm (ikonene til høyre velger skjermen). Tomt: dotted, 2px, fargen på linjene."
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:149
+#: includes/admin/trait-cmm-admin-design-dish-window.php:255
+msgid "Dots between the name and the price"
+msgstr "Prikker mellom navnet og prisen"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:167
+#: includes/admin/trait-cmm-admin-design-dish-window.php:273
+msgid "Colour of the dots"
+msgstr "Fargen på prikkene"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:239
+#: includes/admin/trait-cmm-admin-design-dish-window.php:344
+msgid "The icon of the cart on the website (Appearance → Cart icon: the standard cart or your own picture)."
+msgstr "Handlekurvikonet på nettstedet (Utseende → Handlekurvikon: standard handlekurv eller ditt eget bilde)."
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:240
+msgid "The round “+” takes the place of the “Add” button: then there is no quantity, no “Cart” button and no width by it (a dish without a photo shows “Add” alone)."
+msgstr "Den runde «+» tar plassen til knappen «Legg til»: da er det ingen antall, ingen «Handlekurv»-knapp og ingen bredde ved den (en rett uten bilde viser bare «Legg til»)."
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:242
+#: includes/admin/trait-cmm-admin-design-dish-window.php:338
+msgid "Button “Add” (to the cart)"
+msgstr "Knappen «Legg til» (i handlekurven)"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:246
+#: includes/admin/trait-cmm-admin-design-dish-content.php:249
+msgid "Round “+” on the photo instead of the “Add” button"
+msgstr "Rund «+» på bildet i stedet for knappen «Legg til»"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:252
+#: includes/admin/trait-cmm-admin-design-dish-window.php:339
+msgid "Quantity (− 1 +) by “Add”"
+msgstr "Antall (− 1 +) ved «Legg til»"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:255
+msgid "A “Cart” button on the cards, by “Add”"
+msgstr "En «Handlekurv»-knapp på kortene, ved «Legg til»"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:256
+#: includes/admin/trait-cmm-admin-design-dish-window.php:345
+msgid "An icon on the “Cart” button"
+msgstr "Et ikon på «Handlekurv»-knappen"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:262
+msgid "The “Add” of the dish cards: the main button, or a text link with an arrow in the main button’s colour (in capitals, underlined; added: “✓ Added” in green). The round + on a photo stays as it is. The texts: empty – “Add” and “Added” in the language of the website; the dish window takes them unless it has its own. Colour when added: the text of “✓ Added”; empty – the main colour on the button, green on the link."
+msgstr "«Legg til» på rettkortene: hovedknappen, eller en tekstlenke med pil i hovedknappens farge (med store bokstaver, understreket; lagt til: «✓ Lagt til» i grønt). Den runde + på et bilde forblir som den er. Tekstene: tomt – «Legg til» og «Lagt til» på nettstedets språk; rettvinduet bruker dem med mindre det har egne. Farge når lagt til: teksten «✓ Lagt til»; tomt – hovedfargen på knappen, grønn på lenken."
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:271
+msgid "Text with an arrow (ORDER →)"
+msgstr "Tekst med pil (BESTILL →)"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:275
+#: includes/helpers/looks-dishes.php:440
+msgid "Add"
+msgstr "Legg til"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:277
+#: includes/admin/trait-cmm-admin-design-dish-window.php:357
+msgid "Text when added"
+msgstr "Tekst når lagt til"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:278
+#: includes/helpers/looks-dishes.php:440
+msgid "Added"
+msgstr "Lagt til"
+
+#: includes/admin/trait-cmm-admin-design-dish-content.php:282
+#: includes/admin/trait-cmm-admin-design-dish-content.php:283
+msgid "Colour when added"
+msgstr "Farge når lagt til"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:39
+msgid "Off: a click on a dish shows its whole description in the card, and the settings of the window are hidden. On: the dish opens in a window, its look below. What the cards leave out (Style of the dish card) the window can still show."
+msgstr "Av: et klikk på en rett viser hele beskrivelsen i kortet, og innstillingene for vinduet er skjult. På: retten åpnes i et vindu, utseendet nedenfor. Det kortene utelater (Stil på rettkortet), kan vinduet likevel vise."
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:43
+msgid "A click on a dish opens it in a window"
+msgstr "Et klikk på en rett åpner den i et vindu"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:53
+msgid "What the window shows and how: each part in its tab. Empty: as the dish cards (Dish cards → Content of the cards; their size and line height greyed where they are set), else as the layout (greyed). On each screen; empty on a tablet or phone: as on the larger screen. Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). The look of the button: Basics → Buttons."
+msgstr "Hva vinduet viser og hvordan: hver del i sin fane. Tomt: som rettkortene (Rettkort → Innhold i kortene; gråtonet: deres størrelse og linjehøyde der de er satt), ellers som oppsettet (gråtonet). For hver skjerm; tomt på nettbrett eller mobil: som på den større skjermen. Antall: − 1 + ved «Legg til» (ikke for retter som telles per person: de følger antall personer). Knappens utseende: Grunnlag → Knapper."
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:64
+#: includes/admin/trait-cmm-admin-design-dish-window.php:65
+msgid "Style of the dish window"
+msgstr "Stil på rettvinduet"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:95
+msgid "Photo at the side: a wider window, the photo on the left half. Side panel: from the right, the whole height; the menu stays in view. On a phone every layout comes from the bottom or fills the screen. Width empty: the layout’s."
+msgstr "Bilde på siden: et bredere vindu, bildet på venstre halvdel. Sidepanel: fra høyre, hele høyden; menyen er fortsatt synlig. På telefon kommer hvert oppsett nedenfra eller fyller skjermen. Tom Width: oppsettets."
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:125
+msgid "Width: the most the window takes; on a narrower screen it is narrower. Empty on the computer: the layout’s (the greyed number); on a tablet or phone: as on the larger screen."
+msgstr "Bredde: det meste vinduet tar; på en smalere skjerm blir det smalere. Tomt på datamaskinen: oppsettets (det grå tallet); på nettbrett eller mobil: som på den større skjermen."
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:126
+msgid "Where and how wide the window opens, and the page behind it. On a phone: from the bottom, in the middle or the whole screen. Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred. Empty: as now (the greyed value)."
+msgstr "Hvor og hvor bredt vinduet åpnes, og siden bak det. På telefon: nedenfra, i midten eller hele skjermen. Bakteppe: fargen over siden bak vinduet (gjennomsiktigheten i fargen). Uskarphet: siden bak gjort uskarp. Tomt: som nå (den grå verdien)."
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:133
+msgid "On a phone"
+msgstr "På telefon"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:135
+msgid "From the bottom"
+msgstr "Nedenfra"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:136
+msgid "In the middle"
+msgstr "I midten"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:137
+msgid "The whole screen"
+msgstr "Hele skjermen"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:250
+msgid "A dotted line from the name to the price, as in a restaurant menu. On each screen (the icons at the right choose the screen). Empty: dotted, 2px, the colour of the lines."
+msgstr "En prikket linje fra navnet til prisen, som i en restaurantmeny. For hver skjerm (ikonene til høyre velger skjermen). Tomt: prikket, 2px, linjefargen."
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:340
+msgid "Button “×” to close the window"
+msgstr "Knapp «×» for å lukke vinduet"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:343
+msgid "A “Cart” button in the dish window, by “Add”"
+msgstr "En «Handlekurv»-knapp i rettvinduet, ved «Legg til»"
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:350
+msgid "The texts of “Add” in the dish window. Empty: as on the dish cards (Dish cards → Content of the cards → Button)."
+msgstr "Tekstene til «Legg til» i rettvinduet. Tomt: som på rettkortene (Rettkort → Innhold i kortene → Knapp)."
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:374
+msgid "Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen."
+msgstr "Margin: fra kantene av skjermen (ikke på telefon). Border og radius: vinduets. Padding: rundt teksten. Ikonene velger skjermen; tomt på datamaskinen: som nå (det grå tallet); på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/admin/trait-cmm-admin-design-dish-window.php:395
+msgid "The window’s shadow; on by default, as now."
+msgstr "Skyggen til vinduet; på som standard, som nå."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:70
+msgid "A category with many dishes shows its first ones and a button “Show all dishes” for the rest. While a visitor searches or filters, every matching dish is shown. On a single page: more=\"6\" or more=\"no\" in the shortcode. Complex menus are always shown whole."
+msgstr "En kategori med mange retter viser de første og en knapp «Vis alle retter» for resten. Mens en besøkende søker eller filtrerer, vises alle treff. På én side: more=\"6\" eller more=\"no\" i kortkoden. Komplette menyer vises alltid i sin helhet."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:74
+#: includes/admin/trait-cmm-admin-design-dishes.php:75
+msgid "The card rises a little under the mouse"
+msgstr "Kortet løftes litt under musen"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:76
+msgid "Show only the first dishes of a category, with a button for the rest"
+msgstr "Vis bare de første rettene i en kategori, med en knapp for resten"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:80
+msgid "Dishes at first"
+msgstr "Retter først"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:80
+msgid "Empty on a tablet or phone: as on the larger screen. In two or more columns an even number fills the last row."
+msgstr "Tomt på nettbrett eller telefon: som på den større skjermen. I to eller flere kolonner fyller et partall den siste raden."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:94
+msgid "For all menus. On a single page it can be changed with the shortcode options (Settings → Shortcodes); that page then takes the settings of its view from here."
+msgstr "For alle menyer. På én side kan det endres med kortkodevalgene (Innstillinger → Kortkoder); den siden tar da innstillingene for sin visning herfra."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:97
+#: includes/admin/trait-cmm-admin-design-dishes.php:99
+msgid "Card view"
+msgstr "Kortvisning"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:124
+msgid "The look the cards start from: its margins, padding, radius, columns and placement show greyed in the fields below. A value of its own overrides it; Default: as the preset."
+msgstr "Utseendet kortene starter fra: marger, polstring, radius, kolonner og plassering vises grått i feltene under. En egen verdi overstyrer det; Default: som forhåndsvalget."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:166
+msgid "Columns Default (on a tablet or phone: Auto): as many cards as fit, each at least 250 px wide (on a phone one). Empty on a tablet or phone: as on the larger screen."
+msgstr "Columns Default (på nettbrett eller telefon: Auto): så mange kort som får plass, hvert minst 250 px bredt (på telefon ett). Tomt på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:167
+msgid "Under the photo: the name, price and text below the picture. On the photo: over the picture, in white; the overlay darkens it so the text can be read. Gradient: dark behind the text only. Whole photo: its colour and transparency in each state (empty: black, 40% normal, 50% hover)."
+msgstr "Under bildet: navn, pris og tekst under bildet. På bildet: over bildet, i hvitt; overlegget gjør det mørkere så teksten kan leses. Gradient: mørkt bare bak teksten. Hele bildet: fargen og gjennomsiktigheten i hver tilstand (tom: svart, 40 % normal, 50 % hover)."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:177
+#: includes/admin/trait-cmm-admin-design-pictures.php:225
+msgid "Under the photo"
+msgstr "Under bildet"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:178
+#: includes/admin/trait-cmm-admin-design-pictures.php:226
+msgid "On the photo"
+msgstr "På bildet"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:182
+#: includes/admin/trait-cmm-admin-design-pictures.php:229
+#: includes/admin/trait-cmm-admin-design-tabs.php:243
+msgid "Kind"
+msgstr "Type"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:185
+#: includes/admin/trait-cmm-admin-design-pictures.php:232
+msgid "Gradient"
+msgstr "Gradient"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:186
+#: includes/admin/trait-cmm-admin-design-pictures.php:233
+msgid "Whole photo"
+msgstr "Hele bildet"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:187
+#: includes/admin/trait-cmm-admin-design-pictures.php:234
+msgid "No overlay"
+msgstr "Uten overlegg"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:214
+msgid "Cards: each dish in a soft box. Lines: no box, a line between the dishes. Restaurant menu: name …… price, as on a printed menu. Compact: a small photo, close together. Its numbers show greyed in the fields below; a value of its own overrides it, Default: as the preset."
+msgstr "Kort: hver rett i en myk boks. Linjer: ingen boks, en linje mellom rettene. Restaurantmeny: navn …… pris, som på en trykt meny. Kompakt: et lite bilde, tett sammen. Tallene vises grått i feltene under; en egen verdi overstyrer dem, Default: som forhåndsvalget."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:246
+msgid "Columns: the list in more columns. Empty or Default: as the preset (its numbers greyed); on a tablet or phone: as on the larger screen. The picture: Content of the cards → Photo."
+msgstr "Columns: listen i flere kolonner. Tomt eller Default: som forhåndsvalget (tallene grått); på nettbrett eller telefon: som på den større skjermen. Bildet: Innhold i kortene → Bilde."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:251
+msgid "Default: 2 on a computer and a tablet, 1 on a phone. Empty on a tablet or phone: as on the larger screen when that one is set."
+msgstr "Default: 2 på datamaskin og nettbrett, 1 på telefon. Tomt på nettbrett eller telefon: som på den større skjermen når den er satt."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:259
+msgid "Only on the screens where the list has 2 or 3 columns (Columns)."
+msgstr "Bare på skjermer der listen har 2 eller 3 kolonner (Columns)."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:263
+msgid "A line between the columns"
+msgstr "En linje mellom kolonnene"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:268
+msgid "Colour of the line between the columns"
+msgstr "Fargen på linjen mellom kolonnene"
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:287
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number, it follows the view); on a tablet or phone: as on the larger screen."
+msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som nå (det grå tallet, følger visningen); på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:287
+msgid "Empty: as now (the colour shown); hover empty: as normal."
+msgstr "Tomt: som nå (fargen som vises); tom hover: som normal."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:287
+msgid "Off: the cards as now, their colours too; what is set here is kept for later."
+msgstr "Av: kortene som nå, også fargene; det som er satt her, beholdes til senere."
+
+#: includes/admin/trait-cmm-admin-design-dishes.php:320
 msgid "Off: as now. hover: its own switch. On: a shadow on hover (empty numbers: as normal); off: no shadow."
 msgstr "Av: som nå. hover: egen bryter. På: skygge ved hover (tomme tall: som normal); av: ingen skygge."
 
@@ -2497,7 +2524,7 @@ msgstr "Diettknapper"
 
 #: includes/admin/trait-cmm-admin-design-filters.php:24
 #: includes/admin/trait-cmm-admin-design-filters.php:29
-#: includes/frontend/trait-cmm-frontend-tools.php:354
+#: includes/frontend/trait-cmm-frontend-tools.php:379
 msgid "Allergy filter"
 msgstr "Allergifilter"
 
@@ -2559,105 +2586,101 @@ msgstr "Fjern bildet"
 msgid "Show the search field"
 msgstr "Vis søkefeltet"
 
-#: includes/admin/trait-cmm-admin-design-filters.php:126
-msgid "How the search looks inside: its text, and the search button by the field – each in its tab."
-msgstr "Hvordan søket ser ut inni: teksten og søkeknappen ved feltet – hver i sin fane."
+#: includes/admin/trait-cmm-admin-design-filters.php:127
+msgid "How the search looks, each in its tab: the block of the field (its space, frame, corners, background, border and shadow, normal and while typing; empty: as now), its text and the search button by the field."
+msgstr "Hvordan søket ser ut, hver del i sin fane: blokken til feltet (plass, ramme, hjørner, bakgrunn, kantlinje og skygge, vanlig og mens man skriver; tomt: som nå), teksten og søkeknappen ved feltet."
 
-#: includes/admin/trait-cmm-admin-design-filters.php:129
-#: includes/admin/trait-cmm-admin-design-filters.php:253
+#: includes/admin/trait-cmm-admin-design-filters.php:131
+#: includes/admin/trait-cmm-admin-design-filters.php:256
 msgid "Search button"
 msgstr "Søkeknapp"
 
-#: includes/admin/trait-cmm-admin-design-filters.php:132
-#: includes/admin/trait-cmm-admin-design-filters.php:133
-msgid "Content of the search"
-msgstr "Innhold i søket"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:151
-msgid "The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off."
-msgstr "Navnet søkes alltid. Beskrivelsen har mange ord, så søket finner ofte retter ingen mente – best å la den være av."
-
-#: includes/admin/trait-cmm-admin-design-filters.php:154
-msgid "Look for the words in"
-msgstr "Søk etter ordene i"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:160
-msgid "Where to search"
-msgstr "Hvor det søkes"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:162
-msgid "In all menus (the chosen menu is set aside while searching)"
-msgstr "I alle menyer (den valgte menyen ses bort fra under søket)"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:163
-msgid "Only in the chosen menu or category"
-msgstr "Bare i den valgte menyen eller kategorien"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:167
-msgid "Show how many dishes were found"
-msgstr "Vis hvor mange retter som ble funnet"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:168
-msgid "Button “×” to empty the field"
-msgstr "Knapp «×» for å tømme feltet"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:182
-msgid "The text in the field and “Dishes found:” can be changed in Settings → Texts."
-msgstr "Teksten i feltet og «Retter funnet:» kan endres i Innstillinger → Tekster."
-
-#: includes/admin/trait-cmm-admin-design-filters.php:187
-msgid "Place of the field"
-msgstr "Plassering av feltet"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:188
-msgid "Above the choice of menu and categories"
-msgstr "Over valget av meny og kategorier"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:189
-msgid "Under the choice of menu and categories"
-msgstr "Under valget av meny og kategorier"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:190
-msgid "In one row with the filters"
-msgstr "På én linje med filtrene"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:191
-msgid "Over the dishes (under the filters)"
-msgstr "Over rettene (under filtrene)"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:209
-msgid "Font-family: the main font or the headings font (Basics → Fonts). Empty: as now (the text of the page)."
-msgstr "Font-family: hovedskriften eller skriften for overskrifter (Grunnlag → Skrifter). Tomt: som nå (teksten på siden)."
-
-#: includes/admin/trait-cmm-admin-design-filters.php:210
-msgid "Font-size on each screen: empty on the computer, as now (the text of the page); on a tablet or phone, as on the larger screen. Under 16 px on a phone, an iPhone zooms in when the field is touched."
-msgstr "Font-size på hver skjerm: tomt på datamaskinen, som nå (teksten på siden); på nettbrett eller telefon, som på den større skjermen. Under 16 px på telefon zoomer en iPhone inn når feltet trykkes."
-
-#: includes/admin/trait-cmm-admin-design-filters.php:211
-msgid "focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour."
-msgstr "focus: mens man har klikket i feltet og skriver. Tomt: som nå (fargen som vises); tom focus: som normal. Uten egen border-color for focus får feltet en ramme i hovedfargen."
-
-#: includes/admin/trait-cmm-admin-design-filters.php:249
-msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Its colours and font: Basics → Buttons (the main button), as “Add” in the dish cards; its size and corners: the field’s."
-msgstr "Rettene finnes mens man skriver; knappen søker også og skjuler tastaturet på telefonen (med tomt felt setter den markøren der). Teksten: Innstillinger → Tekster («Søk»). Farger og skrift: Grunnlag → Knapper (hovedknappen), som «Legg til» i rettkortene; størrelse og hjørner: feltets."
-
-#: includes/admin/trait-cmm-admin-design-filters.php:267
-msgid "In the field, on the right"
-msgstr "I feltet, til høyre"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:268
-msgid "Next to the field"
-msgstr "Ved siden av feltet"
-
-#: includes/admin/trait-cmm-admin-design-filters.php:287
-msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field."
-msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som nå (det grå tallet); på nettbrett eller telefon: som på den større skjermen. Søkeknappen får hjørnene til feltet."
-
-#: includes/admin/trait-cmm-admin-design-filters.php:290
+#: includes/admin/trait-cmm-admin-design-filters.php:134
+#: includes/admin/trait-cmm-admin-design-filters.php:135
 msgid "Style of the search"
 msgstr "Stil på søket"
 
-#: includes/admin/trait-cmm-admin-design-filters.php:320
+#: includes/admin/trait-cmm-admin-design-filters.php:154
+msgid "The name is always searched. The description has many words, so it often finds dishes nobody meant – better left off."
+msgstr "Navnet søkes alltid. Beskrivelsen har mange ord, så søket finner ofte retter ingen mente – best å la den være av."
+
+#: includes/admin/trait-cmm-admin-design-filters.php:157
+msgid "Look for the words in"
+msgstr "Søk etter ordene i"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:163
+msgid "Where to search"
+msgstr "Hvor det søkes"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:165
+msgid "In all menus (the chosen menu is set aside while searching)"
+msgstr "I alle menyer (den valgte menyen ses bort fra under søket)"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:166
+msgid "Only in the chosen menu or category"
+msgstr "Bare i den valgte menyen eller kategorien"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:170
+msgid "Show how many dishes were found"
+msgstr "Vis hvor mange retter som ble funnet"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:171
+msgid "Button “×” to empty the field"
+msgstr "Knapp «×» for å tømme feltet"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:185
+msgid "The text in the field and “Dishes found:” can be changed in Settings → Texts."
+msgstr "Teksten i feltet og «Retter funnet:» kan endres i Innstillinger → Tekster."
+
+#: includes/admin/trait-cmm-admin-design-filters.php:190
+msgid "Place of the field"
+msgstr "Plassering av feltet"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:191
+msgid "Above the choice of menu and categories"
+msgstr "Over valget av meny og kategorier"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:192
+msgid "Under the choice of menu and categories"
+msgstr "Under valget av meny og kategorier"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:193
+msgid "In one row with the filters"
+msgstr "På én linje med filtrene"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:194
+msgid "Over the dishes (under the filters)"
+msgstr "Over rettene (under filtrene)"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:212
+msgid "Font-family: the main font or the headings font (Basics → Fonts). Empty: as now (the text of the page)."
+msgstr "Font-family: hovedskriften eller skriften for overskrifter (Grunnlag → Skrifter). Tomt: som nå (teksten på siden)."
+
+#: includes/admin/trait-cmm-admin-design-filters.php:213
+msgid "Font-size on each screen: empty on the computer, as now (the text of the page); on a tablet or phone, as on the larger screen. Under 16 px on a phone, an iPhone zooms in when the field is touched."
+msgstr "Font-size på hver skjerm: tomt på datamaskinen, som nå (teksten på siden); på nettbrett eller telefon, som på den større skjermen. Under 16 px på telefon zoomer en iPhone inn når feltet trykkes."
+
+#: includes/admin/trait-cmm-admin-design-filters.php:214
+msgid "focus: while the field is clicked and typed in. Empty: as now (the colour shown); focus empty: as normal. Without its own focus border-color the field gets an outline of the main colour."
+msgstr "focus: mens man har klikket i feltet og skriver. Tomt: som nå (fargen som vises); tom focus: som normal. Uten egen border-color for focus får feltet en ramme i hovedfargen."
+
+#: includes/admin/trait-cmm-admin-design-filters.php:252
+msgid "The dishes are found while typing; the button also searches and hides the keyboard on a phone (with an empty field it puts the cursor there). Its text: Settings → Texts (“Search”). Its colours and font: Basics → Buttons (the main button), as “Add” in the dish cards; its size and corners: the field’s."
+msgstr "Rettene finnes mens man skriver; knappen søker også og skjuler tastaturet på telefonen (med tomt felt setter den markøren der). Teksten: Innstillinger → Tekster («Søk»). Farger og skrift: Grunnlag → Knapper (hovedknappen), som «Legg til» i rettkortene; størrelse og hjørner: feltets."
+
+#: includes/admin/trait-cmm-admin-design-filters.php:270
+msgid "In the field, on the right"
+msgstr "I feltet, til høyre"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:271
+msgid "Next to the field"
+msgstr "Ved siden av feltet"
+
+#: includes/admin/trait-cmm-admin-design-filters.php:292
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field."
+msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som nå (det grå tallet); på nettbrett eller telefon: som på den større skjermen. Søkeknappen får hjørnene til feltet."
+
+#: includes/admin/trait-cmm-admin-design-filters.php:324
 msgid "The shadow of the field (and of the search button, when it is shown). focus: its own switch; on, a shadow while typing (empty numbers: as normal); off, none."
 msgstr "Skyggen til feltet (og søkeknappen, når den vises). focus: egen bryter; på, en skygge mens man skriver (tomme tall: som normal); av, ingen."
 
@@ -2681,14 +2704,6 @@ msgstr "Menyvalget blir stående øverst mens du ruller"
 msgid "A click on a menu"
 msgstr "Et klikk på en meny"
 
-#: includes/admin/trait-cmm-admin-design-menus.php:58
-#: includes/admin/trait-cmm-admin-design-menus.php:318
-#: includes/admin/trait-cmm-admin-design-pictures.php:142
-#: includes/admin/trait-cmm-admin-design-pictures.php:365
-#: includes/admin/trait-cmm-admin-design-tabs.php:132
-msgid "Block"
-msgstr "Blokk"
-
 #: includes/admin/trait-cmm-admin-design-menus.php:63
 msgid "How each menu looks above its dishes, each in its tab, on each screen: the block round its photo, name and description (the space around it – empty: 18px under it –, a frame, the space inside, the corners, a background and a shadow; empty: as now), then the photo, the name and the description. Empty on a tablet or phone: as on the larger screen."
 msgstr "Hvordan hver meny ser ut over rettene, hver i sin fane, på hver skjerm: blokken rundt bildet, navnet og beskrivelsen (avstanden rundt – tomt: 18px under –, en ramme, avstanden inni, hjørnene, en bakgrunn og en skygge; tomt: som nå), så bildet, navnet og beskrivelsen. Tomt på nettbrett eller telefon: som på den større skjermen."
@@ -2698,251 +2713,240 @@ msgstr "Hvordan hver meny ser ut over rettene, hver i sin fane, på hver skjerm:
 msgid "Style of the menu"
 msgstr "Stil på menyen"
 
-#: includes/admin/trait-cmm-admin-design-menus.php:91
+#: includes/admin/trait-cmm-admin-design-menus.php:93
 msgid "The look a menu starts from: its photo, its name, its description and its dishes. Photo at the side: the photo in a column of its own, at the left or the right, the name, the description and the dishes in the other. Name above the photo: the name and the description over the two columns. On a phone one under the other. The photo shows while it is on (Style of the menu → Photo). The settings below change it."
 msgstr "Utseendet en meny starter fra: bildet, navnet, beskrivelsen og rettene. Bilde på siden: bildet i en egen kolonne, til venstre eller høyre, navnet, beskrivelsen og rettene i den andre. Navn over bildet: navnet og beskrivelsen over begge kolonnene. På telefon under hverandre. Bildet vises når det er på (Stil på menyen → Bilde). Innstillingene under endrer det."
 
-#: includes/admin/trait-cmm-admin-design-menus.php:123
+#: includes/admin/trait-cmm-admin-design-menus.php:93
+msgid "The look a category starts from: its photo, its name, its description and its dishes. Photo at the side: the photo in a column of its own, at the left or the right, the name, the description and the dishes in the other. Name above the photo: the name and the description over the two columns. On a phone one under the other. The photo shows while it is on (Style of a category → Photo). The settings below change it."
+msgstr "Utseendet en kategori starter fra: bildet, navnet, beskrivelsen og rettene. Bilde på siden: bildet i en egen kolonne, til venstre eller høyre, navnet, beskrivelsen og rettene i den andre. Navn over bildet: navnet og beskrivelsen over begge kolonnene. På telefon under hverandre. Bildet vises når det er på (Stil på kategorien → Bilde). Innstillingene under endrer det."
+
+#: includes/admin/trait-cmm-admin-design-menus.php:125
 msgid "The picture of each menu (Menus → the menu → Picture) over its name, on each screen (the icons at the right choose the screen). A menu without a picture: none. Aspect-ratio: empty, 16 : 9; the picture is cut to it."
 msgstr "Bildet av hver meny (Menyer → menyen → Bilde) over navnet, for hver skjerm (ikonene til høyre velger skjermen). En meny uten bilde: ingenting. Aspect-ratio: tomt — 16 : 9; bildet beskjæres til det."
 
-#: includes/admin/trait-cmm-admin-design-menus.php:149
+#: includes/admin/trait-cmm-admin-design-menus.php:151
 msgid "The photo goes this far up, over the top edge of the block of the menu (Style of the menu: e.g. a white sheet) – a round plate cut into the sheet. Usually: the block’s padding at the top plus half of the photo. Give the block a margin at the top as big, so the photo does not cover what is above."
 msgstr "Bildet går så langt opp, over den øvre kanten av menyblokken (Stil på menyen: f.eks. et hvitt ark) – en rund tallerken skåret inn i arket. Vanligvis: blokkens padding øverst pluss halve bildet. Gi blokken like stor margin øverst, så bildet ikke dekker det som er over."
 
-#: includes/admin/trait-cmm-admin-design-menus.php:154
-msgid "Photo at the side, Name above the photo: the photo in its column at the left or the right of the dishes. On a phone the photo stands over them."
-msgstr "Bilde på siden, Navn over bildet: bildet i sin kolonne til venstre eller høyre for rettene. På telefon står bildet over dem."
-
-#: includes/admin/trait-cmm-admin-design-menus.php:202
+#: includes/admin/trait-cmm-admin-design-menus.php:204
 msgid "The name of each menu over its dishes, on each screen (the icons at the right choose the screen). Off: only for screen readers and search engines, so the page keeps its headings. On a single page: title=\"no\" in the shortcode leaves it out."
 msgstr "Navnet på hver meny over rettene, for hver skjerm (ikonene til høyre velger skjermen). Av: bare for skjermlesere og søkemotorer, så siden beholder overskriftene. På én side fjerner title=\"no\" i kortkoden det."
 
-#: includes/admin/trait-cmm-admin-design-menus.php:250
+#: includes/admin/trait-cmm-admin-design-menus.php:252
 msgid "The description of each menu (Menus → the menu → Description) under its name, on each screen (the icons at the right choose the screen). On a single page: intro=\"no\" in the shortcode leaves it out."
 msgstr "Beskrivelsen av hver meny (Menyer → menyen → Beskrivelse) under navnet, for hver skjerm (ikonene til høyre velger skjermen). På én side fjerner intro=\"no\" i kortkoden den."
 
-#: includes/admin/trait-cmm-admin-design-menus.php:317
+#: includes/admin/trait-cmm-admin-design-menus.php:322
 msgid "normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour); what is empty there is as in normal, only the space over and under it is 0."
 msgstr "normal: på plassen sin på siden. fixed: mens den blir stående øverst når siden ruller (Oppførsel); det som er tomt der, er som i normal, bare plassen over og under er 0."
 
-#: includes/admin/trait-cmm-admin-design-menus.php:361
-#: includes/admin/trait-cmm-admin-design-pictures.php:387
+#: includes/admin/trait-cmm-admin-design-menus.php:322
+msgid "normal: in its place on the page. fixed: while it stays at the top as the page scrolls (Behaviour): its background, border and shadow, its size as in normal; what is empty there is as in normal."
+msgstr "normal: på plassen sin på siden. fixed: mens den blir stående øverst når siden ruller (Oppførsel): bakgrunn, kantlinje og skygge, størrelsen som i normal; det som er tomt der, er som i normal."
+
+#: includes/admin/trait-cmm-admin-design-menus.php:370
+#: includes/admin/trait-cmm-admin-design-pictures.php:382
 #: includes/admin/trait-cmm-admin-fields-box.php:251
 msgid "As normal"
 msgstr "Som normal"
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:110
+#: includes/admin/trait-cmm-admin-design-pictures.php:107
 msgid "A grid: the pictures in rows of the number of Columns. One row: all in one row, the visitor scrolls it sideways (Columns: how many show at a time). Empty on a tablet or phone: as on the larger screen."
 msgstr "I rutenett: bildene i rader etter antall Columns. På én rad: alle på én rad, den besøkende blar sidelengs (Columns: hvor mange som vises om gangen). Tomt på nettbrett eller mobil: som på den større skjermen."
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:111
+#: includes/admin/trait-cmm-admin-design-pictures.php:108
 msgid "The pictures"
 msgstr "Bildene"
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:111
+#: includes/admin/trait-cmm-admin-design-pictures.php:108
 msgid "In a grid"
 msgstr "I et rutenett"
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:111
+#: includes/admin/trait-cmm-admin-design-pictures.php:108
 msgid "In one row"
 msgstr "På én rad"
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:135
+#: includes/admin/trait-cmm-admin-design-pictures.php:132
 msgid "Caption block"
 msgstr "Tekstblokk"
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:138
+#: includes/admin/trait-cmm-admin-design-pictures.php:135
 #: includes/admin/trait-cmm-admin-shortcodes.php:497
 #: includes/cart/trait-cmm-cart-icon.php:40
 msgid "Number of dishes"
 msgstr "Antall retter"
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:145
+#: includes/admin/trait-cmm-admin-design-pictures.php:140
 msgid "What the pictures show and how, each in its tab: the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr "Hva bildene viser og hvordan, hver i sin fane: tekstblokken (hvor navnet står, overlegget), bildet (proporsjonene og hjørnene, zoom ved hover), navnet og antall retter. For hver skjerm; tom på nettbrett eller telefon: som på den større skjermen."
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:149
+#: includes/admin/trait-cmm-admin-design-pictures.php:144
+msgid "How the category choice pictures look, each in its tab: the block of each picture (the space round it and inside, its frame, corners, the caption background, border and shadow in each state; empty: as the preset), the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen."
+msgstr "Hvordan bildene i kategorivalget ser ut, hver i sin fane: blokken til hvert bilde (avstanden rundt og inni, rammen, hjørnene, bakgrunnen bak teksten, kant og skygge i hver tilstand; tomt: som forhåndsvalget), tekstblokken (hvor navnet står, overlegget), bildet (proporsjoner og hjørner, zoom ved hover), navnet og antall retter. På hver skjerm; tomt på nettbrett eller telefon: som på den større skjermen."
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:146
 msgid "How the menu choice pictures look, each in its tab: the block of each picture (the space round it and inside, its frame, corners, the caption background, border and shadow in each state; empty: as the preset), the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen."
 msgstr "Hvordan bildene i menyvalget ser ut, hver i sin fane: blokken til hvert bilde (avstanden rundt og inni, rammen, hjørnene, bakgrunnen bak teksten, kant og skygge i hver tilstand; tomt: som forhåndsvalget), tekstblokken (hvor navnet står, overlegget), bildet (proporsjoner og hjørner, zoom ved hover), navnet og antall retter. På hver skjerm; tomt på nettbrett eller telefon: som på den større skjermen."
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:151
-msgid "Content of the category choice pictures"
-msgstr "Innhold i bildene i kategorivalget"
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:151
-#: includes/admin/trait-cmm-admin-design-pictures.php:368
-msgid "Style of the menu choice pictures"
-msgstr "Stil på bildene i menyvalget"
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:201
-msgid "Zoom in on hover"
-msgstr "Forstørr når musen er over"
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:222
-msgid "Under the photo: the name and the number of dishes below the picture. On the photo: over the picture, in white; the overlay darkens it so the text can be read. Gradient: dark behind the text only. Whole photo: its colour and transparency in each state (empty: black, 40% normal, 50% hover, as normal active). Default: under the photo; on the photo, a gradient."
-msgstr "Under bildet: navnet og antall retter under bildet. På bildet: over bildet, i hvitt; overlegget gjør bildet mørkere så teksten kan leses. Gradient: mørkt bare bak teksten. Hele bildet: fargen og gjennomsiktigheten i hver tilstand (tomt: svart, 40 % normal, 50 % hover, active som normal). Default: under bildet; på bildet en gradient."
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:290
-msgid "Show the number of dishes"
-msgstr "Vis antall retter"
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:335
-msgid "Without a picture “All” shows small squares (“All” is not there when the buttons scroll to the category). The pictures of the categories: in each category (Categories → the category → Image); a category without one shows the first letter of its name. A menu inside the menu: its own picture."
-msgstr "Uten bilde viser «Alle» små ruter («Alle» finnes ikke når knappene ruller til kategorien). Bildene til kategoriene: i hver kategori (Kategorier → kategorien → Bilde); en kategori uten bilde viser første bokstav i navnet. En meny inne i menyen: sitt eget bilde."
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:336
-msgid "Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name."
-msgstr "Uten bilde viser «Alle» små ruter. Bildene av menyene: i hver meny (Menyer → menyen → Bilde av menyen); en meny uten bilde viser den første bokstaven i navnet."
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:338
-msgid "Picture for “All”"
-msgstr "Bilde for «Alle»"
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:357
-msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour."
-msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på nettbrett eller telefon: som på den større skjermen; tomt på datamaskinen: 0. Ramme 0: ingen ramme. Den valgte menyen får en ramme i hovedfargen."
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:358
-msgid "Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval."
-msgstr "Ytre avstand: rundt hvert bilde, i tillegg til avstanden mellom dem. Indre avstand: mellom rammen og bildet, i kortfargen. Hjørner i %: 50 % gir en sirkel eller en oval."
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:359
-msgid "hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state."
-msgstr "hover og active: rammen tegnes over bildet (bildet flytter seg ikke); tomt: ingen. border-radius, border-style tomt: som normal; border-color tomt: hovedfargen. margin og padding er like i alle tilstander."
-
-#: includes/admin/trait-cmm-admin-design-pictures.php:368
+#: includes/admin/trait-cmm-admin-design-pictures.php:148
+#: includes/admin/trait-cmm-admin-design-pictures.php:363
 msgid "Style of the category choice pictures"
 msgstr "Stil på bildene i kategorivalget"
 
-#: includes/admin/trait-cmm-admin-design-pictures.php:405
-#: includes/admin/trait-cmm-admin-design-tabs.php:383
+#: includes/admin/trait-cmm-admin-design-pictures.php:148
+#: includes/admin/trait-cmm-admin-design-pictures.php:363
+msgid "Style of the menu choice pictures"
+msgstr "Stil på bildene i menyvalget"
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:196
+msgid "Zoom in on hover"
+msgstr "Forstørr når musen er over"
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:217
+msgid "Under the photo: the name and the number of dishes below the picture. On the photo: over the picture, in white; the overlay darkens it so the text can be read. Gradient: dark behind the text only. Whole photo: its colour and transparency in each state (empty: black, 40% normal, 50% hover, as normal active). Default: under the photo; on the photo, a gradient."
+msgstr "Under bildet: navnet og antall retter under bildet. På bildet: over bildet, i hvitt; overlegget gjør bildet mørkere så teksten kan leses. Gradient: mørkt bare bak teksten. Hele bildet: fargen og gjennomsiktigheten i hver tilstand (tomt: svart, 40 % normal, 50 % hover, active som normal). Default: under bildet; på bildet en gradient."
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:285
+msgid "Show the number of dishes"
+msgstr "Vis antall retter"
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:330
+msgid "Without a picture “All” shows small squares (“All” is not there when the buttons scroll to the category). The pictures of the categories: in each category (Categories → the category → Image); a category without one shows the first letter of its name. A menu inside the menu: its own picture."
+msgstr "Uten bilde viser «Alle» små ruter («Alle» finnes ikke når knappene ruller til kategorien). Bildene til kategoriene: i hver kategori (Kategorier → kategorien → Bilde); en kategori uten bilde viser første bokstav i navnet. En meny inne i menyen: sitt eget bilde."
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:331
+msgid "Without a picture “All” shows small squares. The pictures of the menus: in each menu (Menus → the menu → Picture of the menu); a menu without one shows the first letter of its name."
+msgstr "Uten bilde viser «Alle» små ruter. Bildene av menyene: i hver meny (Menyer → menyen → Bilde av menyen); en meny uten bilde viser den første bokstaven i navnet."
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:333
+msgid "Picture for “All”"
+msgstr "Bilde for «Alle»"
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:352
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on a tablet or phone: as on the larger screen; empty on the computer: 0. Frame 0: no frame. The chosen menu gets a frame of the main colour."
+msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på nettbrett eller telefon: som på den større skjermen; tomt på datamaskinen: 0. Ramme 0: ingen ramme. Den valgte menyen får en ramme i hovedfargen."
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:353
+msgid "Outer space: around each picture, added to the space between them. Inner space: between the frame and the picture, in the card colour. Corners in %: 50% makes a circle or an oval."
+msgstr "Ytre avstand: rundt hvert bilde, i tillegg til avstanden mellom dem. Indre avstand: mellom rammen og bildet, i kortfargen. Hjørner i %: 50 % gir en sirkel eller en oval."
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:354
+msgid "hover and active: the border is drawn over the picture (it does not move); empty: none. border-radius, border-style empty: as normal; border-color empty: the main colour. margin and padding are the same in every state."
+msgstr "hover og active: rammen tegnes over bildet (bildet flytter seg ikke); tomt: ingen. border-radius, border-style tomt: som normal; border-color tomt: hovedfargen. margin og padding er like i alle tilstander."
+
+#: includes/admin/trait-cmm-admin-design-pictures.php:400
+#: includes/admin/trait-cmm-admin-design-tabs.php:343
 msgid "hover and active: each has its own switch. On: a shadow in that state (empty numbers: as normal); off: no shadow."
 msgstr "hover og active: hver har sin egen bryter. På: skygge i den tilstanden (tomme tall: som normal); av: ingen skygge."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:60
+#: includes/admin/trait-cmm-admin-design-tabs.php:57
 msgid "The look sets the numbers and colours that stay empty (greyed)."
 msgstr "Utseendet bestemmer tallene og fargene som står tomme (grå)."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:93
+#: includes/admin/trait-cmm-admin-design-tabs.php:90
 msgid "Where the tabs stand in their row and the space between them. Too many tabs for one row: they scroll sideways (nowrap) or go on to more rows (wrap). Empty gap: as the look (the greyed number)."
 msgstr "Hvor fanene står i raden og avstanden mellom dem. For mange faner til én rad: de rulles sidelengs (nowrap) eller går over flere rader (wrap). Tom gap: som utseendet (det grå tallet)."
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:122
-#: includes/admin/trait-cmm-admin-design-tabs.php:354
+#: includes/admin/trait-cmm-admin-design-tabs.php:119
 msgid "Style of the menu choice tabs"
 msgstr "Stil på fanene i menyvalget"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:122
-msgid "Content of the filter buttons"
-msgstr "Innhold i filterknappene"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:122
-msgid "Content of the category tabs"
-msgstr "Innhold i kategorifanene"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:125
-msgid "What the menu tabs show and how: the small picture of each menu and the text of its name, each in its tab."
-msgstr "Hva menyfanene viser og hvordan: det lille bildet av hver meny og teksten i navnet, hver i sin fane."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:125
-msgid "What the category tabs show and how: the small picture of each category and the text of its name, each in its tab."
-msgstr "Hva kategorifanene viser og hvordan: det lille bildet av hver kategori og teksten i navnet, hver i sin fane."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:132
-#: includes/admin/trait-cmm-admin-design-tabs.php:351
-msgid "One tab"
-msgstr "Én fane"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:134
-msgid "How the menu tabs look, each in its tab: the block round all the tabs (its space, background, border and shadow; with a background it is also the bar that stays at the top), one tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name."
-msgstr "Hvordan menyfanene ser ut, hver del i sin fane: blokken rundt alle fanene (plass, bakgrunn, kantlinje og skygge; med bakgrunn er den også linjen som blir stående øverst), én fane (ramme, bakgrunn, kantlinje og skygge i hver tilstand; tomt: som forhåndsinnstillingen), det lille bildet av hver meny og teksten i navnet."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:137
-msgid "What the filter buttons show and how: the text of each diet or allergen (its icon: Icons, above)."
-msgstr "Hva filterknappene viser og hvordan: teksten til hver diett eller allergen (ikonet: Ikoner, over)."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:174
-msgid "Empty: as now (font-size 0.92 of the text, font-weight 600)."
-msgstr "Tomt: som nå (font-size 0,92 av teksten, font-weight 600)."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:174
-msgid "Font-family: the main font or the headings font (Basics → Fonts). Color: as the look when empty, in each state."
-msgstr "Font-family: hovedskriften eller skriften for overskrifter (Grunnlag → Skrifter). Color: tom = som utseendet, i hver tilstand."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:219
-msgid "On each screen (the switch by the title): the picture of each menu (Menus → a menu → Picture; none: only its name) or one icon on every tab, from the Font Awesome Free icons (CC BY 4.0). At the left or the right of the name; its size, corners and padding on each screen (empty on a tablet or phone: as on the larger screen); its background in each state (empty: as now), the icon its colour too (empty: the colour of the name)."
-msgstr "På hver skjerm (bryteren ved tittelen): bildet av hver meny (Menyer → en meny → Bilde; ingen: bare navnet) eller ett ikon på hver fane, fra de gratis Font Awesome-ikonene (CC BY 4.0). Til venstre eller høyre for navnet; størrelse, hjørner og padding på hver skjerm (tomt på nettbrett eller telefon: som på den større skjermen); bakgrunn i hver tilstand (tomt: som nå), ikonet også farge (tomt: navnets farge)."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:239
-msgid "Menu picture"
-msgstr "Menybilde"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
-msgid "Search icons"
-msgstr "Søk etter ikoner"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
-msgid "Solid"
-msgstr "Fylte"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
-msgid "Regular"
-msgstr "Konturer"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:244
-msgid "No icons found."
-msgstr "Fant ingen ikoner."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:248
-#: includes/admin/trait-cmm-admin-design-tabs.php:249
-msgid "Choose an icon"
-msgstr "Velg et ikon"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:254
-#: includes/admin/trait-cmm-admin-design-tabs.php:270
-msgid "Size"
-msgstr "Størrelse"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:305
-msgid "The small picture of each menu (Menus → a menu → Picture); a menu without one shows only its name. On each screen; empty on a tablet or phone: as on the larger screen."
-msgstr "Det lille bildet av hver meny (Menyer → en meny → Bilde); en meny uten bilde viser bare navnet. På hver skjerm; tomt på nettbrett eller telefon: som på den større skjermen."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:305
-msgid "The small picture of each category (Dishes and categories → a category → Image); a category without one shows only its name. On each screen; empty on a tablet or phone: as on the larger screen."
-msgstr "Det lille bildet av hver kategori (Retter og kategorier → en kategori → Bilde); en kategori uten bilde viser bare navnet. På hver skjerm; tomt på nettbrett eller telefon: som på den større skjermen."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:317
-msgid "Size of the picture (px)"
-msgstr "Størrelsen på bildet (px)"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:318
-msgid "Shape of the picture"
-msgstr "Formen på bildet"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:318
-msgid "Round"
-msgstr "Rund"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:318
-msgid "Rounded square"
-msgstr "Avrundet firkant"
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:343
-msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state."
-msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som utseendet (det grå tallet); på nettbrett eller telefon: som på den større skjermen. Likt i alle tilstander."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:344
-msgid "padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval."
-msgstr "padding: avstanden rundt navnet, den gjør fanen større. Hjørner i %: 50 % gir en sirkel eller en oval."
-
-#: includes/admin/trait-cmm-admin-design-tabs.php:354
+#: includes/admin/trait-cmm-admin-design-tabs.php:119
 msgid "Style of the filter buttons"
 msgstr "Stil på filterknappene"
 
-#: includes/admin/trait-cmm-admin-design-tabs.php:354
+#: includes/admin/trait-cmm-admin-design-tabs.php:119
 msgid "Style of the category choice tabs"
 msgstr "Stil på fanene i kategorivalget"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:121
+msgid "What the menu tabs show and how: the small picture of each menu and the text of its name, each in its tab."
+msgstr "Hva menyfanene viser og hvordan: det lille bildet av hver meny og teksten i navnet, hver i sin fane."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:121
+msgid "What the category tabs show and how: the small picture of each category and the text of its name, each in its tab."
+msgstr "Hva kategorifanene viser og hvordan: det lille bildet av hver kategori og teksten i navnet, hver i sin fane."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:127
+#: includes/admin/trait-cmm-admin-design-tabs.php:315
+msgid "One button"
+msgstr "Én knapp"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:127
+#: includes/admin/trait-cmm-admin-design-tabs.php:315
+msgid "One tab"
+msgstr "Én fane"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:130
+msgid "How the menu tabs look, each in its tab: the block round all the tabs (its space, background, border and shadow; with a background it is also the bar that stays at the top), one tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each menu and the text of its name."
+msgstr "Hvordan menyfanene ser ut, hver del i sin fane: blokken rundt alle fanene (plass, bakgrunn, kantlinje og skygge; med bakgrunn er den også linjen som blir stående øverst), én fane (ramme, bakgrunn, kantlinje og skygge i hver tilstand; tomt: som forhåndsinnstillingen), det lille bildet av hver meny og teksten i navnet."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:130
+msgid "How the category tabs look, each in its tab: the block round all the tabs (its space, background, border and shadow; while it stays at the top its own colours and shadow), one tab (its frame, background, border and shadow in each state; empty: as the preset), the small picture of each category or an icon and the text of its name."
+msgstr "Hvordan kategorifanene ser ut, hver del i sin fane: blokken rundt alle fanene (plass, bakgrunn, kantlinje og skygge; mens den står øverst egne farger og skygge), én fane (ramme, bakgrunn, kantlinje og skygge i hver tilstand; tomt: som forhåndsinnstillingen), det lille bildet av hver kategori eller et ikon og teksten i navnet."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:133
+msgid "How the filter buttons look, each in its tab: the block round all the buttons (its space, background, border and shadow; while it stays at the top its own colours and shadow), one button (its frame, background, border and shadow in each state; empty: as the preset) and the text of each diet or allergen (its icon: Icons, above)."
+msgstr "Hvordan filterknappene ser ut, hver del i sin fane: blokken rundt alle knappene (plass, bakgrunn, kantlinje og skygge; mens den står øverst egne farger og skygge), én knapp (ramme, bakgrunn, kantlinje og skygge i hver tilstand; tomt: som forhåndsinnstillingen) og teksten for hver diett eller allergen (ikonet: Ikoner, over)."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:168
+msgid "Empty: as now (font-size 0.92 of the text, font-weight 600)."
+msgstr "Tomt: som nå (font-size 0,92 av teksten, font-weight 600)."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:168
+msgid "Font-family: the main font or the headings font (Basics → Fonts). Color: as the look when empty, in each state."
+msgstr "Font-family: hovedskriften eller skriften for overskrifter (Grunnlag → Skrifter). Color: tom = som utseendet, i hver tilstand."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:220
+msgid "On each screen (the switch by the title): the picture of each menu (Menus → a menu → Picture; none: only its name) or one icon on every tab, from the Font Awesome Free icons (CC BY 4.0). At the left or the right of the name; its size, corners and padding on each screen (empty on a tablet or phone: as on the larger screen); its background in each state (empty: as now), the icon its colour too (empty: the colour of the name)."
+msgstr "På hver skjerm (bryteren ved tittelen): bildet av hver meny (Menyer → en meny → Bilde; ingen: bare navnet) eller ett ikon på hver fane, fra de gratis Font Awesome-ikonene (CC BY 4.0). Til venstre eller høyre for navnet; størrelse, hjørner og padding på hver skjerm (tomt på nettbrett eller telefon: som på den større skjermen); bakgrunn i hver tilstand (tomt: som nå), ikonet også farge (tomt: navnets farge)."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:220
+msgid "On each screen (the switch by the title): the picture of each category (Dishes and categories → a category → Image; none: its first letter) or one icon on every tab, from the Font Awesome Free icons (CC BY 4.0). At the left or the right of the name; its size, corners and padding on each screen (empty on a tablet or phone: as on the larger screen); its background in each state (empty: as now), the icon its colour too (empty: the colour of the name)."
+msgstr "På hver skjerm (bryteren ved tittelen): bildet av hver kategori (Retter og kategorier → en kategori → Bilde; ingen: første bokstav) eller ett ikon på hver fane, fra de gratis Font Awesome-ikonene (CC BY 4.0). Til venstre eller høyre for navnet; størrelse, hjørner og padding på hver skjerm (tomt på nettbrett eller telefon: som på den større skjermen); bakgrunn i hver tilstand (tomt: som nå), ikonet også farge (tomt: navnets farge)."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:245
+msgid "Menu picture"
+msgstr "Menybilde"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:245
+msgid "Category picture"
+msgstr "Kategoribilde"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
+msgid "Search icons"
+msgstr "Søk etter ikoner"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
+msgid "Solid"
+msgstr "Fylte"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
+msgid "Regular"
+msgstr "Konturer"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:250
+msgid "No icons found."
+msgstr "Fant ingen ikoner."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:254
+#: includes/admin/trait-cmm-admin-design-tabs.php:255
+msgid "Choose an icon"
+msgstr "Velg et ikon"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:260
+#: includes/admin/trait-cmm-admin-design-tabs.php:276
+msgid "Size"
+msgstr "Størrelse"
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:309
+msgid "The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as the look (the greyed number); on a tablet or phone: as on the larger screen. The same in every state."
+msgstr "Ikonene velger skjermen: datamaskin, nettbrett (opptil 1024 px), telefon (opptil 600 px). Tomt på datamaskinen: som utseendet (det grå tallet); på nettbrett eller telefon: som på den større skjermen. Likt i alle tilstander."
+
+#: includes/admin/trait-cmm-admin-design-tabs.php:310
+msgid "padding: the space round the name, it makes the tab bigger. Corners in %: 50% makes a circle or an oval."
+msgstr "padding: avstanden rundt navnet, den gjør fanen større. Hjørner i %: 50 % gir en sirkel eller en oval."
 
 #: includes/admin/trait-cmm-admin-fields-box.php:22
 msgid "Top"
@@ -3955,7 +3959,7 @@ msgstr "Estimert totalpris"
 
 #: includes/cart/trait-cmm-cart-order.php:342
 #: includes/cart/trait-cmm-cart-order.php:378
-#: includes/cart/trait-cmm-cart-panel.php:121
+#: includes/cart/trait-cmm-cart-panel.php:123
 msgid "Number of persons"
 msgstr "Antall personer"
 
@@ -3987,28 +3991,28 @@ msgstr "Prisen er et estimat. Vi tar kontakt for å bekrefte bestillingen."
 msgid "Your order"
 msgstr "Din bestilling"
 
-#: includes/cart/trait-cmm-cart-panel.php:123
+#: includes/cart/trait-cmm-cart-panel.php:125
 msgid "Fewer"
 msgstr "Færre"
 
-#: includes/cart/trait-cmm-cart-panel.php:130
+#: includes/cart/trait-cmm-cart-panel.php:132
 msgid "The cart is empty. Click “Add” on the dishes you want."
 msgstr "Handlekurven er tom. Klikk «Legg til» på rettene du ønsker."
 
-#: includes/cart/trait-cmm-cart-panel.php:136
+#: includes/cart/trait-cmm-cart-panel.php:138
 msgid "Continue to order"
 msgstr "Gå videre til bestilling"
 
-#: includes/cart/trait-cmm-cart-panel.php:141
+#: includes/cart/trait-cmm-cart-panel.php:143
 msgid "Only you see this: the order form is not set up yet, so customers cannot send the order. Settings → Connecting to the website."
 msgstr "Bare du ser dette: bestillingsskjemaet er ikke satt opp ennå, så kundene kan ikke sende bestillingen. Innstillinger → Tilkobling til nettstedet."
 
-#: includes/cart/trait-cmm-cart-panel.php:168
+#: includes/cart/trait-cmm-cart-panel.php:170
 msgid "Back to the cart"
 msgstr "Tilbake til handlekurven"
 
-#: includes/db/trait-cmm-db-dishes.php:207
-#: includes/db/trait-cmm-db-menus.php:245
+#: includes/db/trait-cmm-db-dishes.php:206
+#: includes/db/trait-cmm-db-menus.php:244
 msgid "%s (copy)"
 msgstr "%s (kopi)"
 
@@ -4087,7 +4091,7 @@ msgid "give the dish: [cmm_dish_info id=\"…\"]."
 msgstr "oppgi retten: [cmm_dish_info id=\"…\"]."
 
 #: includes/frontend/trait-cmm-frontend-info.php:40
-#: includes/frontend/trait-cmm-frontend-parts.php:298
+#: includes/frontend/trait-cmm-frontend-parts.php:303
 msgid "the dish is in no menu shown on the website."
 msgstr "retten er ikke i noen meny som vises på nettstedet."
 
@@ -4103,32 +4107,32 @@ msgstr "oppgi en kategori: [cmm_category id=\"…\"]."
 msgid "No menu is shown on the website now. Turn on “Show on the website” in a menu."
 msgstr "Ingen meny vises på nettsiden nå. Slå på «Vis på nettsiden» i en meny."
 
-#: includes/frontend/trait-cmm-frontend-menu-choice.php:367
+#: includes/frontend/trait-cmm-frontend-menu-choice.php:376
 #: includes/frontend/trait-cmm-frontend-render.php:204
 msgid "No dishes match the search or filter."
 msgstr "Ingen retter passer til søket eller filteret."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:293
+#: includes/frontend/trait-cmm-frontend-parts.php:298
 msgid "give the dish: [cmm_dish id=\"…\"]."
 msgstr "oppgi retten: [cmm_dish id=\"…\"]."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:324
+#: includes/frontend/trait-cmm-frontend-parts.php:329
 msgid "the filters are turned off (Settings → Appearance → Filters)."
 msgstr "filtrene er slått av (Innstillinger → Utseende → Filtre)."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:339
+#: includes/frontend/trait-cmm-frontend-parts.php:344
 msgid "give a menu shown on the website: [cmm_categories menu=\"…\"]."
 msgstr "oppgi en meny som vises på nettstedet: [cmm_categories menu=\"…\"]."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:374
+#: includes/frontend/trait-cmm-frontend-parts.php:379
 msgid "none of the menus given is shown on the website: [cmm_menus menus=\"…\"]."
 msgstr "ingen av menyene som er oppgitt, vises på nettsiden: [cmm_menus menus=\"…\"]."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:389
+#: includes/frontend/trait-cmm-frontend-parts.php:394
 msgid "fewer than two menus are shown on the website: nothing to choose."
 msgstr "færre enn to menyer vises på nettstedet: ingenting å velge."
 
-#: includes/frontend/trait-cmm-frontend-parts.php:422
+#: includes/frontend/trait-cmm-frontend-parts.php:427
 msgid "give a complex menu (fixed price) shown on the website: [cmm_menu_price menu=\"…\"]."
 msgstr "oppgi en fastprismeny som vises på nettstedet: [cmm_menu_price menu=\"…\"]."
 
@@ -4193,12 +4197,12 @@ msgstr "Tøm søket"
 msgid "Dishes found:"
 msgstr "Retter funnet:"
 
-#: includes/frontend/trait-cmm-frontend-tools.php:350
-#: includes/frontend/trait-cmm-frontend-tools.php:354
+#: includes/frontend/trait-cmm-frontend-tools.php:375
+#: includes/frontend/trait-cmm-frontend-tools.php:379
 msgid "Hide dishes that contain:"
 msgstr "Skjul retter som inneholder:"
 
-#: includes/frontend/trait-cmm-frontend-tools.php:358
+#: includes/frontend/trait-cmm-frontend-tools.php:383
 msgid "Clear filters"
 msgstr "Nullstill filtre"
 
@@ -4255,7 +4259,7 @@ msgid "White"
 msgstr "Hvit"
 
 #: includes/helpers/core.php:23 includes/helpers/looks-dish-window.php:17
-#: includes/helpers/looks-dishes.php:127 includes/helpers/looks-dishes.php:160
+#: includes/helpers/looks-dishes.php:128 includes/helpers/looks-dishes.php:161
 #: includes/helpers/looks-menus.php:20
 msgid "Classic"
 msgstr "Klassisk"
@@ -4264,23 +4268,23 @@ msgstr "Klassisk"
 msgid "Calm and warm: categories with a line under the heading, dishes in soft cards or a list, prices on the right, a search field and filters at the top."
 msgstr "Rolig og varm: kategorier med en linje under overskriften, retter i myke kort eller som liste, prisene til høyre, søkefelt og filtre øverst."
 
-#: includes/helpers/core.php:175
+#: includes/helpers/core.php:222
 msgid "Insert image"
 msgstr "Sett inn bilde"
 
-#: includes/helpers/core.php:178
+#: includes/helpers/core.php:225
 msgid "Paragraph"
 msgstr "Avsnitt"
 
-#: includes/helpers/core.php:178
+#: includes/helpers/core.php:225
 msgid "Heading 3"
 msgstr "Overskrift 3"
 
-#: includes/helpers/core.php:178
+#: includes/helpers/core.php:225
 msgid "Heading 4"
 msgstr "Overskrift 4"
 
-#: includes/helpers/core.php:178
+#: includes/helpers/core.php:225
 msgid "Heading 5"
 msgstr "Overskrift 5"
 
@@ -4678,37 +4682,33 @@ msgstr "Fast pris (per bestilling)"
 msgid "Other buttons"
 msgstr "Andre knapper"
 
-#: includes/helpers/looks-buttons-cart.php:218
-msgid "Full width"
-msgstr "Full bredde"
-
 #: includes/helpers/looks-dish-window.php:18
 #: includes/helpers/looks-menus.php:21
 msgid "Photo at the side"
 msgstr "Bilde på siden"
 
-#: includes/helpers/looks-dishes.php:170
+#: includes/helpers/looks-dishes.php:171
 msgid "Text over the photo"
 msgstr "Tekst på bildet"
 
-#: includes/helpers/looks-dishes.php:180
+#: includes/helpers/looks-dishes.php:181
 msgid "Minimal"
 msgstr "Minimalistisk"
 
-#: includes/helpers/looks-dishes.php:285
+#: includes/helpers/looks-dishes.php:286
 msgid "Cards"
 msgstr "Kort"
 
-#: includes/helpers/looks-dishes.php:286
+#: includes/helpers/looks-dishes.php:287
 msgid "Lines between the dishes"
 msgstr "Linjer mellom rettene"
 
-#: includes/helpers/looks-dishes.php:287
+#: includes/helpers/looks-dishes.php:288
 msgid "Restaurant menu"
 msgstr "Restaurantmeny"
 
 #: includes/helpers/looks-menu-tiles.php:20
-#: includes/helpers/looks-menus.php:220
+#: includes/helpers/looks-menus.php:236
 msgid "Name under the picture"
 msgstr "Navnet under bildet"
 
@@ -4717,7 +4717,7 @@ msgid "Name above the picture"
 msgstr "Navnet over bildet"
 
 #: includes/helpers/looks-menu-tiles.php:22
-#: includes/helpers/looks-menus.php:227
+#: includes/helpers/looks-menus.php:243
 msgid "Name on the picture"
 msgstr "Navn på bildet"
 
@@ -4761,11 +4761,11 @@ msgstr "Eget (bredde : høyde)"
 msgid "Name above the photo"
 msgstr "Navn over bildet"
 
-#: includes/helpers/looks-menus.php:234
+#: includes/helpers/looks-menus.php:250
 msgid "Darkened picture"
 msgstr "Mørklagt bilde"
 
-#: includes/helpers/looks-menus.php:241
+#: includes/helpers/looks-menus.php:257
 msgid "Polaroid"
 msgstr "Polaroid"
 
@@ -4773,23 +4773,23 @@ msgstr "Polaroid"
 msgid "%1$s or %2$s"
 msgstr "%1$s eller %2$s"
 
-#: includes/helpers/looks-nav.php:298
+#: includes/helpers/looks-nav.php:388
 msgid "Filter: only the chosen category"
 msgstr "Filtrer: bare den valgte kategorien"
 
-#: includes/helpers/looks-nav.php:299
+#: includes/helpers/looks-nav.php:389
 msgid "Filter and scroll to the dishes"
 msgstr "Filtrer og rull til rettene"
 
-#: includes/helpers/looks-nav.php:300
+#: includes/helpers/looks-nav.php:390
 msgid "Scroll to the category (all stay)"
 msgstr "Rull til kategorien (alt blir stående)"
 
-#: includes/helpers/looks-nav.php:360
+#: includes/helpers/looks-nav.php:450
 msgid "Filter: only the chosen menu"
 msgstr "Filter: bare den valgte menyen"
 
-#: includes/helpers/looks-nav.php:361
+#: includes/helpers/looks-nav.php:451
 msgid "Scroll to the menu (all stay)"
 msgstr "Rull til menyen (alle blir stående)"
 

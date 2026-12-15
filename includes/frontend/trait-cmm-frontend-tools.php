@@ -185,8 +185,25 @@ trait CMM_Frontend_Tools {
 		$s    = cmm_settings();
 		$pics = cmm_cat_pics( $s );
 		$off  = 'menus' === $s['cat_view'] ? cmm_menu_pics_off( $s['menus_nav'], $s ) : ( 'chips' === $s['cat_view'] ? array() : array_keys( cmm_dev_bools( $s['catnav_pics'] ), false, true ) ); // The screens without the picture.
-		$cls  = $look[0] . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' . cmm_dev_classes( $off, 'cmm-nav--nopics' ) : '' );
+		$own  = 'buttons' === $s['cat_view']; // The tabs' own look: their Style (Block, Image) too, as the menu tabs'.
+		// Style of the category choice tabs → Image → Icon: one icon instead of the category pictures, on the same screens.
+		$icon = '';
+		if ( $own && 'icon' === $s['chipimg_kind'] ) {
+			$icon = $pics ? cmm_tabicon_html( $s, 'chipicon' ) : '';
+			$pics = false;
+		}
+		$cls  = $look[0] . ( $own ? ' cmm-nav--catown' : '' ) . ( $pics ? ' cmm-nav--pics cmm-nav--pics-dev' . cmm_dev_classes( $off, 'cmm-nav--nopics' ) : '' );
 		$vars = '';
+		if ( $own ) {
+			// Style of the category choice tabs → Block: the block round all the tabs.
+			$box   = self::tabsbox_look( $s, 'chipsbox', 'chipsfix', cmm_chips_view( $s ) );
+			$cls  .= $box[0];
+			$vars .= $box[1];
+			if ( '' !== $icon ) {
+				$cls  .= ' has-tabicon' . cmm_dev_classes( $off, 'cmm-nav--noicon' );
+				$vars .= self::tabicon_vars( $s, 'chipicon_' );
+			}
+		}
 		if ( $pics ) {
 			// The picture's size and shape on each screen (empty: as the larger one).
 			$of    = 'menus' === $s['cat_view'] ? 'menunav_' : 'cat_chip_'; // As the menus: their tabs' picture.
@@ -195,6 +212,11 @@ trait CMM_Frontend_Tools {
 			foreach ( array( 'd', 't', 'm' ) as $dev ) {
 				$vars .= '--cmm-chip-img-' . $dev . ':' . max( 20, min( 64, (int) $img[ $dev ] ) ) . 'px;--cmm-chip-r-' . $dev . ':' . ( 'rounded' === $shape[ $dev ] ? '22%' : '50%' ) . ';';
 			}
+			if ( $own ) {
+				// Image → the category picture: its place, its own corners (else the shape), padding, background in each state.
+				$vars .= self::tabpic_vars( $s, 'catnav_' );
+				$cls  .= '' !== cmm_sanitize_color( $s['catnav_bg'] ) . cmm_sanitize_color( $s['catnav_bg_hover'] ) . cmm_sanitize_color( $s['catnav_bg_active'] ) ? ' has-tpbg' : '';
+			}
 		}
 		$size = $vars ? ' style="' . esc_attr( $vars ) . '"' : '';
 		if ( $vars && '' !== $look[1] ) {
@@ -202,8 +224,8 @@ trait CMM_Frontend_Tools {
 			$look[1] = str_replace( ' style="', ' style="' . esc_attr( $vars ), $look[1] );
 			$size    = '';
 		}
-		$name = static function ( $text, $pic ) use ( $pics ) {
-			return $pics ? $pic . '<span class="cmm-chip__name">' . esc_html( $text ) . '</span>' : esc_html( $text );
+		$name = static function ( $text, $pic ) use ( $pics, $icon ) {
+			return $icon . ( $pics ? $pic . '<span class="cmm-chip__name">' . esc_html( $text ) . '</span>' : esc_html( $text ) );
 		};
 		$out = '<nav class="cmm-nav' . esc_attr( $cls ) . '"' . $look[1] . $size . ( 'filter' === $mode ? '' : ' data-mode="' . esc_attr( $mode ) . '"' ) . ' aria-label="' . esc_attr__( 'Categories', 'restaurant-menu-manager' ) . '">';
 		if ( ! $anchor ) {
@@ -333,6 +355,9 @@ trait CMM_Frontend_Tools {
 			return '';
 		}
 		$look  = self::chips_look( 'filt' );
+		// Style of the filter buttons → Block: the block round all the buttons (as the menu and category tabs').
+		$box   = self::tabsbox_look( $s, 'filtbox', 'filtfix', cmm_chips_view( $s, 'filt' ) );
+		$look  = array( $look[0] . $box[0], '' === $box[1] ? $look[1] : str_replace( ' style="', ' style="' . esc_attr( $box[1] ), $look[1] ) );
 		$show  = in_array( $s['icon_show'], array( 'both', 'icon', 'text' ), true ) ? $s['icon_show'] : 'both';
 		$chips = 'chips' === $s['allergen_view'];
 		$out   = '<div class="cmm-filters cmm-filters--icons-' . esc_attr( $show ) . esc_attr( $look[0] ) . '"' . $look[1] . ( empty( $s['filter_hide_empty'] ) ? '' : ' data-hide-empty="1"' ) . '>';

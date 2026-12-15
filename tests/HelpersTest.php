@@ -133,9 +133,11 @@ class HelpersTest extends RMM_TestCase {
 		// The dish cards' own box: off unless something of it is set (its colours too) or it is switched on.
 		$this->assertFalse( cmm_dish_box_on( cmm_default_settings() ) );
 		$this->assertTrue( cmm_dish_box_on( array_merge( cmm_default_settings(), array( 'dish_bg_hover' => '#eeeeee' ) ) ) );
-		$this->assertFalse( cmm_dish_box_on( array_merge( cmm_default_settings(), array( 'dish_bg' => '#eeeeee', 'dish_box' => 0 ) ) ) );
-		$this->assertTrue( cmm_dish_box_on( array_merge( cmm_default_settings(), array( 'dish_box' => '1' ) ) ) );
-		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['dish_box'] );
+		$this->assertTrue( cmm_dish_box_on( array_merge( cmm_default_settings(), array( 'dish_bg' => '#eeeeee', 'dish_box' => 0 ) ) ), 'No switch any more: a value set is on.' );
+		$this->assertFalse( cmm_dish_box_on( array_merge( cmm_default_settings(), array( 'dish_box' => '1' ) ) ), 'Nothing set: off.' );
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'dish_box' => '1' ) )['dish_box'] );
+		$this->assertSame( array( 'dish_box' => '', 'dish_preset' => 'x' ), cmm_dish_box_migrate( array( 'dish_box' => 0, 'dish_bg' => '#eeeeee', 'dish_shadow' => 1, 'dish_preset' => 'x' ) ), 'Saved off before: what was set then is not taken.' );
+		$this->assertSame( array( 'dish_box' => '', 'dish_bg' => '#eeeeee' ), cmm_dish_box_migrate( array( 'dish_box' => 1, 'dish_bg' => '#eeeeee' ) ) );
 		// Their switch showed the diets too: now the diets' own, as it was (the cards, a complex menu).
 		$s = cmm_catimg_migrate( array( 'show_badges' => 0, 'fx_show_badges' => '1', 'dm_show_badges' => 1 ) );
 		$this->assertSame( array( 'show_diets' => 0, 'fx_show_diets' => 1 ), $s );
@@ -383,7 +385,8 @@ class HelpersTest extends RMM_TestCase {
 		// The category tabs' and the filter buttons' style, as the menu tabs': a background or a shadow set counts as on.
 		$this->assertTrue( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'chips_box' => '', 'chips_bg' => '#ff0000' ) ) ) ) );
 		$this->assertTrue( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'filt_box' => '', 'filt_bg' => '#ff0000' ) ), 'filt' ) ) );
-		$this->assertFalse( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'filt_box' => 0, 'filt_bg' => '#ff0000' ) ), 'filt' ) ) );
+		$this->assertTrue( cmm_tabs_box_on( cmm_chips_view( array_merge( cmm_default_settings(), array( 'filt_box' => 0, 'filt_bg' => '#ff0000' ) ), 'filt' ) ), 'No switch any more: a value set is on.' );
+		$this->assertSame( array( 'filt_box' => '', 'filt_style' => 'outline' ), cmm_chips_box_migrate( array( 'filt_box' => 0, 'filt_bg' => '#ff0000', 'filt_style' => 'outline' ) ), 'Saved off before: what was set then is not taken.' );
 		$u = cmm_chips_view( array_merge( cmm_settings(), array( 'chips_style' => 'underline' ) ) );
 		$this->assertSame( 'underline', cmm_tab_style( $u )['key'] );
 		$this->assertSame( 'transparent', cmm_tab_colors( $u )['normal']['bg'] );

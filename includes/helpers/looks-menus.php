@@ -145,12 +145,8 @@ function cmm_menus_box_keys() {
  * @return bool
  */
 function cmm_menus_box_on( $s ) {
-	// The menu pictures (Choosing a menu → Style of the menu choice pictures → Block): no switch – on when set
-	// (a switch saved before is not taken). The categories' own pictures (menus_of cats): their switch.
-	$on = isset( $s['menus_box'] ) && isset( $s['menus_of'] ) && 'cats' === $s['menus_of'] ? (string) $s['menus_box'] : '';
-	if ( '' !== $on ) {
-		return '1' === $on;
-	}
+	// The menu and the category pictures (Style of the … choice pictures → Block): no switch – on when set (a switch
+	// saved before is not taken; the categories' switched off: what was set then is not kept, cmm_cats_box_migrate()).
 	$d = cmm_default_settings();
 	foreach ( cmm_menus_box_keys() as $k ) {
 		if ( isset( $s[ $k ] ) && wp_json_encode( $s[ $k ] ) !== wp_json_encode( $d[ $k ] ) && (string) wp_json_encode( $s[ $k ] ) !== (string) wp_json_encode( cmm_box_loose( $d[ $k ] ) ) ) {
@@ -164,6 +160,26 @@ function cmm_menus_box_on( $s ) {
 		}
 	}
 	return false;
+}
+
+/**
+ * The switch of the category pictures' Style from before (cats_box): gone, as the menu pictures' – on when
+ * something is set. Switched off: what was set there was not shown, so it is not taken now either.
+ *
+ * @param array $saved Saved settings.
+ * @return array
+ */
+function cmm_cats_box_migrate( $saved ) {
+	if ( ! isset( $saved['cats_box'] ) || '' === (string) $saved['cats_box'] ) {
+		return $saved;
+	}
+	if ( '1' !== (string) $saved['cats_box'] ) {
+		foreach ( array_merge( cmm_menus_box_keys(), cmm_menus_style_keys() ) as $k ) {
+			unset( $saved[ 'cats_' . substr( $k, 6 ) ] );
+		}
+	}
+	$saved['cats_box'] = '';
+	return $saved;
 }
 
 /**
@@ -378,23 +394,27 @@ function cmm_tabsbox_look( $s ) {
 
 /**
  * The block round all the menu tabs (Choosing a menu → Style of the menu choice tabs → Block) on? No switch: on
- * when something of its own is set.
+ * when something of its own is set. The category tabs' (chipsbox): the same.
  *
- * @param array $s Settings.
+ * @param array  $s Settings.
+ * @param string $p Prefix of the keys: tabsbox | chipsbox.
  * @return bool
  */
-function cmm_tabsbox_on( $s ) {
-	return cmm_box_on( array( 'tabsbox_box' => '' ) + $s, 'tabsbox', array( 'tabsbox_bs', 'tabsbox_bg', 'tabsbox_border_color', 'tabsbox_shadow' ) );
+function cmm_tabsbox_on( $s, $p = 'tabsbox' ) {
+	return cmm_box_on( array( $p . '_box' => '' ) + $s, $p, array( $p . '_bs', $p . '_bg', $p . '_border_color', $p . '_shadow' ) );
 }
 
 /**
- * Anything set for the block round the menu tabs while it stays at the top (its state “fixed”)?
+ * Anything set for the block round the menu tabs while it stays at the top (its state “fixed”)? The category
+ * tabs' (chipsfix: its colours, border style and shadow): the same.
  *
- * @param array $s Settings.
+ * @param array  $s Settings.
+ * @param string $f Prefix of the keys of the state: tabsfix | chipsfix.
+ * @param string $p Prefix of the block's keys (its shadow in the state): tabsbox | chipsbox.
  * @return bool
  */
-function cmm_tabsfix_on( $s ) {
-	return cmm_box_on( array( 'tabsfix_box' => '' ) + $s, 'tabsfix', array( 'tabsfix_bs', 'tabsfix_bg', 'tabsfix_border_color', 'tabsbox_shadow_mode_fixed' ) );
+function cmm_tabsfix_on( $s, $f = 'tabsfix', $p = 'tabsbox' ) {
+	return cmm_box_on( array( $f . '_box' => '' ) + $s, $f, array( $f . '_bs', $f . '_bg', $f . '_border_color', $p . '_shadow_mode_fixed' ) );
 }
 
 /**

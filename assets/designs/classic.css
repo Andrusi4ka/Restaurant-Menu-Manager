@@ -159,6 +159,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-dmodal__box { position: relative; width: 100%; max-width: 640px; max-height: calc(100vh - 40px); overflow-y: auto; background: var(--cmm-bg); border-radius: var(--cmm-radius); box-shadow: 0 12px 40px rgba(0, 0, 0, .3); outline: none; animation: cmm-dmodal-in .18s ease-out; }
 @keyframes cmm-dmodal-in { from { opacity: 0; transform: translateY(12px); } }
 .cmm-dmodal__close { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--cmm-dm-cs, 38px); height: var(--cmm-dm-cs, 38px); min-width: 0; min-height: 0; margin: 0; padding: 0; border-radius: 50%; border: 0; background: var(--cmm-dm-cbg, rgba(255, 255, 255, .92)); color: var(--cmm-dm-cc, #222); font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 1px 6px rgba(0, 0, 0, .2); }
+.cmm-dmodal.no-dm-close .cmm-dmodal__close { display: none; } /* Style of the dish window → Button: no “×”. */
 .cmm-dmodal__close svg { display: block; flex: none; width: 20px; height: 20px; }
 .cmm-dmodal__close:hover { background: var(--cmm-dm-cbg, #fff); } /* Dish window → Arrangement: “×” (its size, background, colour; the colours also ‹ ›). */
 .cmm-dmodal .cmm-dish { flex-direction: column; gap: 0; padding: 0; background: none; box-shadow: none; height: auto; cursor: default; }
@@ -650,6 +651,10 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-line__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 4px 0 0; color: var(--cmm-muted); font-size: .86em; line-height: 1.4; }
 /* The order form is on the page of the cart: no “Continue to order” */
 .cmm-cartview.has-inline-form .cmm-checkout-btn { display: none; }
+/* Look of the cart → Button: “Continue to order” full width or as wide as its text (then in the middle), on each screen. */
+.cmm-checkout-btn { display: flex; width: var(--cmm-cob-w-d, 100%); margin-left: auto; margin-right: auto; }
+@media (max-width: 1024px) { .cmm-checkout-btn { width: var(--cmm-cob-w-t, var(--cmm-cob-w-d, 100%)); } }
+@media (max-width: 600px) { .cmm-checkout-btn { width: var(--cmm-cob-w-m, var(--cmm-cob-w-t, var(--cmm-cob-w-d, 100%))); } }
 /* Parts turned off in the settings */
 .cmm-cart--no-img .cmm-line__media, .cmm-cart--no-menu .cmm-cart__menu, .cmm-cart--no-unit .cmm-line__each { display: none; }
 @media (min-width: 1025px) { .cmm-cart--no-img-d .cmm-line__media { display: none; } } /* The photos off on a screen (Look of the cart → Photo of the dish). */
@@ -947,11 +952,11 @@ html.cmm-noscroll { overflow: hidden; }
 @media (max-width: 600px) { .cmm-tabs.has-tabsbox { --cmm-tb-m: var(--cmm-tb-m-m); --cmm-tb-bw: var(--cmm-tb-bw-m); --cmm-tb-p: var(--cmm-tb-p-m); --cmm-tb-r: var(--cmm-tb-r-m); } }
 .cmm-tabs.has-tabsbox.cmm-tabsbox--auto { margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); }
 
-/* Choosing a menu → Style of the menu choice tabs → Icon: one icon on every menu tab, at the left (order -1) or the right of the name; its size, corners and padding on each screen; its colour (empty: the name's) and background in each state. */
-.cmm-nav--menus.has-tabicon { --cmm-ti-o: var(--cmm-ti-o-d, -1); --cmm-ti-s: var(--cmm-ti-s-d, 16px); --cmm-ti-r: var(--cmm-ti-r-d, 0px); --cmm-ti-p: var(--cmm-ti-p-d, 0px); }
-@media (max-width: 1024px) { .cmm-nav--menus.has-tabicon { --cmm-ti-o: var(--cmm-ti-o-t, var(--cmm-ti-o-d, -1)); --cmm-ti-s: var(--cmm-ti-s-t, var(--cmm-ti-s-d, 16px)); --cmm-ti-r: var(--cmm-ti-r-t, var(--cmm-ti-r-d, 0px)); --cmm-ti-p: var(--cmm-ti-p-t, var(--cmm-ti-p-d, 0px)); } }
-@media (max-width: 600px) { .cmm-nav--menus.has-tabicon { --cmm-ti-o: var(--cmm-ti-o-m, var(--cmm-ti-o-t, var(--cmm-ti-o-d, -1))); --cmm-ti-s: var(--cmm-ti-s-m, var(--cmm-ti-s-t, var(--cmm-ti-s-d, 16px))); --cmm-ti-r: var(--cmm-ti-r-m, var(--cmm-ti-r-t, var(--cmm-ti-r-d, 0px))); --cmm-ti-p: var(--cmm-ti-p-m, var(--cmm-ti-p-t, var(--cmm-ti-p-d, 0px))); } }
-.cmm-nav--menus.has-tabicon .cmm-chip { gap: .5em; }
+/* Choosing a menu → Style of the menu choice tabs → Icon (the category tabs' own look: the same): one icon on every menu tab, at the left (order -1) or the right of the name; its size, corners and padding on each screen; its colour (empty: the name's) and background in each state. */
+:is(.cmm-nav--menus, .cmm-nav--catown).has-tabicon { --cmm-ti-o: var(--cmm-ti-o-d, -1); --cmm-ti-s: var(--cmm-ti-s-d, 16px); --cmm-ti-r: var(--cmm-ti-r-d, 0px); --cmm-ti-p: var(--cmm-ti-p-d, 0px); }
+@media (max-width: 1024px) { :is(.cmm-nav--menus, .cmm-nav--catown).has-tabicon { --cmm-ti-o: var(--cmm-ti-o-t, var(--cmm-ti-o-d, -1)); --cmm-ti-s: var(--cmm-ti-s-t, var(--cmm-ti-s-d, 16px)); --cmm-ti-r: var(--cmm-ti-r-t, var(--cmm-ti-r-d, 0px)); --cmm-ti-p: var(--cmm-ti-p-t, var(--cmm-ti-p-d, 0px)); } }
+@media (max-width: 600px) { :is(.cmm-nav--menus, .cmm-nav--catown).has-tabicon { --cmm-ti-o: var(--cmm-ti-o-m, var(--cmm-ti-o-t, var(--cmm-ti-o-d, -1))); --cmm-ti-s: var(--cmm-ti-s-m, var(--cmm-ti-s-t, var(--cmm-ti-s-d, 16px))); --cmm-ti-r: var(--cmm-ti-r-m, var(--cmm-ti-r-t, var(--cmm-ti-r-d, 0px))); --cmm-ti-p: var(--cmm-ti-p-m, var(--cmm-ti-p-t, var(--cmm-ti-p-d, 0px))); } }
+:is(.cmm-nav--menus, .cmm-nav--catown).has-tabicon .cmm-chip { gap: .5em; }
 .cmm-tabicon { order: var(--cmm-ti-o); display: inline-flex; flex: none; align-items: center; justify-content: center; padding: var(--cmm-ti-p); border-radius: var(--cmm-ti-r); background: var(--cmm-ti-bg, transparent); color: var(--cmm-ti-c, currentColor); line-height: 0; transition: color .2s, background-color .2s; }
 .cmm-tabicon svg { display: block; width: var(--cmm-ti-s); height: var(--cmm-ti-s); fill: currentColor; }
 .cmm-chip:hover .cmm-tabicon { color: var(--cmm-ti-hc, var(--cmm-ti-c, currentColor)); background: var(--cmm-ti-hbg, var(--cmm-ti-bg, transparent)); }
@@ -961,13 +966,13 @@ html.cmm-noscroll { overflow: hidden; }
 @media (min-width: 601px) and (max-width: 1024px) { .cmm-nav--noicon-t .cmm-tabicon { display: none; } }
 @media (max-width: 600px) { .cmm-nav--noicon-m .cmm-tabicon { display: none; } }
 /* Image → Menu picture: at the left (order -1) or the right of the name, padding round it (its size: the picture's), its own background in each state. */
-.cmm-nav--menus.cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-d, -1); --cmm-tp-p: var(--cmm-tp-p-d, 0px); }
-@media (max-width: 1024px) { .cmm-nav--menus.cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-t, var(--cmm-tp-o-d, -1)); --cmm-tp-p: var(--cmm-tp-p-t, var(--cmm-tp-p-d, 0px)); } }
-@media (max-width: 600px) { .cmm-nav--menus.cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-m, var(--cmm-tp-o-t, var(--cmm-tp-o-d, -1))); --cmm-tp-p: var(--cmm-tp-p-m, var(--cmm-tp-p-t, var(--cmm-tp-p-d, 0px))); } }
-.cmm-nav--menus.cmm-nav--pics-dev .cmm-chip__img { order: var(--cmm-tp-o); box-sizing: content-box; padding: var(--cmm-tp-p); }
-.cmm-nav--menus.has-tpbg .cmm-chip__img { background: var(--cmm-tp-bg, transparent); }
-.cmm-nav--menus.has-tpbg .cmm-chip:hover .cmm-chip__img { background: var(--cmm-tp-hbg, var(--cmm-tp-bg, transparent)); }
-.cmm-nav--menus.has-tpbg .cmm-chip.is-active .cmm-chip__img { background: var(--cmm-tp-abg, var(--cmm-tp-bg, transparent)); }
+:is(.cmm-nav--menus, .cmm-nav--catown).cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-d, -1); --cmm-tp-p: var(--cmm-tp-p-d, 0px); }
+@media (max-width: 1024px) { :is(.cmm-nav--menus, .cmm-nav--catown).cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-t, var(--cmm-tp-o-d, -1)); --cmm-tp-p: var(--cmm-tp-p-t, var(--cmm-tp-p-d, 0px)); } }
+@media (max-width: 600px) { :is(.cmm-nav--menus, .cmm-nav--catown).cmm-nav--pics-dev { --cmm-tp-o: var(--cmm-tp-o-m, var(--cmm-tp-o-t, var(--cmm-tp-o-d, -1))); --cmm-tp-p: var(--cmm-tp-p-m, var(--cmm-tp-p-t, var(--cmm-tp-p-d, 0px))); } }
+:is(.cmm-nav--menus, .cmm-nav--catown).cmm-nav--pics-dev .cmm-chip__img { order: var(--cmm-tp-o); box-sizing: content-box; padding: var(--cmm-tp-p); }
+:is(.cmm-nav--menus, .cmm-nav--catown).has-tpbg .cmm-chip__img { background: var(--cmm-tp-bg, transparent); }
+:is(.cmm-nav--menus, .cmm-nav--catown).has-tpbg .cmm-chip:hover .cmm-chip__img { background: var(--cmm-tp-hbg, var(--cmm-tp-bg, transparent)); }
+:is(.cmm-nav--menus, .cmm-nav--catown).has-tpbg .cmm-chip.is-active .cmm-chip__img { background: var(--cmm-tp-abg, var(--cmm-tp-bg, transparent)); }
 /* Parts of a menu as shortcodes of their own ([cmm_search], [cmm_categories], [cmm_filters], [cmm_menus], [cmm_menu_price]):
    no background of their own, a space under them; categories one under another for a sidebar. */
 .cmm.cmm-part { background: transparent; margin-bottom: 18px; }
@@ -1064,9 +1069,9 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 @media (max-width: 1024px) { .cmm-compactbar--tabs .cmm-tabs.has-tabsfix { --cmm-tb-m: var(--cmm-tf-m-t); --cmm-tb-bw: var(--cmm-tf-bw-t); --cmm-tb-p: var(--cmm-tf-p-t); --cmm-tb-r: var(--cmm-tf-r-t); } }
 @media (max-width: 600px) { .cmm-compactbar--tabs .cmm-tabs.has-tabsfix { --cmm-tb-m: var(--cmm-tf-m-m); --cmm-tb-bw: var(--cmm-tf-bw-m); --cmm-tb-p: var(--cmm-tf-p-m); --cmm-tb-r: var(--cmm-tf-r-m); } }
 .cmm-compactbar--tabs .cmm-tabs.has-tabsfix.cmm-tabsfix--auto { margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); }
-.cmm-tools.is-pinned .cmm-tabs.has-tabsfix { border-style: var(--cmm-tf-bs, solid); border-color: var(--cmm-tf-bc, var(--cmm-line)); background: var(--cmm-tf-bg, none); box-shadow: var(--cmm-tf-sh, none); }
+.cmm-tools.is-pinned .cmm-tabs.has-tabsfix, .cmm.cmm-part--sticky.is-pinned .cmm-tabs.has-tabsfix { border-style: var(--cmm-tf-bs, solid); border-color: var(--cmm-tf-bc, var(--cmm-line)); background: var(--cmm-tf-bg, none); box-shadow: var(--cmm-tf-sh, none); }
 .cmm.cmm-compactbar--tabs:has(.has-tabsbox-bg, .has-tabsfix-bg) { padding: 0; background: none; box-shadow: none; }
-.cmm.cmm-part--sticky.is-pinned:has(> .has-tabsbox-bg) { background: none; }
+.cmm.cmm-part--sticky.is-pinned:has(> .has-tabsbox-bg, > .has-tabsfix-bg) { background: none; }
 @media print { .cmm.cmm-compactbar { display: none; } }
 .is-stuck .cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }
 .is-stuck .cmm-menutiles .cmm-chip.cmm-menutile { flex: none; flex-direction: row; align-items: center; margin: 0; padding: 3px 14px 3px 3px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; box-shadow: none; }

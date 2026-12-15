@@ -26,6 +26,11 @@
 	var screen = pv.querySelector('.cmm-pv__screen');
 	var stage = pv.querySelector('.cmm-pv__stage');
 	var WIDTH = { d: 1280, t: 820, m: 390 };
+	// The row of tabs stays at the top (admin.css): its height for the preview under it.
+	var row = panel.querySelector('.cmm-tabsrow');
+	if (row && window.ResizeObserver) {
+		new window.ResizeObserver(function () { panel.style.setProperty('--cmm-tr-h', row.offsetHeight + 'px'); }).observe(row);
+	}
 	try { window.localStorage.removeItem('cmm-pv-hidden'); } catch (e) {} // Once the preview could be hidden.
 
 	var dev = 'd';
@@ -226,6 +231,24 @@
 	} else {
 		window.addEventListener('resize', fit);
 	}
+	// Its bar (the title, Part / Whole page, the screens) always on the screen: at the end of the settings next to it
+	// the box is made lower instead of going up under the row of tabs (as high as the space left, at least 240 px).
+	var box = pv.querySelector('.cmm-pv__box');
+	var busy = false;
+	function room() {
+		busy = false;
+		if (!box || pv.offsetParent === null) { return; }
+		var stuck = parseFloat(window.getComputedStyle(box).top) || 0;
+		var r = pv.getBoundingClientRect();
+		var h = Math.round(Math.min(window.innerHeight - 20, r.bottom) - Math.max(r.top, stuck));
+		h = Math.max(240, h) + 'px';
+		if (box.style.height !== h) { box.style.height = h; }
+	}
+	function later() { if (!busy) { busy = true; window.requestAnimationFrame(room); } }
+	window.addEventListener('scroll', later, { passive: true });
+	window.addEventListener('resize', later);
+	if (window.ResizeObserver) { new window.ResizeObserver(later).observe(pv); }
 	if (wide.addEventListener) { wide.addEventListener('change', sync); }
 	sync();
+	later();
 }(jQuery));

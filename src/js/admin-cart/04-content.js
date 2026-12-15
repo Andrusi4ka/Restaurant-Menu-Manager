@@ -275,10 +275,14 @@
 			$(sw).closest('.cmm-card').find('.cmm-stick-dep').toggleClass('is-off', !sw.checked).find('input, select, button').attr('tabindex', sw.checked ? null : '-1');
 		}
 		$('#cmm-cat-sticky, #cmm-menu-sticky').on('change', function () { syncStick(this); }).each(function () { syncStick(this); });
+		// Dish window → Behaviour: the window's settings under it only while a click opens the window.
+		function syncDm(sw) { $(sw).closest('.cmm-dmset').nextAll('.cmm-card').prop('hidden', !sw.checked); }
+		$('#cmm-dm-on').on('change', function () { syncDm(this); }).each(function () { syncDm(this); });
 
 		// Menu → Presets → Photo at the side: its tile turned with Left / Right.
-		$('[name="s[menu_side]"]').on('change', function () {
-			$('.cmm-menudemo--side, .cmm-menudemo--top').toggleClass('cmm-menudemo--right', this.value === 'right');
+		$('[name="s[menu_side]"], [name="s[cat_side]"]').on('change', function () {
+			var card = this.name === 's[cat_side]' ? '.cmm-catpreset' : '.cmm-menupreset';
+			$(card + ' .cmm-menudemo--side, ' + card + ' .cmm-menudemo--top').toggleClass('cmm-menudemo--right', this.value === 'right');
 		});
 		// Style of the menu choice tabs → Icon: the window of the Font Awesome Free icons (loaded when first opened),
 		// a search and solid / regular; a click chooses it (s[tabicon] = 's:name'), Remove: none.

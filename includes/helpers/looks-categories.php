@@ -8,6 +8,71 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * The photo of a category at the side (Categories → Presets → Photo at the side, Name above the photo, as the
+ * menus')? Its side: left | right; else ''.
+ *
+ * @param array $s Settings.
+ * @return string
+ */
+function cmm_cat_side( $s ) {
+	if ( ! isset( $s['cat_preset'] ) || ! in_array( $s['cat_preset'], array( 'side', 'top' ), true ) ) {
+		return '';
+	}
+	return isset( $s['cat_side'] ) && 'right' === $s['cat_side'] ? 'right' : 'left';
+}
+
+/**
+ * The name and the description of a category over its two columns (Categories → Presets → Name above the photo)?
+ *
+ * @param array $s Settings.
+ * @return bool
+ */
+function cmm_cat_head_above( $s ) {
+	return '' !== cmm_cat_side( $s ) && 'top' === $s['cat_preset'];
+}
+
+/**
+ * The proportions of the photo of a category on each screen: set (Categories → Photo), else 16 : 9 – at the side
+ * upright, 4 : 5, but on a phone (as a menu's, cmm_menuimg_ratios()).
+ *
+ * @param array $s Settings.
+ * @return array 'd' | 't' | 'm' => [ width, height ].
+ */
+function cmm_catimg_ratios( $s ) {
+	$std = '' === cmm_cat_side( $s ) ? array( 16, 9 ) : array( 4, 5 );
+	return cmm_ratio_chain( cmm_dev_pairs( $s['catimg_ratio_w'], $s['catimg_ratio_h'] ), array( 'd' => $std, 't' => $std, 'm' => array( 16, 9 ) ) );
+}
+
+/**
+ * The switches of the Style of a category and of its photo from before (catbox_box, catimg_box): gone, as the
+ * menu's – on when something is set. Switched off: what was set there was not shown, so it is not taken now
+ * either. A complex menu's own (fxcat…) keep theirs.
+ *
+ * @param array $saved Saved settings.
+ * @return array
+ */
+function cmm_catlook_box_migrate( $saved ) {
+	$keys = array(
+		'catbox' => '/^catbox_(margin|border|padding|radius|bg|bs|shadow|inner)/',
+		'catimg' => '/^catimg_(margin|border|padding|radius|bs|shadow)/',
+	);
+	foreach ( $keys as $p => $re ) {
+		if ( ! isset( $saved[ $p . '_box' ] ) || '' === (string) $saved[ $p . '_box' ] ) {
+			continue;
+		}
+		if ( '1' !== (string) $saved[ $p . '_box' ] ) {
+			foreach ( array_keys( $saved ) as $k ) {
+				if ( preg_match( $re, $k ) ) {
+					unset( $saved[ $k ] );
+				}
+			}
+		}
+		$saved[ $p . '_box' ] = '';
+	}
+	return $saved;
+}
+
+/**
  * Style of a category (Appearance → Categories) on? Its switch; not chosen yet:
  * on when something of its own is set (box, border style, colours, inner line, shadow).
  *

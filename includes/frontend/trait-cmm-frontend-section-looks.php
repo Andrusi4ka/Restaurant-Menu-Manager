@@ -41,7 +41,7 @@ trait CMM_Frontend_Section_Looks {
 		return cmm_crop_attrs(
 			(int) $cat['image_id'],
 			$size,
-			cmm_ratio_chain( cmm_dev_pairs( $s['catimg_ratio_w'], $s['catimg_ratio_h'] ), array_fill_keys( array( 'd', 't', 'm' ), array( 16, 9 ) ) )
+			cmm_catimg_ratios( $s )
 		);
 	}
 
@@ -297,11 +297,9 @@ trait CMM_Frontend_Section_Looks {
 	 * @param array $vars CSS variable => value (catimg_frame_vars(); changed).
 	 */
 	protected static function catimg_place_vars( $s, &$vars ) {
-		// Proportions on each screen (none set: 16 : 9; an empty tablet / phone: the larger screen's).
-		$prev = array( 16, 9 );
-		foreach ( cmm_dev_pairs( $s['catimg_ratio_w'], $s['catimg_ratio_h'] ) as $dev => $pair ) {
-			$prev = '' !== $pair[0] ? $pair : $prev;
-			$vars[ '--cmm-ci-ratio-' . $dev ] = $prev[0] . ' / ' . $prev[1];
+		// Proportions on each screen (none set: 16 : 9, at the side upright; an empty tablet / phone: the larger screen's).
+		foreach ( cmm_catimg_ratios( $s ) as $dev => $pair ) {
+			$vars[ '--cmm-ci-ratio-' . $dev ] = $pair[0] . ' / ' . $pair[1];
 		}
 		// The picture's width (its place: its margin's sides, pic_frame_vars()), on each screen.
 		foreach ( cmm_dev_widths( $s['catimg_width'], $s['catimg_width_unit'] ) as $dev => $w ) {

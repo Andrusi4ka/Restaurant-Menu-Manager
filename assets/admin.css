@@ -252,7 +252,7 @@ body.cmm-drawer-open { overflow: hidden; }
    (transform) to fit. Its box stays on the screen while the settings scroll: as high as
    the screen, but not higher than the settings next to it (at least 560 px). */
 .cmm-pv[hidden] { display: none; }
-.cmm-pv__box { position: sticky; top: 46px; display: flex; flex-direction: column; box-sizing: border-box; height: calc(100vh - 66px); max-height: 100%; background: #fff; border: 1px solid var(--cmm-line); border-radius: 10px; overflow: hidden; }
+.cmm-pv__box { position: sticky; top: calc(var(--wp-admin--admin-bar--height, 32px) + var(--cmm-tr-h, 0px) + 14px); display: flex; flex-direction: column; box-sizing: border-box; height: calc(100vh - var(--wp-admin--admin-bar--height, 32px) - var(--cmm-tr-h, 0px) - 34px); max-height: 100%; background: #fff; border: 1px solid var(--cmm-line); border-radius: 10px; overflow: hidden; }
 .cmm-pv__bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--cmm-line); }
 .cmm-pv__title { margin-right: auto; font-size: 15px; }
 .cmm-pv__bar .cmm-devices { margin: 0; }
@@ -270,6 +270,12 @@ body.cmm-drawer-open { overflow: hidden; }
 .cmm-pv-update { position: relative; flex: none; align-self: flex-start; margin: 0 0 8px; padding: 6px 18px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .cmm-pv-update .dashicons { width: 20px; height: 20px; margin-right: 4px; font-size: 20px; }
 .cmm-pv-update[hidden] { display: none; }
+/* The row stays at the top under the bar of WordPress while the settings scroll: the tabs and the preview button
+   always at hand (its height: --cmm-tr-h, admin-preview.js; the preview under it). Not on a phone (the bar of
+   WordPress scrolls away there). */
+@media (min-width: 783px) {
+	.cmm-panel[data-panel="design"] > .cmm-tabsrow { position: sticky; top: var(--wp-admin--admin-bar--height, 32px); z-index: 20; margin-top: -8px; padding-top: 8px; background: #f0f0f1; }
+}
 /* Settings changed since the preview was made: a dot on the button. */
 .cmm-pv-update.is-stale::after { content: ""; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; background: #d63638; }
 .cmm-pv-update.is-busy .dashicons { animation: cmm-pv-spin 1s linear infinite; }

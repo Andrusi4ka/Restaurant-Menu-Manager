@@ -58,7 +58,7 @@ trait CMM_Admin_Save_Cards {
 		$out['list_img_pos'] = self::one_of( $in, 'list_img_pos', array( 'left', 'right' ) );
 		$out['list_price']   = self::one_of( $in, 'list_price', array( 'right', 'name' ) );
 		self::save_frame( $in, 'dish', $out );
-		$out['dish_box']          = empty( $in['dish_box'] ) ? 0 : 1;
+		$out['dish_box']          = ''; // No switch any more: on when set (cmm_dish_box_on()).
 		$out['fx_box']            = empty( $in['fx_box'] ) ? 0 : 1; // The complex menu's box switch.
 		$out['dish_border_style'] = self::one_of( $in, 'dish_border_style', array( 'dashed', 'dotted', 'double' ) );
 		foreach ( array( 'bg', 'bcolor', 'bg_hover', 'bcolor_hover' ) as $k ) {
@@ -107,7 +107,7 @@ trait CMM_Admin_Save_Cards {
 		}
 		$out['dm_blur']   = self::num_in( isset( $in['dm_blur'] ) ? $in['dm_blur'] : '', 0, 20 );
 		$out['dm_close_size'] = self::num_in( isset( $in['dm_close_size'] ) ? $in['dm_close_size'] : '', 24, 64 );
-		foreach ( array( 'dm_show_prices', 'dm_show_desc', 'dm_show_ingr', 'dm_show_allergens', 'dm_show_diets', 'dm_show_add', 'dm_qty', 'dm_shadow' ) as $k ) {
+		foreach ( array( 'dm_show_prices', 'dm_show_desc', 'dm_show_ingr', 'dm_show_allergens', 'dm_show_diets', 'dm_show_add', 'dm_qty', 'dm_shadow', 'dm_close_btn' ) as $k ) {
 			$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 		}
 		// The texts of the window (Content of the window → Name, Price, Text): each screen, the font, the colours.
@@ -136,7 +136,7 @@ trait CMM_Admin_Save_Cards {
 		foreach ( array( 'bg', 'bcolor', 'overlay', 'close_bg', 'close_color' ) as $k ) {
 			$out[ 'dm_' . $k ] = cmm_sanitize_color( isset( $in[ 'dm_' . $k ] ) ? $in[ 'dm_' . $k ] : '' );
 		}
-		$out['dm_box']          = empty( $in['dm_box'] ) ? 0 : 1;
+		$out['dm_box']          = ''; // No switch any more: on when set (Style of the dish window → Block).
 		$out['dm_border_style'] = self::one_of( $in, 'dm_border_style', array( 'dashed', 'dotted', 'double' ) );
 		self::save_frame( $in, 'dm', $out );
 		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 12 ), 'blur' => array( 0, 100, 40 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {
@@ -252,7 +252,7 @@ trait CMM_Admin_Save_Cards {
 		$out['menuimg_shadow_color'] = $misc ? $misc : 'rgba(0,0,0,0.15)';
 		$out['menuimg_bs'] = self::one_of( $in, 'menuimg_bs', array( 'dashed', 'dotted', 'double' ) );
 		$out['menuimg_bc'] = cmm_sanitize_color( isset( $in['menuimg_bc'] ) ? $in['menuimg_bc'] : '' );
-		$out = array_merge( $out, self::menubox_save( $in ), self::menubox_save( $in, 'tabsbox' ), self::tabsfix_save( $in ) );
+		$out = array_merge( $out, self::menubox_save( $in ), self::menubox_save( $in, 'tabsbox' ), self::tabsfix_save( $in ), self::menubox_save( $in, 'chipsbox' ), self::tabsfix_save( $in, 'chipsfix', 'chipsbox' ), self::menubox_save( $in, 'filtbox' ), self::tabsfix_save( $in, 'filtfix', 'filtbox' ) );
 		foreach ( array( 'menutitle_space', 'menudesc_space' ) as $k ) {
 			foreach ( cmm_dev_values( isset( $in[ $k ] ) ? $in[ $k ] : array() ) as $dev => $one ) {
 				$out[ $k ][ $dev ] = is_numeric( $one ) ? (string) max( 0, min( 200, (int) $one ) ) : '';
@@ -294,6 +294,11 @@ trait CMM_Admin_Save_Cards {
 		$out['cartv_border_style'] = self::one_of( $in, 'cartv_border_style', array( 'dashed', 'dotted', 'double' ) );
 		$out['cartv_tline_style']  = self::one_of( $in, 'cartv_tline_style', array( 'dashed', 'dotted', 'double' ) );
 		$out['cartv_total_line']   = isset( $in['cartv_total_line'] ) && 'none' === $in['cartv_total_line'] ? 'none' : '';
+		// Look of the cart → Button: “Continue to order”.
+		$out['cart_btn_view'] = isset( $in['cart_btn_view'] ) && 'secondary' === $in['cart_btn_view'] ? 'secondary' : 'primary';
+		foreach ( cmm_dev_values( isset( $in['cart_btn_full'] ) ? $in['cart_btn_full'] : '' ) as $dev => $one ) {
+			$out['cart_btn_full'][ $dev ] = in_array( $one, array( 'full', 'auto' ), true ) ? $one : ( 'd' === $dev ? 'full' : '' );
+		}
 		self::save_frame( $in, 'cartv', $out );
 		$out['cartv_shadow'] = empty( $in['cartv_shadow'] ) ? 0 : 1;
 		foreach ( array( 'x' => array( -50, 50, 0 ), 'y' => array( -50, 50, 12 ), 'blur' => array( 0, 100, 40 ), 'spread' => array( -30, 30, 0 ) ) as $k => $lim ) {

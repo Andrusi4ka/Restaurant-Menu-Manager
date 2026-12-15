@@ -97,7 +97,20 @@ class AdminCartTest extends RMM_Admin_TestCase {
 		// Look of the cart: one card in tabs (Window, Title, Photo of the dish, Name of the dish, Price of the dish, Total and bottom), each with its fields.
 		$vis = substr( $look, strpos( $look, '>Look of the cart <span' ) );
 		$this->assertMatchesRegularExpression( '/data-remember="cmm-cartv">.*>Window<\/button>.*>Title<\/button>.*>Photo of the dish<\/button>.*>Total and bottom<\/button>/s', $vis );
-		$this->assertSame( 6, substr_count( $vis, 'role="tabpanel" id="cmm-cartv-' ) );
+		$this->assertSame( 7, substr_count( $vis, 'role="tabpanel" id="cmm-cartv-' ) );
+		// Button: “Continue to order” always here (no order form yet: a hint), its look and its width on each screen.
+		$this->assertMatchesRegularExpression( '/>Total and bottom<\/button>\s*<button[^>]+>Button<\/button>/', $vis );
+		$bt = substr( $vis, strpos( $vis, 'id="cmm-cartv-button"' ) );
+		$this->assertStringContainsString( 'Button “Continue to order”', $bt );
+		$this->assertStringContainsString( 'The order form is not set up yet', $bt );
+		$this->assertMatchesRegularExpression( '/name="s\[cart_btn_view\]">\s*<option value="primary"\s+selected=\'selected\'>Main button<\/option>\s*<option value="secondary" >Second button<\/option>/', $bt );
+		foreach ( array( 'd', 't', 'm' ) as $dev ) {
+			$this->assertStringContainsString( 'name="s[cart_btn_full][' . $dev . ']"', $bt );
+		}
+		$out = CMM_Admin::sanitize_settings( array( 'cart_btn_view' => 'x', 'cart_btn_full' => array( 'd' => 'x', 't' => 'auto', 'm' => '' ) ) );
+		$this->assertSame( array( 'primary', array( 'd' => 'full', 't' => 'auto', 'm' => '' ) ), array( $out['cart_btn_view'], $out['cart_btn_full'] ) );
+		$this->assertSame( array( '--cmm-cob-w-t' => 'auto', '--cmm-cob-w-m' => '100%' ), cmm_cartv_btn_css( array( 'cart_btn_full' => array( 'd' => 'full', 't' => 'auto', 'm' => 'full' ) ) )[0] );
+		$this->assertSame( array(), cmm_cartv_btn_css( cmm_default_settings() )[0], 'As now: no variable.' );
 		$tabp = function ( $key ) use ( $vis ) {
 			$p = substr( $vis, strpos( $vis, 'id="cmm-cartv-' . $key . '"' ) );
 			$n = strpos( $p, 'role="tabpanel"', 10 );

@@ -186,23 +186,26 @@ trait CMM_Frontend_Parts {
 	 * The menu picture of the menu tabs (Image → Menu picture) as CSS variables: its side, padding and own corners on
 	 * each screen (an empty tablet or phone: the larger screen's, in the CSS), its background in each state.
 	 *
-	 * @param array $s Settings.
+	 * The category tabs' (catnav_…): the same.
+	 *
+	 * @param array  $s Settings.
+	 * @param string $p Prefix of the keys: menunav_ | catnav_.
 	 * @return string
 	 */
-	protected static function tabpic_vars( $s ) {
+	protected static function tabpic_vars( $s, $p = 'menunav_' ) {
 		$css = '';
 		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$pos  = cmm_dev_values( $s['menunav_pos'] )[ $dev ];
+			$pos  = cmm_dev_values( $s[ $p . 'pos' ] )[ $dev ];
 			$css .= in_array( $pos, array( 'left', 'right' ), true ) ? '--cmm-tp-o-' . $dev . ':' . ( 'right' === $pos ? '1' : '-1' ) . ';' : '';
-			$pad  = cmm_dev_values( $s['menunav_pad'] )[ $dev ];
+			$pad  = cmm_dev_values( $s[ $p . 'pad' ] )[ $dev ];
 			$css .= is_numeric( $pad ) ? '--cmm-tp-p-' . $dev . ':' . max( 0, min( 40, (int) $pad ) ) . 'px;' : '';
 		}
 		// Its own corners over the shape's (an empty tablet / phone: the larger screen's own, else the shape).
-		foreach ( cmm_dev_chain( cmm_dev_values( $s['menunav_radius'] ), '' ) as $dev => $r ) {
+		foreach ( cmm_dev_chain( cmm_dev_values( $s[ $p . 'radius' ] ), '' ) as $dev => $r ) {
 			$css .= is_numeric( $r ) ? '--cmm-chip-r-' . $dev . ':' . max( 0, min( 100, (int) $r ) ) . 'px;' : '';
 		}
 		foreach ( array( '' => '', '_hover' => 'h', '_active' => 'a' ) as $sfx => $st ) {
-			$c    = cmm_sanitize_color( $s[ 'menunav_bg' . $sfx ] );
+			$c    = cmm_sanitize_color( $s[ $p . 'bg' . $sfx ] );
 			$css .= '' !== $c ? '--cmm-tp-' . $st . 'bg:' . $c . ';' : '';
 		}
 		return $css;
@@ -210,24 +213,26 @@ trait CMM_Frontend_Parts {
 
 	/**
 	 * The icon of the menu tabs as CSS variables: its side, size, corners and padding on each screen (an empty tablet
-	 * or phone: the larger screen's, in the CSS), its colour and background in each state.
+	 * or phone: the larger screen's, in the CSS), its colour and background in each state. The category tabs'
+	 * (chipicon_…): the same.
 	 *
-	 * @param array $s Settings.
+	 * @param array  $s Settings.
+	 * @param string $p Prefix of the keys: tabicon_ | chipicon_.
 	 * @return string
 	 */
-	protected static function tabicon_vars( $s ) {
+	protected static function tabicon_vars( $s, $p = 'tabicon_' ) {
 		$css = '';
 		foreach ( array( 'd', 't', 'm' ) as $dev ) {
-			$pos = cmm_dev_values( $s['tabicon_pos'] )[ $dev ];
+			$pos = cmm_dev_values( $s[ $p . 'pos' ] )[ $dev ];
 			$css .= in_array( $pos, array( 'left', 'right' ), true ) ? '--cmm-ti-o-' . $dev . ':' . ( 'right' === $pos ? '1' : '-1' ) . ';' : '';
 			foreach ( array( 'size' => 's', 'radius' => 'r', 'pad' => 'p' ) as $k => $v ) {
-				$n    = cmm_dev_values( $s[ 'tabicon_' . $k ] )[ $dev ];
+				$n    = cmm_dev_values( $s[ $p . $k ] )[ $dev ];
 				$css .= is_numeric( $n ) ? '--cmm-ti-' . $v . '-' . $dev . ':' . max( 0, min( 100, (int) $n ) ) . 'px;' : '';
 			}
 		}
 		foreach ( array( 'color' => 'c', 'bg' => 'bg' ) as $k => $v ) {
 			foreach ( array( '' => '', '_hover' => 'h', '_active' => 'a' ) as $sfx => $st ) {
-				$c    = cmm_sanitize_color( $s[ 'tabicon_' . $k . $sfx ] );
+				$c    = cmm_sanitize_color( $s[ $p . $k . $sfx ] );
 				$css .= '' !== $c ? '--cmm-ti-' . $st . $v . ':' . $c . ';' : '';
 			}
 		}

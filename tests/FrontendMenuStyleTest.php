@@ -158,11 +158,13 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 		$vars = CMM_Frontend::style_vars();
 		$this->assertStringContainsString( '--cmm-cb-bg:#eeeeee;', $vars );
 		$this->assertStringContainsString( '--cmm-cb-sh:', $vars );
+		// No switch any more: one saved off before – what was set then was not shown, so it is not taken now either.
 		$this->settings( array( 'catbox_box' => 0 ) + $set );
 		$this->assertStringNotContainsString( '--cmm-cb-', CMM_Frontend::style_vars() );
-		$this->assertSame( '#eeeeee', cmm_settings()['catbox_bg'], 'Kept for later.' );
+		$this->assertSame( '', cmm_settings()['catbox_bg'] );
 		$this->settings( array( 'catbox_box' => 1 ) + $set );
 		$this->assertStringContainsString( '--cmm-cb-bg:#eeeeee;', CMM_Frontend::style_vars() );
+		$this->assertSame( '', cmm_settings()['catbox_box'] );
 		$this->assertFalse( cmm_catstyle_on( cmm_default_settings() ), 'Nothing set: off.' );
 	}
 
@@ -338,11 +340,20 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 
 	public function test_filter_buttons_style_as_the_tabs() {
 		$m = $this->ids['menu'];
-		// As the menu tabs: off, the look's background (the one set kept); on, their own; the outline preset too.
+		// As the menu tabs: no switch – their own when set (one saved off before: what was set then is not taken); the outline preset too.
 		$this->settings( array( 'filt_box' => 0, 'filt_bg' => '#ff0000' ) );
 		$this->assertStringNotContainsString( '#ff0000', $this->sc( "[cmm_menu id=\"$m\"]" ) );
-		$this->settings( array( 'filt_box' => 1 ) );
+		$this->settings( array( 'filt_bg' => '#ff0000' ) );
 		$this->assertStringContainsString( '--cmm-tab-bg:#ff0000;', $this->sc( "[cmm_menu id=\"$m\"]" ) );
+		// Block: the block round all the buttons, at the top its own colours (no size of its own).
+		$this->settings( array( 'filtbox_bg' => '#112233', 'filtbox_radius' => array( 'd' => array( 20, 20, 20, 20 ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ), 'filtfix_bg' => '#445566' ) );
+		$html = $this->sc( "[cmm_filters menu=\"$m\"]" );
+		$this->assertMatchesRegularExpression( '#<div class="cmm-filters cmm-filters--icons-\w+ cmm-tabs cmm-tabs--pill has-tabsbox has-tabsbox-bg has-tabsfix has-tabsfix-bg" style="--cmm-tb-m-d:#', $html );
+		$this->assertStringContainsString( '--cmm-tb-r-d:20px 20px 20px 20px;', $html );
+		$this->assertStringContainsString( '--cmm-tb-bg:#112233;', $html );
+		$this->assertStringContainsString( '--cmm-tf-bg:#445566;', $html );
+		$this->assertStringContainsString( '--cmm-tab-bg:#ff0000;', $html, 'One button: its own as well.' );
+		$this->assertStringNotContainsString( '--cmm-tf-r-', $html );
 		$this->assertSame( 'outline', CMM_Admin::sanitize_settings( array( 'filt_style' => 'outline' ) )['filt_style'] );
 	}
 
@@ -359,10 +370,9 @@ class FrontendMenuStyleTest extends RMM_Frontend_TestCase {
 		$this->assertStringNotContainsString( 'cmm-nav--nopics-t', $html );
 		$this->settings( array( 'catnav_pics' => 0 ) );
 		$this->assertStringNotContainsString( 'cmm-nav--pics', $nav() );
-		// Their style (as the menu tabs'): off, the look's background and no shadow (the ones set kept); on, their own.
-		$this->settings( array( 'chips_box' => 0, 'chips_bg' => '#ff0000' ) );
+		// Their style (as the menu tabs'): no switch, their own when set.
 		$this->assertStringNotContainsString( '#ff0000', $nav() );
-		$this->settings( array( 'chips_box' => 1 ) );
+		$this->settings( array( 'chips_bg' => '#ff0000' ) );
 		$this->assertStringContainsString( '--cmm-tab-bg:#ff0000;', $nav() );
 		// The pictures: their preset, as the menu pictures (the darkened picture: on the photo, the whole photo, 1 : 1).
 		$this->settings( array( 'cat_view' => 'images', 'cats_preset' => 'dark' ) );

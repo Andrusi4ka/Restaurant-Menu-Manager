@@ -18,12 +18,14 @@ trait CMM_Admin_Design_Dish_Content {
 	 *
 	 * @param array $s Settings.
 	 */
-	protected static function dish_content_card( $s ) {
+	protected static function dish_content_card( $s, $lines = false ) {
 		// The preset's type (a grid's preset, a list's style), greyed in the empty fields.
 		$view  = 'grid' === $s['default_layout'] ? 'grid' : 'list';
 		$tpre  = cmm_dish_type_preset( $s );
 		$tip   = __( 'What the dish cards show and how, for all menus: each part in its tab. What is off here is still in the dish window (Dish window → Content of the window). Empty: as now; on each screen, empty on a tablet or phone: as on the larger screen. The dish window takes the fonts and colours set here, unless it has its own. Photo: on a single page it can be changed with the shortcode options (Settings → Shortcodes). The look of the button: Basics → Buttons.', 'restaurant-menu-manager' );
+		// As the menu's and the category's: the Style in one card, first the Block (the card itself), then its parts.
 		$tabs  = array(
+			'block'  => __( 'Block', 'restaurant-menu-manager' ),
 			'photo'  => __( 'Photo', 'restaurant-menu-manager' ),
 			'name'   => __( 'Name', 'restaurant-menu-manager' ),
 			'price'  => __( 'Price', 'restaurant-menu-manager' ),
@@ -32,8 +34,12 @@ trait CMM_Admin_Design_Dish_Content {
 		);
 		?>
 		<div class="cmm-card cmm-dishcontent cmm-tilelabel cmm-dmcontent">
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the cards', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<?php self::subtabs( $tabs, __( 'Content of the cards', 'restaurant-menu-manager' ), 'cmm-dcc', 'cmm-dcc-%s-tab', 'cmm-dcc-%s' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Style of the dish card', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php self::subtabs( $tabs, __( 'Style of the dish card', 'restaurant-menu-manager' ), 'cmm-dcc', 'cmm-dcc-%s-tab', 'cmm-dcc-%s' ); ?>
+
+			<div role="tabpanel" id="cmm-dcc-block" aria-labelledby="cmm-dcc-block-tab">
+				<?php self::dish_box_card( $lines, $s ); ?>
+			</div>
 
 			<?php self::dish_tab_photo( $s ); ?>
 
@@ -58,7 +64,7 @@ trait CMM_Admin_Design_Dish_Content {
 	 */
 	protected static function dish_tab_photo( $s ) {
 		?>
-		<div role="tabpanel" id="cmm-dcc-photo" aria-labelledby="cmm-dcc-photo-tab">
+		<div role="tabpanel" id="cmm-dcc-photo" aria-labelledby="cmm-dcc-photo-tab" hidden>
 			<?php self::setting_check( $s, 'show_images', __( 'Show the photo', 'restaurant-menu-manager' ), 'cmm-show-images' ); ?>
 			<?php
 			// As the dish window's photo: its proportions under its switch, only while it is shown; only for the grid

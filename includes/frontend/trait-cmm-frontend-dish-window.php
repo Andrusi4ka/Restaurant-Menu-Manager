@@ -18,11 +18,14 @@ trait CMM_Frontend_Dish_Window {
 	 * @return array [ classes, CSS variables ].
 	 */
 	protected static function dm_view( $s ) {
-		if ( ! cmm_box_on( $s, 'dm', array( 'dm_bg', 'dm_bcolor' ) ) ) {
+		if ( ! cmm_box_on( array( 'dm_box' => '' ) + $s, 'dm', array( 'dm_bg', 'dm_bcolor' ) ) ) { // No switch any more: on when set.
 			$s = self::dm_box_off( $s );
 		}
 		$layout = cmm_dm_layout( $s );
 		$cls    = array( 'cmm-dmodal--' . $layout, 'cmm-dmodal--phone-' . ( in_array( $s['dm_phone'], array( 'center', 'full' ), true ) ? $s['dm_phone'] : 'sheet' ) );
+		if ( empty( $s['dm_close_btn'] ) ) {
+			$cls[] = 'no-dm-close'; // No “×”: closed by a click beside it or Esc.
+		}
 		$text               = cmm_dm_text_css( $s ); // Its name, price and text, as set (only what is set).
 		$cls                = array_merge( $cls, self::dm_part_classes( $s ), $text[1] );
 		$vars               = $text[0];

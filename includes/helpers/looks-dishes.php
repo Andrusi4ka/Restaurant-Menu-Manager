@@ -64,7 +64,8 @@ function cmm_more_view( $att, $s = null ) {
  * @return bool
  */
 function cmm_dish_box_on( $s ) {
-	return cmm_box_on( $s, 'dish', array( 'dish_bg', 'dish_bcolor', 'dish_bg_hover', 'dish_bcolor_hover', 'dish_shadow', 'dish_shadow_mode_hover' ) );
+	// No switch any more (cmm_dish_box_migrate()): on when set.
+	return cmm_box_on( array( 'dish_box' => '' ) + $s, 'dish', array( 'dish_bg', 'dish_bcolor', 'dish_bg_hover', 'dish_bcolor_hover', 'dish_shadow', 'dish_shadow_mode_hover' ) );
 }
 
 /**

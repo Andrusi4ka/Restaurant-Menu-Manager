@@ -120,6 +120,10 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-line__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 4px 0 0; color: var(--cmm-muted); font-size: .86em; line-height: 1.4; }
 /* The order form is on the page of the cart: no “Continue to order” */
 .cmm-cartview.has-inline-form .cmm-checkout-btn { display: none; }
+/* Look of the cart → Button: “Continue to order” full width or as wide as its text (then in the middle), on each screen. */
+.cmm-checkout-btn { display: flex; width: var(--cmm-cob-w-d, 100%); margin-left: auto; margin-right: auto; }
+@media (max-width: 1024px) { .cmm-checkout-btn { width: var(--cmm-cob-w-t, var(--cmm-cob-w-d, 100%)); } }
+@media (max-width: 600px) { .cmm-checkout-btn { width: var(--cmm-cob-w-m, var(--cmm-cob-w-t, var(--cmm-cob-w-d, 100%))); } }
 /* Parts turned off in the settings */
 .cmm-cart--no-img .cmm-line__media, .cmm-cart--no-menu .cmm-cart__menu, .cmm-cart--no-unit .cmm-line__each { display: none; }
 @media (min-width: 1025px) { .cmm-cart--no-img-d .cmm-line__media { display: none; } } /* The photos off on a screen (Look of the cart → Photo of the dish). */

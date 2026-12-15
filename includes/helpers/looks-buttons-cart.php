@@ -244,7 +244,7 @@ function cmm_cartv_look() {
 function cmm_cartv_css( $s ) {
 	$vars = array();
 	$cls  = '';
-	foreach ( array( 'cmm_cartv_panel_css', 'cmm_cartv_lines_css', 'cmm_cartv_box_css' ) as $part ) {
+	foreach ( array( 'cmm_cartv_panel_css', 'cmm_cartv_lines_css', 'cmm_cartv_box_css', 'cmm_cartv_btn_css' ) as $part ) {
 		list( $v, $c ) = $part( $s );
 		$vars           = array_merge( $vars, $v );
 		$cls           .= $c;
@@ -337,6 +337,23 @@ function cmm_cartv_lines_css( $s ) {
 		$cls .= ' has-cv-tl';
 	}
 	return array( $vars, $cls );
+}
+
+/**
+ * Look of the cart → Button: the width of “Continue to order” on each screen (the computer's full width: the design's;
+ * an empty tablet / phone: the larger screen's, in the CSS).
+ *
+ * @param array $s Settings.
+ * @return array [ CSS variable => value, classes ].
+ */
+function cmm_cartv_btn_css( $s ) {
+	$vars = array();
+	foreach ( cmm_dev_values( isset( $s['cart_btn_full'] ) ? $s['cart_btn_full'] : '' ) as $dev => $one ) {
+		if ( 'auto' === $one || ( 'full' === $one && 'd' !== $dev ) ) { // The computer's full width: the design's.
+			$vars[ '--cmm-cob-w-' . $dev ] = 'auto' === $one ? 'auto' : '100%';
+		}
+	}
+	return array( $vars, '' );
 }
 
 /**

@@ -33,6 +33,16 @@ trait CMM_Admin_Design_Dish_Window {
 			}
 		}
 		?>
+		<?php
+		// Behaviour first: a click on a dish opens it in the window, or shows its whole description in the card – then
+		// the window's settings, only while it is on (admin-cart.js).
+		$tip_click = __( 'Off: a click on a dish shows its whole description in the card, and the settings of the window are hidden. On: the dish opens in a window, its look below. What the cards leave out (Style of the dish card) the window can still show.', 'restaurant-menu-manager' );
+		?>
+		<div class="cmm-card cmm-dmset">
+			<h3><?php esc_html_e( 'Behaviour', 'restaurant-menu-manager' ); ?></h3>
+			<label class="cmm-choice cmm-label-row"><input type="hidden" name="s[dish_click]" value="expand"><input type="checkbox" id="cmm-dm-on" name="s[dish_click]" value="modal" <?php checked( 'modal', $s['dish_click'] ); ?>> <span><?php esc_html_e( 'A click on a dish opens it in a window', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_click ); ?>" data-tip="<?php echo esc_attr( $tip_click ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span></label>
+		</div>
+
 		<?php self::dm_layout_card( $dmp, $s, $widths, $layout ); ?>
 
 		<?php self::dm_place_card( $s, $widths, $layout ); ?>
@@ -41,7 +51,9 @@ trait CMM_Admin_Design_Dish_Window {
 			<?php
 			// What the window shows and how each part looks, in tabs (as the label of the menu pictures). Empty: as now.
 			$tip    = __( 'What the window shows and how: each part in its tab. Empty: as the dish cards (Dish cards → Content of the cards; their size and line height greyed where they are set), else as the layout (greyed). On each screen; empty on a tablet or phone: as on the larger screen. Quantity: − 1 + by “Add” (not for dishes counted per person: they follow the number of persons). The look of the button: Basics → Buttons.', 'restaurant-menu-manager' );
+			// As the menu's and the dish card's: the Style in one card, first the Block (the window itself), then its parts.
 			$tabs   = array(
+				'block'  => __( 'Block', 'restaurant-menu-manager' ),
 				'photo'  => __( 'Photo', 'restaurant-menu-manager' ),
 				'name'   => __( 'Name', 'restaurant-menu-manager' ),
 				'price'  => __( 'Price', 'restaurant-menu-manager' ),
@@ -49,8 +61,12 @@ trait CMM_Admin_Design_Dish_Window {
 				'button' => __( 'Button', 'restaurant-menu-manager' ),
 			);
 			?>
-			<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the window', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<?php self::subtabs( $tabs, __( 'Content of the window', 'restaurant-menu-manager' ), 'cmm-dmc', 'cmm-dmc-%s-tab', 'cmm-dmc-%s' ); ?>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Style of the dish window', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php self::subtabs( $tabs, __( 'Style of the dish window', 'restaurant-menu-manager' ), 'cmm-dmc', 'cmm-dmc-%s-tab', 'cmm-dmc-%s' ); ?>
+
+			<div role="tabpanel" id="cmm-dmc-block" aria-labelledby="cmm-dmc-block-tab">
+				<?php self::dm_style_card( $s ); ?>
+			</div>
 
 			<?php self::dm_tab_photo( $s, $dmp, $layout ); ?>
 
@@ -62,8 +78,6 @@ trait CMM_Admin_Design_Dish_Window {
 
 			<?php self::dm_tab_button( $s ); ?>
 		</div>
-
-		<?php self::dm_style_card( $s ); ?>
 		<?php
 	}
 
@@ -97,8 +111,8 @@ trait CMM_Admin_Design_Dish_Window {
 	}
 
 	/**
-	 * Dish window → Arrangement: its width on each screen, how it opens on a phone, the page behind it,
-	 * the close button.
+	 * Dish window → Arrangement: its width on each screen, how it opens on a phone, the page behind it (the close
+	 * button: Style of the dish window → Button).
 	 *
 	 * @param array $s      Settings.
 	 * @param array $widths The widths of the layouts.
@@ -109,7 +123,7 @@ trait CMM_Admin_Design_Dish_Window {
 		<?php
 		// The window itself: its width on each screen, how it opens on a phone, its background, and the page behind it (the photo's proportions: Content of the window → Photo).
 		$tip    = __( 'Width: the most the window takes; on a narrower screen it is narrower. Empty on the computer: the layout’s (the greyed number); on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
-		$tip_bg = __( 'Where and how wide the window opens, and the page behind it. On a phone: from the bottom, in the middle or the whole screen. Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred. “×”: the button that closes the window; its background and colour are also those of ‹ › (the next and the previous dish). Empty: as now (the greyed value).', 'restaurant-menu-manager' );
+		$tip_bg = __( 'Where and how wide the window opens, and the page behind it. On a phone: from the bottom, in the middle or the whole screen. Backdrop: the colour over the page behind the window (its opacity in the colour). Blur: the page behind blurred. Empty: as now (the greyed value).', 'restaurant-menu-manager' );
 		?>
 		<div class="cmm-card cmm-dm-more">
 			<h3 class="cmm-label-row"><?php esc_html_e( 'Arrangement', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_bg ); ?>" data-tip="<?php echo esc_attr( $tip_bg ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
@@ -131,16 +145,6 @@ trait CMM_Admin_Design_Dish_Window {
 					<input type="number" id="cmm-dm-blur" name="s[dm_blur]" min="0" max="20" step="1" value="<?php echo esc_attr( (string) $s['dm_blur'] ); ?>" placeholder="0">
 				</p>
 			</div>
-			<?php // The close button; its colours also ‹ ›. ?>
-			<div class="cmm-sizegrid cmm-sizegrid--4">
-				<p class="cmm-field"><label for="cmm-dm-close-size"><?php esc_html_e( 'Size of “×”', 'restaurant-menu-manager' ); ?></label><span class="cmm-unitfield"><input type="number" id="cmm-dm-close-size" name="s[dm_close_size]" min="24" max="64" step="1" value="<?php echo esc_attr( (string) $s['dm_close_size'] ); ?>" placeholder="38" class="small-text"> px</span></p>
-				<div class="cmm-field"><div class="cmm-resp__head"><span><?php esc_html_e( 'Background of “×”', 'restaurant-menu-manager' ); ?></span></div>
-					<?php self::color_pick( 's[dm_close_bg]', (string) $s['dm_close_bg'], 'rgba(255,255,255,0.92)', __( 'Background of “×”', 'restaurant-menu-manager' ), true ); ?>
-				</div>
-				<div class="cmm-field"><div class="cmm-resp__head"><span><?php esc_html_e( 'Colour of “×”', 'restaurant-menu-manager' ); ?></span></div>
-					<?php self::color_pick( 's[dm_close_color]', (string) $s['dm_close_color'], '#222222', __( 'Colour of “×”', 'restaurant-menu-manager' ), true ); ?>
-				</div>
-			</div>
 		</div>
 		<?php
 	}
@@ -154,7 +158,7 @@ trait CMM_Admin_Design_Dish_Window {
 	 */
 	protected static function dm_tab_photo( $s, $dmp, $layout ) {
 		?>
-		<div role="tabpanel" id="cmm-dmc-photo" aria-labelledby="cmm-dmc-photo-tab">
+		<div role="tabpanel" id="cmm-dmc-photo" aria-labelledby="cmm-dmc-photo-tab" hidden>
 			<?php // Each screen its own switch (the icons at its right choose the screen, as the search button's); off on the screen chosen: its proportions hidden (admin-cart.js). ?>
 			<?php $img_on = cmm_dev_bools( $s['dm_show_images'] ); ?>
 			<div class="cmm-dmc-head">
@@ -333,6 +337,7 @@ trait CMM_Admin_Design_Dish_Window {
 		<div role="tabpanel" id="cmm-dmc-button" aria-labelledby="cmm-dmc-button-tab" hidden>
 			<?php self::setting_check( $s, 'dm_show_add', __( 'Button “Add” (to the cart)', 'restaurant-menu-manager' ) ); ?>
 			<?php self::setting_check( $s, 'dm_qty', __( 'Quantity (− 1 +) by “Add”', 'restaurant-menu-manager' ) ); ?>
+			<?php self::setting_check( $s, 'dm_close_btn', __( 'Button “×” to close the window', 'restaurant-menu-manager' ) ); // Off: closed by a click beside it or Esc. ?>
 			<?php // The “Cart” button by “Add”; its icon beside it, greyed while it is off (admin-cart.js). ?>
 			<div class="cmm-dmc-cartrow">
 			<label class="cmm-choice"><input type="checkbox" class="cmm-cartdm" name="s[cart_dm_button]" value="1" <?php checked( ! empty( $s['cart_dm_button'] ) ); ?>> <?php esc_html_e( 'A “Cart” button in the dish window, by “Add”', 'restaurant-menu-manager' ); ?></label>
@@ -358,17 +363,17 @@ trait CMM_Admin_Design_Dish_Window {
 	}
 
 	/**
-	 * Dish window → Style of the dish window: margin, border, radius, padding, background, shadow.
+	 * Dish window → Style of the dish window → Block: margin, border, radius, padding, background, shadow. No
+	 * switch: on when set (cmm_dm_box_migrate()), as the other styles.
 	 *
 	 * @param array $s Settings.
 	 */
 	protected static function dm_style_card( $s ) {
 		?>
-		<div class="cmm-card cmm-dm-more">
+		<div class="cmm-card cmm-dmbox">
 			<?php $tip = __( 'Margin: from the edges of the screen (not on a phone). Border and radius: of the window. Padding: round the text. The icons choose the screen; empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' ); ?>
-			<?php $box_on = cmm_box_on( $s, 'dm', array( 'dm_bg', 'dm_bcolor' ) ); // As the menu pictures: the switch by the title; off, the window as now (the ones set are kept). ?>
-			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[dm_box]" value="1" <?php checked( $box_on ); ?>> <?php esc_html_e( 'Style of the dish window', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-			<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
+			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<div class="cmm-boxset__more">
 				<?php self::frame_field( $s, 'dm' ); ?>
 				<?php $bd_off = cmm_box_has( $s['dm_border'] ) ? '' : ' is-off'; // admin-cart.js: borderLook(). ?>
 				<div class="cmm-boxset__border">

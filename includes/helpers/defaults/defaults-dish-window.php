@@ -80,6 +80,7 @@ function cmm_defaults_dish_window() {
 		'dm_bcolor'         => '',
 		'dm_overlay'        => '', // The backdrop ('' = rgba(0,0,0,0.55)).
 		'dm_blur'           => '', // The page behind blurred, px.
+		'dm_close_btn'      => 1,  // The button “×” (Style of the dish window → Button); off: closed by a click beside it or Esc.
 		'dm_close_size'     => '', // “×”, px ('' = 38).
 		'dm_close_bg'       => '', // “×” and ‹ › ('' = rgba(255,255,255,0.92)).
 		'dm_close_color'    => '', // “×” and ‹ › ('' = #222).

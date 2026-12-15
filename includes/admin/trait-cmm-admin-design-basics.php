@@ -34,7 +34,7 @@ trait CMM_Admin_Design_Basics {
 		);
 		?>
 		<div class="cmm-tabsrow">
-			<?php self::subtabs( $tabs, __( 'Appearance', 'restaurant-menu-manager' ), 'design', 'cmm-sub-%s', 'cmm-subpanel-%s', array( 'attrs' => array( 'window' => ' data-shown-by="s[dish_click]"' . disabled( 'modal' !== $s['dish_click'], true, false ) ) ) ); ?>
+			<?php self::subtabs( $tabs, __( 'Appearance', 'restaurant-menu-manager' ), 'design', 'cmm-sub-%s', 'cmm-subpanel-%s'); // The dish window's switch: in its own tab (Dish window → Behaviour). ?>
 			<?php // At the end of the row of tabs: the preview made again with the settings as they are now (admin-preview.js); a change alone does not. ?>
 			<button type="button" class="cmm-btn cmm-btn--primary cmm-pv-update" data-pv-update aria-controls="cmm-pv" hidden><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e( 'Update the preview', 'restaurant-menu-manager' ); ?></button>
 		</div>

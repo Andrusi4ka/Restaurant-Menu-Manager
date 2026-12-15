@@ -177,9 +177,98 @@ function cmm_defaults_categories() {
 		'catbox_shadow_blur'   => 20,
 		'catbox_shadow_spread' => 0,
 		'catbox_shadow_color'  => 'rgba(0,0,0,0.15)',
+		'cat_preset'           => 'classic', // How a category looks (Categories → Presets): as the menus' (cmm_menu_presets()).
+		'cat_side'             => 'left',    // Photo at the side: the photo's column, left | right (cmm_cat_side()).
 		'cat_view'             => 'menus',   // menus (as the menus are chosen: cmm_cat_view()) | buttons | images, the last two with their own look ('chips' from before: buttons with a picture).
 		'catnav_pics'          => array( 'd' => 0, 't' => 0, 'm' => 0 ), // The buttons with a small picture of each category (Photo): on each screen (one number from before: every screen).
 		'cat_chip_img'         => array( 'd' => 32, 't' => '', 'm' => '' ),      // Its size, px (20–64), each screen (one number from before: the computer's).
-		'cat_chip_shape'       => array( 'd' => 'round', 't' => '', 'm' => '' ), // round | rounded, each screen.
+		'cat_chip_shape'       => array( 'd' => 'round', 't' => '', 'm' => '' ), // round | rounded, each screen (the corners when Border-radius is empty).
+		// Style of the category choice tabs → Image (the tabs' own look): the picture of the category or one icon (chipicon…)
+		// on the screens of catnav_pics; as the menu tabs' (menunav_…, tabicon…).
+		'chipimg_kind'         => 'photo', // photo | icon.
+		'catnav_pos'           => array( 'd' => 'left', 't' => '', 'm' => '' ), // The category picture at the left | right of the name.
+		'catnav_radius'        => array( 'd' => '', 't' => '', 'm' => '' ),     // px ('' = the shape).
+		'catnav_pad'           => array( 'd' => '', 't' => '', 'm' => '' ),     // px round the picture ('' = 0).
+		'catnav_bg'            => '', // Its background in each state ('' = as now).
+		'catnav_bg_hover'      => '',
+		'catnav_bg_active'     => '',
+		'chipicon'             => '', // A Font Awesome Free icon ('' = none; 's:name' solid, 'r:name' regular), its path kept when saved.
+		'chipicon_svg'         => array(),
+		'chipicon_pos'         => array( 'd' => 'left', 't' => '', 'm' => '' ),
+		'chipicon_size'        => array( 'd' => '', 't' => '', 'm' => '' ), // px ('' = 16).
+		'chipicon_radius'      => array( 'd' => '', 't' => '', 'm' => '' ), // px ('' = 0).
+		'chipicon_pad'         => array( 'd' => '', 't' => '', 'm' => '' ), // px ('' = 0).
+		'chipicon_color'        => '', // '' = the colour of the tab's text.
+		'chipicon_color_hover'  => '',
+		'chipicon_color_active' => '',
+		'chipicon_bg'           => '', // '' = none.
+		'chipicon_bg_hover'     => '',
+		'chipicon_bg_active'    => '',
+		// The block round all the category tabs (Style of the category choice tabs → Block), as the menu tabs'
+		// (tabsbox_…): on when something is set (cmm_tabsbox_on()).
+		'chipsbox_box'           => '',
+		'chipsbox_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'chipsbox_margin_link'   => 0,
+		'chipsbox_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'chipsbox_border_link'   => 1,
+		'chipsbox_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'chipsbox_padding_link'  => 1,
+		'chipsbox_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'chipsbox_radius_link'   => 1,
+		'chipsbox_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'chipsbox_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'chipsbox_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'chipsbox_bg'            => '',
+		'chipsbox_border_color'  => '',
+		'chipsbox_bs'            => '',
+		'chipsbox_shadow'        => 0,
+		'chipsbox_shadow_x'      => 0,
+		'chipsbox_shadow_y'      => 8,
+		'chipsbox_shadow_blur'   => 20,
+		'chipsbox_shadow_spread' => 0,
+		'chipsbox_shadow_color'  => 'rgba(0,0,0,0.15)',
+		// The same block while it stays at the top (fixed): its colours, border style and shadow; empty: as normal.
+		'chipsfix_bg'                  => '',
+		'chipsfix_border_color'        => '',
+		'chipsfix_bs'                  => '',
+		'chipsbox_shadow_mode_fixed'   => '',
+		'chipsbox_shadow_x_fixed'      => '',
+		'chipsbox_shadow_y_fixed'      => '',
+		'chipsbox_shadow_blur_fixed'   => '',
+		'chipsbox_shadow_spread_fixed' => '',
+		'chipsbox_shadow_color_fixed'  => '',
+		// The block round all the filter buttons (Style of the filter buttons → Block), as the menu tabs'
+		// (tabsbox_…): on when something is set (cmm_tabsbox_on()).
+		'filtbox_box'           => '',
+		'filtbox_margin'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'filtbox_margin_link'   => 0,
+		'filtbox_border'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'filtbox_border_link'   => 1,
+		'filtbox_padding'       => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'filtbox_padding_link'  => 1,
+		'filtbox_radius'        => array( 'd' => array( '', '', '', '' ), 't' => array( '', '', '', '' ), 'm' => array( '', '', '', '' ) ),
+		'filtbox_radius_link'   => 1,
+		'filtbox_margin_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'filtbox_padding_unit'  => array( 'px', 'px', 'px', 'px' ),
+		'filtbox_radius_unit'   => array( 'px', 'px', 'px', 'px' ),
+		'filtbox_bg'            => '',
+		'filtbox_border_color'  => '',
+		'filtbox_bs'            => '',
+		'filtbox_shadow'        => 0,
+		'filtbox_shadow_x'      => 0,
+		'filtbox_shadow_y'      => 8,
+		'filtbox_shadow_blur'   => 20,
+		'filtbox_shadow_spread' => 0,
+		'filtbox_shadow_color'  => 'rgba(0,0,0,0.15)',
+		// The same block while it stays at the top (fixed): its colours, border style and shadow; empty: as normal.
+		'filtfix_bg'                  => '',
+		'filtfix_border_color'        => '',
+		'filtfix_bs'                  => '',
+		'filtbox_shadow_mode_fixed'   => '',
+		'filtbox_shadow_x_fixed'      => '',
+		'filtbox_shadow_y_fixed'      => '',
+		'filtbox_shadow_blur_fixed'   => '',
+		'filtbox_shadow_spread_fixed' => '',
+		'filtbox_shadow_color_fixed'  => '',
 	);
 }

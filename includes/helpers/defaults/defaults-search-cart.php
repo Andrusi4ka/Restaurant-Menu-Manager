@@ -82,6 +82,10 @@ function cmm_defaults_search_cart() {
 		// Look of the cart: own title ('' = “Your order”), parts that can be turned off.
 		'cart_title'        => '',
 		'cart_note'         => '', // Note under “Continue to order” ('' = the standard one).
+		// Look of the cart → Button: “Continue to order” – the main or the second button (Basics → Buttons), its width
+		// on each screen (full | auto; '' on a tablet / phone: as the larger screen). Its text: Settings → Texts.
+		'cart_btn_view'     => 'primary',
+		'cart_btn_full'     => array( 'd' => 'full', 't' => '', 'm' => '' ),
 		'cart_show_img'     => array( 'd' => 1, 't' => 1, 'm' => 1 ), // The photos of the dishes, each screen (one value from before: every screen).
 		'cart_show_menu'    => 1,
 		'cart_show_unit'    => 1,

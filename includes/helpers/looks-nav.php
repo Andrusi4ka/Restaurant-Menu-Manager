@@ -289,6 +289,96 @@ function cmm_chips_view( $s = null, $p = 'chips' ) {
 }
 
 /**
+ * The switch of the category tabs' and the filter buttons' Style from before (chips_box, filt_box): gone, as the menu tabs' – on when something is
+ * set. Switched off: what was set there was not shown, so it is not taken now either.
+ *
+ * @param array $saved Saved settings.
+ * @return array
+ */
+function cmm_chips_box_migrate( $saved ) {
+	foreach ( array( 'chips', 'filt' ) as $p ) { // The category tabs, the filter buttons (filt_box).
+		if ( ! isset( $saved[ $p . '_box' ] ) || '' === (string) $saved[ $p . '_box' ] ) {
+			continue;
+		}
+		if ( '1' !== (string) $saved[ $p . '_box' ] ) {
+			foreach ( array_keys( $saved ) as $k ) {
+				if ( preg_match( '/^' . $p . '_(margin|border|padding|radius|bg|bcolor|shadow)/', $k ) ) {
+					unset( $saved[ $k ] );
+				}
+			}
+		}
+		$saved[ $p . '_box' ] = '';
+	}
+	return $saved;
+}
+
+/**
+ * The switch of the Style of the search from before (search_box): gone – on when something is set. Switched off:
+ * what was set there was not shown, so it is not taken now either.
+ *
+ * @param array $saved Saved settings.
+ * @return array
+ */
+function cmm_search_box_migrate( $saved ) {
+	if ( ! isset( $saved['search_box'] ) || '' === (string) $saved['search_box'] ) {
+		return $saved;
+	}
+	if ( '1' !== (string) $saved['search_box'] ) {
+		foreach ( array_keys( $saved ) as $k ) {
+			if ( preg_match( '/^search_(margin|border|padding|radius|bg|bcolor|shadow)/', $k ) ) {
+				unset( $saved[ $k ] );
+			}
+		}
+	}
+	$saved['search_box'] = '';
+	return $saved;
+}
+
+/**
+ * The switch of the Style of the dish card from before (dish_box): gone – on when something is set. Switched off:
+ * what was set there was not shown, so it is not taken now either.
+ *
+ * @param array $saved Saved settings.
+ * @return array
+ */
+function cmm_dish_box_migrate( $saved ) {
+	if ( ! isset( $saved['dish_box'] ) || '' === (string) $saved['dish_box'] ) {
+		return $saved;
+	}
+	if ( '1' !== (string) $saved['dish_box'] ) {
+		foreach ( array_keys( $saved ) as $k ) {
+			if ( preg_match( '/^dish_(margin|border|padding|radius|bg|bcolor|shadow)/', $k ) ) {
+				unset( $saved[ $k ] );
+			}
+		}
+	}
+	$saved['dish_box'] = '';
+	return $saved;
+}
+
+/**
+ * The switch of the Style of the dish window from before (dm_box): gone – on when something is set. Switched off:
+ * what was set there was not shown, so it is not taken now either.
+ *
+ * @param array $saved Saved settings.
+ * @return array
+ */
+function cmm_dm_box_migrate( $saved ) {
+	if ( ! isset( $saved['dm_box'] ) || '' === (string) $saved['dm_box'] ) {
+		return $saved;
+	}
+	if ( '1' !== (string) $saved['dm_box'] ) {
+		foreach ( array_keys( $saved ) as $k ) {
+			if ( preg_match( '/^dm_(margin|border|padding|radius|bg$|bcolor|shadow)/', $k ) ) {
+				unset( $saved[ $k ] );
+			}
+		}
+	}
+	$saved['dm_box'] = '';
+	return $saved;
+}
+
+/**
  * What the category buttons do (Settings → Appearance → Categories).
  *
  * @return array key => label.

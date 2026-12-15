@@ -28,13 +28,16 @@ class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 		$this->assertStringContainsString( '--cmm-tile-bw-d:0px 0px 0px 0px;', $html );
 		$this->assertStringContainsString( '--cmm-tile-afw-d:0px 0px 0px 0px;', $html );
 		$this->assertFalse( cmm_menus_box_on( array( 'menus_box' => '' ) + cmm_default_settings() ) );
-		// The categories' own pictures keep their switch: off, the ones set are not taken.
-		$this->assertFalse( cmm_menus_box_on( array( 'menus_box' => 0, 'menus_of' => 'cats', 'menus_padding' => $pad ) + cmm_default_settings() ) );
+		// The categories' own pictures: no switch either – on when set.
+		$this->assertTrue( cmm_menus_box_on( array( 'menus_box' => '', 'menus_of' => 'cats', 'menus_padding' => $pad ) + cmm_default_settings() ) );
 		$this->assertTrue( cmm_menus_box_on( array( 'menus_box' => 0, 'menus_padding' => $pad ) + cmm_default_settings() ) );
-		// Saving: the menu pictures no switch; the categories' own on or off.
+		// Their switch saved off before: what was set there was not shown, so it is not taken now either.
+		$old = cmm_cats_box_migrate( array( 'cats_box' => 0, 'cats_padding' => $pad, 'cats_cap_bg' => '#ff0000', 'cats_shadow' => 1, 'cats_preset' => 'dark' ) );
+		$this->assertSame( array( 'cats_box' => '', 'cats_preset' => 'dark' ), $old );
+		$this->assertSame( array( 'cats_box' => '', 'cats_cap_bg' => '#ff0000' ), cmm_cats_box_migrate( array( 'cats_box' => 1, 'cats_cap_bg' => '#ff0000' ) ) );
+		// Saving: no switch for the menu pictures nor the categories'.
 		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'menus_box' => '1' ) )['menus_box'] );
-		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'cats_box' => '1' ) )['cats_box'] );
-		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['cats_box'] );
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'cats_box' => '1' ) )['cats_box'] );
 		$this->assertArrayHasKey( 'cats_box', cmm_default_settings() );
 	}
 
@@ -243,8 +246,8 @@ class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 		$all = $this->sc( '[cmm_menu]' );
 		$this->assertMatchesRegularExpression( '/<nav class="cmm-nav cmm-nav--menus [^"]*cmm-nav--pics-dev has-tpbg" style="[^"]*--cmm-tp-o-d:-1;--cmm-tp-p-d:3px;--cmm-tp-o-m:1;--cmm-chip-r-t:6px;--cmm-chip-r-m:6px;--cmm-tp-bg:#eeeeee;--cmm-tp-abg:#ffffff;/', $all );
 		$css = file_get_contents( dirname( __DIR__ ) . '/assets/designs/classic.css' );
-		$this->assertStringContainsString( '.cmm-nav--menus.cmm-nav--pics-dev .cmm-chip__img { order: var(--cmm-tp-o); box-sizing: content-box; padding: var(--cmm-tp-p); }', $css );
-		$this->assertStringContainsString( '.cmm-nav--menus.has-tpbg .cmm-chip.is-active .cmm-chip__img { background: var(--cmm-tp-abg, var(--cmm-tp-bg, transparent)); }', $css );
+		$this->assertStringContainsString( ':is(.cmm-nav--menus, .cmm-nav--catown).cmm-nav--pics-dev .cmm-chip__img { order: var(--cmm-tp-o); box-sizing: content-box; padding: var(--cmm-tp-p); }', $css );
+		$this->assertStringContainsString( ':is(.cmm-nav--menus, .cmm-nav--catown).has-tpbg .cmm-chip.is-active .cmm-chip__img { background: var(--cmm-tp-abg, var(--cmm-tp-bg, transparent)); }', $css );
 		// Saving: the kind, the place, the numbers, the colours.
 		$out = CMM_Admin::sanitize_settings( array( 'tabimg_kind' => 'x', 'menunav_pos' => array( 'd' => 'up', 't' => 'right' ), 'menunav_radius' => array( 'd' => '500' ), 'menunav_pad' => array( 'm' => '7' ), 'menunav_bg_hover' => 'red;}' ) );
 		$this->assertSame( array( 'photo', array( 'd' => 'left', 't' => 'right', 'm' => '' ), 100, 7, '' ), array( $out['tabimg_kind'], $out['menunav_pos'], $out['menunav_radius']['d'], $out['menunav_pad']['m'], $out['menunav_bg_hover'] ) );
@@ -315,10 +318,14 @@ class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 		$html = $this->sc( '[cmm_menu]' );
 		$this->assertStringContainsString( '--cmm-tab-abg:var(--cmm-accent);', $html );
 		$this->assertStringContainsString( '--cmm-tab-sh:none;', $html );
-		// The category buttons' own look: as before, their background whatever their switch.
-		$c = cmm_chips_view( array_merge( cmm_settings(), array( 'chips_box' => 0, 'chips_bg' => '#abcdef' ) ) );
-		$this->assertFalse( cmm_tabs_box_on( $c ) );
+		// The category tabs' own look: no switch either – on when set.
+		$c = cmm_chips_view( array_merge( cmm_settings(), array( 'chips_box' => '', 'chips_bg' => '#abcdef' ) ) );
+		$this->assertTrue( cmm_tabs_box_on( $c ) );
 		$this->assertSame( '#abcdef', cmm_tab_colors( $c )['normal']['bg'] );
+		// Their switch saved off before: what was set there was not shown, so it is not taken now either.
+		$old = cmm_chips_box_migrate( array( 'chips_box' => 0, 'chips_bg' => '#abcdef', 'chips_padding' => array(), 'chips_style' => 'outline', 'chips_font' => 'main' ) );
+		$this->assertSame( array( 'chips_box' => '', 'chips_style' => 'outline', 'chips_font' => 'main' ), $old );
+		$this->assertSame( array( 'chips_box' => '', 'chips_bg' => '#abcdef' ), cmm_chips_box_migrate( array( 'chips_box' => 1, 'chips_bg' => '#abcdef' ) ) );
 	}
 
 	public function test_own_box_of_the_tabs_when_set() {
@@ -341,13 +348,12 @@ class FrontendMenuChoiceTest extends RMM_Frontend_TestCase {
 		$this->assertStringContainsString( '--cmm-tab-r-d:100px 100px 100px 100px;', $html );
 		$this->assertStringNotContainsString( '--cmm-tab-bs:', $html );
 		$this->assertStringNotContainsString( '#ff0000', $html, "The border colour: the look's too." );
-		// Nothing set and not chosen: off; the category buttons' own look has its own switch.
+		// Nothing set and not chosen: off.
 		$this->assertFalse( cmm_box_on( array( 'tabs_box' => '' ) + cmm_default_settings() ) );
-		$this->assertTrue( cmm_box_on( array( 'chips_box' => 1 ) + cmm_default_settings(), 'chips' ) );
-		// Saving: the menu tabs no switch; the category tabs on or off.
+		// Saving: the menu and category tabs, the filter buttons: no switch.
 		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'tabs_box' => '1' ) )['tabs_box'] );
-		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'chips_box' => '1' ) )['chips_box'] );
-		$this->assertSame( 0, CMM_Admin::sanitize_settings( array() )['filt_box'] );
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'chips_box' => '1' ) )['chips_box'] );
+		$this->assertSame( '', CMM_Admin::sanitize_settings( array( 'filt_box' => '1' ) )['filt_box'] );
 	}
 
 	public function test_font_of_the_tabs_from_the_plugins_fonts() {

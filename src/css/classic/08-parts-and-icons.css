@@ -94,9 +94,9 @@ img.cmm-ico { object-fit: contain; border-radius: 0; }
 @media (max-width: 1024px) { .cmm-compactbar--tabs .cmm-tabs.has-tabsfix { --cmm-tb-m: var(--cmm-tf-m-t); --cmm-tb-bw: var(--cmm-tf-bw-t); --cmm-tb-p: var(--cmm-tf-p-t); --cmm-tb-r: var(--cmm-tf-r-t); } }
 @media (max-width: 600px) { .cmm-compactbar--tabs .cmm-tabs.has-tabsfix { --cmm-tb-m: var(--cmm-tf-m-m); --cmm-tb-bw: var(--cmm-tf-bw-m); --cmm-tb-p: var(--cmm-tf-p-m); --cmm-tb-r: var(--cmm-tf-r-m); } }
 .cmm-compactbar--tabs .cmm-tabs.has-tabsfix.cmm-tabsfix--auto { margin-left: var(--cmm-tab-ml, 0); margin-right: var(--cmm-tab-mr, 0); }
-.cmm-tools.is-pinned .cmm-tabs.has-tabsfix { border-style: var(--cmm-tf-bs, solid); border-color: var(--cmm-tf-bc, var(--cmm-line)); background: var(--cmm-tf-bg, none); box-shadow: var(--cmm-tf-sh, none); }
+.cmm-tools.is-pinned .cmm-tabs.has-tabsfix, .cmm.cmm-part--sticky.is-pinned .cmm-tabs.has-tabsfix { border-style: var(--cmm-tf-bs, solid); border-color: var(--cmm-tf-bc, var(--cmm-line)); background: var(--cmm-tf-bg, none); box-shadow: var(--cmm-tf-sh, none); }
 .cmm.cmm-compactbar--tabs:has(.has-tabsbox-bg, .has-tabsfix-bg) { padding: 0; background: none; box-shadow: none; }
-.cmm.cmm-part--sticky.is-pinned:has(> .has-tabsbox-bg) { background: none; }
+.cmm.cmm-part--sticky.is-pinned:has(> .has-tabsbox-bg, > .has-tabsfix-bg) { background: none; }
 @media print { .cmm.cmm-compactbar { display: none; } }
 .is-stuck .cmm-menutiles { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0; padding-bottom: 2px; }
 .is-stuck .cmm-menutiles .cmm-chip.cmm-menutile { flex: none; flex-direction: row; align-items: center; margin: 0; padding: 3px 14px 3px 3px; border: 1px solid var(--cmm-line); border-radius: 999px; background: #fff; box-shadow: none; }

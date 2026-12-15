@@ -534,7 +534,7 @@
 		dishModal.hidden = false;
 		document.documentElement.classList.add('cmm-noscroll');
 		$('.cmm-dmodal__box', dishModal).scrollTop = 0;
-		if (!wasOpen) { $('.cmm-dmodal__close', dishModal).focus(); }
+		if (!wasOpen) { (root.getAttribute('data-dm-class') || '').indexOf('no-dm-close') === -1 ? $('.cmm-dmodal__close', dishModal).focus() : $('.cmm-dmodal__box', dishModal).focus(); }
 	}
 
 	/* ---------------------------------------------- what the category buttons do */

@@ -112,7 +112,9 @@ trait CMM_Cart_Panel {
 	 */
 	protected static function pane() {
 		$n        = ++self::$panes;
-		$checkout = '' !== CMM_WPForms::checkout_mode();
+		// “Continue to order”: with an order form; in the preview of the appearance always (Look of the cart → Button shows there).
+		$checkout = '' !== CMM_WPForms::checkout_mode() || CMM_Preview::active();
+		$btn      = 'secondary' === cmm_settings()['cart_btn_view'] ? 'cmm-btn' : 'cmm-btn cmm-btn--primary';
 		?>
 		<div class="cmm-cartpane">
 			<div class="cmm-drawer__body">
@@ -133,7 +135,7 @@ trait CMM_Cart_Panel {
 				<div class="cmm-cart__totals"></div>
 				<div class="cmm-cart__errors" role="alert"></div>
 				<?php if ( $checkout ) : ?>
-					<button type="button" class="cmm-btn cmm-btn--primary cmm-btn--block cmm-checkout-btn"><?php esc_html_e( 'Continue to order', 'restaurant-menu-manager' ); ?></button>
+					<button type="button" class="<?php echo esc_attr( $btn ); ?> cmm-checkout-btn"><?php esc_html_e( 'Continue to order', 'restaurant-menu-manager' ); ?></button>
 					<?php if ( cmm_settings()['cart_show_note'] ) : ?>
 						<p class="cmm-note"><?php echo esc_html( self::note() ); ?></p>
 					<?php endif; ?>

@@ -442,7 +442,8 @@ class FrontendPartsTest extends RMM_Frontend_TestCase {
 		$this->assertStringContainsString( '--cmm-sf-p-d:12px 16px 12px 16px;', $html );
 		$this->assertStringNotContainsString( '--cmm-sf-bs:', $html );
 		$this->assertStringNotContainsString( '#ff0000', $html, 'Off: the border colour as now too.' );
-		$this->assertSame( array( 0, 1 ), array( CMM_Admin::sanitize_settings( array() )['search_box'], CMM_Admin::sanitize_settings( array( 'search_box' => '1' ) )['search_box'] ) );
+		$this->assertSame( array( '', '' ), array( CMM_Admin::sanitize_settings( array() )['search_box'], CMM_Admin::sanitize_settings( array( 'search_box' => '1' ) )['search_box'] ), 'No switch any more.' );
+		$this->assertSame( '', cmm_settings()['search_box'], 'Saved off before: not kept, nor what was set then.' );
 		$this->assertSame( 'top', cmm_default_settings()['search_place'], 'The standard: above the choice of menu.' );
 		// The shadow (in the Style of the search): on by default (a light one, focus as normal); off, none; focus its own.
 		$this->settings( array( 'search_box' => 1, 'search_shadow' => 1, 'search_shadow_mode_focus' => '' ) );
@@ -450,10 +451,10 @@ class FrontendPartsTest extends RMM_Frontend_TestCase {
 		$this->settings( array( 'search_shadow' => 0, 'search_shadow_mode_focus' => 'own', 'search_shadow_y_focus' => '6' ) );
 		$this->assertStringContainsString( '--cmm-sf-sh:none;--cmm-sf-shf:0px 6px 5px 0px rgba(0,0,0,0.1);', $this->sc( "[cmm_menu id=\"$m\"]" ) );
 		$this->assertSame( 1, cmm_default_settings()['search_shadow'] );
-		// Style off: the shadow as now too (the standard one), its own kept; not chosen yet, an own shadow: on.
+		// A switch saved off before: the shadow as now too (the standard one), what was set then not taken; an own shadow: on.
 		$this->settings( array( 'search_box' => 0 ) );
 		$this->assertStringContainsString( '--cmm-sf-sh:0px 2px 5px 0px rgba(0,0,0,0.1);--cmm-sf-shf:0px 2px 5px 0px rgba(0,0,0,0.1);', $this->sc( "[cmm_menu id=\"$m\"]" ) );
-		$this->assertSame( 0, cmm_settings()['search_shadow'] );
+		$this->assertSame( 1, cmm_settings()['search_shadow'] );
 		update_option( 'cmm_settings', array( 'search_box' => '', 'search_shadow_blur' => 30 ) );
 		$this->assertTrue( cmm_search_box_on( cmm_settings() ) );
 		$this->assertFalse( cmm_search_box_on( cmm_default_settings() ), 'The standard shadow alone: off.' );
@@ -464,7 +465,7 @@ class FrontendPartsTest extends RMM_Frontend_TestCase {
 		$html = $this->sc( "[cmm_menu id=\"$m\"]" );
 		$this->assertStringNotContainsString( '--cmm-sf-bg:', $html );
 		$this->assertStringNotContainsString( '--cmm-sf-fbg:', $html );
-		$this->assertSame( '#fafafa', cmm_settings()['search_bg'] );
+		$this->assertSame( '', cmm_settings()['search_bg'] );
 		$this->settings( array( 'search_box' => '', 'search_shadow_blur' => 5, 'search_bg' => '', 'search_bg_focus' => '' ) );
 		$this->settings( array( 'search_shadow' => 1, 'search_shadow_mode_focus' => '' ) );
 		// The search button on each screen: off on one, a class there; off on all, no button; one number from before: all.

@@ -123,19 +123,22 @@ trait CMM_Admin_Design_Filters {
 
 			<div class="cmm-card cmm-searchset cmm-searchset__more cmm-searchcontent"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 				<?php
-				$tip  = __( 'How the search looks inside: its text, and the search button by the field – each in its tab.', 'restaurant-menu-manager' );
+				// As the menu's and the category tabs': the Style in one card, first the Block (the field itself), then its text and the button.
+				$tip  = __( 'How the search looks, each in its tab: the block of the field (its space, frame, corners, background, border and shadow, normal and while typing; empty: as now), its text and the search button by the field.', 'restaurant-menu-manager' );
 				$tabs = array(
-					'typo' => __( 'Text', 'restaurant-menu-manager' ),
-					'btn'  => __( 'Search button', 'restaurant-menu-manager' ),
+					'block' => __( 'Block', 'restaurant-menu-manager' ),
+					'typo'  => __( 'Text', 'restaurant-menu-manager' ),
+					'btn'   => __( 'Search button', 'restaurant-menu-manager' ),
 				);
 				?>
-				<h3 class="cmm-label-row"><?php esc_html_e( 'Content of the search', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
-				<?php self::subtabs( $tabs, __( 'Content of the search', 'restaurant-menu-manager' ), 'cmm-src', 'cmm-src-%s-tab', 'cmm-src-%s' ); ?>
+				<h3 class="cmm-label-row"><?php esc_html_e( 'Style of the search', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+				<?php self::subtabs( $tabs, __( 'Style of the search', 'restaurant-menu-manager' ), 'cmm-src', 'cmm-src-%s-tab', 'cmm-src-%s' ); ?>
+				<div role="tabpanel" id="cmm-src-block" aria-labelledby="cmm-src-block-tab">
+					<?php self::search_style_card( '', $s ); ?>
+				</div>
 				<?php self::search_tab_text( $s ); ?>
 				<?php self::search_tab_btn( $s ); ?>
 			</div>
-
-			<?php self::search_style_card( $more, $s ); ?>
 		<?php
 	}
 
@@ -203,7 +206,7 @@ trait CMM_Admin_Design_Filters {
 	 */
 	protected static function search_tab_text( $s ) {
 		?>
-		<div role="tabpanel" id="cmm-src-typo" aria-labelledby="cmm-src-typo-tab">
+		<div role="tabpanel" id="cmm-src-typo" aria-labelledby="cmm-src-typo-tab" hidden>
 			<div class="cmm-card cmm-searchset">
 			<?php
 			$tip = __( 'Font-family: the main font or the headings font (Basics → Fonts). Empty: as now (the text of the page).', 'restaurant-menu-manager' ) . ' ' .
@@ -278,6 +281,8 @@ trait CMM_Admin_Design_Filters {
 	/**
 	 * Search → Style of the search field: the switch, the frame, background, border and shadow.
 	 *
+	 * In the Style card's tab Block: no switch (on when set), as the menu's and the tabs' styles.
+	 *
 	 * @param string $more ' hidden' while the search is off, else ''.
 	 * @param array  $s    Settings.
 	 */
@@ -285,10 +290,9 @@ trait CMM_Admin_Design_Filters {
 		?>
 		<div class="cmm-card cmm-searchset cmm-searchset__more"<?php echo $more; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>>
 			<?php $tip = __( 'The icons choose the screen: computer, tablet (up to 1024 px), phone (up to 600 px). Empty on the computer: as now (the greyed number); on a tablet or phone: as on the larger screen. The search button takes the corners of the field.', 'restaurant-menu-manager' ); ?>
-			<?php $box_on = cmm_search_box_on( $s ); // As the other styles: the switch by the title; off, the field and its shadow as now (the ones set are kept). ?>
 			<?php $bd_off = cmm_box_has( $s['search_border'], cmm_search_look()['border'] ) ? '' : ' is-off'; // admin-cart.js: borderLook(). ?>
-			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[search_box]" value="1" <?php checked( $box_on ); ?>> <?php esc_html_e( 'Style of the search', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'focus' ), 'search' ); ?></span></h3>
-			<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
+			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'focus' ), 'search' ); ?></span></h3>
+			<div class="cmm-boxset__more">
 				<?php self::frame_field( $s, 'search' ); ?>
 				<div class="cmm-boxset__border">
 					<?php // The field's background, normal / focus (empty: white, as now; focus empty: as normal). ?>

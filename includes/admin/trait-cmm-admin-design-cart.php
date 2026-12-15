@@ -177,6 +177,7 @@ trait CMM_Admin_Design_Cart {
 				'name'   => __( 'Name of the dish', 'restaurant-menu-manager' ),
 				'price'  => __( 'Price of the dish', 'restaurant-menu-manager' ),
 				'total'  => __( 'Total and bottom', 'restaurant-menu-manager' ),
+				'button' => __( 'Button', 'restaurant-menu-manager' ),
 			);
 			?>
 			<?php self::subtabs( $tabs, __( 'Look of the cart', 'restaurant-menu-manager' ), 'cmm-cartv', 'cmm-cartv-%s-tab', 'cmm-cartv-%s' ); ?>
@@ -192,6 +193,8 @@ trait CMM_Admin_Design_Cart {
 			<?php self::cart_tab_price( $s ); ?>
 
 			<?php self::cart_tab_total( $s ); ?>
+
+			<?php self::cart_tab_button( $s ); ?>
 		</div>
 		<?php
 	}
@@ -412,6 +415,33 @@ trait CMM_Admin_Design_Cart {
 						</div>
 					</div>
 				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Look of the cart → Button: “Continue to order” – the main or the second button, its width on each screen. Always
+	 * here; on the website it is shown only with an order form (Settings → Connecting to the website).
+	 *
+	 * @param array $s Settings.
+	 */
+	protected static function cart_tab_button( $s ) {
+		$tip = __( '“Continue to order” under the total: the main or the second button (their look: Basics → Buttons), full width or as wide as its text. Its text: Settings → Texts. On the website it shows only when an order form is set up (Settings → Connecting to the website); the preview shows it always.', 'restaurant-menu-manager' );
+		?>
+		<div role="tabpanel" id="cmm-cartv-button" aria-labelledby="cmm-cartv-button-tab" hidden>
+			<h3 class="cmm-label-row"><?php esc_html_e( 'Button “Continue to order”', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></h3>
+			<?php if ( '' === CMM_WPForms::checkout_mode() ) : ?>
+				<p class="cmm-hint"><?php esc_html_e( 'The order form is not set up yet: on the website the cart has no “Continue to order” until it is (Settings → Connecting to the website).', 'restaurant-menu-manager' ); ?></p>
+			<?php endif; ?>
+			<div class="cmm-sizegrid cmm-sizegrid--4">
+				<p class="cmm-field"><label for="cmm-cart-btn-view"><?php esc_html_e( 'Look', 'restaurant-menu-manager' ); ?></label>
+					<select id="cmm-cart-btn-view" name="s[cart_btn_view]">
+						<option value="primary" <?php selected( 'primary', $s['cart_btn_view'] ); ?>><?php esc_html_e( 'Main button', 'restaurant-menu-manager' ); ?></option>
+						<option value="secondary" <?php selected( 'secondary', $s['cart_btn_view'] ); ?>><?php esc_html_e( 'Second button', 'restaurant-menu-manager' ); ?></option>
+					</select>
+				</p>
+				<?php self::device_field( 'cart_btn_full', __( 'Width', 'restaurant-menu-manager' ), cmm_dev_values( $s['cart_btn_full'] ), array( 'choices' => array( 'full' => __( 'Full width', 'restaurant-menu-manager' ), 'auto' => __( 'As wide as its text', 'restaurant-menu-manager' ) ), 'labels' => true, 'chain' => '' ) ); ?>
 			</div>
 		</div>
 		<?php

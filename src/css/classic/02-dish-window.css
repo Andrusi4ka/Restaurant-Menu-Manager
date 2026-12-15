@@ -10,6 +10,7 @@ html.cmm-noscroll { overflow: hidden; }
 .cmm-dmodal__box { position: relative; width: 100%; max-width: 640px; max-height: calc(100vh - 40px); overflow-y: auto; background: var(--cmm-bg); border-radius: var(--cmm-radius); box-shadow: 0 12px 40px rgba(0, 0, 0, .3); outline: none; animation: cmm-dmodal-in .18s ease-out; }
 @keyframes cmm-dmodal-in { from { opacity: 0; transform: translateY(12px); } }
 .cmm-dmodal__close { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--cmm-dm-cs, 38px); height: var(--cmm-dm-cs, 38px); min-width: 0; min-height: 0; margin: 0; padding: 0; border-radius: 50%; border: 0; background: var(--cmm-dm-cbg, rgba(255, 255, 255, .92)); color: var(--cmm-dm-cc, #222); font-size: 26px; line-height: 1; cursor: pointer; box-shadow: 0 1px 6px rgba(0, 0, 0, .2); }
+.cmm-dmodal.no-dm-close .cmm-dmodal__close { display: none; } /* Style of the dish window → Button: no “×”. */
 .cmm-dmodal__close svg { display: block; flex: none; width: 20px; height: 20px; }
 .cmm-dmodal__close:hover { background: var(--cmm-dm-cbg, #fff); } /* Dish window → Arrangement: “×” (its size, background, colour; the colours also ‹ ›). */
 .cmm-dmodal .cmm-dish { flex-direction: column; gap: 0; padding: 0; background: none; box-shadow: none; height: auto; cursor: default; }

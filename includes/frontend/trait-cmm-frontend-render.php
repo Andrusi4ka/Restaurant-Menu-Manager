@@ -421,9 +421,18 @@ trait CMM_Frontend_Render {
 		$cid = (int) $cat['id'];
 		$flat = ! empty( $cat['flat'] ); // Complex menu: one list, no category heading.
 		echo '<section class="cmm-cat' . ( $flat ? ' cmm-cat--flat' : '' ) . '" id="' . esc_attr( self::cat_anchor( $mid, $cat ) ) . '" data-cat="' . esc_attr( $cid ) . '">';
+		$split = '';
 		if ( ! $flat ) {
 			$as_menu = ! empty( $cat['menu'] ); // A complex menu as a category: the menu's name, description, picture.
+			ob_start();
 			self::category_image( $cat, $o['cat_imgs'] && $o['cat_pic'], 'large', $o['cat_cls'], $o['sc'] );
+			$img = (string) ob_get_clean();
+			// Categories → Presets → Photo at the side (as a menu's): the photo in a column of its own, the rest in the
+			// other; Name above the photo: the name and the description over the two. No photo: as Classic.
+			$split = '' !== $img && ! $as_menu && empty( $o['fxcat'] ) ? cmm_cat_side( $o['sc'] ) : '';
+			$above = '' !== $split && cmm_cat_head_above( $o['sc'] );
+			$open  = '' === $split ? '' : '<div class="cmm-msplit cmm-csplit cmm-msplit--' . esc_attr( $split . cmm_dev_classes( array_keys( cmm_dev_bools( cmm_dev_chain( $o['sc']['catimg_show'], '1' ) ), false, true ), 'cmm-msplit--no' ) ) . '"><div class="cmm-msplit__img">' . $img . '</div><div class="cmm-msplit__main">';
+			echo '' === $split ? $img : ( $above ? '' : $open ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in category_image() and above.
 			// The ornament over the name or under it (Categories → Name → Ornament → Place).
 			$orn   = 3 === count( $o['head_off'] ) ? '' : self::cat_ornament( $o['sc'], $as_menu ? 1 : ( isset( $o['cat_nums'][ $cid ] ) ? $o['cat_nums'][ $cid ] : 0 ), cmm_dev_classes( $o['head_off'] ) );
 			$below = isset( $o['sc']['cattitle_orn_pos'] ) && 'below' === $o['sc']['cattitle_orn_pos'];
@@ -438,6 +447,7 @@ trait CMM_Frontend_Render {
 			if ( $as_menu && $o['fxcat'] ) {
 				echo $o['fx_in']( 'top' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 			}
+			echo $above ? $open : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		}
 		self::render_dishes( $sec['dishes'], $menu, $cat, $flat ? 3 : 4, $o['images'], $o['ordering'], $o['prices'] );
 		foreach ( $sec['children'] as $child ) {
@@ -455,6 +465,6 @@ trait CMM_Frontend_Render {
 		if ( ! empty( $cat['menu'] ) && $o['fxcat'] ) {
 			echo $o['fx_in']( 'bottom' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in fixed_block().
 		}
-		echo '</section>';
+		echo '' === $split ? '</section>' : '</div></div></section>';
 	}
 }

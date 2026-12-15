@@ -46,9 +46,7 @@ trait CMM_Admin_Design_Dishes {
 
 		<?php self::dish_list_layout_card( $view, $s, $llook ); ?>
 
-		<?php self::dish_content_card( $s ); // What the cards show and how: after the cards of the view (Grid: its columns and gap; List). ?>
-
-		<?php self::dish_box_card( $lines, $s ); ?>
+		<?php self::dish_content_card( $s, $lines ); // The Style of the cards: after the cards of the view (Grid: its columns and gap; List). ?>
 		<?php
 	}
 
@@ -61,9 +59,8 @@ trait CMM_Admin_Design_Dishes {
 	protected static function dish_click_card( $s, $view ) {
 		?>
 		<?php
-		// What a click on a dish does and how the card answers the mouse: first, as Choosing a category → Behaviour. Off,
-		// the click shows the whole description in the card and the Dish window tab is off (admin-cart.js: data-shown-by).
-		$tip_click = __( 'Off: a click on a dish shows its whole description in the card. On: the dish opens in a window (its settings: the tab Dish window). What the cards leave out (Content of the cards) the window can still show.', 'restaurant-menu-manager' );
+		// How the card answers the mouse, long categories: first, as Choosing a category → Behaviour. What a click on a dish
+		// does: Dish window → Behaviour.
 		?>
 		<div class="cmm-card cmm-catset">
 			<h3><?php esc_html_e( 'Behaviour', 'restaurant-menu-manager' ); ?></h3>
@@ -73,7 +70,6 @@ trait CMM_Admin_Design_Dishes {
 			$tip_more = __( 'A category with many dishes shows its first ones and a button “Show all dishes” for the rest. While a visitor searches or filters, every matching dish is shown. On a single page: more="6" or more="no" in the shortcode. Complex menus are always shown whole.', 'restaurant-menu-manager' );
 			?>
 				<div class="cmm-switchcol">
-				<label class="cmm-choice cmm-label-row"><input type="hidden" name="s[dish_click]" value="expand"><input type="checkbox" id="cmm-dm-on" name="s[dish_click]" value="modal" <?php checked( 'modal', $s['dish_click'] ); ?>> <span><?php esc_html_e( 'A click on a dish opens it in a window', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip_click ); ?>" data-tip="<?php echo esc_attr( $tip_click ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span></span></label>
 				<?php // The card rising under the mouse: each view its own (the one chosen under Card view shown). ?>
 				<label class="cmm-choice cmm-label-row cmm-dish-for" data-view="grid"<?php echo 'grid' === $view ? '' : ' hidden'; ?>><input type="hidden" name="s[grid_lift]" value="0"><input type="checkbox" name="s[grid_lift]" value="1" <?php checked( ! empty( $s['grid_lift'] ) ); ?>> <span><?php esc_html_e( 'The card rises a little under the mouse', 'restaurant-menu-manager' ); ?></span></label>
 				<label class="cmm-choice cmm-label-row cmm-dish-for" data-view="list"<?php echo 'list' === $view ? '' : ' hidden'; ?>><input type="hidden" name="s[list_lift]" value="0"><input type="checkbox" name="s[list_lift]" value="1" <?php checked( ! empty( $s['list_lift'] ) ); ?>> <span><?php esc_html_e( 'The card rises a little under the mouse', 'restaurant-menu-manager' ); ?></span></label>
@@ -277,7 +273,8 @@ trait CMM_Admin_Design_Dishes {
 	}
 
 	/**
-	 * Dish cards → Style of the cards: the box, its border and colours in each state, the shadow.
+	 * Dish cards → Style of the dish card → Block: the box, its border and colours in each state, the shadow. No
+	 * switch: on when set (cmm_dish_box_migrate()), as the other styles.
 	 *
 	 * @param bool  $lines A list look in lines (no box of their own).
 	 * @param array $s     Settings.
@@ -293,11 +290,10 @@ trait CMM_Admin_Design_Dishes {
 			'bcolor' => cmm_line_color( $s ),
 		);
 		?>
-		<?php $box_on = cmm_dish_box_on( $s ); // As the dish window's: the switch by the title; off, the cards as now (the ones set are kept). ?>
 		<?php $bd_off = cmm_box_has( $s['dish_border'], cmm_dish_looks( $s )[ self::dish_look_key( $s ) ]['border'] ) ? '' : ' is-off'; // admin-cart.js: borderLook(). ?>
 		<div class="cmm-card cmm-dishbox">
-			<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="checkbox" class="cmm-box-on" name="s[dish_box]" value="1" <?php checked( $box_on ); ?>> <?php esc_html_e( 'Style of the dish card', 'restaurant-menu-manager' ); ?></label> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'hover' ), 'dish' ); ?></span></h3>
-			<div class="cmm-boxset__more"<?php echo $box_on ? '' : ' hidden'; ?>>
+			<h3 class="cmm-label-row cmm-blockstates"><?php esc_html_e( 'Block', 'restaurant-menu-manager' ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch( array( 'normal', 'hover' ), 'dish' ); ?></span></h3>
+			<div class="cmm-boxset__more">
 			<?php self::frame_field( $s, 'dish' ); ?>
 			<?php // As the other styles: the background, then the border's style and colour; the colours in each state (normal, hover). ?>
 			<div class="cmm-boxset__border">

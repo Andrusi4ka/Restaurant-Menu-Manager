@@ -69,6 +69,27 @@ class WPFormsTest extends RMM_TestCase {
 		$this->assertSame( array(), CMM_WPForms::form_data( self::factory()->post->create() ) );
 	}
 
+	public function test_continue_to_order_with_an_order_form_only() {
+		$pane = function () {
+			$m = new ReflectionMethod( 'CMM_Cart', 'pane' );
+			$m->setAccessible( true );
+			ob_start();
+			$m->invoke( null );
+			return ob_get_clean();
+		};
+		// No order form: no button on the website (its settings are in Look of the cart → Button all the same).
+		$this->assertStringNotContainsString( 'cmm-checkout-btn', $pane() );
+		$form = self::make_form( true );
+		$this->settings( array( 'order_form_id' => $form, 'order_form_place' => 'cart' ) );
+		CMM_WPForms::forget();
+		$this->assertStringContainsString( '<button type="button" class="cmm-btn cmm-btn--primary cmm-checkout-btn">Continue to order</button>', $pane() );
+		// The second button's look (Basics → Buttons).
+		$this->settings( array( 'cart_btn_view' => 'secondary' ) );
+		$this->assertStringContainsString( '<button type="button" class="cmm-btn cmm-checkout-btn">Continue to order</button>', $pane() );
+		$css = file_get_contents( CMM_DIR . 'assets/designs/classic.css' );
+		$this->assertStringContainsString( '.cmm-checkout-btn { display: flex; width: var(--cmm-cob-w-d, 100%);', $css );
+	}
+
 	public function test_the_order_field_is_added_once() {
 		$form = self::make_form( false );
 		$this->settings( array( 'order_form_id' => $form ) );

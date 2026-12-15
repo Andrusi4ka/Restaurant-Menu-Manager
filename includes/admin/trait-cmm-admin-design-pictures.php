@@ -47,10 +47,7 @@ trait CMM_Admin_Design_Pictures {
 		self::picture_presets_card( $s, $mpreset );
 		self::picture_place_card( $s );
 		self::picture_content_card( $s, $for_cats, $mpreset, $tile_raw );
-		self::picture_all_card( $s, $for_cats );
-		if ( $for_cats ) {
-			self::picture_style_card( $s, $for_cats ); // The menu pictures': in their Style card, its tab Block.
-		}
+		self::picture_all_card( $s, $for_cats ); // Their style: in the Style card, its tab Block (the menus' and the categories').
 	}
 
 	/**
@@ -137,27 +134,25 @@ trait CMM_Admin_Design_Pictures {
 				'name'  => __( 'Name', 'restaurant-menu-manager' ),
 				'count' => __( 'Number of dishes', 'restaurant-menu-manager' ),
 			);
-			if ( ! $for_cats ) {
-				// As Choosing a menu → tabs: first the Block – each picture itself (no switch, the frame, colours in each state, shadow).
-				$parts = array( 'style' => __( 'Block', 'restaurant-menu-manager' ) ) + $parts;
-			}
+			// As Choosing a menu → tabs: first the Block – each picture itself (no switch, the frame, colours in each state, shadow).
+			$parts = array( 'style' => __( 'Block', 'restaurant-menu-manager' ) ) + $parts;
 			$s      = cmm_menus_label_view( $s ); // The name's and the number's own Text-align (the caption's from before), no letter-spacing.
 			$tip    = __( 'What the pictures show and how, each in its tab: the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
 			?>
 			<?php
-			if ( ! $for_cats ) {
+			if ( $for_cats ) {
+				$tip = __( 'How the category choice pictures look, each in its tab: the block of each picture (the space round it and inside, its frame, corners, the caption background, border and shadow in each state; empty: as the preset), the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
+			} else {
 				$tip = __( 'How the menu choice pictures look, each in its tab: the block of each picture (the space round it and inside, its frame, corners, the caption background, border and shadow in each state; empty: as the preset), the caption block (where the name stands, the overlay), the photo (its proportions and corners, zoom on hover), the name and the number of dishes. On each screen; empty on a tablet or phone: as on the larger screen.', 'restaurant-menu-manager' );
 			}
-			$ctitle = $for_cats ? __( 'Content of the category choice pictures', 'restaurant-menu-manager' ) : __( 'Style of the menu choice pictures', 'restaurant-menu-manager' ); // The categories': as the Style card under it.
+			$ctitle = $for_cats ? __( 'Style of the category choice pictures', 'restaurant-menu-manager' ) : __( 'Style of the menu choice pictures', 'restaurant-menu-manager' );
 			?>
 			<h3 class="cmm-label-row"><?php echo esc_html( $ctitle ); ?> <span class="cmm-tip" tabindex="0" role="note" aria-label="<?php echo esc_attr( $tip ); ?>" data-tip="<?php echo esc_attr( $tip ); ?>"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span></span><span class="cmm-card__states"><?php self::state_switch(); ?></span></h3>
 			<?php self::subtabs( $parts, $ctitle, $lbl, $lbl . '-%s-tab', $lbl . '-%s' ); ?>
 
-			<?php if ( ! $for_cats ) : ?>
 			<div role="tabpanel" id="<?php echo esc_attr( $lbl ); ?>-style" aria-labelledby="<?php echo esc_attr( $lbl ); ?>-style-tab">
-				<?php self::picture_style_card( $s, false, true ); ?>
+				<?php self::picture_style_card( $s, $for_cats, true ); ?>
 			</div>
-			<?php endif; ?>
 
 			<?php self::picture_tab_photo( $lbl, $s, $mpreset ); ?>
 

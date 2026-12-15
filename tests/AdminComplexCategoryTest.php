@@ -114,13 +114,17 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		// The switch in the title, the settings under it; the box behind its own switch (off: nothing set).
 		$this->assertStringContainsString( '<input type="checkbox" class="cmm-ci-show" name="s[catimg_show][d]" value="1"', $html );
 		$this->assertStringContainsString( '<div class="cmm-ci-more">', $html );
-		$this->assertStringContainsString( '<input type="hidden" name="s[catimg_box]" value="0"><input type="checkbox" class="cmm-box-on" name="s[catimg_box]" value="1" > Style of the photo</label>', $html );
-		// As the other styles: its border's style and colour greyed with no border, its shadow inside (off with it).
-		$ci = substr( $html, strpos( $html, 'name="s[catimg_box]"' ) );
+		// Its style: no switch (on when set), as a menu's photo; a complex menu keeps its own.
+		$this->assertStringNotContainsString( 'name="s[catimg_box]"', $html );
+		$this->assertStringContainsString( 'name="s[fxcatimg_box]"', $html );
+		// As the other styles: its border's style and colour greyed with no border, its shadow inside.
+		$ci = substr( $html, strpos( $html, 'id="cmm-csub-img"' ) );
+		$ci = substr( $ci, strpos( $ci, '<div class="cmm-ci-box">' ) );
 		$ci = substr( $ci, 0, strpos( $ci, 'id="cmm-csub-title"' ) );
 		$this->assertSame( 2, substr_count( $ci, 'cmm-bdep is-off' ) );
 		$this->assertLessThan( strpos( $ci, 'Border-color' ), strpos( $ci, 'Border-style' ) );
-		$in = substr( $ci, strpos( $ci, '<div class="cmm-boxset__more" hidden>' ) );
+		$this->assertMatchesRegularExpression( '#^<div class="cmm-ci-box">\s*<div class="cmm-boxset__more">#', $ci );
+		$in = substr( $ci, strpos( $ci, '<div class="cmm-boxset__more">' ) );
 		$in = substr( $in, 0, strpos( $in, '<div class="cmm-mi-shadow">' ) );
 		$this->assertGreaterThan( 0, substr_count( $in, '<div' ) - substr_count( $in, '</div>' ), 'The shadow in the style (its fields still open).' );
 		$this->assertStringContainsString( 'data-prefix="catimg"', $html );
@@ -151,7 +155,7 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		$this->assertSame( array( 'd' => '0', 't' => '1', 'm' => '' ), $s['catimg_show'] );
 		$this->assertSame( array( 'd' => '50', 't' => '', 'm' => '' ), $s['catimg_ratio_w'], 'Both numbers or none; at most 50.' );
 		$this->assertSame( array( 'd' => '2', 't' => '', 'm' => '' ), $s['catimg_ratio_h'] );
-		$this->assertSame( 1, $s['catimg_box'] );
+		$this->assertSame( '', $s['catimg_box'], 'No switch any more: on when set.' );
 		$this->assertSame( array( 40, 500, 999, 0 ), array_map( 'intval', $s['catimg_radius']['d'] ), 'Corners at most 999px (a pill).' );
 		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['catimg_border']['d'] ), 'A border at most 999px, the four together.' );
 		$this->assertSame( 120, (int) $s['catimg_margin']['d'][0] );
@@ -159,7 +163,7 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		$this->assertSame( '', $s['catimg_border_color'] );
 		$this->assertSame( array( 1, 100 ), array( $s['catimg_shadow'], $s['catimg_shadow_blur'] ) );
 		$this->assertArrayNotHasKey( 'catimg_ratio', $s );
-		$this->assertMatchesRegularExpression( '/class="cmm-box-on" name="s\[catimg_box\]" value="1"\s+checked=/', $this->out( array( 'CMM_Admin', 'page_settings' ) ) );
+		$this->assertTrue( cmm_catimg_box_on( cmm_settings() ) );
 
 		// A backup from before: the list of proportions as numbers on each screen; its box kept, its switch on (a number set).
 		$_POST['s'] = array(
@@ -175,10 +179,10 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		$this->assertSame( '', $s['catimg_box'], 'Not chosen yet.' );
 		$this->assertSame( array( 1, 3, 1, 1 ), array_map( 'intval', $s['catimg_border']['d'] ) );
 		$this->assertTrue( cmm_box_on( $s, 'catimg' ), 'Saved before the switch: on, as a number is set.' );
-		// The form: its hidden 0 when the tick is off.
+		// A switch sent off (an old form): not kept – what is set is used.
 		$_POST['s'] = array( 'catimg_box' => '0', 'catimg_border' => array( 'd' => array( '1', '3', '1', '1' ) ) );
 		$this->redirect_of( array( 'CMM_Admin', 'handle_save_settings' ) );
-		$this->assertFalse( cmm_box_on( get_option( 'cmm_settings' ), 'catimg' ) );
+		$this->assertTrue( cmm_box_on( get_option( 'cmm_settings' ), 'catimg' ) );
 	}
 
 	public function test_category_buttons_with_a_picture_settings() {
@@ -287,22 +291,23 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 
 	public function test_block_of_a_category_settings() {
 		$html = $this->out( array( 'CMM_Admin', 'page_settings' ) );
-		// Its own card under the sub-panels (no Block tab): Style of a category, its switch by the title, as the other styles.
-		$this->assertStringNotContainsString( 'cmm-csub-box', $html );
-		$this->assertStringNotContainsString( 'Block of a category', $html );
+		// As Appearance → Menu: Presets, then Style of a category – its tabs Block (first), Photo, Name, Description.
+		$this->assertStringNotContainsString( 'Content of a category', $html );
+		$this->assertStringNotContainsString( 'name="s[catbox_box]"', $html, 'No switch: on when set, as the menu\'s.' );
+		$this->assertStringContainsString( 'name="s[fxcatbox_box]"', $html, 'The complex menu keeps its own.' );
 		$cats = substr( $html, strpos( $html, 'id="cmm-subpanel-cats"' ) );
-		$box  = substr( $cats, strpos( $cats, '<div class="cmm-card cmm-catbox">' ) );
-		$box  = substr( $box, 0, strpos( $box, 'id="cmm-subpanel-filters"' ) );
-		$this->assertGreaterThan( strpos( $cats, 'id="cmm-csub-desc"' ), strpos( $cats, '<div class="cmm-card cmm-catbox">' ) );
-		// As the dish cards' and the complex menu's: the photo, name and description in tabs inside one card, Content of a category.
-		$this->assertMatchesRegularExpression( '#^id="cmm-subpanel-cats"[^>]*>\s*<div class="cmm-card cmm-catcontent">\s*<h3 class="cmm-label-row">Content of a category <span class="cmm-tip"#', $cats );
-		$content = substr( $cats, 0, strpos( $cats, '<div class="cmm-card cmm-catbox">' ) );
-		foreach ( array( 'img', 'title', 'desc' ) as $k ) {
-			$this->assertStringContainsString( '<div id="cmm-csub-' . $k . '" role="tabpanel"', $content );
+		$cats = substr( $cats, 0, strpos( $cats, 'id="cmm-subpanel-filters"' ) );
+		$this->assertMatchesRegularExpression( '#^id="cmm-subpanel-cats"[^>]*>\s*<div class="cmm-card cmm-catpreset">\s*<h3 class="cmm-label-row">Presets <span class="cmm-tip"#', $cats );
+		$at = -1;
+		foreach ( array( 'name="s[cat_preset]" value="classic"  checked', 'name="s[cat_preset]" value="side"', 'name="s[cat_preset]" value="top"', '<div class="cmm-card cmm-catcontent">', '<h3 class="cmm-label-row">Style of a category <span', 'id="cmm-ctab-block"', 'id="cmm-ctab-img"', 'id="cmm-ctab-title"', 'id="cmm-ctab-desc"', '<div id="cmm-csub-block" role="tabpanel" aria-labelledby="cmm-ctab-block">', '<div class="cmm-card cmm-catbox">', 'name="s[catbox_margin][d][0]"', '<div id="cmm-csub-img" role="tabpanel" aria-labelledby="cmm-ctab-img" hidden>', 'name="s[catimg_show][d]"', 'name="s[cat_side]"', '<div id="cmm-csub-title" role="tabpanel"', '<div id="cmm-csub-desc" role="tabpanel"' ) as $needle ) {
+			$pos = strpos( $cats, $needle );
+			$this->assertGreaterThan( $at, (int) $pos, $needle );
+			$at = (int) $pos;
 		}
-		$this->assertSame( 0, substr_count( $content, '<div' ) - substr_count( $content, '</div>' ), 'The content card closed before the style.' );
-		$this->assertMatchesRegularExpression( '#^<div class="cmm-card cmm-catbox">\s*<h3 class="cmm-label-row"><label class="cmm-boxswitch"><input type="hidden" name="s\[catbox_box\]" value="0"><input type="checkbox" class="cmm-box-on" name="s\[catbox_box\]" value="1" > Style of a category</label>#', $box );
-		$this->assertStringContainsString( '<div class="cmm-boxset__more" hidden>', $box, 'Not chosen and nothing set: off.' );
+		$this->assertStringContainsString( 'class="cmm-field cmm-tile-only cmm-menuside" data-tile="s[cat_preset]"', $cats );
+		$box = substr( $cats, strpos( $cats, '<div class="cmm-card cmm-catbox">' ) );
+		$box = substr( $box, 0, strpos( $box, 'id="cmm-csub-img"' ) );
+		$this->assertMatchesRegularExpression( '#^<div class="cmm-card cmm-catbox">\s*<div class="cmm-boxset__more">#', $box, 'Its fields always shown.' );
 		$at = array();
 		foreach ( array( 'Background-color', 'Border-style', 'Border-color', 'Inner line', 'name="s[catbox_shadow]"' ) as $part ) {
 			$at[] = strpos( $box, $part );
@@ -323,6 +328,8 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 				'catbox_bg'           => '#fafafa',
 				'catbox_border_color' => 'red;}',
 				'catbox_shadow'       => '1',
+				'cat_preset'          => 'side',
+				'cat_side'            => 'right',
 			),
 		);
 		$_REQUEST['_wpnonce'] = wp_create_nonce( 'cmm_save_settings' );
@@ -330,9 +337,10 @@ class AdminComplexCategoryTest extends RMM_Admin_TestCase {
 		$s = get_option( 'cmm_settings' );
 		$this->assertSame( array( 999, 999, 999, 999 ), array_map( 'intval', $s['catbox_padding']['d'] ) );
 		$this->assertSame( array( '#fafafa', '', 1 ), array( $s['catbox_bg'], $s['catbox_border_color'], $s['catbox_shadow'] ) );
-		$this->assertSame( 0, $s['catbox_box'], 'The switch: its hidden 0 unless ticked.' );
-		$this->assertSame( 1, CMM_Admin::sanitize_settings( array( 'catbox_box' => '1' ) )['catbox_box'] );
-		$this->assertStringContainsString( '<div class="cmm-boxset__more" hidden>', substr( $this->out( array( 'CMM_Admin', 'page_settings' ) ), strpos( $this->out( array( 'CMM_Admin', 'page_settings' ) ), 'name="s[catbox_box]"' ) ), 'Saved off: off.' );
+		$this->assertSame( array( '', '', 'side', 'right' ), array( $s['catbox_box'], $s['catimg_box'], $s['cat_preset'], $s['cat_side'] ) );
+		$this->assertTrue( cmm_catstyle_on( cmm_settings() ) );
+		$out = CMM_Admin::sanitize_settings( array( 'catbox_box' => '1', 'cat_preset' => 'x', 'cat_side' => 'up', 'fxcatbox_box' => '1' ) );
+		$this->assertSame( array( '', 'classic', 'left', 1 ), array( $out['catbox_box'], $out['cat_preset'], $out['cat_side'], $out['fxcatbox_box'] ) );
 	}
 
 	public function test_place_of_the_dots_and_unsaved_changes() {
