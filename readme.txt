@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.17.1
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,17 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 The icons for the menu tabs (Settings → Appearance → Choosing a menu → Style of the menu choice tabs → Image → Icon) are Font Awesome Free icons by Fonticons, Inc. (https://fontawesome.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They are kept in assets/icons/fa-icons.json, made with tools/build-fa-icons.php.
 
 == Changelog ==
+
+= 2.0.0 =
+* Appearance, reworked: every part (Choosing a menu, Choosing a category, the category pictures, Category, Filters, Search, Dish cards, Dish window, Complex menu) has one Style card with the tab Block first, as the menu choice – no more style switches. What was set is kept.
+* The tabs row of the settings and the preview bar with the device buttons stay at the top while scrolling.
+* Buttons (Basics → Buttons): an icon or your own picture before the text, in its own tab next to Style of the button.
+* Complex menu: the presets and the side of the menu and the category, its own Style cards and a Block for its dish cards.
+* Dish window: Behaviour (a click on a dish opens it in the window) moved here, the close button is a checkbox in the tab Button.
+* Cart: the settings of the order button are always shown, also without a connected form; its width on each screen.
+* WPBakery: the tab Restaurant menu with the elements Choosing a menu, Menu (all or the parts chosen), Search, Choosing a category, Categories (the parts or the dishes of a category), Filters and Complex menu, each with its CSS class. The old element Catalog stays for the pages that use it. New shortcode [cmm_complex].
+* Faster pages: the settings are read once and the plugin's tables once per request.
+* Fixed: after an update from an old version (1.12), saving the settings unchanged added a number ornament over the name of a complex menu; WPBakery 9.2 no longer reports the elements' defaults as deprecated.
 
 = 1.17.1 =
 * The focus point of the pictures (1.17.0) is removed: the pictures of the categories and menus are always cut round their centre, as before. The sharper pictures and the names in WPBakery stay.
