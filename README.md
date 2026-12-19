@@ -1,8 +1,22 @@
+<img src="docs/icon.svg" width="96" alt="" align="right">
+
 # Restaurant Menu Manager
 
 WordPress plugin for restaurants, cafés and catering: dishes, menus, prices and allergens, with optional ordering through WPForms. No WooCommerce needed.
 
 By [Relevant AS](https://relevant.no).
+
+![Dishes and categories: prices, allergens and labels at a glance](docs/screenshot-dishes.png)
+
+![Menus, each with its dishes, and a complex menu at a fixed price](docs/screenshot-menus.png)
+
+![All prices in one place, changed and saved together](docs/screenshot-prices.png)
+
+![Appearance: the look of every part, with a live preview](docs/screenshot-appearance.png)
+
+![Settings: which fields a dish has and which are required](docs/screenshot-settings.png)
+
+![A backup with the photos, for a copy or another website](docs/screenshot-backup.png)
 
 ## Install
 
@@ -15,6 +29,14 @@ Its parts can also be put on a page one by one, e.g. the search in the header an
 ## Updates
 
 Sites with the plugin get new versions from this repository's releases through the normal WordPress update screen ([Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-checker), in `vendor/`). A copy that is a git working copy (has a `.git` folder) is never offered updates.
+
+The sites read `update.json` of the latest release to see a new version, not GitHub's API, which allows only 60 requests an hour from one server.
+
+## Reports to Relevant
+
+Once a day, and when one of Relevant's plugins is installed, updated, activated, deactivated or deleted, the site tells Relevant AS its address, its WordPress and PHP versions, the plugin's version and the newer one WordPress offers, how many users of each role have access, and the role (never the name) of the user behind the change; also what the plugin says of itself: its description, author, requirements, latest changes and the pictures of its README. This is how Relevant knows where a fix is needed. Relevant can ask the site to report or to update the plugin. Nothing runs on the site's own pages.
+
+See [beacon/README.md](beacon/README.md).
 
 ## Designs
 
@@ -41,6 +63,7 @@ It rewrites the `.pot`, adds new texts to each `.po` (and lists the untranslated
   - `includes/db/`: categories, dishes, menus;
   - `includes/cart/`: the panel, the icon, the order.
   The methods are called as before (`CMM_Admin::…`, `self::…`).
+- `beacon/` reports to Relevant: the same folder in every plugin, never changed in one of them.
 - `includes/helpers.php` loads the helper functions in `includes/helpers/` (one topic per file). The default settings are in `includes/helpers/defaults/`, one part per file.
 - The big scripts and stylesheets are built from their parts in `src/`, one topic per part:
   - `src/js/admin/` builds `assets/admin.js`;
@@ -80,7 +103,7 @@ None of this is in the installable zip.
 ## Releasing
 
 1. Raise the version in `restaurant-menu-manager.php` (`Version:` and `CMM_VERSION`) and in `readme.txt` (`Stable tag:`), and add a changelog entry.
-2. Commit, then push a tag `vX.Y.Z`. The *Release* workflow checks that the versions match, builds `restaurant-menu-manager.zip` and publishes the release.
+2. Commit, then push a tag `vX.Y.Z`. The *Release* workflow checks that the versions match, builds `restaurant-menu-manager.zip` and `update.json` (`.github/update-json.php`) and publishes the release with both.
 
 ## Ideas (not built yet)
 

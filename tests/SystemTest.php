@@ -93,6 +93,26 @@ class SystemTest extends RMM_TestCase {
 		$this->assertTrue( class_exists( 'YahnisElsts\PluginUpdateChecker\v5\PucFactory', false ) );
 	}
 
+	public function test_the_file_of_a_release_tells_what_wordpress_needs() {
+		ob_start();
+		include CMM_DIR . '.github/update-json.php';
+		$file = json_decode( ob_get_clean(), true );
+		$this->assertSame( array( 'Restaurant Menu Manager', CMM_VERSION ), array( $file['name'], $file['version'] ) );
+		$this->assertSame( CMM_REPOSITORY . 'releases/download/v' . CMM_VERSION . '/restaurant-menu-manager.zip', $file['download_url'] );
+		$this->assertStringContainsString( CMM_VERSION, $file['sections']['changelog'] );
+	}
+
+	public function test_the_beacon_knows_the_plugin() {
+		$plugin = Relevant_Beacon_Loader::plugins()['restaurant-menu-manager'];
+		$this->assertSame( array( 'cmm_manage_menu', 'Andrusi4ka/Restaurant-Menu-Manager' ), array( $plugin['capability'], $plugin['repository'] ) );
+		$this->assertFileExists( CMM_DIR . 'docs/icon.svg' );
+		preg_match_all( '/!\[[^\]]+\]\((docs\/[^)]+)\)/', (string) file_get_contents( CMM_DIR . 'README.md' ), $shots );
+		$this->assertNotEmpty( $shots[1] );
+		foreach ( $shots[1] as $shot ) {
+			$this->assertFileExists( CMM_DIR . $shot );
+		}
+	}
+
 	public function test_plugin_hooks_are_in_place() {
 		$this->assertNotFalse( has_action( 'plugins_loaded', 'cmm_updates' ) );
 		$this->assertNotFalse( has_action( 'init', array( 'CMM_I18n', 'init' ) ) );

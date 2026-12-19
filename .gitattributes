@@ -5,11 +5,11 @@
 *.mo binary
 
 # Not part of the installable plugin (left out of restaurant-menu-manager.zip by git archive).
+# README.md goes with it: the beacon reads its pictures there.
 /.github        export-ignore
 /.github/**     export-ignore
 /.gitattributes export-ignore
 /.gitignore     export-ignore
-/README.md      export-ignore
 /docs          export-ignore
 /docs/**       export-ignore
 /src            export-ignore

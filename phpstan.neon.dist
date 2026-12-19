@@ -9,5 +9,6 @@ parameters:
 		- tests/phpstan-bootstrap.php
 	scanDirectories:
 		- vendor/plugin-update-checker
+		- beacon
 	treatPhpDocTypesAsCertain: false
 	reportUnmatchedIgnoredErrors: false

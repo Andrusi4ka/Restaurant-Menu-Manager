@@ -4,7 +4,7 @@ Tags: catering, menu, restaurant, food, wpforms
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,8 @@ Restaurant Menu Manager adds a "Menu Manager" menu to the admin where a catering
 * A "Menu manager" role for staff who should only manage the menu (uploads limited to real images).
 * English, Norwegian (Bokmål) and Ukrainian; the language of the admin and of the website can each be chosen under Settings. Ready for more translations (text domain `restaurant-menu-manager`) and WPML String Translation.
 
+Reports to Relevant: once a day, and when one of Relevant's plugins is installed, updated, switched on or off or deleted, the site tells Relevant AS its address, its WordPress and PHP versions, the plugin's version and the newer one WordPress offers, how many users of each role have access, and the role (never the name) of the user behind the change; also what the plugin says of itself: its description, author, requirements, latest changes and the pictures of its README. This is how Relevant knows where a fix is needed. Relevant can ask the site to report or to update the plugin. Nothing runs on the site's own pages.
+
 == Installation ==
 
 1. Download `restaurant-menu-manager.zip` from the latest release on GitHub.
@@ -44,6 +46,10 @@ Deleting the plugin (Plugins → Delete) removes all its data: dishes, categorie
 The icons for the menu tabs (Settings → Appearance → Choosing a menu → Style of the menu choice tabs → Image → Icon) are Font Awesome Free icons by Fonticons, Inc. (https://fontawesome.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). They are kept in assets/icons/fa-icons.json, made with tools/build-fa-icons.php.
 
 == Changelog ==
+
+= 2.1.0 =
+* Reports to Relevant: the site tells Relevant AS which version of Restaurant Menu Manager it has and when it is installed, updated, switched on or off or deleted, so Relevant knows where an update is needed, and can update it from afar. No names, dishes or orders are sent; what is sent is listed in the plugin's description. The menus work as before.
+* Updates: the site reads one small file of the latest release instead of asking GitHub's API, which allows few requests from one server. No more "Could not determine if updates are available" (HTTP status code: 403) where many sites or plugins share a server. This update itself may still meet it once: try again an hour later.
 
 = 2.0.0 =
 * Appearance, reworked: every part (Choosing a menu, Choosing a category, the category pictures, Category, Filters, Search, Dish cards, Dish window, Complex menu) has one Style card with the tab Block first, as the menu choice – no more style switches. What was set is kept.
